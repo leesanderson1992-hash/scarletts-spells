@@ -1,0 +1,1530 @@
+{
+  "approvedAt": "2026-11-28",
+  "approval": "Owner approved the current reviewed Latin families and requested launch readiness plus a queue-to-lesson test. Publish only complete compatible reviewed words; preserve exclusions and rollout scope. Unsupported analyses remain dictionary-only.",
+  "environments": {
+    "staging": {
+      "packageSha256": "32a6bf60a9636446835276f9dcc4a4e534a109380caeb32bd7c506f946ee1007",
+      "wordCount": 71,
+      "familyCount": 14,
+      "families": [
+        {
+          "root": "cred",
+          "familyKey": "cred_root_root_base_family",
+          "meaning": "to believe or trust",
+          "wordCount": 4
+        },
+        {
+          "root": "initi",
+          "familyKey": "initi_bound_root_base_family",
+          "meaning": "Begin",
+          "wordCount": 2
+        },
+        {
+          "root": "numer",
+          "familyKey": "numer_root_root_base_family",
+          "meaning": "Number, count",
+          "wordCount": 6
+        },
+        {
+          "root": "ple",
+          "familyKey": "ple_bound_root_base_family",
+          "meaning": "Fill",
+          "wordCount": 4
+        },
+        {
+          "root": "popul",
+          "familyKey": "popul_bound_root_base_family",
+          "meaning": "People",
+          "wordCount": 7
+        },
+        {
+          "root": "port",
+          "familyKey": "port_root_port_carry_root_base_family",
+          "meaning": "Carry",
+          "wordCount": 5
+        },
+        {
+          "root": "pose",
+          "familyKey": "pose_bound_root_base_family",
+          "meaning": "Put, place",
+          "wordCount": 5
+        },
+        {
+          "root": "posit",
+          "familyKey": "posit_root_posit_bound_root_base_family",
+          "meaning": "Put, place",
+          "wordCount": 6
+        },
+        {
+          "root": "scribe",
+          "familyKey": "scribe_root_root_base_family",
+          "meaning": "To write",
+          "wordCount": 4
+        },
+        {
+          "root": "soci",
+          "familyKey": "soci_bound_root_base_family",
+          "meaning": "Companion",
+          "wordCount": 3
+        },
+        {
+          "root": "struct",
+          "familyKey": "struct_bound_root_base_family",
+          "meaning": "Build",
+          "wordCount": 11
+        },
+        {
+          "root": "un",
+          "familyKey": "un_bound_root_base_family",
+          "meaning": "One",
+          "wordCount": 4
+        },
+        {
+          "root": "veget",
+          "familyKey": "veget_bound_root_base_family",
+          "meaning": "Grow, live",
+          "wordCount": 7
+        },
+        {
+          "root": "vis",
+          "familyKey": "vis_bound_root_base_family",
+          "meaning": "See",
+          "wordCount": 3
+        }
+      ],
+      "words": [
+        {
+          "word": "unsociable",
+          "wordId": "03ffaa11-c4cd-4251-8d77-6c34eadec5cc",
+          "senseId": "soci-family",
+          "root": "soci",
+          "definition": "Not inclined to seek companions or enjoy spending time with other people.",
+          "sentence": "The usually unsociable cat came to sit with us.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "supplementary",
+          "wordId": "0f3aec89-ee25-4e7e-9700-017aabc57250",
+          "senseId": "ple-family",
+          "root": "ple",
+          "definition": "Added to something else to improve it, complete it or provide something extra.",
+          "sentence": "The teacher gave us supplementary reading.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "decompose",
+          "wordId": "11aea39b-b676-40bb-b891-947d046b9397",
+          "senseId": "pose-family",
+          "root": "pose",
+          "definition": "To break something that was put together down into simpler parts, or to break down in this way.",
+          "sentence": "Fallen leaves decompose on the forest floor.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "numeracy",
+          "wordId": "12028262-b410-45e9-ab95-7b062fae80b8",
+          "senseId": "numer-family",
+          "root": "numer",
+          "definition": "The skill of understanding numbers and using them to solve everyday problems.",
+          "sentence": "Good numeracy helps us work out the total cost.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "destruction",
+          "wordId": "18ef3fe2-030e-4708-8b70-f58a8afc59ec",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "The act or result of damaging something so badly that it is ruined.",
+          "sentence": "The storm caused destruction in the town.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "structure",
+          "wordId": "1c780ba1-9590-492b-98bd-0180dcce578e",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "Something made by joining parts together, such as a building or bridge.",
+          "sentence": "The bridge has a strong structure.",
+          "targetTokenIndex": 5
+        },
+        {
+          "word": "transport",
+          "wordId": "222a9962-ec36-5644-9e0d-8e1ba5661bcb",
+          "senseId": "review",
+          "root": "port",
+          "definition": "Carrying people or things from one place to another.",
+          "sentence": "The bus is our transport to school.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "depopulate",
+          "wordId": "2324bfe1-494b-41ed-9eae-14094090d281",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "To reduce the number of people living in an area.",
+          "sentence": "The loss of jobs can depopulate a village.",
+          "targetTokenIndex": 5
+        },
+        {
+          "word": "depositor",
+          "wordId": "2cbb9625-d2ab-42dc-8f22-e9c85c9bd922",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "A person who puts money into a bank account.",
+          "sentence": "The depositor paid money into her account.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "supernumerary",
+          "wordId": "357314fe-3368-43be-afc3-6ff1781453c6",
+          "senseId": "numer-family",
+          "root": "numer",
+          "definition": "Extra; present beyond the number normally needed.",
+          "sentence": "A supernumerary player waited beside the pitch.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "imposition",
+          "wordId": "35c67344-ab90-43b8-a2a6-91fd4c2a9be3",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "The act of forcing a rule, tax or unwanted burden on someone.",
+          "sentence": "The imposition of the new rule caused complaints.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "describe",
+          "wordId": "37ec1045-0c60-4985-83e7-0ac8ebc9fef4",
+          "senseId": "scribe-family",
+          "root": "scribe",
+          "definition": "To give an account of someone or something in words.",
+          "sentence": "Please describe your favourite animal.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "invisible",
+          "wordId": "3cd4dbfa-7b74-4723-9dcb-674e64478ba7",
+          "senseId": "review",
+          "root": "vis",
+          "definition": "Unable to be seen.",
+          "sentence": "The mark is invisible.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "opposition",
+          "wordId": "3db1e747-6cb9-4ca5-9a78-7d727de4a720",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "Strong disagreement with someone or something, shown in words or actions.",
+          "sentence": "There was opposition to closing the park.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "portable",
+          "wordId": "40024959-27f6-489b-b5ea-62ed0a92943d",
+          "senseId": "port-carry-adjective",
+          "root": "port",
+          "definition": "Easy to carry or move from place to place.",
+          "sentence": "The portable lamp fits in my bag.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "vegetation",
+          "wordId": "41c509e0-52f9-4bd4-80a9-f9b31b345188",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "The plants growing in a place.",
+          "sentence": "Thick vegetation covers the hillside.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "visible",
+          "wordId": "45f48d37-3fc0-533d-b2e2-5b9d0c9b94bb",
+          "senseId": "review",
+          "root": "vis",
+          "definition": "able to be seen",
+          "sentence": "The moon was visible because the sky was clear.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "unique",
+          "wordId": "4b6798ba-b69b-4669-84ec-af39d79bc850",
+          "senseId": "un-family",
+          "root": "un",
+          "definition": "The only one of its kind, unlike anything else.",
+          "sentence": "Each snowflake is unique because no other one is exactly the same.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "vegetable",
+          "wordId": "4be8170a-0103-5999-9344-4dacb3772ad6",
+          "senseId": "csv-sense:vegetable",
+          "root": "veget",
+          "definition": "A plant or part of a plant that people eat as food.",
+          "sentence": "A carrot is a vegetable.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "credulous",
+          "wordId": "517014a4-9fc6-4e7e-ac5b-2cd4ad0ddf57",
+          "senseId": "cred-family",
+          "root": "cred",
+          "definition": "Too ready to believe things without checking whether they are true.",
+          "sentence": "A credulous reader might believe the made-up story.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "porter",
+          "wordId": "56fe2a11-a14b-4456-a7ca-ba97c51ba2e2",
+          "senseId": "port-carry-person",
+          "root": "port",
+          "definition": "A person whose job includes carrying travellers' bags.",
+          "sentence": "The porter carried our bags.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "populate",
+          "wordId": "5d5ca7ac-8c39-4e72-b432-ac6d55c909de",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "To live in a place or cause people to live there.",
+          "sentence": "Many families populate the valley.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "destruct",
+          "wordId": "64826b88-5310-4102-ac25-03c24cd9787f",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "To deliberately destroy a rocket or missile for safety.",
+          "sentence": "Engineers can destruct a faulty rocket.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "supplement",
+          "wordId": "6baeb8c9-fd29-4ced-b10d-8bc79f61b349",
+          "senseId": "ple-family",
+          "root": "ple",
+          "definition": "Something extra that is added to make something better or more complete.",
+          "sentence": "The book includes a supplement with extra maps.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "socialise",
+          "wordId": "6c17d1cb-e373-40f7-bb4e-8f745a87ab3d",
+          "senseId": "soci-family",
+          "root": "soci",
+          "definition": "To spend time with other people as companions, talking or enjoying activities together.",
+          "sentence": "We socialise with friends after school.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "vision",
+          "wordId": "6eb929f7-ec49-4891-9d39-e46c8e17441e",
+          "senseId": "vis-see-noun",
+          "root": "vis",
+          "definition": "The ability to see.",
+          "sentence": "My glasses help my vision.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "revegetate",
+          "wordId": "70d02ba3-92bc-4bb0-a612-4d771b431f2d",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "To grow again as plants, or to cover bare ground with plants again.",
+          "sentence": "The bare ground will revegetate over time.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "construct",
+          "wordId": "76da8c63-dec9-4ba7-ba89-b3ac0af97295",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "To build something by putting parts together.",
+          "sentence": "We will construct a model bridge.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "vegetarian",
+          "wordId": "7faa26e7-3da2-4d83-afe1-28891ff77675",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "A person who does not eat meat or fish.",
+          "sentence": "My aunt is a vegetarian.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "deconstruct",
+          "wordId": "851d5c60-371d-46e5-9aac-726715d393c5",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "To separate something into parts so you can examine or understand how it works.",
+          "sentence": "We can deconstruct the argument to examine each claim.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "oppose",
+          "wordId": "87fd5157-0428-486e-a13f-6c36162cb096",
+          "senseId": "review",
+          "root": "pose",
+          "definition": "To set yourself against an idea or action by disagreeing with it or trying to stop it.",
+          "sentence": "Please oppose the plan politely and explain why.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "prescribe",
+          "wordId": "88a9638e-7542-4199-b459-44cdf1b30070",
+          "senseId": "scribe-family",
+          "root": "scribe",
+          "definition": "To state rules to follow or order a medicine or treatment.",
+          "sentence": "The doctor may prescribe some medicine.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "reconstruct",
+          "wordId": "921eb002-3cc5-4f40-b2cd-790bf7ffa7be",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "To build something again after it has been damaged or taken apart.",
+          "sentence": "We can reconstruct the broken model.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "innumerable",
+          "wordId": "94f35d3b-bc7b-4f0d-b95b-35fb82adaa1b",
+          "senseId": "numer-family",
+          "root": "numer",
+          "definition": "Too many to count, or so many that counting them would be very difficult.",
+          "sentence": "The beach was covered with innumerable shells.",
+          "targetTokenIndex": 5
+        },
+        {
+          "word": "obstruct",
+          "wordId": "97b1641a-57a8-45a1-a567-f33288c898c5",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "To block something or make it difficult to pass or move forward.",
+          "sentence": "Do not obstruct the doorway.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "inscribe",
+          "wordId": "9edc1d40-006d-44a1-9f76-8f0b5991c029",
+          "senseId": "scribe-family",
+          "root": "scribe",
+          "definition": "To write or carve words onto a surface.",
+          "sentence": "Please inscribe your name on the medal.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "credible",
+          "wordId": "a2ecbf0c-77b6-472d-b2d3-2c0bbb3b712f",
+          "senseId": "legacy-sense:24c92e14-60b2-5a75-832c-75c02cda0de6",
+          "root": "cred",
+          "definition": "Believable because it seems honest or supported by facts.",
+          "sentence": "Her explanation seemed credible.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "numeral",
+          "wordId": "aa659f0f-52c5-4c44-b5e2-ad5ebba68abb",
+          "senseId": "numer-family",
+          "root": "numer",
+          "definition": "A written symbol, or a group of symbols, used to show a number.",
+          "sentence": "The Roman numeral V stands for five.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "complementary",
+          "wordId": "aacabb9c-061a-40c5-9af4-d73159050f59",
+          "senseId": "ple-family",
+          "root": "ple",
+          "definition": "Working well together so that each makes the other better or more complete.",
+          "sentence": "The two artists have complementary skills.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "export",
+          "wordId": "ab40d5ad-4846-4864-a240-cbe7dedb1ee3",
+          "senseId": "port-carry-verb",
+          "root": "port",
+          "definition": "Send goods to another country to be sold.",
+          "sentence": "They export apples to other countries.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "unity",
+          "wordId": "acb0305a-0485-4944-a75f-83effa091421",
+          "senseId": "un-family",
+          "root": "un",
+          "definition": "The state of being joined together as one, or acting in agreement.",
+          "sentence": "The team showed unity by working together.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "enumerate",
+          "wordId": "ae445b58-6869-422b-a008-e7db58610503",
+          "senseId": "numer-family",
+          "root": "numer",
+          "definition": "To count out or name things separately, one by one.",
+          "sentence": "Please enumerate the steps needed to plant a seed.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "popularity",
+          "wordId": "ae576258-171c-4ec9-83f2-6cebe17e1b63",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "The state of being liked, enjoyed or supported by many people.",
+          "sentence": "The game's popularity grew during the holidays.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "repopulate",
+          "wordId": "b0a5113f-ffbc-4ee1-bff5-d1bed6c7300b",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "To fill a place with people again after its population has fallen.",
+          "sentence": "New families helped repopulate the village.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "import",
+          "wordId": "b0b86d63-0631-467b-ac21-548be704d738",
+          "senseId": "port-carry-verb",
+          "root": "port",
+          "definition": "Bring goods into a country from another country.",
+          "sentence": "We import fruit from other countries.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "instruction",
+          "wordId": "b1901735-f7ac-4283-baa7-b75a018f9c3c",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "Teaching that helps someone learn a skill or understand what to do.",
+          "sentence": "The coach gave clear instruction in swimming.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "unify",
+          "wordId": "b1acf9cc-bafa-4c87-8682-48bbcf916c5f",
+          "senseId": "un-family",
+          "root": "un",
+          "definition": "To bring separate people or things together to make one whole.",
+          "sentence": "The new plan will unify the two groups.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "initially",
+          "wordId": "b379d4bc-3903-44ec-9353-cd8a4c94537e",
+          "senseId": "initi-family",
+          "root": "initi",
+          "definition": "At first; in the beginning.",
+          "sentence": "We initially planned to walk home.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "initialise",
+          "wordId": "b4d4eebc-ff58-4358-b928-8e029b48f259",
+          "senseId": "initi-family",
+          "root": "initi",
+          "definition": "To prepare a computer program or system to start working, often by setting starting values.",
+          "sentence": "Please initialise the program before using it.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "vegetables",
+          "wordId": "b7379c2a-9967-49fd-b3a2-07fef9d0bc5f",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "Plants or parts of plants that people eat as food.",
+          "sentence": "We grow vegetables in our garden.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "infrastructure",
+          "wordId": "b789afff-6354-48bf-b8dc-b7f34979b66d",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "The basic systems a place needs, such as roads, water pipes and power supplies.",
+          "sentence": "The town needs better infrastructure.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "vegetative",
+          "wordId": "bdcc1873-218d-4e82-a218-8aa8a5581300",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "Relating to the growth of a plant, especially its stems, leaves and roots.",
+          "sentence": "Warm weather encourages vegetative growth.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "vegetate",
+          "wordId": "c5d649c9-a3da-42ad-b539-f8912a7eae7c",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "To grow or live as a plant.",
+          "sentence": "Some plants vegetate throughout the winter.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "preposition",
+          "wordId": "cbc4f7e9-129d-41ed-991d-756a71a42b77",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "A word such as in, under or after that links a noun or pronoun to other words, often showing place, time or direction.",
+          "sentence": "The word under is a preposition.",
+          "targetTokenIndex": 5
+        },
+        {
+          "word": "reposition",
+          "wordId": "cbf1602d-e131-444d-a487-7aac5873c2e3",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "To move someone or something into a different position.",
+          "sentence": "Please reposition the chair beside the desk.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "subscribe",
+          "wordId": "ce667027-2aa3-40b2-b021-d37da3f7c970",
+          "senseId": "scribe-family",
+          "root": "scribe",
+          "definition": "To sign your name to show agreement or support.",
+          "sentence": "They subscribe their names to the agreement.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "unite",
+          "wordId": "d0379314-ec13-4797-a58c-3add21117d18",
+          "senseId": "un-family",
+          "root": "un",
+          "definition": "To join people or things together as one whole or for a shared purpose.",
+          "sentence": "The teams will unite to clean the park.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "unpopular",
+          "wordId": "d178c025-3ab6-42b4-8fa8-e384193e529a",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "Not liked or enjoyed by many people.",
+          "sentence": "The new rule was unpopular with the class.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "incredulous",
+          "wordId": "dbdf41a2-7532-489d-83e0-4a026f37aa97",
+          "senseId": "cred-family",
+          "root": "cred",
+          "definition": "Unable or unwilling to believe something, often showing surprise or doubt.",
+          "sentence": "She gave an incredulous look at the unlikely story.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "construction",
+          "wordId": "e022a897-adc4-43d6-8d88-c8a01b982863",
+          "senseId": "legacy-sense:bfdae298-dd56-583a-a312-2512ff556a78",
+          "root": "struct",
+          "definition": "The work of building something, such as a house or bridge.",
+          "sentence": "The construction of the school took a year.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "incredible",
+          "wordId": "e3c1d61a-6db0-4b48-bc69-d3f3d2eea5d7",
+          "senseId": "review",
+          "root": "cred",
+          "definition": "Amazing or very hard to believe.",
+          "sentence": "The tale of a flying horse was incredible.",
+          "targetTokenIndex": 7
+        },
+        {
+          "word": "populous",
+          "wordId": "e3e3ce96-f8b3-4950-aaf9-c2882718242c",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "Having a large number of people living there.",
+          "sentence": "The populous city has many busy streets.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "juxtapose",
+          "wordId": "e42acaa0-6198-48fa-b005-432264d92593",
+          "senseId": "pose-family",
+          "root": "pose",
+          "definition": "To put things side by side so their differences or similarities can be seen.",
+          "sentence": "Juxtapose the two pictures to compare their colours.",
+          "targetTokenIndex": 0
+        },
+        {
+          "word": "popular",
+          "wordId": "e7537e10-41ec-5c4e-8104-036773404488",
+          "senseId": "review",
+          "root": "popul",
+          "definition": "Liked or enjoyed by many people.",
+          "sentence": "The popular game was enjoyed by nearly everyone in the class.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "supplementation",
+          "wordId": "edede77f-f41d-4807-ba83-2b1cceb783bf",
+          "senseId": "ple-family",
+          "root": "ple",
+          "definition": "The act or process of adding something extra to improve or complete something.",
+          "sentence": "Supplementation of the library fund paid for extra books.",
+          "targetTokenIndex": 0
+        },
+        {
+          "word": "position",
+          "wordId": "ef75a8b9-3438-4128-94e8-2190ff1a9d50",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "The place where someone or something is located.",
+          "sentence": "Mark the position of the tree on the map.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "constructive",
+          "wordId": "ef7996ad-a4fd-430a-a16c-49e88484b068",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "Helpful because it offers ideas for improving something.",
+          "sentence": "She offered constructive advice.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "propose",
+          "wordId": "f5933718-4e88-4036-97af-50fd65056923",
+          "senseId": "pose-family",
+          "root": "pose",
+          "definition": "To put forward an idea or plan for other people to consider.",
+          "sentence": "I propose a picnic in the park.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "numerous",
+          "wordId": "f5f272cc-0daa-47b1-b29f-548c7e8aecf6",
+          "senseId": "review",
+          "root": "numer",
+          "definition": "Many in number.",
+          "sentence": "Numerous stars filled the sky.",
+          "targetTokenIndex": 0
+        },
+        {
+          "word": "impose",
+          "wordId": "f9b571de-9bed-4ee6-9aed-0c5d8736bbb5",
+          "senseId": "pose-family",
+          "root": "pose",
+          "definition": "To put a rule, demand or burden on someone, often without their choice.",
+          "sentence": "The school may impose a new rule.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "society",
+          "wordId": "fcc81205-d188-403a-8890-5abde7818a31",
+          "senseId": "review",
+          "root": "soci",
+          "definition": "People living together in a community with shared rules and ways of life.",
+          "sentence": "A fair society protects everyone.",
+          "targetTokenIndex": 2
+        }
+      ]
+    },
+    "production": {
+      "packageSha256": "4d1e6d935424209efd858fa00e9da3f2d5ded9864ba357d12daa876b256e7171",
+      "wordCount": 77,
+      "familyCount": 15,
+      "families": [
+        {
+          "root": "cred",
+          "familyKey": "cred_root_root_base_family",
+          "meaning": "to believe or trust",
+          "wordCount": 4
+        },
+        {
+          "root": "dict",
+          "familyKey": "dict_bound_root_base_family",
+          "meaning": "Say, speak",
+          "wordCount": 2
+        },
+        {
+          "root": "initi",
+          "familyKey": "initi_bound_root_base_family",
+          "meaning": "Begin",
+          "wordCount": 2
+        },
+        {
+          "root": "numer",
+          "familyKey": "numer_root_root_base_family",
+          "meaning": "Number, count",
+          "wordCount": 6
+        },
+        {
+          "root": "ple",
+          "familyKey": "ple_bound_root_base_family",
+          "meaning": "Fill",
+          "wordCount": 4
+        },
+        {
+          "root": "popul",
+          "familyKey": "popul_bound_root_base_family",
+          "meaning": "People",
+          "wordCount": 7
+        },
+        {
+          "root": "port",
+          "familyKey": "port_root_port_carry_root_base_family",
+          "meaning": "Carry",
+          "wordCount": 7
+        },
+        {
+          "root": "pose",
+          "familyKey": "pose_bound_root_base_family",
+          "meaning": "Put, place",
+          "wordCount": 5
+        },
+        {
+          "root": "posit",
+          "familyKey": "posit_root_posit_bound_root_base_family",
+          "meaning": "Put, place",
+          "wordCount": 6
+        },
+        {
+          "root": "scribe",
+          "familyKey": "scribe_root_root_base_family",
+          "meaning": "To write",
+          "wordCount": 4
+        },
+        {
+          "root": "soci",
+          "familyKey": "soci_bound_root_base_family",
+          "meaning": "Companion",
+          "wordCount": 3
+        },
+        {
+          "root": "struct",
+          "familyKey": "struct_bound_root_base_family",
+          "meaning": "Build",
+          "wordCount": 11
+        },
+        {
+          "root": "un",
+          "familyKey": "un_bound_root_base_family",
+          "meaning": "One",
+          "wordCount": 4
+        },
+        {
+          "root": "veget",
+          "familyKey": "veget_bound_root_base_family",
+          "meaning": "Grow, live",
+          "wordCount": 7
+        },
+        {
+          "root": "vis",
+          "familyKey": "vis_bound_root_base_family",
+          "meaning": "See",
+          "wordCount": 5
+        }
+      ],
+      "words": [
+        {
+          "word": "society",
+          "wordId": "008c52a8-a9f7-5182-9dba-52102d1e9053",
+          "senseId": "review",
+          "root": "soci",
+          "definition": "People living together in a community with shared rules and ways of life.",
+          "sentence": "A fair society protects everyone.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "supplementary",
+          "wordId": "07dae475-f154-4446-9752-df2035b8cf38",
+          "senseId": "ple-family",
+          "root": "ple",
+          "definition": "Added to something else to improve it, complete it or provide something extra.",
+          "sentence": "The teacher gave us supplementary reading.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "prescribe",
+          "wordId": "0828d3a0-38c3-4550-87fe-9e391bb71632",
+          "senseId": "scribe-family",
+          "root": "scribe",
+          "definition": "To state rules to follow or order a medicine or treatment.",
+          "sentence": "The doctor may prescribe some medicine.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "supplementation",
+          "wordId": "08aa2313-49ac-4626-88c1-04c6f6d75086",
+          "senseId": "ple-family",
+          "root": "ple",
+          "definition": "The act or process of adding something extra to improve or complete something.",
+          "sentence": "Supplementation of the library fund paid for extra books.",
+          "targetTokenIndex": 0
+        },
+        {
+          "word": "depopulate",
+          "wordId": "0bbcfc2b-cfcc-481b-b7b1-358d3a2a0a58",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "To reduce the number of people living in an area.",
+          "sentence": "The loss of jobs can depopulate a village.",
+          "targetTokenIndex": 5
+        },
+        {
+          "word": "unsociable",
+          "wordId": "136074a0-3597-42b6-941e-c63fc252d015",
+          "senseId": "soci-family",
+          "root": "soci",
+          "definition": "Not inclined to seek companions or enjoy spending time with other people.",
+          "sentence": "The usually unsociable cat came to sit with us.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "juxtapose",
+          "wordId": "15d5480c-025a-4d20-a4df-c863a106e12a",
+          "senseId": "pose-family",
+          "root": "pose",
+          "definition": "To put things side by side so their differences or similarities can be seen.",
+          "sentence": "Juxtapose the two pictures to compare their colours.",
+          "targetTokenIndex": 0
+        },
+        {
+          "word": "transport",
+          "wordId": "222a9962-ec36-5644-9e0d-8e1ba5661bcb",
+          "senseId": "review",
+          "root": "port",
+          "definition": "Carrying people or things from one place to another.",
+          "sentence": "The bus is our transport to school.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "credible",
+          "wordId": "24c92e14-60b2-5a75-832c-75c02cda0de6",
+          "senseId": "legacy-sense:24c92e14-60b2-5a75-832c-75c02cda0de6",
+          "root": "cred",
+          "definition": "Believable because it seems honest or supported by facts.",
+          "sentence": "Her explanation seemed credible.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "instruction",
+          "wordId": "280b1f08-dbda-45fe-8d20-425d405368fe",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "Teaching that helps someone learn a skill or understand what to do.",
+          "sentence": "The coach gave clear instruction in swimming.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "supplement",
+          "wordId": "2b43ffa9-d020-47b8-bff3-fe6d55f8c71c",
+          "senseId": "ple-family",
+          "root": "ple",
+          "definition": "Something extra that is added to make something better or more complete.",
+          "sentence": "The book includes a supplement with extra maps.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "initialise",
+          "wordId": "2d49ff20-2862-4801-99d2-cdf008edd61c",
+          "senseId": "initi-family",
+          "root": "initi",
+          "definition": "To prepare a computer program or system to start working, often by setting starting values.",
+          "sentence": "Please initialise the program before using it.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "vision",
+          "wordId": "390fa9d0-4b96-5774-846f-162337fbde47",
+          "senseId": "vis-see-noun",
+          "root": "vis",
+          "definition": "The ability to see.",
+          "sentence": "My glasses help my vision.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "dictionary",
+          "wordId": "40a3fead-58a8-5a49-a411-ba793b1bdf43",
+          "senseId": "review",
+          "root": "dict",
+          "definition": "A book or website that explains the meanings of words.",
+          "sentence": "Check the word in a dictionary.",
+          "targetTokenIndex": 5
+        },
+        {
+          "word": "numeral",
+          "wordId": "4187f8cf-7688-4528-a1fa-b2a7b2f8a558",
+          "senseId": "numer-family",
+          "root": "numer",
+          "definition": "A written symbol, or a group of symbols, used to show a number.",
+          "sentence": "The Roman numeral V stands for five.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "visible",
+          "wordId": "45f48d37-3fc0-533d-b2e2-5b9d0c9b94bb",
+          "senseId": "legacy-sense:45f48d37-3fc0-533d-b2e2-5b9d0c9b94bb",
+          "root": "vis",
+          "definition": "Able to be seen.",
+          "sentence": "The moon was visible because we could see it clearly.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "report",
+          "wordId": "475d9cfe-f4a6-5874-9f5d-963826d4c977",
+          "senseId": "legacy-sense:475d9cfe-f4a6-5874-9f5d-963826d4c977",
+          "root": "port",
+          "definition": "To tell someone about something that has happened.",
+          "sentence": "Please report any lost property to the teacher.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "vegetable",
+          "wordId": "4be8170a-0103-5999-9344-4dacb3772ad6",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "A plant or part of a plant that people eat as food.",
+          "sentence": "A carrot is a vegetable.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "predictable",
+          "wordId": "50871324-096e-5b75-b97c-2a3d145cdd4e",
+          "senseId": "legacy-sense:50871324-096e-5b75-b97c-2a3d145cdd4e",
+          "root": "dict",
+          "definition": "Easy to guess because it follows an expected pattern.",
+          "sentence": "The ending was predictable.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "decompose",
+          "wordId": "50cd9c42-934f-4d8f-92fa-4510d4c866d1",
+          "senseId": "pose-family",
+          "root": "pose",
+          "definition": "To break something that was put together down into simpler parts, or to break down in this way.",
+          "sentence": "Fallen leaves decompose on the forest floor.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "porter",
+          "wordId": "52822f43-30a4-407e-accb-805325b23562",
+          "senseId": "port-carry-person",
+          "root": "port",
+          "definition": "A person whose job includes carrying travellers' bags.",
+          "sentence": "The porter carried our bags.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "propose",
+          "wordId": "57168320-5390-421f-994a-07200220887c",
+          "senseId": "pose-family",
+          "root": "pose",
+          "definition": "To put forward an idea or plan for other people to consider.",
+          "sentence": "I propose a picnic in the park.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "unique",
+          "wordId": "59e711af-b746-52d0-8393-3cea146b3684",
+          "senseId": "un-family",
+          "root": "un",
+          "definition": "The only one of its kind, unlike anything else.",
+          "sentence": "Each snowflake is unique because no other one is exactly the same.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "deconstruct",
+          "wordId": "5ac00078-095a-4cff-9a86-a19c17deeec6",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "To separate something into parts so you can examine or understand how it works.",
+          "sentence": "We can deconstruct the argument to examine each claim.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "vegetation",
+          "wordId": "60a7ae7f-edf2-4a47-b360-17547615913a",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "The plants growing in a place.",
+          "sentence": "Thick vegetation covers the hillside.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "unite",
+          "wordId": "6210b5dc-3f9e-49a9-bd32-0011e958599f",
+          "senseId": "un-family",
+          "root": "un",
+          "definition": "To join people or things together as one whole or for a shared purpose.",
+          "sentence": "The teams will unite to clean the park.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "reposition",
+          "wordId": "641ade97-a493-4e16-9bb7-97770ca8b17d",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "To move someone or something into a different position.",
+          "sentence": "Please reposition the chair beside the desk.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "incredulous",
+          "wordId": "6b53c017-aba1-4ac3-ad45-1853cc328438",
+          "senseId": "cred-family",
+          "root": "cred",
+          "definition": "Unable or unwilling to believe something, often showing surprise or doubt.",
+          "sentence": "She gave an incredulous look at the unlikely story.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "structure",
+          "wordId": "6cf57e8d-af51-4a50-adbc-0eee51e16faa",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "Something made by joining parts together, such as a building or bridge.",
+          "sentence": "The bridge has a strong structure.",
+          "targetTokenIndex": 5
+        },
+        {
+          "word": "enumerate",
+          "wordId": "6f0abaa1-0d91-4d5b-a76b-9231ea8dfb6e",
+          "senseId": "numer-family",
+          "root": "numer",
+          "definition": "To count out or name things separately, one by one.",
+          "sentence": "Please enumerate the steps needed to plant a seed.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "reported",
+          "wordId": "74daeaec-e58d-5b0d-a7c7-548559dc4944",
+          "senseId": "legacy-sense:74daeaec-e58d-5b0d-a7c7-548559dc4944",
+          "root": "port",
+          "definition": "Told someone officially about something that happened.",
+          "sentence": "We reported the broken gate.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "populate",
+          "wordId": "77a8c89a-8dd9-4d80-9315-ecd59a63825f",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "To live in a place or cause people to live there.",
+          "sentence": "Many families populate the valley.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "populous",
+          "wordId": "794a0c4a-2f0e-4d5e-b2e5-211f81694d4c",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "Having a large number of people living there.",
+          "sentence": "The populous city has many busy streets.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "import",
+          "wordId": "7a0a950f-8eee-4042-9d64-4ed649639192",
+          "senseId": "port-carry-verb",
+          "root": "port",
+          "definition": "Bring goods into a country from another country.",
+          "sentence": "We import fruit from other countries.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "repopulate",
+          "wordId": "7b63a94b-ce10-44e1-9271-944dd4bcff0d",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "To fill a place with people again after its population has fallen.",
+          "sentence": "New families helped repopulate the village.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "subscribe",
+          "wordId": "7cd66304-d3c1-42e2-b42d-60dbfc372dea",
+          "senseId": "scribe-family",
+          "root": "scribe",
+          "definition": "To sign your name to show agreement or support.",
+          "sentence": "They subscribe their names to the agreement.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "constructive",
+          "wordId": "8089ecb4-b6d1-4c86-867a-efd33a64d0a2",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "Helpful because it offers ideas for improving something.",
+          "sentence": "She offered constructive advice.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "popularity",
+          "wordId": "80b22a44-1dda-4772-b75e-528f541e567e",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "The state of being liked, enjoyed or supported by many people.",
+          "sentence": "The game's popularity grew during the holidays.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "depositor",
+          "wordId": "82579250-35f5-4e45-a925-afceb38231b5",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "A person who puts money into a bank account.",
+          "sentence": "The depositor paid money into her account.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "vegetarian",
+          "wordId": "83b30c77-abe3-428c-aa3d-4ea1f89e0544",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "A person who does not eat meat or fish.",
+          "sentence": "My aunt is a vegetarian.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "export",
+          "wordId": "8c1d8f09-b708-43df-bfaa-d4e4dfa64408",
+          "senseId": "port-carry-verb",
+          "root": "port",
+          "definition": "Send goods to another country to be sold.",
+          "sentence": "They export apples to other countries.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "reconstruct",
+          "wordId": "8df82be3-2d42-43e6-ab4b-8d744f071ab6",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "To build something again after it has been damaged or taken apart.",
+          "sentence": "We can reconstruct the broken model.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "credulous",
+          "wordId": "8feb9ada-0085-4f52-a023-f4a92968d7f0",
+          "senseId": "cred-family",
+          "root": "cred",
+          "definition": "Too ready to believe things without checking whether they are true.",
+          "sentence": "A credulous reader might believe the made-up story.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "position",
+          "wordId": "912f25c0-df51-5c25-a821-7ae09ab35855",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "The place where someone or something is located.",
+          "sentence": "Mark the position of the tree on the map.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "unity",
+          "wordId": "95e61ab4-82f8-48f8-976d-6c71e81c1a66",
+          "senseId": "un-family",
+          "root": "un",
+          "definition": "The state of being joined together as one, or acting in agreement.",
+          "sentence": "The team showed unity by working together.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "numerous",
+          "wordId": "96d0ac0e-23c0-5079-ac0d-2f268abd59f9",
+          "senseId": "review",
+          "root": "numer",
+          "definition": "Many in number.",
+          "sentence": "Numerous stars filled the sky.",
+          "targetTokenIndex": 0
+        },
+        {
+          "word": "obstruct",
+          "wordId": "96fbc700-4933-4725-91d4-d20803adc99f",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "To block something or make it difficult to pass or move forward.",
+          "sentence": "Do not obstruct the doorway.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "unpopular",
+          "wordId": "98d08cec-f5c1-4a6c-91b7-f6f85e71fa3f",
+          "senseId": "popul-family",
+          "root": "popul",
+          "definition": "Not liked or enjoyed by many people.",
+          "sentence": "The new rule was unpopular with the class.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "construct",
+          "wordId": "9cf2b094-01d8-4080-b26e-c31181b3213b",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "To build something by putting parts together.",
+          "sentence": "We will construct a model bridge.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "vegetative",
+          "wordId": "9d51cabd-8987-42f4-86e0-1808b4a01e6e",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "Relating to the growth of a plant, especially its stems, leaves and roots.",
+          "sentence": "Warm weather encourages vegetative growth.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "describe",
+          "wordId": "a05bb161-1066-5a10-ab6d-28f7108cc2e0",
+          "senseId": "scribe-family",
+          "root": "scribe",
+          "definition": "To give an account of someone or something in words.",
+          "sentence": "Please describe your favourite animal.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "revegetate",
+          "wordId": "a0cd6508-96f3-457a-b1d8-22fb0a7479f1",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "To grow again as plants, or to cover bare ground with plants again.",
+          "sentence": "The bare ground will revegetate over time.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "oppose",
+          "wordId": "a2d637e1-e62c-557b-8e0f-9de151d32c4a",
+          "senseId": "review",
+          "root": "pose",
+          "definition": "To set yourself against an idea or action by disagreeing with it or trying to stop it.",
+          "sentence": "Please oppose the plan politely and explain why.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "impose",
+          "wordId": "a65b17bb-368f-45a4-94db-fa3bc776df16",
+          "senseId": "pose-family",
+          "root": "pose",
+          "definition": "To put a rule, demand or burden on someone, often without their choice.",
+          "sentence": "The school may impose a new rule.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "socialise",
+          "wordId": "a7eae235-3ad5-47b6-8937-7708fe241f40",
+          "senseId": "soci-family",
+          "root": "soci",
+          "definition": "To spend time with other people as companions, talking or enjoying activities together.",
+          "sentence": "We socialise with friends after school.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "complementary",
+          "wordId": "b09eba05-4487-4182-857e-74701ba5ffab",
+          "senseId": "ple-family",
+          "root": "ple",
+          "definition": "Working well together so that each makes the other better or more complete.",
+          "sentence": "The two artists have complementary skills.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "imposition",
+          "wordId": "b3032dea-cbc2-489f-969a-8259023e85ec",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "The act of forcing a rule, tax or unwanted burden on someone.",
+          "sentence": "The imposition of the new rule caused complaints.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "preposition",
+          "wordId": "b364a8db-820e-4b09-bd26-469ef67d26f7",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "A word such as in, under or after that links a noun or pronoun to other words, often showing place, time or direction.",
+          "sentence": "The word under is a preposition.",
+          "targetTokenIndex": 5
+        },
+        {
+          "word": "construction",
+          "wordId": "bfdae298-dd56-583a-a312-2512ff556a78",
+          "senseId": "legacy-sense:bfdae298-dd56-583a-a312-2512ff556a78",
+          "root": "struct",
+          "definition": "The work of building something, such as a house or bridge.",
+          "sentence": "The construction of the school took a year.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "destruct",
+          "wordId": "c5f43c19-defd-43a8-82af-02d835b14e82",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "To deliberately destroy a rocket or missile for safety.",
+          "sentence": "Engineers can destruct a faulty rocket.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "inscribe",
+          "wordId": "cc636310-d6c5-42ac-b399-025730aeecb9",
+          "senseId": "scribe-family",
+          "root": "scribe",
+          "definition": "To write or carve words onto a surface.",
+          "sentence": "Please inscribe your name on the medal.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "supernumerary",
+          "wordId": "cdadaeb9-ec64-4d4a-867a-fc95d036bcc9",
+          "senseId": "numer-family",
+          "root": "numer",
+          "definition": "Extra; present beyond the number normally needed.",
+          "sentence": "A supernumerary player waited beside the pitch.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "incredible",
+          "wordId": "d0893d7a-1393-5f59-bc5c-caae6ed7077d",
+          "senseId": "review",
+          "root": "cred",
+          "definition": "Amazing or very hard to believe.",
+          "sentence": "The tale of a flying horse was incredible.",
+          "targetTokenIndex": 7
+        },
+        {
+          "word": "television",
+          "wordId": "d1551f2e-1758-5ecc-8076-679b16cfd265",
+          "senseId": "legacy-sense:d1551f2e-1758-5ecc-8076-679b16cfd265",
+          "root": "vis",
+          "definition": "A device or service that shows programmes with sound and moving pictures.",
+          "sentence": "We watched wildlife on television.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "vegetate",
+          "wordId": "d4a9896e-b6ce-48f4-bc86-0a4a9b1aa531",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "To grow or live as a plant.",
+          "sentence": "Some plants vegetate throughout the winter.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "infrastructure",
+          "wordId": "d7a662fa-726b-4a2e-8482-ef11974465d5",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "The basic systems a place needs, such as roads, water pipes and power supplies.",
+          "sentence": "The town needs better infrastructure.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "innumerable",
+          "wordId": "d9186696-d5c3-4441-8713-1e8ace37fbe8",
+          "senseId": "numer-family",
+          "root": "numer",
+          "definition": "Too many to count, or so many that counting them would be very difficult.",
+          "sentence": "The beach was covered with innumerable shells.",
+          "targetTokenIndex": 5
+        },
+        {
+          "word": "invisible",
+          "wordId": "dab17452-f475-5ffc-96f8-cc9358e36abe",
+          "senseId": "review",
+          "root": "vis",
+          "definition": "Unable to be seen.",
+          "sentence": "The gas is invisible.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "initially",
+          "wordId": "dad20824-53da-428d-bce7-8ae2678956f9",
+          "senseId": "initi-family",
+          "root": "initi",
+          "definition": "At first; in the beginning.",
+          "sentence": "We initially planned to walk home.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "portable",
+          "wordId": "e5ce2b3a-8d07-4c12-ae01-47876829b9c9",
+          "senseId": "port-carry-adjective",
+          "root": "port",
+          "definition": "Easy to carry or move from place to place.",
+          "sentence": "The portable lamp fits in my bag.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "popular",
+          "wordId": "e7537e10-41ec-5c4e-8104-036773404488",
+          "senseId": "review",
+          "root": "popul",
+          "definition": "Liked or enjoyed by many people.",
+          "sentence": "The popular game was enjoyed by nearly everyone in the class.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "supervision",
+          "wordId": "e98fa084-2a8e-5919-911b-6fc7a45d3f27",
+          "senseId": "review",
+          "root": "vis",
+          "definition": "Watching someone or something carefully to keep them safe or guide them.",
+          "sentence": "Children need adult supervision.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "unify",
+          "wordId": "eb45de8f-8499-4878-812e-7908d1655d91",
+          "senseId": "un-family",
+          "root": "un",
+          "definition": "To bring separate people or things together to make one whole.",
+          "sentence": "The new plan will unify the two groups.",
+          "targetTokenIndex": 4
+        },
+        {
+          "word": "destruction",
+          "wordId": "edcda61f-a29a-45ad-a1de-8faf841a1463",
+          "senseId": "struct-family",
+          "root": "struct",
+          "definition": "The act or result of damaging something so badly that it is ruined.",
+          "sentence": "The storm caused destruction in the town.",
+          "targetTokenIndex": 3
+        },
+        {
+          "word": "opposition",
+          "wordId": "ee5c74c3-fc3d-44bd-a202-d65f2eb11ff7",
+          "senseId": "posit-family",
+          "root": "posit",
+          "definition": "Strong disagreement with someone or something, shown in words or actions.",
+          "sentence": "There was opposition to closing the park.",
+          "targetTokenIndex": 2
+        },
+        {
+          "word": "numeracy",
+          "wordId": "f79c9b54-a226-4312-859b-0b190ea3c7b7",
+          "senseId": "numer-family",
+          "root": "numer",
+          "definition": "The skill of understanding numbers and using them to solve everyday problems.",
+          "sentence": "Good numeracy helps us work out the total cost.",
+          "targetTokenIndex": 1
+        },
+        {
+          "word": "vegetables",
+          "wordId": "fd7e1ca6-41e8-4fd3-b8ef-5327be8fed38",
+          "senseId": "veget-family",
+          "root": "veget",
+          "definition": "Plants or parts of plants that people eat as food.",
+          "sentence": "We grow vegetables in our garden.",
+          "targetTokenIndex": 2
+        }
+      ]
+    }
+  }
+}
