@@ -207,7 +207,9 @@ export default async function LessonUpdates({ searchParams }: {
         {params.error&&<p role="alert">{params.error}</p>}
         <p>Each root family needs at least two reviewed words. Lessons use five or six words across one or two families, with one tree page per family. Existing lessons keep their saved content.</p>
         <table className="w-full text-left text-sm"><thead><tr><th>Root</th><th>Meaning</th><th>Ready words</th><th>Family status</th></tr></thead><tbody>{latinPreview.familySummary.map(f=><tr key={f.familyKey}><td>{f.root}</td><td>{f.meaning}</td><td>{f.ready} of {f.candidates}</td><td>{f.ready>=2?"Ready for combined lessons":"Needs at least two reviewed members"}</td></tr>)}</tbody></table>
-        {latinPreview.publication?<form action={publishLatinRootWorkbook}><input type="hidden" name="preview_hash" value={latinPreview.publication.previewHash}/><input type="hidden" name="head_id" value={latinPreview.headId??""}/><p>{latinPreview.publication.wordCount} ready words in {latinPreview.publication.familyCount} eligible families will be published.</p><ActionSubmitButton className={button} pendingLabel="Publishing reviewed roots…">Publish reviewed Latin root pool</ActionSubmitButton></form>:<p role="status">{latinPreview.publicationError}</p>}
+        {latinPreview.publication?latinPreview.currentReleaseKey===latinPreview.publication.pkg.manifest.releaseKey
+          ? <p role="status">The published Latin root pool is up to date. {latinPreview.publication.wordCount} words are already available in {latinPreview.publication.familyCount} families.</p>
+          : <form action={publishLatinRootWorkbook}><input type="hidden" name="preview_hash" value={latinPreview.publication.previewHash}/><input type="hidden" name="head_id" value={latinPreview.headId??""}/><p>The updated pool will contain {latinPreview.publication.wordCount} compatible words in {latinPreview.publication.familyCount} families, including words already live.</p><ActionSubmitButton className={button} pendingLabel="Publishing reviewed roots…">Publish reviewed Latin root pool</ActionSubmitButton></form>:<p role="status">{latinPreview.publicationError}</p>}
       </section>}
       {schwaSkill && schwaQueue && <div className="space-y-4">
         {params.published && <p role="status">{params.published} words published. Passing words are Active in ADLE.</p>}
@@ -324,10 +326,10 @@ export default async function LessonUpdates({ searchParams }: {
           <ActionSubmitButton className={button} pendingLabel="Publishing adjective sets…">Publish ready adjective sets</ActionSubmitButton>
         </form>}
       </section>}
-      <ul className="divide-y divide-[var(--border)]">{specialist.rows.filter(row => !draftWordIds.has(row.id)).map(row => <li key={row.id} className="py-2">
+      {!latinRoots&&<ul className="divide-y divide-[var(--border)]">{specialist.rows.filter(row => !draftWordIds.has(row.id)).map(row => <li key={row.id} className="py-2">
         <Link className="font-semibold underline" href={row.href}>{row.word}</Link>
         <p className="text-sm">{row.note}</p>
-      </li>)}</ul>
+      </li>)}</ul>}
     </section>}
     {base && base.excluded.length > 0 && <details className={card}>
       <summary className="cursor-pointer font-semibold">Not eligible for this lesson ({base.excluded.length})</summary>
