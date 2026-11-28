@@ -3,6 +3,8 @@ import { selectableLearningItems, type LearningItemFact } from "../learning-item
 import { validateLatinRootLesson, type LatinRootLessonContent, type LatinRootLessonWord } from "./latin-root-lesson";
 
 import { latinRootWordBlocker, type CanonicalLatinRootFamily, type CanonicalLatinRootWord } from "./latin-root-word-facts";
+import type { LatinRootPartRole } from "./latin-root-morphology";
+import type { Transformation } from "@/lib/teaching-dictionary-manager/transformations";
 export { latinRootWordBlocker, type CanonicalLatinRootFamily, type CanonicalLatinRootWord } from "./latin-root-word-facts";
 
 export const LATIN_ROOT_SKILL = "D4_MOR_ROOTS_COMMON_LATIN_ROOTS" as const;
@@ -95,7 +97,9 @@ export function prepareCanonicalLatinRootLesson(input: {
     return { id: key, root: family.root, meaning: family.meaning, origin: family.origin as "Latin" | "Latin-derived",
       words: selected.filter(word => word.familyKey === key).map((word): LatinRootLessonWord => ({
         id: word.canonicalWordId, word: word.spelling, meaning: word.definition,
-        parts: word.parts.map(part => ({ text: part.surfaceText, role: part.kind as "prefix" | "root" | "suffix", meaning: part.kind === "root" ? family.meaning : part.gloss })),
+        familyRootPartId:word.componentPartId,wordSum:word.wordSum,transformations:word.transformations as Transformation[],
+        parts: word.parts.map(part => ({ id:part.id,sourceText:part.sourceText,text:part.surfaceText,role:part.kind as LatinRootPartRole,
+          meaning:part.id===word.componentPartId ? family.meaning : part.kind==="connector" ? part.gloss||"linking vowel; no separate meaning" : part.gloss })),
         sentence: word.sentence, target: targetByWord.has(word.canonicalWordId), ...(word.sentenceRecordingSrc ? { recordingSrc: word.sentenceRecordingSrc } : {}),
       })) };
   }) };

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
-import type { LatinRootLessonFamily } from "@/lib/adle/morphology/latin-root-lesson";
+import { latinRootFamilyPartIndex, latinRootPartSource, latinRootWordSum, type LatinRootLessonFamily } from "@/lib/adle/morphology/latin-root-lesson";
 import { latinRootTreeBuildModel } from "@/lib/adle/morphology/latin-root-tree-build";
 import { orderedBuildTargetIsCorrect, useOrderedBuildEngine, type OrderedBuildSnapshot } from "@/components/adle/activities/shared/ordered-build-engine";
 import { DraggableTile } from "@/components/adle/activities/shared/draggable-tile";
@@ -50,7 +50,8 @@ export function LatinRootFamilyTree({ family, familyIndex, familyCount, initialS
     const correct = orderedBuildTargetIsCorrect(model.targets.find(target => target.id === wordId)!, placements);
     let nextSlot = 0;
     const parts = word.parts.map(part => {
-      if (part.role === "root") return part;
+      if (correct) return {text:latinRootPartSource(part)===part.text ? part.text : `${latinRootPartSource(part)} → ${part.text}`,meaning:part.meaning};
+      if (part.id && part.id===word.familyRootPartId || !word.familyRootPartId && part.role==="root") return {...part,text:latinRootPartSource(part)};
       const pieceId = placements[nextSlot++];
       return model.pieces.find(piece => piece.id === pieceId)!;
     });
@@ -60,17 +61,22 @@ export function LatinRootFamilyTree({ family, familyIndex, familyCount, initialS
   }
   function explore(wordId: string) {
     setActiveId(wordId);
-    setFeedback(completed.includes(wordId) ? { wordId, correct: true, parts: family.words.find(word => word.id === wordId)!.parts } : null);
+    if (completed.includes(wordId)) check(wordId,engine.snapshot.placements[wordId]);
+    else setFeedback(null);
   }
   return <section className={styles.familyPage} aria-label={`${family.root} word family`}>
     <div className={styles.familyHeading}><h2>Build the {family.root.toUpperCase()} family</h2><p>Family {familyIndex + 1} of {familyCount} · {completed.length} of {family.words.length} words built</p></div>
     <div className={styles.treeWorkspace}>
       <aside className={styles.builderPanel} aria-label="Word builder">
-        <h3>Word-part bank</h3><p>Drag a part to a branch space, or select a part and tap its space. Match the branch’s meaning.</p>
+        <h3>Word-part bank</h3><p>Drag a part to a space, or select it and tap. You can add another root, a base or a linking vowel. The family root stays on the tree.</p>
         <div className={styles.partBank} aria-label="Available word parts">{bank.map(piece => <DraggableTile key={piece.id} id={piece.id} text={piece.text} label={`Select ${piece.text}`} role={piece.role} selected={selected?.text === piece.text && selected?.role === piece.role} recallNeutral muted onSelect={id => { engine.selectPiece(id); setAnnouncement("Now choose a space on the branch with the matching meaning."); }} onDrop={pointerDrop} />)}</div>
         <div className={styles.activeBranch}><strong>Branch {family.words.indexOf(activeWord) + 1}</strong><p>{activeWord.meaning}</p>{!completed.includes(activeId) && placed.some(Boolean) && <button type="button" className="brand-secondary-btn" onClick={() => { engine.resetTarget(activeId); setFeedback(null); }}>Clear branch</button>}</div>
         <div className={styles.partFeedback} role="status" data-adie-inline="off">
-          {feedback ? <><strong>{feedback.correct ? "Correct!" : "Not quite — look at the parts."}</strong><dl>{feedback.parts.map((part, index) => <div key={index}><dt>{part.text}</dt><dd>{part.meaning}</dd></div>)}</dl>{feedback.correct && <HearWordButton muted={muted} word={family.words.find(word => word.id === feedback.wordId)!.word} label="Hear word" />}</> : <p>Fill a branch’s spaces to reveal the meaning of each part.</p>}
+          {feedback ? <><strong>{feedback.correct ? "Correct!" : "Not quite — look at the parts."}</strong>
+            {feedback.correct && <p data-word-sum>{latinRootWordSum(family.words.find(word=>word.id===feedback.wordId)!)}</p>}
+            <dl>{feedback.parts.map((part, index) => <div key={index}><dt>{part.text}</dt><dd>{part.meaning}</dd></div>)}</dl>
+            {feedback.correct && family.words.find(word=>word.id===feedback.wordId)!.transformations?.map(change=><details key={change.sourcePartId} data-spelling-change><summary>{change.sourceText} → {change.surfaceText}: why?</summary><p>{change.explanation}</p></details>)}
+            {feedback.correct && <HearWordButton muted={muted} word={family.words.find(word => word.id === feedback.wordId)!.word} label="Hear word" />}</> : <p>Fill a branch’s spaces to reveal the meaning of each part.</p>}
         </div>
         <p className="sr-only" aria-live="polite">{announcement}</p>
       </aside>
@@ -84,7 +90,9 @@ export function LatinRootFamilyTree({ family, familyIndex, familyCount, initialS
               <p className={styles.branchMeaning}>{word.meaning}</p>
               {done ? <button type="button" className={styles.builtWord} aria-label={`Explore ${word.word}`} onClick={() => explore(word.id)}>{word.word}<span aria-hidden="true"> ✓</span></button> : <div className={styles.branchParts} aria-label={`Branch ${index + 1} word box`}>
                 {word.parts.map((part, partIndex) => {
-                  if (part.role === "root") return <span key={partIndex} className={styles.fixedRoot}>{family.root}</span>;
+                  if (partIndex === latinRootFamilyPartIndex(word)) return model.targets.find(t=>t.id===word.id)!.expectedPieceIds.length
+                    ? <span key={partIndex} className={styles.fixedRoot}>{latinRootPartSource(part)}</span>
+                    : <button key={partIndex} type="button" className={styles.fixedRoot} aria-label={`Build ${word.word}`} onClick={()=>{setActiveId(word.id);check(word.id,[]);}}>{latinRootPartSource(part)}</button>;
                   const slot = partSlot++;
                   const pieceId = engine.snapshot.placements[word.id][slot];
                   const piece = model.pieces.find(candidate => candidate.id === pieceId);

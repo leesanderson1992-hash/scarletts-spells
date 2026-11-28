@@ -3,7 +3,7 @@ import type { LatinRootLessonContent, LatinRootLessonWord } from "./latin-root-l
 /** Introduction examples only; these do not add assessed or assigned words. */
 export function latinRootWordSums(content: LatinRootLessonContent, includeIllustrativeExamples = true) {
   const family = content.families[0];
-  const examples = (includeIllustrativeExamples ? family.words.slice(0, 4) : family.words).map(({ word, meaning, parts }) => ({ word, meaning, parts }));
+  const examples: Pick<LatinRootLessonWord,"word"|"meaning"|"parts"|"wordSum"|"transformations">[] = (includeIllustrativeExamples ? family.words.slice(0, 4) : family.words).map(({ word, meaning, parts, wordSum, transformations }) => ({ word, meaning, parts, wordSum, transformations }));
   if (includeIllustrativeExamples && family.root === "port") {
     const additions: Pick<LatinRootLessonWord, "word" | "meaning" | "parts">[] = [
       { word: "deport", meaning: "Officially send someone out of a country", parts: [{ text: "de", meaning: "away", role: "prefix" }, { text: "port", meaning: "carry", role: "root" }] },

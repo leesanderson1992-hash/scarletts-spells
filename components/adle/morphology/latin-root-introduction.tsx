@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties } from "react";
-import type { LatinRootLessonContent } from "@/lib/adle/morphology/latin-root-lesson";
+import { latinRootPartSource, type LatinRootLessonContent } from "@/lib/adle/morphology/latin-root-lesson";
 import { latinRootTeachingPages } from "@/lib/adle/morphology/latin-root-teaching-pages";
 import { latinRootWordSums } from "@/lib/adle/morphology/latin-root-introduction";
 import { playInteractionSound } from "@/components/adle/activities/shared/sound";
@@ -16,6 +16,7 @@ export function LatinRootIntroduction({ content, muted, onPageChange, onComplete
   const focus = useRef<HTMLElement>(null);
   const reading = latinRootTeachingPages(content).pages[slide];
   const sums = latinRootWordSums(content, !canonicalContentOnly);
+  const extendedSums=sums.some(word=>word.parts.some(p=>p.role==="connector"||p.role==="base")||word.parts.filter(p=>p.role==="root").length>1);
   const reveal = slide === 3 || slide === 5;
   const spell = slide === 3 ? "LUMOS" : "EXPELLIARMUS";
   function move(next: number) {
@@ -40,13 +41,15 @@ export function LatinRootIntroduction({ content, muted, onPageChange, onComplete
         <div className={`${styles.introCopy} ${slide === 0 ? `base-word-intro-copy ${styles.introTextBox} ${styles.welcomeTextBox}` : ""}`}>{reading.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
         {slide === 1 ? <>
           <div className={`base-word-maths-panel ${styles.spellingMathsPanel}`}><p className={styles.introTotal}><strong>{content.families[0].root.toUpperCase()} = {content.families[0].meaning.toUpperCase()}</strong> · One root, {sums.length} family words!</p>
-          <table className={styles.wordSums} aria-label="Latin-root spelling maths"><thead><tr>{["Prefix", "Root", "Suffix", "= Whole word"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          {extendedSums&&<p>A linking vowel joins parts without adding its own meaning. Another root or base brings its own meaning.</p>}
+          {sums.some(word=>word.transformations?.length)&&<p>Build with the original parts. Some letters change when they join. The arrow shows the spelling used in the word.</p>}
+          {extendedSums ? <table className={styles.wordSums} aria-label="Latin-root spelling maths"><thead><tr><th scope="col">Word parts, in order</th><th scope="col">Whole word</th></tr></thead><tbody>{sums.map(word=><tr key={word.word}><td><div className={styles.sumPart}>{word.parts.map((part,index)=><div key={part.id??index}>{index>0&&<span aria-hidden="true"> + </span>}<strong>{latinRootPartSource(part)}{latinRootPartSource(part)!==part.text?` → ${part.text}`:""}</strong><small>{part.role}: {part.meaning}</small></div>)}</div>{word.transformations?.map(change=><details key={change.sourcePartId}><summary>{change.sourceText} → {change.surfaceText}: why?</summary><p>{change.explanation}</p></details>)}</td><td><strong>{word.word}</strong><small>{word.meaning}</small></td></tr>)}</tbody></table> : <table className={styles.wordSums} aria-label="Latin-root spelling maths"><thead><tr>{["Prefix", "Root", "Suffix", "= Whole word"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
             <tbody>{sums.map(word => <tr key={word.word}>{(["prefix", "root", "suffix"] as const).map((role, index) => {
               const parts = word.parts.filter(part => part.role === role);
               return <td key={role}><div className={styles.sumPart}>{index > 0 && parts.length > 0 && (role === "suffix" || word.parts.some(part => part.role === "prefix")) ? <span className={styles.sumOperator} aria-hidden="true">+</span> : null}
-                {parts.length ? parts.map(part => <div key={part.text}><strong>{part.text}</strong><small>{part.meaning}</small></div>) : <div><span aria-label={`No ${role}`}>—</span><small>no {role}</small></div>}</div></td>;
+                {parts.length ? parts.map(part => <div key={part.text}><strong>{latinRootPartSource(part)}{latinRootPartSource(part)!==part.text?` → ${part.text}`:""}</strong><small>{part.meaning}</small></div>) : <div><span aria-label={`No ${role}`}>—</span><small>no {role}</small></div>}</div></td>;
             })}<td><div className={styles.sumPart}><span className={styles.sumOperator} aria-hidden="true">=</span><strong>{word.word}</strong><small>{word.meaning}</small></div></td></tr>)}</tbody>
-          </table></div>
+          </table>}</div>
         </> : null}
       </> : reveal ? <div className={`base-word-long-panel ${styles.introReveal} ${styles.magicTeachingPanel}`} key={cast} data-intro-spell-reveal>
         <div className={styles.introBurst} style={{ "--spell-length": spell.length } as CSSProperties}><h2>{spell}!</h2>

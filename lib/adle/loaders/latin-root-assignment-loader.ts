@@ -4,7 +4,7 @@ import type { LearningItemFact } from "../learning-items";
 import { activationAllowsChild } from "../route-activation-scope";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import { LATIN_ROOT_SKILL, prepareCanonicalLatinRootLesson } from "../morphology/latin-root-canonical";
-import { latinRootDictionaryProjection, latinRootTeachingAuthority, type LatinRootDictionaryClosure } from "../morphology/latin-root-release";
+import { latinRootDictionaryProjection, latinRootTeachingAuthoritySupported, type LatinRootDictionaryClosure } from "../morphology/latin-root-release";
 import { compileLatinRootSnapshotV3 } from "../morphology/latin-root-snapshot";
 import { loadCanonicalLatinRootFacts } from "./latin-root-canonical-loader";
 
@@ -45,7 +45,7 @@ export async function prepareLatinRootAssignment(input: {
     .eq("id", teachingDependency.authority_id).single();
   if (teaching.error || teaching.data.semantic_fingerprint !== teachingDependency.semantic_fingerprint ||
     fingerprintSnapshotValue(teaching.data.semantic_projection) !== teaching.data.semantic_fingerprint ||
-    fingerprintSnapshotValue(teaching.data.semantic_projection.teaching) !== fingerprintSnapshotValue(latinRootTeachingAuthority())) return blocked("latin_root_teaching_template_changed");
+    !latinRootTeachingAuthoritySupported(teaching.data.semantic_projection.teaching)) return blocked("latin_root_teaching_template_changed");
   const authority = await input.client.from("adle_curriculum_dependency_authorities").select("semantic_projection,semantic_fingerprint,authority_type,schema_version")
     .eq("id", closureDependency.authority_id).single();
   if (authority.error || authority.data.authority_type !== "teaching_dictionary_closure" || authority.data.schema_version !== 1 ||

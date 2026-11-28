@@ -1,0 +1,60 @@
+{
+  "approvedAt": "2026-11-28",
+  "approval": "Owner instructed extending the Latin lesson to teach approved spelling changes, linking vowels, multiple roots and roots combined with a base. Publish only complete, sense-selected, reviewed words in the approved Latin families. Preserve exclusions, rollout scope and previous assignments.",
+  "environments": {
+    "staging": {
+      "packageSha256": "5ae2493d97ed1f81e3127601c09ac3c21e9dad9916fbe5d7329c1f2e258dffa1",
+      "wordCount": 90,
+      "familyCount": 14,
+      "newlyEligible": [
+        "credibility",
+        "initialisation",
+        "initiator",
+        "uninitiated",
+        "population",
+        "composer",
+        "proposal",
+        "composite",
+        "ascribe",
+        "transcribe",
+        "socialisation",
+        "sociology",
+        "unicellular",
+        "unicorn",
+        "unicycle",
+        "unification",
+        "unilateral",
+        "universal",
+        "universe"
+      ]
+    },
+    "production": {
+      "packageSha256": "063723a033ae22bff51d217af745b08812c48ce8abc754ce564e88f701c8938c",
+      "wordCount": 98,
+      "familyCount": 15,
+      "newlyEligible": [
+        "credibility",
+        "incredibly",
+        "initialisation",
+        "initiator",
+        "uninitiated",
+        "population",
+        "composer",
+        "proposal",
+        "composite",
+        "ascribe",
+        "transcribe",
+        "socialisation",
+        "sociology",
+        "unicellular",
+        "unicorn",
+        "unicycle",
+        "unification",
+        "unilateral",
+        "universal",
+        "universe",
+        "supervise"
+      ]
+    }
+  }
+}

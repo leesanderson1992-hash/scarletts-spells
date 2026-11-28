@@ -36,27 +36,12 @@ export function latinRootReviewFeedback(bundle: MultiSenseCsvBundle | undefined,
   const messages:Record<string,string>={root_family_not_approved_latin:"The selected family needs an approved Latin origin.",
     word_meaning_or_parts_not_reviewed:"Approve this meaning and its word parts.",meaning_sentence_target_invalid:"Add a full dictation sentence containing this word once and set its exact position.",
     word_definition_pronunciation_or_sum_missing:"Complete the meaning, British IPA and word sum.",
-    unsupported_or_incomplete_reviewed_word_parts:"Review the explicit root, prefix/suffix meanings and spelling. This lesson currently needs unchanged, joined word parts.",
+    unsupported_or_incomplete_reviewed_word_parts:"Review the explicit root, prefix/suffix meanings and spelling. Keep the reviewed underlying forms and the letters visible in the word.",
     reviewed_root_component_mismatch:"The linked component must be the family's explicit root. Preserve existing Base analyses; review nested roots or alternate root forms separately.",
-    reviewed_word_joins_invalid:"Review the joins between each word part."};
+    reviewed_word_joins_invalid:"Review the joins between each word part.",
+    reviewed_spelling_change_invalid:"Review each spelling change: link it to the correct part, keep its underlying and visible forms, and include the approved explanation."};
   const issues=blocker?[messages[blocker]??blocker]:[];
   const lessonDevelopment: string[] = [];
-  if(blocker==="unsupported_or_incomplete_reviewed_word_parts" || blocker==="reviewed_root_component_mismatch" && analysis.parts.filter(p=>p.kind==="root").length>1){
-    const specific:string[]=[];
-    if(analysis.transformations.length) specific.push(`The reviewed sum includes a spelling change (${analysis.transformations.map(t=>`${t.sourceText} → ${t.surfaceText}`).join("; ")}). The lesson needs support for this change; keep the approved dictionary analysis.`);
-    const connectors=analysis.parts.filter(p=>p.kind==="connector");
-    if(connectors.length) specific.push(`The reviewed sum uses a linking vowel (${connectors.map(p=>p.sourceText).join(", ")}). The lesson needs connector support.`);
-    const roots=analysis.parts.filter(p=>p.kind==="root");
-    if(roots.length>1) specific.push(`The reviewed sum contains multiple roots (${roots.map(p=>p.sourceText).join(" + ")}). The lesson needs support for more than one root in a word.`);
-    const bases=analysis.parts.filter(p=>p.kind==="base");
-    if(bases.length && roots.length) specific.push(`The reviewed sum includes another base (${bases.map(p=>p.sourceText).join(", ")}) alongside the root. The lesson needs support for this combination; keep the approved analysis.`);
-    if(bases.length && !roots.length) issues.push(`The reviewed sum uses the base ${bases.map(p=>p.sourceText).join(", ")}. Preserve this analysis; add a separate reviewed root analysis if this word should join the Latin lesson.`);
-    if(specific.length) { issues.splice(0,1); lessonDevelopment.push(...specific); }
-    if (analysis.parts.some(p=>!p.sourceText.trim() || !p.surfaceText.trim() || !["root","connector"].includes(p.kind) && !p.gloss?.trim()))
-      issues.push("Complete each word part's underlying form, visible letters and meaning.");
-    if (analysis.parts.map(p=>p.surfaceText).join("") !== bundle.displayWord)
-      issues.push("Correct the visible word parts so they reproduce the word's spelling.");
-  }
   if(!pronunciation?.spokenSyllableCount||!pronunciation.stressPattern?.trim())issues.push("Complete British spoken syllable count and stress.");
   return { spreadsheetFixes: issues, lessonDevelopment };
 }

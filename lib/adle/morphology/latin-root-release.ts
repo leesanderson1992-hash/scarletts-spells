@@ -14,7 +14,15 @@ export function latinRootTeachingAuthority() {
   return { pages: latinRootTeachingPages({ id: "shared", families: [] }).pages,
     guide: LATIN_ROOT_INTRO_GUIDE, wordCount: [5, 6], familyCount: [1, 2],
     reflectionPrompt: "How did finding the Latin root help you understand or spell a word?",
-    creativeEndings: ["o", "os", "is", "um"], version: "latin_root_word_lab:v1" };
+    creativeEndings: ["o", "os", "is", "um"], wordPartSupport:["reviewed_spelling_changes","connectors","multiple_roots","root_and_base"], version: "latin_root_word_lab:morphology_v2" };
+}
+/** The renderer also supports the exact earlier template while a pool is being upgraded. */
+export function latinRootTeachingAuthoritySupported(value: unknown): boolean {
+  if (!value || typeof value!=="object") return false;
+  const current=latinRootTeachingAuthority();
+  const legacy:Partial<typeof current>={...current};
+  delete legacy.wordPartSupport;
+  return [current,{...legacy,version:"latin_root_word_lab:v1"}].some(authority=>fingerprintSnapshotValue(authority)===fingerprintSnapshotValue(value));
 }
 export function buildLatinRootReleasePackage(input: {
   releaseKey: string; approvalRefs: string[]; families: readonly CanonicalLatinRootFamily[];
