@@ -69,3 +69,44 @@ pronunciation rows were read back from native Sheets. The local workbooks
 were rendered and all four native tabs were visually checked. No Scribe
 word, sense, family, micro-skill assignment or lesson release was written.
 Working files: `outputs/scribe-family-import-20261128/`.
+
+## Scribe approval and import
+
+The owner subsequently approved the Scribe sheet and instructed upload. The
+fresh native Sheets readback is stored in
+`data/teaching-dictionary/scribe-family-owner-review-2026-11-28.json`.
+Spreadsheet conversion had turned the blank root pronunciation count and
+dictation target index into numeric zeros. Only those two cells (Meanings CSV
+D7 and M7) were cleared and read back before parsing; meanings, IPA for ordinary
+words and word parts were unchanged.
+
+`scripts/import-reviewed-scribe-family-20261128.mts` created approved Latin
+bound-root family `scribe_root_root_base_family`, anchored to root meaning
+**To write** in word `9aaaf32b-7c3c-4f4e-88b4-8863ffa15dc6`. The same spelling
+holds the separately reviewed person-noun, with its own base analysis,
+pronunciation and sentence. That noun was not forced into the root family.
+
+Six prefixed meanings are linked: inscribe, describe, prescribe, subscribe,
+transcribe and ascribe. Describe retains existing word ID
+`a05bb161-1066-5a10-ab6d-28f7108cc2e0`; six new spellings were created, for seven
+spellings and eight reviewed meanings in total. All approved IPA, counts,
+stress, sentences, divisions, notes and age/frequency/complexity bands were
+saved. Approved prefix glosses were registered through the existing affix
+review function, with assertions that no previous reviewed choices disappeared.
+Ascribe and transcribe retain the explicitly approved historical changes.
+
+Staging rollback and application, authenticated staging page load/reload and
+Production rollback passed before Production application. A rollback retry
+recognised all seven existing words without creating duplicates. Assertions
+verified eight sense payloads, six current memberships, automatic Common Latin
+roots classification, all metadata, preserved veget memberships and unchanged
+Latin lesson activation. TypeScript and targeted operator-script lint passed.
+This is a dictionary content import, not a new lesson-pool publication or
+application deployment. Receipts: `outputs/scribe-family-import-20261128/`.
+
+The Google Sheet now records import completion and keeps its CSV tabs as the
+approved source snapshot. Further edits should begin with a fresh export.
+Production browser checks loaded and reloaded scribe and ascribe, confirmed
+separate approved root/noun meanings, Latin origin, and ascribe's family link
+and word sum. The updated native Google Overview was visually checked and
+left open with its imported statuses.
