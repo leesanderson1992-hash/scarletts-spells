@@ -1,4 +1,5 @@
 import {isLatinRootReviewSkill} from "./latin-root-review";
+import type { LatinRootWorkbookReview } from "./latin-root-review-groups";
 import { CUT_SOURCES } from "./schwa-syllables";
 import type { WorkbookPartPrefill } from "./review-workbook-part-prefill";
 import { isSchwaWorkbookSkill, SCHWA_WORKBOOK_FIELDS, SCHWA_SYLLABLE_FIELDS, type SchwaWorkbookFacts } from "./weak-vowel-workbook";
@@ -33,11 +34,13 @@ const prefixMeaningKey = "prefix_meaning_group";
 const partIndexes = Array.from({ length: FLAT_IMPORT_PART_LIMIT }, (_, index) => index + 1);
 const workbookPrefixParts = (row: Record<string, string>, allowed: readonly string[]) => partIndexes.filter(index =>
   row[`part_${index}_kind`] === "prefix" && allowed.includes(row[`part_${index}_underlying_form`]?.toLowerCase()));
-const workbookKeys = (skill: string) => isLatinRootReviewSkill(skill) ? [...reviewKeys.slice(0,4), "root_family_root", "root_family_origin", "root_family_meaning", ...reviewKeys.slice(4)] : isSchwaWorkbookSkill(skill) ? [...reviewKeys.slice(0, 3), "written_syllable_breakdown", ...reviewKeys.slice(3), ...SCHWA_WORKBOOK_FIELDS, "activity_cut_source"] : isCompoundWorkbookSkill(skill) ? [...reviewKeys, ...suffixFields, "component_to_whole_relationship"]
+const latinGuidanceKeys = ["lesson_review_status", "spreadsheet_fixes", "lesson_development", "publication_requirements"];
+const workbookKeys = (skill: string) => isLatinRootReviewSkill(skill) ? [...reviewKeys.slice(0,4), "root_family_root", "root_family_origin", "root_family_meaning", ...latinGuidanceKeys, ...reviewKeys.slice(4)] : isSchwaWorkbookSkill(skill) ? [...reviewKeys.slice(0, 3), "written_syllable_breakdown", ...reviewKeys.slice(3), ...SCHWA_WORKBOOK_FIELDS, "activity_cut_source"] : isCompoundWorkbookSkill(skill) ? [...reviewKeys, ...suffixFields, "component_to_whole_relationship"]
   : isSuffixReviewSkill(skill) ? [...reviewKeys, ...suffixFields]
   : isPrefixWorkbookSkill(skill) ? [...reviewKeys.slice(0, 4), prefixMeaningKey, ...reviewKeys.slice(4)] : reviewKeys;
 const hidden = new Set(["canonical_word_id", "source_sense_reviewed_at", "sense_id", "pronunciation_id"]);
 const label = (key: string) => ({
+  lesson_review_status:"Review status (read only)", spreadsheet_fixes:"Fix in spreadsheet", lesson_development:"Needs lesson development", publication_requirements:"Other publishing requirements",
   root_family_root:"Associated root",root_family_origin:"Family origin (read only)",root_family_meaning:"Root meaning (read only)",
   written_syllable_breakdown: "Dictionary spoken syllable divisions", activity_cut_source: "Activity cut source", activity_syllables: "Alternative activity divisions (optional)", spoken_syllable_count: "Spoken syllable count",
   display_word: "Word", definition: "Meaning", family_key: "Word family",
@@ -48,12 +51,13 @@ const workbookLabel = (skill: string, key: string) => key === prefixMeaningKey ?
 export async function buildReviewWorkbook(input: { skill: string; title: string; bundles: MultiSenseCsvBundle[];
   notes: ReadonlyMap<string, string>; rootReviewFacts?: ReadonlyMap<string,{root:string;origin:string;meaning:string}>; families: ReadonlyMap<string, string[]>;
   wordPartPrefills?: ReadonlyMap<string, WorkbookPartPrefill>; rootFamilyOptions?: readonly string[];
-  schwaFacts?: ReadonlyMap<string, SchwaWorkbookFacts>; compoundFacts?: ReadonlyMap<string, CompoundWorkbookFacts>; suffixFacts?: ReadonlyMap<string, SuffixWorkbookFacts>; requestedSenses?: ReadonlyMap<string, string | null> }) {
+  schwaFacts?: ReadonlyMap<string, SchwaWorkbookFacts>; compoundFacts?: ReadonlyMap<string, CompoundWorkbookFacts>; suffixFacts?: ReadonlyMap<string, SuffixWorkbookFacts>; requestedSenses?: ReadonlyMap<string, string | null>;
+  latinRootReview?: ReadonlyMap<string, LatinRootWorkbookReview> }) {
   const keys = workbookKeys(input.skill);
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet(sheetName, { views: [{ state: "frozen", xSplit: 1, ySplit: headerRow }] });
-  sheet.columns = keys.map(key => ({ key, width: key === "definition" || key === "needs_review" || key === "written_syllable_breakdown" ? 43
-    : key === "family_key" || key === "dictation_sentence" ? 36 : 23, hidden: hidden.has(key) || isHomophoneReviewSkill(input.skill) && ["family_key", "component_part_id", "relationship_kind"].includes(key) }));
+  sheet.columns = keys.map(key => ({ key, width: ["spreadsheet_fixes", "lesson_development", "publication_requirements"].includes(key) ? 54 : key === "definition" || key === "needs_review" || key === "written_syllable_breakdown" ? 43
+    : key === "family_key" || key === "dictation_sentence" ? 36 : 23, hidden: hidden.has(key) || isLatinRootReviewSkill(input.skill) && key === "needs_review" || isHomophoneReviewSkill(input.skill) && ["family_key", "component_part_id", "relationship_kind"].includes(key) }));
   sheet.getCell("A1").value = input.title;
   sheet.getCell("A1").font = { bold: true, size: 15, color: { argb: "FF0F172A" } };
   sheet.getCell("A2").value = input.skill;
@@ -133,10 +137,21 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
       }
     }
     const rootFacts=input.rootReviewFacts?.get(entry.canonical_word_id);
-    const row = sheet.addRow({ ...entry, root_family_root:rootFacts?.root??"",root_family_origin:rootFacts?.origin??"",root_family_meaning:rootFacts?.meaning??"", ...input.schwaFacts?.get(entry.canonical_word_id), ...input.suffixFacts?.get(entry.canonical_word_id), component_to_whole_relationship: input.compoundFacts?.get(entry.canonical_word_id)?.componentToWholeRelationship ?? "", use_in_lesson: input.requestedSenses?.get(entry.canonical_word_id) === entry.sense_id ? "Yes" : "Review", needs_review: notes });
-    row.height = isLatinRootReviewSkill(input.skill)?Math.max(64,Math.min(190,Math.ceil(notes.length/40)*14+12)):32;
+    const latinReview=input.latinRootReview?.get(entry.canonical_word_id);
+    const row = sheet.addRow({ ...entry, root_family_root:rootFacts?.root??"",root_family_origin:rootFacts?.origin??"",root_family_meaning:rootFacts?.meaning??"", ...input.schwaFacts?.get(entry.canonical_word_id), ...input.suffixFacts?.get(entry.canonical_word_id), component_to_whole_relationship: input.compoundFacts?.get(entry.canonical_word_id)?.componentToWholeRelationship ?? "", use_in_lesson: latinReview?.status === "Excluded" ? "No" : input.requestedSenses?.get(entry.canonical_word_id) === entry.sense_id ? "Yes" : "Review", needs_review: notes,
+      lesson_review_status:latinReview?.status??"", spreadsheet_fixes:latinReview?.spreadsheetFixes.join("\n")??"",
+      lesson_development:latinReview?.lessonDevelopment.join("\n")??"", publication_requirements:latinReview?.publicationRequirements.join("\n")??"" });
+    const guidanceLength=latinReview?Math.max(...[latinReview.spreadsheetFixes,latinReview.lessonDevelopment,latinReview.publicationRequirements].map(items=>items.join("\n").length)):notes.length;
+    row.height = isLatinRootReviewSkill(input.skill)?Math.max(64,Math.min(350,Math.ceil(guidanceLength/50)*14+24)):32;
     row.alignment = { vertical: "middle", wrapText: true };
     addDropdowns(row);
+    if (latinReview) for (const key of latinGuidanceKeys) {
+      row.getCell(key).font = { color: { argb: "FF475569" } };
+      if (key === "lesson_development" && latinReview.lessonDevelopment.length)
+        row.getCell(key).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFF4D6" } };
+      if (key === "spreadsheet_fixes" && latinReview.spreadsheetFixes.length)
+        row.getCell(key).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDEDF7" } };
+    }
     for (const key of partPrefill?.missingFields ?? []) {
       row.getCell(key).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDEDF7" } };
       row.getCell(key).note = partPrefill!.issues.join("\n");
@@ -210,6 +225,13 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Family relationship", "Selecting a family for a single base links that base. For words with multiple bases, specify the component part ID."],
     ["Dictation", "Use the word once. Count from zero for the target position. In She is caring for a sick bird, caring is position 2."],
     ["Existing facts", "Confirm any facts copied from older Dictionary or lesson records. Keep the hidden IDs and source revision supplied in the workbook."],
+  ]);
+  if (isLatinRootReviewSkill(input.skill)) guide.addRows([
+    ["Export scope", "The default export contains Needs attention words only. Already live, Ready to publish and Excluded are separate optional exports. Keep every meaning row for an exported word, even when only one meaning needs a lesson selection."],
+    ["Fix in spreadsheet", "Complete the listed facts using the existing fields and dropdowns. Choose Yes under Use in lesson for one reviewed teaching meaning. Choose No to leave a word out of this upload; No does not remove a saved lesson request or deassign the word."],
+    ["Needs lesson development", "These are limits of the current lesson, such as spelling changes, linking vowels or multiple roots. Keep the approved word analysis. Editing spreadsheet facts will not remove this limitation. A word can also have spreadsheet fixes to complete."],
+    ["Other publishing requirements", "These requirements include family size, combined lesson capacity and route availability. Adding reviewed family members can help capacity; enabling a route is an admin action. Uploading this workbook does not publish automatically."],
+    ["Review guidance", "Review status and the three action columns describe the export snapshot. They are ignored on upload and recalculated on the website after review. Family origin and root meaning are read-only context. Excluded exports start with No and stay excluded unless explicitly approved again."],
   ]);
   if (isCompoundWorkbookSkill(input.skill)) guide.addRows([
     ["Compound components", "Enter each whole component as a base, with its approved meaning. Use none, space or hyphen for every join. The visible parts and joins must reproduce the exact spelling."],
@@ -292,7 +314,10 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   const prefixWorkbook = isPrefixWorkbookSkill(skill) ? prefixWorkbooks[skill] : null;
   const legacyPrefixForm = skill === NEGATIVE_PREFIX_SKILL && sheet?.getCell(headerRow, 5).value === "Prefix form";
   const hasPrefixChoice = prefixWorkbook && (sheet?.getCell(headerRow, 5).value === workbookLabel(skill, prefixMeaningKey) || legacyPrefixForm);
-  const currentKeys = skill === UN_PREFIX_SKILL && !hasPrefixChoice ? reviewKeys : workbookKeys(skill);
+  const allKeys = skill === UN_PREFIX_SKILL && !hasPrefixChoice ? reviewKeys : workbookKeys(skill);
+  // Accept existing Latin files exported before status/action columns were added.
+  const legacyLatin = isLatinRootReviewSkill(skill) && sheet?.getCell(headerRow, 8).value !== label("lesson_review_status");
+  const currentKeys = legacyLatin ? allKeys.filter(key => !latinGuidanceKeys.includes(key)) : allKeys;
   const legacySchwa = isSchwaWorkbookSkill(skill) && sheet?.getCell(headerRow, currentKeys.length).value !== workbookLabel(skill, "activity_cut_source");
   const keys = legacySchwa ? currentKeys.filter(key => !(SCHWA_SYLLABLE_FIELDS as readonly string[]).includes(key)) : currentKeys;
   const matchesHeader = (key: string, value: unknown) => value === workbookLabel(skill, key)
@@ -306,6 +331,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     const row = sheet.getRow(index);
     if (!row.hasValues) continue;
     const entry = Object.fromEntries(keys.map((key, column) => {
+      if (isLatinRootReviewSkill(skill) && latinGuidanceKeys.includes(key)) return [key, ""];
       const value = row.getCell(column + 1).value;
       if (value !== null && typeof value !== "string" && typeof value !== "number")
         throw new Error(`Workbook row ${index} must contain plain text or numbers.`);

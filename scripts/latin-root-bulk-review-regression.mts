@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import ExcelJS from 'exceljs';
-import {latinRootReviewIssues,latinRootSpellingReviewEligible,LATIN_ROOT_REVIEW_SKILL} from '../lib/teaching-dictionary-manager/latin-root-review';
+import {latinRootReviewFeedback,latinRootReviewIssues,latinRootSpellingReviewEligible,LATIN_ROOT_REVIEW_SKILL} from '../lib/teaching-dictionary-manager/latin-root-review';
 import {buildReviewWorkbook,readReviewWorkbook} from '../lib/teaching-dictionary-manager/review-workbook';
 import {supportsReviewWorkbook} from '../lib/teaching-dictionary-manager/bulk-review-scope';
 import type {CanonicalLatinRootFamily} from '../lib/adle/morphology/latin-root-word-facts';
@@ -15,7 +15,7 @@ const root=structuredClone(bundle);root.senseSet.senses[0].partOfSpeech='root';a
 const noStress=structuredClone(bundle);noStress.senseSet.pronunciations[0].stressPattern='';assert(latinRootReviewIssues(noStress,'carry',[family]).some(i=>i.includes('stress')));
 const base=structuredClone(bundle);base.analyses[0].parts[0].kind='base';assert(latinRootReviewIssues(base,'carry',[family]).length);
 const wrongSentence=structuredClone(bundle);wrongSentence.senseSet.senses[0].dictationTargetTokenIndex=4;assert(latinRootReviewIssues(wrongSentence,'carry',[family]).length);
-const connector=structuredClone(bundle);connector.displayWord='uniform';connector.senseSet.senses[0]={...connector.senseSet.senses[0],id:'adjective',definition:'Having one appearance.',dictationSentence:'The tiles are uniform.',dictationTargetTokenIndex:3};connector.senseSet.senses.push({...connector.senseSet.senses[0],id:'noun',definition:'Matching clothing.'});
+const connector=structuredClone(bundle);connector.wordId='00000000-0000-4000-8000-000000000004';connector.displayWord='uniform';connector.senseSet.senses[0]={...connector.senseSet.senses[0],id:'adjective',definition:'Having one appearance.',dictationSentence:'The tiles are uniform.',dictationTargetTokenIndex:3};connector.senseSet.senses.push({...connector.senseSet.senses[0],id:'noun',definition:'Matching clothing.'});
 const unFamily={...family,familyKey:'synthetic-un',root:'un',meaning:'One'};
 const unAnalysis={...connector.analyses[0],familyKey:unFamily.familyKey,senseId:'adjective',parts:[{id:'root',kind:'root' as const,sourceText:'un',surfaceText:'un',gloss:'One',displayRange:{start:0,end:2}},{id:'link',kind:'connector' as const,sourceText:'i',surfaceText:'i',gloss:'link',displayRange:{start:2,end:3}},{id:'form',kind:'root' as const,sourceText:'form',surfaceText:'form',gloss:'Shape',displayRange:{start:3,end:7}}],wordSum:'un + i + form → uniform'};
 connector.analyses=[unAnalysis,{...unAnalysis,senseId:'noun'}];const connectorIssues=latinRootReviewIssues(connector,undefined,[unFamily]);assert(connectorIssues.some(i=>i.includes('Choose one')));assert(connectorIssues.some(i=>i.includes('connector support')));assert(connectorIssues.some(i=>i.includes('multiple roots')));
@@ -26,3 +26,45 @@ const bytes=await buildReviewWorkbook({skill:LATIN_ROOT_REVIEW_SKILL,title:'Comm
 const wb=new ExcelJS.Workbook();await wb.xlsx.load(bytes as unknown as ExcelJS.Buffer);const sheet=wb.getWorksheet('Words to review')!;const headers=sheet.getRow(3).values as string[];const col=(name:string)=>headers.indexOf(name);assert.equal(sheet.getRow(4).getCell(col('Word')).value,'portable');assert.equal(sheet.getRow(5).getCell(col('Meaning')).fill.type,'pattern');assert.equal(sheet.getRow(5).getCell(col('IPA')).fill.type,'pattern');
 const parsed=await readReviewWorkbook(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer,LATIN_ROOT_REVIEW_SKILL,{decisions:[],resolve:async()=>({key:family.familyKey,base:'port',meaning:'Carry',partOfSpeech:'root',kind:'bound_root'})});assert.equal(parsed.reviewSummary.selectedWords,1);assert(parsed.csv.includes(LATIN_ROOT_REVIEW_SKILL));assert(parsed.csv.includes(bundle.wordId));assert(!parsed.csv.includes('Family origin (read only)'));
 console.log('PASS: Latin workbook scope, origin/root/sense/pronunciation/target checks, missing-cell highlights, preserved IDs and selected-meaning round trip.');
+
+const mixedFeedback=latinRootReviewFeedback(connector,undefined,[unFamily]);
+assert.equal(mixedFeedback.spreadsheetFixes.length,1);assert(mixedFeedback.spreadsheetFixes[0].includes('Choose one'));
+assert.equal(mixedFeedback.lessonDevelopment.length,2);
+const developmentFeedback=latinRootReviewFeedback(secondaryBase,'adjective',[unFamily]);
+assert.deepEqual(developmentFeedback.spreadsheetFixes,[]);assert.equal(developmentFeedback.lessonDevelopment.length,2);
+const missingPartsFeedback=latinRootReviewFeedback(missing,'review',[family]);
+assert.deepEqual(missingPartsFeedback.lessonDevelopment,[]);assert(missingPartsFeedback.spreadsheetFixes[0].includes('Approve the word parts'));
+const exportBytes=await buildReviewWorkbook({skill:LATIN_ROOT_REVIEW_SKILL,title:'Needs attention',bundles:[bundle,missing,connector],notes:new Map(),families:new Map([['port',[family.familyKey]]]),requestedSenses:new Map([[bundle.wordId,'carry']]),latinRootReview:new Map([
+ [bundle.wordId,{status:'Already live',spreadsheetFixes:[],lessonDevelopment:[],publicationRequirements:[]}],
+ [missing.wordId,{status:'Excluded',spreadsheetFixes:[],lessonDevelopment:[],publicationRequirements:[]}],
+ [connector.wordId,{status:'Needs attention',...mixedFeedback,publicationRequirements:[]}]
+])});
+const exportsBook=new ExcelJS.Workbook();await exportsBook.xlsx.load(exportBytes as unknown as ExcelJS.Buffer);
+const exportsSheet=exportsBook.getWorksheet('Words to review')!;
+const exportHeaders=exportsSheet.getRow(3).values as string[];const exportCol=(name:string)=>exportHeaders.indexOf(name);
+assert.equal(exportsSheet.getRow(5).getCell(exportCol('Use in lesson')).value,'No');
+assert.equal(exportsSheet.getRow(6).getCell(exportCol('Review status (read only)')).value,'Needs attention');
+assert(String(exportsSheet.getRow(6).getCell(exportCol('Fix in spreadsheet')).value).includes('Choose one'));
+assert(!String(exportsSheet.getRow(6).getCell(exportCol('Fix in spreadsheet')).value).includes('connector support'));
+assert(String(exportsSheet.getRow(6).getCell(exportCol('Needs lesson development')).value).includes('connector support'));
+for(const name of ['Use in lesson','Word family','Part of speech','Part 1 kind','Part 1 spelling change type']) assert.equal(exportsSheet.getRow(4).getCell(exportCol(name)).dataValidation.type,'list',name);
+// Guidance is informational and cannot change selection or canonical facts on import.
+exportsSheet.getRow(4).getCell(exportCol('Needs lesson development')).value={formula:'1+1'};
+const withGuidance=await exportsBook.xlsx.writeBuffer();
+const parseExport=(buffer:Uint8Array)=>readReviewWorkbook(buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength) as ArrayBuffer,LATIN_ROOT_REVIEW_SKILL,{decisions:[],resolve:async()=>({key:family.familyKey,base:'port',meaning:'Carry',partOfSpeech:'root',kind:'bound_root'})});
+const parsedExport=await parseExport(withGuidance as unknown as Uint8Array);assert.equal(parsedExport.reviewSummary.selectedWords,1);assert(!parsedExport.csv.includes('Needs lesson development'));
+// Previous downloaded Latin workbooks still upload with the old column layout.
+const guidanceCols=['Review status (read only)','Fix in spreadsheet','Needs lesson development','Other publishing requirements'].map(exportCol).sort((a,b)=>b-a);
+for(const column of guidanceCols) exportsSheet.spliceColumns(column,1);
+const legacyBytes=await exportsBook.xlsx.writeBuffer();const legacyParsed=await parseExport(legacyBytes as unknown as Uint8Array);
+assert.equal(legacyParsed.csv,parsedExport.csv);
+console.log('PASS: structured action categories, workbook guidance, retained dropdowns, excluded defaults, ignored report columns and legacy workbook upload.');
+
+const incompleteAndUnsupported=structuredClone(secondaryBase);for(const a of incompleteAndUnsupported.analyses)a.parts[2].gloss='';
+const mixedIncomplete=latinRootReviewFeedback(incompleteAndUnsupported,'adjective',[unFamily]);
+assert(mixedIncomplete.spreadsheetFixes.some(i=>i.includes('Complete each word part')));assert.equal(mixedIncomplete.lessonDevelopment.length,2);
+const twoRootsOnly=structuredClone(connector);twoRootsOnly.displayWord='unform';
+for(const a of twoRootsOnly.analyses)a.parts=a.parts.filter(p=>p.kind!=='connector');
+for(const sense of twoRootsOnly.senseSet.senses){sense.dictationSentence='The tiles are unform.';sense.dictationTargetTokenIndex=3;}
+const twoRootsFeedback=latinRootReviewFeedback(twoRootsOnly,'adjective',[unFamily]);assert(twoRootsFeedback.lessonDevelopment.some(i=>i.includes('multiple roots')));
+console.log('PASS: incomplete editable facts remain visible alongside lesson limits, including multiple roots without a connector.');

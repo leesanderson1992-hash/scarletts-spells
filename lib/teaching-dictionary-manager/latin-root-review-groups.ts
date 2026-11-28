@@ -1,12 +1,27 @@
 export type LatinRootReviewListRow = {
   id: string; word: string; href: string; note: string; root: string;
   familyKey?: string; active: boolean; ready: boolean; excluded: boolean; issues: string[];
+  spreadsheetFixes?: string[]; lessonDevelopment?: string[];
 };
 export type LatinRootReviewStatus = "already-live" | "ready-to-publish" | "needs-attention" | "excluded";
 export type LatinRootReviewGroup = {
   key: LatinRootReviewStatus; label: string; description: string;
-  rows: (LatinRootReviewListRow & { nextSteps: string[] })[];
+  rows: (LatinRootReviewListRow & LatinRootWorkbookReview & { nextSteps: string[] })[];
 };
+export type LatinRootWorkbookReview = {
+  status: string; spreadsheetFixes: string[]; lessonDevelopment: string[]; publicationRequirements: string[];
+};
+export const LATIN_ROOT_REVIEW_BATCH_SIZE = 100;
+
+/** Omitted status always means Needs attention, including direct/old download links. */
+export function latinRootExportGroup(groups: readonly LatinRootReviewGroup[], status: string | null = null) {
+  return groups.find(group => group.key === (status ?? "needs-attention"));
+}
+
+export function latinRootExportBatch(group: LatinRootReviewGroup, batch: number) {
+  return Number.isSafeInteger(batch) && batch > 0
+    ? group.rows.slice((batch - 1) * LATIN_ROOT_REVIEW_BATCH_SIZE, batch * LATIN_ROOT_REVIEW_BATCH_SIZE) : [];
+}
 
 /** Display groups mirror publication gates; complete word facts alone do not make a family publishable. */
 export function groupLatinRootReview(input: {
@@ -23,6 +38,9 @@ export function groupLatinRootReview(input: {
   const capacity = input.familySummary.filter(f => f.ready >= 2).map(f => f.ready).sort((a, b) => b - a).slice(0, 2).reduce((sum, n) => sum + n, 0);
   for (const row of input.rows) {
     const nextSteps: string[] = [];
+    const spreadsheetFixes = [...(row.spreadsheetFixes ?? row.issues)];
+    const lessonDevelopment = [...(row.lessonDevelopment ?? [])];
+    const publicationRequirements: string[] = [];
     let key: LatinRootReviewStatus;
     if (row.excluded) key = "excluded";
     else if (row.active) key = "already-live";
@@ -30,13 +48,18 @@ export function groupLatinRootReview(input: {
       nextSteps.push(...row.issues);
       if (row.ready) {
         const family = input.familySummary.find(f => f.familyKey === row.familyKey);
-        if (!family || family.ready < 2) nextSteps.push("Word facts are complete. Add at least one more compatible reviewed word to this root family before publishing.");
-        if (capacity < 5) nextSteps.push("Publishing needs at least five compatible words across one or two eligible root families.");
-        if (input.headStatus !== "enabled") nextSteps.push("The Latin lesson route must be enabled before publishing.");
+        if (!family || family.ready < 2) publicationRequirements.push("Word facts are complete. Add at least one more compatible reviewed word to this root family before publishing.");
+        if (capacity < 5) publicationRequirements.push("Publishing needs at least five compatible words across one or two eligible root families.");
+        if (input.headStatus !== "enabled") publicationRequirements.push("The Latin lesson route must be enabled before publishing.");
       }
+      nextSteps.push(...publicationRequirements);
       key = row.ready && !nextSteps.length ? "ready-to-publish" : "needs-attention";
     }
-    groups.find(group => group.key === key)!.rows.push({ ...row, nextSteps: [...new Set(nextSteps)] });
+    const group = groups.find(group => group.key === key)!;
+    const attention = key === "needs-attention";
+    group.rows.push({ ...row, status: group.label, nextSteps: [...new Set(nextSteps)],
+      spreadsheetFixes: attention ? [...new Set(spreadsheetFixes)] : [],
+      lessonDevelopment: attention ? [...new Set(lessonDevelopment)] : [], publicationRequirements });
   }
   return groups;
 }

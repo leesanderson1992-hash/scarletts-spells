@@ -1,7 +1,7 @@
 import {isLatinRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
 import {prepareLatinRootBulkPublication} from "@/lib/teaching-dictionary-manager/latin-root-bulk-review";
 import {publishLatinRootWorkbook} from "./latin-root-actions";
-import {LatinRootReviewGroups} from "./latin-root-review-groups";
+import {LatinRootReviewGroups,LatinRootReviewExports} from "./latin-root-review-groups";
 import type {LatinRootReviewGroup} from "@/lib/teaching-dictionary-manager/latin-root-review-groups";
 import { isSchwaWorkbookSkill } from "@/lib/teaching-dictionary-manager/weak-vowel-workbook";
 import { loadSchwaWorkbookQueue } from "@/lib/teaching-dictionary-manager/schwa-bulk-review";
@@ -148,6 +148,7 @@ export default async function LessonUpdates({ searchParams }: {
     </section>}
     <BulkReviewFlow key={selected} families={families} clusters={clusters} skills={skills} selected={selected}
       exportHeading={latinRoots?"Export Latin root review workbook":undefined}
+      exportControls={latinGroups ? <LatinRootReviewExports groups={latinGroups} /> : undefined}
       savedReviews={view === "families" && params.skill && resolveAdleRouteActivationEnvironment() ? <SavedFamilyReviews db={db} environment={resolveAdleRouteActivationEnvironment()!} skill={params.skill} /> : null}
       familyGuidance={schwaSkill ? "Family exploration is optional. Link or create a family in this flow when you choose to use it." : undefined}
       familyRequired={!isHomophoneReviewSkill(selected) && !schwaSkill} initialFamily={params.family ?? ""} initialCluster={params.cluster ?? ""} supported={supported} view={view}
