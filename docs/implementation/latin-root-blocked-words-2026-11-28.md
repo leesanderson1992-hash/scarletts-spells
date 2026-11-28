@@ -2,11 +2,13 @@
 
 The four status groups are separate. Already live words do not need another review. Excluded words stay excluded. A correct historical word analysis may need lesson support; do not rewrite it just to pass the lesson gate.
 
+Final Production readback: 77 Already live, 0 Ready to publish, 52 Needs attention and 3 Excluded. Of the original 54 below, 51 still need attention, affect/effect remain excluded, and except is no longer in the Latin review flow. Invention adds a separate family-capacity item. Combustion is also explicitly visible as excluded. Except remains an active, approved dictionary word and has no current Latin lesson review request; this UI change did not alter its dictionary entry or assignments.
+
 | Root | Word | Status | What needs fixing |
 | --- | --- | --- | --- |
 |  | affect | Excluded | Keep excluded as requested; teach as a base word. No Latin lesson repair is required. |
 |  | effect | Excluded | Keep excluded as requested; teach as a base word. No Latin lesson repair is required. |
-| ceive | except | Needs attention | All reviewed meanings use whole base words. Keep their base-word families and remove the stale Latin lesson request; a root lesson would need a separately reviewed root analysis. |
+| ceive | except | No longer in this flow | Remains an active approved dictionary word; no current Latin lesson review request. Its earlier blocker was a whole-base analysis. |
 | ceive | receive | Needs attention | All reviewed meanings use whole base words. Keep their base-word families and remove the stale Latin lesson request; a root lesson would need a separately reviewed root analysis. |
 | cred | credibility | Needs attention | The reviewed sum includes a spelling change (ible → ibil). The lesson needs support for this change; keep the approved dictionary analysis. |
 | cred | incredibly | Needs attention | The reviewed sum includes a spelling change (ible → ib). The lesson needs support for this change; keep the approved dictionary analysis. |
