@@ -1,0 +1,42 @@
+export type LatinRootReviewListRow = {
+  id: string; word: string; href: string; note: string; root: string;
+  familyKey?: string; active: boolean; ready: boolean; excluded: boolean; issues: string[];
+};
+export type LatinRootReviewStatus = "already-live" | "ready-to-publish" | "needs-attention" | "excluded";
+export type LatinRootReviewGroup = {
+  key: LatinRootReviewStatus; label: string; description: string;
+  rows: (LatinRootReviewListRow & { nextSteps: string[] })[];
+};
+
+/** Display groups mirror publication gates; complete word facts alone do not make a family publishable. */
+export function groupLatinRootReview(input: {
+  rows: readonly LatinRootReviewListRow[];
+  familySummary: readonly { familyKey: string; ready: number }[];
+  headStatus: string;
+}): LatinRootReviewGroup[] {
+  const groups: LatinRootReviewGroup[] = [
+    { key: "already-live", label: "Already live", description: "These reviewed word meanings are already available in the Latin lesson.", rows: [] },
+    { key: "ready-to-publish", label: "Ready to publish", description: "These words meet the word and family requirements and can be added by publishing the reviewed pool.", rows: [] },
+    { key: "needs-attention", label: "Needs attention", description: "Check the action beside each word. A lesson limitation does not mean its dictionary analysis is wrong.", rows: [] },
+    { key: "excluded", label: "Excluded", description: "These words were excluded or deassigned. They stay out unless you explicitly approve them again.", rows: [] },
+  ];
+  const capacity = input.familySummary.filter(f => f.ready >= 2).map(f => f.ready).sort((a, b) => b - a).slice(0, 2).reduce((sum, n) => sum + n, 0);
+  for (const row of input.rows) {
+    const nextSteps: string[] = [];
+    let key: LatinRootReviewStatus;
+    if (row.excluded) key = "excluded";
+    else if (row.active) key = "already-live";
+    else {
+      nextSteps.push(...row.issues);
+      if (row.ready) {
+        const family = input.familySummary.find(f => f.familyKey === row.familyKey);
+        if (!family || family.ready < 2) nextSteps.push("Word facts are complete. Add at least one more compatible reviewed word to this root family before publishing.");
+        if (capacity < 5) nextSteps.push("Publishing needs at least five compatible words across one or two eligible root families.");
+        if (input.headStatus !== "enabled") nextSteps.push("The Latin lesson route must be enabled before publishing.");
+      }
+      key = row.ready && !nextSteps.length ? "ready-to-publish" : "needs-attention";
+    }
+    groups.find(group => group.key === key)!.rows.push({ ...row, nextSteps: [...new Set(nextSteps)] });
+  }
+  return groups;
+}
