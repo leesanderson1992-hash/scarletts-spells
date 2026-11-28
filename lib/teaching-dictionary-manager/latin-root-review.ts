@@ -45,7 +45,9 @@ export function latinRootReviewIssues(bundle: MultiSenseCsvBundle | undefined, s
     const roots=analysis.parts.filter(p=>p.kind==="root");
     if(roots.length>1) specific.push(`The reviewed sum contains multiple roots (${roots.map(p=>p.sourceText).join(" + ")}). The lesson needs support for more than one root in a word.`);
     const bases=analysis.parts.filter(p=>p.kind==="base");
-    if(bases.length) specific.push(`The reviewed sum uses the base ${bases.map(p=>p.sourceText).join(", ")}. Preserve this analysis; add a separate reviewed root analysis if this word should join the Latin lesson.`);
+    if(bases.length) specific.push(roots.length
+      ? `The reviewed sum includes another base (${bases.map(p=>p.sourceText).join(", ")}) alongside the root. The lesson needs support for this combination; keep the approved analysis.`
+      : `The reviewed sum uses the base ${bases.map(p=>p.sourceText).join(", ")}. Preserve this analysis; add a separate reviewed root analysis if this word should join the Latin lesson.`);
     if(specific.length) issues.splice(0,1,...specific);
   }
   if(!pronunciation?.spokenSyllableCount||!pronunciation.stressPattern?.trim())issues.push("Complete British spoken syllable count and stress.");

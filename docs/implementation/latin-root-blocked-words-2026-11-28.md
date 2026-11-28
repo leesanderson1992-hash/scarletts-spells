@@ -47,7 +47,7 @@ The four status groups are separate. Already live words do not need another revi
 | stat | station | Needs attention | Approve the word parts for this meaning. |
 | struct | instruct | Needs attention | Choose an approved Latin or Latin-derived root family for this meaning. |
 | tend | extension | Needs attention | Approve the word parts for this meaning. |
-| un | unicellular | Needs attention | The reviewed sum uses a linking vowel (i). The lesson needs connector support. The reviewed sum uses the base cell. Preserve this analysis; add a separate reviewed root analysis if this word should join the Latin lesson. |
+| un | unicellular | Needs attention | The reviewed sum uses a linking vowel (i). The lesson needs connector support. The reviewed sum includes another base (cell) alongside the root. The lesson needs support for this combination; keep the approved analysis. |
 | un | unicorn | Needs attention | The reviewed sum uses a linking vowel (i). The lesson needs connector support. The reviewed sum contains multiple roots (un + corn). The lesson needs support for more than one root in a word. |
 | un | unicycle | Needs attention | The reviewed sum uses a linking vowel (i). The lesson needs connector support. The reviewed sum contains multiple roots (un + cycle). The lesson needs support for more than one root in a word. |
 | un | unification | Needs attention | The reviewed sum includes a spelling change (ify → ific). The lesson needs support for this change; keep the approved dictionary analysis. |
@@ -494,4 +494,3 @@ super + vis → supervise
 watch over and guide someone
 
 [Open dictionary entry](https://scarletts-spells.vercel.app/admin/teaching-dictionary/89462c0d-200f-486e-89ad-306157002b96#td-overview)
-
