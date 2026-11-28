@@ -160,7 +160,14 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
       const required=["definition","part_of_speech","ipa","spoken_syllable_count","stress_pattern","dictation_sentence","dictation_target_token_index","family_key","component_part_id","relationship_kind"];
       for(const index of partIndexes)if(entry[`part_${index}_underlying_form`]||index===1)required.push(...["kind","underlying_form","visible_letters","meaning"].map(field=>`part_${index}_${field}`),...(index>1?[`part_${index}_join_before`]:[]));
       for(const key of required)if(!entry[key]){row.getCell(key).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFDEDF7"}};row.getCell(key).note="Complete this teaching fact before assigning the word to Common Latin roots.";}
-      if(!partIndexes.some(index=>entry[`part_${index}_kind`]==="root")){row.getCell("family_key").fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFDEDF7"}};row.getCell("part_1_kind").fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFDEDF7"}};}
+      if(!partIndexes.some(index=>entry[`part_${index}_kind`]==="root")){
+        row.getCell("family_key").fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFDEDF7"}};
+        const bases=partIndexes.filter(index=>entry[`part_${index}_kind`]==="base");
+        for(const index of bases.length?bases:[1]){
+          row.getCell(`part_${index}_kind`).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFDEDF7"}};
+          row.getCell(`part_${index}_kind`).note="Confirm the root component for the Latin teaching analysis. Existing base roles have been retained; keep an intended base-word analysis.";
+        }
+      }
     }
     const familyPart = Array.from({ length: FLAT_IMPORT_PART_LIMIT }, (_, index) => index + 1)
       .find(index => (entry[`part_${index}_id`] || `part_${index}`) === entry.component_part_id
@@ -227,6 +234,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Existing facts", "Confirm any facts copied from older Dictionary or lesson records. Keep the hidden IDs and source revision supplied in the workbook."],
   ]);
   if (isLatinRootReviewSkill(input.skill)) guide.addRows([
+    ["Existing Dictionary facts", "Missing export fields are prefilled from existing Dictionary records for a single teaching meaning. Copied facts and historical word parts still need confirmation. Existing base/root roles are retained. Missing part meanings and spelling-change explanations stay highlighted. Words with several meanings keep their separate reviewed records."],
     ["Export scope", "The default export contains Needs attention words only. Already live, Ready to publish and Excluded are separate optional exports. Keep every meaning row for an exported word, even when only one meaning needs a lesson selection."],
     ["Fix in spreadsheet", "Complete the listed facts using the existing fields and dropdowns. Choose Yes under Use in lesson for one reviewed teaching meaning. Choose No to leave a word out of this upload; No does not remove a saved lesson request or deassign the word."],
     ["Needs lesson development", "These are limits of the current lesson, such as spelling changes, linking vowels or multiple roots. Keep the approved word analysis. Editing spreadsheet facts will not remove this limitation. A word can also have spreadsheet fixes to complete."],

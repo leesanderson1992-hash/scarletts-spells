@@ -5,11 +5,11 @@ import {loadCanonicalLatinRootFacts} from "@/lib/adle/loaders/latin-root-canonic
 import {buildLatinRootReleasePackage,latinRootDictionaryProjection,latinRootTeachingAuthority} from "@/lib/adle/morphology/latin-root-release";
 import {fingerprintSnapshotValue} from "@/lib/adle/composable-lesson/canonical-fingerprint";
 import {latinRootReviewFeedback,latinRootSpellingReviewEligible,LATIN_ROOT_REVIEW_SKILL,LATIN_ROOT_REVIEW_ROUTE} from "./latin-root-review";
-import {loadReviewedMeaningBundles} from "./multi-sense-export";
+import {loadReviewedMeaningBundles,prefillReviewWorkbookMeanings} from "./multi-sense-export";
+import {prefillReviewWorkbookFacts} from "./review-workbook-facts";
 import type {MultiSenseCsvBundle} from "./multi-sense-csv";
 import {ingReviewEnvironment} from "./ing-staging-scope";
-import {prefillWorkbookParts} from "./review-workbook-part-prefill";
-import {groupLatinRootReview} from "./latin-root-review-groups";
+import {groupLatinRootReview,type LatinRootWorkbookReview} from "./latin-root-review-groups";
 type Db=ReturnType<typeof createServiceRoleClient>;
 export async function loadLatinRootBulkReview(db:Db) {
  const environment=ingReviewEnvironment();if(!environment)throw Error("Latin root review is unavailable in this environment.");
@@ -57,8 +57,21 @@ export async function loadLatinRootBulkReview(db:Db) {
  return {environment,facts,bundles,rows,current,familySummary,reviewGroups,senseIds,vetoed,headId:head.data?.current_revision_id??null,headStatus,currentReleaseKey,title:"Common Latin roots",routeId:LATIN_ROOT_REVIEW_ROUTE,skill:LATIN_ROOT_REVIEW_SKILL};
 }
 export async function latinRootWorkbookData(db:Db){const review=await loadLatinRootBulkReview(db);const families=new Map(review.facts.families.map(f=>[f.root,[`${f.root} — ${f.meaning} (Latin root) | ${f.familyKey}`]]));
- const wordPartPrefills=new Map(review.bundles.flatMap(b=>b.senseSet.senses.map(s=>{const a=b.analyses.find(a=>a.senseId===s.id);return [`${b.wordId}:${s.id}`,prefillWorkbookParts({word:b.displayWord,definition:s.definition,parts:a?.parts,joins:a?.joins,transformations:a?.transformations})] as const;})));
- return {...review,bundles:[...review.bundles].sort((a,b)=>review.rows.findIndex(r=>r.id===a.wordId)-review.rows.findIndex(r=>r.id===b.wordId)),families,wordPartPrefills,rootFamilyOptions:[...families.values()].flat(),notes:new Map(review.rows.map(r=>[r.id,r.note])),latinRootReview:new Map(review.reviewGroups.flatMap(g=>g.rows.map(r=>[r.id,r] as const))),rootReviewFacts:new Map(review.rows.map(r=>[r.id,{root:r.root,origin:r.origin,meaning:r.rootMeaning}])),requestedSenses:new Map(review.rows.filter(r=>r.active).map(r=>[r.id,r.senseId!]))};}
+ const notes=new Map(review.rows.map(r=>[r.id,r.note]));
+ const withMeanings=await prefillReviewWorkbookMeanings(db,review.bundles,notes);
+ const prefilled=await prefillReviewWorkbookFacts(db,withMeanings,LATIN_ROOT_REVIEW_SKILL);
+ const latinRootReview=new Map<string,LatinRootWorkbookReview>(review.reviewGroups.flatMap(g=>g.rows.map((row):[string,LatinRootWorkbookReview]=>{
+  if(g.key!=="needs-attention")return [row.id,row];
+  const bundle=prefilled.bundles.find(b=>b.wordId===row.id)!;
+  const copiedNote=(notes.get(row.id)??"").replace(row.note,"").trim();
+  const storedSum=prefilled.storedWordSums.get(row.id);
+  const partIssues=bundle.senseSet.senses.flatMap(s=>prefilled.wordPartPrefills.get(`${row.id}:${s.id}`)?.issues??[]);
+  const extra=[copiedNote,!bundle.sourceSenseReviewedAt?"Confirm existing meaning, pronunciation and dictation copied from the Dictionary. Missing fields remain highlighted.":"",
+   storedSum?`Existing Dictionary word sum: ${storedSum}. Confirm the copied word parts for this teaching meaning.`:"",...partIssues].filter(Boolean);
+  return [row.id,{...row,spreadsheetFixes:[...new Set([...row.spreadsheetFixes,...extra])]}];
+ })));
+ // Export-only hydration. Publication readiness continues to use the original reviewed rows/facts.
+ return {...review,bundles:[...prefilled.bundles].sort((a,b)=>review.rows.findIndex(r=>r.id===a.wordId)-review.rows.findIndex(r=>r.id===b.wordId)),families,wordPartPrefills:prefilled.wordPartPrefills,rootFamilyOptions:[...families.values()].flat(),notes,latinRootReview,rootReviewFacts:new Map(review.rows.map(r=>[r.id,{root:r.root,origin:r.origin,meaning:r.rootMeaning}])),requestedSenses:new Map(review.rows.filter(r=>r.active).map(r=>[r.id,r.senseId!]))};}
 export async function prepareLatinRootBulkPublication(db:Db){const review=await loadLatinRootBulkReview(db);
  const ready=review.rows.filter(r=>r.ready);const familyKeys=new Set(review.familySummary.filter(f=>f.ready>=2).map(f=>f.familyKey));
  const selected=ready.filter(r=>r.familyKey&&familyKeys.has(r.familyKey));const pairs=new Set(selected.map(r=>`${r.id}:${r.senseId}`));

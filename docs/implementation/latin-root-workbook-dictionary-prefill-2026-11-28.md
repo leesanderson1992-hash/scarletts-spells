@@ -1,0 +1,9 @@
+# Latin workbook: carry existing Dictionary facts into review
+
+The Latin export previously read only reviewed meaning-specific records. Station, predict, object and extension still held their saved meanings, pronunciation metadata, sentences and morphology in the older word-level Dictionary records. Picture had a reviewed meaning but older word parts. These existing facts appeared blank in the review workbook.
+
+The export now uses the shared Dictionary prefill helpers for missing single-meaning facts and historical word parts. Reviewed meaning-specific content takes precedence. Multiple reviewed meanings keep their own data; a word-level sentence or analysis is not assigned across several meanings. Existing base/root roles remain intact. Copied sums and missing part meanings, spelling-change explanations and root-role decisions are identified in the visible review guidance. When a stored base needs a root-role decision, its own role field is highlighted rather than the first prefix's field.
+
+Prefill changes only the exported workbook. It does not write Dictionary facts, approve meanings, change lesson readiness, publish words or alter exclusions. The current 98-word pool stays active, and the default export still contains 31 Needs attention words. Dropdowns and older workbook imports remain supported.
+
+The focused regression checks fallback data, preservation of reviewed and multi-meaning records, unmodified readiness, correct root-role highlights and dropdowns. Production read-only generation verifies the saved facts and missing-field highlights for station, predict, object, picture and extension, and confirms the prepared lesson release key remains identical to the active release. Browser checks cover the staged and production download. Corrected workbook files and verification receipts are in `outputs/latin-root-dictionary-prefill-20261128/`.

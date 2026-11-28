@@ -22,7 +22,7 @@ export async function prefillReviewWorkbookFacts(db: Db, bundles: MultiSenseCsvB
   const sentences = new Map<string, { dictationSentence: string; dictationTargetTokenIndex: number }>();
   const pronunciations = new Map<string, { ipa: string; spokenSyllableCount: number | null; stressPattern: string }>();
   const morphology = new Map<string, {
-    parts: unknown; joins: unknown; transformations: unknown; partOfSpeech: string | null;
+    parts: unknown; joins: unknown; transformations: unknown; partOfSpeech: string | null; wordSum: string;
   }>();
   for (let offset = 0; offset < ids.length; offset += 75) {
     const batch = ids.slice(offset, offset + 75);
@@ -38,7 +38,7 @@ export async function prefillReviewWorkbookFacts(db: Db, bundles: MultiSenseCsvB
         .eq("row_status", "active").eq("review_status", "approved_for_first_exposure")
         .order("created_at", { ascending: false }).order("id", { ascending: false }) : null,
       partBatch.length ? db.from("canonical_teaching_dictionary_word_morphology")
-        .select("canonical_word_id,morphology_parts,morphology_joins,morphology_transformations,raw_morpholex_pos").in("canonical_word_id", partBatch)
+        .select("canonical_word_id,morphology_parts,morphology_joins,morphology_transformations,raw_morpholex_pos,word_sum").in("canonical_word_id", partBatch)
         .eq("row_status", "active")
         .order("created_at", { ascending: false }).order("id", { ascending: false }) : null,
     ]);
@@ -59,6 +59,7 @@ export async function prefillReviewWorkbookFacts(db: Db, bundles: MultiSenseCsvB
       if (!morphology.has(row.canonical_word_id)) morphology.set(row.canonical_word_id, {
         parts: row.morphology_parts, joins: row.morphology_joins, transformations: row.morphology_transformations,
         partOfSpeech: row.raw_morpholex_pos,
+        wordSum: row.word_sum ?? "",
       });
     }
   }
@@ -164,7 +165,8 @@ export async function prefillReviewWorkbookFacts(db: Db, bundles: MultiSenseCsvB
       if ((data?.length ?? 0) < 250) break;
     }
   }
-  return { bundles: hydrated, families, wordPartPrefills, rootFamilyOptions };
+  const storedWordSums = new Map([...morphology].filter(([,facts])=>facts.wordSum.trim()).map(([id,facts])=>[id,facts.wordSum]));
+  return { bundles: hydrated, families, wordPartPrefills, rootFamilyOptions, storedWordSums };
 }
 
 function prefixPartSuggestions(raw: unknown, word: string, skill: PrefixWorkbookSkill): CanonicalPart[] | null {
