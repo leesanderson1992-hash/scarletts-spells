@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { parseEnv } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 import { loadSpecialistReleaseIntakeFacts } from "../lib/adle/canonical-intake/specialist-release-facts";
+import { evaluateCanonicalIntakeReadiness, type CanonicalIntakeReadinessFacts } from "../lib/adle/canonical-intake";
 
 // Read an existing disposable fixture and release. Negative cases replay these
 // reads in memory; this script never changes database rows or learning evidence.
@@ -41,6 +42,24 @@ const input = { childId: process.env.LATIN_ROOT_INTAKE_CHILD_ID ?? fixture.child
 const ready = await loadSpecialistReleaseIntakeFacts({ ...input, client: client() });
 assert(ready.enabled.has(target.microSkillKey), JSON.stringify(ready.routeReadiness));
 assert(ready.routeReadiness[0]?.ready, JSON.stringify(ready.routeReadiness));
+function admissionFacts(route: typeof ready): CanonicalIntakeReadinessFacts {
+  return {
+    candidate: { candidateMappingId: "policy-fixture", parentUserId: fixture.parent ?? "policy-parent",
+      childId: input.childId, misspellingNormalized: "transpourt", correctSpellingNormalized: "transport",
+      microSkillKey: target.microSkillKey, candidateStatus: "parent_local_promoted", verifiedOn: "2026-11-29" },
+    canonicalMappings: [{ mappingId: "policy-mapping", misspellingNormalized: "transpourt", correctSpellingNormalized: "transport",
+      microSkillKey: target.microSkillKey, mappingStatus: "active", resolverVisibilityStatus: "visible", hasVisibilityEnableEvent: true }],
+    words: [{ canonicalWordId: target.canonicalWordId, normalisedWord: "transport", rowStatus: "active",
+      reviewStatus: "approved_for_first_exposure", frequencyBand: "high", ageBand: "middle_primary" }],
+    microSkills: [{ microSkillKey: target.microSkillKey, masteryDomainKey: "D4", skillClusterKey: "D4_MOR_ROOTS",
+      isActive: true, isAssignable: true }],
+    supports: [], contentVersions: [], selectorProfiles: [],
+    productionEnabledSkillKeys: route.enabled, routeSpecificReadyWordSkillPairs: route.readyPairs,
+    routeReadiness: route.routeReadiness, allowedFrequencyBands: new Set(["high"]), allowedAgeBands: new Set(["middle_primary"]),
+  };
+}
+const admitted = evaluateCanonicalIntakeReadiness(admissionFacts(ready));
+assert.equal(admitted.status, "ready", JSON.stringify(admitted));
 const mutateRows = (table: string, transform: (rows: any[]) => any[]): Mutate => (source, value) => {
   if (source === table) value.data = transform(value.data); return value;
 };
@@ -59,8 +78,16 @@ const cases: Record<string, Mutate> = {
 for (const [name, mutate] of Object.entries(cases)) {
   const blocked = await loadSpecialistReleaseIntakeFacts({ ...input, client: client(mutate) });
   assert.equal(blocked.routeReadiness[0]?.ready, false, `${name} must remain blocked`);
+  assert.equal(evaluateCanonicalIntakeReadiness(admissionFacts(blocked)).status, "blocked", `${name} must block final admission`);
 }
+const hiddenMapping = admissionFacts(ready);
+hiddenMapping.canonicalMappings = hiddenMapping.canonicalMappings.map(mapping => ({ ...mapping, resolverVisibilityStatus: "hidden" }));
+assert.equal(evaluateCanonicalIntakeReadiness(hiddenMapping).status, "blocked");
+const rootOnly = admissionFacts(ready);
+rootOnly.words = rootOnly.words.map(word => ({ ...word, ordinaryTargetEligible: false }));
+assert.equal(evaluateCanonicalIntakeReadiness(rootOnly).status, "blocked");
 const report = { passed: true, environmentKey, childId: fixture.child, target,
-  liveReadOnlyPositive: ready.routeReadiness[0], blockedReplayCases: Object.keys(cases), databaseWrites: 0 };
+  liveReadOnlyPositive: ready.routeReadiness[0], finalAdmissionStatus: admitted.status,
+  blockedReplayCases: [...Object.keys(cases), "hiddenMapping", "rootOnly"], databaseWrites: 0 };
 fs.writeFileSync(`${dir}/${environmentKey}-latin-intake-regression.json`, JSON.stringify(report, null, 2));
-console.log({ passed: true, environmentKey, blockedCases: Object.keys(cases), databaseWrites: 0 });
+console.log({ passed: true, environmentKey, blockedCases: report.blockedReplayCases, databaseWrites: 0 });

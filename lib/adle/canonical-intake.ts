@@ -9,6 +9,7 @@ import {
 } from "./canonical-intake/route-readiness";
 import type { IsoDate } from "./review-scheduler";
 import { canonicalWordSkillPair } from "./canonical-intake/keys";
+import { RELEASE_SPECIALIST_ROUTES } from "./canonical-intake/release-specialist-routes";
 
 /** Immutable release identity used by intake. Operational activation is an
  * assignment concern and is deliberately optional here. */
@@ -428,8 +429,7 @@ export function evaluateCanonicalIntakeReadiness(
   const route = canonicalIntakeRouteForFacts(facts);
   const baseWordCandidate = isBaseWordCandidate(facts);
   const compoundWordCandidate = isCompoundWordCandidate(facts);
-  const releaseSpecialistCandidate = ["weak_vowel_word_lab", "homophone_word_lab",
-    "ing_endings_word_lab", "comparative_superlative_word_lab"].includes(route.routeId);
+  const releaseSpecialistCandidate = (RELEASE_SPECIALIST_ROUTES as readonly string[]).includes(route.routeId);
 
   if (!APPROVED_CANDIDATE_STATUSES.has(candidate.candidateStatus)) {
     return blockedOutcome({

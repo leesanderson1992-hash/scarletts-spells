@@ -25,9 +25,8 @@ import { weakVowelTeaching } from "../weak-vowel/lesson";
 import { loadCanonicalLatinRootFacts } from "../loaders/latin-root-canonical-loader";
 import { latinRootDictionaryProjection, latinRootTeachingAuthoritySupported, type LatinRootDictionaryClosure } from "../morphology/latin-root-release";
 import { LATIN_ROOT_SKILL, latinRootWordBlocker } from "../morphology/latin-root-canonical";
-
-export const RELEASE_SPECIALIST_ROUTES = ["weak_vowel_word_lab", "homophone_word_lab",
-  "ing_endings_word_lab", "comparative_superlative_word_lab", "latin_root_word_lab"] as const;
+import { RELEASE_SPECIALIST_ROUTES } from "./release-specialist-routes";
+export { RELEASE_SPECIALIST_ROUTES } from "./release-specialist-routes";
 
 export type SpecialistIntakeTarget = { canonicalWordId: string; microSkillKey: string };
 type Environment = "local" | "staging" | "production";
