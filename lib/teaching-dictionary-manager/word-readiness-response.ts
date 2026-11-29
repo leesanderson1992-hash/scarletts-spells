@@ -20,6 +20,7 @@ export function summarizeWordPreflight(row: LessonReadinessRow, wordId: string) 
 
 export type WordPreflightSummary = ReturnType<typeof summarizeWordPreflight>;
 export type WordReadinessResponse = {
+  lessonProgress?: import("./word-lesson-progress").WordLessonProgress[];
   preflights: WordPreflightSummary[];
   routeContents: RouteContentDraft[];
   assignedSkillKeys: string[];

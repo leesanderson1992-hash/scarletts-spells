@@ -199,7 +199,7 @@ export async function saveBulkSkillApprovalsAsActor(input: {
   try {
     // Imports apply explicit word–skill pairs. The scoped authority still
     // checks their identity, historical sources, withdrawals and deassignments.
-    const scopedIds = input.workbookReadback && input.sourceKind === "teaching_dictionary_import" ? allIds : undefined;
+    const scopedIds = input.workbookReadback && (input.sourceKind === "teaching_dictionary_import" || input.sourceKind === "teaching_dictionary_word") ? allIds : undefined;
     const [existing, decisions] = await Promise.all([
       loadPublishedWritingAssociations(db, environment, scopedIds),
       db.from("teaching_dictionary_pair_latest_decisions")

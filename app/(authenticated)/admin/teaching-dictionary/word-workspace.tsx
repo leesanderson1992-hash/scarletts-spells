@@ -1,4 +1,6 @@
 "use client";
+import { WordLessonProgressPanel } from "./word-lesson-progress-panel";
+import type { WordLessonProgress } from "@/lib/teaching-dictionary-manager/word-lesson-progress";
 import { rootSkillsForMeaning, type RootLanguageAssignment } from "@/lib/teaching-dictionary-manager/root-language";
 import { RootLanguageReview } from "./root-language-review";
 import type { GrammaticalLink } from "@/lib/teaching-dictionary-manager/grammatical-links";
@@ -413,6 +415,7 @@ export function WordWorkspace(props: {
   const [draftId, setDraftId] = useState(props.draftId);
   const [overviewReviewed, setOverviewReviewed] = useState(props.overviewReviewed);
   const [preflights, setPreflights] = useState<WordPreflightSummary[]>([]);
+  const [lessonProgress, setLessonProgress] = useState<WordLessonProgress[]>([]);
   const [wordRouteStatuses, setWordRouteStatuses] = useState<WordRouteStatus[]>([]);
   const [assignedSkillKeys, setAssignedSkillKeys] = useState<string[] | null>(props.initialAssignedSkillKeys);
   const [checksRequested, setChecksRequested] = useState(false);
@@ -505,6 +508,7 @@ export function WordWorkspace(props: {
       setChecksLoadedMs(Math.round(performance.now()));
       setPreflights(result.preflights);
       setWordRouteStatuses(result.wordRouteStatuses);
+      setLessonProgress(result.lessonProgress ?? []);
       setAssignedSkillKeys(result.assignedSkillKeys);
       if (!initialChecksApplied.current) {
         // Late native facts fill gaps only; edits and an explicitly selected draft win.
@@ -1527,15 +1531,15 @@ export function WordWorkspace(props: {
           Readiness for this meaning
         </h2>
         <div className="px-4 pb-4">
-          {automaticRootSkills.length > 0 && <section aria-label="Automatic root micro-skills" className="mb-4 text-sm">
-            <h3 className="font-semibold">Assigned from historical language</h3>
-            <ul className="mt-1 space-y-1">{automaticRootSkills.map(skill => <li key={skill.key}>
-              <strong>{skill.name}</strong>{" · "}{skill.roots.map(root => `${root.root} (${root.origin})`).join(", ")}
-            </li>)}</ul>
-            <p className="mt-1 text-[color:var(--mid)]">{selectedMeaning?.partOfSpeech === "root"
-              ? "Root teaching support. Member words provide the spelling targets."
-              : "Assigned through reviewed root families. Lesson readiness is reviewed separately."}</p>
-          </section>}
+          {props.wordId && <WordLessonProgressPanel wordId={props.wordId} senseId={activeSenseId}
+            rows={lessonProgress} state={checksState} dirty={dirty} name={name}
+            recheck={() => { checksGeneration.current += 1; setChecksRequested(true); setChecksState("loading"); setCheckVersion(v => v + 1); }}
+            assignmentSaved={(skill, assigned) => {
+              setPayload(current => ({ ...current, skillKeys: assigned
+                ? [...new Set([...current.skillKeys, skill])] : current.skillKeys.filter(key => key !== skill),
+                skillSenseIds: assigned ? { ...current.skillSenseIds, [skill]: activeSenseId } : current.skillSenseIds }));
+              checksGeneration.current += 1; setChecksState("loading"); setCheckVersion(v => v + 1); router.refresh();
+            }} />}
           {!payload.skillKeys.length && !automaticRootSkills.length && <p className="text-sm text-[color:var(--mid)]">No micro-skills assigned yet.</p>}
           <div className="grid gap-2">
               {payload.skillKeys.map((key) => {
@@ -1669,7 +1673,7 @@ export function WordWorkspace(props: {
                           })
                         }
                       >
-                        Remove
+                        Remove from draft
                       </button>
                     </div>
                   </details>
