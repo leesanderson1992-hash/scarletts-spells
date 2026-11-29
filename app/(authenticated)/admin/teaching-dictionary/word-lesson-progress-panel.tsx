@@ -5,6 +5,12 @@ import type { WordLessonProgress } from "@/lib/teaching-dictionary-manager/word-
 import { changeWordLessonAssignment } from "./word-lesson-actions";
 
 const labels = { "already-live": "Already live", "ready-to-publish": "Ready to publish", "needs-attention": "Needs attention", excluded: "Excluded" };
+const statusColours = {
+  "already-live": "bg-emerald-50 text-emerald-900",
+  "ready-to-publish": "bg-sky-50 text-sky-900",
+  "needs-attention": "bg-amber-50 text-amber-950",
+  excluded: "bg-slate-100 text-slate-700",
+};
 export function WordLessonProgressPanel({ wordId, senseId, rows, state, dirty, name, recheck, assignmentSaved }: {
   wordId: string; senseId: string; rows: WordLessonProgress[]; state: "idle" | "loading" | "ready" | "error";
   dirty: boolean; name: (key: string) => string; recheck: () => void;
@@ -35,15 +41,22 @@ export function WordLessonProgressPanel({ wordId, senseId, rows, state, dirty, n
     {state === "error" && <p role="alert" className="text-sm text-rose-800">Readiness checks are unavailable. Recheck before changing lesson assignments.</p>}
     {message && <p role={message.ok ? "status" : "alert"} className="rounded border border-[var(--border)] p-3 text-sm">{message.text}</p>}
     {state === "ready" && rows.filter(row => !row.senseId || row.senseId === senseId).map(row => <article key={row.skillKey}
-      aria-label={`${name(row.skillKey)} lesson readiness`} className="rounded-xl border border-[var(--border)] p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h4 className="font-semibold">{name(row.skillKey)}</h4>
-          <p className="text-sm">{row.supportOnly ? "Teaching support — not a spelling target" : labels[row.status]}</p></div>
+      aria-label={`${name(row.skillKey)} lesson readiness`} className="rounded-xl border border-[var(--border)]">
+      <details className="group">
+        <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pink)] [&::-webkit-details-marker]:hidden">
+          <h4 className="font-semibold">{name(row.skillKey)}</h4>
+          <span className="flex items-center gap-3">
+            <span className={`rounded-full px-3 py-1 text-sm font-semibold ${row.supportOnly ? "bg-slate-100 text-slate-700" : statusColours[row.status]}`}>
+              {row.supportOnly ? "Teaching support — not a spelling target" : labels[row.status]}
+            </span>
+            <span aria-hidden="true" className="text-[color:var(--mid)] transition-transform group-open:rotate-180">⌄</span>
+          </span>
+        </summary>
+      <div className="px-4 pb-4">
         {!row.supportOnly && <button type="button" disabled={dirty || pending !== null} onClick={() => change(row)}
           className="rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-semibold disabled:opacity-50">
           {pending === row.skillKey ? "Saving assignment…" : row.status === "excluded" ? "Assign to lesson again" : "Deassign from lesson"}
         </button>}
-      </div>
       {row.supportOnly ? <p className="mt-2 text-sm">The historical language classifies this root. Reviewed member words provide the lesson’s spelling targets.</p> : <>
         <ol className="mt-4 grid gap-2 text-sm xl:grid-cols-2">{row.steps.map(step => <li key={step.key}
           className={`rounded-lg border p-3 ${step.pending ? "border-[var(--border)]" : step.ready ? "border-emerald-200" : "border-amber-200"}`}>
@@ -56,6 +69,8 @@ export function WordLessonProgressPanel({ wordId, senseId, rows, state, dirty, n
         <p className="mt-3 text-sm"><Link href={row.bulkHref} className="font-semibold underline">Open Bulk review and publication</Link></p>
         {row.status === "excluded" && <p className="mt-2 text-sm">This word stays out of this lesson until explicitly assigned again. Its dictionary entry and family membership are kept.</p>}
       </>}
+      </div>
+      </details>
     </article>)}
   </section>;
 }
