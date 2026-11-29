@@ -14,7 +14,7 @@ export async function loadWordLessonProgress(input: {
   const [bundles, roots, requests, exclusions, decisions, bindings] = await Promise.all([
     loadReviewedMeaningBundles(db, [wordId]),
     db.from("teaching_dictionary_root_language_assignments").select("micro_skill_key,sense_id,assignment_role").eq("canonical_word_id", wordId),
-    db.rpc("teaching_dictionary_lesson_review_queue", { p_environment: environment, p_skill: null, p_word: wordId }),
+    db.from("teaching_dictionary_lesson_review_requests").select("micro_skill_key").eq("environment_key", environment).eq("canonical_word_id", wordId),
     db.from("teaching_dictionary_bulk_review_exclusions").select("micro_skill_key").eq("environment_key", environment).eq("canonical_word_id", wordId),
     db.from("teaching_dictionary_pair_latest_decisions").select("micro_skill_key,action").eq("environment_key", environment).eq("canonical_word_id", wordId),
     db.from("teaching_dictionary_effective_lesson_sense_bindings").select("micro_skill_key,sense_id").eq("environment_key", environment).eq("canonical_word_id", wordId),

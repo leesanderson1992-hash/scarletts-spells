@@ -63,8 +63,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ word
     dictionaryApproved: dictionary.data.row_status === "active" && dictionary.data.review_status === "approved_for_first_exposure",
     approvedSkillKeys, lesson,
   }));
-  const lessonProgress = environment === "staging" || environment === "production"
-    ? await loadWordLessonProgress({ db, environment, wordId, assignedSkillKeys, routes: wordRouteStatuses }) : [];
   const timing = {
     authMs: Math.round(authorizedAt - started),
     evidenceMs: Math.round(preflightStarted - authorizedAt),
@@ -77,7 +75,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ word
   return NextResponse.json({
     routeContents: wordRoutesFromPreflights(preflights, wordId, ""),
     assignedSkillKeys,
-    lessonProgress,
     wordRouteStatuses,
     preflights: preflights.map(row => summarizeWordPreflight(row, wordId)),
   } satisfies WordReadinessResponse, { headers: {

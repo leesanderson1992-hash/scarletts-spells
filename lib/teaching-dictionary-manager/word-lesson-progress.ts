@@ -80,3 +80,23 @@ export function wordLessonProgress(input: {
     blockers: [...new Set([...(input.latinIssues ?? []), ...publicationIssues])],
     bulkHref: `/admin/teaching-dictionary/lesson-updates?skill=${encodeURIComponent(skillKey)}` };
 }
+
+/** Native compiler results can arrive later without rerunning dictionary/bulk reads. */
+export function withNativeWordLessonProgress(progress: WordLessonProgress, routes: readonly WordRouteStatus[]): WordLessonProgress {
+  if (progress.skillKey === "D4_MOR_ROOTS_COMMON_LATIN_ROOTS") return progress;
+  const route = routes.find(r => r.microSkillKey === progress.skillKey);
+  if (!route) return progress;
+  const approved = progress.steps.some(s => s.key === "approval" && s.ready);
+  const live = approved && route.administrativeCandidate;
+  return { ...progress,
+    status: progress.status === "excluded" ? "excluded" : live ? "already-live"
+      : approved && route.technicalFacts === "complete" && route.editorialApproved ? "ready-to-publish" : "needs-attention",
+    steps: progress.steps.map(step => step.key === "activities" ? { ...step, pending: false,
+      ready: approved && route.contentPreflightReady,
+      detail: !approved ? "Approve this meaning before confirming its native lesson activities." : route.blockers.join(" ") || "The native lesson validator confirms this word’s activities." }
+      : step.key === "activation" ? { ...step, pending: false, ready: route.routeActivated,
+        detail: route.routeActivated ? "The lesson route is enabled. Child selection still checks the child’s queue." : "The lesson route needs to be enabled." }
+      : step.key === "publication" ? { ...step, ready: live,
+        detail: live ? "This meaning’s current facts are in the published lesson pool." : step.detail } : step),
+  };
+}

@@ -1,6 +1,6 @@
 "use client";
 import { WordLessonProgressPanel } from "./word-lesson-progress-panel";
-import type { WordLessonProgress } from "@/lib/teaching-dictionary-manager/word-lesson-progress";
+import { withNativeWordLessonProgress, type WordLessonProgress } from "@/lib/teaching-dictionary-manager/word-lesson-progress";
 import { rootSkillsForMeaning, type RootLanguageAssignment } from "@/lib/teaching-dictionary-manager/root-language";
 import { RootLanguageReview } from "./root-language-review";
 import type { GrammaticalLink } from "@/lib/teaching-dictionary-manager/grammatical-links";
@@ -509,8 +509,7 @@ export function WordWorkspace(props: {
       setChecksLoadedMs(Math.round(performance.now()));
       setPreflights(result.preflights);
       setWordRouteStatuses(result.wordRouteStatuses);
-      setLessonProgress(result.lessonProgress ?? []);
-      setProgressState("ready");
+
       setAssignedSkillKeys(result.assignedSkillKeys);
       if (!initialChecksApplied.current) {
         // Late native facts fill gaps only; edits and an explicitly selected draft win.
@@ -1552,7 +1551,7 @@ export function WordWorkspace(props: {
         </h2>
         <div className="px-4 pb-4">
           {props.wordId && <WordLessonProgressPanel wordId={props.wordId} senseId={activeSenseId}
-            rows={lessonProgress} state={progressState} dirty={dirty} name={name}
+            rows={lessonProgress.map(row => withNativeWordLessonProgress(row, checksState === "ready" ? wordRouteStatuses : []))} state={progressState} dirty={dirty} name={name}
             recheck={() => { checksGeneration.current += 1; setChecksRequested(true); setProgressState("loading"); setChecksState("loading"); setCheckVersion(v => v + 1); }}
             assignmentSaved={(skill, assigned) => {
               setPayload(current => ({ ...current, skillKeys: assigned
