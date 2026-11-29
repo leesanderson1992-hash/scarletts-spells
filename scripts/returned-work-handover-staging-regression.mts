@@ -1,0 +1,42 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {randomUUID}from'node:crypto';import{parseEnv}from'node:util';import pg from'pg';
+import {buildStructuredLessonResponseFromFlatSubmission,withStructuredLessonResponse}from'../lib/lessons/responses';
+const env=parseEnv(fs.readFileSync('.env.staging.local','utf8'));assert(env.SUPABASE_STAGING_DB_URL.includes('qkpjbajicacbrphthibk'));
+const config={connectionString:env.SUPABASE_STAGING_DB_URL,ssl:{rejectUnauthorized:false}};
+const db=new pg.Client(config),observer=new pg.Client(config);await db.connect();await observer.connect();
+const fixture={parent:env.STAGING_ADMIN_USER_ID,child:randomUUID(),course:randomUUID(),module:randomUUID(),task:randomUUID(),submission:randomUUID(),issue:randomUUID()};
+const dir='outputs/returned-handover-20261129';fs.mkdirSync(dir,{recursive:true});
+const query=async(sql:string,values:unknown[]=[]) =>(await db.query(sql,values)).rows;
+const sentence='A van can transpourt the parcel to the shop.';
+const schema={version:1,theme:'scarlett-default',title:'Moving a parcel',blocks:[{block_id:'answer',block_type:'question_textarea',label:'Your sentence',required:false,exclude_from_spelling:false,save_affordance:'auto'}]};
+try{
+ await query('begin');
+ await query("insert into children(id,parent_user_id,first_name,last_name,date_of_birth,notes) values($1,$2,'Returned','Handover Staging Test','2016-11-29','Disposable atomic returned-work staging proof 2026-11-29')",[fixture.child,fixture.parent]);
+ await query("insert into courses(id,parent_user_id,child_id,title) values($1,$2,$3,'Returned handover staging proof')",[fixture.course,fixture.parent,fixture.child]);
+ await query("insert into course_modules(id,course_id,parent_user_id,title)values($1,$2,$3,'Writing test')",[fixture.module,fixture.course,fixture.parent]);
+ await query("insert into course_tasks(id,course_id,module_id,parent_user_id,title,task_type,lesson_schema)values($1,$2,$3,$4,'Carry a parcel','lesson',$5)",[fixture.task,fixture.course,fixture.module,fixture.parent,schema]);
+ await query("insert into task_submissions(id,task_id,course_id,child_id,parent_user_id,submission_text)values($1,$2,$3,$4,$5,$6)",[fixture.submission,fixture.task,fixture.course,fixture.child,fixture.parent,sentence]);
+ await query("insert into writing_issues(id,child_id,parent_user_id,task_submission_id,observed_text,approved_replacement,context_text,source_field_key,position_start,position_end,metadata)values($1,$2,$3,$4,'transpourt','transport',$5,'answer',10,20,jsonb_build_object('source_kind','parent_authored_missed_word'))",[fixture.issue,fixture.child,fixture.parent,fixture.submission,sentence]);
+ const response=buildStructuredLessonResponseFromFlatSubmission({taskId:fixture.task,childId:fixture.child,lessonValue:schema,submissionText:sentence,submittedAt:new Date().toISOString()});
+ const base=withStructuredLessonResponse({},response);
+ await query("insert into task_submission_payloads(submission_id,parent_user_id,course_id,task_id,child_id,payload_type,payload_json)values($1,$2,$3,$4,$5,'structured_lesson_response',$6)",[fixture.submission,fixture.parent,fixture.course,fixture.task,fixture.child,response]);
+ await query('commit');
+ const feedback=[{issue_id:fixture.issue,observed_text:'transpourt',approved_replacement:'transport',source_field_key:'answer',context_text:sentence,position_start:10,position_end:20,allow_confidence:true,issue_status:'sent_back_to_child'}];
+ const payload={...base,__writing_issue_feedback:feedback};
+ const updates=[{id:fixture.issue,source_field_key:'answer',child_note:'Try this word again.'}];
+ const args=[fixture.submission,sentence,null,payload,JSON.stringify(updates),null,null];
+ const call='select return_course_submission_with_issues_v1($1,$2,$3,$4,$5,$6,$7) result';
+ await query('begin');await query("select set_config('request.jwt.claim.sub',$1,true)",[fixture.parent]);
+ await query('savepoint invalid');await assert.rejects(query(call,[...args.slice(0,4),JSON.stringify([{id:randomUUID()}]),null,null]),/ISSUE_SCOPE/);await query('rollback to savepoint invalid');
+ await query('savepoint failure');await assert.rejects(query(call,[fixture.submission,null,null,payload,JSON.stringify(updates),null,null]),/null value/);await query('rollback to savepoint failure');
+ const stillPending=(await query('select parent_review_status from task_submissions where id=$1',[fixture.submission]))[0];assert.equal(stillPending.parent_review_status,'pending');
+ await query(call,args);
+ const hidden=(await observer.query('select s.parent_review_status,i.issue_status from task_submissions s join writing_issues i on i.task_submission_id=s.id where s.id=$1',[fixture.submission])).rows[0];
+ assert.deepEqual(hidden,{parent_review_status:'pending',issue_status:'pending_parent_review'});
+ const ready=(await query('select s.parent_review_status,i.issue_status,s.parent_reviewed_at=i.sent_back_at same_transaction_stamp from task_submissions s join writing_issues i on i.task_submission_id=s.id where s.id=$1',[fixture.submission]))[0];
+ assert.deepEqual(ready,{parent_review_status:'returned',issue_status:'sent_back_to_child',same_transaction_stamp:true});
+ await query('rollback');
+ // Leave the isolated fixture pending, so the browser proves the real parent action.
+ fs.writeFileSync(dir+'/staging-fixture.json',JSON.stringify(fixture,null,2));
+ fs.writeFileSync(dir+'/staging-db-proof.json',JSON.stringify({passed:true,foreignIssueRejected:true,failedDraftRollsBackReturn:true,uncommittedHandoverInvisible:true,sameTransactionTimestamp:true,fixtureLeftPendingForBrowser:true},null,2));
+ console.log({passed:true,fixture,atomicVisibility:true,rollbackVerified:true});
+}catch(error){await query('rollback').catch(()=>{});throw error;}finally{await db.end();await observer.end();}

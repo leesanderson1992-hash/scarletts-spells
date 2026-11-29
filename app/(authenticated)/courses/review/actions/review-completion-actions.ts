@@ -1277,107 +1277,28 @@ export async function returnSubmissionToChildImpl(formData: FormData) {
           __writing_issue_feedback: returnedIssuePayload,
         };
 
-  const { error: returnedDraftUpsertError } = await supabase
-    .from("task_submission_drafts")
-    .upsert(
-      {
-        task_id: submission.task_id,
-        course_id: submission.course_id,
-        child_id: submission.child_id,
-        parent_user_id: user.id,
-        draft_text:
-          existingDraft?.draft_text ?? submission.submission_text ?? "",
-        draft_review_summary: existingDraft?.draft_review_summary ?? null,
-        draft_payload: mergedDraftPayload,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "task_id,child_id" },
-    );
-
-  if (returnedDraftUpsertError) {
-    redirect(
-      buildRedirectWithMessage(
-        safeRedirectPath,
-        "error",
-        "We couldn't prepare the returned draft for the child just yet.",
-      ),
-    );
-  }
-
   const authenticReturn = await prepareAuthenticUseParentAction({ submissionId: submission.id,
     parentUserId: user.id, childId: submission.child_id, formData });
-  const { error } = authenticReturn.review.control.mode !== "off"
-    ? await supabase.rpc("finalise_authentic_use_parent_action", { p_submission_id: submission.id,
-        p_preparation_id: authenticReturn.preparationId, p_action: "returned", p_parent_note: safeParentNote })
-    : await supabase.from("task_submissions").update({ parent_review_status: "returned",
-        parent_review_note: safeParentNote, parent_reviewed_at: new Date().toISOString() })
-        .eq("id", submission.id).eq("parent_user_id", user.id);
-
+  const { error } = await supabase.rpc("return_course_submission_with_issues_v1", {
+    p_submission_id: submission.id,
+    p_draft_text: existingDraft?.draft_text ?? submission.submission_text ?? "",
+    p_draft_review_summary: existingDraft?.draft_review_summary ?? null,
+    p_draft_payload: mergedDraftPayload,
+    p_issue_updates: hydratedIssuesToSendBack.map(issue => ({
+      id: issue.id, source_field_key: issue.resolvedSourceFieldKey,
+      child_note: issue.resolvedChildNote,
+    })),
+    p_parent_note: safeParentNote,
+    p_preparation_id: authenticReturn.preparationId,
+  });
   if (error) {
-    redirect(
-      buildRedirectWithMessage(
-        safeRedirectPath,
-        "error",
-        "We couldn't send that submission back just yet.",
-      ),
-    );
+    redirect(buildRedirectWithMessage(safeRedirectPath, "error",
+      "We couldn't send that submission back safely. Reload the review and try again."));
   }
 
+  // Delivery follows the committed handover; it cannot expose an unfinished retry.
   if (authenticUseControl.mode === "enabled") {
-    await deliverAuthenticUseAfterFinalisation();
-  }
-
-  if (hydratedIssuesToSendBack.length > 0) {
-    const issueIds = hydratedIssuesToSendBack.map((issue) => issue.id);
-    const sentBackAt = new Date().toISOString();
-
-    const { error: writingIssueStatusUpdateError } = await supabase
-      .from("writing_issues")
-      .update({
-        issue_status: "sent_back_to_child",
-        sent_back_at: sentBackAt,
-      })
-      .in("id", issueIds)
-      .eq("parent_user_id", user.id);
-
-    if (writingIssueStatusUpdateError) {
-      redirect(
-        buildRedirectWithMessage(
-          safeRedirectPath,
-          "error",
-          "We couldn't attach the writing issues to returned work just yet.",
-        ),
-      );
-    }
-
-    const metadataBackfillTargets = hydratedIssuesToSendBack.filter(
-      (issue) =>
-        (issue.resolvedSourceFieldKey &&
-          issue.resolvedSourceFieldKey !== issue.source_field_key) ||
-        (issue.resolvedChildNote &&
-          issue.resolvedChildNote !== issue.parent_review_note),
-    );
-
-    for (const issue of metadataBackfillTargets) {
-      const { error: writingIssueMetadataUpdateError } = await supabase
-        .from("writing_issues")
-        .update({
-          source_field_key: issue.resolvedSourceFieldKey,
-          parent_review_note: issue.resolvedChildNote,
-        })
-        .eq("id", issue.id)
-        .eq("parent_user_id", user.id);
-
-      if (writingIssueMetadataUpdateError) {
-        redirect(
-          buildRedirectWithMessage(
-            safeRedirectPath,
-            "error",
-            "We couldn't preserve the structured lesson issue link just yet.",
-          ),
-        );
-      }
-    }
+    after(async () => { await deliverAuthenticUseAfterFinalisation(); });
   }
 
   revalidateReviewQueueAndDetail(safeRedirectPath);

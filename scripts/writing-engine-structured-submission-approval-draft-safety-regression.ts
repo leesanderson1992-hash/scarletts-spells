@@ -85,18 +85,18 @@ assert.doesNotMatch(
 
 assert.match(
   returnSource,
-  /from\("task_submission_drafts"\)[\s\S]*\.upsert\([\s\S]*draft_payload: mergedDraftPayload[\s\S]*parent_review_status: "returned"/,
-  "Returned/send-back must remain draft-first and editable with merged draft feedback.",
+  /rpc\("return_course_submission_with_issues_v1",[\s\S]*p_draft_payload: mergedDraftPayload/,
+  "Returned/send-back must atomically preserve the editable draft and merged feedback.",
 );
 assert.match(
   returnSource,
-  /const \{ error: returnedDraftUpsertError \} = await supabase[\s\S]*from\("task_submission_drafts"\)[\s\S]*draft_payload: mergedDraftPayload[\s\S]*if \(returnedDraftUpsertError\)/,
-  "Returned/send-back must check the returned draft upsert result.",
+  /const \{ error \} = await supabase\.rpc\("return_course_submission_with_issues_v1"[\s\S]*if \(error\)/,
+  "Returned/send-back must check the atomic handover result.",
 );
 assert.ok(
-  returnSource.indexOf("const { error: returnedDraftUpsertError }") <
-    returnSource.indexOf('parent_review_status: "returned"'),
-  "Returned/send-back must prepare the editable child draft before marking the submission returned.",
+  returnSource.indexOf('rpc("return_course_submission_with_issues_v1"') <
+    returnSource.indexOf('await deliverAuthenticUseAfterFinalisation()'),
+  "Reward delivery must follow the committed draft, issues and returned submission.",
 );
 assert.match(
   returnSource,

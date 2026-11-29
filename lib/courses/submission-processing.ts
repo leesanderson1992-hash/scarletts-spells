@@ -1,4 +1,5 @@
 import "server-only";
+import { assertReturnedCorrectionHandoverReady } from "./returned-correction-handover";
 
 import { buildSpellcheckSourceText } from "@/lib/courses/spelling-analysis-text";
 import { getReturnedCorrectionEvidenceFlags } from "@/lib/lessons/returned-correction-evidence";
@@ -150,8 +151,7 @@ async function processReturnedCorrections(
       )
       .eq("parent_user_id", submission.parent_user_id)
       .eq("child_id", submission.child_id)
-      .in("id", issueIds)
-      .eq("issue_status", "sent_back_to_child"),
+      .in("id", issueIds),
     supabase
       .from("writing_issue_correction_attempts")
       .select("writing_issue_id")
@@ -160,11 +160,13 @@ async function processReturnedCorrections(
   ]);
   if (eligibleResult.error) throw eligibleResult.error;
   if (existingAttemptsResult.error) throw existingAttemptsResult.error;
-  const eligible = (eligibleResult.data ?? []) as ReturnedCorrectionKnownMatchIssue[];
-  const eligibleById = new Map(eligible.map((row) => [row.id, row]));
+  const loadedIssues = (eligibleResult.data ?? []) as (ReturnedCorrectionKnownMatchIssue & { issue_status: string })[];
   const existingAttempts = existingAttemptsResult.data ?? [];
+  const existingIds = new Set(existingAttempts.map(row => row.writing_issue_id));
+  assertReturnedCorrectionHandoverReady({ issueIds, issues: loadedIssues, recordedIssueIds: existingIds });
+  const eligible = loadedIssues.filter(issue => issue.issue_status === "sent_back_to_child");
+  const eligibleById = new Map(eligible.map((row) => [row.id, row]));
   const eligibleIds = new Set((eligible ?? []).map((row) => row.id));
-  const existingIds = new Set((existingAttempts ?? []).map((row) => row.writing_issue_id));
   const rows = issues
     .filter((issue) => eligibleIds.has(issue.issue_id) && !existingIds.has(issue.issue_id))
     .map((issue) => {
