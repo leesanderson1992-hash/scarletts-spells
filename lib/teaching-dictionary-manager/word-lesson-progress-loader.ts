@@ -25,7 +25,7 @@ export async function loadWordLessonProgress(input: {
   const keys = [...new Set([...input.assignedSkillKeys, ...roots.data!.map(r => r.micro_skill_key),
     ...pending.map(r => r.micro_skill_key), ...exclusions.data!.map(r => r.micro_skill_key),
     ...decisions.data!.filter(r => r.action === "deassign").map(r => r.micro_skill_key)])];
-  const latin = keys.includes(LATIN_ROOT_REVIEW_SKILL) ? await loadLatinRootBulkReview(db) : null;
+  const latin = keys.includes(LATIN_ROOT_REVIEW_SKILL) ? await loadLatinRootBulkReview(db, wordId) : null;
   const latinRow = latin?.rows.find(r => r.id === wordId);
   const group = latin?.reviewGroups.find(g => g.rows.some(r => r.id === wordId));
   const groupRow = group?.rows.find(r => r.id === wordId);

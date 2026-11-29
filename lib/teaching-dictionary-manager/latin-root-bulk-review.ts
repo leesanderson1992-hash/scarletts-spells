@@ -11,11 +11,14 @@ import type {MultiSenseCsvBundle} from "./multi-sense-csv";
 import {ingReviewEnvironment} from "./ing-staging-scope";
 import {groupLatinRootReview,type LatinRootWorkbookReview} from "./latin-root-review-groups";
 type Db=ReturnType<typeof createServiceRoleClient>;
-export async function loadLatinRootBulkReview(db:Db) {
+export async function loadLatinRootBulkReview(db:Db, associationWordId?: string) {
+ // The canonical facts below supply all reviewed family members for capacity checks.
+ // A word page only needs the legacy/incomplete association fallback for its own spelling.
+ const associationQuery=db.from("teaching_dictionary_root_language_assignments").select("canonical_word_id,sense_id,family_key").eq("micro_skill_key",LATIN_ROOT_REVIEW_SKILL).eq("assignment_role","family_member");
  const environment=ingReviewEnvironment();if(!environment)throw Error("Latin root review is unavailable in this environment.");
  const [roots,associations,requests,head,bindings,decisions,exclusions]=await Promise.all([
   db.from("teaching_dictionary_root_skill_families").select("family_key,root_text,origin_language").eq("micro_skill_key",LATIN_ROOT_REVIEW_SKILL),
-  db.from("teaching_dictionary_root_language_assignments").select("canonical_word_id,sense_id,family_key").eq("micro_skill_key",LATIN_ROOT_REVIEW_SKILL).eq("assignment_role","family_member"),
+  associationWordId?associationQuery.eq("canonical_word_id",associationWordId):associationQuery,
   db.from("teaching_dictionary_lesson_review_requests").select("canonical_word_id,sense_id").eq("environment_key",environment).eq("micro_skill_key",LATIN_ROOT_REVIEW_SKILL).order("requested_at",{ascending:true}),
   db.from("adle_route_activation_heads").select("current_revision_id").eq("environment_key",environment).eq("route_id",LATIN_ROOT_REVIEW_ROUTE).eq("route_version","v1").eq("micro_skill_key",LATIN_ROOT_REVIEW_SKILL).maybeSingle(),
   db.from("teaching_dictionary_effective_lesson_sense_bindings").select("canonical_word_id,sense_id").eq("environment_key",environment).eq("micro_skill_key",LATIN_ROOT_REVIEW_SKILL),

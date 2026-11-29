@@ -34,7 +34,7 @@ export function WordLessonProgressPanel({ wordId, senseId, rows, state, dirty, n
     {dirty && <p role="status" className="rounded bg-amber-50 p-3 text-sm text-amber-950">Unsaved changes. Save the dictionary changes before using these checks to approve a lesson.</p>}
     {state === "error" && <p role="alert" className="text-sm text-rose-800">Readiness checks are unavailable. Recheck before changing lesson assignments.</p>}
     {message && <p role={message.ok ? "status" : "alert"} className="rounded border border-[var(--border)] p-3 text-sm">{message.text}</p>}
-    {state === "ready" && rows.filter(row => row.senseId === senseId).map(row => <article key={row.skillKey}
+    {state === "ready" && rows.filter(row => !row.senseId || row.senseId === senseId).map(row => <article key={row.skillKey}
       aria-label={`${name(row.skillKey)} lesson readiness`} className="rounded-xl border border-[var(--border)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h4 className="font-semibold">{name(row.skillKey)}</h4>
