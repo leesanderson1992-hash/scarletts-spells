@@ -34,8 +34,10 @@ import {
 } from "./learning-items";
 import type { IsoDate } from "./review-scheduler";
 import { getHomophoneLesson } from "./homophone/lesson";
+import { LATIN_ROOT_SKILL } from "./morphology/latin-root-canonical";
 
-/** The general selectability gate. Approved homophone lessons can use one
+/** The general selectability gate. Latin roots can expand one authentic target
+ * into its reviewed five/six-word family lesson. Approved homophone lessons can use one
  * threshold-backed item because the two occurrences are stored as one
  * word-level learning need. */
 export const MIN_SELECTABLE_ITEMS = 2;
@@ -106,7 +108,8 @@ export function selectPartTwoSkill(facts: SkillSelectionFacts): SkillSelectionRe
   const candidates = sortedKeys(
     [...clusters.entries()]
       .filter(([skill, items]) => !homophoneInReview.has(skill) &&
-        (items.length >= MIN_SELECTABLE_ITEMS ||
+        (skill !== LATIN_ROOT_SKILL && items.length >= MIN_SELECTABLE_ITEMS ||
+          (skill === LATIN_ROOT_SKILL && items.some(item => item.sourceKind !== "stretch_selection")) ||
           (getHomophoneLesson(skill) !== null && items.length === 1 &&
             facts.homophoneThresholdMetSkillKeys?.has(skill) === true)))
       .map(([skill]) => skill),
@@ -116,7 +119,7 @@ export function selectPartTwoSkill(facts: SkillSelectionFacts): SkillSelectionRe
     candidatesBefore: sortedKeys(clusters.keys()),
     candidatesAfter: candidates,
     decided: candidates.length === 1,
-    detail: `homophone lessons need one pending item after two confirmed instances; other skills need >= ${MIN_SELECTABLE_ITEMS}; active review blocks another homophone lesson`,
+    detail: `Latin roots need one authentic pending item; homophone lessons need one pending item after two confirmed instances; other skills need >= ${MIN_SELECTABLE_ITEMS}; active review blocks another homophone lesson`,
   });
   if (candidates.length === 0) {
     return {
