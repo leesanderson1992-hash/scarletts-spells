@@ -46,9 +46,9 @@ export function WordLessonProgressPanel({ wordId, senseId, rows, state, dirty, n
       </div>
       {row.supportOnly ? <p className="mt-2 text-sm">The historical language classifies this root. Reviewed member words provide the lesson’s spelling targets.</p> : <>
         <ol className="mt-4 grid gap-2 text-sm xl:grid-cols-2">{row.steps.map(step => <li key={step.key}
-          className={`rounded-lg border p-3 ${step.ready ? "border-emerald-200" : "border-amber-200"}`}>
+          className={`rounded-lg border p-3 ${step.pending ? "border-[var(--border)]" : step.ready ? "border-emerald-200" : "border-amber-200"}`}>
           <p className="flex flex-wrap justify-between gap-2"><strong>{step.label}</strong>
-            <span className={step.ready ? "text-emerald-800" : "text-amber-900"}>{step.ready ? "✓ Ready" : "Needs attention"}</span></p>
+            <span className={`rounded-full px-2 py-0.5 ${step.pending ? "bg-[var(--mist)] text-[color:var(--mid)]" : step.ready ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-950"}`}>{step.pending ? "Not checked" : step.ready ? "✓ Ready" : "Needs attention"}</span></p>
           <p className="mt-1 text-[color:var(--mid)]">{step.detail}</p>
           {!step.ready && step.href && <a className="mt-1 inline-block underline" href={step.href}>Review this step</a>}
         </li>)}</ol>

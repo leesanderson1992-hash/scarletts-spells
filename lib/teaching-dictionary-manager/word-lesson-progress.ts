@@ -7,7 +7,7 @@ import { latinRootMorphologyBlocker } from "@/lib/adle/morphology/latin-root-mor
 import type { LatinRootReviewStatus } from "./latin-root-review-groups";
 import type { WordRouteStatus } from "./word-route-status";
 
-export type WordLessonStep = { key: string; label: string; ready: boolean; detail: string; href?: string };
+export type WordLessonStep = { key: string; label: string; ready: boolean; pending?: boolean; detail: string; href?: string };
 export type WordLessonProgress = {
   skillKey: string; senseId: string; status: LatinRootReviewStatus; supportOnly: boolean;
   steps: WordLessonStep[]; blockers: string[]; bulkHref: string;
@@ -43,8 +43,8 @@ export function wordLessonProgress(input: {
     targetOccurrences(sense.dictationSentence, bundle.displayWord).length === 1 &&
     targetOccurrences(sense.dictationSentence, bundle.displayWord).includes(sense.dictationTargetTokenIndex ?? -1));
   const steps: WordLessonStep[] = [];
-  const add = (key: string, label: string, ready: boolean, detail: string, href?: string) =>
-    steps.push({ key, label, ready, detail, href });
+  const add = (key: string, label: string, ready: boolean, detail: string, href?: string, pending = false) =>
+    steps.push({ key, label, ready, detail, href, ...(pending ? { pending } : {}) });
   add("meaning", "Meaning", meaning, meaning ? sense!.definition : rootOnly ? "Root support entries are teaching ingredients, not spelling targets." : "Approve a clear meaning and part of speech.", "#td-definition");
   add("pronunciation", "British pronunciation and syllables", spoken, spoken ? pronunciation!.ipa : "Review British IPA, spoken syllable count and stress.", "#td-written-syllables");
   add("parts", "Word parts and spelling changes", parts, parts ? analysis!.wordSum : "Review this meaning’s word sum, joins, linking vowels and spelling changes.", "#td-canonical-parts");
@@ -59,16 +59,19 @@ export function wordLessonProgress(input: {
     add("reflection", "ADLE reflection", true, "The shared ADLE reflection and error feedback are built into the Latin template.");
   } else {
     add("activities", "Lesson activities", input.route?.contentPreflightReady === true,
-      input.route?.blockers.join(" ") || "The native lesson validator must confirm this word’s activities.");
+      input.route?.blockers.join(" ") || "The native lesson validator must confirm this word’s activities.", undefined, !input.route);
   }
   const bound = input.boundSenseIds.includes(senseId);
-  add("approval", "Teaching meaning approval", input.assigned && bound && !input.excluded,
-    input.excluded ? "Deassigned. Family membership will not automatically reassign this word." : bound && input.assigned ? "This meaning is approved for this micro-skill." : "Approve this meaning for the lesson in Bulk review.");
+  const publishedMeaning = latin && input.latinStatus === "already-live" && !input.excluded && !rootOnly;
+  add("approval", "Teaching meaning approval", (input.assigned && bound || publishedMeaning) && !input.excluded,
+    input.excluded ? "Deassigned. Family membership will not automatically reassign this word." : publishedMeaning ? "This meaning is approved in the published Latin lesson." : bound && input.assigned ? "This meaning is approved for this micro-skill." : "Approve this meaning for the lesson in Bulk review.");
   const published = !input.excluded && !rootOnly && (latin ? input.latinStatus === "already-live" : bound && input.route?.administrativeCandidate === true);
   const publicationIssues = input.publicationIssues ?? [];
   add("publication", "Family and lesson publication", published, published ? "This meaning’s current facts are in the published lesson pool." : publicationIssues.join(" ") || "Preview and publish the reviewed lesson update.");
-  add("activation", "Lesson route enabled", latin ? input.activated === true : input.route?.routeActivated === true,
-    (latin ? input.activated : input.route?.routeActivated) ? "The lesson route is enabled. Child selection still checks the child’s queue." : "The lesson route needs to be enabled.");
+  const activated = latin ? input.activated : input.route?.routeActivated;
+  add("activation", "Lesson route enabled", activated === true,
+    activated === undefined ? "Native route availability has not been checked yet."
+      : activated ? "The lesson route is enabled. Child selection still checks the child’s queue." : "The lesson route needs to be enabled.", undefined, activated === undefined);
   const status: LatinRootReviewStatus = input.excluded ? "excluded" : rootOnly ? "needs-attention"
     : latin ? input.latinStatus ?? "needs-attention"
       : published ? "already-live"

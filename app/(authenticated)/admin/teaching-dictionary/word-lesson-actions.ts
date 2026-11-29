@@ -26,6 +26,6 @@ export async function changeWordLessonAssignment(input: {
   revalidatePath(`/admin/teaching-dictionary/${input.wordId}`);
   revalidatePath("/admin/teaching-dictionary/lesson-updates");
   return { ok: true, message: input.action === "deassign"
-    ? "Deassigned from this lesson. The dictionary entry and family membership are preserved."
+    ? "Deassigned from this lesson. The dictionary entry and family membership are preserved. Publish the pool update in Bulk review to refresh released lesson content."
     : "This meaning is assigned again. Publication checks still apply." };
 }

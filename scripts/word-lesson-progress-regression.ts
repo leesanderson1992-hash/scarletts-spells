@@ -15,7 +15,9 @@ const live = wordLessonProgress(input);assert.equal(live.status, "already-live")
 const noSentence=structuredClone(input);noSentence.bundle.senseSet.senses[0].dictationSentence="We carry boxes.";
 const partial=wordLessonProgress({...noSentence,latinStatus:"needs-attention"});assert(!partial.steps.find(s=>s.key==="dictation")!.ready);assert(partial.steps.find(s=>s.key==="family_tree")!.ready);
 const wrongTarget=structuredClone(input);wrongTarget.bundle.senseSet.senses[0].dictationTargetTokenIndex=0;assert(!wordLessonProgress(wrongTarget).steps.find(s=>s.key==="sentence")!.ready);
-const excluded=wordLessonProgress({...input,excluded:true,assigned:false});assert.equal(excluded.status,"excluded");assert(!excluded.steps.find(s=>s.key==="approval")!.ready);
+const excluded=wordLessonProgress({...input,excluded:true,assigned:false});assert.equal(excluded.status,"excluded");assert(!excluded.steps.find(s=>s.key==="approval")!.ready);assert(!excluded.steps.find(s=>s.key==="publication")!.ready);
+const governed=wordLessonProgress({...input,assigned:false,boundSenseIds:[]});assert(governed.steps.find(s=>s.key==="approval")!.ready);
+const unchecked=wordLessonProgress({...input,skillKey:"D4_MOR_BASE_WORDS_IDENTIFY_BASE",route:undefined});assert(unchecked.steps.find(s=>s.key==="activation")!.pending);
 const root=structuredClone(input);root.bundle.senseSet.senses[0].partOfSpeech="root";const support=wordLessonProgress(root);assert(support.supportOnly);assert.equal(support.status,"needs-attention");
 const differentSense=wordLessonProgress({...input,senseId:"other",latinStatus:undefined});assert.equal(differentSense.status,"needs-attention");assert(!differentSense.steps.find(s=>s.key==="meaning")!.ready);
 const badParts=structuredClone(input);badParts.bundle.analyses[0].parts[0].surfaceText="tran";assert(!wordLessonProgress(badParts).steps.find(s=>s.key==="parts")!.ready);
