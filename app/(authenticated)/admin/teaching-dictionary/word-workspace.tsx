@@ -804,6 +804,7 @@ export function WordWorkspace(props: {
       const lessonLink = panel === "lessons" || id === "td-skills" || id.startsWith("td-route-");
       if (lessonLink && props.wordId) {
         setOverviewView("lessons");
+        setProgressState(previous => previous === "idle" ? "loading" : previous);
         setChecksRequested(true);
         setChecksState(previous => previous === "idle" ? "loading" : previous);
       } else if (panel) setOverviewView(panel);
@@ -922,6 +923,8 @@ export function WordWorkspace(props: {
   ];
   function openOverviewView(view: OverviewView) {
     setOverviewView(view);
+    if (view === "lessons" || window.location.hash === "#td-skills")
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${view === "lessons" ? "#td-skills" : ""}`);
     if (view === "lessons" && props.wordId && !checksRequested) setProgressState("loading");
     if (view === "lessons" && props.wordId && !checksRequested) {
       setChecksRequested(true);
@@ -1557,7 +1560,8 @@ export function WordWorkspace(props: {
               setPayload(current => ({ ...current, skillKeys: assigned
                 ? [...new Set([...current.skillKeys, skill])] : current.skillKeys.filter(key => key !== skill),
                 skillSenseIds: assigned ? { ...current.skillSenseIds, [skill]: activeSenseId } : current.skillSenseIds }));
-              checksGeneration.current += 1; setProgressState("loading"); setChecksState("loading"); setCheckVersion(v => v + 1); router.refresh();
+              checksGeneration.current += 1; setProgressState("loading"); setChecksState("loading"); setCheckVersion(v => v + 1);
+              window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#td-skills`); router.refresh();
             }} />}
           {!payload.skillKeys.length && !automaticRootSkills.length && <p className="text-sm text-[color:var(--mid)]">No micro-skills assigned yet.</p>}
           <div className="grid gap-2">
