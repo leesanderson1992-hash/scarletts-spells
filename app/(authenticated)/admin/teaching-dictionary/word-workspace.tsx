@@ -416,6 +416,7 @@ export function WordWorkspace(props: {
   const [overviewReviewed, setOverviewReviewed] = useState(props.overviewReviewed);
   const [preflights, setPreflights] = useState<WordPreflightSummary[]>([]);
   const [lessonProgress, setLessonProgress] = useState<WordLessonProgress[]>([]);
+  const [progressState, setProgressState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [wordRouteStatuses, setWordRouteStatuses] = useState<WordRouteStatus[]>([]);
   const [assignedSkillKeys, setAssignedSkillKeys] = useState<string[] | null>(props.initialAssignedSkillKeys);
   const [checksRequested, setChecksRequested] = useState(false);
@@ -509,6 +510,7 @@ export function WordWorkspace(props: {
       setPreflights(result.preflights);
       setWordRouteStatuses(result.wordRouteStatuses);
       setLessonProgress(result.lessonProgress ?? []);
+      setProgressState("ready");
       setAssignedSkillKeys(result.assignedSkillKeys);
       if (!initialChecksApplied.current) {
         // Late native facts fill gaps only; edits and an explicitly selected draft win.
@@ -542,6 +544,23 @@ export function WordWorkspace(props: {
     props.deviceWordClip, props.deviceSentenceClip,
     props.approvedWeakSources, props.approvedWrittenFacts, props.weakFamilyPrefill, props.approvedSourceReference,
     props.skills, checkVersion, checksRequested]);
+  useEffect(() => {
+    if (!props.wordId || !checksRequested) return;
+    const controller = new AbortController();
+    const generation = checksGeneration.current;
+    fetch(`/api/admin/teaching-dictionary/${props.wordId}/lesson-readiness?progress=1`, {
+      cache: "no-store", signal: controller.signal,
+    }).then(async response => {
+      if (!response.ok) throw new Error("WORD_PROGRESS_UNAVAILABLE");
+      return response.json() as Promise<Pick<WordReadinessResponse, "lessonProgress" | "assignedSkillKeys">>;
+    }).then(result => {
+      if (controller.signal.aborted || generation !== checksGeneration.current) return;
+      setLessonProgress(result.lessonProgress ?? []); setProgressState("ready");
+    }).catch(() => {
+      if (!controller.signal.aborted && generation === checksGeneration.current) setProgressState("error");
+    });
+    return () => controller.abort();
+  }, [props.wordId, props.approvedSenseSet, checksRequested, checkVersion, morphologyRevision]);
   const [joined, setJoined] = useState("");
   const [assignmentCluster, setAssignmentCluster] = useState("");
   const [splitSkill, setSplitSkill] = useState<string | null>(null);
@@ -904,6 +923,7 @@ export function WordWorkspace(props: {
   ];
   function openOverviewView(view: OverviewView) {
     setOverviewView(view);
+    if (view === "lessons" && props.wordId && !checksRequested) setProgressState("loading");
     if (view === "lessons" && props.wordId && !checksRequested) {
       setChecksRequested(true);
       setChecksState("loading");
@@ -1532,13 +1552,13 @@ export function WordWorkspace(props: {
         </h2>
         <div className="px-4 pb-4">
           {props.wordId && <WordLessonProgressPanel wordId={props.wordId} senseId={activeSenseId}
-            rows={lessonProgress} state={checksState} dirty={dirty} name={name}
-            recheck={() => { checksGeneration.current += 1; setChecksRequested(true); setChecksState("loading"); setCheckVersion(v => v + 1); }}
+            rows={lessonProgress} state={progressState} dirty={dirty} name={name}
+            recheck={() => { checksGeneration.current += 1; setChecksRequested(true); setProgressState("loading"); setChecksState("loading"); setCheckVersion(v => v + 1); }}
             assignmentSaved={(skill, assigned) => {
               setPayload(current => ({ ...current, skillKeys: assigned
                 ? [...new Set([...current.skillKeys, skill])] : current.skillKeys.filter(key => key !== skill),
                 skillSenseIds: assigned ? { ...current.skillSenseIds, [skill]: activeSenseId } : current.skillSenseIds }));
-              checksGeneration.current += 1; setChecksState("loading"); setCheckVersion(v => v + 1); router.refresh();
+              checksGeneration.current += 1; setProgressState("loading"); setChecksState("loading"); setCheckVersion(v => v + 1); router.refresh();
             }} />}
           {!payload.skillKeys.length && !automaticRootSkills.length && <p className="text-sm text-[color:var(--mid)]">No micro-skills assigned yet.</p>}
           <div className="grid gap-2">

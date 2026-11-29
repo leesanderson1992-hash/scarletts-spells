@@ -38,6 +38,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ word
   const assignedSkillKeys = [...new Set((authority?.relationships ?? [])
     .filter(row => row.canonicalWordId === wordId).map(row => row.microSkillKey))];
   const approvedSkillKeys = new Set(assignedSkillKeys);
+  if (new URL(request.url).searchParams.get("progress") === "1") {
+    const lessonProgress = environment === "staging" || environment === "production"
+      ? await loadWordLessonProgress({ db, environment, wordId, assignedSkillKeys, routes: [] }) : [];
+    return NextResponse.json({ lessonProgress, assignedSkillKeys }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+
   const preflightStarted = performance.now();
   const preflights = await loadLessonReadiness({ wordId, approvedSkillKeys: assignedSkillKeys,
     requestedWordSkill: previewSkill ?? undefined, sharePackageHashes: true });
