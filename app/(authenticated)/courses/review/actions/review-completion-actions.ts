@@ -1582,7 +1582,9 @@ export async function approveSubmissionReviewImpl(formData: FormData) {
   }
 
   if (authenticUseControl.mode === "enabled") {
-    await deliverAuthenticUseAfterFinalisation();
+    // Recovery refreshes a shared cohort; it must not delay this child's
+    // canonical lesson intake or the approval response after truth is committed.
+    after(async () => { await deliverAuthenticUseAfterFinalisation(); });
   }
 
   // ADLE Slice 6: live authentic-use emission (Slice 4 open-question-3).

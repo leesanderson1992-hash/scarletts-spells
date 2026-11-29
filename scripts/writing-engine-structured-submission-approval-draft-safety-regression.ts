@@ -89,6 +89,16 @@ assert.match(
   "Returned/send-back must atomically preserve the editable draft and merged feedback.",
 );
 assert.match(
+  approveSource,
+  /after\(async \(\) => \{ await deliverAuthenticUseAfterFinalisation\(\); \}\);/,
+  "Shared reward recovery must run after the approval response, without blocking canonical lesson intake.",
+);
+assert.doesNotMatch(
+  approveSource.replace(/after\(async \(\) => \{ await deliverAuthenticUseAfterFinalisation\(\); \}\);/g, ""),
+  /await deliverAuthenticUseAfterFinalisation\(\)/,
+  "Approval must never await cohort-wide recovery on the critical path.",
+);
+assert.match(
   returnSource,
   /const \{ error \} = await supabase\.rpc\("return_course_submission_with_issues_v1"[\s\S]*if \(error\)/,
   "Returned/send-back must check the atomic handover result.",
