@@ -22,9 +22,12 @@ import { assertApprovedHomophoneContent } from "../homophone/approved-content";
 import homophoneApproval from "@/data/adle/candidates/d4-hom/v4/content-approval.json";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import { weakVowelTeaching } from "../weak-vowel/lesson";
+import { loadCanonicalLatinRootFacts } from "../loaders/latin-root-canonical-loader";
+import { latinRootDictionaryProjection, latinRootTeachingAuthoritySupported, type LatinRootDictionaryClosure } from "../morphology/latin-root-release";
+import { LATIN_ROOT_SKILL, latinRootWordBlocker } from "../morphology/latin-root-canonical";
 
 export const RELEASE_SPECIALIST_ROUTES = ["weak_vowel_word_lab", "homophone_word_lab",
-  "ing_endings_word_lab", "comparative_superlative_word_lab"] as const;
+  "ing_endings_word_lab", "comparative_superlative_word_lab", "latin_root_word_lab"] as const;
 
 export type SpecialistIntakeTarget = { canonicalWordId: string; microSkillKey: string };
 type Environment = "local" | "staging" | "production";
@@ -34,6 +37,7 @@ const requirements: Record<string, readonly string[]> = {
   homophone_word_lab: ["homophone_lesson_content"],
   ing_endings_word_lab: ["ing_word_members", "teaching_content", "teaching_dictionary_closure"],
   comparative_superlative_word_lab: ["adjective_degree_families", "teaching_content", "teaching_dictionary_closure"],
+  latin_root_word_lab: ["family_membership", "teaching_content", "teaching_dictionary_closure"],
 };
 
 async function read(query: PromiseLike<{ data: any; error: { message?: string } | null }>, label: string): Promise<any> {
@@ -130,7 +134,9 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
         row.authority_key === binding.authority_key && row.schema_version === 1 && row.semantic_fingerprint === binding.semantic_fingerprint &&
         row.semantic_projection?.microSkillKey === skill);
       if (!authority) { const result = fail("release_authority_mismatch"); authorityCache.set(cacheKey, result); return result; }
-      const hash = await read(client.rpc("adle_generic_snapshot_json_sha256_v1", { p_value: authority.semantic_projection }), "specialist authority hash");
+      const hash = routeId === "latin_root_word_lab"
+        ? fingerprintSnapshotValue(authority.semantic_projection)
+        : await read(client.rpc("adle_generic_snapshot_json_sha256_v1", { p_value: authority.semantic_projection }), "specialist authority hash");
       if (hash !== binding.semantic_fingerprint) { const result = fail("release_authority_stale"); authorityCache.set(cacheKey, result); return result; }
       exact.push(authority);
     }
@@ -144,6 +150,39 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
         : fail("weak_vowel_template_incomplete");
       authorityCache.set(cacheKey, result);
       return result;
+    }
+    if (routeId === "latin_root_word_lab") {
+      const projection = exact[2].semantic_projection as LatinRootDictionaryClosure;
+      if (skill !== LATIN_ROOT_SKILL || projection.schemaVersion !== 1 || projection.routeId !== routeId ||
+        !Array.isArray(projection.dictionary?.families) || !Array.isArray(projection.dictionary?.words) ||
+        !projection.dictionary.families.length ||
+        !latinRootTeachingAuthoritySupported(exact[1].semantic_projection.teaching) ||
+        fingerprintSnapshotValue(exact[0].semantic_projection.families) !== fingerprintSnapshotValue(projection.dictionary.families) ||
+        fingerprintSnapshotValue(projection.dictionary) !== projection.dictionaryFingerprint) {
+        const result = fail("latin_root_release_projection_invalid"); authorityCache.set(cacheKey, result); return result;
+      }
+      if (projection.selectionMode === "reviewed_subset") {
+        const current = projection.reviewEnvironment === environmentKey && await read(client.rpc(
+          "adle_latin_root_reviewed_subset_current_v1", { p: projection }), "Latin root reviewed selection");
+        if (current !== true) {
+          const result = fail("latin_root_reviewed_subset_changed"); authorityCache.set(cacheKey, result); return result;
+        }
+      }
+      const facts = await loadCanonicalLatinRootFacts(client, projection.dictionary.families.map(family => family.familyKey));
+      const current = projection.selectionMode === "reviewed_subset" ? { families: facts.families,
+        words: facts.words.filter(word => projection.dictionary.words.some(selected =>
+          selected.canonicalWordId === word.canonicalWordId && selected.senseId === word.senseId)) } : facts;
+      if (fingerprintSnapshotValue(latinRootDictionaryProjection(current)) !== projection.dictionaryFingerprint ||
+        current.words.some(word => {
+          const family = current.families.find(entry => entry.familyKey === word.familyKey);
+          return !family || latinRootWordBlocker(word, family);
+        })) {
+        const result = fail("latin_root_reviewed_dictionary_changed"); authorityCache.set(cacheKey, result); return result;
+      }
+      const members = [...new Map(current.words.map(word => [word.canonicalWordId,
+        { id: word.canonicalWordId, spelling: word.spelling }])).values()];
+      const result = { ready: members.length >= 5, members, blocker: members.length >= 5 ? "" : "reviewed_words_incomplete" };
+      authorityCache.set(cacheKey, result); return result;
     }
     let members = membersFor(routeId, exact[0].semantic_projection, skill);
     if (!members.length || new Set(members.map((member) => member.id)).size !== members.length) {
