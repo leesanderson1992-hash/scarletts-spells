@@ -825,7 +825,7 @@ export function WordWorkspace(props: {
   }, [props.wordId]);
   const selectedRoutes = payload.skillKeys.flatMap((key) => {
     const route = routeForSkill(key);
-    return route?.newAssignmentCapable && route.routeId !== "weak_vowel_word_lab" ? [{ key, route }] : [];
+    return route?.newAssignmentCapable && !["weak_vowel_word_lab", "latin_root_word_lab"].includes(route.routeId) ? [{ key, route }] : [];
   });
   const weakRows = payload.skillKeys.flatMap(key => {
     const route = routeForSkill(key);
@@ -1561,7 +1561,7 @@ export function WordWorkspace(props: {
             }} />}
           {!payload.skillKeys.length && !automaticRootSkills.length && <p className="text-sm text-[color:var(--mid)]">No micro-skills assigned yet.</p>}
           <div className="grid gap-2">
-              {payload.skillKeys.map((key) => {
+              {payload.skillKeys.filter(key => key !== "D4_MOR_ROOTS_COMMON_LATIN_ROOTS").map((key) => {
                 const route = routeForSkill(key);
                 const candidate = props.wordId && hasCandidateRule(key) ? evaluateLessonCandidate({
                   wordId: props.wordId, displayWord: props.approvedWord ?? payload.displayWord,
