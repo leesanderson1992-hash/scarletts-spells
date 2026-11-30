@@ -1,0 +1,11 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {"noEmit":true,"incremental":false,"allowImportingTsExtensions":true},
+  "include": [
+    "../../../lib/teaching-dictionary-manager/greek-root-decision-*.ts",
+    "../../../lib/teaching-dictionary-manager/review-workbook.ts",
+    "../../../app/(authenticated)/admin/teaching-dictionary/export/review-workbook/route.ts",
+    "../../../scripts/greek-root-decision-workbook*.mts"
+  ],
+  "exclude": ["**/node_modules/**"]
+}

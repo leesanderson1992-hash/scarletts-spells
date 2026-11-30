@@ -44,6 +44,8 @@ complete dictionary facts alone cannot produce Ready to publish or Already
 live. Previously recorded editorial decisions remain distinct from execution
 and publication authority.
 
+The grouped Greek candidate workbook is available from the same export step using `grouped=1`. Its first sheet, **Root choices**, preserves all original owner examples, later named words and sourced recommendations by root group. Recommendations are blue and independent from the editable Include/Hold/Exclude choice. Include in any group selects a spelling once; grouping does not create canonical family links. Hold/Exclude skip this upload and do not deassign existing words. The shared workbook reader maps those choices into the existing per-word import, family-resolution and Preview flow. Missing facts remain word-specific errors, while complete words in the same batch can proceed. The workbook retains every meaning row, exact source identity/revision and supporting word sums, part meanings and owner directions. Selection alone does not publish a Greek lesson.
+
 ## Reviewed dictation variation
 
 `teaching_dictionary_dictation_sets` is an immutable reviewed pool; its head is a separate current pointer. Each variant has a stable ID, sentence, selected zero-based target token index and exact audio text. The first variant matches the legacy canonical sentence and target. Every variant is validated and exercised through its route compiler. New assignments choose deterministically from the released pool and freeze the text, target and variant provenance. Existing snapshots retain their text.

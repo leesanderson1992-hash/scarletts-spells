@@ -1,4 +1,6 @@
 import {isGreekRootReviewSkill} from "./greek-root-lesson-review";
+import {addGreekRootChoices, applyGreekRootChoices, greekRootDecisionCatalog} from "./greek-root-decision-choices";
+import type {GreekWordContext} from "./greek-root-decision-data";
 import {isLatinRootReviewSkill} from "./latin-root-review";
 import type { LatinRootWorkbookReview } from "./latin-root-review-groups";
 import { CUT_SOURCES } from "./schwa-syllables";
@@ -51,6 +53,8 @@ const label = (key: string) => ({
 const workbookLabel = (skill: string, key: string) => key === prefixMeaningKey ? prefixWorkbookFieldLabel(skill) : label(key);
 
 export async function buildReviewWorkbook(input: { skill: string; title: string; bundles: MultiSenseCsvBundle[];
+  greekRootChoices?: boolean;
+  wordContext?: readonly GreekWordContext[];
   notes: ReadonlyMap<string, string>; rootReviewFacts?: ReadonlyMap<string,{root:string;origin:string;meaning:string}>; families: ReadonlyMap<string, string[]>;
   wordPartPrefills?: ReadonlyMap<string, WorkbookPartPrefill>; rootFamilyOptions?: readonly string[];
   schwaFacts?: ReadonlyMap<string, SchwaWorkbookFacts>; compoundFacts?: ReadonlyMap<string, CompoundWorkbookFacts>; suffixFacts?: ReadonlyMap<string, SuffixWorkbookFacts>; requestedSenses?: ReadonlyMap<string, string | null>;
@@ -58,6 +62,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   latinRootReview?: ReadonlyMap<string, LatinRootWorkbookReview> }) {
   const keys = workbookKeys(input.skill);
   const workbook = new ExcelJS.Workbook();
+  if(input.greekRootChoices && isGreekRootReviewSkill(input.skill))addGreekRootChoices(workbook);
   const sheet = workbook.addWorksheet(sheetName, { views: [{ state: "frozen", xSplit: 1, ySplit: headerRow }] });
   sheet.columns = keys.map(key => ({ key, width: ["spreadsheet_fixes", "lesson_development", "publication_requirements"].includes(key) ? 54 : key === "definition" || key === "needs_review" || key === "written_syllable_breakdown" ? 43
     : key === "family_key" || key === "dictation_sentence" ? 36 : 23, hidden: hidden.has(key) || isRootReviewWorkbook(input.skill) && key === "needs_review" || isHomophoneReviewSkill(input.skill) && ["family_key", "component_part_id", "relationship_kind"].includes(key) }));
@@ -236,6 +241,11 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Dictation", "Use the word once. Count from zero for the target position. In She is caring for a sick bird, caring is position 2."],
     ["Existing facts", "Confirm any facts copied from older Dictionary or lesson records. Keep the hidden IDs and source revision supplied in the workbook."],
   ]);
+  if(input.greekRootChoices)guide.addRows([
+    ["Root choices", "Edit Include/Hold/Exclude on Root choices. Blue recommendations are not your approval. Include chooses a sole ordinary meaning automatically; for several meanings choose Yes on one Words to review row. Hold/Exclude skip this upload and do not deassign saved words. Include in any group selects the word once; groups never create family memberships."],
+    ["Missing facts", "Pink cells are missing teaching facts. Complete the selected meaning's definition, pronunciation, sentence and parts before uploading. Root groups without an approved family remain proposals. Family resolution and Preview show what remains before assignment or publishing."],
+    ["Word sums and memberships", "The sum is reconstructed from the exact underlying parts and spelling changes. Root grouping is a proposal only. Word family and component part ID specify a reviewed membership; existing multiple links are retained by the upload guard. Exact saved/proposed sums and all membership links are in Word context."],
+  ]);
   if (isLatinRootReviewSkill(input.skill)) guide.addRows([
     ["Existing Dictionary facts", "Missing export fields are prefilled from existing Dictionary records for a single teaching meaning. Copied facts and historical word parts still need confirmation. Existing base/root roles are retained. Missing part meanings and spelling-change explanations stay highlighted. Words with several meanings keep their separate reviewed records."],
     ["Export scope", "The default export contains Needs attention words only. Already live, Ready to publish and Excluded are separate optional exports. Keep every meaning row for an exported word, even when only one meaning needs a lesson selection."],
@@ -287,6 +297,22 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Has schwa", "Choose Yes or No for the selected British pronunciation."],
   ]);
   guide.getRow(1).font = { bold: true, color: { argb: "FFA7135A" } };
+  if(input.greekRootChoices && input.wordContext){
+    const context=workbook.addWorksheet("Word context");
+    context.columns=[23,28,34,52,44,65,55,80,46].map(width=>({width}));
+    context.addRow(["Word","Meaning ID","Fact source","Whole-word meaning","Exact word sum","Part meanings","Root-family memberships (separate)","Owner direction","Lesson assignment (separate)"]);
+    context.getRow(1).font={bold:true,color:{argb:"FFFFFFFF"}};
+    context.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF0F172A"}};
+    for(const item of input.wordContext){const row=context.addRow([item.word,item.sense,item.source,item.meaning,item.sum,item.parts,item.families,item.direction,item.assignment??"Not asserted by this fixture"]);row.alignment={wrapText:true,vertical:"middle"};row.height=Math.max(60,Math.min(180,Math.ceil(Math.max(item.parts.length/65,item.direction.length/80))*15+16));}
+    context.views=[{state:"frozen",xSplit:1,ySplit:1}];
+    context.autoFilter=`A1:I${context.rowCount}`;
+    const sources=workbook.getWorksheet("Root choices")!;
+    sources.getCell("J3").value="Candidate source references";
+    sources.getColumn(10).width=80;
+    for(const [i,item] of greekRootDecisionCatalog.rows.entries())sources.getCell(i+4,10).value=item.sourceRefs.join("; ");
+    guide.eachRow(row=>{row.alignment={wrapText:true,vertical:"middle"};row.height=Math.max(28,Math.ceil(String(row.getCell(2).value??"").length/100)*15+10);});
+    workbook.eachSheet(worksheet=>worksheet.eachRow(row=>row.eachCell(cell=>{if(cell.value==="")cell.value=null;})));
+  }
   return Buffer.from(await workbook.xlsx.writeBuffer());
 }
 
@@ -362,6 +388,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     groups.set(groupKey, group);
   }
   const compoundFacts = new Map<number, CompoundWorkbookFacts>();
+  if(isGreekRootReviewSkill(skill))applyGreekRootChoices(workbook,groups);
   const pendingFamilies: WorkbookFamilyTask[] = [];
   const records: Record<string, string>[] = [];
   const decisions = new Map(options?.decisions.map(decision => [decision.row, decision]));

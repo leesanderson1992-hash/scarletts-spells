@@ -1,0 +1,2443 @@
+{
+  "schemaVersion": 1,
+  "status": "owner_choices_separate_from_recommendations",
+  "sourceObservedAt": "2026-11-30T15:58:25.651Z",
+  "sourceSnapshotSha256": "8c356364d214ee08cdab7473c4938b593dbb1d298a604f0f66344723578e50a3",
+  "originalOwnerOccurrences": 66,
+  "originalOwnerSpellings": 65,
+  "groups": [
+    {
+      "key": "anthrop",
+      "meaning": "human/mankind",
+      "originalTarget": true
+    },
+    {
+      "key": "astr/aster",
+      "meaning": "star",
+      "originalTarget": true
+    },
+    {
+      "key": "biblio",
+      "meaning": "book",
+      "originalTarget": true
+    },
+    {
+      "key": "bio",
+      "meaning": "life",
+      "originalTarget": true
+    },
+    {
+      "key": "cardi",
+      "meaning": "heart",
+      "originalTarget": true
+    },
+    {
+      "key": "chron",
+      "meaning": "time",
+      "originalTarget": true
+    },
+    {
+      "key": "crat/cracy",
+      "meaning": "rule/power",
+      "originalTarget": true
+    },
+    {
+      "key": "dem",
+      "meaning": "people",
+      "originalTarget": true
+    },
+    {
+      "key": "derm",
+      "meaning": "skin",
+      "originalTarget": true
+    },
+    {
+      "key": "dyn/dynam",
+      "meaning": "power/force",
+      "originalTarget": true
+    },
+    {
+      "key": "geo",
+      "meaning": "earth",
+      "originalTarget": true
+    },
+    {
+      "key": "hydr",
+      "meaning": "water",
+      "originalTarget": true
+    },
+    {
+      "key": "lith",
+      "meaning": "stone",
+      "originalTarget": true
+    },
+    {
+      "key": "morph",
+      "meaning": "form/shape",
+      "originalTarget": true
+    },
+    {
+      "key": "neur",
+      "meaning": "nerve",
+      "originalTarget": true
+    },
+    {
+      "key": "path",
+      "meaning": "feeling/disease",
+      "originalTarget": true
+    },
+    {
+      "key": "phil",
+      "meaning": "love",
+      "originalTarget": true
+    },
+    {
+      "key": "phon",
+      "meaning": "sound/voice",
+      "originalTarget": true
+    },
+    {
+      "key": "psych",
+      "meaning": "mind/soul",
+      "originalTarget": true
+    },
+    {
+      "key": "therm",
+      "meaning": "heat",
+      "originalTarget": true
+    },
+    {
+      "key": "dia",
+      "meaning": "through/across/between",
+      "originalTarget": false
+    },
+    {
+      "key": "graph",
+      "meaning": "write; draw; record",
+      "originalTarget": false
+    },
+    {
+      "key": "photo",
+      "meaning": "light; separate picture base",
+      "originalTarget": false
+    },
+    {
+      "key": "meter",
+      "meaning": "measure; separate device base",
+      "originalTarget": false
+    },
+    {
+      "key": "phys",
+      "meaning": "nature; body",
+      "originalTarget": false
+    },
+    {
+      "key": "polit",
+      "meaning": "citizen; city-state",
+      "originalTarget": false
+    },
+    {
+      "key": "cycle",
+      "meaning": "wheel; circle",
+      "originalTarget": false
+    },
+    {
+      "key": "chem",
+      "meaning": "chemical substances",
+      "originalTarget": false
+    },
+    {
+      "key": "auto",
+      "meaning": "self; by itself (prefix)",
+      "originalTarget": false
+    },
+    {
+      "key": "techn",
+      "meaning": "skill; craft",
+      "originalTarget": false
+    },
+    {
+      "key": "electr",
+      "meaning": "Amber; separate electric base",
+      "originalTarget": false
+    },
+    {
+      "key": "tele",
+      "meaning": "far (category review)",
+      "originalTarget": false
+    },
+    {
+      "key": "anti",
+      "meaning": "against (prefix context)",
+      "originalTarget": false
+    },
+    {
+      "key": "school",
+      "meaning": "English school base context",
+      "originalTarget": false
+    }
+  ],
+  "rows": [
+    {
+      "key": "greek-choice:v1:anthrop:anthropology",
+      "group": "anthrop",
+      "word": "anthropology",
+      "originalSpelling": "anthropology",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/anthropo-",
+        "seed-review-inventory.json#seed-001"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "ANTHROP human component is a useful independent-root authoring candidate.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:anthrop:anthropomorphic",
+      "group": "anthrop",
+      "word": "anthropomorphic",
+      "originalSpelling": "anthropomorphic",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/anthropomorphic"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Human traits given to something nonhuman; a useful human/form comparison.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:anthrop:misanthrope",
+      "group": "anthrop",
+      "word": "misanthrope",
+      "originalSpelling": "misanthrope",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/anthropo-",
+        "seed-review-inventory.json#seed-002"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "ANTHROP human candidate; keep the person-disliking-people whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:anthrop:philanthropist",
+      "group": "anthrop",
+      "word": "philanthropist",
+      "originalSpelling": "philanthropist",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/anthropo-",
+        "seed-review-inventory.json#seed-003"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "ANTHROP human candidate; retain the charitable-person whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:astr/aster:asterisk",
+      "group": "astr/aster",
+      "word": "asterisk",
+      "originalSpelling": "asterisk",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/astr-",
+        "seed-review-inventory.json#seed-005"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "ASTER star candidate with a diminutive whole-word meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:astr/aster:asteroid",
+      "group": "astr/aster",
+      "word": "asteroid",
+      "originalSpelling": "asteroid",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/asteroid"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "A small rocky object in space; compare the star-like historical adjective.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:astr/aster:astronomy",
+      "group": "astr/aster",
+      "word": "astronomy",
+      "originalSpelling": "astronomy",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/astr-",
+        "seed-review-inventory.json#seed-004"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "ASTR star candidate; review the separate field/ending meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:astr/aster:disaster",
+      "group": "astr/aster",
+      "word": "disaster",
+      "originalSpelling": "disaster",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/astr-",
+        "seed-review-inventory.json#seed-006"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Historical star ancestry through other languages does not itself establish the selected English component.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:biblio:bible",
+      "group": "biblio",
+      "word": "bible",
+      "originalSpelling": "bible",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/bibli-",
+        "seed-review-inventory.json#seed-009"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Borrowed whole-word senses do not by themselves establish a productive bound-root component.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:biblio:bibliographer",
+      "group": "biblio",
+      "word": "bibliographer",
+      "originalSpelling": "bibliographer",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/bibliographer"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "A person who compiles or studies lists of works; compare bibliography.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:biblio:bibliography",
+      "group": "biblio",
+      "word": "bibliography",
+      "originalSpelling": "bibliography",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/bibli-",
+        "seed-review-inventory.json#seed-007"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "BIBLIO book candidate; keep the list-of-works whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:biblio:bibliophile",
+      "group": "biblio",
+      "word": "bibliophile",
+      "originalSpelling": "bibliophile",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/bibli-",
+        "seed-review-inventory.json#seed-008"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "BIBLIO book candidate with a book-lover whole meaning; review PHIL separately.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:bio:biodegradable",
+      "group": "bio",
+      "word": "biodegradable",
+      "originalSpelling": "biodegradable",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/biodegradable"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Material that living organisms can break down; review BIO separately from degradable.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:bio:biography",
+      "group": "bio",
+      "word": "biography",
+      "originalSpelling": "biography",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/bio-",
+        "seed-review-inventory.json#seed-011"
+      ],
+      "recommendation": "Include",
+      "choice": "Include",
+      "reason": "Approved BIO pilot authoring candidate with bio+graph+y.",
+      "ownerChoiceRecorded": true,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:bio:biology",
+      "group": "bio",
+      "word": "biology",
+      "originalSpelling": "biology",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/bio-",
+        "seed-review-inventory.json#seed-010"
+      ],
+      "recommendation": "Include",
+      "choice": "Include",
+      "reason": "Approved BIO pilot candidate; retain the shared bio+log+y direction.",
+      "ownerChoiceRecorded": true,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:bio:symbiosis",
+      "group": "bio",
+      "word": "symbiosis",
+      "originalSpelling": "symbiosis",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/bio-",
+        "seed-review-inventory.json#seed-012"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "BIO life candidate; use living-together meaning rather than generic life.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:cardi:cardiac",
+      "group": "cardi",
+      "word": "cardiac",
+      "originalSpelling": "cardiac",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/cardi-",
+        "seed-review-inventory.json#seed-014"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "CARDI heart candidate with a heart-related adjective sense.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:cardi:cardiogram",
+      "group": "cardi",
+      "word": "cardiogram",
+      "originalSpelling": "cardiogram",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/cardiogram"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "A tracing of heart activity; review the exact CARDI/cardio form.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:cardi:cardiology",
+      "group": "cardi",
+      "word": "cardiology",
+      "originalSpelling": "cardiology",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/cardi-",
+        "seed-review-inventory.json#seed-013"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "CARDI heart candidate with the study/specialism whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:cardi:pericardium",
+      "group": "cardi",
+      "word": "pericardium",
+      "originalSpelling": "pericardium",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/cardi-",
+        "seed-review-inventory.json#seed-015"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "CARDI heart candidate; preserve the surrounding-sac whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:chron:chronic",
+      "group": "chron",
+      "word": "chronic",
+      "originalSpelling": "chronic",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/chrono-",
+        "seed-review-inventory.json#seed-017"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "CHRON time candidate; choose the persistent/recurring sense.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:chron:chronological",
+      "group": "chron",
+      "word": "chronological",
+      "originalSpelling": "chronological",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/chrono-",
+        "seed-review-inventory.json#seed-016"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "CHRON time candidate with ordered-by-time meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:chron:chronometer",
+      "group": "chron",
+      "word": "chronometer",
+      "originalSpelling": "chronometer",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/chronometer"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "An accurate timepiece; a concrete CHRON time comparison.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:chron:synchronise",
+      "group": "chron",
+      "word": "synchronise",
+      "originalSpelling": "synchronize",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/chrono-",
+        "seed-review-inventory.json#seed-018"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "CHRON time candidate; review exact chron/chrono form and UK house spelling.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:crat/cracy:aristocrat",
+      "group": "crat/cracy",
+      "word": "aristocrat",
+      "originalSpelling": "aristocrat",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/aristocrat"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "A member of the aristocracy; -crat category and whole meaning need review.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:crat/cracy:autocrat",
+      "group": "crat/cracy",
+      "word": "autocrat",
+      "originalSpelling": "autocrat",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/-cracy",
+        "seed-review-inventory.json#seed-020"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Auto is a prefix and -crat a person combining form; establish an independent bound-root target first.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:crat/cracy:bureaucracy",
+      "group": "crat/cracy",
+      "word": "bureaucracy",
+      "originalSpelling": "bureaucracy",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/-cracy",
+        "seed-review-inventory.json#seed-021"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Do not classify -cracy as a root from ancestry; review its category and any independent target.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:crat/cracy:democracy",
+      "group": "crat/cracy",
+      "word": "democracy",
+      "originalSpelling": "democracy",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/-cracy",
+        "seed-review-inventory.json#seed-019"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "DEM people candidate; do not count -cracy alone as a bound root.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:dem:democracy",
+      "group": "dem",
+      "word": "democracy",
+      "originalSpelling": "democracy",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/demo-",
+        "seed-review-inventory.json#seed-022"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "DEM people candidate; do not count -cracy alone as a bound root.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:dem:demographics",
+      "group": "dem",
+      "word": "demographics",
+      "originalSpelling": "demographics",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/demo-",
+        "seed-review-inventory.json#seed-024"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "DEM population candidate, distinct from demo meaning demonstration.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:dem:demography",
+      "group": "dem",
+      "word": "demography",
+      "originalSpelling": "demography",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/demography"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "The statistical study of populations; compare demographics.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:dem:epidemic",
+      "group": "dem",
+      "word": "epidemic",
+      "originalSpelling": "epidemic",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/demo-",
+        "seed-review-inventory.json#seed-023"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "DEM people/population candidate; choose the noun or adjective meaning explicitly.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:derm:dermatitis",
+      "group": "derm",
+      "word": "dermatitis",
+      "originalSpelling": "dermatitis",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/dermatitis"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Skin inflammation; review the DERM/dermat form and medical vocabulary suitability.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:derm:dermatology",
+      "group": "derm",
+      "word": "dermatology",
+      "originalSpelling": "dermatology",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/derm-",
+        "seed-review-inventory.json#seed-025"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "DERM/DERMAT skin candidate; retain exact word-specific form.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:derm:epidermis",
+      "group": "derm",
+      "word": "epidermis",
+      "originalSpelling": "epidermis",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/derm-",
+        "seed-review-inventory.json#seed-026"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "DERM skin candidate; review the complete outer-layer meaning and ending.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:derm:hypodermic",
+      "group": "derm",
+      "word": "hypodermic",
+      "originalSpelling": "hypodermic",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/derm-",
+        "seed-review-inventory.json#seed-027"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "DERM skin candidate; select the below-skin whole-word sense.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:dyn/dynam:dynamic",
+      "group": "dyn/dynam",
+      "word": "dynamic",
+      "originalSpelling": "dynamic",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/dynamic",
+        "seed-review-inventory.json#seed-028"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "DYNAM power/motion candidate; choose the whole adjective sense before drafting.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:dyn/dynam:dynamite",
+      "group": "dyn/dynam",
+      "word": "dynamite",
+      "originalSpelling": "dynamite",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/dynamic",
+        "seed-review-inventory.json#seed-029"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "DYNAM power candidate; review the complete explosive noun meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:dyn/dynam:dynamo",
+      "group": "dyn/dynam",
+      "word": "dynamo",
+      "originalSpelling": "dynamo",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/dynamo"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "An electricity generator; retain the generator sense rather than an energetic person.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:dyn/dynam:thermodynamics",
+      "group": "dyn/dynam",
+      "word": "thermodynamics",
+      "originalSpelling": "thermodynamics",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/dynamic",
+        "seed-review-inventory.json#seed-030"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "THERM heat / DYNAM power candidates; review exact forms and full field meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:geo:geography",
+      "group": "geo",
+      "word": "geography",
+      "originalSpelling": "geography",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/geo-",
+        "seed-review-inventory.json#seed-031"
+      ],
+      "recommendation": "Include",
+      "choice": "Include",
+      "reason": "Approved GEO pilot candidate; current geo+graph+y facts are retained.",
+      "ownerChoiceRecorded": true,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:geo:geologist",
+      "group": "geo",
+      "word": "geologist",
+      "originalSpelling": "geologist",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/geologist"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "A geology specialist; compare the approved geology word.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:geo:geology",
+      "group": "geo",
+      "word": "geology",
+      "originalSpelling": "geology",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/geo-",
+        "seed-review-inventory.json#seed-032"
+      ],
+      "recommendation": "Include",
+      "choice": "Include",
+      "reason": "Approved GEO pilot authoring candidate with geo+log+y.",
+      "ownerChoiceRecorded": true,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:geo:geothermal",
+      "group": "geo",
+      "word": "geothermal",
+      "originalSpelling": "geothermal",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/geo-",
+        "seed-review-inventory.json#seed-033"
+      ],
+      "recommendation": "Include",
+      "choice": "Include",
+      "reason": "Approved GEO pilot authoring candidate with geo+therm+al.",
+      "ownerChoiceRecorded": true,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:hydr:dehydrate",
+      "group": "hydr",
+      "word": "dehydrate",
+      "originalSpelling": "dehydrate",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/hydr-",
+        "seed-review-inventory.json#seed-035"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "HYDR water candidate; choose the water-removal verb sense.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:hydr:hydrate",
+      "group": "hydr",
+      "word": "hydrate",
+      "originalSpelling": "hydrate",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/hydr-",
+        "seed-review-inventory.json#seed-034"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "HYDR water candidate; select the verb or noun before authoring.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:hydr:hydraulic",
+      "group": "hydr",
+      "word": "hydraulic",
+      "originalSpelling": "hydraulic",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/hydraulic"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Using water or liquid pressure; choose the intended liquid-powered sense.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:hydr:hydroelectric",
+      "group": "hydr",
+      "word": "hydroelectric",
+      "originalSpelling": "hydroelectric",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/hydr-",
+        "seed-review-inventory.json#seed-036"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "HYDR water candidate; electric may remain an English base.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:lith:lithography",
+      "group": "lith",
+      "word": "lithography",
+      "originalSpelling": "lithography",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/lith-",
+        "seed-review-inventory.json#seed-039"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "LITH stone candidate; explain the printing-process meaning rather than literal stone-writing.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:lith:megalith",
+      "group": "lith",
+      "word": "megalith",
+      "originalSpelling": "megalith",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/megalith"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "A large prehistoric stone; a concrete LITH stone candidate.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:lith:monolith",
+      "group": "lith",
+      "word": "monolith",
+      "originalSpelling": "monolith",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/lith-",
+        "seed-review-inventory.json#seed-037"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "LITH stone candidate with a single large stone whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:lith:palaeolithic",
+      "group": "lith",
+      "word": "palaeolithic",
+      "originalSpelling": "paleolithic",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/lith-",
+        "seed-review-inventory.json#seed-038"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "LITH stone candidate; preserve the original paleolithic spelling evidence.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:morph:amorphous",
+      "group": "morph",
+      "word": "amorphous",
+      "originalSpelling": "amorphous",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/morph-",
+        "seed-review-inventory.json#seed-040"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "MORPH form/shape candidate; distinguish the negative a- prefix.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:morph:metamorphosis",
+      "group": "morph",
+      "word": "metamorphosis",
+      "originalSpelling": "metamorphosis",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/morph-",
+        "seed-review-inventory.json#seed-041"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "MORPH form/shape candidate; retain the change-of-form whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:morph:morphology",
+      "group": "morph",
+      "word": "morphology",
+      "originalSpelling": "morphology",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/morph-",
+        "seed-review-inventory.json#seed-042"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "MORPH form/shape candidate; choose biological or linguistic meaning explicitly.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:morph:polymorphic",
+      "group": "morph",
+      "word": "polymorphic",
+      "originalSpelling": "polymorphic",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/polymorphic"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Having different forms; select a general or specialist sense before authoring.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:neur:neural",
+      "group": "neur",
+      "word": "neural",
+      "originalSpelling": "neural",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/neural"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Relating to nerves or the nervous system; a clear nerve-related adjective.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:neur:neurology",
+      "group": "neur",
+      "word": "neurology",
+      "originalSpelling": "neurology",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/neur-",
+        "seed-review-inventory.json#seed-043"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "NEUR nerve candidate; choose the study/specialism meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:neur:neuron",
+      "group": "neur",
+      "word": "neuron",
+      "originalSpelling": "neuron",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/neur-",
+        "seed-review-inventory.json#seed-044"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "NEUR nerve candidate; a neuron is a cell, not the entire nerve.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:neur:neurosis",
+      "group": "neur",
+      "word": "neurosis",
+      "originalSpelling": "neurosis",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/neur-",
+        "seed-review-inventory.json#seed-045"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "A precise clinical/historical whole-word sense is needed before this becomes teaching content.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:path:apathy",
+      "group": "path",
+      "word": "apathy",
+      "originalSpelling": "apathy",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/patho-",
+        "seed-review-inventory.json#seed-048"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "PATH feeling candidate; use absence-of-feeling sense, not English path meaning route.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:path:empathy",
+      "group": "path",
+      "word": "empathy",
+      "originalSpelling": "empathy",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/patho-",
+        "seed-review-inventory.json#seed-046"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "PATH feeling candidate; preserve understanding/sharing feelings as the whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:path:pathetic",
+      "group": "path",
+      "word": "pathetic",
+      "originalSpelling": "pathetic",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/pathetic"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Evoking pity or describing poor quality; meaning and suitability need review.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:path:pathology",
+      "group": "path",
+      "word": "pathology",
+      "originalSpelling": "pathology",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/patho-",
+        "seed-review-inventory.json#seed-047"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "PATH disease candidate; do not substitute a route or generic feeling sense.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phil:haemophilia",
+      "group": "phil",
+      "word": "haemophilia",
+      "originalSpelling": "hemophilia",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/phil-",
+        "seed-review-inventory.json#seed-051"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "The condition does not mean loving blood; resolve the PHIL/-philia meaning/category bridge first.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phil:philanthropist",
+      "group": "phil",
+      "word": "philanthropist",
+      "originalSpelling": "philanthropist",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "greek-microskill-current-review-export.json"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "ANTHROP human candidate; retain the charitable-person whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phil:philanthropy",
+      "group": "phil",
+      "word": "philanthropy",
+      "originalSpelling": "philanthropy",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/phil-",
+        "seed-review-inventory.json#seed-050"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "PHIL affinity/love candidate; retain the helping-others whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phil:philharmonic",
+      "group": "phil",
+      "word": "philharmonic",
+      "originalSpelling": "philharmonic",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/philharmonic"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "An orchestra; review its music affinity history and the full noun meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phil:philosophy",
+      "group": "phil",
+      "word": "philosophy",
+      "originalSpelling": "philosophy",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/phil-",
+        "seed-review-inventory.json#seed-049"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "PHIL love/affinity candidate; do not replace its full field-of-thought meaning with a gloss.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phon:cacophony",
+      "group": "phon",
+      "word": "cacophony",
+      "originalSpelling": "cacophony",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/-phone",
+        "seed-review-inventory.json#seed-054"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "PHON sound candidate; retain the unpleasant-mixture whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phon:phonetic",
+      "group": "phon",
+      "word": "phonetic",
+      "originalSpelling": "phonetic",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/phonetic"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Relating to speech sounds; review the exact PHON component.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phon:symphony",
+      "group": "phon",
+      "word": "symphony",
+      "originalSpelling": "symphony",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/-phone",
+        "seed-review-inventory.json#seed-053"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "PHON sound candidate; preserve the musical-work whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phon:telephone",
+      "group": "phon",
+      "word": "telephone",
+      "originalSpelling": "telephone",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/-phone",
+        "seed-review-inventory.json#seed-052"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "Owner-selected tele prefix + complete phone English base does not establish a PHON target.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:psych:psychiatrist",
+      "group": "psych",
+      "word": "psychiatrist",
+      "originalSpelling": "psychiatrist",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "greek-microskill-current-review-export.json"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Current PSYCH/IATR components have reviewed Greek root authority.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:psych:psychiatry",
+      "group": "psych",
+      "word": "psychiatry",
+      "originalSpelling": "psychiatry",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/psych-",
+        "seed-review-inventory.json#seed-056"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "PSYCH mind candidate; selected whole-word meaning and exact ending need review.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:psych:psychologist",
+      "group": "psych",
+      "word": "psychologist",
+      "originalSpelling": "psychologist",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/psychologist"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "A specialist in psychology; compare the existing PSYCH mind group.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:psych:psychology",
+      "group": "psych",
+      "word": "psychology",
+      "originalSpelling": "psychology",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/psych-",
+        "seed-review-inventory.json#seed-055"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Current PSYCH mind component has reviewed Greek root authority.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:psych:psychosis",
+      "group": "psych",
+      "word": "psychosis",
+      "originalSpelling": "psychosis",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/psych-",
+        "seed-review-inventory.json#seed-057"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "A precise clinical whole-word sense and PSYCH binding are needed before selection.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:therm:geothermal",
+      "group": "therm",
+      "word": "geothermal",
+      "originalSpelling": "geothermal",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "greek-microskill-current-review-export.json"
+      ],
+      "recommendation": "Include",
+      "choice": "Include",
+      "reason": "Approved GEO pilot authoring candidate with geo+therm+al.",
+      "ownerChoiceRecorded": true,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:therm:hypothermia",
+      "group": "therm",
+      "word": "hypothermia",
+      "originalSpelling": "hypothermia",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/therm-",
+        "seed-review-inventory.json#seed-060"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "THERM heat candidate; exact THERM/THERMO form needs independent review.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:therm:thermal",
+      "group": "therm",
+      "word": "thermal",
+      "originalSpelling": "thermal",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/thermal"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Relating to heat; a short THERM heat comparison.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:therm:thermodynamics",
+      "group": "therm",
+      "word": "thermodynamics",
+      "originalSpelling": "thermodynamics",
+      "sources": [
+        "Recommendation"
+      ],
+      "sourceRefs": [
+        "greek-microskill-current-review-export.json"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "THERM heat / DYNAM power candidates; review exact forms and full field meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:therm:thermometer",
+      "group": "therm",
+      "word": "thermometer",
+      "originalSpelling": "thermometer",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/therm-",
+        "seed-review-inventory.json#seed-058"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Owner selected therm+o+meter; exact THERM authority must not inherit the old THERMO anchor.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:therm:thermostat",
+      "group": "therm",
+      "word": "thermostat",
+      "originalSpelling": "thermostat",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/therm-",
+        "seed-review-inventory.json#seed-059"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "THERM heat candidate; review regulating-temperature meaning and exact form.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:dia:diabetes",
+      "group": "dia",
+      "word": "diabetes",
+      "originalSpelling": "diabetes",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/dia-",
+        "seed-review-inventory.json#seed-061"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "DIA is prefix context, not a bound-root approval. Retain its current reviewed whole English base; Greek ancestry does not justify forcing a root split.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:dia:diagnosis",
+      "group": "dia",
+      "word": "diagnosis",
+      "originalSpelling": "diagnosis",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/dia-",
+        "seed-review-inventory.json#seed-064"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "DIA is prefix context, not a bound-root approval. Dia is a prefix; separately establish the knowledge/gnos component and exact whole meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:dia:diagonal",
+      "group": "dia",
+      "word": "diagonal",
+      "originalSpelling": "diagonal",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/dia-",
+        "seed-review-inventory.json#seed-065"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "DIA is prefix context, not a bound-root approval. Dia is a prefix; separately establish the angle/gon component before selection.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:dia:dialogue",
+      "group": "dia",
+      "word": "dialogue",
+      "originalSpelling": "dialogue",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/dia-",
+        "seed-review-inventory.json#seed-063"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "DIA is prefix context, not a bound-root approval. Dia is a prefix; separately establish log/logue speech form and sense without an assumed alias.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:dia:diameter",
+      "group": "dia",
+      "word": "diameter",
+      "originalSpelling": "diameter",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/dia-",
+        "seed-review-inventory.json#seed-062"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "DIA is prefix context, not a bound-root approval. Dia is a prefix; a measuring root needs its own exact authority, not the English METER device family.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:dia:diaphragm",
+      "group": "dia",
+      "word": "diaphragm",
+      "originalSpelling": "diaphragm",
+      "sources": [
+        "Owner example"
+      ],
+      "sourceRefs": [
+        "https://www.merriam-webster.com/dictionary/dia-",
+        "seed-review-inventory.json#seed-066"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "DIA is prefix context, not a bound-root approval. Dia is a prefix; separately establish the partition component and selected whole-word meaning.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:graph:graphic",
+      "group": "graph",
+      "word": "graphic",
+      "originalSpelling": "graphic",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Authoring candidate for GRAPH write/draw/record with the settled picture/design noun.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:graph:photograph",
+      "group": "graph",
+      "word": "photograph",
+      "originalSpelling": "photograph",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Flat PHOTO light + GRAPH write/record direction retained; selected whole-word meaning and exact families still need review.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:graph:photographer",
+      "group": "graph",
+      "word": "photographer",
+      "originalSpelling": "photographer",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Flat PHOTO light + GRAPH write/record direction retained; selected whole-word meaning and exact families still need review.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:graph:photography",
+      "group": "graph",
+      "word": "photography",
+      "originalSpelling": "photography",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Flat PHOTO light + GRAPH write/record direction retained; selected whole-word meaning and exact families still need review.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:photo:photo",
+      "group": "photo",
+      "word": "photo",
+      "originalSpelling": "photo",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Exclude",
+      "reason": "The picture noun is an English free base. Keep it separate from PHOTO light.",
+      "ownerChoiceRecorded": true,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:photo:photograph",
+      "group": "photo",
+      "word": "photograph",
+      "originalSpelling": "photograph",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Flat PHOTO light + GRAPH write/record direction retained; selected whole-word meaning and exact families still need review.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:photo:photographer",
+      "group": "photo",
+      "word": "photographer",
+      "originalSpelling": "photographer",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Flat PHOTO light + GRAPH write/record direction retained; selected whole-word meaning and exact families still need review.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:photo:photography",
+      "group": "photo",
+      "word": "photography",
+      "originalSpelling": "photography",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Flat PHOTO light + GRAPH write/record direction retained; selected whole-word meaning and exact families still need review.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:meter:diameter",
+      "group": "meter",
+      "word": "diameter",
+      "originalSpelling": "diameter",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Dia is a prefix; a measuring root needs its own exact authority, not the English METER device family.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:meter:meter",
+      "group": "meter",
+      "word": "meter",
+      "originalSpelling": "meter",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Exclude",
+      "reason": "The measuring-device noun is an English free base. Keep it separate from a measuring root.",
+      "ownerChoiceRecorded": true,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:meter:thermometer",
+      "group": "meter",
+      "word": "thermometer",
+      "originalSpelling": "thermometer",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Owner selected therm+o+meter; exact THERM authority must not inherit the old THERMO anchor.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phys:physic",
+      "group": "phys",
+      "word": "physic",
+      "originalSpelling": "physic",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Retain PHYS nature/body + IC relating to and the physic relationship; exact meaning/family review remains open.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phys:physical",
+      "group": "phys",
+      "word": "physical",
+      "originalSpelling": "physical",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Retain PHYS nature/body + IC relating to and the physic relationship; exact meaning/family review remains open.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:phys:physician",
+      "group": "phys",
+      "word": "physician",
+      "originalSpelling": "physician",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Retain PHYS nature/body + IC relating to and the physic relationship; exact meaning/family review remains open.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:polit:politic",
+      "group": "polit",
+      "word": "politic",
+      "originalSpelling": "politic",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "POLIT citizen/city-state direction retained. Do not bind civic words to the prudent politic adjective.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:polit:political",
+      "group": "polit",
+      "word": "political",
+      "originalSpelling": "political",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "POLIT citizen/city-state direction retained. Do not bind civic words to the prudent politic adjective.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:polit:politician",
+      "group": "polit",
+      "word": "politician",
+      "originalSpelling": "politician",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "POLIT citizen/city-state direction retained. Do not bind civic words to the prudent politic adjective.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:polit:politics",
+      "group": "polit",
+      "word": "politics",
+      "originalSpelling": "politics",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "POLIT citizen/city-state direction retained. Do not bind civic words to the prudent politic adjective.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:cycle:bicycle",
+      "group": "cycle",
+      "word": "bicycle",
+      "originalSpelling": "bicycle",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Component eligibility is unresolved; no independent reviewed Greek target is established for this row.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:cycle:cycle",
+      "group": "cycle",
+      "word": "cycle",
+      "originalSpelling": "cycle",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "Keep the English cycling verb and separate wheel/circle root reference; neither is this ordinary root-target word.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:cycle:unicycle",
+      "group": "cycle",
+      "word": "unicycle",
+      "originalSpelling": "unicycle",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Component eligibility is unresolved; no independent reviewed Greek target is established for this row.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:chem:chem",
+      "group": "chem",
+      "word": "chem",
+      "originalSpelling": "chem",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "CHEM chemical substances direction retained. Preserve the full scientist/shop meaning and resolve the exact family sense.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:chem:chemist",
+      "group": "chem",
+      "word": "chemist",
+      "originalSpelling": "chemist",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "CHEM chemical substances direction retained. Preserve the full scientist/shop meaning and resolve the exact family sense.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:chem:chemistry",
+      "group": "chem",
+      "word": "chemistry",
+      "originalSpelling": "chemistry",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "CHEM chemical substances direction retained. Preserve the full scientist/shop meaning and resolve the exact family sense.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:auto:auto",
+      "group": "auto",
+      "word": "auto",
+      "originalSpelling": "auto",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Include",
+      "reason": "The captured car/automatic abbreviation is an English base, not an ordinary Greek-root target.",
+      "ownerChoiceRecorded": true,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:auto:automatic",
+      "group": "auto",
+      "word": "automatic",
+      "originalSpelling": "automatic",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "AUTO is a prefix. MAT willing is an unapproved restricted historical proposal; keep automatic + ally for automatically.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:auto:automatically",
+      "group": "auto",
+      "word": "automatically",
+      "originalSpelling": "automatically",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "AUTO is a prefix. MAT willing is an unapproved restricted historical proposal; keep automatic + ally for automatically.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:auto:automobile",
+      "group": "auto",
+      "word": "automobile",
+      "originalSpelling": "automobile",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "Auto is a Greek prefix here; mobile is not an independent Greek bound-root target.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:techn:technic",
+      "group": "techn",
+      "word": "technic",
+      "originalSpelling": "technic",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Hold",
+      "choice": "Hold",
+      "reason": "Choose the whole-word meaning and review its exact component before inclusion.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:techn:technician",
+      "group": "techn",
+      "word": "technician",
+      "originalSpelling": "technician",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "Owner selected technic English base + ian; do not infer a TECHN target.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:techn:technology",
+      "group": "techn",
+      "word": "technology",
+      "originalSpelling": "technology",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Include",
+      "choice": "Hold",
+      "reason": "Current TECHN skill/craft component has reviewed Greek root authority.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:electr:electric",
+      "group": "electr",
+      "word": "electric",
+      "originalSpelling": "electric",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "Retain the reviewed electric English base; do not force ELECTR into this selected analysis.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:electr:electrician",
+      "group": "electr",
+      "word": "electrician",
+      "originalSpelling": "electrician",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "Current electric English base + ian supplies no independent Greek-root target.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:electr:electricity",
+      "group": "electr",
+      "word": "electricity",
+      "originalSpelling": "electricity",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "Current electric English base + ity supplies no independent Greek-root target.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": false
+    },
+    {
+      "key": "greek-choice:v1:tele:telephone",
+      "group": "tele",
+      "word": "telephone",
+      "originalSpelling": "telephone",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "Owner-selected tele prefix + complete phone English base does not establish a PHON target.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:tele:television",
+      "group": "tele",
+      "word": "television",
+      "originalSpelling": "television",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "TELE is a prefix and VIS is Latin; preserve the existing deassignment and dictionary facts.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:anti:anti",
+      "group": "anti",
+      "word": "anti",
+      "originalSpelling": "anti",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "ANTI is a prefix reference, not an ordinary bound-root lesson target.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:anti:antisocial",
+      "group": "anti",
+      "word": "antisocial",
+      "originalSpelling": "antisocial",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Hold",
+      "reason": "Anti is a Greek prefix and SOCI is Latin; prefix ancestry does not qualify this word.",
+      "ownerChoiceRecorded": false,
+      "prefixContext": true
+    },
+    {
+      "key": "greek-choice:v1:school:school",
+      "group": "school",
+      "word": "school",
+      "originalSpelling": "school",
+      "sources": [
+        "Later owner word"
+      ],
+      "sourceRefs": [
+        "owner direction receipts 2026-11-29/30"
+      ],
+      "recommendation": "Exclude",
+      "choice": "Exclude",
+      "reason": "Owner excludes this school identity from Greek-root lesson targets.",
+      "ownerChoiceRecorded": true,
+      "prefixContext": false
+    }
+  ],
+  "recommendationScope": "Candidates for authoring, not canonical approval, saved memberships or lesson assignments.",
+  "newCandidateSourcesCheckedOn": "2026-11-30"
+}

@@ -28,6 +28,7 @@ import { prefillReviewWorkbookFacts } from "@/lib/teaching-dictionary-manager/re
 import { includeActiveWorkbookReview } from "@/lib/teaching-dictionary-manager/active-workbook-review";
 import { prefixWorkbookEnabled, prefixWorkbooks } from "@/lib/teaching-dictionary-manager/prefix-workbook";
 import { buildLessonPoolWorkbook, buildReviewWorkbook } from "@/lib/teaching-dictionary-manager/review-workbook";
+import {loadGreekRootDecisionWorkbookData} from "@/lib/teaching-dictionary-manager/greek-root-decision-workbook";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,10 @@ export async function GET(request: Request) {
 
   const db = createServiceRoleClient();
   if(isGreekRootReviewSkill(skill)){
+    if(scope==="review"&&params.get("grouped")==="1"){
+      const data=await loadGreekRootDecisionWorkbookData(db);
+      return downloadWorkbook(await buildReviewWorkbook({...data,skill}),"greek-root-candidate-choices.xlsx");
+    }
     const review=await greekRootLessonWorkbookData(db);
     if(scope==="pool")return downloadWorkbook(await buildLessonPoolWorkbook(review.title,review.current),`teaching-dictionary-active-pool-${skill}.xlsx`);
     const group=review.reviewGroups.find(g=>g.key===(params.get("status")??"needs-attention"));

@@ -1,0 +1,595 @@
+{
+  "sourceObservedAt": "2026-11-30T15:58:25.651Z",
+  "directions": {
+    "auto": "Owner calls AUTO a prefix: self; by itself. MAT willing is a separately labelled PM restricted historical-element recommendation, not owner approval or Greek-root eligibility.",
+    "automatic": "PM recommends auto prefix + restricted historical mat willing + ic relating to. Canonical restriction storage and owner acceptance remain open; not a productive ACT root.",
+    "automatically": "Preserve stored automatic + ally; no new automatic + ally rewrite or flat four-part sum is inferred. AUTO/MAT remains a restricted historical recommendation.",
+    "cycle": "Only active verb To ride a bicycle and root Wheel; circle drafts. Bicycle/unicycle join the Greek root family and English verb word family separately; old noun remains history.",
+    "photograph": "PHOTO Light + GRAPH Write, record; separate English PHOTO picture word-family association. Approved additional verb wording retained; no atomic photograph base or phot + o split.",
+    "photographer": "PHOTO Light + GRAPH Write, record + ER a person who; separate English PHOTO picture word-family association. No nested photograph base requirement.",
+    "telephone": "TELE far; at a distance + PHONE Sound, voice, final e inside phone. Exact TELE category and PHONE/PHON form authority remain pending.",
+    "chem": "CHEM chemical substances supersedes the shorter Substances proposal; saved Alchemy remains source history until an explicit reviewed revision.",
+    "chemist": "CHEM chemical substances + IST a person who specialises in. Preserve all scientist/shop meanings and pharmacist example until exact context binding is reviewed.",
+    "graphic": "Retain approved picture/design noun; no added adjective.",
+    "physical": "PHYS Nature or body + IC relating to + AL relating to. Preserve current whole-word meaning and physic intermediate relationship; exact PHYS authority remains unsaved.",
+    "politic": "Owner directs prudent adjective with POLIT citizen or city-state + IC relating to. The modern meaning stays Wise and showing the ability to make the right decisions. Rejected civic noun is not restored.",
+    "politician": "POLIT citizen or city-state + IC relating to + IAN a person skilled in. Preserve the intermediate politic relationship without equating prudent and civic meanings.",
+    "thermometer": "Owner selected therm root + o connector + meter English device noun base.",
+    "meter": "Device noun/base A measuring device and its free-base family already completed. Not the Greek bound-root target.",
+    "photo": "English PHOTO picture noun is preserved. Greek PHOTO Light is a separate unsaved root-sense/family draft, not a blanket form exclusion.",
+    "bicycle": "BI two + CYCLE Wheel; circle, with separate English CYCLE verb word-family association. Root part does not mean ride a bicycle.",
+    "physician": "PHYS Nature or body + IC relating to + IAN a person skilled in. Preserve doctor meaning, medicine bridge and physic intermediate relationship.",
+    "technician": "Owner selected technic English base + ian suffix; no TECHN target.",
+    "unicycle": "UNI one + CYCLE Wheel; circle, with separate English CYCLE verb word-family association. No copied UN identity or final-e repair.",
+    "biography": "Approved five-word pilot; preserve exact wording/sum/pronunciation. Not imported.",
+    "geology": "Approved five-word pilot; preserve exact wording/sum/pronunciation. Not imported.",
+    "geothermal": "Approved five-word pilot; preserve exact wording/sum/pronunciation. Not imported."
+  },
+  "drafts": [
+    {
+      "word": "biology",
+      "proposedTargetSenseId": null,
+      "recordState": "captured_canonical_not_modified",
+      "definition": "The study of living things.",
+      "partOfSpeech": "noun",
+      "proposedSharedWordSum": "bio + log + y \u2192 biology",
+      "proposedPartsWithMeanings": "bio [root, 0:3]: life | log [root, 3:6]: study/science | y [suffix, 6:7]: noun-forming",
+      "proposedParts": [],
+      "ownerDirection": ""
+    },
+    {
+      "word": "geography",
+      "proposedTargetSenseId": null,
+      "recordState": "captured_canonical_not_modified",
+      "definition": "The study of places, countries, land and people on Earth.",
+      "partOfSpeech": "noun",
+      "proposedSharedWordSum": "geo + graph + y \u2192 geography",
+      "proposedPartsWithMeanings": "geo [root, 0:3]: Greek: g\u0113 \u2014 \u201cearth or land\u201d. | graph [root, 3:8]: write, draw or record | y [suffix, 8:9]: an activity or field of study",
+      "proposedParts": [],
+      "ownerDirection": ""
+    },
+    {
+      "word": "biography",
+      "proposedTargetSenseId": null,
+      "recordState": "owner_approved_draft_not_saved",
+      "definition": "A written account of a real person\u2019s life.",
+      "partOfSpeech": "noun",
+      "proposedSharedWordSum": "bio + graph + y \u2192 biography",
+      "proposedPartsWithMeanings": "bio [root, 0:3]: life | graph [root, 3:8]: write or record | y [suffix, 8:9]: forms a noun",
+      "proposedParts": [],
+      "ownerDirection": "Approved five-word pilot; preserve exact wording/sum/pronunciation. Not imported."
+    },
+    {
+      "word": "geology",
+      "proposedTargetSenseId": null,
+      "recordState": "owner_approved_draft_not_saved",
+      "definition": "The study of rocks and Earth\u2019s physical history.",
+      "partOfSpeech": "noun",
+      "proposedSharedWordSum": "geo + log + y \u2192 geology",
+      "proposedPartsWithMeanings": "geo [root, 0:3]: Earth | log [root, 3:6]: study/science | y [suffix, 6:7]: noun-forming",
+      "proposedParts": [],
+      "ownerDirection": "Approved five-word pilot; preserve exact wording/sum/pronunciation. Not imported."
+    },
+    {
+      "word": "geothermal",
+      "proposedTargetSenseId": null,
+      "recordState": "owner_approved_draft_not_saved",
+      "definition": "Connected with heat from inside Earth.",
+      "partOfSpeech": "adjective",
+      "proposedSharedWordSum": "geo + therm + al \u2192 geothermal",
+      "proposedPartsWithMeanings": "geo [root, 0:3]: Earth; land | therm [root, 3:8]: heat | al [suffix, 8:10]: relating to",
+      "proposedParts": [],
+      "ownerDirection": "Approved five-word pilot; preserve exact wording/sum/pronunciation. Not imported."
+    },
+    {
+      "word": "bicycle",
+      "proposedTargetSenseId": "review",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "A vehicle with two wheels that you move by pedalling.",
+      "partOfSpeech": "noun",
+      "proposedSharedWordSum": "bi + cycle \u2192 bicycle",
+      "proposedPartsWithMeanings": "bi [prefix, 0:2]: two | cycle [root, 2:7]: Wheel; circle",
+      "proposedParts": [
+        {
+          "id": "draft-0-bi",
+          "kind": "prefix",
+          "sourceText": "bi",
+          "surfaceText": "bi",
+          "gloss": "two",
+          "displayRange": {
+            "start": 0,
+            "end": 2
+          }
+        },
+        {
+          "id": "draft-2-cycle",
+          "kind": "root",
+          "sourceText": "cycle",
+          "surfaceText": "cycle",
+          "gloss": "Wheel; circle",
+          "displayRange": {
+            "start": 2,
+            "end": 7
+          }
+        }
+      ],
+      "ownerDirection": "BI two + CYCLE Wheel; circle, with separate English CYCLE verb word-family association. Root part does not mean ride a bicycle."
+    },
+    {
+      "word": "chem",
+      "proposedTargetSenseId": "root",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "chemical substances",
+      "partOfSpeech": "root",
+      "proposedSharedWordSum": "chem \u2192 chem",
+      "proposedPartsWithMeanings": "chem [root, 0:4]: chemical substances",
+      "proposedParts": [
+        {
+          "id": "draft-0-chem",
+          "kind": "root",
+          "sourceText": "chem",
+          "surfaceText": "chem",
+          "gloss": "chemical substances",
+          "displayRange": {
+            "start": 0,
+            "end": 4
+          }
+        }
+      ],
+      "ownerDirection": "CHEM chemical substances supersedes the shorter Substances proposal; saved Alchemy remains source history until an explicit reviewed revision."
+    },
+    {
+      "word": "chemist",
+      "proposedTargetSenseId": "draft-chemist-sense",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "A scientist who studies substances, or a shop where medicines are sold.",
+      "partOfSpeech": null,
+      "proposedSharedWordSum": "chem + ist \u2192 chemist",
+      "proposedPartsWithMeanings": "chem [root, 0:4]: chemical substances | ist [suffix, 4:7]: a person who specialises in",
+      "proposedParts": [
+        {
+          "id": "draft-0-chem",
+          "kind": "root",
+          "sourceText": "chem",
+          "surfaceText": "chem",
+          "gloss": "chemical substances",
+          "displayRange": {
+            "start": 0,
+            "end": 4
+          }
+        },
+        {
+          "id": "draft-4-ist",
+          "kind": "suffix",
+          "sourceText": "ist",
+          "surfaceText": "ist",
+          "gloss": "a person who specialises in",
+          "displayRange": {
+            "start": 4,
+            "end": 7
+          }
+        }
+      ],
+      "ownerDirection": "CHEM chemical substances + IST a person who specialises in. Preserve all scientist/shop meanings and pharmacist example until exact context binding is reviewed."
+    },
+    {
+      "word": "cycle",
+      "proposedTargetSenseId": "draft-cycle-root",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "Wheel; circle",
+      "partOfSpeech": "root",
+      "proposedSharedWordSum": "cycle \u2192 cycle",
+      "proposedPartsWithMeanings": "cycle [root, 0:5]: Wheel; circle",
+      "proposedParts": [
+        {
+          "id": "draft-0-cycle",
+          "kind": "root",
+          "sourceText": "cycle",
+          "surfaceText": "cycle",
+          "gloss": "Wheel; circle",
+          "displayRange": {
+            "start": 0,
+            "end": 5
+          }
+        }
+      ],
+      "ownerDirection": "Only active verb To ride a bicycle and root Wheel; circle drafts. Bicycle/unicycle join the Greek root family and English verb word family separately; old noun remains history."
+    },
+    {
+      "word": "cycle",
+      "proposedTargetSenseId": "draft-cycle-verb",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "To ride a bicycle",
+      "partOfSpeech": "verb",
+      "proposedSharedWordSum": "cycle \u2192 cycle",
+      "proposedPartsWithMeanings": "cycle [base, 0:5]: To ride a bicycle",
+      "proposedParts": [
+        {
+          "id": "draft-0-cycle",
+          "kind": "base",
+          "sourceText": "cycle",
+          "surfaceText": "cycle",
+          "gloss": "To ride a bicycle",
+          "displayRange": {
+            "start": 0,
+            "end": 5
+          }
+        }
+      ],
+      "ownerDirection": "Only active verb To ride a bicycle and root Wheel; circle drafts. Bicycle/unicycle join the Greek root family and English verb word family separately; old noun remains history."
+    },
+    {
+      "word": "photo",
+      "proposedTargetSenseId": "draft-photo-light-root",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "Light",
+      "partOfSpeech": "root",
+      "proposedSharedWordSum": "photo \u2192 photo",
+      "proposedPartsWithMeanings": "photo [root, 0:5]: Light",
+      "proposedParts": [
+        {
+          "id": "draft-photo-support",
+          "kind": "root",
+          "sourceText": "photo",
+          "surfaceText": "photo",
+          "gloss": "Light",
+          "displayRange": {
+            "start": 0,
+            "end": 5
+          }
+        }
+      ],
+      "ownerDirection": "English PHOTO picture noun is preserved. Greek PHOTO Light is a separate unsaved root-sense/family draft, not a blanket form exclusion."
+    },
+    {
+      "word": "photograph",
+      "proposedTargetSenseId": "draft-photograph-verb",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "To take a picture of someone or something using a camera.",
+      "partOfSpeech": "verb",
+      "proposedSharedWordSum": "photo + graph \u2192 photograph",
+      "proposedPartsWithMeanings": "photo [root, 0:5]: Light | graph [root, 5:10]: Write, record",
+      "proposedParts": [
+        {
+          "id": "draft-photo-light-part",
+          "kind": "root",
+          "sourceText": "photo",
+          "surfaceText": "photo",
+          "gloss": "Light",
+          "displayRange": {
+            "start": 0,
+            "end": 5
+          }
+        },
+        {
+          "id": "part_2",
+          "kind": "root",
+          "gloss": "Write, record",
+          "sourceText": "graph",
+          "surfaceText": "graph",
+          "displayRange": {
+            "end": 10,
+            "start": 5
+          }
+        }
+      ],
+      "ownerDirection": "PHOTO Light + GRAPH Write, record; separate English PHOTO picture word-family association. Approved additional verb wording retained; no atomic photograph base or phot + o split."
+    },
+    {
+      "word": "photograph",
+      "proposedTargetSenseId": "review",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "a picture made using light and a camera",
+      "partOfSpeech": "noun",
+      "proposedSharedWordSum": "photo + graph \u2192 photograph",
+      "proposedPartsWithMeanings": "photo [root, 0:5]: Light | graph [root, 5:10]: Write, record",
+      "proposedParts": [
+        {
+          "id": "draft-photo-light-part",
+          "kind": "root",
+          "sourceText": "photo",
+          "surfaceText": "photo",
+          "gloss": "Light",
+          "displayRange": {
+            "start": 0,
+            "end": 5
+          }
+        },
+        {
+          "id": "part_2",
+          "kind": "root",
+          "gloss": "Write, record",
+          "sourceText": "graph",
+          "surfaceText": "graph",
+          "displayRange": {
+            "end": 10,
+            "start": 5
+          }
+        }
+      ],
+      "ownerDirection": "PHOTO Light + GRAPH Write, record; separate English PHOTO picture word-family association. Approved additional verb wording retained; no atomic photograph base or phot + o split."
+    },
+    {
+      "word": "photographer",
+      "proposedTargetSenseId": "review",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "Someone who takes photographs, often as a job.",
+      "partOfSpeech": "noun",
+      "proposedSharedWordSum": "photo + graph + er \u2192 photographer",
+      "proposedPartsWithMeanings": "photo [root, 0:5]: Light | graph [root, 5:10]: Write, record | er [suffix, 10:12]: a person who",
+      "proposedParts": [
+        {
+          "id": "draft-photo-light-part",
+          "kind": "root",
+          "sourceText": "photo",
+          "surfaceText": "photo",
+          "gloss": "Light",
+          "displayRange": {
+            "start": 0,
+            "end": 5
+          }
+        },
+        {
+          "id": "part_2",
+          "kind": "root",
+          "gloss": "Write, record",
+          "sourceText": "graph",
+          "surfaceText": "graph",
+          "displayRange": {
+            "end": 10,
+            "start": 5
+          }
+        },
+        {
+          "id": "part_3",
+          "kind": "suffix",
+          "gloss": "a person who",
+          "sourceText": "er",
+          "surfaceText": "er",
+          "displayRange": {
+            "end": 12,
+            "start": 10
+          }
+        }
+      ],
+      "ownerDirection": "PHOTO Light + GRAPH Write, record + ER a person who; separate English PHOTO picture word-family association. No nested photograph base requirement."
+    },
+    {
+      "word": "physic",
+      "proposedTargetSenseId": "root",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "Nature, natural world",
+      "partOfSpeech": "root",
+      "proposedSharedWordSum": "phys + ic \u2192 physic",
+      "proposedPartsWithMeanings": "phys [root, 0:4]: Nature or body | ic [suffix, 4:6]: relating to",
+      "proposedParts": [
+        {
+          "id": "draft-0-phys",
+          "kind": "root",
+          "sourceText": "phys",
+          "surfaceText": "phys",
+          "gloss": "Nature or body",
+          "displayRange": {
+            "start": 0,
+            "end": 4
+          }
+        },
+        {
+          "id": "draft-4-ic",
+          "kind": "suffix",
+          "sourceText": "ic",
+          "surfaceText": "ic",
+          "gloss": "relating to",
+          "displayRange": {
+            "start": 4,
+            "end": 6
+          }
+        }
+      ],
+      "ownerDirection": ""
+    },
+    {
+      "word": "physical",
+      "proposedTargetSenseId": "review",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "Connected with the body or with things you can touch.",
+      "partOfSpeech": "adjective",
+      "proposedSharedWordSum": "phys + ic + al \u2192 physical",
+      "proposedPartsWithMeanings": "phys [root, 0:4]: Nature or body | ic [suffix, 4:6]: relating to | al [suffix, 6:8]: relating to",
+      "proposedParts": [
+        {
+          "id": "draft-0-phys",
+          "kind": "root",
+          "sourceText": "phys",
+          "surfaceText": "phys",
+          "gloss": "Nature or body",
+          "displayRange": {
+            "start": 0,
+            "end": 4
+          }
+        },
+        {
+          "id": "draft-4-ic",
+          "kind": "suffix",
+          "sourceText": "ic",
+          "surfaceText": "ic",
+          "gloss": "relating to",
+          "displayRange": {
+            "start": 4,
+            "end": 6
+          }
+        },
+        {
+          "id": "draft-6-al",
+          "kind": "suffix",
+          "sourceText": "al",
+          "surfaceText": "al",
+          "gloss": "relating to",
+          "displayRange": {
+            "start": 6,
+            "end": 8
+          }
+        }
+      ],
+      "ownerDirection": "PHYS Nature or body + IC relating to + AL relating to. Preserve current whole-word meaning and physic intermediate relationship; exact PHYS authority remains unsaved."
+    },
+    {
+      "word": "physician",
+      "proposedTargetSenseId": "draft-physician-sense",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "A doctor trained to treat illnesses.",
+      "partOfSpeech": null,
+      "proposedSharedWordSum": "phys + ic + ian \u2192 physician",
+      "proposedPartsWithMeanings": "phys [root, 0:4]: Nature or body | ic [suffix, 4:6]: relating to | ian [suffix, 6:9]: a person skilled in",
+      "proposedParts": [
+        {
+          "id": "draft-0-phys",
+          "kind": "root",
+          "sourceText": "phys",
+          "surfaceText": "phys",
+          "gloss": "Nature or body",
+          "displayRange": {
+            "start": 0,
+            "end": 4
+          }
+        },
+        {
+          "id": "draft-4-ic",
+          "kind": "suffix",
+          "sourceText": "ic",
+          "surfaceText": "ic",
+          "gloss": "relating to",
+          "displayRange": {
+            "start": 4,
+            "end": 6
+          }
+        },
+        {
+          "id": "draft-6-ian",
+          "kind": "suffix",
+          "sourceText": "ian",
+          "surfaceText": "ian",
+          "gloss": "a person skilled in",
+          "displayRange": {
+            "start": 6,
+            "end": 9
+          }
+        }
+      ],
+      "ownerDirection": "PHYS Nature or body + IC relating to + IAN a person skilled in. Preserve doctor meaning, medicine bridge and physic intermediate relationship."
+    },
+    {
+      "word": "politic",
+      "proposedTargetSenseId": "draft-politic-prudent-adjective",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "Wise and showing the ability to make the right decisions.",
+      "partOfSpeech": "adjective",
+      "proposedSharedWordSum": "polit + ic \u2192 politic",
+      "proposedPartsWithMeanings": "polit [root, 0:5]: citizen or city-state | ic [suffix, 5:7]: relating to",
+      "proposedParts": [
+        {
+          "id": "draft-0-polit",
+          "kind": "root",
+          "sourceText": "polit",
+          "surfaceText": "polit",
+          "gloss": "citizen or city-state",
+          "displayRange": {
+            "start": 0,
+            "end": 5
+          }
+        },
+        {
+          "id": "draft-5-ic",
+          "kind": "suffix",
+          "sourceText": "ic",
+          "surfaceText": "ic",
+          "gloss": "relating to",
+          "displayRange": {
+            "start": 5,
+            "end": 7
+          }
+        }
+      ],
+      "ownerDirection": "Owner directs prudent adjective with POLIT citizen or city-state + IC relating to. The modern meaning stays Wise and showing the ability to make the right decisions. Rejected civic noun is not restored."
+    },
+    {
+      "word": "politician",
+      "proposedTargetSenseId": "draft-politician-sense",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "A person involved in making decisions about how a country is run.",
+      "partOfSpeech": null,
+      "proposedSharedWordSum": "polit + ic + ian \u2192 politician",
+      "proposedPartsWithMeanings": "polit [root, 0:5]: citizen or city-state | ic [suffix, 5:7]: relating to | ian [suffix, 7:10]: a person skilled in",
+      "proposedParts": [
+        {
+          "id": "draft-0-polit",
+          "kind": "root",
+          "sourceText": "polit",
+          "surfaceText": "polit",
+          "gloss": "citizen or city-state",
+          "displayRange": {
+            "start": 0,
+            "end": 5
+          }
+        },
+        {
+          "id": "draft-5-ic",
+          "kind": "suffix",
+          "sourceText": "ic",
+          "surfaceText": "ic",
+          "gloss": "relating to",
+          "displayRange": {
+            "start": 5,
+            "end": 7
+          }
+        },
+        {
+          "id": "draft-7-ian",
+          "kind": "suffix",
+          "sourceText": "ian",
+          "surfaceText": "ian",
+          "gloss": "a person skilled in",
+          "displayRange": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ],
+      "ownerDirection": "POLIT citizen or city-state + IC relating to + IAN a person skilled in. Preserve the intermediate politic relationship without equating prudent and civic meanings."
+    },
+    {
+      "word": "unicycle",
+      "proposedTargetSenseId": "un-family",
+      "recordState": "owner_directed_analysis_not_saved",
+      "definition": "A cycle with one wheel, usually moved by pedals.",
+      "partOfSpeech": "noun",
+      "proposedSharedWordSum": "uni + cycle \u2192 unicycle",
+      "proposedPartsWithMeanings": "uni [prefix, 0:3]: one | cycle [root, 3:8]: Wheel; circle",
+      "proposedParts": [
+        {
+          "id": "draft-0-uni",
+          "kind": "prefix",
+          "sourceText": "uni",
+          "surfaceText": "uni",
+          "gloss": "one",
+          "displayRange": {
+            "start": 0,
+            "end": 3
+          }
+        },
+        {
+          "id": "draft-3-cycle",
+          "kind": "root",
+          "sourceText": "cycle",
+          "surfaceText": "cycle",
+          "gloss": "Wheel; circle",
+          "displayRange": {
+            "start": 3,
+            "end": 8
+          }
+        }
+      ],
+      "ownerDirection": "UNI one + CYCLE Wheel; circle, with separate English CYCLE verb word-family association. No copied UN identity or final-e repair."
+    }
+  ]
+}
