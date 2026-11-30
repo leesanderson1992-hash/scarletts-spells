@@ -428,7 +428,10 @@ function validatePrefixOrBaseSnapshot(value: Record<string, unknown>, context: S
       || metadata.payload.kind !== snapshot.payload.kind || metadata.payload.version !== snapshot.payload.version) blockers.push(blocker("specialist_route_mismatch"));
   }
   if (snapshot.runtime.adapterKey !== expected.adapter || snapshot.runtime.rendererKey !== expected.renderer) blockers.push(blocker("specialist_runtime_mismatch"));
-  if (snapshot.assignment.generationSource !== expected.generation || (context.assignmentGenerationSource !== undefined && context.assignmentGenerationSource !== expected.generation) || (prefix ? ![16, 18, 20].includes(snapshot.assignment.itemCount) : snapshot.assignment.itemCount !== 18)) blockers.push(blocker("specialist_assignment_mismatch"));
+  const headerSourceAllowed = context.assignmentGenerationSource === undefined
+    || context.assignmentGenerationSource === expected.generation
+    || (!prefix && context.assignmentGenerationSource === "adle_composer_v1");
+  if (snapshot.assignment.generationSource !== expected.generation || !headerSourceAllowed || (prefix ? ![16, 18, 20].includes(snapshot.assignment.itemCount) : snapshot.assignment.itemCount !== 18)) blockers.push(blocker("specialist_assignment_mismatch"));
   const resolved = prefix ? resolveDynamicPrefixLessonAuthorityV2(snapshot.payload.resolvedLesson?.sourcePayload) : resolveBaseWordFamilyLessonAuthorityV2(snapshot.payload.resolvedLesson?.sourcePayload);
   if (!resolved || canonicalSnapshotJson(resolved) !== canonicalSnapshotJson(snapshot.payload.resolvedLesson)) blockers.push(blocker("specialist_resolved_lesson_mismatch"));
   if (!Array.isArray(snapshot.words) || (prefix ? snapshot.words.length !== 4 : snapshot.words.length !== 6) || new Set(snapshot.words.map((word) => word.canonicalWordId)).size !== snapshot.words.length) blockers.push(blocker("specialist_payload_mismatch"));

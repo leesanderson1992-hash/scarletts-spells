@@ -4,6 +4,11 @@ import { baseWordFamilyPilotBindingSpecs } from "./base-word-family-pilot-contra
 export const BASE_WORD_FAMILY_ASSIGNMENT_TITLE = "ADLE Base-word Family Pilot";
 export const BASE_WORD_FAMILY_ASSIGNMENT_SOURCE = "adle_base_word_family_pilot_v1";
 
+export function isBaseWordFamilyAssignmentHeader(title: unknown, source: unknown): boolean {
+  return (title === BASE_WORD_FAMILY_ASSIGNMENT_TITLE && source === BASE_WORD_FAMILY_ASSIGNMENT_SOURCE)
+    || (title === "ADLE Daily Plan" && source === "adle_composer_v1");
+}
+
 export interface BaseWordFamilyPersistedItem {
   childId: string;
   parentUserId: string;

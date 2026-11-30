@@ -358,6 +358,7 @@ async function ensureSpecialistStageR6Internal(input: {
     const items: AssignmentItemDraft[] = rawItems.map((item) => ({
       ...item, status: "ready" as const,
       metadata: {
+        ...item.metadata,
         planDate: input.assignmentDate as IsoDate,
         sectionKey: String(item.metadata.sectionKey), provenance: "base_word_family_release_v2",
         microSkillKey: readiness.payload!.microSkillKey,

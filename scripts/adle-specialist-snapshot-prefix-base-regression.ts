@@ -9,7 +9,7 @@ import { buildDynamicPrefixAssignmentPlan } from "../lib/adle/morphology/dynamic
 import { compileDynamicPrefixWordLabDecision } from "../lib/adle/morphology/dynamic-prefix-compiler-rollout";
 import { resolveDynamicPrefixLessonAuthorityV2 } from "../lib/adle/morphology/dynamic-prefix-runtime";
 import { BASE_WORD_FAMILY_PREVIEW_PAYLOAD } from "../lib/adle/morphology/base-word-family-preview-fixture";
-import { buildBaseWordFamilyPilotItems } from "../lib/adle/morphology/base-word-family-pilot-plan";
+import { buildBaseWordFamilyPilotItems, isBaseWordFamilyAssignmentHeader } from "../lib/adle/morphology/base-word-family-pilot-plan";
 import { resolveBaseWordFamilyLessonAuthorityV2 } from "../lib/adle/morphology/resolved-base-word-family-lesson-v2";
 import { loadReviewedPrefixPackageFixtures } from "./lib/adle-reviewed-prefix-package-fixture";
 import { planAssignmentPersistence, type AssignmentHeaderDraft, type AssignmentItemDraft } from "../lib/adle/assignment-persistence";
@@ -46,6 +46,15 @@ const baseItems:AssignmentItemDraft[]=baseRaw.map((item)=>({...item,status:"read
 const baseResolved=resolveBaseWordFamilyLessonAuthorityV2(BASE_WORD_FAMILY_PREVIEW_PAYLOAD); assert(baseResolved);
 const baseA=compileBaseWordSpecialistSnapshotV3({payload:baseResolved,releaseAuthority:release,header:baseHeader,items:baseItems});
 const baseB=compileBaseWordSpecialistSnapshotV3({payload:baseResolved,releaseAuthority:release,header:baseHeader,items:baseItems});
+// R6 retains the completed Review's daily-plan header when appending this lesson.
+const r6Header: AssignmentHeaderDraft = { ...baseHeader, title: "ADLE Daily Plan", assignmentGenerationSource: "adle_composer_v1" };
+const r6Base = compileBaseWordSpecialistSnapshotV3({ payload: baseResolved, releaseAuthority: release, header: r6Header, items: baseItems });
+assert.equal(canonicalSnapshotJson(r6Base), canonicalSnapshotJson(baseA), "the parent Review header must not change the frozen specialist authority");
+assert(isBaseWordFamilyAssignmentHeader(r6Header.title, r6Header.assignmentGenerationSource));
+assert(isBaseWordFamilyAssignmentHeader(baseHeader.title, baseHeader.assignmentGenerationSource));
+assert(!isBaseWordFamilyAssignmentHeader(baseHeader.title, r6Header.assignmentGenerationSource));
+assert(!isBaseWordFamilyAssignmentHeader(r6Header.title, baseHeader.assignmentGenerationSource));
+assert(!validateCompiledSpecialistSnapshotV3(baseA, { assignmentGenerationSource: "unrelated_source" }).ok);
 assert.equal(canonicalSnapshotJson(baseA),canonicalSnapshotJson(baseB)); assert.equal(baseA.provenance.sourceFingerprint,baseB.provenance.sourceFingerprint);
 assert.equal(baseA.activities.flatMap((a)=>a.itemBindings).length,18); assert.equal(new Set(baseA.activities.flatMap((a)=>a.itemBindings.map((b)=>b.sourceEntityId))).size,18);
 const context={dynamicPrefixEnabled:true,dynamicAffixEnabled:true,baseWordFamilyEnabled:true};

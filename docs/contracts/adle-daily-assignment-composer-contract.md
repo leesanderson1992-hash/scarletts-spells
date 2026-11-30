@@ -203,6 +203,13 @@ remain unchanged. Missing content, invalid releases, ownership failures and
 unavailable compatible families still fail closed. Historical snapshots without
 this explicit marker retain their original two-authentic-target contract.
 
+After an R6 Review, retain the `ADLE Daily Plan` composer header and completed
+Review item at position zero. Compile the same immutable eighteen-item Base
+Word specialist as the standalone route, preserving each slot's practice or
+learner-backed role. Finish validates the frozen specialist bindings and a
+completed Review, counts specialist attempts separately, and leaves Review
+evidence intact. Replaying Finish must not duplicate outcomes or schedules.
+
 ## Canonical-intake boundary
 
 ### Comparative/superlative selection v1 (2026-09-29)

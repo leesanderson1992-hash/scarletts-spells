@@ -63,7 +63,7 @@ import { deriveDynamicAffixCompletionPolicy } from "@/lib/adle/morphology/dynami
 import { extractAuthoredTargetToken, type MorphologyLessonPayloadV1 } from "@/lib/adle/morphology/payload";
 import { analyseDictationSentence } from "@/lib/adle/morphology/dictation-context";
 import { isBaseWordFamilyPilotEnabledForChild } from "@/lib/adle/morphology/base-word-family-pilot-access";
-import { BASE_WORD_FAMILY_ASSIGNMENT_SOURCE, BASE_WORD_FAMILY_ASSIGNMENT_TITLE } from "@/lib/adle/morphology/base-word-family-pilot-plan";
+import { isBaseWordFamilyAssignmentHeader } from "@/lib/adle/morphology/base-word-family-pilot-plan";
 import { baseWordTransferMissWrites } from "@/lib/adle/base-word-transfer-evidence";
 import { baseWordSlotAssignmentRole, baseWordSlotHasLearnerEvidence } from "@/lib/adle/morphology/base-word-family-payload";
 import { persistBaseWordFamilyPilotCompletion } from "@/lib/adle/loaders/base-word-family-pilot-loader";
@@ -164,14 +164,15 @@ async function resolveSessionContext(formData: FormData, assignmentKind: "standa
 
   const { data: header, error } = await userClient
     .from("daily_assignments")
-    .select("id, assignment_date")
+    .select("id, assignment_date, title, assignment_generation_source")
     .eq("id", assignmentId)
     .eq("parent_user_id", user.id)
     .eq("child_id", selectedChild.id)
-    .eq("title", assignmentKind === "base_word_family" ? BASE_WORD_FAMILY_ASSIGNMENT_TITLE : ADLE_DAILY_ASSIGNMENT_TITLE)
-    .eq("assignment_generation_source", assignmentKind === "base_word_family" ? BASE_WORD_FAMILY_ASSIGNMENT_SOURCE : ADLE_ASSIGNMENT_GENERATION_SOURCE)
     .maybeSingle();
-  if (error || !header) {
+  const headerAllowed = header && (assignmentKind === "base_word_family"
+    ? isBaseWordFamilyAssignmentHeader(header.title, header.assignment_generation_source)
+    : header.title === ADLE_DAILY_ASSIGNMENT_TITLE && header.assignment_generation_source === ADLE_ASSIGNMENT_GENERATION_SOURCE);
+  if (error || !header || !headerAllowed) {
     redirect(withParam(sessionPath, "error", "We couldn't find today's ADLE plan."));
   }
 
@@ -1106,5 +1107,5 @@ export async function completeBaseWordFamilyLessonAction(formData: FormData) {
     });
   }
   scheduleLessonReward(context, authenticProductionItems);
-  finishWith(context, result.status === "already_completed" ? "Today's lesson is already recorded." : "Lesson finished. Your two writing words join review tomorrow.");
+  finishWith(context, result.status === "already_completed" ? "Today's lesson is already recorded." : "Lesson finished. Your writing words join review tomorrow.");
 }
