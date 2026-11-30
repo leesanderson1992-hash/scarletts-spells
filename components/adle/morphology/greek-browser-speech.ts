@@ -7,6 +7,19 @@ export function greekBrowserSpeechPort(): GreekSpeechPort {
   const voice=()=>supported()?window.speechSynthesis.getVoices().find(v=>/^en[-_]GB$/i.test(v.lang)):undefined;
   return {
     available:()=>!!voice(),
+    prepare(events){
+      if(!supported()){events.unavailable();return ()=>{};}
+      const synthesis=window.speechSynthesis;
+      let cancelled=false;
+      const cleanup=()=>{cancelled=true;synthesis.removeEventListener('voiceschanged',check);};
+      function check(){
+        if(cancelled)return;
+        try{if(voice()){cleanup();events.ready();}}catch{cleanup();events.unavailable();}
+      }
+      synthesis.addEventListener('voiceschanged',check);
+      check(); // Covers a voice arriving between available() and subscription.
+      return cleanup;
+    },
     speak(text,events){
       const british=voice();if(!british)throw new Error('british_device_voice_unavailable');
       const synthesis=window.speechSynthesis;
