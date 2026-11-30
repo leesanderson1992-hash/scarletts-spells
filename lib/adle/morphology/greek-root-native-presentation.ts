@@ -1,0 +1,6 @@
+import type { CompiledGreekRootSnapshotV3 } from './greek-root-snapshot';
+import type { GreekRootReviewContent } from '@/components/adle/morphology/greek-root-review-content';
+export function greekNativePresentation(s:CompiledGreekRootSnapshotV3):GreekRootReviewContent{
+ const l=s.payload.resolvedLesson;
+ return {id:l.contentVersion,families:l.facts.families.map(f=>({id:f.familyKey,root:f.root,meaning:f.meaning})),words:l.facts.words.map((w,i)=>({id:w.canonicalWordId,word:w.spelling,definition:w.definition,sentence:w.sentence,familyId:l.roster[i].familyKey,wordSum:w.wordSum,parts:structuredClone(w.parts),targetFamilyComponent:{partId:l.roster[i].componentPartId,displayRange:structuredClone(w.parts.find(p=>p.id===l.roster[i].componentPartId)!.displayRange)},apollo:{options:structuredClone(s.payload.teaching.archery.choices[i].options)}}))};
+}

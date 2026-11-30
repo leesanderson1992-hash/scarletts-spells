@@ -1,6 +1,6 @@
 import { semanticJson } from "../inflection/semantic-json";
 import type { FrozenConvergenceAssignment } from "./convergence-assignment";
-import { validateFrozenConvergenceAssignment } from "./convergence-assignment";
+import { validateFrozenConvergenceAssignment } from "./frozen-convergence-validation";
 import { homophoneProgressComplete, homophoneProgressTransitionValid, homophoneProgressValid,
   initialHomophoneProgress, type HomophoneProgressV1 } from "./progress";
 import type { ContextualChoiceResponse } from "./contextual-choice-contract";

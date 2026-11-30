@@ -131,6 +131,8 @@ function WeakVowelPart({ session, lesson }: { session: AdleSessionRunnerProps; l
     }} />;
 }
 
+const GreekRootNativeLesson = dynamic(() => import("@/components/adle/morphology/greek-root-native-lesson").then(module => module.GreekRootNativeLesson), { ssr: false });
+
 const HomophoneGuidedLesson = dynamic(() => import("@/components/adle/homophone/homophone-guided-lesson").then(module => module.HomophoneGuidedLesson), { ssr: false });
 const ContextualChoiceLesson = dynamic(() => import("@/components/adle/homophone/contextual-choice-lesson").then(module => module.ContextualChoiceLesson), { ssr: false });
 function HomophonePart({ session, snapshot }: { session: AdleSessionRunnerProps; snapshot: HomophoneLessonSnapshotV1 }) {
@@ -938,7 +940,7 @@ export function AdleSessionRunner(props: AdleSessionRunnerProps) {
       ) : null}
 
       {partTwo.present && (partOne.complete || !partOne.present) && !partTwo.complete ? (
-        runtime.adapterKey === "latin_root_v1" ? <LatinRootPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "weak_vowel_v1" ? <WeakVowelPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "homophone_v2" ? <HomophonePart key={props.assignmentId} session={props} snapshot={runtime.payload} /> : runtime.adapterKey === "homophone_contextual_v1" ? <ContextualChoiceLesson key={props.assignmentId} assignmentId={props.assignmentId} childId={props.childId} snapshot={runtime.payload} snapshotFingerprint={props.snapshotFingerprint} checkpoint={props.r6SpecialistCheckpoint} /> : runtime.adapterKey === "ing_endings_v1" ? <IngPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "comparative_superlative_v1" ? <ComparativePart session={props} lesson={runtime.payload} /> : runtime.rendererKey === "morphology_guided" ? (
+        runtime.adapterKey === "greek_root_v1" ? <GreekRootNativeLesson key={props.assignmentId} assignmentId={props.assignmentId} /> : runtime.adapterKey === "latin_root_v1" ? <LatinRootPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "weak_vowel_v1" ? <WeakVowelPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "homophone_v2" ? <HomophonePart key={props.assignmentId} session={props} snapshot={runtime.payload} /> : runtime.adapterKey === "homophone_contextual_v1" ? <ContextualChoiceLesson key={props.assignmentId} assignmentId={props.assignmentId} childId={props.childId} snapshot={runtime.payload} snapshotFingerprint={props.snapshotFingerprint} checkpoint={props.r6SpecialistCheckpoint} /> : runtime.adapterKey === "ing_endings_v1" ? <IngPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "comparative_superlative_v1" ? <ComparativePart session={props} lesson={runtime.payload} /> : runtime.rendererKey === "morphology_guided" ? (
           <MorphologyGuidedLesson childId={props.childId} assignmentId={props.assignmentId} items={partTwo.items} payload={runtime.payload} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint(runtime.adapterKey, "morphology_resume_v1", state)} />
         ) : (
           <LessonPart childId={props.childId} assignmentId={props.assignmentId} snapshotFingerprint={props.snapshotFingerprint} durableGenericV3Enabled={props.durableGenericV3Enabled} durableGenericV3Checkpoints={props.durableGenericV3Checkpoints} items={partTwo.items} />

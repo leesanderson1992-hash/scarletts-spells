@@ -1,0 +1,55 @@
+/* The native entry has no developer toolbar. Keep the lesson in the flexible
+   second row even when the optional save-status row is absent. */
+.greek-native-lesson .greek-preview-layout > .word-lab-scene { grid-row: 2; min-height: 0; }
+
+/* In the authenticated app the Greek scene shares the viewport with the app
+   header and main padding. Let that shell allocate the remaining height; a
+   second 100dvh inside it would push the progress strip and navigation offscreen. */
+.app-shell:has(.greek-native-lesson) { height: 100dvh; min-height: 0; overflow: hidden; }
+.app-main:has(.greek-native-lesson) { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.app-main:has(.greek-native-lesson) > section { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+.app-shell .adle-session-runner:has(.greek-native-lesson) { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+.app-main .greek-native-lesson { height: auto; min-height: 0; min-width: 0; flex: 1; }
+@media (max-width: 767px) {
+  .app-shell:has(.greek-native-lesson) { display: flex; flex-direction: column; }
+  .app-shell:has(.greek-native-lesson) > .app-topbar { flex-shrink: 0; }
+  .app-main:has(.greek-native-lesson) { flex: 1; }
+  .greek-native-lesson .word-lab-scene { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .greek-native-lesson .word-lab-layout { min-height: 0; }
+}
+@media (max-width: 519px) {
+  /* Real canonical glosses are longer than the design fixture. Keep every
+     movable part and its meaning available without a single-file tall bank. */
+  .greek-native-lesson [data-growing-word-tree] [aria-label="Available word parts"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .greek-native-lesson [data-growing-word-tree] [aria-label="Available word parts"] > button { min-width: 0; min-height: 44px; padding: 4px; font-size: 14px; }
+  .greek-native-lesson [data-growing-word-tree] .word-part-gloss { max-width: none; margin-top: 2px; font-size: 9px; line-height: 1.15; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  .greek-native-lesson .greek-stage-3 .word-lab-task { display: flex; height: 100%; min-height: 0; margin-block: 0; }
+  .greek-native-lesson [data-testid="meaning-connection"] { flex: 1; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 6px; }
+  .greek-native-lesson [data-testid="meaning-connection"] > div:first-child > p:first-child { display: none; }
+  .greek-native-lesson [data-testid="meaning-connection"] h2 { margin: 0; font-size: 22px; }
+  .greek-native-lesson [data-testid="meaning-connection"] > div:first-child > p { margin-top: 4px; font-size: 12px; line-height: 1.25; }
+  .greek-native-lesson .meaning-match-board { min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; padding: 8px; }
+  .greek-native-lesson .meaning-match-board > div { min-width: 0; gap: 5px; }
+  .greek-native-lesson .meaning-match-board h3 { font-size: 10px; }
+  .greek-native-lesson .meaning-word-option { min-width: 0; min-height: 44px; padding: 5px; font-size: 12px; }
+  .greek-native-lesson .meaning-word-option:has(.greek-discus) > span:first-child { gap: 3px; }
+  .greek-native-lesson .greek-discus { width: 20px; height: 20px; margin-left: 0; }
+  .greek-native-lesson .meaning-definition-option { min-height: 44px; padding: 5px; font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; }
+  .greek-native-lesson .meaning-feedback { font-size: 11px; line-height: 1.2; }
+}
+
+@media (min-width: 520px) and (max-width: 767px) and (max-height: 720px) {
+  .greek-native-lesson .greek-forge { gap: 6px; }
+  .greek-native-lesson .greek-forge-instruction { font-size: 12px; }
+  .greek-native-lesson .greek-meaning-box { padding: 6px 10px; font-size: 14px; line-height: 1.2; }
+  .greek-native-lesson .snap-rail-forge { grid-template-columns: minmax(160px, .7fr) minmax(0, 1.1fr); gap: 8px; }
+  .greek-native-lesson :is(.forge-ore-panel, .forge-work-panel) { min-width: 0; padding: 8px; }
+  .greek-native-lesson .forge-ore-panel .snap-rail-bank { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .greek-native-lesson .forge-ore-panel .snap-rail-bank button { min-height: 44px; padding: 4px; font-size: 14px; }
+  .greek-native-lesson .forge-ore-panel .word-part-gloss { font-size: 9px; line-height: 1.1; overflow-wrap: anywhere; }
+  .greek-native-lesson .greek-forge .snap-rail-slots { min-height: 80px; padding: 6px; }
+  .greek-native-lesson .greek-forge .snap-rail-slots button:not(.greek-forge-joint) { min-width: 44px; padding: 5px; font-size: 15px; }
+  .greek-native-lesson .greek-forge-joint { min-width: 32px; min-height: 48px; }
+}

@@ -56,6 +56,16 @@ function variantKey(
   microSkillKey: string,
   kind: LessonActivityKind,
 ): string {
+  if (routeId === "greek_root_word_lab") {
+    const variants: Partial<Record<LessonActivityKind, string>> = {
+      introduction: "greek_oracle_frozen_teaching", family_reveal: "greek_olive_family",
+      word_build: "greek_ordered_canonical_parts", cleaver: "greek_javelin_boundaries",
+      meaning_match: "greek_discus_meaning", guided_prompt: "greek_untimed_archery",
+      cover_check: "greek_original_hidden_word", dictation: "greek_device_en_gb_full_sentence",
+      reflection: "greek_shared_reflection_2000",
+    };
+    return variants[kind] ?? "default";
+  }
   if (routeId === "dynamic_prefix_word_lab") {
     const mapping = getSharedAffixProfileMapping(microSkillKey);
     if (kind === "meaning_sort" && mapping?.prefixPedagogy?.meaningCheckKind === "prefix_form") {
@@ -117,10 +127,13 @@ export function activityVariantsForRoute(
       microSkillKey,
       kind,
       variantKey: variantKey(routeId, microSkillKey, kind),
-      wordScope: scope(kind),
+      wordScope: routeId === "greek_root_word_lab" && SELECTED.has(kind) ? "all_lesson_words" : scope(kind),
       conditional,
       enabled: !conditional || mapping?.policy.meaning.kind === "sort_all_words",
-      requiredFacts: definition.requiredFacts.map(routeFact),
+      requiredFacts: definition.requiredFacts.map(routeFact).map(fact =>
+        routeId === "greek_root_word_lab" && kind === "dictation" && fact.factKey === "dictation_audio"
+          ? { ...fact, factKey: "device_speech_policy", owner: "compiled_assignment_snapshot" }
+          : fact),
       optionalFacts: definition.optionalFacts.map(routeFact),
       compilerAdapter: route.runtimeAdapterKey,
       validatorAdapter: route.runtimeAdapterKey,

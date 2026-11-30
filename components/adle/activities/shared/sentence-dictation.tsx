@@ -9,7 +9,10 @@ import { HearWordButton } from "./authored-audio";
 import { gradePairedDegreeAttempt, type PairedDegreeSentence } from "@/lib/adle/inflection/contracts";
 
 export interface SentenceDictationProps {
+  /** Optional native device policy; legacy callers retain existing audio behavior. */
+  deviceSpeechGate?: { ready: boolean; playbackControl: import("react").ReactNode; status: import("react").ReactNode };
   audioText: string;
+  deviceAudioOnly?: boolean;
   /** A fixed reviewed clip takes precedence over device speech synthesis. */
   recordingSrc?: string;
   /** Schwa device-voice fallback must fail closed when speech synthesis is absent. */
@@ -126,6 +129,7 @@ function WholeSentenceDictation(props: SentenceDictationProps) {
 
   async function checkSentence() {
     if (props.checked || !props.value.trim() || checkRequested.current ||
+      (props.deviceSpeechGate && (!props.deviceSpeechGate.ready || props.muted)) ||
       (props.recordingSrc && (!heardRecording || audioError)) ||
       (props.deviceSpeechRequired && !audioAvailable)) return;
     checkRequested.current = true;
@@ -150,11 +154,12 @@ function WholeSentenceDictation(props: SentenceDictationProps) {
         {props.stepLabel}
       </p>
       <div className="flex justify-center">
-        {props.recordingSrc ? <>
+        {props.deviceSpeechGate ? props.deviceSpeechGate.playbackControl : props.recordingSrc ? <>
           <audio ref={recording} src={props.recordingSrc} preload="none" onError={() => setAudioError(true)} />
           <button type="button" className="min-h-12 rounded-full bg-cyan-300 px-5 font-black text-slate-950 disabled:opacity-40" disabled={props.muted} onClick={() => void playRecording()}>▶ Play reviewed sentence</button>
-        </> : <HearWordButton word={props.audioText} label="Play sentence" muted={props.muted} kind="dictation" />}
+        </> : <HearWordButton word={props.audioText} label="Play sentence" muted={props.muted} kind="dictation" deviceOnly={props.deviceAudioOnly} />}
       </div>
+      {props.deviceSpeechGate?.status}
       {audioError ? <p role="alert" className="text-center font-bold text-rose-200">The sentence recording could not play. Try replay before checking.</p> : null}
       {props.deviceSpeechRequired && !audioAvailable ? <p role="alert" className="text-center font-bold text-rose-200">Device speech is unavailable. Dictation cannot be checked on this device.</p> : null}
       <label htmlFor={inputId} className="text-sm font-semibold text-cyan-50">
@@ -181,7 +186,7 @@ function WholeSentenceDictation(props: SentenceDictationProps) {
       {!props.checked ? (
         <button
           type="button"
-          disabled={!props.value.trim() || saving || Boolean(props.recordingSrc && (!heardRecording || audioError)) ||
+          disabled={!props.value.trim() || saving || Boolean(props.deviceSpeechGate && (!props.deviceSpeechGate.ready || props.muted)) || Boolean(props.recordingSrc && (!heardRecording || audioError)) ||
             Boolean(props.deviceSpeechRequired && !audioAvailable)}
           onClick={() => void checkSentence()}
           className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950 disabled:opacity-40"

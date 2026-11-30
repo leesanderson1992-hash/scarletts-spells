@@ -1,0 +1,18 @@
+{
+  "status": "candidate_prepared_not_published",
+  "baseMainSha": "71a3c010ba4683056dc96c5d074125dfc90e4f2d",
+  "releaseKey": "greek-bio-geo-pilot-20261130-fdf64d0edea9",
+  "packageSha256": "971b65f7692b54d1a2bf88e37ef81e5a26cb48a21307cf12b2e58b32970aba3e",
+  "dictionaryFingerprint": "fdf64d0edea9740cbf1798fddb9d4073435f5e988e62c8048baf4e730b55963b",
+  "approvalEvidence": "Owner approved BIO and GEO family sets in project-management chat on 2026-11-30 and instructed launch execution; reviewed dictionary facts are separately bound in package approval refs.",
+  "wordCount": 5,
+  "sourceClass": "canonical_reviewed",
+  "activation": "inactive",
+  "runtime": "native seven-stage Greek ADLE with authenticated checkpoint and atomic Finish",
+  "pending": [
+    "Exact staging walkthrough and deployment",
+    "Shared cross-day completion decision",
+    "Production release and governed activation"
+  ],
+  "scope": "First five-word BIO/GEO pilot;24-word approved pool extension is a separate follow-on."
+}

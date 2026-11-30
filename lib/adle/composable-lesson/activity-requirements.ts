@@ -44,6 +44,7 @@ export type ActivityFactKey =
   | "dictation_sentence"
   | "dictation_target"
   | "dictation_audio"
+  | "device_speech_policy"
   | "micro_skill_content"
   | "family_section"
   | "reflection_prompt"

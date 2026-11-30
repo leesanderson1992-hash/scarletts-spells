@@ -1,3 +1,4 @@
+import { activityVariantsForRoute } from "./activity-variants";
 import { createHash } from "node:crypto";
 
 import type {
@@ -35,6 +36,7 @@ export const COMPATIBILITY_BLOCKER_CODES = [
   "meaning_facts_missing",
   "meaning_group_missing",
   "dictation_sentence_missing",
+  "device_speech_policy_missing",
   "dictation_target_missing_or_mismatched",
   "authentic_target_not_approved",
   "transfer_not_approved",
@@ -158,6 +160,7 @@ const factBlockers: Partial<
   dictation_sentence: "dictation_sentence_missing",
   dictation_target: "dictation_target_missing_or_mismatched",
   dictation_audio: "dictation_sentence_missing",
+  device_speech_policy: "device_speech_policy_missing",
   assignment_binding: "assignment_binding_failure",
 };
 
@@ -191,7 +194,8 @@ export function assessLessonWordCompatibility(
       ]),
     );
   }
-  if (!input.routeAvailable || !input.profileAvailable) {
+  if (!input.routeAvailable || !input.profileAvailable || (input.route.routeKey === "greek_root_word_lab"
+    && (input.route.routeVersion !== "v1" || input.recipe.recipeKey !== "greek_root_word_lab" || input.recipe.recipeVersion !== "v1"))) {
     blockers.push(
       blocker("route_or_profile_unavailable", "supported", [
         evidence("routeAvailable", input.routeAvailable, "repository"),
@@ -245,7 +249,14 @@ export function assessLessonWordCompatibility(
       );
       continue;
     }
-    for (const requirementFact of requirement.requiredFacts) {
+    const requiredFacts = input.route.routeKey === "greek_root_word_lab"
+      ? activityVariantsForRoute(input.route.routeKey, input.microSkillKey).find(variant => variant.kind === activityKind)?.requiredFacts
+      : requirement.requiredFacts;
+    if (!requiredFacts) {
+      blockers.push(blocker("activity_requirement_unmet", "supported", [evidence("nativeVariant", false, "repository")], activityKind));
+      continue;
+    }
+    for (const requirementFact of requiredFacts) {
       if (
         requirementFact.roles &&
         !requirementFact.roles.includes(input.role)

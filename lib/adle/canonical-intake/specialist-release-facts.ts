@@ -1,3 +1,6 @@
+import { GREEK_ROOT_SKILL } from "../morphology/greek-root-canonical";
+import { buildGreekRootReleasePackage } from "../morphology/greek-root-release";
+import type { GreekDictionaryClosure } from "../loaders/greek-root-canonical-loader";
 import { publishedDictionaryDegreeFamilies } from "../inflection/published-dictionary-families";
 import type { ComparativeMicroSkill } from "../inflection/contracts";
 import { currentReleasedIngWordIds } from "../ing/current-released-pool";
@@ -36,6 +39,7 @@ const requirements: Record<string, readonly string[]> = {
   homophone_word_lab: ["homophone_lesson_content"],
   ing_endings_word_lab: ["ing_word_members", "teaching_content", "teaching_dictionary_closure"],
   comparative_superlative_word_lab: ["adjective_degree_families", "teaching_content", "teaching_dictionary_closure"],
+  greek_root_word_lab: ["family_membership", "teaching_content", "teaching_dictionary_closure"],
   latin_root_word_lab: ["family_membership", "teaching_content", "teaching_dictionary_closure"],
 };
 
@@ -133,7 +137,7 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
         row.authority_key === binding.authority_key && row.schema_version === 1 && row.semantic_fingerprint === binding.semantic_fingerprint &&
         row.semantic_projection?.microSkillKey === skill);
       if (!authority) { const result = fail("release_authority_mismatch"); authorityCache.set(cacheKey, result); return result; }
-      const hash = routeId === "latin_root_word_lab"
+      const hash = (routeId === "latin_root_word_lab" || routeId === "greek_root_word_lab")
         ? fingerprintSnapshotValue(authority.semantic_projection)
         : await read(client.rpc("adle_generic_snapshot_json_sha256_v1", { p_value: authority.semantic_projection }), "specialist authority hash");
       if (hash !== binding.semantic_fingerprint) { const result = fail("release_authority_stale"); authorityCache.set(cacheKey, result); return result; }
@@ -149,6 +153,32 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
         : fail("weak_vowel_template_incomplete");
       authorityCache.set(cacheKey, result);
       return result;
+    }
+    if (routeId === "greek_root_word_lab") {
+      try {
+        if (skill !== GREEK_ROOT_SKILL) throw new Error("greek_skill_mismatch");
+        // This single SQL read checks the complete immutable package and the
+        // current reviewed dictionary. It does not create learner demand.
+        const context = await read(client.rpc("adle_greek_release_context_v1", {
+          p_release_id: release.id, p_require_fresh: true,
+        }), "Greek released dictionary context");
+        const closure = context?.closure as GreekDictionaryClosure;
+        const expected = buildGreekRootReleasePackage({ releaseKey: release.release_key,
+          approvalRefs: release.approval_refs, closure });
+        if (fingerprintSnapshotValue(context.manifest) !== fingerprintSnapshotValue(expected.manifest)
+          || fingerprintSnapshotValue(release.manifest_payload) !== fingerprintSnapshotValue(expected.manifest)
+          || context.packageSha256 !== expected.packageSha256
+          || fingerprintSnapshotValue(context.teaching) !== fingerprintSnapshotValue(exact[1].semantic_projection.teaching)
+          || expected.authorities.some((authority, index) => exact[index].authority_key !== authority.authorityKey
+            || exact[index].semantic_fingerprint !== authority.semanticFingerprint
+            || fingerprintSnapshotValue(exact[index].semantic_projection) !== authority.semanticFingerprint)) {
+          throw new Error("greek_release_projection_changed");
+        }
+        const result = { ready: true, members: closure.words.map(word => ({ id: word.canonicalWordId, spelling: word.spelling })), blocker: "" };
+        authorityCache.set(cacheKey, result); return result;
+      } catch {
+        const result = fail("greek_release_or_dictionary_changed"); authorityCache.set(cacheKey, result); return result;
+      }
     }
     if (routeId === "latin_root_word_lab") {
       const projection = exact[2].semantic_projection as LatinRootDictionaryClosure;

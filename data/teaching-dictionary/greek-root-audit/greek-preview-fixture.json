@@ -1,0 +1,1227 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "greek-selected-five-preview-v1",
+  "previewOnly": true,
+  "stages": [
+    {
+      "id": "oracle",
+      "label": "Oracle",
+      "instruction": "Explore the words and their meanings.",
+      "interaction": "learning_pages"
+    },
+    {
+      "id": "athena",
+      "label": "Athena",
+      "instruction": "Explore the word families.",
+      "interaction": "existing_latin_family_tree"
+    },
+    {
+      "id": "javelin",
+      "label": "Javelin",
+      "instruction": "Aim the javelin at the family root.",
+      "interaction": "javelin_target_root_isolation"
+    },
+    {
+      "id": "discus",
+      "label": "Discus",
+      "instruction": "Draw a line from each word to its meaning.",
+      "interaction": "whole_meaning_link_line"
+    },
+    {
+      "id": "forge",
+      "label": "Forge",
+      "instruction": "Build each word, then strike the hammer.",
+      "interaction": "actual_word_builder_with_hammer"
+    },
+    {
+      "id": "apollo",
+      "label": "Apollo",
+      "instruction": "Aim and shoot at the correct spelling.",
+      "interaction": "aimed_click_to_shoot_balloon_choices"
+    },
+    {
+      "id": "trial",
+      "label": "Trial",
+      "instruction": "Cover and check, listen and write, then reflect.",
+      "interaction": "cover_check_dictation_reflection"
+    }
+  ],
+  "audio": {
+    "preference": "device_audio",
+    "paidRecordingBatchAuthorised": false
+  },
+  "families": [
+    {
+      "id": "bio",
+      "root": "bio",
+      "meaning": "life"
+    },
+    {
+      "id": "geo",
+      "root": "geo",
+      "meaning": "Earth"
+    }
+  ],
+  "words": [
+    {
+      "id": "biology",
+      "word": "biology",
+      "definition": "The study of living things.",
+      "sentence": "Biology is the study of living things.",
+      "targetTokenIndex": 0,
+      "familyId": "bio",
+      "familyMeaning": "Life",
+      "parts": [
+        {
+          "id": "preview-biology-part-1",
+          "kind": "root",
+          "sourceText": "bio",
+          "surfaceText": "bio",
+          "gloss": "life",
+          "displayRange": {
+            "start": 0,
+            "end": 3
+          }
+        },
+        {
+          "id": "preview-biology-part-2",
+          "kind": "root",
+          "sourceText": "log",
+          "surfaceText": "log",
+          "gloss": "study/science",
+          "displayRange": {
+            "start": 3,
+            "end": 6
+          }
+        },
+        {
+          "id": "preview-biology-part-3",
+          "kind": "suffix",
+          "sourceText": "y",
+          "surfaceText": "y",
+          "gloss": "noun-forming",
+          "displayRange": {
+            "start": 6,
+            "end": 7
+          },
+          "displayLabel": "noun-forming"
+        }
+      ],
+      "joins": [
+        {
+          "joinType": "none",
+          "afterPartId": "preview-biology-part-1",
+          "beforePartId": "preview-biology-part-2"
+        },
+        {
+          "joinType": "none",
+          "afterPartId": "preview-biology-part-2",
+          "beforePartId": "preview-biology-part-3"
+        }
+      ],
+      "transformations": [],
+      "wordSum": "bio + log + y → biology",
+      "targetFamilyComponent": {
+        "partId": "preview-biology-part-1",
+        "root": "bio",
+        "displayRange": {
+          "start": 0,
+          "end": 3
+        }
+      },
+      "discus": {
+        "prompt": "Join the word to its meaning.",
+        "options": [
+          {
+            "id": "biology-meaning-1",
+            "text": "A written account of a real person's life."
+          },
+          {
+            "id": "biology-meaning-2",
+            "text": "The study of living things."
+          },
+          {
+            "id": "biology-meaning-3",
+            "text": "Connected with heat from inside Earth."
+          }
+        ],
+        "answerId": "biology-meaning-2"
+      },
+      "apollo": {
+        "prompt": "Aim at the correct spelling.",
+        "options": [
+          {
+            "id": "biology-spelling-1",
+            "text": "biology"
+          },
+          {
+            "id": "biology-spelling-2",
+            "text": "biollogy"
+          },
+          {
+            "id": "biology-spelling-3",
+            "text": "biologgy"
+          }
+        ],
+        "answerId": "biology-spelling-1"
+      }
+    },
+    {
+      "id": "biography",
+      "word": "biography",
+      "definition": "A written account of a real person’s life.",
+      "sentence": "We read a biography of a famous scientist.",
+      "targetTokenIndex": 3,
+      "familyId": "bio",
+      "familyMeaning": "Life",
+      "parts": [
+        {
+          "id": "draft-part-1",
+          "kind": "root",
+          "sourceText": "bio",
+          "surfaceText": "bio",
+          "gloss": "life",
+          "displayRange": {
+            "start": 0,
+            "end": 3
+          }
+        },
+        {
+          "id": "draft-part-2",
+          "kind": "root",
+          "sourceText": "graph",
+          "surfaceText": "graph",
+          "gloss": "write or record",
+          "displayRange": {
+            "start": 3,
+            "end": 8
+          }
+        },
+        {
+          "id": "draft-part-3",
+          "kind": "suffix",
+          "sourceText": "y",
+          "surfaceText": "y",
+          "gloss": "forms a noun",
+          "displayRange": {
+            "start": 8,
+            "end": 9
+          }
+        }
+      ],
+      "joins": [
+        {
+          "afterPartId": "draft-part-1",
+          "beforePartId": "draft-part-2",
+          "joinType": "none"
+        },
+        {
+          "afterPartId": "draft-part-2",
+          "beforePartId": "draft-part-3",
+          "joinType": "none"
+        }
+      ],
+      "transformations": [],
+      "wordSum": "bio + graph + y → biography",
+      "targetFamilyComponent": {
+        "partId": "draft-part-1",
+        "root": "bio",
+        "displayRange": {
+          "start": 0,
+          "end": 3
+        }
+      },
+      "discus": {
+        "prompt": "Join the word to its meaning.",
+        "options": [
+          {
+            "id": "biography-meaning-1",
+            "text": "The study of rocks and Earth's physical history."
+          },
+          {
+            "id": "biography-meaning-2",
+            "text": "A written account of a real person’s life."
+          },
+          {
+            "id": "biography-meaning-3",
+            "text": "The study of places, land and people on Earth."
+          }
+        ],
+        "answerId": "biography-meaning-2"
+      },
+      "apollo": {
+        "prompt": "Aim at the correct spelling.",
+        "options": [
+          {
+            "id": "biography-spelling-1",
+            "text": "bioggraphy"
+          },
+          {
+            "id": "biography-spelling-2",
+            "text": "biography"
+          },
+          {
+            "id": "biography-spelling-3",
+            "text": "biographhy"
+          }
+        ],
+        "answerId": "biography-spelling-2"
+      }
+    },
+    {
+      "id": "geography",
+      "word": "geography",
+      "definition": "The study of places, countries, land and people on Earth.",
+      "sentence": "Geography teaches us about places, people and the earth.",
+      "targetTokenIndex": 0,
+      "familyId": "geo",
+      "familyMeaning": "Earth",
+      "parts": [
+        {
+          "id": "part_1",
+          "kind": "root",
+          "gloss": "Earth; land",
+          "sourceText": "geo",
+          "surfaceText": "geo",
+          "displayRange": {
+            "end": 3,
+            "start": 0
+          }
+        },
+        {
+          "id": "part_2",
+          "kind": "root",
+          "gloss": "write, draw or record",
+          "sourceText": "graph",
+          "surfaceText": "graph",
+          "displayRange": {
+            "end": 8,
+            "start": 3
+          }
+        },
+        {
+          "id": "part_3",
+          "kind": "suffix",
+          "gloss": "an activity or field of study",
+          "sourceText": "y",
+          "surfaceText": "y",
+          "displayRange": {
+            "end": 9,
+            "start": 8
+          }
+        }
+      ],
+      "joins": [
+        {
+          "joinType": "none",
+          "afterPartId": "part_1",
+          "beforePartId": "part_2"
+        },
+        {
+          "joinType": "none",
+          "afterPartId": "part_2",
+          "beforePartId": "part_3"
+        }
+      ],
+      "transformations": [],
+      "wordSum": "geo + graph + y → geography",
+      "targetFamilyComponent": {
+        "partId": "part_1",
+        "root": "geo",
+        "displayRange": {
+          "end": 3,
+          "start": 0
+        }
+      },
+      "discus": {
+        "prompt": "Join the word to its meaning.",
+        "options": [
+          {
+            "id": "geography-meaning-1",
+            "text": "The study of places, countries, land and people on Earth."
+          },
+          {
+            "id": "geography-meaning-2",
+            "text": "A written account of a real person's life."
+          },
+          {
+            "id": "geography-meaning-3",
+            "text": "The study of living things."
+          }
+        ],
+        "answerId": "geography-meaning-1"
+      },
+      "apollo": {
+        "prompt": "Aim at the correct spelling.",
+        "options": [
+          {
+            "id": "geography-spelling-1",
+            "text": "geoggraphy"
+          },
+          {
+            "id": "geography-spelling-2",
+            "text": "geographhy"
+          },
+          {
+            "id": "geography-spelling-3",
+            "text": "geography"
+          }
+        ],
+        "answerId": "geography-spelling-3"
+      }
+    },
+    {
+      "id": "geology",
+      "word": "geology",
+      "definition": "The study of rocks and Earth’s physical history.",
+      "sentence": "Geology helps us understand rocks and Earth’s history.",
+      "targetTokenIndex": 0,
+      "familyId": "geo",
+      "familyMeaning": "Earth",
+      "parts": [
+        {
+          "id": "preview-geology-part-1",
+          "kind": "root",
+          "sourceText": "geo",
+          "surfaceText": "geo",
+          "gloss": "Earth",
+          "displayRange": {
+            "start": 0,
+            "end": 3
+          }
+        },
+        {
+          "id": "preview-geology-part-2",
+          "kind": "root",
+          "sourceText": "log",
+          "surfaceText": "log",
+          "gloss": "study/science",
+          "displayRange": {
+            "start": 3,
+            "end": 6
+          }
+        },
+        {
+          "id": "preview-geology-part-3",
+          "kind": "suffix",
+          "sourceText": "y",
+          "surfaceText": "y",
+          "gloss": "noun-forming",
+          "displayRange": {
+            "start": 6,
+            "end": 7
+          },
+          "displayLabel": "noun-forming"
+        }
+      ],
+      "joins": [
+        {
+          "joinType": "none",
+          "afterPartId": "preview-geology-part-1",
+          "beforePartId": "preview-geology-part-2"
+        },
+        {
+          "joinType": "none",
+          "afterPartId": "preview-geology-part-2",
+          "beforePartId": "preview-geology-part-3"
+        }
+      ],
+      "transformations": [],
+      "wordSum": "geo + log + y → geology",
+      "targetFamilyComponent": {
+        "partId": "preview-geology-part-1",
+        "root": "geo",
+        "displayRange": {
+          "start": 0,
+          "end": 3
+        }
+      },
+      "discus": {
+        "prompt": "Join the word to its meaning.",
+        "options": [
+          {
+            "id": "geology-meaning-1",
+            "text": "A written account of a real person's life."
+          },
+          {
+            "id": "geology-meaning-2",
+            "text": "The study of living things."
+          },
+          {
+            "id": "geology-meaning-3",
+            "text": "The study of rocks and Earth’s physical history."
+          }
+        ],
+        "answerId": "geology-meaning-3"
+      },
+      "apollo": {
+        "prompt": "Aim at the correct spelling.",
+        "options": [
+          {
+            "id": "geology-spelling-1",
+            "text": "geology"
+          },
+          {
+            "id": "geology-spelling-2",
+            "text": "geollogy"
+          },
+          {
+            "id": "geology-spelling-3",
+            "text": "geologgy"
+          }
+        ],
+        "answerId": "geology-spelling-1"
+      }
+    },
+    {
+      "id": "geothermal",
+      "word": "geothermal",
+      "definition": "Connected with heat from inside Earth.",
+      "sentence": "The town uses geothermal energy to heat its homes.",
+      "targetTokenIndex": 3,
+      "familyId": "geo",
+      "familyMeaning": "Earth",
+      "parts": [
+        {
+          "id": "draft-part-1",
+          "kind": "root",
+          "sourceText": "geo",
+          "surfaceText": "geo",
+          "gloss": "Earth; land",
+          "displayRange": {
+            "start": 0,
+            "end": 3
+          }
+        },
+        {
+          "id": "draft-part-2",
+          "kind": "root",
+          "sourceText": "therm",
+          "surfaceText": "therm",
+          "gloss": "heat",
+          "displayRange": {
+            "start": 3,
+            "end": 8
+          }
+        },
+        {
+          "id": "draft-part-3",
+          "kind": "suffix",
+          "sourceText": "al",
+          "surfaceText": "al",
+          "gloss": "relating to",
+          "displayRange": {
+            "start": 8,
+            "end": 10
+          }
+        }
+      ],
+      "joins": [
+        {
+          "afterPartId": "draft-part-1",
+          "beforePartId": "draft-part-2",
+          "joinType": "none"
+        },
+        {
+          "afterPartId": "draft-part-2",
+          "beforePartId": "draft-part-3",
+          "joinType": "none"
+        }
+      ],
+      "transformations": [],
+      "wordSum": "geo + therm + al → geothermal",
+      "targetFamilyComponent": {
+        "partId": "draft-part-1",
+        "root": "geo",
+        "displayRange": {
+          "start": 0,
+          "end": 3
+        }
+      },
+      "discus": {
+        "prompt": "Join the word to its meaning.",
+        "options": [
+          {
+            "id": "geothermal-meaning-1",
+            "text": "Connected with heat from inside Earth."
+          },
+          {
+            "id": "geothermal-meaning-2",
+            "text": "The study of rocks and Earth's physical history."
+          },
+          {
+            "id": "geothermal-meaning-3",
+            "text": "A written account of a real person's life."
+          }
+        ],
+        "answerId": "geothermal-meaning-1"
+      },
+      "apollo": {
+        "prompt": "Aim at the correct spelling.",
+        "options": [
+          {
+            "id": "geothermal-spelling-1",
+            "text": "geotthermal"
+          },
+          {
+            "id": "geothermal-spelling-2",
+            "text": "geothermal"
+          },
+          {
+            "id": "geothermal-spelling-3",
+            "text": "geothermmal"
+          }
+        ],
+        "answerId": "geothermal-spelling-2"
+      }
+    }
+  ],
+  "provenance": {
+    "scope": "Preview rendering of dictionary-wide canonical authoring candidates; not an import/release payload. Captured canonical facts remain separate.",
+    "rosterStatus": "selected_by_owner",
+    "definitionSentenceApproval": {
+      "status": "owner_approved_definitions_and_sentences_only",
+      "approvedOn": "2026-11-29",
+      "recordPath": "docs/implementation/greek-root-content-wording-approval-2026-11-29.json",
+      "entriesSha256": "da015116f8b2fac4920a2d900fd9aea7ad336cc9ce4fae4ef9f41db83b79aa21",
+      "approvedFields": [
+        "definition",
+        "sentence"
+      ],
+      "evidence": {
+        "source": "Direct owner reply in project-management chat",
+        "reply": "Approve these definitions and sentences",
+        "questionCallId": "call_c212d4b6b63a450e96f14fc2cf3cebac"
+      },
+      "canonicalReviewStatus": "not_recorded_or_granted_by_this_local_update",
+      "canonicalSourceReviewedAt": null
+    },
+    "selectedSplitDirection": {
+      "status": "owner_selected_dictionary_wide_canonical_draft",
+      "ownerReply": "bio-graph-y and geo-therm-al; later biology bio-log-y and geology geo-log-y",
+      "source": "Owner clarification relayed by PM in this chat; supersedes waiting-for-direction state.",
+      "selectedVisibleSplits": {
+        "biography": [
+          "bio",
+          "graph",
+          "y"
+        ],
+        "geothermal": [
+          "geo",
+          "therm",
+          "al"
+        ],
+        "biology": [
+          "bio",
+          "log",
+          "y"
+        ],
+        "geology": [
+          "geo",
+          "log",
+          "y"
+        ]
+      },
+      "geology": "Geo + log + y is dictionary-wide canonical draft intent, not a per-lesson variant.",
+      "newMorphologyApproved": false,
+      "biology": "Bio + log + y is dictionary-wide canonical draft intent; captured bio + logy remains historical canonical evidence.",
+      "scope": "dictionary-wide canonical authoring draft, consistent across consumers; persisted canonical facts/reviews unchanged"
+    },
+    "canonicalEvidenceObservedAt": "2026-11-29T10:33:08.104Z",
+    "canonicalEvidenceFile": "word-parts-live-evidence.json",
+    "canonicalEvidenceFactsSha256": "b86fc99ac169ee5479559a3f645b621c35b7e8d6d58da9cce4b7aeb18edb1e29",
+    "initialAuditSnapshotAt": "2026-11-29T09:00:09.759Z",
+    "canonicalReadiness": "not_claimed",
+    "freshDatabaseReadsForFixture": false,
+    "misspellingApproval": false,
+    "removedActivities": [
+      {
+        "id": "hermes",
+        "status": "removed_by_owner",
+        "active": false
+      }
+    ],
+    "words": [
+      {
+        "wordId": "biology",
+        "canonicalWordId": "021408d5-ab2f-5bb8-886d-f565e5a313f0",
+        "senseId": "review",
+        "canonicalState": "existing_reviewed_canonical_analysis_revalidated",
+        "sourceVersion": {
+          "senseReviewedAt": "2026-11-24T10:48:59.449Z",
+          "morphologyId": "6012f420-e2eb-4e81-80f9-8ede51f673fe",
+          "morphologyReviewedAt": "2026-11-24T10:48:59.449Z",
+          "membershipId": "ebcd8aa4-13c7-4cae-961a-a6a8a56e997c",
+          "membershipReviewedAt": "2026-11-27T05:58:58.107Z",
+          "rootReviewedAt": "2026-11-27T05:58:37.968Z",
+          "wordUpdatedAt": "2026-07-09T06:18:53.696Z",
+          "exactFactSha256": "f339ec512eefba4dd16b3364812d6ae739ae85b482c1d4b2112fbb1d02f1dea7"
+        },
+        "familyAuthority": {
+          "familyKey": "bio_bound_root_base_family",
+          "revision": 3,
+          "meaning": "Life",
+          "rootText": "bio",
+          "rootWordId": "9386d25b-d4c8-4f57-9f2d-5091b81efcd3",
+          "rootSenseId": "root",
+          "componentPartId": "part_1"
+        },
+        "sourcePartsWithRecordedGlosses": [
+          {
+            "id": "part_1",
+            "kind": "root",
+            "gloss": "Greek: bios — “life”.",
+            "sourceText": "bio",
+            "surfaceText": "bio",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "part_2",
+            "kind": "suffix",
+            "gloss": "the study of",
+            "sourceText": "logy",
+            "surfaceText": "logy",
+            "displayRange": {
+              "end": 7,
+              "start": 3
+            }
+          }
+        ],
+        "selectedSplitDirection": [
+          "bio",
+          "log",
+          "y"
+        ],
+        "componentGlossApproval": "owner_selected_teaching_glosses; canonical_morphology_approval_unchanged",
+        "wholeWordingApproval": "current_reviewed_sense_retained",
+        "apolloAlternatives": {
+          "status": "fixture_only_plausible_doubled_letter_errors_not_approved",
+          "candidateStrings": [
+            "biollogy",
+            "biologgy"
+          ],
+          "selectionCheck": "One exact standard target and two distinct doubled-letter error strings. This is a preview answer key, not a released lexical eligibility decision.",
+          "lexicalReleaseReview": "unresolved; accepted variants and distractors require review before release",
+          "generatedMisspellingApproval": false
+        },
+        "sourceUrls": [
+          "https://www.merriam-webster.com/dictionary/-logy",
+          "https://www.merriam-webster.com/dictionary/log-",
+          "https://www.merriam-webster.com/dictionary/-y"
+        ],
+        "evidenceRef": "word-parts-review.json#biology",
+        "teachingParts": [
+          {
+            "id": "preview-biology-part-1",
+            "kind": "root",
+            "sourceText": "bio",
+            "surfaceText": "bio",
+            "gloss": "life",
+            "displayRange": {
+              "start": 0,
+              "end": 3
+            }
+          },
+          {
+            "id": "preview-biology-part-2",
+            "kind": "root",
+            "sourceText": "log",
+            "surfaceText": "log",
+            "gloss": "study/science",
+            "displayRange": {
+              "start": 3,
+              "end": 6
+            }
+          },
+          {
+            "id": "preview-biology-part-3",
+            "kind": "suffix",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "gloss": "noun-forming",
+            "displayRange": {
+              "start": 6,
+              "end": 7
+            },
+            "displayLabel": "noun-forming"
+          }
+        ],
+        "teachingPartsScope": "dictionary-wide canonical authoring draft, consistent across consumers; persisted canonical facts/reviews unchanged",
+        "sourcePartsScope": "preserved canonical facts for biology; preserved earlier unapproved proposal for geology",
+        "canonicalDraftScope": "dictionary-wide canonical authoring draft, consistent across consumers; persisted canonical facts/reviews unchanged"
+      },
+      {
+        "wordId": "biography",
+        "canonicalWordId": null,
+        "senseId": "draft-main",
+        "canonicalState": "source_verified_proposal_not_human_approved",
+        "sourceVersion": null,
+        "familyAuthority": {
+          "familyKey": "bio_bound_root_base_family",
+          "revision": 3,
+          "meaning": "Life",
+          "rootText": "bio",
+          "rootWordId": "9386d25b-d4c8-4f57-9f2d-5091b81efcd3",
+          "rootSenseId": "root",
+          "componentPartId": "draft-part-1"
+        },
+        "sourcePartsWithRecordedGlosses": [
+          {
+            "id": "draft-part-1",
+            "kind": "root",
+            "sourceText": "bio",
+            "surfaceText": "bio",
+            "gloss": "life",
+            "displayRange": {
+              "start": 0,
+              "end": 3
+            }
+          },
+          {
+            "id": "draft-part-2",
+            "kind": "root",
+            "sourceText": "graph",
+            "surfaceText": "graph",
+            "gloss": "write or record",
+            "displayRange": {
+              "start": 3,
+              "end": 8
+            }
+          },
+          {
+            "id": "draft-part-3",
+            "kind": "suffix",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "gloss": "forms a noun",
+            "displayRange": {
+              "start": 8,
+              "end": 9
+            }
+          }
+        ],
+        "selectedSplitDirection": [
+          "bio",
+          "graph",
+          "y"
+        ],
+        "componentGlossApproval": "source_checked_draft_not_canonical_approval",
+        "wholeWordingApproval": "provenance.definitionSentenceApproval",
+        "apolloAlternatives": {
+          "status": "fixture_only_plausible_doubled_letter_errors_not_approved",
+          "candidateStrings": [
+            "bioggraphy",
+            "biographhy"
+          ],
+          "selectionCheck": "One exact standard target and two distinct doubled-letter error strings. This is a preview answer key, not a released lexical eligibility decision.",
+          "lexicalReleaseReview": "unresolved; accepted variants and distractors require review before release",
+          "generatedMisspellingApproval": false
+        },
+        "sourceUrls": [
+          "https://www.merriam-webster.com/dictionary/biography",
+          "https://www.merriam-webster.com/dictionary/bi-",
+          "https://www.merriam-webster.com/dictionary/-graphy",
+          "https://www.merriam-webster.com/dictionary/-graph",
+          "https://www.merriam-webster.com/dictionary/-y",
+          "https://www.oxfordlearnersdictionaries.com/definition/english/graphy",
+          "https://resources.collins.co.uk/Wesbite%20images/Homework_Help/Primary%20Dictionary%20Skills.pdf"
+        ],
+        "evidenceRef": "word-parts-review.json#biography",
+        "canonicalDraftScope": "dictionary-wide canonical authoring draft, consistent across consumers; persisted canonical facts/reviews unchanged"
+      },
+      {
+        "wordId": "geography",
+        "canonicalWordId": "c6444d13-55d8-53c7-ac63-15d7b61765c5",
+        "senseId": "review",
+        "canonicalState": "existing_reviewed_canonical_analysis_revalidated",
+        "sourceVersion": {
+          "senseReviewedAt": "2026-11-24T10:59:06.347Z",
+          "morphologyId": "d5c1b78a-2e36-4092-9a25-cfca26caac2f",
+          "morphologyReviewedAt": "2026-11-24T10:59:06.347Z",
+          "membershipId": "0cda23b9-082b-435e-8964-e188aa8cccc4",
+          "membershipReviewedAt": "2026-11-27T05:58:59.466Z",
+          "rootReviewedAt": "2026-11-27T05:58:46.440Z",
+          "wordUpdatedAt": "2026-07-09T06:18:53.696Z",
+          "exactFactSha256": "59327944142250ff11796bdb73a3ec3d3020d92d4c5329b289d9cb7264329f0e"
+        },
+        "familyAuthority": {
+          "familyKey": "geo_bound_root_base_family",
+          "revision": 3,
+          "meaning": "Earth",
+          "rootText": "geo",
+          "rootWordId": "693a767e-2760-4a50-912f-24cb5a10106d",
+          "rootSenseId": "root",
+          "componentPartId": "part_1"
+        },
+        "sourcePartsWithRecordedGlosses": [
+          {
+            "id": "part_1",
+            "kind": "root",
+            "gloss": "Greek: gē — “earth or land”.",
+            "sourceText": "geo",
+            "surfaceText": "geo",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "part_2",
+            "kind": "root",
+            "gloss": "write, draw or record",
+            "sourceText": "graph",
+            "surfaceText": "graph",
+            "displayRange": {
+              "end": 8,
+              "start": 3
+            }
+          },
+          {
+            "id": "part_3",
+            "kind": "suffix",
+            "gloss": "an activity or field of study",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "displayRange": {
+              "end": 9,
+              "start": 8
+            }
+          }
+        ],
+        "selectedSplitDirection": null,
+        "componentGlossApproval": "existing_record_retained",
+        "wholeWordingApproval": "current_reviewed_sense_retained",
+        "apolloAlternatives": {
+          "status": "fixture_only_plausible_doubled_letter_errors_not_approved",
+          "candidateStrings": [
+            "geoggraphy",
+            "geographhy"
+          ],
+          "selectionCheck": "One exact standard target and two distinct doubled-letter error strings. This is a preview answer key, not a released lexical eligibility decision.",
+          "lexicalReleaseReview": "unresolved; accepted variants and distractors require review before release",
+          "generatedMisspellingApproval": false
+        },
+        "sourceUrls": [],
+        "evidenceRef": "word-parts-review.json#geography"
+      },
+      {
+        "wordId": "geology",
+        "canonicalWordId": null,
+        "senseId": "draft-main",
+        "canonicalState": "source_verified_proposal_not_human_approved",
+        "sourceVersion": null,
+        "familyAuthority": {
+          "familyKey": "geo_bound_root_base_family",
+          "revision": 3,
+          "meaning": "Earth",
+          "rootText": "geo",
+          "rootWordId": "693a767e-2760-4a50-912f-24cb5a10106d",
+          "rootSenseId": "root",
+          "componentPartId": "draft-part-1"
+        },
+        "sourcePartsWithRecordedGlosses": [
+          {
+            "id": "draft-part-1",
+            "kind": "root",
+            "sourceText": "geo",
+            "surfaceText": "geo",
+            "gloss": "Earth; land",
+            "displayRange": {
+              "start": 0,
+              "end": 3
+            }
+          },
+          {
+            "id": "draft-part-2",
+            "kind": "suffix",
+            "sourceText": "logy",
+            "surfaceText": "logy",
+            "gloss": "the study or science of",
+            "displayRange": {
+              "start": 3,
+              "end": 7
+            }
+          }
+        ],
+        "selectedSplitDirection": [
+          "geo",
+          "log",
+          "y"
+        ],
+        "componentGlossApproval": "owner_selected_teaching_glosses; canonical_morphology_approval_unchanged",
+        "wholeWordingApproval": "provenance.definitionSentenceApproval",
+        "apolloAlternatives": {
+          "status": "fixture_only_plausible_doubled_letter_errors_not_approved",
+          "candidateStrings": [
+            "geollogy",
+            "geologgy"
+          ],
+          "selectionCheck": "One exact standard target and two distinct doubled-letter error strings. This is a preview answer key, not a released lexical eligibility decision.",
+          "lexicalReleaseReview": "unresolved; accepted variants and distractors require review before release",
+          "generatedMisspellingApproval": false
+        },
+        "sourceUrls": [
+          "https://www.merriam-webster.com/dictionary/geology",
+          "https://www.merriam-webster.com/dictionary/geo-",
+          "https://www.merriam-webster.com/dictionary/-logy",
+          "https://www.merriam-webster.com/dictionary/log-",
+          "https://www.merriam-webster.com/dictionary/-y"
+        ],
+        "evidenceRef": "word-parts-review.json#geology",
+        "teachingParts": [
+          {
+            "id": "preview-geology-part-1",
+            "kind": "root",
+            "sourceText": "geo",
+            "surfaceText": "geo",
+            "gloss": "Earth",
+            "displayRange": {
+              "start": 0,
+              "end": 3
+            }
+          },
+          {
+            "id": "preview-geology-part-2",
+            "kind": "root",
+            "sourceText": "log",
+            "surfaceText": "log",
+            "gloss": "study/science",
+            "displayRange": {
+              "start": 3,
+              "end": 6
+            }
+          },
+          {
+            "id": "preview-geology-part-3",
+            "kind": "suffix",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "gloss": "noun-forming",
+            "displayRange": {
+              "start": 6,
+              "end": 7
+            },
+            "displayLabel": "noun-forming"
+          }
+        ],
+        "teachingPartsScope": "dictionary-wide canonical authoring draft, consistent across consumers; persisted canonical facts/reviews unchanged",
+        "sourcePartsScope": "preserved canonical facts for biology; preserved earlier unapproved proposal for geology",
+        "canonicalDraftScope": "dictionary-wide canonical authoring draft, consistent across consumers; persisted canonical facts/reviews unchanged"
+      },
+      {
+        "wordId": "geothermal",
+        "canonicalWordId": null,
+        "senseId": "draft-main",
+        "canonicalState": "source_verified_proposal_not_human_approved",
+        "sourceVersion": null,
+        "familyAuthority": {
+          "familyKey": "geo_bound_root_base_family",
+          "revision": 3,
+          "meaning": "Earth",
+          "rootText": "geo",
+          "rootWordId": "693a767e-2760-4a50-912f-24cb5a10106d",
+          "rootSenseId": "root",
+          "componentPartId": "draft-part-1"
+        },
+        "sourcePartsWithRecordedGlosses": [
+          {
+            "id": "draft-part-1",
+            "kind": "root",
+            "sourceText": "geo",
+            "surfaceText": "geo",
+            "gloss": "Earth; land",
+            "displayRange": {
+              "start": 0,
+              "end": 3
+            }
+          },
+          {
+            "id": "draft-part-2",
+            "kind": "root",
+            "sourceText": "therm",
+            "surfaceText": "therm",
+            "gloss": "heat",
+            "displayRange": {
+              "start": 3,
+              "end": 8
+            }
+          },
+          {
+            "id": "draft-part-3",
+            "kind": "suffix",
+            "sourceText": "al",
+            "surfaceText": "al",
+            "gloss": "relating to",
+            "displayRange": {
+              "start": 8,
+              "end": 10
+            }
+          }
+        ],
+        "selectedSplitDirection": [
+          "geo",
+          "therm",
+          "al"
+        ],
+        "componentGlossApproval": "source_checked_draft_not_canonical_approval",
+        "wholeWordingApproval": "provenance.definitionSentenceApproval",
+        "apolloAlternatives": {
+          "status": "fixture_only_plausible_doubled_letter_errors_not_approved",
+          "candidateStrings": [
+            "geotthermal",
+            "geothermmal"
+          ],
+          "selectionCheck": "One exact standard target and two distinct doubled-letter error strings. This is a preview answer key, not a released lexical eligibility decision.",
+          "lexicalReleaseReview": "unresolved; accepted variants and distractors require review before release",
+          "generatedMisspellingApproval": false
+        },
+        "sourceUrls": [
+          "https://www.merriam-webster.com/dictionary/geothermal",
+          "https://www.merriam-webster.com/dictionary/therm-",
+          "https://www.merriam-webster.com/dictionary/-al",
+          "https://www.merriam-webster.com/dictionary/geo-",
+          "https://www.merriam-webster.com/dictionary/thermal"
+        ],
+        "evidenceRef": "word-parts-review.json#geothermal",
+        "canonicalDraftScope": "dictionary-wide canonical authoring draft, consistent across consumers; persisted canonical facts/reviews unchanged"
+      }
+    ],
+    "validation": {
+      "status": "passed_local_fixture_checks_after_log_y_revision",
+      "activeStages": 7,
+      "words": 5,
+      "checks": [
+        "ordered spelling reconstruction and joins",
+        "component ranges and BIO/GEO-only target anchors",
+        "exactly one definition answer ID",
+        "three distinct Apollo choices with one exact expected target",
+        "sentence target once at exact index",
+        "exact approved definition/sentence typography",
+        "separate source identities and review scope"
+      ],
+      "lexicalOrCanonicalApprovalGranted": false,
+      "teachingAnalyses": 5,
+      "revisedSplitNegativeControls": 8,
+      "totalNegativeControls": 20,
+      "everyPartHasMeaning": true,
+      "canonicalMorphologyApprovalChanged": false,
+      "deviceAudioOnly": true,
+      "validationEvidenceFile": "word-parts-review.json#teachingAnalyses"
+    },
+    "pilotTeachingRevision": {
+      "status": "owner_selected_dictionary_wide_canonical_draft",
+      "selectedOn": "2026-11-29",
+      "source": "Direct owner direction relayed by project-management chat 01a2264d-acc3-7d10-99c5-8e6032de4758",
+      "affectedWords": [
+        "biology",
+        "geology"
+      ],
+      "selectedVisibleSplits": {
+        "biology": [
+          "bio",
+          "log",
+          "y"
+        ],
+        "geology": [
+          "geo",
+          "log",
+          "y"
+        ]
+      },
+      "glosses": {
+        "bio": "life",
+        "geo": "Earth",
+        "log": "study/science",
+        "y": "noun-forming"
+      },
+      "newCanonicalMorphologyApproval": false,
+      "audioPreference": "device_audio",
+      "sourceChecks": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/-logy",
+          "finding": "Science sense and Greek logos history support the context-specific study/science teaching cue. The source describes whole -logy; the finer log + y display is owner-selected, not asserted to be the source segmentation."
+        },
+        {
+          "url": "https://www.merriam-webster.com/dictionary/log-",
+          "finding": "Greek log-/logo- is independently listed with word/thought/speech/discourse meanings. Do not assert study/science as its universal standalone dictionary meaning or confuse it with tree-trunk log."
+        },
+        {
+          "url": "https://www.merriam-webster.com/dictionary/-y",
+          "finding": "Noun suffix is independently identified. Noun-forming is the selected grammatical label, distinct from adjective -y."
+        }
+      ],
+      "preservedWholeWordingSha256": "c0bdb301c251d724b552e66c01800096858e9b2083b0f24486277394a4011bd4",
+      "canonicalFactsFile": "word-parts-live-evidence.json",
+      "canonicalFactsFileSha256": "6d893b50f785237d856a7f0595a293e79f354bc6021eed78f6a04ef9cfe84c13",
+      "scope": "dictionary-wide canonical authoring draft, consistent across consumers; persisted canonical facts/reviews unchanged"
+    },
+    "canonicalAuthoringIntent": {
+      "status": "owner_selected_dictionary_wide_canonical_draft",
+      "scope": "dictionary-wide canonical authoring draft, consistent across consumers; persisted canonical facts/reviews unchanged",
+      "source": "Exact owner correction relayed by PM: true word sums are canonical information applicable to everything",
+      "wordSums": {
+        "biology": [
+          "bio",
+          "log",
+          "y"
+        ],
+        "geology": [
+          "geo",
+          "log",
+          "y"
+        ],
+        "biography": [
+          "bio",
+          "graph",
+          "y"
+        ],
+        "geothermal": [
+          "geo",
+          "therm",
+          "al"
+        ],
+        "telephone": [
+          "tele",
+          "phone"
+        ],
+        "technician": [
+          "technic",
+          "ian"
+        ]
+      },
+      "technicianRoles": [
+        "base",
+        "suffix"
+      ],
+      "technicianOwnerNotation": "technic > ian",
+      "pendingTechnicianChoice": false,
+      "persistedCanonicalApprovalChanged": false,
+      "explicitMicroskillExclusions": {
+        "photo": "English base; excluded by owner",
+        "meter": "English base; excluded by owner",
+        "school": "Not relevant; excluded by owner"
+      },
+      "originAloneEstablishesMicroskillMembership": false,
+      "categoryPrecedesOrigin": true,
+      "explicitNonRootGreekElements": {
+        "anti": "prefix; cannot establish bound-root target or membership",
+        "dia": "prefix; separate from the bound-root microskill"
+      },
+      "prefixEligibilityRule": "Greek prefixes never qualify as bound-root anchors. Exclude prefix-only Greek evidence; assess any independent genuine bound root separately."
+    }
+  },
+  "javelinGuidanceSupersededHistory": {
+    "reason": "Owner-selected Javelin supersedes the earlier Cleaver planning description; observations retained as history.",
+    "previousManifest": [
+      {
+        "id": "javelin",
+        "label": "Javelin",
+        "instruction": "Use the cleaver to mark the family root.",
+        "interaction": "cleaver_target_root_isolation"
+      }
+    ]
+  }
+}

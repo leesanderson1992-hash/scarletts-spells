@@ -23,7 +23,8 @@ export type LatinRootLessonFamily = {
   id: string;
   root: string;
   meaning: string;
-  origin: "Latin" | "Latin-derived";
+  /** Presentation can be reused by Greek previews; Latin admission below stays Latin-only. */
+  origin: "Latin" | "Latin-derived" | "Greek";
   words: LatinRootLessonWord[];
   /** Reviewed creative prompts; fictional effects are never spelling targets. */
   spellEffects?: string[];

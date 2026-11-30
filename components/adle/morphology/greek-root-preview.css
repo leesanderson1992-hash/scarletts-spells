@@ -1,0 +1,190 @@
+.greek-root-scene {background:linear-gradient(120deg,#283d5b99,#40557188),url('/adle/greek-roots/temple.svg') center/cover;}
+.greek-stage-title {text-align:center;font-weight:900;font-size:clamp(1.6rem,3vw,2.5rem);margin-bottom:1rem;color:var(--adie-ink);}
+.adle-presentation.word-lab-scene.greek-root-scene .word-lab-workspace {background:linear-gradient(#09182bc7,#0f1c31b8),url('/adle/greek-roots/temple.svg') center/cover;}
+[data-theme=light] .adle-presentation.word-lab-scene.greek-root-scene .word-lab-workspace {background:linear-gradient(#f9f1fcbd,#efeafbab),url('/adle/greek-roots/temple.svg') center/cover;}
+/* One continuous olive-grove backdrop, with the real family builder above it. */
+.adle-presentation.word-lab-scene.greek-root-scene.greek-stage-1 {background:#6d8050 url('/adle/greek-roots/athena-olive-grove.svg') center/cover;--lr-muted:#594632;--lr-panel:#fffbeced;--lr-text:#322d21;}
+.adle-presentation.word-lab-scene.greek-root-scene.greek-stage-1 .word-lab-workspace {background:transparent;border-color:#ffedbf66;}
+.greek-stage-1 .greek-stage-title {color:#fff8db;text-shadow:0 2px 5px #233216;}
+.word-part-gloss {margin-top:4px;white-space:normal;}
+/* A discus travels at the tip of its connection; the Greek variant has no arrowhead. */
+.greek-discus {display:inline-grid;place-items:center;margin-left:.75rem;width:2.5rem;height:2.5rem;border-radius:50%;background:repeating-radial-gradient(circle at 40% 35%,#e9c86e 0 7px,#9d6a2e 8px 10px);box-shadow:2px 4px 0 #70421c;}
+.meaning-word-option:has(.greek-discus)>span:first-child {display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;}.meaning-word-option .greek-discus{order:2;flex:none;}
+.greek-flying-discus {filter:drop-shadow(0 4px 3px #0005);}
+.greek-root-scene .meaning-definition-option[aria-invalid=true] {background:#ffe3e8!important;border:3px solid #b52843!important;color:#77182c!important;animation:greek-wrong .25s ease-out;}
+.greek-root-scene .meaning-feedback[data-meaning-error=true] {padding:1rem;background:#ffe3e8;color:#811c30;border:2px solid #bb3650;border-radius:1rem;font-weight:900;}
+@keyframes greek-wrong {25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* Forging happens at the actual joints between adjacent word blocks. */
+.adle-presentation.word-lab-scene.greek-root-scene.greek-stage-4 {background:#241811 url('/adle/greek-roots/hephaestus-forge.svg') center/cover;}
+.adle-presentation.word-lab-scene.greek-root-scene.greek-stage-4 .word-lab-workspace {background:linear-gradient(#100d0a66,#150d08a6);border-color:#efbc6755;}
+.greek-stage-4 .greek-stage-title {color:#ffeac4;text-shadow:0 3px 7px #000;}
+.greek-forge {position:relative;color:#fff4d9;padding:.5rem 0;}
+.greek-forge-instruction {font-weight:800;font-size:clamp(1rem,2vw,1.25rem);color:#fff4d9!important;text-shadow:0 2px 4px #000;}
+.greek-meaning-box {margin:0 auto;width:min(100%,650px);padding:1rem 1.5rem;border:2px solid #dba94e;border-radius:1rem;background:#fff8e9f5;color:#3b291b;font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:800;box-shadow:0 5px 0 #5c371f;}
+.greek-forge-help {font-size:.9rem;color:#ffedcc!important;background:#20130bc9;border-radius:1rem;padding:.6rem;}
+.greek-forge,.greek-forge button{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg transform='rotate(-30 24 24)'%3E%3Cpath d='M20 15h8v29h-8z' fill='%23975b2d' stroke='%23452e20' stroke-width='2'/%3E%3Crect x='5' y='4' width='38' height='16' rx='3' fill='%238b9ba8' stroke='%232e4150' stroke-width='2'/%3E%3Cpath d='M8 7h31' stroke='%23edf6ff' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E") 12 12,pointer;}
+.greek-forge:active,.greek-forge button:active{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg transform='rotate(20 24 24)'%3E%3Cpath d='M20 15h8v29h-8z' fill='%23975b2d' stroke='%23452e20' stroke-width='2'/%3E%3Crect x='5' y='4' width='38' height='16' rx='3' fill='%238b9ba8' stroke='%232e4150' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 12 12,pointer;}
+.greek-forge [aria-label="Forge word blocks"] {min-width:0;width:100%;flex-wrap:nowrap;gap:0;padding:18px 10px;background:linear-gradient(#425260,#1b2631);border:3px solid #748898;border-radius:18px 18px 35% 35%;box-shadow:0 10px 0 #13191e,0 20px 25px #0008;min-height:130px;}
+.greek-forge [aria-label="Forge word blocks"] button:not(.greek-forge-joint) {min-width:64px;padding:10px 8px;max-width:130px;border-radius:12px;}
+.greek-forge-joint {position:relative;flex:none;align-self:stretch;display:grid;align-content:center;justify-items:center;min-width:48px;margin:0 -1px;border:2px dashed #ffc75c;background:#ffb62924;color:#ffe19b;font-weight:900;z-index:1;}
+.greek-forge-joint span {font-size:1.8rem;line-height:1.2;}.greek-forge-joint small{font-size:10px;}
+.greek-forge-joint:not(:disabled) {box-shadow:0 0 18px #ffb62b77;}.greek-forge-joint:disabled {opacity:.55;}.greek-forge-joint[data-joined=true] {background:#ffc25c;color:#503019;opacity:1;border-style:solid;}
+.greek-forge-impact {position:absolute;left:50%;bottom:0;color:#ffdc69;font-size:7rem;pointer-events:none;animation:greek-impact .5s ease-out both;}
+@keyframes greek-impact{0%{opacity:1;transform:translate(-50%,-20%) scale(.5)}100%{opacity:0;transform:translate(-50%,-100%) scale(2)}}
+/* Archery boards stand on a meadow beneath an open sky. */
+.adle-presentation.word-lab-scene.greek-root-scene.greek-stage-5 .word-lab-workspace {background:#b4dcf2 url('/adle/greek-roots/apollo-meadow.svg') center/cover;}
+.greek-archery-game {position:relative;min-height:0;grid-template-rows:auto auto minmax(420px,1fr);}.greek-archery-game[data-balloon-phase=ready]{grid-template-rows:auto minmax(250px,1fr);}.greek-archery-arena {position:relative;min-height:420px;border-radius:1.5rem;overflow:hidden;background:#99cbe2 url('/adle/greek-roots/apollo-meadow.svg') center/cover;border:1px solid #d8e7ca;cursor:crosshair;}
+.greek-targets {position:absolute;top:37%;left:0;right:0;z-index:2;display:flex;justify-content:space-around;gap:1rem;padding:0 1.5rem;}
+.greek-target-board {position:relative;display:grid;place-items:center;min-width:0;width:clamp(90px,23%,170px);aspect-ratio:1;height:auto;border:7px solid #825e32;border-radius:50%;background:#d4a56a;color:#192d3e;box-shadow:0 6px 0 #61401f,0 10px 15px #243d3266;cursor:crosshair;isolation:isolate;}
+.greek-target-board::before,.greek-target-board::after {content:"";position:absolute;z-index:-1;top:88%;width:8px;height:85px;background:#77502b;border:1px solid #482e19;transform:rotate(12deg);}.greek-target-board::before{left:25%;transform:rotate(12deg)}.greek-target-board::after{right:25%;transform:rotate(-12deg)}
+.greek-target-board:focus-visible{outline:4px solid var(--adie-pink);outline-offset:4px}.greek-target-board strong {position:relative;z-index:1;border-radius:.6rem;background:#fffdf2f2;padding:.4rem .6rem;font-size:clamp(.85rem,2vw,1.4rem);font-weight:900;overflow-wrap:anywhere;}
+.greek-target-rings {position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle,#d84863 0 14%,#ffe08b 15% 29%,#f7f4dc 30% 45%,#5ab3d2 46% 61%,#f7f4dc 62% 78%,#d84863 79%);}
+.greek-archery-overlay {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#f4cb69;z-index:3;}.greek-arrow-flight {animation:greek-shot .35s ease-out both;}@keyframes greek-shot{from{opacity:0;stroke-dasharray:700;stroke-dashoffset:700}to{opacity:1;stroke-dasharray:700;stroke-dashoffset:0}}
+.greek-archery-hint {position:absolute;bottom:.4rem;left:1rem;right:1rem;text-align:center;font-size:.8rem;font-weight:700;color:#fff;background:#274526c9;border-radius:1rem;padding:.35rem;}
+/* Feedback is deliberately free of the automatic miniature ADIE callout. */
+.greek-root-scene .activity-result-popup {position:fixed!important;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:.5rem;width:min(90%,470px);margin:0!important;padding:1.5rem!important;border:3px solid #4d9b65!important;border-radius:1.5rem;background:#f1fff5!important;color:#195031!important;text-align:center!important;box-shadow:0 12px 45px #0007;}
+.greek-root-scene .activity-result-popup::before {content:none!important;}.activity-result-popup strong{font-size:1.7rem;}.activity-result-symbol{font-size:3rem;font-weight:900;line-height:1;}.greek-root-scene .activity-result-popup[data-correct=false]{background:#fff0f3!important;color:#8c213a!important;border-color:#c74766!important;}
+.greek-crown-finish {display:grid;gap:1.5rem;text-align:center;padding:3rem 1rem;color:var(--adie-ink)}.greek-crown-finish>div{font-size:7rem;color:#d9a82d}.greek-crown-finish h2{font-size:2rem;font-weight:900;}
+@media(max-width:600px){.greek-targets{gap:.5rem;padding:0 .5rem;top:40%}.greek-target-board{height:auto;width:30%;border-width:4px}.greek-target-board strong{padding:.3rem;font-size:.85rem}.greek-archery-arena{min-height:390px}.greek-forge [aria-label="Forge word blocks"] button:not(.greek-forge-joint){min-width:52px;padding:9px 5px;font-size:17px}.greek-forge-joint{min-width:38px}.greek-forge [aria-label="Forge word blocks"] .word-part-gloss{max-width:65px;font-size:10px}.greek-forge-joint span{font-size:1.4rem}.greek-stage-1 [data-tree-appearance=olive]{min-height:0}}
+@media(prefers-reduced-motion:reduce){.greek-forge-impact,.greek-arrow-flight,.greek-root-scene .meaning-definition-option[aria-invalid=true]{animation:none;}.greek-forge-impact{display:none;}}
+
+.greek-forge>div {min-width:0;}
+@media(max-width:600px){.adle-presentation.word-lab-scene.greek-root-scene.greek-stage-1{background-position:left center}.greek-forge-joint{min-width:44px}.greek-target-board strong{font-size:clamp(.65rem,2.9vw,.85rem);white-space:nowrap}}
+/* Three-part branch cards need enough vertical separation for their gloss rows. */
+/* Keep the review frame and the active work surface inside the viewport. */
+.greek-preview {height:100dvh;min-height:0;overflow:hidden;}
+.greek-preview-layout {height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;}
+.greek-preview .word-lab-scene {height:100%;min-height:0;}
+.greek-preview .word-lab-progress {margin-bottom:8px;}
+.greek-preview .greek-stage-4 .word-lab-workspace,.greek-preview .greek-stage-5 .word-lab-workspace {position:relative;overflow:hidden;scrollbar-gutter:auto;padding:16px;}
+.greek-preview .greek-stage-4 .word-lab-task,.greek-preview .greek-stage-5 .word-lab-task {height:100%;min-height:0;margin-block:0;display:flex;flex-direction:column;justify-content:center;}
+.greek-preview .greek-stage-4 .greek-stage-title {flex:none;font-size:clamp(1.4rem,2.5vw,2rem);margin:0 0 10px;}
+/* Two clear forge panes: nine ore blocks, and a separate forging block. */
+.greek-forge {flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0;}
+.greek-forge-instruction {font-size:clamp(.9rem,1.6vw,1.15rem);line-height:1.3;}
+.greek-meaning-box {padding:12px 20px;font-size:clamp(1rem,1.8vw,1.3rem);line-height:1.35;}
+.snap-rail-forge {display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1.15fr);gap:18px;width:100%;min-height:0;align-items:stretch;}
+.forge-ore-panel,.forge-work-panel {min-width:0;border:1px solid #e3b96577;border-radius:18px;padding:14px;background:#1c1510c9;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.forge-ore-panel h2,.forge-work-panel h2 {font-size:1rem;font-weight:900;color:#ffe8b4;}
+.forge-ore-panel .snap-rail-bank {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:center;}
+.forge-ore-panel .snap-rail-bank button {min-width:0;min-height:64px;padding:8px 5px;border-radius:10px;font-size:19px;line-height:1.15;}
+.forge-ore-panel .word-part-gloss {max-width:none;font-size:11px;line-height:1.15;}
+.greek-forge .snap-rail-slots {min-width:0;min-height:120px;padding:20px 8px;}
+.greek-forge .snap-rail-slots button:not(.greek-forge-joint){min-width:52px;padding:10px 8px;font-size:20px;}
+.greek-forge .snap-rail-slots .word-part-gloss{max-width:85px;font-size:11px;line-height:1.2;}
+.greek-forge-joint {min-width:44px;min-height:64px;}
+.greek-forge .activity-result-popup,.greek-archery-game .activity-result-popup {position:absolute!important;top:50%;left:50%;width:min(88%,390px);padding:18px!important;gap:6px;}
+/* The moving discus stays above, without intercepting the meaning controls. */
+.discus-flight-overlay {z-index:30;overflow:visible;}
+.greek-stage-3 .meaning-definition-option {padding-left:40px;}
+/* Centre the complete archery task; labels remain unbroken on each target. */
+.greek-archery-game {display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:12px;height:100%;width:100%;min-height:0;}
+.greek-archery-game>header {flex:none;display:grid;justify-content:center;justify-items:center;gap:5px;text-align:center;}
+.greek-archery-game>header h2 {font-size:clamp(1.4rem,2.5vw,2rem);}
+.greek-archery-game>header>div {justify-content:center;}
+.greek-archery-game>p {flex:none;min-height:0;padding:10px;font-size:clamp(1rem,2vw,1.4rem);}
+.greek-archery-arena {flex:1;min-height:200px;max-height:560px;width:100%;}
+.greek-targets {top:33%;gap:12px;padding:0 20px;align-items:center;}
+.greek-target-board {width:clamp(100px,26%,190px);min-width:0;}
+.greek-target-board strong {font-size:clamp(12px,1.6vw,20px);white-space:nowrap;overflow-wrap:normal;word-break:normal;max-width:none;padding:6px 8px;}
+.greek-archery-hint {font-size:11px;line-height:1.25;padding:5px;}
+.greek-target-board::before,.greek-target-board::after {height:clamp(35px,7vh,75px);}
+.greek-archery-game .balloon-pop-starter {max-width:500px;gap:14px;padding:20px;}
+.greek-archery-game .balloon-pop-starter img {width:56px;height:56px;}
+.greek-archery-game .balloon-pop-starter p {font-size:1.1rem;line-height:1.4;}
+@media(max-width:900px){
+  .snap-rail-forge {grid-template-columns:1fr;gap:10px;}
+  .forge-ore-panel,.forge-work-panel {padding:10px;gap:8px;}
+  .forge-ore-panel .snap-rail-bank button {min-height:48px;padding:5px;font-size:17px;}
+  .forge-ore-panel .snap-rail-bank {gap:6px;}
+  .greek-forge .snap-rail-slots {min-height:90px;padding:10px 6px;}
+}
+@media(max-width:767px){
+  .greek-preview {padding:4px;}
+  .greek-preview-layout {gap:4px;}
+  .greek-preview .word-lab-scene {padding:8px;}
+  .greek-preview .word-lab-progress {margin-bottom:6px;font-size:10px;}
+  .greek-preview .word-lab-step {padding:6px 9px;}
+  .greek-preview .word-lab-layout {grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px;}
+  .greek-preview .word-lab-layout>.adie-guide {display:grid;grid-template-columns:52px minmax(0,1fr) 76px;grid-template-rows:auto;align-items:center;gap:8px;padding:6px;}
+  .greek-preview .adie-guide-portrait {grid-column:1;grid-row:1;}
+  .greek-preview .adie-guide-portrait img {width:50px;}
+  .greek-preview .adie-guide-portrait p {font-size:9px;}
+  .greek-preview .adie-guide-bubble {grid-column:2;grid-row:1;padding:8px;font-size:12px;line-height:1.3;}
+  .greek-preview .adie-guide-bubble::before {display:none;}
+  .greek-preview .adie-guide-bubble>p:not(.adie-guide-cue){display:none;}
+  .greek-preview .adie-guide-cue {margin:0;font-size:11px;letter-spacing:.03em;}
+  .greek-preview .adie-guide-actions {grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:4px;margin:0;}
+  .greek-preview .adie-guide-actions button {min-height:38px;padding:5px;font-size:11px;}
+  .greek-preview .greek-stage-4 .word-lab-workspace,.greek-preview .greek-stage-5 .word-lab-workspace {padding:10px;}
+  .greek-forge {gap:8px;}
+  .greek-preview .greek-stage-4 .greek-stage-title {font-size:1.4rem;margin-bottom:6px;}
+  .greek-forge-instruction {font-size:13px;}
+  .greek-meaning-box {font-size:15px;padding:8px;box-shadow:0 3px 0 #5c371f;}
+  .forge-ore-panel h2,.forge-work-panel h2 {font-size:13px;}
+  .greek-forge .snap-rail-slots button:not(.greek-forge-joint){font-size:17px;min-width:50px;padding:8px 5px;}
+  .greek-forge .snap-rail-slots .word-part-gloss{max-width:70px;font-size:10px;}
+  .greek-archery-game {gap:8px;}
+  .greek-archery-game>header h2 {font-size:1.4rem;}
+  .greek-archery-game>header>div {font-size:11px;}
+  .greek-archery-game>p {font-size:16px;padding:9px;}
+  .greek-targets {top:36%;gap:6px;padding:0 8px;}
+  .greek-target-board {width:29%;border-width:4px;}
+  .greek-target-board strong {font-size:clamp(10px,2.9vw,15px);padding:5px;}
+  .greek-archery-game .activity-result-popup,.greek-forge .activity-result-popup {width:92%;padding:16px!important;}
+  .activity-result-popup strong{font-size:1.4rem;}.activity-result-symbol{font-size:2.4rem;}
+}
+@media(max-height:740px) and (max-width:900px){
+  .greek-forge {gap:5px;}.forge-ore-panel,.forge-work-panel{padding:7px;gap:5px;}
+  .forge-ore-panel .snap-rail-bank button{min-height:44px;padding:4px;font-size:15px;}
+  .forge-ore-panel .word-part-gloss {font-size:10px;margin-top:2px;}
+  .greek-forge .snap-rail-slots{min-height:74px;padding:6px;}.greek-forge-joint{min-height:50px;}
+}
+/* Feedback belongs to the centre of the whole task surface. */
+.greek-forge,.greek-archery-game {position:static;}
+.greek-root-scene .activity-result-popup {max-width:390px;}
+.greek-forge .snap-rail-slots button[aria-label^="Empty"],.greek-forge .snap-rail-slots button[aria-label^="Place"]{white-space:nowrap;font-size:14px;}
+@media(max-width:767px){.greek-preview .word-lab-step{padding:6px;font-size:9px}.greek-preview .word-lab-progress{justify-content:center}}
+
+/* Append after Greek preview CSS; olive stage only. Replaces the scroll-canvas workaround. */
+.adle-presentation.word-lab-scene.greek-root-scene.greek-stage-1{height:100%;background:radial-gradient(ellipse at 90% 10%,#e0e9c9a8,transparent 60%),linear-gradient(#a4c7a2,#698657);}
+.greek-stage-1 .word-lab-workspace{padding:10px!important;overflow:hidden;min-height:0!important;scrollbar-gutter:auto;background:transparent!important;}
+.greek-stage-1 .word-lab-task{height:100%;min-height:0;flex:1;margin:0;display:flex;flex-direction:column;gap:5px;max-width:none!important;}
+.greek-stage-1 .greek-stage-title{flex:none;margin:0!important;font-size:clamp(20px,2.5vw,30px);line-height:1.1;}
+.greek-stage-1 [data-growing-word-tree]{flex:1;min-height:0;height:100%;}
+
+/* Final review frame: full-height edge panel and opaque, theme-aware menus. */
+.greek-preview {padding:0;}
+.greek-preview-layout {width:100%;max-width:none;gap:0;}
+.greek-preview-settings {border-radius:0;background:var(--adie-surface);color:var(--adie-ink);border-color:var(--adie-line);}
+.greek-preview .word-lab-scene {padding:0;border-radius:0;}
+.greek-preview .word-lab-progress {background:var(--adie-surface);color:var(--adie-ink);margin:0;padding:8px;border-bottom:1px solid var(--adie-line);}
+.greek-preview .word-lab-layout>.adie-guide {border-radius:0;border-width:0 1px 0 0;}
+.greek-preview .word-lab-workspace {margin:10px;}
+.greek-review-shell {width:min(100%,820px);margin-inline:auto;padding:0!important;background:transparent!important;border-radius:0;}
+.greek-stage-6 .word-lab-task {width:100%;max-width:900px;margin-inline:auto;}
+@media(min-width:768px){
+  .greek-preview .word-lab-scene {display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;}
+  .greek-preview .word-lab-layout {display:contents;}
+  .greek-preview .word-lab-progress {grid-column:2;grid-row:1;}
+  .greek-preview .word-lab-layout>.adie-guide {grid-column:1;grid-row:1 / -1;min-height:0;}
+  .greek-preview .word-lab-workspace {grid-column:2;grid-row:2;}
+}
+@media(max-width:767px){
+  .greek-preview .word-lab-layout {gap:0;}
+  .greek-preview .word-lab-layout>.adie-guide {border-width:0 0 1px;}
+  .greek-preview .word-lab-workspace {margin:6px;}
+}
+
+/* Keep the shared review's scrolling content above its fixed Finish button. */
+.greek-stage-6 .word-lab-workspace:has([data-lesson-reflection]) {overflow:hidden;scrollbar-gutter:auto;}
+.greek-stage-6 .word-lab-task:has([data-lesson-reflection]) {display:flex;flex-direction:column;flex:1;min-height:0;margin-block:0;gap:12px;}
+.greek-stage-6 .word-lab-task:has([data-lesson-reflection])>.greek-stage-title {flex:none;margin:0;font-size:clamp(1.4rem,2.5vw,2rem);}
+.greek-review-shell {display:flex!important;flex:1;min-height:0;}
+.greek-review-shell>section {display:flex;flex:1;min-width:0;min-height:0;}
+.greek-review-shell [data-lesson-reflection] {display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;}
+.greek-review-shell .lesson-reflection-content {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:3px;}
+.greek-review-shell [data-lesson-reflection]>button {flex:none;}
+
+/* Contain absolutely positioned accessible diff labels inside the review frame. */
+.greek-preview,.greek-review-shell .lesson-reflection-content {position:relative;}

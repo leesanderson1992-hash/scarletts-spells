@@ -7,12 +7,12 @@ export function speakWord(word: string, rate = 0.8): void {
   speakAuthoredNarration(word, rate <= 0.7 ? "dictation" : "word");
 }
 
-export function usePreferredBritishAudio(word: string, kind: NarrationKind = "word") {
+export function usePreferredBritishAudio(word: string, kind: NarrationKind = "word", deviceOnly = false) {
   const [lookup, setLookup] = useState<{ key: string; src: string | null } | null>(null);
-  const needsLookup = kind !== "guide" && Boolean(word.trim()) && word.length <= 500;
+  const needsLookup = !deviceOnly && kind !== "guide" && Boolean(word.trim()) && word.length <= 500;
   const lookupKey = `${kind}:${word}`;
   const lookingUp = needsLookup && lookup?.key !== lookupKey;
-  const recordingSrc = lookup?.key === lookupKey ? lookup.src : null;
+  const recordingSrc = !deviceOnly && lookup?.key === lookupKey ? lookup.src : null;
   const audio = useRef<HTMLAudioElement | null>(null);
   useEffect(() => {
     if (!needsLookup) return;
@@ -54,8 +54,9 @@ export function HearWordButton(props: {
   label?: string;
   muted?: boolean;
   kind?: NarrationKind;
+  deviceOnly?: boolean;
 }) {
-  const { play, lookingUp } = usePreferredBritishAudio(props.word, props.kind ?? "word");
+  const { play, lookingUp } = usePreferredBritishAudio(props.word, props.kind ?? "word", props.deviceOnly);
   return (
     <button
       type="button"

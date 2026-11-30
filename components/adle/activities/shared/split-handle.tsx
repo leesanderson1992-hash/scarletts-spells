@@ -85,7 +85,19 @@ function CleaverIcon(props: { striking: boolean; reducedMotion: boolean }) {
   );
 }
 
+function JavelinIcon(props: { striking: boolean; reducedMotion: boolean }) {
+  return <svg aria-hidden="true" viewBox="0 0 88 110" className={`h-24 w-20 drop-shadow-lg ${props.reducedMotion ? "" : "transition-transform duration-200 ease-in"}`} style={{ transform: props.striking ? "translate(5px,32px) rotate(-12deg)" : "translate(-18px,-12px) rotate(-12deg)", transformOrigin: "44px 100px" }}>
+    <path d="M44 2V85" stroke="#70451e" strokeWidth="7" strokeLinecap="round" />
+    <path d="M42 3V82" stroke="#edca83" strokeWidth="2" />
+    <path d="M35 75 44 105 53 75 44 80Z" fill="#d7e4ec" stroke="#57707c" strokeWidth="2" />
+    <path d="M38 37H50M38 43H50M38 49H50" stroke="#b28237" strokeWidth="3" />
+  </svg>;
+}
+
 export interface SplitHandleProps {
+  tool?: "cleaver" | "javelin";
+  hideInlineGuide?: boolean;
+  componentMeanings?: readonly string[];
   word: string;
   splitPoints: number[];
   components?: readonly string[];
@@ -221,10 +233,10 @@ function BoundarySplitHandle(props: SplitHandleProps) {
   if (props.correct) {
     const parts = splitHandleDisplayParts(props.word, requiredBoundaries, props.components);
     return (
-      <section className="grid gap-5 text-center" aria-labelledby="split-correct-heading" aria-live="polite" data-split-state="complete">
+      <section className="grid gap-5 text-center" aria-labelledby="split-correct-heading" aria-live="polite" data-adie-inline={props.hideInlineGuide ? "off" : undefined} data-split-state="complete">
         <div className="relative flex flex-wrap items-center justify-center gap-4">
           {showSparkles && !reducedMotion ? <span aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center text-4xl text-amber-200 motion-safe:animate-[pulse_700ms_ease-out_2]">✦ ✧ ✦</span> : null}
-          {parts.map((part, index) => <span key={`${part}-${index}`} className="contents"><span data-isolated-component={index === props.isolatedComponentIndex ? "true" : undefined} className={`rounded-2xl px-5 py-4 text-3xl font-black ${index === props.isolatedComponentIndex ? "bg-amber-100 text-amber-950 ring-4 ring-amber-300/70" : index % 2 === 0 ? "bg-cyan-100 text-cyan-950" : "bg-white text-slate-950"}`}>{part}</span>{index + 1 < parts.length ? <span aria-hidden="true" className="text-3xl text-emerald-300">✓</span> : null}</span>)}
+          {parts.map((part, index) => <span key={`${part}-${index}`} className="contents"><span data-isolated-component={index === props.isolatedComponentIndex ? "true" : undefined} className={`rounded-2xl px-5 py-4 text-3xl font-black ${index === props.isolatedComponentIndex ? "bg-amber-100 text-amber-950 ring-4 ring-amber-300/70" : index % 2 === 0 ? "bg-cyan-100 text-cyan-950" : "bg-white text-slate-950"}`}>{part}{props.componentMeanings?.[index] ? <small className="word-part-gloss block text-xs font-semibold">{props.componentMeanings[index]}</small> : null}</span>{index + 1 < parts.length ? <span aria-hidden="true" className="text-3xl text-emerald-300">✓</span> : null}</span>)}
         </div>
         <div className="mx-auto max-w-xl rounded-2xl border border-emerald-300/40 bg-emerald-50 p-4 text-emerald-950">
           <h2 id="split-correct-heading" className="text-xl font-black">{props.correctHeading ?? "Yes — you found the word parts."}</h2>
@@ -243,7 +255,7 @@ function BoundarySplitHandle(props: SplitHandleProps) {
   const baseCleaverInstruction = props.prompt === LESSON_ACTIVITY_COPY.baseCleaver;
   return (
     <div className="text-center" data-split-state={foundBoundaries.length > 0 ? "active" : "initial"}>
-      <p className="mb-2 text-sm font-bold text-cyan-100">{baseCleaverInstruction ? props.prompt : "Move the cleaver to each word-part boundary, then strike."}</p>
+      <p className="mb-2 text-sm font-bold text-cyan-100">{props.tool === "javelin" ? props.prompt : baseCleaverInstruction ? props.prompt : "Move the cleaver to each word-part boundary, then strike."}</p>
       <div role="group" aria-label={`Choose where to split ${props.word}`} className="relative mx-auto mt-2 h-32 w-full max-w-xl select-none pt-20">
         <div className="cleaver-letters grid h-12 items-center" style={{ gridTemplateColumns: `repeat(${props.word.length}, minmax(0, 1fr))` }}>
           {props.word.split("").map((letter, index) => {
@@ -266,7 +278,7 @@ function BoundarySplitHandle(props: SplitHandleProps) {
                 boundaryButtons.current[point] = node;
               }}
               type="button"
-              aria-label={`Split at boundary ${point}. Split between ${props.word.slice(0, point)} and ${props.word.slice(point)}${found ? ", found" : ""}`}
+              aria-label={`${props.tool === "javelin" ? "Throw javelin" : "Split"} at boundary ${point}. Split between ${props.word.slice(0, point)} and ${props.word.slice(point)}${found ? ", found" : ""}`}
               onPointerEnter={() => !disabled && setActiveBoundary(point)}
               onPointerLeave={() => setActiveBoundary((current) => current === point ? null : current)}
               onPointerDown={() => !disabled && setActiveBoundary(point)}
@@ -283,14 +295,14 @@ function BoundarySplitHandle(props: SplitHandleProps) {
               style={{ left: `${(point / props.word.length) * 100}%` }}
             >
               <span className={`absolute left-1/2 top-0 -translate-x-1/2 ${active ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-                <CleaverIcon striking={striking && struckBoundary === point} reducedMotion={reducedMotion} />
+                {props.tool === "javelin" ? <JavelinIcon striking={striking && struckBoundary === point} reducedMotion={reducedMotion} /> : <CleaverIcon striking={striking && struckBoundary === point} reducedMotion={reducedMotion} />}
               </span>
               <span aria-hidden="true" className={`absolute bottom-2 left-1/2 grid h-11 w-3 -translate-x-1/2 place-items-center rounded-full text-lg font-black ${found ? "bg-emerald-300 text-emerald-950" : wrong ? "bg-red-400 text-red-950 shadow-[0_0_16px_rgba(248,113,113,.8)]" : scaffolded && isCorrectBoundary ? "bg-cyan-300 shadow-[0_0_16px_rgba(103,232,249,.8)]" : active ? "bg-amber-300 shadow-[0_0_14px_rgba(252,211,77,.75)]" : "bg-transparent"}`}>{found ? "✓" : wrong ? "×" : ""}</span>
             </button>
           );
         })}
       </div>
-      {feedback || !baseCleaverInstruction ? <div role="status" aria-live="polite" className={`mx-auto mt-4 min-h-16 max-w-xl whitespace-pre-line rounded-2xl p-3 text-sm font-bold ${feedback ? repeatedMiss ? "bg-cyan-100 text-cyan-950" : "bg-red-100 text-red-950" : "bg-transparent text-cyan-100"}`}>{feedback || props.prompt || LESSON_ACTIVITY_COPY.boundaryCleaver}</div> : null}
+      {feedback || (!baseCleaverInstruction && props.tool !== "javelin") ? <div role="status" aria-live="polite" data-adie-inline={props.hideInlineGuide ? "off" : undefined} className={`mx-auto mt-4 min-h-16 max-w-xl whitespace-pre-line rounded-2xl p-3 text-sm font-bold ${feedback ? repeatedMiss ? "bg-cyan-100 text-cyan-950" : "bg-red-100 text-red-950" : "bg-transparent text-cyan-100"}`}>{feedback || props.prompt || LESSON_ACTIVITY_COPY.boundaryCleaver}</div> : null}
     </div>
   );
 }

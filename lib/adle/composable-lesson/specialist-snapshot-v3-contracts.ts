@@ -1,3 +1,4 @@
+import type { CompiledGreekRootSnapshotV3 } from "../morphology/greek-root-snapshot";
 import type { AssignmentHeaderDraft, AssignmentItemDraft } from "../assignment-persistence";
 import type { ActivatedCompoundWordReleaseV2 } from "../morphology/compound-word-release-loader";
 import type { DynamicAffixCompilerDecision } from "../morphology/dynamic-affix-compiler-rollout";
@@ -165,7 +166,8 @@ export type CompiledSpecialistSnapshotV3 =
   | CompiledIngSpecialistSnapshotV3
   | CompiledHomophoneSpecialistSnapshotV3
   | CompiledWeakVowelSpecialistSnapshotV3
-  | CompiledLatinRootSpecialistSnapshotV3;
+  | CompiledLatinRootSpecialistSnapshotV3
+  | CompiledGreekRootSnapshotV3;
 
 export type CompiledWeakVowelSpecialistSnapshotV3 = Omit<CompiledDynamicAffixSpecialistSnapshotV3,
   "route" | "recipe" | "payload" | "runtime" | "assignment"> & {

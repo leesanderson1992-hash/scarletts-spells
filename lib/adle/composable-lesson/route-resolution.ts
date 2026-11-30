@@ -1,3 +1,5 @@
+import { isGreekRootSnapshotV3, validateGreekRootRuntimeSnapshotV3 } from "../morphology/greek-root-runtime-snapshot";
+import type { CompiledGreekRootSnapshotV3 } from "../morphology/greek-root-snapshot";
 import { isLatinRootSnapshotV3, validateLatinRootSnapshotV3 } from "../morphology/latin-root-snapshot";
 import type { LatinRootCanonicalLessonV1 } from "../morphology/latin-root-canonical";
 import type {
@@ -84,6 +86,7 @@ export const ADLE_IMPLEMENTED_RUNTIME_ADAPTER_KEYS = [
   // cannot fall through to the generic composer before publication.
   "weak_vowel_v1",
   "latin_root_v1",
+  "greek_root_v1",
   "dynamic_prefix_v2",
   "dynamic_affix_v3",
   "compound_word_v2",
@@ -95,6 +98,7 @@ export const ADLE_IMPLEMENTED_RUNTIME_ADAPTER_KEYS = [
 ] as const satisfies readonly LessonRuntimeAdapterKey[];
 
 export type ResolvedLessonRuntime =
+  | { adapterKey: "greek_root_v1"; rendererKey: "greek_root_guided"; payload: CompiledGreekRootSnapshotV3 }
   | { adapterKey: "latin_root_v1"; rendererKey: "latin_root_guided"; payload: LatinRootCanonicalLessonV1 }
   | { adapterKey: "weak_vowel_v1"; rendererKey: "weak_vowel_guided"; payload: WeakVowelLessonV1 }
   | { adapterKey: "comparative_superlative_v1"; rendererKey: "comparative_superlative_guided"; payload: ComparativeLessonV1 }
@@ -256,6 +260,7 @@ function runAdapter(
   context: LessonRouteRuntimeContext,
 ): AdapterResult {
   switch (route.runtimeAdapterKey) {
+    case "greek_root_v1":
     case "latin_root_v1":
     case "weak_vowel_v1":
       // A new weak-vowel lesson must carry an immutable V3 payload. There is
@@ -454,6 +459,7 @@ export function resolvePersistedLessonRoute(input: {
 }): LessonRouteResolutionResult {
   const { lessonRouteMetadata, items, runtimeContext } = input;
   if (lessonRouteMetadata === null || lessonRouteMetadata === undefined) {
+    if (isGreekRootSnapshotV3(input.compiledLessonSnapshot)) return blocked("persisted_metadata", "malformed_metadata");
     return resolveLegacy(items, runtimeContext);
   }
   if (reservedItemMetadataPresent(items)) {
@@ -461,6 +467,7 @@ export function resolvePersistedLessonRoute(input: {
   }
   const parsed = parsePersistedLessonRouteMetadata(lessonRouteMetadata);
   if (!parsed.ok) return blocked("persisted_metadata", parsed.blocker);
+  if (isGreekRootSnapshotV3(input.compiledLessonSnapshot) && parsed.metadata.route.routeId !== "greek_root_word_lab") return blocked("persisted_metadata", "explicit_legacy_disagreement");
   const compatibility = validatePersistedRouteMetadataCompatibility(
     parsed.metadata,
   );
@@ -487,6 +494,15 @@ export function resolvePersistedLessonRoute(input: {
     detected.length > 0
   ) {
     return blocked("persisted_metadata", "explicit_legacy_disagreement");
+  }
+  if (route.routeId === "greek_root_word_lab") {
+    if (parsed.metadata.metadataSchemaVersion !== 2 || !isGreekRootSnapshotV3(input.compiledLessonSnapshot)) return blocked("persisted_metadata", "persisted_payload_missing");
+    const validation = validateGreekRootRuntimeSnapshotV3(input.compiledLessonSnapshot, { lessonRouteMetadata,
+      assignmentGenerationSource: "adle_composer_v1", items: items.map(i => ({ sourceEntityId: i.sourceEntityId ?? "", position: i.position ?? 0, sectionKey: i.sectionKey,
+        canonicalWordId: i.canonicalWordId, templateKey: i.templateKey, targetWord: i.targetWord, promptData: i.promptData, metadata: i.itemMetadata })) });
+    if (!validation.ok) return blocked("persisted_metadata", "persisted_payload_malformed");
+    return { status: "resolved_explicit", source: "persisted_metadata", route: parsed.metadata.route, recipe: parsed.metadata.recipe, payloadRef: parsed.metadata.payload,
+      runtime: { adapterKey: "greek_root_v1", rendererKey: "greek_root_guided", payload: input.compiledLessonSnapshot } };
   }
   if (route.routeId === "latin_root_word_lab") {
     if (parsed.metadata.metadataSchemaVersion !== 2 || !isLatinRootSnapshotV3(input.compiledLessonSnapshot)) return blocked("persisted_metadata", "persisted_payload_missing");

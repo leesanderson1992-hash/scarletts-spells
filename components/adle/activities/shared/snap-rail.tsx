@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { DraggableTile } from "./draggable-tile";
 import { INTERACTION_MOTION } from "./motion";
 import {
@@ -41,6 +41,7 @@ export function assembleSnapRailWord(
 
 export function SnapRail(props: {
   tiles: RailTile[];
+  layout?: "forge";
   expectedIds: string[];
   joins?: readonly SnapRailJoinKind[];
   fixedTiles?: RailTile[];
@@ -51,6 +52,12 @@ export function SnapRail(props: {
   checkMode?: "automatic" | "manual";
   /** Sentence assembly checks placement in its owning activity, not on the rail. */
   showCheckControl?: boolean;
+  renderCheckControl?: (check: () => void) => ReactNode;
+  /** Optional forge joints, rendered in the actual gaps between placed blocks. */
+  renderJoinControl?: (join: { index: number; placedIds: Array<string | null>; ready: boolean; check: () => void }) => ReactNode;
+  showPartMeanings?: boolean;
+  /** A themed activity can supply its own success recording. */
+  completionSound?: boolean;
   initialProgress?: SnapRailProgress;
   onProgress?: (progress: SnapRailProgress) => void;
   onComplete?: (word: string) => void;
@@ -96,7 +103,7 @@ export function SnapRail(props: {
       }
       engine.completeTarget(target.id);
       setAnnouncement("Word parts joined successfully");
-      playInteractionSound("fusion", props.muted);
+      if (props.completionSound !== false) playInteractionSound("fusion", props.muted);
       props.onComplete?.(word);
       return true;
     }
@@ -138,14 +145,16 @@ export function SnapRail(props: {
     if (slot >= 0) place(id, slot);
   }
   const fixedTiles = <>{(props.fixedTiles ?? []).map((tile) => <span key={tile.id} className="rounded-xl bg-amber-100 px-4 py-3 font-black text-amber-950">{tile.text}</span>)}</>;
-  const placedTiles = <>{placed.map((id, index) => <span key={`rail-${index}`} className="contents">{index > 0 && props.joins ? <span aria-hidden="true" className="text-2xl font-black text-amber-200">{separator(props.joins[index - 1]) || <span className="sr-only">joined</span>}</span> : null}{id ? <button type="button" onClick={() => remove(index)} aria-label={`Move ${props.tiles.find((tile) => tile.id === id)?.text ?? "word part"} from block ${index + 1}`} className="min-h-14 rounded-2xl bg-cyan-100 px-4 py-3 text-lg font-black text-cyan-950 shadow-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/80">{props.tiles.find((tile) => tile.id === id)?.text}</button> : <button ref={(node) => { slotRefs.current[index] = node; }} type="button" onClick={() => engine.selectedPieceId ? place(engine.selectedPieceId, index) : setAnnouncement("Choose a word-part block from the bank first.")} aria-label={engine.selectedPieceId ? `Place ${props.tiles.find((tile) => tile.id === engine.selectedPieceId)?.text ?? "selected word part"} in block ${index + 1}` : `Empty word-part block ${index + 1}`} className={`grid min-h-14 min-w-24 place-items-center rounded-2xl border-2 border-dashed px-4 py-3 text-sm font-black ${engine.selectedPieceId ? "border-amber-300 bg-amber-100/20 text-amber-100" : "border-cyan-300/70 bg-slate-950/40 text-cyan-100"}`}>{engine.selectedPieceId ? "Place here" : `Block ${index + 1}`}</button>}</span>)}</>;
+  const placedTiles = <>{placed.map((id, index) => <span key={`rail-${index}`} className="contents">{index > 0 && props.renderJoinControl && !completed ? props.renderJoinControl({ index: index - 1, placedIds: placed, ready: full, check: () => { if (full) check(placed as string[]); } }) : index > 0 && props.joins ? <span aria-hidden="true" className="text-2xl font-black text-amber-200">{separator(props.joins[index - 1]) || <span className="sr-only">joined</span>}</span> : null}{id ? <button type="button" disabled={completed && Boolean(props.renderJoinControl)} onClick={() => remove(index)} aria-label={`Move ${props.tiles.find((tile) => tile.id === id)?.text ?? "word part"} from block ${index + 1}`} className="min-h-14 rounded-2xl bg-cyan-100 px-4 py-3 text-lg font-black text-cyan-950 shadow-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/80"><span>{props.tiles.find((tile) => tile.id === id)?.text}</span>{props.showPartMeanings ? <small className="word-part-gloss block max-w-28 text-xs font-semibold leading-tight">{props.tiles.find((tile) => tile.id === id)?.gloss}</small> : null}</button> : <button ref={(node) => { slotRefs.current[index] = node; }} type="button" onClick={() => engine.selectedPieceId ? place(engine.selectedPieceId, index) : setAnnouncement("Choose a word-part block from the bank first.")} aria-label={engine.selectedPieceId ? `Place ${props.tiles.find((tile) => tile.id === engine.selectedPieceId)?.text ?? "selected word part"} in block ${index + 1}` : `Empty word-part block ${index + 1}`} className={`grid min-h-14 min-w-24 place-items-center rounded-2xl border-2 border-dashed px-4 py-3 text-sm font-black ${engine.selectedPieceId ? "border-amber-300 bg-amber-100/20 text-amber-100" : "border-cyan-300/70 bg-slate-950/40 text-cyan-100"}`}>{engine.selectedPieceId ? "Place here" : `Block ${index + 1}`}</button>}</span>)}</>;
 
-  return <div className="grid gap-4">
-    <div className="flex flex-wrap justify-center gap-3">{available.map((tile) => <DraggableTile key={tile.id} {...tile} selected={engine.selectedPieceId === tile.id} recallNeutral={props.recallNeutral} muted={props.muted} onSelect={(id) => { playInteractionSound("select", props.muted); engine.selectPiece(id); }} onDrop={pointerDrop} />)}</div>
-    <div aria-label={props.label} className="flex flex-wrap items-center justify-center gap-2 rounded-3xl border border-cyan-300/60 bg-slate-950/40 p-4 text-white">
-      {props.fixedTilesPosition === "before" ? <>{fixedTiles}{placedTiles}</> : <>{placedTiles}{fixedTiles}</>}
-    </div>
-    {manual && props.showCheckControl !== false && full && !completed ? <button type="button" onClick={() => check(placed as string[])} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Check my word</button> : null}
+  const bank = <div className="snap-rail-bank flex flex-wrap justify-center gap-3">{available.map((tile) => <DraggableTile key={tile.id} {...tile} showGloss={props.showPartMeanings} selected={engine.selectedPieceId === tile.id} recallNeutral={props.recallNeutral} muted={props.muted} onSelect={(id) => { playInteractionSound("select", props.muted); engine.selectPiece(id); }} onDrop={pointerDrop} />)}</div>;
+  const rail = <div aria-label={props.label} className="snap-rail-slots flex flex-wrap items-center justify-center gap-2 rounded-3xl border border-cyan-300/60 bg-slate-950/40 p-4 text-white">
+    {props.fixedTilesPosition === "before" ? <>{fixedTiles}{placedTiles}</> : <>{placedTiles}{fixedTiles}</>}
+  </div>;
+  const checkControl = manual && props.showCheckControl !== false && full && !completed ? props.renderCheckControl ? props.renderCheckControl(() => { check(placed as string[]); }) : <button type="button" onClick={() => check(placed as string[])} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Check my word</button> : null;
+  return <div className={props.layout === "forge" ? "snap-rail-forge" : "grid gap-4"}>
+    {props.layout === "forge" ? <><section className="forge-ore-panel" aria-label="Ore blocks"><h2>Ore blocks</h2>{bank}</section><section className="forge-work-panel" aria-label="Forging block"><h2>Forging block</h2>{rail}</section></> : <>{bank}{rail}</>}
+    {checkControl}
     <p className="sr-only" aria-live="polite">{announcement}</p>
   </div>;
 }

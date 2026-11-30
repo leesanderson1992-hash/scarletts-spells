@@ -85,6 +85,17 @@ export interface CurriculumRouteDefinition {
 
 export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[] = [
   {
+    routeId: "greek_root_word_lab", routeVersion: "v1", supportedMicroSkillKeys: ["D4_MOR_ROOTS_COMMON_GREEK_ROOTS"],
+    routeOwnership: { kind: "declared_micro_skills" }, implementationState: "registered", newAssignmentCapable: false,
+    requiresAuthenticSelectableItem: true, payloadKind: "greek_root_lesson_v1", payloadVersions: [1],
+    activationAuthority: "database_route_activation", wordSupportAuthority: "route_content", canonicalContentAuthority: "route_content",
+    compatibilityScope: { kind: "declared_micro_skills" }, recipes: [{ recipeKey: "greek_root_word_lab", recipeVersion: "v1" }],
+    runtimeAdapterKey: "greek_root_v1", rendererKey: "greek_root_guided", legacyDetectionRules: [],
+    requiredActivities: ["introduction", "family_reveal", "word_build", "cleaver", "meaning_match", "guided_prompt", "cover_check", "dictation", "reflection"],
+    intentionalItemCounts: [36], wordCounts: { lesson: [5, 5], authentic: [2, 5], transfer: [0, 3] },
+    coverageRequirements: ["family_sections", "unique_dictation_sentences"],
+  },
+  {
     routeId: "latin_root_word_lab", routeVersion: "v1", supportedMicroSkillKeys: ["D4_MOR_ROOTS_COMMON_LATIN_ROOTS"],
     routeOwnership: { kind: "declared_micro_skills" }, implementationState: "registered", newAssignmentCapable: true,
     requiresAuthenticSelectableItem: true, payloadKind: "latin_root_lesson_v1", payloadVersions: [1],

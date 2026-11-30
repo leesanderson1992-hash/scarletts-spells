@@ -131,6 +131,7 @@ const TEMPLATE_DEFINITIONS = {
   IRRE_TRICKY_PART: guidedDefinition("IRRE_TRICKY_PART", "irregular"),
   MOR_STRIP_BUILD: guidedDefinition("MOR_STRIP_BUILD", "morphology"),
   MOR_MEANING_MATCH: meaningDefinition("MOR_MEANING_MATCH", "morphology"),
+  MOR_SPELLING_RECOGNITION: guidedDefinition("MOR_SPELLING_RECOGNITION", "morphology"),
   MOR_BUILD_WORD: guidedDefinition("MOR_BUILD_WORD", "morphology"),
   MOR_COMPOUND_JIGSAW: compoundDefinition("MOR_COMPOUND_JIGSAW"),
   MOR_COMPOUND_MEANING_CONNECTION: meaningDefinition("MOR_COMPOUND_MEANING_CONNECTION", "morphology", "D4_MOR_COMPOUND_WORD"),
