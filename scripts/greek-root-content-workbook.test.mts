@@ -9,22 +9,25 @@ import {prepareReviewedCsv} from '../lib/teaching-dictionary-manager/multi-sense
 import {greekApprovedPilotBundles} from '../lib/teaching-dictionary-manager/greek-root-approved-pilot.ts';
 import {reviewedAffixMeanings,unreviewedAffixMeaningParts} from '../lib/teaching-dictionary-manager/affix-meanings.ts';
 import {greekRootDecisionCatalog as catalog} from '../lib/teaching-dictionary-manager/greek-root-decision-choices.ts';
+import {reviewedTransformation} from '../lib/teaching-dictionary-manager/transformations.ts';
 const root=path.resolve(import.meta.dirname,'..'),data=root+'/data/teaching-dictionary/greek-root-audit';
 const source=JSON.parse(fs.readFileSync(data+'/greek-root-decision-workbook-fixture.json','utf8'));
-const out=root+'/outputs/01a22683-4e15-7510-89ac-b6f288293efb/greek-content-draft';fs.mkdirSync(out,{recursive:true});
+const out=root+'/outputs/01a22683-4e15-7510-89ac-b6f288293efb/morphology-correction';fs.mkdirSync(out,{recursive:true});
 const before=JSON.stringify(source),content=prefillGreekRootContent(source),checks:string[]=[];
 const key=(id:string,word:string,sense:string)=>`${id||word.toLowerCase()}:${sense}`;
 async function check(name:string,fn:()=>unknown|Promise<unknown>){await fn();checks.push(name);}
 const bytes=await buildReviewWorkbook({...source,...content,notes:new Map<string,string>(source.notes),families:new Map<string,string[]>(source.families)});
 async function workbook(){const w=new ExcelJS.Workbook();await w.xlsx.load(bytes as unknown as ArrayBuffer);return w;}
 const save=async(w:ExcelJS.Workbook)=>(await w.xlsx.writeBuffer()) as unknown as ArrayBuffer;
-await check('full scope:119 words,121 meanings,116 complete ordinary senses and5 non-standalone references',()=>{
+await check('119 words and121 meanings retain complete speech facts;115 ordinary morphologies are complete and ON remains genuinely missing',()=>{
  assert.equal(content.bundles.length,119);assert.equal(content.bundles.reduce((n,b)=>n+b.senseSet.senses.length,0),121);
  let ordinary=0,reference=0;
  for(const b of content.bundles)for(const s of b.senseSet.senses){
   const a=b.analyses.find(a=>a.senseId===s.id)!;assert.ok(s.definition&&a?.parts.length,b.displayWord);
   assert.equal(a.parts.map(p=>p.surfaceText).join(''),b.displayWord);
-  assert.ok(a.parts.every(p=>p.kind&&p.gloss));
+  const missing=a.parts.filter(p=>!p.kind||!p.gloss);
+  if(missing.length){const row=draft.rows.find(r=>r.word===b.displayWord.toLowerCase())!;assert.ok(row.rootAnalysisHeld);assert.deepEqual(missing.map(p=>p.surfaceText),row.unresolvedParts.map(p=>p.surfaceText));assert.ok(missing.every(p=>p.gloss===''));}
+  else assert.ok(a.parts.every(p=>p.kind&&p.gloss));
   if(content.nonStandaloneRows.has(key(b.wordId,b.displayWord,s.id))){reference++;assert.equal(s.pronunciationId,null);assert.ok(!s.dictationSentence);continue;}
   ordinary++;const p=b.senseSet.pronunciations.find(p=>p.id===s.pronunciationId)!;
   assert.ok(p?.ipa&&p.spokenSyllableCount&&p.stressPattern,b.displayWord);assert.equal(p.stressPattern.split('-').length,p.spokenSyllableCount);
@@ -70,6 +73,17 @@ await check('latest PHOTO,PHYS,POLIT,CHEM,CYCLE,TECHNIC and base-word directions
  const chemist=content.bundles.find(b=>b.displayWord==='chemist')!;assert.match(chemist.senseSet.senses[0].definition,/scientist/i);assert.doesNotMatch(chemist.senseSet.senses[0].definition,/shop/);
  assert.ok(content.wordContext.some(c=>c.word==='chemist'&&c.direction.includes('prepared medicine at the pharmacy')));
 });
+await check('all sixteen rejected whole-word stand-ins are replaced; transparent composites and meaning-specific endings are explicit',()=>{
+ const words=['misanthrope','asterisk','bibliophile','symbiosis','pericardium','synchronise','aristocrat','autocrat','epidermis','hydraulic','neuron','pathetic','haemophilia','philosophy','phonetic','diagnosis'];
+ for(const word of words){const row=draft.rows.find(r=>r.word===word)!;assert.ok(row.partStandardKeys.length>=2);assert.ok(!row.partStandardKeys.includes('B:'+word));}
+ const parts=(word:string)=>content.bundles.find(b=>b.displayWord===word)!.analyses[0].parts;
+ for(const [word,forms] of Object.entries({biodegradable:['bio','de','grad','able'],chronological:['chron','o','log','ic','al'],astronomy:['astr','o','nom','y'],synchronise:['syn','chron','ise'],haemophilia:['haem','o','philia'],pericardium:['peri','cardium'],diagnosis:['dia','gnosis']}))assert.deepEqual(parts(word).map(p=>p.sourceText),forms);
+ assert.equal(parts('dynamite').at(-1)!.gloss,'forms a substance name');assert.equal(parts('chronological')[2].gloss,'account; record');assert.equal(parts('geology')[1].gloss,'study/science');
+ for(const [word,form] of [['bibliophile','phile'],['aristocrat','crat'],['autocrat','crat'],['bureaucracy','cracy'],['democracy','cracy'],['pericardium','cardium'],['haemophilia','philia']])assert.equal(parts(word).find(p=>p.sourceText===form)!.kind,'root');
+ assert.equal(parts('haemophilia').at(-1)!.gloss,'tendency towards');assert.ok(!parts('haemophilia').some(p=>p.gloss==='love'));
+ const alternative=draft.rows.find(r=>r.word==='biodegradable')!.alternativeAnalyses![0]!;assert.deepEqual(alternative.surfaceForms,['bio','degrad','able']);assert.equal(alternative.spellingChanges[0].type,'drop_final_e');
+ const change=alternative.spellingChanges[0];assert.equal(reviewedTransformation({...change,sourcePartId:'degrade-part'}).type,'drop_final_e');assert.equal(alternative.surfaceForms.join(''),'biodegradable');
+});
 await check('non-target sibling senses and analyses are untouched, including shop versus scientist; changed source revisions never receive stale drafts',()=>{
  const clone=structuredClone(source),b=clone.bundles.find((b:{displayWord:string})=>b.displayWord==='chemist');
  b.senseSet.senses.push({id:'saved-pharmacy-shop',definition:'A shop that sells medicines.',partOfSpeech:'noun',pronunciationId:'shop-uk',dictationSentence:'The chemist sells medicines.',dictationTargetTokenIndex:1});
@@ -92,12 +106,13 @@ await check('drafts are blue in actual editable cells, saved facts remain black,
  assert.notEqual(s.getCell(find('biology'),heads.get('Meaning')!).font.color?.argb,'FF2563EB');assert.equal(s.getCell(find('biology'),heads.get('Part 1 meaning')!).font.color?.argb,'FF2563EB');
  const choices=w.getWorksheet('Root choices')!;assert.equal(choices.rowCount-3,129);for(const [i,row] of catalog.rows.entries())assert.equal(choices.getCell(i+4,5).value,row.choice);
 });
-await check('all112 selectable ordinary spellings roundtrip in two existing <=100-word batches; both photograph senses and the politic root survive',async()=>{
+await check('111 complete spellings proceed while ON produces a per-word issue; restricted MAT remains evidenced without approval',async()=>{
+ const mat=draft.standards.find(s=>s.key==='R:mat-restricted')!;assert.equal(mat.gloss,'willing');assert.equal(mat.independentRootEligibility,false);assert.equal(mat.familyCreationAuthorised,false);
  const selectable=content.bundles.filter(b=>!['auto','anti','chem','physic','photo','meter','school'].includes(b.displayWord.toLowerCase()));assert.equal(selectable.length,112);
  for(let start=0;start<selectable.length;start+=90){const w=await workbook(),selected=new Set(selectable.slice(start,start+90).map(b=>b.displayWord.toLowerCase()));const choices=w.getWorksheet('Root choices')!;for(let i=4;i<=choices.rowCount;i++)choices.getCell(i,5).value=selected.has(String(choices.getCell(i,2).value))?'Include':'Hold';
   const sheet=w.getWorksheet('Words to review')!;const headers=new Map<string,number>();sheet.getRow(3).eachCell((c,i)=>headers.set(String(c.value),i));const done=new Set<string>();
   for(let i=4;i<=sheet.rowCount;i++){const word=String(sheet.getCell(i,1).value).toLowerCase();if(!selected.has(word))continue;const pos=sheet.getCell(i,headers.get('Part of speech')!).value;if(pos==='root'||done.has(word))continue;sheet.getCell(i,headers.get('Use in lesson')!).value='Yes';done.add(word);}
-  const parsed=await readReviewWorkbook(await save(w),source.skill);const entries=prepareReviewedCsv(parsed.csv);const invalid=entries.filter(e=>!e.bundle);assert.deepEqual(invalid.map(e=>({word:e.word,error:e.error})),[]);assert.equal(entries.length,selected.size);
+  const parsed=await readReviewWorkbook(await save(w),source.skill);const entries=prepareReviewedCsv(parsed.csv);const invalid=entries.filter(e=>!e.bundle);assert.deepEqual(new Set(invalid.map(e=>e.word)),new Set(['neuron'].filter(w=>selected.has(w))));assert.ok(invalid.every(e=>e.error));assert.equal(entries.length,selected.size);
   const photograph=entries.find(e=>e.word==='photograph')?.bundle;if(photograph)assert.equal(photograph.senseSet.senses.length,2);
   const politic=entries.find(e=>e.word==='politic')?.bundle;if(politic)assert.equal(politic.senseSet.senses.length,2);
  }
@@ -105,7 +120,7 @@ await check('all112 selectable ordinary spellings roundtrip in two existing <=10
 await check('source IDs, exact revision guards and all pre-existing component membership links are preserved',()=>{
  for(const b of content.bundles){const old=source.bundles.find((x:{displayWord:string})=>x.displayWord.toLowerCase()===b.displayWord.toLowerCase());assert.equal(b.wordId,old.wordId);assert.equal(b.sourceSenseReviewedAt,old.sourceSenseReviewedAt);for(const a of old.analyses){const next=b.analyses.find(n=>n.senseId===a.senseId)!;assert.deepEqual(next.familyLinks??[],a.familyLinks??[]);}}
 });
-const result={status:'passed',checks:checks.length,tests:checks,words:119,meaningRows:121,ordinaryMeaningsComplete:116,nonStandaloneReferences:5,rootAnalysesHeldSeparately:16,liveWrites:0,learnerReads:0,importerScope:'Actual shared workbook and CSV parser; no live import or publication.'};
+const result={status:'passed',checks:checks.length,tests:checks,words:119,meaningRows:121,ordinarySpeechFactsComplete:116,ordinaryMorphologiesComplete:115,nonStandaloneReferences:5,exactUnresolvedMorphologies:1,unresolvedSegments:{neuron:'on'},restrictedHistoricalMAT:'willing; evidenced but not independently eligible',rejectedWholeWordStandinsRemoved:16,liveWrites:0,learnerReads:0,importerScope:'Actual shared workbook and CSV parser; no live import or publication.'};
 fs.writeFileSync(out+'/greek-root-populated-review.xlsx',bytes);
 fs.writeFileSync(out+'/greek-root-populated-source.json',JSON.stringify({...source,...content,decisionCatalog:catalog,draftFields:[...content.draftFields].map(([k,v])=>[k,[...v]]),nonStandaloneRows:[...content.nonStandaloneRows],rootLessonReview:[...content.rootLessonReview],contentDraft:draft},null,2)+'\n');
 fs.writeFileSync(out+'/content-verification.json',JSON.stringify(result,null,2)+'\n');

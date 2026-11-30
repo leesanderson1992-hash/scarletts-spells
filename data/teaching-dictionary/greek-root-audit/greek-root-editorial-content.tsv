@@ -1,0 +1,120 @@
+word	partOfSpeech	definition	sentence	recipe
+anthropology	noun	The study of people and how they live.	Anthropology explores how people live around the world.	R:anthrop+C:o+R:log+S:y
+anthropomorphic	adjective	Giving an animal or object human looks or behaviour.	The anthropomorphic rabbit wore a blue coat.	R:anthrop+C:o+R:morph+S:ic
+misanthrope	noun	A person who strongly dislikes other people.	The misanthrope avoided the busy town.	P:mis-hatred+R:anthrope
+philanthropist	noun	Someone who gives money to help people.	The philanthropist paid for our new library.	R:phil+R:anthrop+S:ist-participant
+asterisk	noun	A star-shaped mark that points to a note.	An asterisk marks the extra note.	R:aster+S:isk
+asteroid	noun	A small rocky object that travels around the Sun.	An asteroid travels through space.	R:aster+S:oid
+astronomy	noun	The study of stars, planets and other things in space.	We learn about stars in astronomy.	R:astr+C:o+R:nom+S:y
+disaster	noun	An event that causes great harm or damage.	The storm caused a disaster in the town.	P:dis-ill+R:aster
+bible	noun	The holy book of the Christian religion.	We read a story from the Bible.	B:bible
+bibliographer	noun	A person who studies the history and making of books.	The bibliographer studied how the old book was made.	R:biblio+R:graph+S:er
+bibliography	noun	A list of books and articles used to write something.	I added a bibliography to my project.	R:biblio+R:graph+S:y
+bibliophile	noun	Someone who loves books and may collect them.	The bibliophile filled her shelves with books.	R:biblio+R:phile-lover
+biodegradable	adjective	Able to be broken down naturally by tiny living things.	Fruit peel is biodegradable.	R:bio+P:de-down+R:grad+S:able
+biology	noun	The study of living things.	Biology is the study of living things.	PILOT
+biography	noun	A written account of a real person’s life.	We read a biography of a famous scientist.	PILOT
+symbiosis	noun	A close relationship between two different kinds of living thing.	Some plants and fungi live in symbiosis.	P:sym+R:bio+S:sis
+cardiac	adjective	Connected with the heart.	The doctor checked the patient's cardiac health.	R:cardi+S:ac
+cardiogram	noun	A recording that shows the heart's activity.	The doctor looked at the cardiogram.	R:cardi+C:o+R:gram
+cardiology	noun	The study and medical care of the heart.	She studies cardiology to help people with heart problems.	R:cardi+C:o+R:log+S:y
+pericardium	noun	The protective sac of tissue around the heart.	The pericardium helps to protect the heart.	P:peri+R:cardium
+chronic	adjective	Lasting a long time or happening again and again.	The nurse helped a patient with chronic pain.	R:chron+S:ic
+chronological	adjective	Arranged in the order that things happened.	Put the pictures in chronological order.	R:chron+C:o+R:log-account+S:ic+S:al
+chronometer	noun	A clock or watch that keeps time very accurately.	The sailor checked the chronometer.	R:chron+C:o+B:meter
+synchronise	verb	To make things happen at the same time.	We synchronise our watches before the race.	P:syn+R:chron+S:ise
+aristocrat	noun	A person who belongs to a powerful or wealthy upper class.	The aristocrat lived in a large house.	R:aristo+R:crat
+autocrat	noun	A ruler who makes decisions without sharing power.	The autocrat refused to share power.	P:auto+R:crat
+bureaucracy	noun	A system run by officials using many rules and forms.	The new forms added to the bureaucracy.	B:bureau+R:cracy
+democracy	noun	A way of governing in which people choose their representatives.	People can vote for leaders in a democracy.	R:dem+C:o+R:cracy
+demographics	noun	Facts about the people in a group, such as their ages.	The report shows the town's demographics.	R:dem+C:o+R:graph+S:ic+S:s
+demography	noun	The study of groups of people and how they change.	Demography studies how populations change.	R:dem+C:o+R:graph+S:y
+epidemic	noun	An illness spreading to many people in the same place at the same time.	The hospital prepared for a flu epidemic.	P:epi+R:dem+S:ic
+dermatitis	noun	A condition in which skin becomes sore or inflamed.	The doctor treated her dermatitis.	R:dermat+S:itis
+dermatology	noun	The study and medical care of skin.	She works in dermatology and treats skin problems.	R:dermat+C:o+R:log+S:y
+epidermis	noun	The outer layer of skin.	The epidermis helps to protect the body.	P:epi+B:dermis
+hypodermic	adjective	Going or placed under the skin.	The nurse used a hypodermic needle.	P:hypo+R:derm+S:ic
+dynamic	adjective	Full of energy and new ideas.	Our dynamic coach made training exciting.	R:dynam+S:ic
+dynamite	noun	A powerful explosive used for breaking rock.	Trained workers used dynamite to break the rock.	R:dynam+S:ite-substance
+dynamo	noun	A machine that makes electricity.	The bicycle's dynamo powers its lamp.	R:dynamo
+thermodynamics	noun	The study of heat, energy and the work they can do.	Thermodynamics helps explain how engines work.	R:therm+C:o+R:dynam+S:ic+S:s-field
+geography	noun	The study of places, countries, land and people on Earth.	Geography teaches us about places, people and the earth.	PILOT
+geologist	noun	A scientist who studies rocks and the Earth.	The geologist examined the rock.	R:geo+R:log+S:ist
+geology	noun	The study of rocks and Earth’s physical history.	Geology helps us understand rocks and Earth’s history.	PILOT
+geothermal	adjective	Connected with heat from inside Earth.	The town uses geothermal energy to heat its homes.	PILOT
+dehydrate	verb	To remove water or lose too much water.	Hot weather can dehydrate plants.	P:de+R:hydr+S:ate
+hydrate	verb	To give or add water to something.	We drink water to hydrate our bodies.	R:hydr+S:ate
+hydraulic	adjective	Using the pressure of water or another liquid to work.	The hydraulic lift raised the car.	R:hydr+R:aul+S:ic
+hydroelectric	adjective	Using moving water to make electricity.	The river powers a hydroelectric station.	R:hydr+C:o+B:electric
+lithography	noun	A way of printing using a flat stone or metal surface.	The artist used lithography to make prints.	R:lith+C:o+R:graph+S:y
+megalith	noun	A very large stone used in an ancient building or monument.	We saw a megalith beside the path.	P:mega+R:lith
+monolith	noun	A single large block of stone.	A tall monolith stood beside the temple.	P:mono+R:lith
+palaeolithic	adjective	Connected with the earliest part of the Stone Age.	We saw palaeolithic tools in the museum.	P:palaeo+R:lith+S:ic
+amorphous	adjective	Without a clear or fixed shape.	The clay formed an amorphous lump.	P:a+R:morph+S:ous
+metamorphosis	noun	A major change in shape or form as a living thing develops.	A caterpillar changes during metamorphosis.	P:meta+R:morph+S:osis
+morphology	noun	The study of word parts and how they form words.	Morphology helps us understand word parts.	R:morph+C:o+R:log+S:y
+polymorphic	adjective	Having or appearing in several different forms.	The polymorphic species has several different forms.	P:poly+R:morph+S:ic
+neural	adjective	Connected with nerves or the nervous system.	Neural signals carry messages through the body.	R:neur+S:al
+neurology	noun	The study and medical care of nerves and the nervous system.	The doctor works in neurology.	R:neur+C:o+R:log+S:y
+neuron	noun	A nerve cell that carries messages in the body.	A neuron can carry a message to the brain.	R:neur+U:on
+neurosis	noun	An older term for a mental health problem involving strong worry or distress.	The old book used the term neurosis.	R:neur+S:osis
+apathy	noun	A lack of interest or concern.	His apathy meant he did not join the game.	P:a+R:path-feeling+S:y
+empathy	noun	Understanding how someone else feels.	She showed empathy when her friend was upset.	P:em+R:path-feeling+S:y
+pathetic	adjective	Making someone feel pity or sadness.	The lost kitten gave a pathetic cry.	R:pathet+S:ic
+pathology	noun	The study of diseases and how they affect the body.	Pathology helps doctors understand disease.	R:path-disease+C:o+R:log+S:y
+haemophilia	noun	A condition in which bleeding is hard to stop because blood does not clot normally.	The clinic helps people with haemophilia.	R:haem+C:o+R:philia-tendency
+philanthropy	noun	Giving money or help to improve other people's lives.	Her philanthropy helped build a new school.	R:phil+R:anthrop+S:y
+philharmonic	noun	An orchestra that plays classical music.	The philharmonic played a beautiful tune.	R:phil+R:harmon+S:ic
+philosophy	noun	The study of big questions about life, knowledge and right and wrong.	Philosophy asks big questions about life.	R:phil+C:o+R:soph+S:y
+cacophony	noun	A loud mixture of unpleasant sounds.	The bells made a cacophony of noise.	P:caco+R:phon+S:y
+phonetic	adjective	Connected with the sounds of speech.	The dictionary uses phonetic symbols for sounds.	R:phonet+S:ic
+symphony	noun	A long piece of music written for an orchestra.	The orchestra played a symphony.	P:sym+R:phon+S:y
+telephone	noun	A device that lets people talk to each other from different places.	The telephone rang in the hall.	P:tele+R:phone
+psychiatrist	noun	A doctor who helps people with mental health difficulties.	The psychiatrist listened carefully to the patient.	R:psych+R:iatr+S:ist
+psychiatry	noun	The medical care of mental health difficulties.	She studies psychiatry to help people.	R:psych+R:iatr+S:y
+psychologist	noun	A person who studies how people think, feel and behave.	The psychologist studied how children learn.	R:psych+C:o+R:log+S:ist
+psychology	noun	The study of how people think, feel and behave.	Psychology helps us understand how people think.	R:psych+C:o+R:log+S:y
+psychosis	noun	A mental health condition that can make it hard to tell what is real.	The doctor explained how psychosis can affect someone.	R:psych+S:osis
+hypothermia	noun	A dangerous condition in which the body becomes too cold.	The rescuers gave blankets to someone with hypothermia.	P:hypo+R:therm+S:ia
+thermal	adjective	Connected with heat.	We wore thermal socks in the snow.	R:therm+S:al
+thermometer	noun	A tool used to measure temperature.	The nurse checked the thermometer.	R:therm+C:o+B:meter
+thermostat	noun	A device that keeps a place at a chosen temperature.	We turned down the thermostat at night.	R:therm+C:o+R:stat
+diabetes	noun	An illness that makes it hard for the body to control sugar in the blood.	The doctor helps people manage diabetes.	P:dia+R:be-step+S:tes-agent
+diagnosis	noun	Finding out what illness or problem someone has.	The doctor made a diagnosis after the tests.	P:dia+R:gnosis
+diagonal	adjective	Running from one corner towards the opposite corner.	Draw a diagonal line across the square.	P:dia+R:gon+S:al
+dialogue	noun	A conversation between two or more people.	The actors practised their dialogue.	P:dia+R:logue
+diameter	noun	A straight line across a circle through its centre, or the length of that line.	Measure the diameter of the circle.	P:dia+R:meter
+diaphragm	noun	The sheet of muscle below the lungs that helps us breathe.	Your diaphragm helps move air into your lungs.	P:dia+R:phragm
+graphic	noun	A picture or design, often used to explain something.	The graphic shows how the machine works.	R:graph+S:ic
+photograph	noun	a picture made using light and a camera	The photograph shows a sunny beach.	R:photo+R:graph
+photographer	noun	Someone who takes photographs, often as a job.	The photographer took a picture of the team.	R:photo+R:graph+S:er
+photography	noun	the art of making pictures using light and a camera	She enjoys photography and takes pictures of birds.	R:photo+R:graph+S:y
+photo	noun	A picture taken using a camera.	The photo shows our family at the beach.	B:photo
+meter	noun	A measuring device	The meter shows how much water we used.	B:meter
+physic	root	Nature or body		REFERENCE
+physical	adjective	Connected with the body or with things you can touch.	Running is a physical activity.	R:phys+S:ic+S:al
+physician	noun	A doctor trained to treat illnesses.	The physician checked the patient's health.	R:phys+S:ic+S:ian
+politic	adjective	Wise and showing the ability to make the right decisions.	It was politic to listen before making a choice.	R:polit+S:ic
+political	adjective	Connected with government or public decisions.	The class discussed a political issue.	R:polit+S:ic+S:al
+politician	noun	A person involved in making decisions about how a country is run.	The politician answered questions about the new law.	R:polit+S:ic+S:ian
+politics	noun	The ideas and activities involved in governing a place.	We discussed politics and how laws are made.	R:polit+S:ic+S:s-field
+bicycle	noun	A vehicle with two wheels that you move by pedalling.	She rode her bicycle to the park.	P:bi+R:cycle
+cycle	verb	To ride a bicycle.	We cycle to the park on sunny days.	B:cycle
+unicycle	noun	A cycle with one wheel, usually moved by pedals.	The performer rode a unicycle.	P:uni+R:cycle
+chem	root	chemical substances		REFERENCE
+chemist	noun	A scientist who studies substances and how they change.	The chemist studied how the substances reacted.	R:chem+S:ist
+chemistry	noun	The study of substances and how they change or react.	Chemistry helps us understand how substances change.	R:chem+S:ist+S:ry
+auto	prefix reference	self; by itself		REFERENCE
+automatic	adjective	Working by itself once started, without needing constant control.	The automatic door opened as we approached.	P:auto+R:mat-restricted+S:ic
+automatically	adverb	By itself, without someone doing each step.	The light turns on automatically at dusk.	B:automatic+S:ally
+automobile	noun	A car or other road vehicle driven by an engine.	The automobile moved slowly along the road.	P:auto+B:mobile
+technic	noun	The practical skills and methods used in an art or craft.	Technic concerns practical skills and methods.	B:technic
+technician	noun	Someone trained to use, test or repair equipment.	The technician repaired the broken machine.	B:technic+S:ian
+technology	noun	Tools, machines and methods that people invent to solve problems.	Technology helps us solve many problems.	R:techn+C:o+R:log+S:y
+electric	adjective	Powered by electricity.	The electric light brightened the room.	B:electric
+electrician	noun	Someone who installs and repairs electrical wires and equipment.	The electrician fixed the light safely.	B:electric+S:ian
+electricity	noun	A kind of energy that powers lights and machines.	Electricity powers the lights in our home.	B:electric+S:ity
+television	noun	A device or service that shows programmes with sound and moving pictures.	We watched a nature programme on television.	P:tele+R:vis+S:ion
+anti	prefix reference	against		REFERENCE
+antisocial	adjective	Not behaving in a friendly or considerate way towards other people.	Dropping litter is antisocial behaviour.	P:anti+R:soci+S:al
+school	noun	A place where children go to learn.	We walk to school every morning.	B:school

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "status": "blue_editorial_draft_not_canonical_approval",
-  "baseMainSha": "3234f6739bada378a01a516d71edb6900461431f",
+  "status": "corrected_parts_draft_previous_whole_word_standins_rejected",
+  "baseMainSha": "db81fcce159a0dc5956c0e78d30da52a122de7fd",
   "standardisationRule": "One gloss per typed form and meaning bin. Homographs keep distinct bins. Approved whole-word meanings, IPA and sentences are preserved; normalised part glosses are an owner-directed display draft, not a reissue of exact-byte approval.",
   "registryObservedAt": "2026-11-30T21:19:54.594Z",
   "standards": [
@@ -581,14 +581,6 @@
       "status": "reviewed_affix_registry"
     },
     {
-      "key": "S:cracy",
-      "kind": "suffix",
-      "form": "cracy",
-      "gloss": "rule or government",
-      "source": "https://www.merriam-webster.com/dictionary/-cracy",
-      "status": "owner_directed_draft"
-    },
-    {
       "key": "S:itis",
       "kind": "suffix",
       "form": "itis",
@@ -931,6 +923,305 @@
       "gloss": "Nature, natural world",
       "source": "saved root reference; desired PHYS direction remains separate",
       "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:mis-hatred",
+      "form": "mis",
+      "kind": "prefix",
+      "gloss": "hatred",
+      "source": "https://www.collinsdictionary.com/dictionary/english/misanthrope",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "Greek-origin prefix, not English MIS wrongly"
+    },
+    {
+      "key": "R:anthrope",
+      "form": "anthrope",
+      "kind": "root",
+      "gloss": "human/mankind",
+      "source": "https://www.merriam-webster.com/dictionary/misanthrope",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "borrowed terminal bound-stem form; final E belongs to the form"
+    },
+    {
+      "key": "S:isk",
+      "form": "isk",
+      "kind": "suffix",
+      "gloss": "small; little",
+      "source": "https://www.merriam-webster.com/dictionary/asterisk",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "historical Greek diminutive suffix"
+    },
+    {
+      "key": "R:phile-lover",
+      "form": "phile",
+      "kind": "root",
+      "gloss": "a person who loves",
+      "source": "https://www.merriam-webster.com/dictionary/-phile",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "lexical noun combining form; proposed PHIL-family relationship, exact form/sense unapproved"
+    },
+    {
+      "key": "S:sis",
+      "form": "sis",
+      "kind": "suffix",
+      "gloss": "process or action",
+      "source": "https://www.merriam-webster.com/dictionary/-sis",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "noun suffix"
+    },
+    {
+      "key": "P:peri",
+      "form": "peri",
+      "kind": "prefix",
+      "gloss": "around",
+      "source": "https://www.collinsdictionary.com/dictionary/english/pericardium",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "morpheme proposal"
+    },
+    {
+      "key": "R:cardium",
+      "form": "cardium",
+      "kind": "root",
+      "gloss": "heart",
+      "source": "https://www.merriam-webster.com/dictionary/-cardium",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "terminal noun combining form; exact CARDIUM form, no invented UM suffix"
+    },
+    {
+      "key": "P:syn",
+      "form": "syn",
+      "kind": "prefix",
+      "gloss": "together",
+      "source": "https://www.collinsdictionary.com/dictionary/english/synchronize",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "morpheme proposal"
+    },
+    {
+      "key": "R:aristo",
+      "form": "aristo",
+      "kind": "root",
+      "gloss": "best",
+      "source": "https://www.collinsdictionary.com/dictionary/english/aristocrat",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "initial Greek combining form"
+    },
+    {
+      "key": "R:crat",
+      "form": "crat",
+      "kind": "root",
+      "gloss": "a ruler or member of a ruling group",
+      "source": "https://www.merriam-webster.com/dictionary/-crat",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "lexical noun combining form; owner CRAT family proposal, not an approved family"
+    },
+    {
+      "key": "R:cracy",
+      "form": "cracy",
+      "kind": "root",
+      "gloss": "rule or government",
+      "source": "https://www.merriam-webster.com/dictionary/-cracy",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "lexical noun combining form; owner CRACY family proposal, not an approved family"
+    },
+    {
+      "key": "B:dermis",
+      "form": "dermis",
+      "kind": "base",
+      "gloss": "the inner layer of skin",
+      "source": "https://www.merriam-webster.com/dictionary/dermis",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "attested English anatomical base"
+    },
+    {
+      "key": "R:aul",
+      "form": "aul",
+      "kind": "root",
+      "gloss": "pipe",
+      "source": "https://www.merriam-webster.com/dictionary/hydraulus",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "Greek AULOS pipe/instrument stem"
+    },
+    {
+      "key": "U:on",
+      "form": "on",
+      "kind": "",
+      "gloss": "",
+      "source": "https://www.collinsdictionary.com/dictionary/english/neuron",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "unresolved ending; no invented English ON suffix"
+    },
+    {
+      "key": "R:pathet",
+      "form": "pathet",
+      "kind": "root",
+      "gloss": "feeling",
+      "source": "https://www.merriam-webster.com/dictionary/pathetic",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "inherited Greek adjectival bound stem; not PATH plus invented ET suffix"
+    },
+    {
+      "key": "R:haem",
+      "form": "haem",
+      "kind": "root",
+      "gloss": "blood",
+      "source": "https://www.collinsdictionary.com/dictionary/english/haemophilia",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "morpheme proposal"
+    },
+    {
+      "key": "R:philia-tendency",
+      "form": "philia",
+      "kind": "root",
+      "gloss": "tendency towards",
+      "source": "https://www.merriam-webster.com/dictionary/-philia",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "lexical noun combining form, clinical meaning2; not PHIL love"
+    },
+    {
+      "key": "R:soph",
+      "form": "soph",
+      "kind": "root",
+      "gloss": "wisdom",
+      "source": "https://www.collinsdictionary.com/dictionary/english/philosophy",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "morpheme proposal"
+    },
+    {
+      "key": "R:phonet",
+      "form": "phonet",
+      "kind": "root",
+      "gloss": "Sound, voice",
+      "source": "https://www.merriam-webster.com/dictionary/phonetic",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "inherited Greek adjectival bound stem; not PHON plus invented ET suffix"
+    },
+    {
+      "key": "R:gnosis",
+      "form": "gnosis",
+      "kind": "root",
+      "gloss": "knowledge; recognition",
+      "source": "https://www.collinsdictionary.com/dictionary/english/gnosis",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "medical noun combining form; no invented IS suffix"
+    },
+    {
+      "key": "P:de-down",
+      "form": "de",
+      "kind": "prefix",
+      "gloss": "down",
+      "source": "https://www.merriam-webster.com/dictionary/biodegradable",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "DE down meaning, separate from remove/undo"
+    },
+    {
+      "key": "R:grad",
+      "form": "grad",
+      "kind": "root",
+      "gloss": "step; move",
+      "source": "https://www.merriam-webster.com/dictionary/biodegradable",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "Latin GRAD root, not an invented English base or the whole verb degrade"
+    },
+    {
+      "key": "S:able",
+      "form": "able",
+      "kind": "suffix",
+      "gloss": "able to be",
+      "source": "https://www.collinsdictionary.com/dictionary/english/degradable",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "morpheme proposal"
+    },
+    {
+      "key": "B:degrade",
+      "form": "degrade",
+      "kind": "base",
+      "gloss": "to break down into simpler substances",
+      "source": "https://www.collinsdictionary.com/dictionary/english/degradable",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "attested English verb base for the documented alternative"
+    },
+    {
+      "key": "R:log-account",
+      "form": "log",
+      "kind": "root",
+      "gloss": "account; record",
+      "source": "https://www.collinsdictionary.com/dictionary/english/chronology",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "LOG account/discourse meaning, separate from LOG study/science"
+    },
+    {
+      "key": "P:dis-ill",
+      "form": "dis",
+      "kind": "prefix",
+      "gloss": "bad; unfavourable",
+      "source": "https://www.merriam-webster.com/dictionary/disaster",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "historical Italian DIS meaning in the borrowed formation"
+    },
+    {
+      "key": "R:dynamo",
+      "form": "dynamo",
+      "kind": "root",
+      "gloss": "power/force",
+      "source": "https://www.collinsdictionary.com/dictionary/english/dynamo",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "attested whole combining form retained by clipping dynamoelectric; not DYNAM plus a meaningless O"
+    },
+    {
+      "key": "R:be-step",
+      "form": "be",
+      "kind": "root",
+      "gloss": "step; walk",
+      "source": "https://www.merriam-webster.com/dictionary/diabetes",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "historical Greek BE variant stem from BAINEIN; not a new general BE prefix"
+    },
+    {
+      "key": "S:tes-agent",
+      "form": "tes",
+      "kind": "suffix",
+      "gloss": "one that does",
+      "source": "https://www.merriam-webster.com/dictionary/diabetes",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "historical Greek TES agent suffix, not English plural S"
+    },
+    {
+      "key": "R:mat-restricted",
+      "form": "mat",
+      "kind": "root",
+      "gloss": "willing",
+      "source": "https://ahdictionary.com/word/search.html?q=automatically",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "restricted inherited Greek MATOS element; not an approved productive root",
+      "independentRootEligibility": false,
+      "familyCreationAuthorised": false
+    },
+    {
+      "key": "R:nom",
+      "form": "nom",
+      "kind": "root",
+      "gloss": "law; arrangement",
+      "source": "https://www.merriam-webster.com/dictionary/-nomy",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "Greek NOMOS law/arrangement stem"
+    },
+    {
+      "key": "S:ite-substance",
+      "form": "ite",
+      "kind": "suffix",
+      "gloss": "forms a substance name",
+      "source": "https://www.merriam-webster.com/dictionary/-ite",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "substance noun-forming sense, separate from person ITE"
+    },
+    {
+      "key": "S:ise",
+      "form": "ise",
+      "kind": "suffix",
+      "gloss": "make or put into a state",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "sourced_morphology_correction_draft_not_family_approval",
+      "morphologicalClass": "morpheme proposal"
     }
   ],
   "rows": [
@@ -1001,14 +1292,17 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:misanthrope"
+        "P:mis-hatred",
+        "R:anthrope"
       ],
       "issues": [
-        "Greek-root target held. MISO hatred and ANTHROP human are historical components; the modern ending and exact forms need review. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "MIS hatred is distinct from English MIS wrongly. ANTHROPE is the exact inherited terminal form; its final E is not a separate noun suffix. No automatic ANTHROP family alias is approved."
       ],
       "sources": [
         "https://dictionary.cambridge.org/us/dictionary/english/misanthrope?topic=feelings-of-dislike-and-hatred",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "https://www.collinsdictionary.com/dictionary/english/misanthrope",
+        "https://www.merriam-webster.com/dictionary/misanthrope"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1018,7 +1312,18 @@
       "spokenSyllableCount": 3,
       "stressPattern": "primary-unstressed-unstressed",
       "targetTokenIndex": 1,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "https://www.collinsdictionary.com/dictionary/english/misanthrope",
+        "https://www.merriam-webster.com/dictionary/misanthrope"
+      ],
+      "surfaceForms": [
+        "mis",
+        "anthrope"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "philanthropist",
@@ -1057,14 +1362,18 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:asterisk"
+        "R:aster",
+        "S:isk"
       ],
       "issues": [
-        "Greek-root target held. ASTER star is supported; the Greek diminutive ISK ending needs a reviewed category and meaning. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable."
       ],
       "sources": [
         "https://dictionary.cambridge.org/pronunciation/english/asterisk",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/asterisk",
+        "https://www.collinsdictionary.com/dictionary/english/asterisk"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1074,7 +1383,19 @@
       "spokenSyllableCount": 3,
       "stressPattern": "primary-unstressed-unstressed",
       "targetTokenIndex": 1,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/asterisk",
+        "https://www.collinsdictionary.com/dictionary/english/asterisk"
+      ],
+      "surfaceForms": [
+        "aster",
+        "isk"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "asteroid",
@@ -1114,13 +1435,18 @@
       "partStandardKeys": [
         "R:astr",
         "C:o",
-        "S:nomy"
+        "R:nom",
+        "S:y"
       ],
-      "issues": [],
+      "issues": [
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable."
+      ],
       "sources": [
         "https://dictionary.cambridge.org/dictionary/english/astronomy",
         "owner target/direction",
-        "https://www.merriam-webster.com/dictionary/-nomy"
+        "https://www.merriam-webster.com/dictionary/-nomy",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "https://www.collinsdictionary.com/dictionary/english/astronomy"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1129,7 +1455,23 @@
       "ipa": "/\u0259\u02c8str\u0252n.\u0259.mi/",
       "spokenSyllableCount": 4,
       "stressPattern": "unstressed-primary-unstressed-unstressed",
-      "targetTokenIndex": 5
+      "targetTokenIndex": 5,
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-nomy",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "https://www.collinsdictionary.com/dictionary/english/astronomy"
+      ],
+      "surfaceForms": [
+        "astr",
+        "o",
+        "nom",
+        "y"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "disaster",
@@ -1140,14 +1482,18 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:disaster"
+        "P:dis-ill",
+        "R:aster"
       ],
       "issues": [
-        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+        "Historical borrowed DIS bad/unfavourable + ASTER star formation; the modern calamity meaning is not a literal star claim or proof of productive English root eligibility."
       ],
       "sources": [
         "https://dictionary.cambridge.org/pronunciation/english/disaster",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "https://www.merriam-webster.com/dictionary/disaster",
+        "owner target/direction",
+        "https://www.collinsdictionary.com/dictionary/english/disaster"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1156,7 +1502,20 @@
       "ipa": "/d\u026a\u02c8z\u0251\u02d0.st\u0259/",
       "spokenSyllableCount": 3,
       "stressPattern": "unstressed-primary-unstressed",
-      "targetTokenIndex": 4
+      "targetTokenIndex": 4,
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "https://www.merriam-webster.com/dictionary/disaster",
+        "owner target/direction",
+        "https://www.collinsdictionary.com/dictionary/english/disaster"
+      ],
+      "surfaceForms": [
+        "dis",
+        "aster"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "bible",
@@ -1250,14 +1609,19 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:bibliophile"
+        "R:biblio",
+        "R:phile-lover"
       ],
       "issues": [
-        "Greek-root target held. BIBLIO book is supported; PHILE is a person combining form. Resolve that form and category without inventing a final-e suffix. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable.",
+        "Project convention: lexical noun combining forms are Root proposals even at the end of a word; terminal position alone does not make them suffixes. Exact form/sense family approval remains separate."
       ],
       "sources": [
         "https://dictionary.cambridge.org/dictionary/english/bibliophile",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-phile",
+        "https://www.collinsdictionary.com/dictionary/english/bibliophile"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1267,7 +1631,20 @@
       "spokenSyllableCount": 4,
       "stressPattern": "primary-unstressed-unstressed-unstressed",
       "targetTokenIndex": 1,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "rootFamilyRelationshipProposals": "PHIL: exact PHILE person/lover form requires review",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-phile",
+        "https://www.collinsdictionary.com/dictionary/english/bibliophile"
+      ],
+      "surfaceForms": [
+        "biblio",
+        "phile"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "biodegradable",
@@ -1279,13 +1656,20 @@
       "referenceOnly": false,
       "partStandardKeys": [
         "R:bio",
-        "B:degradable"
+        "P:de-down",
+        "R:grad",
+        "S:able"
       ],
-      "issues": [],
+      "issues": [
+        "Expanded root proposal: BIO life + DE down + Latin GRAD step/move + ABLE able to be, supported directly by Merriam-Webster. Collins also supports BIO + DEGRADE + ABLE, with final-E deletion; that real English-base alternative is recorded, not confused with the Latin root."
+      ],
       "sources": [
         "https://dictionary.cambridge.org/us/dictionary/english/biodegradable",
         "owner target/direction",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "https://www.merriam-webster.com/dictionary/biodegradable",
+        "https://www.collinsdictionary.com/dictionary/english/degradable",
+        "https://www.collinsdictionary.com/dictionary/english/biodegradable"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1294,7 +1678,48 @@
       "ipa": "/\u02ccba\u026a.\u0259\u028a.d\u026a\u02c8\u0261re\u026a.d\u0259.b\u0259l/",
       "spokenSyllableCount": 6,
       "stressPattern": "secondary-unstressed-unstressed-primary-unstressed-unstressed",
-      "targetTokenIndex": 3
+      "targetTokenIndex": 3,
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/biodegradable",
+        "https://www.collinsdictionary.com/dictionary/english/degradable",
+        "https://www.collinsdictionary.com/dictionary/english/biodegradable"
+      ],
+      "surfaceForms": [
+        "bio",
+        "de",
+        "grad",
+        "able"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": [],
+      "alternativeAnalyses": [
+        {
+          "scope": "Attested English-base alternative; primary root expansion remains the four-part proposal",
+          "partStandardKeys": [
+            "R:bio",
+            "B:degrade",
+            "S:able"
+          ],
+          "surfaceForms": [
+            "bio",
+            "degrad",
+            "able"
+          ],
+          "spellingChanges": [
+            {
+              "partIndex": 1,
+              "type": "drop_final_e",
+              "sourceText": "degrade",
+              "surfaceText": "degrad",
+              "explanation": "Drop the final E of DEGRADE before the vowel-initial suffix ABLE."
+            }
+          ],
+          "source": "https://www.collinsdictionary.com/dictionary/english/degradable"
+        }
+      ]
     },
     {
       "word": "biology",
@@ -1370,14 +1795,19 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:symbiosis"
+        "P:sym",
+        "R:bio",
+        "S:sis"
       ],
       "issues": [
-        "Greek-root target held. BIO life is supported. Resolve BIO plus SIS versus BI plus OSIS and its spelling/category; do not create an automatic BI alias. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable."
       ],
       "sources": [
         "https://dictionary.cambridge.org/us/dictionary/english/symbiosis",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-sis",
+        "https://www.collinsdictionary.com/dictionary/english/symbiosis"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1387,7 +1817,20 @@
       "spokenSyllableCount": 4,
       "stressPattern": "secondary-unstressed-primary-unstressed",
       "targetTokenIndex": 6,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-sis",
+        "https://www.collinsdictionary.com/dictionary/english/symbiosis"
+      ],
+      "surfaceForms": [
+        "sym",
+        "bio",
+        "sis"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "cardiac",
@@ -1481,14 +1924,18 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:pericardium"
+        "P:peri",
+        "R:cardium"
       ],
       "issues": [
-        "Greek-root target held. PERI around and CARDI heart are supported; the final UM/IUM anatomical ending needs a reviewed form/category. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "CARDIUM is directly listed as a heart noun combining form. No silent or invented UM suffix is needed, and this exact form does not inherit a CARDI family approval.",
+        "Project convention: lexical noun combining forms are Root proposals even at the end of a word; terminal position alone does not make them suffixes. Exact form/sense family approval remains separate."
       ],
       "sources": [
         "https://dictionary.cambridge.org/dictionary/english/pericardium",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "https://www.collinsdictionary.com/dictionary/english/pericardium",
+        "https://www.merriam-webster.com/dictionary/-cardium"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1498,7 +1945,19 @@
       "spokenSyllableCount": 5,
       "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
       "targetTokenIndex": 1,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "rootFamilyRelationshipProposals": "CARDI: exact CARDIUM heart form requires review",
+      "morphologySources": [
+        "https://www.collinsdictionary.com/dictionary/english/pericardium",
+        "https://www.merriam-webster.com/dictionary/-cardium"
+      ],
+      "surfaceForms": [
+        "peri",
+        "cardium"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "chronic",
@@ -1536,17 +1995,24 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:chronologic",
+        "R:chron",
+        "C:o",
+        "R:log-account",
+        "S:ic",
         "S:al"
       ],
       "issues": [
-        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+        "LOG uses the account/discourse/record meaning here, not study/science. The final IC and AL are explicit adjective-forming parts."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/chronological",
         "https://www.merriam-webster.com/dictionary/chronologic",
         "selected whole-word draft or preserved English base",
-        "greek-root-content-affix-registry.json"
+        "greek-root-content-affix-registry.json",
+        "owner target/direction",
+        "https://www.collinsdictionary.com/dictionary/english/chronology",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "https://www.collinsdictionary.com/dictionary/english/chronological"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1555,7 +2021,25 @@
       "ipa": "/\u02cckr\u0252n\u0259\u02c8l\u0252d\u0292\u026akl/",
       "spokenSyllableCount": 5,
       "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
-      "targetTokenIndex": 4
+      "targetTokenIndex": 4,
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.collinsdictionary.com/dictionary/english/chronology",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "greek-root-content-affix-registry.json",
+        "https://www.collinsdictionary.com/dictionary/english/chronological"
+      ],
+      "surfaceForms": [
+        "chron",
+        "o",
+        "log",
+        "ic",
+        "al"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "chronometer",
@@ -1594,14 +2078,20 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:synchronise"
+        "P:syn",
+        "R:chron",
+        "S:ise"
       ],
       "issues": [
-        "Greek-root target held. Resolve the SYN/CHRON forms and whether the S belongs to the historical stem or the ISE spelling. Do not invent an unaccounted linking letter. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/synchronize",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "https://www.collinsdictionary.com/dictionary/english/synchronize",
+        "owner target/direction",
+        "greek-root-content-affix-registry.json",
+        "https://www.collinsdictionary.com/dictionary/english/synchronise"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1611,7 +2101,21 @@
       "spokenSyllableCount": 3,
       "stressPattern": "primary-unstressed-unstressed",
       "targetTokenIndex": 1,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "https://www.collinsdictionary.com/dictionary/english/synchronize",
+        "owner target/direction",
+        "greek-root-content-affix-registry.json",
+        "https://www.collinsdictionary.com/dictionary/english/synchronise"
+      ],
+      "surfaceForms": [
+        "syn",
+        "chron",
+        "ise"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "aristocrat",
@@ -1622,14 +2126,18 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:aristocrat"
+        "R:aristo",
+        "R:crat"
       ],
       "issues": [
-        "Greek-root target held. ARISTO best and CRAT ruler are historical components; CRAT is a person combining form, not an approved CRAT bound root. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable.",
+        "Project convention: lexical noun combining forms are Root proposals even at the end of a word; terminal position alone does not make them suffixes. Exact form/sense family approval remains separate."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/aristocrat",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "https://www.collinsdictionary.com/dictionary/english/aristocrat",
+        "https://www.merriam-webster.com/dictionary/-crat"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1639,7 +2147,19 @@
       "spokenSyllableCount": 4,
       "stressPattern": "primary-unstressed-unstressed-unstressed",
       "targetTokenIndex": 1,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "rootFamilyRelationshipProposals": "CRAT: ruler/member lexical form",
+      "morphologySources": [
+        "https://www.collinsdictionary.com/dictionary/english/aristocrat",
+        "https://www.merriam-webster.com/dictionary/-crat"
+      ],
+      "surfaceForms": [
+        "aristo",
+        "crat"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "autocrat",
@@ -1650,14 +2170,19 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:autocrat"
+        "P:auto",
+        "R:crat"
       ],
       "issues": [
-        "Greek-root target held. AUTO self is a prefix. Resolve the person combining form CRAT separately; do not promote AUTO or CRAT to a bound-root authority. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable.",
+        "Project convention: lexical noun combining forms are Root proposals even at the end of a word; terminal position alone does not make them suffixes. Exact form/sense family approval remains separate."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/autocrat",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-crat",
+        "https://www.collinsdictionary.com/dictionary/english/autocrat"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1667,7 +2192,20 @@
       "spokenSyllableCount": 3,
       "stressPattern": "primary-unstressed-unstressed",
       "targetTokenIndex": 1,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "rootFamilyRelationshipProposals": "CRAT: ruler/member lexical form",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-crat",
+        "https://www.collinsdictionary.com/dictionary/english/autocrat"
+      ],
+      "surfaceForms": [
+        "auto",
+        "crat"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "bureaucracy",
@@ -1679,13 +2217,17 @@
       "referenceOnly": false,
       "partStandardKeys": [
         "B:bureau",
-        "S:cracy"
+        "R:cracy"
       ],
-      "issues": [],
+      "issues": [
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable.",
+        "Project convention: lexical noun combining forms are Root proposals even at the end of a word; terminal position alone does not make them suffixes. Exact form/sense family approval remains separate."
+      ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/bureaucracy",
         "selected whole-word draft or preserved English base",
-        "https://www.merriam-webster.com/dictionary/-cracy"
+        "https://www.merriam-webster.com/dictionary/-cracy",
+        "https://www.collinsdictionary.com/dictionary/english/bureaucracy"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1694,7 +2236,21 @@
       "ipa": "/bj\u028a\u0259\u02c8r\u0252kr\u0259si/",
       "spokenSyllableCount": 4,
       "stressPattern": "unstressed-primary-unstressed-unstressed",
-      "targetTokenIndex": 6
+      "targetTokenIndex": 6,
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "rootFamilyRelationshipProposals": "CRACY: rule/government lexical form",
+      "morphologySources": [
+        "selected whole-word draft or preserved English base",
+        "https://www.merriam-webster.com/dictionary/-cracy",
+        "https://www.collinsdictionary.com/dictionary/english/bureaucracy"
+      ],
+      "surfaceForms": [
+        "bureau",
+        "cracy"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "democracy",
@@ -1707,13 +2263,17 @@
       "partStandardKeys": [
         "R:dem",
         "C:o",
-        "S:cracy"
+        "R:cracy"
       ],
-      "issues": [],
+      "issues": [
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable.",
+        "Project convention: lexical noun combining forms are Root proposals even at the end of a word; terminal position alone does not make them suffixes. Exact form/sense family approval remains separate."
+      ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/democracy",
         "owner target/direction",
-        "https://www.merriam-webster.com/dictionary/-cracy"
+        "https://www.merriam-webster.com/dictionary/-cracy",
+        "https://www.collinsdictionary.com/dictionary/english/democracy"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1722,7 +2282,22 @@
       "ipa": "/d\u026a\u02c8m\u0252kr\u0259si/",
       "spokenSyllableCount": 4,
       "stressPattern": "unstressed-primary-unstressed-unstressed",
-      "targetTokenIndex": 7
+      "targetTokenIndex": 7,
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "rootFamilyRelationshipProposals": "CRACY: rule/government lexical form",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-cracy",
+        "https://www.collinsdictionary.com/dictionary/english/democracy"
+      ],
+      "surfaceForms": [
+        "dem",
+        "o",
+        "cracy"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "demographics",
@@ -1879,14 +2454,18 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:epidermis"
+        "P:epi",
+        "B:dermis"
       ],
       "issues": [
-        "Greek-root target held. EPI upon and DERM skin are supported. Resolve the final IS borrowed ending before typing it as an English suffix. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "EPI upon + the real English base DERMIS (inner skin layer); no fabricated IS suffix. The inherited DERM root remains source context, not a new membership."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/epidermis",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/dermis",
+        "https://www.collinsdictionary.com/dictionary/english/epidermis"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1896,7 +2475,19 @@
       "spokenSyllableCount": 4,
       "stressPattern": "secondary-unstressed-primary-unstressed",
       "targetTokenIndex": 1,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/dermis",
+        "https://www.collinsdictionary.com/dictionary/english/epidermis"
+      ],
+      "surfaceForms": [
+        "epi",
+        "dermis"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "hypodermic",
@@ -1963,13 +2554,17 @@
       "referenceOnly": false,
       "partStandardKeys": [
         "R:dynam",
-        "S:ite"
+        "S:ite-substance"
       ],
-      "issues": [],
+      "issues": [
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable."
+      ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/dynamite",
         "owner target/direction",
-        "greek-root-content-affix-registry.json"
+        "greek-root-content-affix-registry.json",
+        "https://www.merriam-webster.com/dictionary/-ite",
+        "https://www.collinsdictionary.com/dictionary/english/dynamite"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -1978,7 +2573,20 @@
       "ipa": "/\u02c8da\u026an\u0259ma\u026at/",
       "spokenSyllableCount": 3,
       "stressPattern": "primary-unstressed-unstressed",
-      "targetTokenIndex": 3
+      "targetTokenIndex": 3,
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-ite",
+        "https://www.collinsdictionary.com/dictionary/english/dynamite"
+      ],
+      "surfaceForms": [
+        "dynam",
+        "ite"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "dynamo",
@@ -1989,14 +2597,15 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:dynamo"
+        "R:dynamo"
       ],
       "issues": [
-        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+        "A clipping of dynamoelectric retains the whole attested DYNAMO power combining form. Its O is not given a fictional connector meaning. This single real retained morpheme is not a whole-definition-as-base stand-in."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/dynamo",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "https://www.collinsdictionary.com/dictionary/english/dynamo"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -2005,7 +2614,17 @@
       "ipa": "/\u02c8da\u026an\u0259m\u0259\u028a/",
       "spokenSyllableCount": 3,
       "stressPattern": "primary-unstressed-unstressed",
-      "targetTokenIndex": 2
+      "targetTokenIndex": 2,
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "https://www.collinsdictionary.com/dictionary/english/dynamo"
+      ],
+      "surfaceForms": [
+        "dynamo"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "thermodynamics",
@@ -2225,14 +2844,20 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:hydraulic"
+        "R:hydr",
+        "R:aul",
+        "S:ic"
       ],
       "issues": [
-        "Greek-root target held. HYDR water is supported. Resolve the historical AUL pipe component and exact modern cut; do not leave unexplained letters or force a new root. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/hydraulic",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/hydraulus",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "https://www.collinsdictionary.com/dictionary/english/hydraulic"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -2242,7 +2867,21 @@
       "spokenSyllableCount": 3,
       "stressPattern": "unstressed-primary-unstressed",
       "targetTokenIndex": 1,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/hydraulus",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "https://www.collinsdictionary.com/dictionary/english/hydraulic"
+      ],
+      "surfaceForms": [
+        "hydr",
+        "aul",
+        "ic"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "hydroelectric",
@@ -2561,14 +3200,17 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:neuron"
+        "R:neur",
+        "U:on"
       ],
       "issues": [
-        "Greek-root target held. NEUR nerve is supported, but NEURON was borrowed from a whole Greek word. Resolve the modern NEUR/ON boundary instead of inventing an ON suffix. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "NEUR nerve is evidenced. The exact visible ON ending remains unresolved as an English morpheme. Its true gloss and kind are deliberately blank; this is not completed morphology and must fail normal word-part validation until reviewed."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/neuron",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "owner target/direction",
+        "https://www.collinsdictionary.com/dictionary/english/neuron"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -2578,7 +3220,28 @@
       "spokenSyllableCount": 2,
       "stressPattern": "primary-unstressed",
       "targetTokenIndex": 1,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": true,
+      "morphologyStatus": "unresolved_exact_segment",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.collinsdictionary.com/dictionary/english/neuron"
+      ],
+      "surfaceForms": [
+        "neur",
+        "on"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": [
+        {
+          "partIndex": 1,
+          "surfaceText": "on",
+          "missing": [
+            "kind",
+            "gloss"
+          ],
+          "note": "NEUR nerve is evidenced. The exact visible ON ending remains unresolved as an English morpheme. Its true gloss and kind are deliberately blank; this is not completed morphology and must fail normal word-part validation until reviewed."
+        }
+      ]
     },
     {
       "word": "neurosis",
@@ -2674,14 +3337,18 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:pathetic"
+        "R:pathet",
+        "S:ic"
       ],
       "issues": [
-        "Greek-root target held. PATH feeling is supported. Resolve PATHET as a stem or the historical ET ending before IC; do not silently omit the ET letters. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "PATHET is the inherited Greek adjectival stem tied to feeling/suffering; IC relates to it. ET is not invented as an English suffix."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/pathetic",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "https://www.merriam-webster.com/dictionary/pathetic",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "https://www.collinsdictionary.com/dictionary/english/pathetic"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -2691,7 +3358,19 @@
       "spokenSyllableCount": 3,
       "stressPattern": "unstressed-primary-unstressed",
       "targetTokenIndex": 5,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "https://www.merriam-webster.com/dictionary/pathetic",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "https://www.collinsdictionary.com/dictionary/english/pathetic"
+      ],
+      "surfaceForms": [
+        "pathet",
+        "ic"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "pathology",
@@ -2731,14 +3410,20 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:haemophilia"
+        "R:haem",
+        "C:o",
+        "R:philia-tendency"
       ],
       "issues": [
-        "Greek-root target held. HAEM blood is supported. Medical PHILIA expresses a tendency/condition, not love. Resolve that suffix sense and its role without using the PHIL love gloss. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "PHILIA is the clinical tendency-towards noun combining form, explicitly exemplified by hemophilia in Merriam-Webster. It is not the PHIL love sense.",
+        "Project convention: lexical noun combining forms are Root proposals even at the end of a word; terminal position alone does not make them suffixes. Exact form/sense family approval remains separate."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/haemophilia",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "https://www.collinsdictionary.com/dictionary/english/haemophilia",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-philia"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -2748,7 +3433,21 @@
       "spokenSyllableCount": 5,
       "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
       "targetTokenIndex": 5,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "rootFamilyRelationshipProposals": "Separate clinical PHILIA tendency sense; do not bind to PHIL love",
+      "morphologySources": [
+        "https://www.collinsdictionary.com/dictionary/english/haemophilia",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-philia"
+      ],
+      "surfaceForms": [
+        "haem",
+        "o",
+        "philia"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "philanthropy",
@@ -2817,14 +3516,20 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:philosophy"
+        "R:phil",
+        "C:o",
+        "R:soph",
+        "S:y"
       ],
       "issues": [
-        "Greek-root target held. PHIL love and SOPH wisdom are historical components. Resolve the SOPH/SOPHY ending and category before making a canonical cut. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/philosophy",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "owner target/direction",
+        "https://www.collinsdictionary.com/dictionary/english/philosophy",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -2834,7 +3539,21 @@
       "spokenSyllableCount": 4,
       "stressPattern": "unstressed-primary-unstressed-unstressed",
       "targetTokenIndex": 0,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.collinsdictionary.com/dictionary/english/philosophy",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "surfaceForms": [
+        "phil",
+        "o",
+        "soph",
+        "y"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "cacophony",
@@ -2873,14 +3592,18 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:phonetic"
+        "R:phonet",
+        "S:ic"
       ],
       "issues": [
-        "Greek-root target held. PHON sound is supported. Resolve the PHONET stem or ET ending before IC; do not omit the ET letters. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "PHONET is the inherited Greek adjectival stem tied to sound/voice; IC relates to it. No unsupported English ET suffix or automatic PHON family alias is introduced."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/phonetic",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "https://www.merriam-webster.com/dictionary/phonetic",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "https://www.collinsdictionary.com/dictionary/english/phonetic"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -2890,7 +3613,19 @@
       "spokenSyllableCount": 3,
       "stressPattern": "unstressed-primary-unstressed",
       "targetTokenIndex": 3,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "https://www.merriam-webster.com/dictionary/phonetic",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "https://www.collinsdictionary.com/dictionary/english/phonetic"
+      ],
+      "surfaceForms": [
+        "phonet",
+        "ic"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "symphony",
@@ -3237,14 +3972,19 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:diabetes"
+        "P:dia",
+        "R:be-step",
+        "S:tes-agent"
       ],
       "issues": [
-        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+        "Historical DIA + Greek BE step/walk + TES agent ending is directly supported by Merriam-Webster. The source cautions that the original literal metaphor is not entirely clear; no literal disease explanation or English productive suffix is asserted."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/diabetes",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/diabetes",
+        "https://www.collinsdictionary.com/dictionary/english/diabetes"
       ],
       "expectedSourceSenseReviewedAt": "2026-11-24T10:50:59.27821+00:00",
       "targetSenseIds": [
@@ -3260,7 +4000,21 @@
       "ipa": "/\u02ccda\u026a\u0259\u02c8bi\u02d0ti\u02d0z/",
       "spokenSyllableCount": 4,
       "stressPattern": "secondary-unstressed-primary-unstressed",
-      "targetTokenIndex": 5
+      "targetTokenIndex": 5,
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/diabetes",
+        "https://www.collinsdictionary.com/dictionary/english/diabetes"
+      ],
+      "surfaceForms": [
+        "dia",
+        "be",
+        "tes"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "diagnosis",
@@ -3271,14 +4025,18 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:diagnosis"
+        "P:dia",
+        "R:gnosis"
       ],
       "issues": [
-        "Greek-root target held. DIA through and GNOS knowing are historical components. Resolve the GNOS/OSIS/IS boundary before typing the ending. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+        "Evidenced part-by-part proposal. Exact forms, combining-form categories and family memberships remain independently reviewable."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/diagnosis",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "owner target/direction",
+        "https://www.collinsdictionary.com/dictionary/english/gnosis",
+        "https://www.collinsdictionary.com/dictionary/english/diagnosis"
       ],
       "expectedSourceSenseReviewedAt": "",
       "targetSenseIds": [
@@ -3288,7 +4046,19 @@
       "spokenSyllableCount": 4,
       "stressPattern": "secondary-unstressed-primary-unstressed",
       "targetTokenIndex": 4,
-      "rootAnalysisHeld": true
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://www.collinsdictionary.com/dictionary/english/gnosis",
+        "https://www.collinsdictionary.com/dictionary/english/diagnosis"
+      ],
+      "surfaceForms": [
+        "dia",
+        "gnosis"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": []
     },
     {
       "word": "diagonal",
@@ -4077,14 +4847,20 @@
       "contentStatus": "owner_directed_editorial_draft_not_saved",
       "referenceOnly": false,
       "partStandardKeys": [
-        "B:automatic"
+        "P:auto",
+        "R:mat-restricted",
+        "S:ic"
       ],
       "issues": [
-        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+        "AUTO self/by itself + restricted historical MAT willing + IC relating to. The owner-proposed willing meaning is supported directly by AHD MATOS. Non-productivity is a restriction, not missing meaning: no independent MAT family, general ACT root or automatic Greek eligibility is inferred."
       ],
       "sources": [
         "https://www.oxfordlearnersdictionaries.com/definition/english/automatic",
-        "selected whole-word draft or preserved English base"
+        "selected whole-word draft or preserved English base",
+        "owner target/direction",
+        "https://ahdictionary.com/word/search.html?q=automatically",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "https://www.collinsdictionary.com/dictionary/english/automatic"
       ],
       "expectedSourceSenseReviewedAt": "2026-11-24T10:48:19.657791+00:00",
       "targetSenseIds": [
@@ -4100,7 +4876,24 @@
       "ipa": "/\u02cc\u0254\u02d0t\u0259\u02c8m\u00e6t\u026ak/",
       "spokenSyllableCount": 4,
       "stressPattern": "secondary-unstressed-primary-unstressed",
-      "targetTokenIndex": 1
+      "targetTokenIndex": 1,
+      "rootAnalysisHeld": false,
+      "morphologyStatus": "evidenced_parts_for_review_not_canonical_approval",
+      "morphologySources": [
+        "owner target/direction",
+        "https://ahdictionary.com/word/search.html?q=automatically",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "https://www.collinsdictionary.com/dictionary/english/automatic"
+      ],
+      "surfaceForms": [
+        "auto",
+        "mat",
+        "ic"
+      ],
+      "spellingChanges": [],
+      "unresolvedParts": [],
+      "restrictedHistoricalElement": "MAT",
+      "independentRootEligibility": false
     },
     {
       "word": "automatically",
@@ -4509,5 +5302,15 @@
     }
   ],
   "canonicalWrites": 0,
-  "ownerChoicesChanged": false
+  "ownerChoicesChanged": false,
+  "morphologyCorrection": {
+    "changedWords": 26,
+    "priorWholeWordFallbacksRemoved": 16,
+    "exactUnresolvedSegments": {
+      "neuron": "on"
+    },
+    "restrictedHistoricalMATMeaning": "willing; owner-proposed and AHD-sourced, not an independent productive root",
+    "canonicalApprovalsInferred": false,
+    "spellingRulesInferredFromSyllableBoundaries": false
+  }
 }

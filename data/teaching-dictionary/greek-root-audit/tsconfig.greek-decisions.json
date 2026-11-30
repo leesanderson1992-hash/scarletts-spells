@@ -6,7 +6,8 @@
     "../../../lib/teaching-dictionary-manager/review-workbook.ts",
     "../../../app/(authenticated)/admin/teaching-dictionary/export/review-workbook/route.ts",
     "../../../scripts/greek-root-decision-workbook*.mts",
-    "../../../scripts/greek-root-content-workbook.test.mts"
+    "../../../scripts/greek-root-content-workbook.test.mts",
+    "../../../scripts/greek-root-part-summary.test.mts"
   ],
   "exclude": ["**/node_modules/**"]
 }

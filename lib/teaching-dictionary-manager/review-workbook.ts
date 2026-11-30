@@ -40,11 +40,13 @@ const partIndexes = Array.from({ length: FLAT_IMPORT_PART_LIMIT }, (_, index) =>
 const workbookPrefixParts = (row: Record<string, string>, allowed: readonly string[]) => partIndexes.filter(index =>
   row[`part_${index}_kind`] === "prefix" && allowed.includes(row[`part_${index}_underlying_form`]?.toLowerCase()));
 const latinGuidanceKeys = ["lesson_review_status", "spreadsheet_fixes", "lesson_development", "publication_requirements"];
-const workbookKeys = (skill: string) => isRootReviewWorkbook(skill) ? [...reviewKeys.slice(0,4), "root_family_root", "root_family_origin", "root_family_meaning", ...latinGuidanceKeys, ...reviewKeys.slice(4)] : isSchwaWorkbookSkill(skill) ? [...reviewKeys.slice(0, 3), "written_syllable_breakdown", ...reviewKeys.slice(3), ...SCHWA_WORKBOOK_FIELDS, "activity_cut_source"] : isCompoundWorkbookSkill(skill) ? [...reviewKeys, ...suffixFields, "component_to_whole_relationship"]
+const partSummaryKey = "word_parts_summary";
+const workbookKeys = (skill: string) => isRootReviewWorkbook(skill) ? [...reviewKeys.slice(0,4), ...(isGreekRootReviewSkill(skill) ? [partSummaryKey] : []), "root_family_root", "root_family_origin", "root_family_meaning", ...latinGuidanceKeys, ...reviewKeys.slice(4)] : isSchwaWorkbookSkill(skill) ? [...reviewKeys.slice(0, 3), "written_syllable_breakdown", ...reviewKeys.slice(3), ...SCHWA_WORKBOOK_FIELDS, "activity_cut_source"] : isCompoundWorkbookSkill(skill) ? [...reviewKeys, ...suffixFields, "component_to_whole_relationship"]
   : isSuffixReviewSkill(skill) ? [...reviewKeys, ...suffixFields]
   : isPrefixWorkbookSkill(skill) ? [...reviewKeys.slice(0, 4), prefixMeaningKey, ...reviewKeys.slice(4)] : reviewKeys;
 const hidden = new Set(["canonical_word_id", "source_sense_reviewed_at", "sense_id", "pronunciation_id"]);
 const label = (key: string) => ({
+  word_parts_summary: "Word parts and meanings (read only)",
   lesson_review_status:"Review status (read only)", spreadsheet_fixes:"Fix in spreadsheet", lesson_development:"Needs lesson development", publication_requirements:"Other publishing requirements",
   root_family_root:"Associated root",root_family_origin:"Family origin (read only)",root_family_meaning:"Root meaning (read only)",
   written_syllable_breakdown: "Dictionary spoken syllable divisions", activity_cut_source: "Activity cut source", activity_syllables: "Alternative activity divisions (optional)", spoken_syllable_count: "Spoken syllable count",
@@ -65,9 +67,10 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   latinRootReview?: ReadonlyMap<string, LatinRootWorkbookReview> }) {
   const keys = workbookKeys(input.skill);
   const workbook = new ExcelJS.Workbook();
+  if(isGreekRootReviewSkill(input.skill))workbook.calcProperties.fullCalcOnLoad=true;
   if(input.greekRootChoices && isGreekRootReviewSkill(input.skill))addGreekRootChoices(workbook);
   const sheet = workbook.addWorksheet(sheetName, { views: [{ state: "frozen", xSplit: 1, ySplit: headerRow }] });
-  sheet.columns = keys.map(key => ({ key, width: ["spreadsheet_fixes", "lesson_development", "publication_requirements"].includes(key) ? 54 : key === "definition" || key === "needs_review" || key === "written_syllable_breakdown" ? 43
+  sheet.columns = keys.map(key => ({ key, width: key === partSummaryKey ? 54 : ["spreadsheet_fixes", "lesson_development", "publication_requirements"].includes(key) ? 54 : key === "definition" || key === "needs_review" || key === "written_syllable_breakdown" ? 43
     : key === "family_key" || key === "dictation_sentence" ? 36 : 23, hidden: hidden.has(key) || isRootReviewWorkbook(input.skill) && key === "needs_review" || isHomophoneReviewSkill(input.skill) && ["family_key", "component_part_id", "relationship_kind"].includes(key) }));
   sheet.getCell("A1").value = input.title;
   sheet.getCell("A1").font = { bold: true, size: 15, color: { argb: "FF0F172A" } };
@@ -197,6 +200,21 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     }
     const drafted=input.draftFields?.get(`${entry.canonical_word_id||entry.display_word.toLowerCase()}:${entry.sense_id}`);
     for(const key of drafted??[])if(keys.includes(key))row.getCell(key).font={color:{argb:"FF2563EB"}};
+    if(isGreekRootReviewSkill(input.skill)){
+      const parts=partIndexes.filter(index=>entry[`part_${index}_underlying_form`]);
+      const result=parts.map(index=>`${entry[`part_${index}_underlying_form`]} = ${entry[`part_${index}_meaning`]||"Meaning needs review"}`).join("\n");
+      // Derive the review view from the editable part cells so it follows edits.
+      const terms=partIndexes.map((index,i)=>{
+        for(const field of ["underlying_form","meaning"])if(!entry[`part_${index}_${field}`])row.getCell(`part_${index}_${field}`).value=null;
+        const form=row.getCell(`part_${index}_underlying_form`).address;
+        const meaning=row.getCell(`part_${index}_meaning`).address;
+        return `IF(${form}="","",${i?'CHAR(10)&':''}${form}&" = "&IF(${meaning}="","Meaning needs review",${meaning}))`;
+      });
+      const cell=row.getCell(partSummaryKey);
+      cell.value={formula:terms.join("&"),result};
+      cell.font={color:{argb:drafted?.size?"FF2563EB":"FF0F172A"}};
+      row.height=Math.max(row.height??64,parts.length*18+20);
+    }
   }
   {
     const rootOptions = (isSchwaWorkbookSkill(input.skill)||isRootReviewWorkbook(input.skill)) ? input.rootFamilyOptions ?? [] : [];
@@ -248,6 +266,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Existing facts", "Confirm any facts copied from older Dictionary or lesson records. Keep the hidden IDs and source revision supplied in the workbook."],
   ]);
   if(input.greekRootChoices)guide.addRows([
+    ["Word parts and meanings", "The breakdown beside each word reads from its editable Part 1, Part 2 and later fields. Each part has its own meaning. Change those part fields to correct an analysis; the summary updates when the workbook recalculates."],
     ["Blue draft facts", "Blue text in the editable meaning, UK IPA, sentence and part fields is an editorial draft. Review it before upload. Check workbook saves complete reviewed facts through the existing flow; Include/Hold/Exclude remains a separate word choice. Saved facts and original approval wording are retained in Word context. Root/prefix references need no standalone IPA, sentence or recording."],
     ["Root choices", "Edit Include/Hold/Exclude on Root choices. Blue recommendations are not your approval. Include chooses a sole ordinary meaning automatically; for several meanings choose Yes on one Words to review row. Hold/Exclude skip this upload and do not deassign saved words. Include in any group selects the word once; groups never create family memberships."],
     ["Missing facts", "Pink cells are missing teaching facts. Complete the selected meaning's definition, pronunciation, sentence and parts before uploading. Root groups without an approved family remain proposals. Family resolution and Preview show what remains before assignment or publishing."],
@@ -358,7 +377,10 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   const prefixWorkbook = isPrefixWorkbookSkill(skill) ? prefixWorkbooks[skill] : null;
   const legacyPrefixForm = skill === NEGATIVE_PREFIX_SKILL && sheet?.getCell(headerRow, 5).value === "Prefix form";
   const hasPrefixChoice = prefixWorkbook && (sheet?.getCell(headerRow, 5).value === workbookLabel(skill, prefixMeaningKey) || legacyPrefixForm);
-  const allKeys = skill === UN_PREFIX_SKILL && !hasPrefixChoice ? reviewKeys : workbookKeys(skill);
+  const currentLayoutKeys = skill === UN_PREFIX_SKILL && !hasPrefixChoice ? reviewKeys : workbookKeys(skill);
+  // Preserve uploads of Greek files downloaded before the readable summary.
+  const allKeys = isGreekRootReviewSkill(skill) && sheet?.getCell(headerRow,5).value!==label(partSummaryKey)
+    ? currentLayoutKeys.filter(key=>key!==partSummaryKey) : currentLayoutKeys;
   // Accept existing Latin files exported before status/action columns were added.
   const legacyLatin = isLatinRootReviewSkill(skill) && sheet?.getCell(headerRow, 8).value !== label("lesson_review_status");
   const currentKeys = legacyLatin ? allKeys.filter(key => !latinGuidanceKeys.includes(key)) : allKeys;
@@ -375,7 +397,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     const row = sheet.getRow(index);
     if (!row.hasValues) continue;
     const entry = Object.fromEntries(keys.map((key, column) => {
-      if (isRootReviewWorkbook(skill) && latinGuidanceKeys.includes(key)) return [key, ""];
+      if (key===partSummaryKey || isRootReviewWorkbook(skill) && latinGuidanceKeys.includes(key)) return [key, ""];
       const value = row.getCell(column + 1).value;
       if (value !== null && typeof value !== "string" && typeof value !== "number")
         throw new Error(`Workbook row ${index} must contain plain text or numbers.`);
