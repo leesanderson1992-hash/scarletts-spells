@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-30T17:06:12Z",
+  "status": "local_integration_progress_not_released",
+  "liveBaseline": "7f8e82bea01ad7da33f531818417e44ea4bcda3d",
+  "route": "app/(authenticated)/admin/teaching-dictionary/greek-review/route.ts",
+  "exactPreparedPatchApplied": true,
+  "checks": {
+    "requestResponseRamSql": 16,
+    "actualRouteTargetedTypecheck": "passed",
+    "actualRouteLint": "passed"
+  },
+  "sqlSchemasApplied": false,
+  "mountedAuthenticatedProof": false,
+  "pilotImports": 0,
+  "liveDictionaryWrites": 0,
+  "worksheet": {
+    "asOf": "2026-11-30T17:06:12Z",
+    "url": "https://docs.google.com/spreadsheets/d/146PSFM4ZFKMjMlwJpplrMszMiFTeInQKz--2AQ4T6vM/edit",
+    "ranges": [
+      "'Assigned words'!A5:K20",
+      "'Family and pilot review'!A5:K94",
+      "'Unresolved components'!A5:B292",
+      "'Unresolved components'!I5:K292"
+    ],
+    "ownerDecisions": [
+      {
+        "word": "auto",
+        "decision": "Include",
+        "key": "canonical:b97d3b81-7464-5691-83de-ac4fe2f423e2:no-reviewed-sense",
+        "tab": "Assigned words",
+        "row": 6
+      },
+      {
+        "word": "biology",
+        "decision": "Include",
+        "key": "canonical:021408d5-ab2f-5bb8-886d-f565e5a313f0:review",
+        "tab": "Assigned words",
+        "row": 10
+      },
+      {
+        "word": "geography",
+        "decision": "Include",
+        "key": "canonical:c6444d13-55d8-53c7-ac63-15d7b61765c5:review",
+        "tab": "Assigned words",
+        "row": 13
+      },
+      {
+        "word": "biography",
+        "decision": "Include",
+        "key": "proposal:biography:draft-biography-main",
+        "tab": "Family and pilot review",
+        "row": 17
+      },
+      {
+        "word": "geology",
+        "decision": "Include",
+        "key": "proposal:geology:draft-geology-main",
+        "tab": "Family and pilot review",
+        "row": 46
+      },
+      {
+        "word": "geothermal",
+        "decision": "Include",
+        "key": "proposal:geothermal:draft-geothermal-main",
+        "tab": "Family and pilot review",
+        "row": 47
+      },
+      {
+        "word": "meter",
+        "decision": "Exclude",
+        "key": "canonical:b2a43572-77ad-47ee-ad6c-8aca5006b894:root",
+        "tab": "Family and pilot review",
+        "row": 58
+      },
+      {
+        "word": "photo",
+        "decision": "Exclude",
+        "key": "canonical:b8b1e8a8-7890-52e0-af65-0c76dfeddc88:legacy-sense:b8b1e8a8-7890-52e0-af65-0c76dfeddc88",
+        "tab": "Family and pilot review",
+        "row": 72
+      },
+      {
+        "word": "school",
+        "decision": "Exclude",
+        "key": "canonical:dc79f9c9-d043-5822-9cac-67c26f754fdc:review",
+        "tab": "Family and pilot review",
+        "row": 84
+      }
+    ],
+    "blueRecommendationCounts": {
+      "Include": 47,
+      "Exclude": 50,
+      "Hold": 285
+    },
+    "worksheetWrites": 0
+  },
+  "nextDictionaryWork": [
+    "Meaning-specific PHOTO/CYCLE association persistence",
+    "Mount review schemas/route in disposable local Auth/PostgREST fixture and prove capture/fork/fresh-preview",
+    "Prove approved canonical importer and separate family-link operations in authorised target",
+    "Read back complete five-word canonical dependency closure"
+  ],
+  "lesson": {
+    "chatActive": true,
+    "actualLocalAuthenticatedWalkVerified": [
+      "Oracle failed save/retry/reload",
+      "Five tree builds and saved branches",
+      "Javelin splits and reload",
+      "Partial Discus save and restored matches"
+    ],
+    "remainingSameAssignment": [
+      "Discus remaining matches",
+      "Forge",
+      "Archery",
+      "Trial independent spelling/dictation",
+      "Reflection and Finish/reload/retry/effect verification"
+    ],
+    "mainIntegrationAndActualD7Pending": true
+  },
+  "ownerReview": {
+    "pilotReapprovalRequired": false,
+    "widerBlueIncludeRecommendations": 47,
+    "restrictedMatStatus": "Unapproved separate canonical proposal; automatic and automatically remain Hold",
+    "finalLaunchPreview": "Will be presented after full verified candidate"
+  }
+}

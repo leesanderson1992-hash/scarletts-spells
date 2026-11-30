@@ -1,3 +1,5 @@
+import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
+import {greekRootLessonWorkbookData} from "@/lib/teaching-dictionary-manager/greek-root-lesson-bulk-review";
 import {isLatinRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
 import {latinRootWorkbookData} from "@/lib/teaching-dictionary-manager/latin-root-bulk-review";
 import {latinRootExportGroup,latinRootExportBatch} from "@/lib/teaching-dictionary-manager/latin-root-review-groups";
@@ -55,6 +57,15 @@ export async function GET(request: Request) {
     return new Response("Choose a valid workbook batch.", { status: 400 });
 
   const db = createServiceRoleClient();
+  if(isGreekRootReviewSkill(skill)){
+    const review=await greekRootLessonWorkbookData(db);
+    if(scope==="pool")return downloadWorkbook(await buildLessonPoolWorkbook(review.title,review.current),`teaching-dictionary-active-pool-${skill}.xlsx`);
+    const group=review.reviewGroups.find(g=>g.key===(params.get("status")??"needs-attention"));
+    if(!group)return new Response("Choose a valid Greek root review status.",{status:400});
+    const selected=group.rows.slice((batch-1)*100,batch*100);if(!selected.length)return new Response("No words in this status for the requested batch.",{status:404});
+    const spellings=new Set(selected.map(r=>r.word.toLowerCase()));
+    return downloadWorkbook(await buildReviewWorkbook({...review,title:`${review.title} — ${group.label}`,bundles:review.bundles.filter(b=>spellings.has(b.displayWord.toLowerCase()))}),`teaching-dictionary-review-${skill}-${group.key}-${batch}.xlsx`);
+  }
   if(isLatinRootReviewSkill(skill)){
     const review=await latinRootWorkbookData(db);
     if(scope==="pool")return downloadWorkbook(await buildLessonPoolWorkbook(review.title,review.current),`teaching-dictionary-active-pool-${skill}.xlsx`);

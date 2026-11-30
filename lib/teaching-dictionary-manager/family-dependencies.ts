@@ -1,3 +1,5 @@
+import {isGreekRootReviewSkill} from "./greek-root-lesson-review";
+import {greekRootApprovedWorkbookFamily} from "./greek-root-lesson-bulk-review";
 import { loadLessonDeassignments } from "./lesson-deassignments";
 import { isSchwaWorkbookSkill, type SchwaWorkbookFacts } from "./weak-vowel-workbook";
 import { stageSchwaWorkbookDraft } from "./schwa-bulk-review";
@@ -104,6 +106,9 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
         await finish(latest.some(f => f.review_status === "approved" && f.base_kind === row.base_kind) ? "needs_choice" : "waiting",
           latest.some(f => f.review_status === "approved" && f.base_kind === row.base_kind)
             ? "Choose the family meaning. No unique approved family matches the reviewed meaning." : "Waiting for this base/root family to be approved."); continue;
+      }
+      if(isGreekRootReviewSkill(row.micro_skill_key)&&!await greekRootApprovedWorkbookFamily(db,family.family_key)){
+        await finish("needs_choice", "Choose the exact current approved Greek root family; spelling alone is insufficient.");continue;
       }
       if (family.base_kind === "bound_root") {
         const root = await db.from("canonical_teaching_dictionary_lexical_root_metadata").select("root_text,root_meaning,origin_language")

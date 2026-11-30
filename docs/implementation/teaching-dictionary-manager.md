@@ -27,6 +27,23 @@ Overview is open and collapsible. Micro-skills, each built route lesson, its act
 
 Save Overview records the exact shared-content fingerprint. Save lesson details requires that same shared content to have an Overview review, then records the exact route version and dictionary dependency fingerprint. A later edit requires a new review. Joining a micro-skill continues to use the existing governed evidence approval. A joined skill without a built route shows **No Route Available** and has no lesson section. The horizontal lesson-check matrix links to missing fields. Launch lives inside its lesson section.
 
+## Greek root bulk review
+
+`/admin/teaching-dictionary/lesson-updates?skill=D4_MOR_ROOTS_COMMON_GREEK_ROOTS`
+uses the existing workbook flow to assess saved requests, selected meanings,
+canonical facts and current Greek root-family memberships. Family lists show
+their member words; status groups separate Needs attention, Excluded, Ready to
+publish and Already live. Approved pilot drafts are labelled as unsaved and do
+not count as assigned or verified. Export/upload and family resolution reuse
+the existing guarded paths and reject a Latin or free-base family as a Greek
+root. Existing non-Greek family-resolution behavior is preserved.
+
+This admin integration does not release the Greek learner lesson. The native
+Greek compiler/publisher connection remains pending, so word assignment or
+complete dictionary facts alone cannot produce Ready to publish or Already
+live. Previously recorded editorial decisions remain distinct from execution
+and publication authority.
+
 ## Reviewed dictation variation
 
 `teaching_dictionary_dictation_sets` is an immutable reviewed pool; its head is a separate current pointer. Each variant has a stable ID, sentence, selected zero-based target token index and exact audio text. The first variant matches the legacy canonical sentence and target. Every variant is validated and exercised through its route compiler. New assignments choose deterministically from the released pool and freeze the text, target and variant provenance. Existing snapshots retain their text.

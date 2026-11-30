@@ -1,3 +1,5 @@
+import {isGreekRootReviewSkill} from "./greek-root-lesson-review";
+import {loadGreekRootLessonBulkReview} from "./greek-root-lesson-bulk-review";
 import {loadLatinRootBulkReview} from "./latin-root-bulk-review";
 import {isLatinRootReviewSkill} from "./latin-root-review";
 import { isSchwaWorkbookSkill } from "./weak-vowel-workbook";
@@ -32,6 +34,7 @@ import type { MultiSenseCsvBundle } from "./multi-sense-csv";
 type Db = ReturnType<typeof createServiceRoleClient>;
 type PoolWord = { canonicalWordId: string; word: string; base: string; meaning: string; dictationSentence: string };
 export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: string, includeBundles = false) {
+  if (isGreekRootReviewSkill(skill)) return loadGreekRootLessonBulkReview(db);
   if (isLatinRootReviewSkill(skill)) return loadLatinRootBulkReview(db);
   if (isSchwaWorkbookSkill(skill)) return loadSchwaBulkReview(db, skill, includeBundles);
   if (isHomophoneReviewSkill(skill)) return loadHomophoneBulkReview(db, skill, includeBundles);

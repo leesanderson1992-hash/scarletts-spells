@@ -1,0 +1,1006 @@
+{
+  "schemaVersion": 1,
+  "status": "owner_approved_editorial_package_guarded_execution_specification",
+  "writeExecutable": false,
+  "authority": "Prepare exact operations and a staged verification checklist only. No live import, RPC, schema, release or activation writes authorised.",
+  "canonicalEditorialPackageApproval": {
+    "path": "docs/implementation/greek-root-pilot-package-approval-2026-11-29.json",
+    "sha256": "91cc3601dffdf9fa0031fb3e9a79335c2faa619dbe1f27d3b653d29e65e28168",
+    "status": "owner_approved_five_word_review_package",
+    "approvedCsvSha256": "c52e740b48a53f008a9bb8c6613a7e243bee1354efaed2c53e6c27725b63dc14",
+    "unchangedFactsNeedRepeatApproval": false,
+    "executionReceipt": false
+  },
+  "sources": {
+    "csv": {
+      "path": "greek-pilot-authoring.csv",
+      "sha256": "c52e740b48a53f008a9bb8c6613a7e243bee1354efaed2c53e6c27725b63dc14"
+    },
+    "pilotSnapshot": {
+      "file": "greek-pilot-bulk-live-evidence.json",
+      "observedAt": "2026-11-29T22:13:32.532Z",
+      "sha256": "763b3e833cea62930b27b12f656735e5f23f3154e8a90f853afecb5e40008b1b"
+    },
+    "liveImportContract": {
+      "path": "greek-pilot-import-contract-evidence.json",
+      "observedAt": "2026-11-29T22:24:59.283Z",
+      "sha256": "de97cea5a5a53397b9331b97f756800fd124594c746a9faee96269288d8e14d1"
+    },
+    "receipts": [
+      {
+        "path": "docs/implementation/greek-root-content-wording-approval-2026-11-29.json",
+        "sha256": "a5e723209426def8501eae2e3f52b578b83b825eafa9b8f0051aafd9ac97cff8"
+      },
+      {
+        "path": "docs/implementation/greek-root-pilot-pronunciation-draft-approval-2026-11-29.json",
+        "sha256": "3e87cf682bf4eaf818a8bc2fe52e693444cf57991a7822bc701f48a39a49646c"
+      },
+      {
+        "path": "docs/implementation/greek-root-geography-graph-draft-approval-2026-11-29.json",
+        "sha256": "c0eefd19a2fcfc7d349bf00b15f79d5663557246a73746185a01bb6330afc825"
+      }
+    ]
+  },
+  "operations": [
+    {
+      "operationId": "dictionary-biology",
+      "phase": "A_dictionary",
+      "word": "biology",
+      "intent": "replace_current_shared_morphology_preserving_existing_BIO_membership",
+      "rpc": "import_reviewed_teaching_dictionary_word",
+      "arguments": {
+        "p_request_id": null,
+        "p_word_id": "021408d5-ab2f-5bb8-886d-f565e5a313f0",
+        "p_display_word": "biology",
+        "p_expected_reviewed_at": "2026-11-24T10:48:59.449Z",
+        "p_sense_set": {
+          "pronunciations": [
+            {
+              "id": "legacy-pronunciation",
+              "ipa": "/baɪˈɒl.ə.dʒi/",
+              "spokenSyllableCount": 4,
+              "stressPattern": "unstressed-primary-unstressed-unstressed"
+            }
+          ],
+          "senses": [
+            {
+              "id": "review",
+              "definition": "The study of living things.",
+              "partOfSpeech": "noun",
+              "pronunciationId": "legacy-pronunciation",
+              "dictationSentence": "Biology is the study of living things.",
+              "dictationTargetTokenIndex": 0
+            }
+          ]
+        },
+        "p_analyses": [
+          {
+            "senseId": "review",
+            "parts": [
+              {
+                "id": "part_1",
+                "kind": "root",
+                "sourceText": "bio",
+                "surfaceText": "bio",
+                "gloss": "life",
+                "displayRange": {
+                  "start": 0,
+                  "end": 3
+                }
+              },
+              {
+                "id": "draft-part-2",
+                "kind": "root",
+                "sourceText": "log",
+                "surfaceText": "log",
+                "gloss": "study/science",
+                "displayRange": {
+                  "start": 3,
+                  "end": 6
+                }
+              },
+              {
+                "id": "draft-part-3",
+                "kind": "suffix",
+                "sourceText": "y",
+                "surfaceText": "y",
+                "gloss": "noun-forming",
+                "displayRange": {
+                  "start": 6,
+                  "end": 7
+                }
+              }
+            ],
+            "joins": [
+              {
+                "afterPartId": "part_1",
+                "beforePartId": "draft-part-2",
+                "joinType": "none"
+              },
+              {
+                "afterPartId": "draft-part-2",
+                "beforePartId": "draft-part-3",
+                "joinType": "none"
+              }
+            ],
+            "transformations": [],
+            "wordSum": "bio + log + y → biology",
+            "familyKey": "bio_bound_root_base_family",
+            "componentPartId": "part_1",
+            "relationshipKind": "derived",
+            "requestedSkillKeys": []
+          }
+        ],
+        "p_actor": null,
+        "p_source_reference": "Greek five-word pilot canonical review; biology; shared dictionary-wide owner-selected analysis, not a lesson override. Source CSV sha256 c52e740b48a53f008a9bb8c6613a7e243bee1354efaed2c53e6c27725b63dc14; source evidence greek-pilot-bulk-live-evidence.json sha256 763b3e833cea62930b27b12f656735e5f23f3154e8a90f853afecb5e40008b1b. Preserve existing word/sense/pronunciation identities, definition, sentence and metadata. Rebind existing BIO part_1 to the new reviewed morphology; keep prior events. docs/implementation/greek-root-content-wording-approval-2026-11-29.json sha256 a5e723209426def8501eae2e3f52b578b83b825eafa9b8f0051aafd9ac97cff8. docs/implementation/greek-root-pilot-pronunciation-draft-approval-2026-11-29.json sha256 3e87cf682bf4eaf818a8bc2fe52e693444cf57991a7822bc701f48a39a49646c. Linguistic references: https://www.merriam-webster.com/dictionary/biology ; https://www.merriam-webster.com/dictionary/bio- ; https://www.merriam-webster.com/dictionary/-logy. No external content licence asserted; source_licence/source_url are not configurable by this RPC. No recorded audio, requested skill intake, lesson publication or activation."
+      },
+      "runtimeBindings": {
+        "p_request_id": "Allocate and persist a new UUID only for a separately authorised operation; reuse exact receipt on retry.",
+        "p_actor": "Authenticated authorised reviewer in the chosen environment; never copy an actor identity from this package."
+      },
+      "contentPayloadSha256": "6dfe11b817eb2617e5b43073f2d8cc6fd87bb3763a73755d06672af05f0c86e3",
+      "capturedGuard": {
+        "wordId": "021408d5-ab2f-5bb8-886d-f565e5a313f0",
+        "senseReviewedAt": "2026-11-24T10:48:59.449Z",
+        "morphologyId": "6012f420-e2eb-4e81-80f9-8ede51f673fe",
+        "familyMemberships": [
+          {
+            "id": "ebcd8aa4-13c7-4cae-961a-a6a8a56e997c",
+            "canonical_word_id": "021408d5-ab2f-5bb8-886d-f565e5a313f0",
+            "sense_id": "review",
+            "sense_morphology_id": "6012f420-e2eb-4e81-80f9-8ede51f673fe",
+            "family_key": "bio_bound_root_base_family",
+            "current_family_revision": 3,
+            "component_part_id": "part_1",
+            "base_meaning": "Life",
+            "relationship_kind": "derived",
+            "reviewed_at": "2026-11-27T05:58:58.107Z"
+          }
+        ]
+      },
+      "writeExecutable": false
+    },
+    {
+      "operationId": "dictionary-biography",
+      "phase": "A_dictionary",
+      "word": "biography",
+      "intent": "create_en_GB_dictionary_entry_with_reviewed_sense_pronunciation_morphology",
+      "rpc": "import_reviewed_teaching_dictionary_word",
+      "arguments": {
+        "p_request_id": null,
+        "p_word_id": null,
+        "p_display_word": "biography",
+        "p_expected_reviewed_at": "",
+        "p_sense_set": {
+          "pronunciations": [
+            {
+              "id": "draft-biography-uk-1",
+              "ipa": "/baɪˈɒɡ.rə.fi/",
+              "spokenSyllableCount": 4,
+              "stressPattern": "unstressed-primary-unstressed-unstressed"
+            }
+          ],
+          "senses": [
+            {
+              "id": "draft-biography-main",
+              "definition": "A written account of a real person’s life.",
+              "partOfSpeech": "noun",
+              "pronunciationId": "draft-biography-uk-1",
+              "dictationSentence": "We read a biography of a famous scientist.",
+              "dictationTargetTokenIndex": 3
+            }
+          ]
+        },
+        "p_analyses": [
+          {
+            "senseId": "draft-biography-main",
+            "parts": [
+              {
+                "id": "draft-part-1",
+                "kind": "root",
+                "sourceText": "bio",
+                "surfaceText": "bio",
+                "gloss": "life",
+                "displayRange": {
+                  "start": 0,
+                  "end": 3
+                }
+              },
+              {
+                "id": "draft-part-2",
+                "kind": "root",
+                "sourceText": "graph",
+                "surfaceText": "graph",
+                "gloss": "write or record",
+                "displayRange": {
+                  "start": 3,
+                  "end": 8
+                }
+              },
+              {
+                "id": "draft-part-3",
+                "kind": "suffix",
+                "sourceText": "y",
+                "surfaceText": "y",
+                "gloss": "forms a noun",
+                "displayRange": {
+                  "start": 8,
+                  "end": 9
+                }
+              }
+            ],
+            "joins": [
+              {
+                "afterPartId": "draft-part-1",
+                "beforePartId": "draft-part-2",
+                "joinType": "none"
+              },
+              {
+                "afterPartId": "draft-part-2",
+                "beforePartId": "draft-part-3",
+                "joinType": "none"
+              }
+            ],
+            "transformations": [],
+            "wordSum": "bio + graph + y → biography",
+            "familyKey": "",
+            "componentPartId": "",
+            "relationshipKind": "",
+            "requestedSkillKeys": []
+          }
+        ],
+        "p_actor": null,
+        "p_source_reference": "Greek five-word pilot canonical review; biography; shared dictionary-wide owner-selected analysis, not a lesson override. Source CSV sha256 c52e740b48a53f008a9bb8c6613a7e243bee1354efaed2c53e6c27725b63dc14; source evidence greek-pilot-bulk-live-evidence.json sha256 763b3e833cea62930b27b12f656735e5f23f3154e8a90f853afecb5e40008b1b. AI-assisted original editorial definition/sentence, owner-approved; UK IPA/count/stress draft facts owner-approved. Reference facts only; no external audio, example sentence, illustration or extended dictionary text imported. docs/implementation/greek-root-content-wording-approval-2026-11-29.json sha256 a5e723209426def8501eae2e3f52b578b83b825eafa9b8f0051aafd9ac97cff8. docs/implementation/greek-root-pilot-pronunciation-draft-approval-2026-11-29.json sha256 3e87cf682bf4eaf818a8bc2fe52e693444cf57991a7822bc701f48a39a49646c. Linguistic references: https://www.merriam-webster.com/dictionary/biography ; https://www.merriam-webster.com/dictionary/bio- ; https://www.merriam-webster.com/dictionary/-graphy. UK pronunciation reference: https://dictionary.cambridge.org/pronunciation/english/biography. No external content licence asserted; source_licence/source_url are not configurable by this RPC. No recorded audio, requested skill intake, lesson publication or activation."
+      },
+      "runtimeBindings": {
+        "p_request_id": "Allocate and persist a new UUID only for a separately authorised operation; reuse exact receipt on retry.",
+        "p_actor": "Authenticated authorised reviewer in the chosen environment; never copy an actor identity from this package."
+      },
+      "contentPayloadSha256": "5c5b74e70a7703aa1bb2342cc1db341703f27d4d2125c194a8d2ca5e7fcc82d4",
+      "capturedGuard": {
+        "wordId": null,
+        "senseReviewedAt": null,
+        "morphologyId": null,
+        "familyMemberships": []
+      },
+      "writeExecutable": false
+    },
+    {
+      "operationId": "dictionary-geology",
+      "phase": "A_dictionary",
+      "word": "geology",
+      "intent": "create_en_GB_dictionary_entry_with_reviewed_sense_pronunciation_morphology",
+      "rpc": "import_reviewed_teaching_dictionary_word",
+      "arguments": {
+        "p_request_id": null,
+        "p_word_id": null,
+        "p_display_word": "geology",
+        "p_expected_reviewed_at": "",
+        "p_sense_set": {
+          "pronunciations": [
+            {
+              "id": "draft-geology-uk-1",
+              "ipa": "/dʒiˈɒl.ə.dʒi/",
+              "spokenSyllableCount": 4,
+              "stressPattern": "unstressed-primary-unstressed-unstressed"
+            }
+          ],
+          "senses": [
+            {
+              "id": "draft-geology-main",
+              "definition": "The study of rocks and Earth’s physical history.",
+              "partOfSpeech": "noun",
+              "pronunciationId": "draft-geology-uk-1",
+              "dictationSentence": "Geology helps us understand rocks and Earth’s history.",
+              "dictationTargetTokenIndex": 0
+            }
+          ]
+        },
+        "p_analyses": [
+          {
+            "senseId": "draft-geology-main",
+            "parts": [
+              {
+                "id": "draft-part-1",
+                "kind": "root",
+                "sourceText": "geo",
+                "surfaceText": "geo",
+                "gloss": "Earth",
+                "displayRange": {
+                  "start": 0,
+                  "end": 3
+                }
+              },
+              {
+                "id": "draft-part-2",
+                "kind": "root",
+                "sourceText": "log",
+                "surfaceText": "log",
+                "gloss": "study/science",
+                "displayRange": {
+                  "start": 3,
+                  "end": 6
+                }
+              },
+              {
+                "id": "draft-part-3",
+                "kind": "suffix",
+                "sourceText": "y",
+                "surfaceText": "y",
+                "gloss": "noun-forming",
+                "displayRange": {
+                  "start": 6,
+                  "end": 7
+                }
+              }
+            ],
+            "joins": [
+              {
+                "afterPartId": "draft-part-1",
+                "beforePartId": "draft-part-2",
+                "joinType": "none"
+              },
+              {
+                "afterPartId": "draft-part-2",
+                "beforePartId": "draft-part-3",
+                "joinType": "none"
+              }
+            ],
+            "transformations": [],
+            "wordSum": "geo + log + y → geology",
+            "familyKey": "",
+            "componentPartId": "",
+            "relationshipKind": "",
+            "requestedSkillKeys": []
+          }
+        ],
+        "p_actor": null,
+        "p_source_reference": "Greek five-word pilot canonical review; geology; shared dictionary-wide owner-selected analysis, not a lesson override. Source CSV sha256 c52e740b48a53f008a9bb8c6613a7e243bee1354efaed2c53e6c27725b63dc14; source evidence greek-pilot-bulk-live-evidence.json sha256 763b3e833cea62930b27b12f656735e5f23f3154e8a90f853afecb5e40008b1b. AI-assisted original editorial definition/sentence, owner-approved; UK IPA/count/stress draft facts owner-approved. Reference facts only; no external audio, example sentence, illustration or extended dictionary text imported. docs/implementation/greek-root-content-wording-approval-2026-11-29.json sha256 a5e723209426def8501eae2e3f52b578b83b825eafa9b8f0051aafd9ac97cff8. docs/implementation/greek-root-pilot-pronunciation-draft-approval-2026-11-29.json sha256 3e87cf682bf4eaf818a8bc2fe52e693444cf57991a7822bc701f48a39a49646c. Linguistic references: https://www.merriam-webster.com/dictionary/geology ; https://www.merriam-webster.com/dictionary/geo- ; https://www.merriam-webster.com/dictionary/-logy. UK pronunciation reference: https://dictionary.cambridge.org/dictionary/english/geology. No external content licence asserted; source_licence/source_url are not configurable by this RPC. No recorded audio, requested skill intake, lesson publication or activation."
+      },
+      "runtimeBindings": {
+        "p_request_id": "Allocate and persist a new UUID only for a separately authorised operation; reuse exact receipt on retry.",
+        "p_actor": "Authenticated authorised reviewer in the chosen environment; never copy an actor identity from this package."
+      },
+      "contentPayloadSha256": "7a5ff71fb2f658e8aa0a454aea54bb7c8546d34693159ab15aec2f013ca96e8d",
+      "capturedGuard": {
+        "wordId": null,
+        "senseReviewedAt": null,
+        "morphologyId": null,
+        "familyMemberships": []
+      },
+      "writeExecutable": false
+    },
+    {
+      "operationId": "dictionary-geothermal",
+      "phase": "A_dictionary",
+      "word": "geothermal",
+      "intent": "create_en_GB_dictionary_entry_with_reviewed_sense_pronunciation_morphology",
+      "rpc": "import_reviewed_teaching_dictionary_word",
+      "arguments": {
+        "p_request_id": null,
+        "p_word_id": null,
+        "p_display_word": "geothermal",
+        "p_expected_reviewed_at": "",
+        "p_sense_set": {
+          "pronunciations": [
+            {
+              "id": "draft-geothermal-uk-1",
+              "ipa": "/ˌdʒiː.əʊˈθɜː.məl/",
+              "spokenSyllableCount": 4,
+              "stressPattern": "secondary-unstressed-primary-unstressed"
+            }
+          ],
+          "senses": [
+            {
+              "id": "draft-geothermal-main",
+              "definition": "Connected with heat from inside Earth.",
+              "partOfSpeech": "adjective",
+              "pronunciationId": "draft-geothermal-uk-1",
+              "dictationSentence": "The town uses geothermal energy to heat its homes.",
+              "dictationTargetTokenIndex": 3
+            }
+          ]
+        },
+        "p_analyses": [
+          {
+            "senseId": "draft-geothermal-main",
+            "parts": [
+              {
+                "id": "draft-part-1",
+                "kind": "root",
+                "sourceText": "geo",
+                "surfaceText": "geo",
+                "gloss": "Earth; land",
+                "displayRange": {
+                  "start": 0,
+                  "end": 3
+                }
+              },
+              {
+                "id": "draft-part-2",
+                "kind": "root",
+                "sourceText": "therm",
+                "surfaceText": "therm",
+                "gloss": "heat",
+                "displayRange": {
+                  "start": 3,
+                  "end": 8
+                }
+              },
+              {
+                "id": "draft-part-3",
+                "kind": "suffix",
+                "sourceText": "al",
+                "surfaceText": "al",
+                "gloss": "relating to",
+                "displayRange": {
+                  "start": 8,
+                  "end": 10
+                }
+              }
+            ],
+            "joins": [
+              {
+                "afterPartId": "draft-part-1",
+                "beforePartId": "draft-part-2",
+                "joinType": "none"
+              },
+              {
+                "afterPartId": "draft-part-2",
+                "beforePartId": "draft-part-3",
+                "joinType": "none"
+              }
+            ],
+            "transformations": [],
+            "wordSum": "geo + therm + al → geothermal",
+            "familyKey": "",
+            "componentPartId": "",
+            "relationshipKind": "",
+            "requestedSkillKeys": []
+          }
+        ],
+        "p_actor": null,
+        "p_source_reference": "Greek five-word pilot canonical review; geothermal; shared dictionary-wide owner-selected analysis, not a lesson override. Source CSV sha256 c52e740b48a53f008a9bb8c6613a7e243bee1354efaed2c53e6c27725b63dc14; source evidence greek-pilot-bulk-live-evidence.json sha256 763b3e833cea62930b27b12f656735e5f23f3154e8a90f853afecb5e40008b1b. AI-assisted original editorial definition/sentence, owner-approved; UK IPA/count/stress draft facts owner-approved. Reference facts only; no external audio, example sentence, illustration or extended dictionary text imported. docs/implementation/greek-root-content-wording-approval-2026-11-29.json sha256 a5e723209426def8501eae2e3f52b578b83b825eafa9b8f0051aafd9ac97cff8. docs/implementation/greek-root-pilot-pronunciation-draft-approval-2026-11-29.json sha256 3e87cf682bf4eaf818a8bc2fe52e693444cf57991a7822bc701f48a39a49646c. Linguistic references: https://www.merriam-webster.com/dictionary/geothermal ; https://www.merriam-webster.com/dictionary/geo- ; https://www.merriam-webster.com/dictionary/thermal. UK pronunciation reference: https://dictionary.cambridge.org/pronunciation/english/geothermal. No external content licence asserted; source_licence/source_url are not configurable by this RPC. No recorded audio, requested skill intake, lesson publication or activation."
+      },
+      "runtimeBindings": {
+        "p_request_id": "Allocate and persist a new UUID only for a separately authorised operation; reuse exact receipt on retry.",
+        "p_actor": "Authenticated authorised reviewer in the chosen environment; never copy an actor identity from this package."
+      },
+      "contentPayloadSha256": "d020f65d845e444dfeb94e925b4d6d42a61b0d7b3edc6d47d41cb8005c6a97af",
+      "capturedGuard": {
+        "wordId": null,
+        "senseReviewedAt": null,
+        "morphologyId": null,
+        "familyMemberships": []
+      },
+      "writeExecutable": false
+    }
+  ],
+  "familyOperations": [
+    {
+      "operationId": "family-biography",
+      "phase": "B_canonical_family_membership_not_lesson_assignment",
+      "word": "biography",
+      "rpc": "review_teaching_dictionary_sense_family_membership",
+      "arguments": {
+        "p_request_id": null,
+        "p_word_id": null,
+        "p_sense_id": "draft-biography-main",
+        "p_sense_morphology_id": null,
+        "p_family_key": "bio_bound_root_base_family",
+        "p_component_part_id": "draft-part-1",
+        "p_relationship_kind": "derived",
+        "p_action": "approve",
+        "p_actor": null,
+        "p_source_reference": "Greek pilot canonical family mapping biography; bio_bound_root_base_family revision 3; dictionary membership only; device audio selected; no release/activation."
+      },
+      "runtimeBindings": {
+        "p_word_id": "Exact returned dictionary-biography word ID, re-read by spelling and en-GB.",
+        "p_sense_morphology_id": "Capture the current reviewed morphology ID for that returned word and exact authoring sense; never predict a UUID.",
+        "p_request_id": "New persisted request UUID only after separate authority.",
+        "p_actor": "Same authenticated authorised reviewer."
+      },
+      "familyRevisionGuard": 3,
+      "rootWordIdGuard": "9386d25b-d4c8-4f57-9f2d-5091b81efcd3",
+      "rootSenseIdGuard": "root",
+      "targetRange": {
+        "start": 0,
+        "end": 3
+      },
+      "writeExecutable": false
+    },
+    {
+      "operationId": "family-geology",
+      "phase": "B_canonical_family_membership_not_lesson_assignment",
+      "word": "geology",
+      "rpc": "review_teaching_dictionary_sense_family_membership",
+      "arguments": {
+        "p_request_id": null,
+        "p_word_id": null,
+        "p_sense_id": "draft-geology-main",
+        "p_sense_morphology_id": null,
+        "p_family_key": "geo_bound_root_base_family",
+        "p_component_part_id": "draft-part-1",
+        "p_relationship_kind": "derived",
+        "p_action": "approve",
+        "p_actor": null,
+        "p_source_reference": "Greek pilot canonical family mapping geology; geo_bound_root_base_family revision 3; dictionary membership only; device audio selected; no release/activation."
+      },
+      "runtimeBindings": {
+        "p_word_id": "Exact returned dictionary-geology word ID, re-read by spelling and en-GB.",
+        "p_sense_morphology_id": "Capture the current reviewed morphology ID for that returned word and exact authoring sense; never predict a UUID.",
+        "p_request_id": "New persisted request UUID only after separate authority.",
+        "p_actor": "Same authenticated authorised reviewer."
+      },
+      "familyRevisionGuard": 3,
+      "rootWordIdGuard": "693a767e-2760-4a50-912f-24cb5a10106d",
+      "rootSenseIdGuard": "root",
+      "targetRange": {
+        "start": 0,
+        "end": 3
+      },
+      "writeExecutable": false
+    },
+    {
+      "operationId": "family-geothermal",
+      "phase": "B_canonical_family_membership_not_lesson_assignment",
+      "word": "geothermal",
+      "rpc": "review_teaching_dictionary_sense_family_membership",
+      "arguments": {
+        "p_request_id": null,
+        "p_word_id": null,
+        "p_sense_id": "draft-geothermal-main",
+        "p_sense_morphology_id": null,
+        "p_family_key": "geo_bound_root_base_family",
+        "p_component_part_id": "draft-part-1",
+        "p_relationship_kind": "derived",
+        "p_action": "approve",
+        "p_actor": null,
+        "p_source_reference": "Greek pilot canonical family mapping geothermal; geo_bound_root_base_family revision 3; dictionary membership only; device audio selected; no release/activation."
+      },
+      "runtimeBindings": {
+        "p_word_id": "Exact returned dictionary-geothermal word ID, re-read by spelling and en-GB.",
+        "p_sense_morphology_id": "Capture the current reviewed morphology ID for that returned word and exact authoring sense; never predict a UUID.",
+        "p_request_id": "New persisted request UUID only after separate authority.",
+        "p_actor": "Same authenticated authorised reviewer."
+      },
+      "familyRevisionGuard": 3,
+      "rootWordIdGuard": "693a767e-2760-4a50-912f-24cb5a10106d",
+      "rootSenseIdGuard": "root",
+      "targetRange": {
+        "start": 0,
+        "end": 3
+      },
+      "writeExecutable": false
+    }
+  ],
+  "noOp": {
+    "word": "geography",
+    "wordId": "c6444d13-55d8-53c7-ac63-15d7b61765c5",
+    "reason": "Exact current dictionary spelling/sense/pronunciation/parts/joins/sum retained. Skip RPC: it would still advance reviewed_at.",
+    "expectedSenseReviewedAt": "2026-11-24T10:59:06.347Z",
+    "morphologyId": "d5c1b78a-2e36-4092-9a25-cfca26caac2f",
+    "preserveMemberships": [
+      {
+        "id": "0cda23b9-082b-435e-8964-e188aa8cccc4",
+        "canonical_word_id": "c6444d13-55d8-53c7-ac63-15d7b61765c5",
+        "sense_id": "review",
+        "sense_morphology_id": "d5c1b78a-2e36-4092-9a25-cfca26caac2f",
+        "family_key": "geo_bound_root_base_family",
+        "current_family_revision": 3,
+        "component_part_id": "part_1",
+        "base_meaning": "Earth",
+        "relationship_kind": "derived",
+        "reviewed_at": "2026-11-27T05:58:59.466Z"
+      }
+    ],
+    "separateGraphDraft": "Owner approved exact GRAPH linkage draft only. Not part of these four imports or three new BIO/GEO member links; do not silently apply it."
+  },
+  "biologyBeforeAfter": {
+    "wordId": "021408d5-ab2f-5bb8-886d-f565e5a313f0",
+    "senseId": "review",
+    "pronunciationId": "legacy-pronunciation",
+    "before": {
+      "id": "6012f420-e2eb-4e81-80f9-8ede51f673fe",
+      "canonical_word_id": "021408d5-ab2f-5bb8-886d-f565e5a313f0",
+      "sense_id": "review",
+      "pronunciation_id": "legacy-pronunciation",
+      "morphology_parts": [
+        {
+          "id": "part_1",
+          "kind": "root",
+          "gloss": "Greek: bios — “life”.",
+          "sourceText": "bio",
+          "surfaceText": "bio",
+          "displayRange": {
+            "end": 3,
+            "start": 0
+          }
+        },
+        {
+          "id": "part_2",
+          "kind": "suffix",
+          "gloss": "the study of",
+          "sourceText": "logy",
+          "surfaceText": "logy",
+          "displayRange": {
+            "end": 7,
+            "start": 3
+          }
+        }
+      ],
+      "morphology_joins": [
+        {
+          "joinType": "none",
+          "afterPartId": "part_1",
+          "beforePartId": "part_2"
+        }
+      ],
+      "morphology_transformations": [],
+      "word_sum": "bio + logy → biology",
+      "reviewed_at": "2026-11-24T10:48:59.449Z"
+    },
+    "after": {
+      "senseId": "review",
+      "parts": [
+        {
+          "id": "part_1",
+          "kind": "root",
+          "sourceText": "bio",
+          "surfaceText": "bio",
+          "gloss": "life",
+          "displayRange": {
+            "start": 0,
+            "end": 3
+          }
+        },
+        {
+          "id": "draft-part-2",
+          "kind": "root",
+          "sourceText": "log",
+          "surfaceText": "log",
+          "gloss": "study/science",
+          "displayRange": {
+            "start": 3,
+            "end": 6
+          }
+        },
+        {
+          "id": "draft-part-3",
+          "kind": "suffix",
+          "sourceText": "y",
+          "surfaceText": "y",
+          "gloss": "noun-forming",
+          "displayRange": {
+            "start": 6,
+            "end": 7
+          }
+        }
+      ],
+      "joins": [
+        {
+          "afterPartId": "part_1",
+          "beforePartId": "draft-part-2",
+          "joinType": "none"
+        },
+        {
+          "afterPartId": "draft-part-2",
+          "beforePartId": "draft-part-3",
+          "joinType": "none"
+        }
+      ],
+      "transformations": [],
+      "wordSum": "bio + log + y → biology",
+      "familyKey": "bio_bound_root_base_family",
+      "componentPartId": "part_1",
+      "relationshipKind": "derived",
+      "requestedSkillKeys": []
+    },
+    "preserveSenseSet": {
+      "senses": [
+        {
+          "id": "review",
+          "definition": "The study of living things.",
+          "partOfSpeech": "noun",
+          "pronunciationId": "legacy-pronunciation",
+          "dictationSentence": "Biology is the study of living things.",
+          "dictationTargetTokenIndex": 0
+        }
+      ],
+      "pronunciations": [
+        {
+          "id": "legacy-pronunciation",
+          "ipa": "/baɪˈɒl.ə.dʒi/",
+          "stressPattern": "unstressed-primary-unstressed-unstressed",
+          "spokenSyllableCount": 4
+        }
+      ]
+    },
+    "preserveWordProvenanceAndLegacyMetadata": true,
+    "membership": "Existing BIO part_1 root retained. Importer creates a new morphology event and re-approves BIO membership against its returned current morphology ID in the same per-word transaction. Old morphology/membership events remain immutable history."
+  },
+  "newEntryProvenance": [
+    {
+      "word": "biography",
+      "authoringSenseId": "draft-biography-main",
+      "authoringPronunciationId": "draft-biography-uk-1",
+      "approvedFacts": {
+        "definition": "A written account of a real person’s life.",
+        "partOfSpeech": "noun",
+        "sentence": "We read a biography of a famous scientist.",
+        "targetTokenIndex": 3,
+        "pronunciation": {
+          "id": "draft-biography-uk-1",
+          "ipa": "/baɪˈɒɡ.rə.fi/",
+          "spokenSyllableCount": 4,
+          "stressPattern": "unstressed-primary-unstressed-unstressed"
+        },
+        "wordSum": "bio + graph + y → biography"
+      },
+      "sourceReferences": [
+        "https://www.merriam-webster.com/dictionary/biography",
+        "https://www.merriam-webster.com/dictionary/bio-",
+        "https://www.merriam-webster.com/dictionary/-graphy"
+      ],
+      "pronunciationReference": "https://dictionary.cambridge.org/pronunciation/english/biography",
+      "wordingApprovalReceipt": "docs/implementation/greek-root-content-wording-approval-2026-11-29.json",
+      "pronunciationApprovalReceipt": "docs/implementation/greek-root-pilot-pronunciation-draft-approval-2026-11-29.json",
+      "importerStoredProvenance": {
+        "source_category": "internal_authored",
+        "source_name": "Admin reviewed Teaching Dictionary CSV",
+        "source_use_note": "Greek five-word pilot canonical review; biography; shared dictionary-wide owner-selected analysis, not a lesson override. Source CSV sha256 c52e740b48a53f008a9bb8c6613a7e243bee1354efaed2c53e6c27725b63dc14; source evidence greek-pilot-bulk-live-evidence.json sha256 763b3e833cea62930b27b12f656735e5f23f3154e8a90f853afecb5e40008b1b. AI-assisted original editorial definition/sentence, owner-approved; UK IPA/count/stress draft facts owner-approved. Reference facts only; no external audio, example sentence, illustration or extended dictionary text imported. docs/implementation/greek-root-content-wording-approval-2026-11-29.json sha256 a5e723209426def8501eae2e3f52b578b83b825eafa9b8f0051aafd9ac97cff8. docs/implementation/greek-root-pilot-pronunciation-draft-approval-2026-11-29.json sha256 3e87cf682bf4eaf818a8bc2fe52e693444cf57991a7822bc701f48a39a49646c. Linguistic references: https://www.merriam-webster.com/dictionary/biography ; https://www.merriam-webster.com/dictionary/bio- ; https://www.merriam-webster.com/dictionary/-graphy. UK pronunciation reference: https://dictionary.cambridge.org/pronunciation/english/biography. No external content licence asserted; source_licence/source_url are not configurable by this RPC. No recorded audio, requested skill intake, lesson publication or activation.",
+        "confidence": "high",
+        "review_status": "approved_for_first_exposure"
+      },
+      "rightsAndAssetScope": {
+        "editorialText": "AI-assisted original editorial wording, approved by owner; do not label as quoted reference-dictionary text.",
+        "referenceUse": "Linguistic facts and UK pronunciation transcription; URLs retained as provenance.",
+        "sourceLicence": null,
+        "externalCopyLicenceClaimed": false,
+        "externalAudioImported": false,
+        "externalExamplesImported": false,
+        "externalImagesImported": false,
+        "recordingRequired": false,
+        "remainingReview": "Owner approved the presented editorial package. Routine verification must confirm the same text/provenance and no added external assets; no repeated content approval is required."
+      },
+      "schemaLimitation": "Importer has no source_url/source_licence/source_category parameters. Rich provenance is retained in source_use_note and this sidecar; no schema or metadata writer is added."
+    },
+    {
+      "word": "geology",
+      "authoringSenseId": "draft-geology-main",
+      "authoringPronunciationId": "draft-geology-uk-1",
+      "approvedFacts": {
+        "definition": "The study of rocks and Earth’s physical history.",
+        "partOfSpeech": "noun",
+        "sentence": "Geology helps us understand rocks and Earth’s history.",
+        "targetTokenIndex": 0,
+        "pronunciation": {
+          "id": "draft-geology-uk-1",
+          "ipa": "/dʒiˈɒl.ə.dʒi/",
+          "spokenSyllableCount": 4,
+          "stressPattern": "unstressed-primary-unstressed-unstressed"
+        },
+        "wordSum": "geo + log + y → geology"
+      },
+      "sourceReferences": [
+        "https://www.merriam-webster.com/dictionary/geology",
+        "https://www.merriam-webster.com/dictionary/geo-",
+        "https://www.merriam-webster.com/dictionary/-logy"
+      ],
+      "pronunciationReference": "https://dictionary.cambridge.org/dictionary/english/geology",
+      "wordingApprovalReceipt": "docs/implementation/greek-root-content-wording-approval-2026-11-29.json",
+      "pronunciationApprovalReceipt": "docs/implementation/greek-root-pilot-pronunciation-draft-approval-2026-11-29.json",
+      "importerStoredProvenance": {
+        "source_category": "internal_authored",
+        "source_name": "Admin reviewed Teaching Dictionary CSV",
+        "source_use_note": "Greek five-word pilot canonical review; geology; shared dictionary-wide owner-selected analysis, not a lesson override. Source CSV sha256 c52e740b48a53f008a9bb8c6613a7e243bee1354efaed2c53e6c27725b63dc14; source evidence greek-pilot-bulk-live-evidence.json sha256 763b3e833cea62930b27b12f656735e5f23f3154e8a90f853afecb5e40008b1b. AI-assisted original editorial definition/sentence, owner-approved; UK IPA/count/stress draft facts owner-approved. Reference facts only; no external audio, example sentence, illustration or extended dictionary text imported. docs/implementation/greek-root-content-wording-approval-2026-11-29.json sha256 a5e723209426def8501eae2e3f52b578b83b825eafa9b8f0051aafd9ac97cff8. docs/implementation/greek-root-pilot-pronunciation-draft-approval-2026-11-29.json sha256 3e87cf682bf4eaf818a8bc2fe52e693444cf57991a7822bc701f48a39a49646c. Linguistic references: https://www.merriam-webster.com/dictionary/geology ; https://www.merriam-webster.com/dictionary/geo- ; https://www.merriam-webster.com/dictionary/-logy. UK pronunciation reference: https://dictionary.cambridge.org/dictionary/english/geology. No external content licence asserted; source_licence/source_url are not configurable by this RPC. No recorded audio, requested skill intake, lesson publication or activation.",
+        "confidence": "high",
+        "review_status": "approved_for_first_exposure"
+      },
+      "rightsAndAssetScope": {
+        "editorialText": "AI-assisted original editorial wording, approved by owner; do not label as quoted reference-dictionary text.",
+        "referenceUse": "Linguistic facts and UK pronunciation transcription; URLs retained as provenance.",
+        "sourceLicence": null,
+        "externalCopyLicenceClaimed": false,
+        "externalAudioImported": false,
+        "externalExamplesImported": false,
+        "externalImagesImported": false,
+        "recordingRequired": false,
+        "remainingReview": "Owner approved the presented editorial package. Routine verification must confirm the same text/provenance and no added external assets; no repeated content approval is required."
+      },
+      "schemaLimitation": "Importer has no source_url/source_licence/source_category parameters. Rich provenance is retained in source_use_note and this sidecar; no schema or metadata writer is added."
+    },
+    {
+      "word": "geothermal",
+      "authoringSenseId": "draft-geothermal-main",
+      "authoringPronunciationId": "draft-geothermal-uk-1",
+      "approvedFacts": {
+        "definition": "Connected with heat from inside Earth.",
+        "partOfSpeech": "adjective",
+        "sentence": "The town uses geothermal energy to heat its homes.",
+        "targetTokenIndex": 3,
+        "pronunciation": {
+          "id": "draft-geothermal-uk-1",
+          "ipa": "/ˌdʒiː.əʊˈθɜː.məl/",
+          "spokenSyllableCount": 4,
+          "stressPattern": "secondary-unstressed-primary-unstressed"
+        },
+        "wordSum": "geo + therm + al → geothermal"
+      },
+      "sourceReferences": [
+        "https://www.merriam-webster.com/dictionary/geothermal",
+        "https://www.merriam-webster.com/dictionary/geo-",
+        "https://www.merriam-webster.com/dictionary/thermal"
+      ],
+      "pronunciationReference": "https://dictionary.cambridge.org/pronunciation/english/geothermal",
+      "wordingApprovalReceipt": "docs/implementation/greek-root-content-wording-approval-2026-11-29.json",
+      "pronunciationApprovalReceipt": "docs/implementation/greek-root-pilot-pronunciation-draft-approval-2026-11-29.json",
+      "importerStoredProvenance": {
+        "source_category": "internal_authored",
+        "source_name": "Admin reviewed Teaching Dictionary CSV",
+        "source_use_note": "Greek five-word pilot canonical review; geothermal; shared dictionary-wide owner-selected analysis, not a lesson override. Source CSV sha256 c52e740b48a53f008a9bb8c6613a7e243bee1354efaed2c53e6c27725b63dc14; source evidence greek-pilot-bulk-live-evidence.json sha256 763b3e833cea62930b27b12f656735e5f23f3154e8a90f853afecb5e40008b1b. AI-assisted original editorial definition/sentence, owner-approved; UK IPA/count/stress draft facts owner-approved. Reference facts only; no external audio, example sentence, illustration or extended dictionary text imported. docs/implementation/greek-root-content-wording-approval-2026-11-29.json sha256 a5e723209426def8501eae2e3f52b578b83b825eafa9b8f0051aafd9ac97cff8. docs/implementation/greek-root-pilot-pronunciation-draft-approval-2026-11-29.json sha256 3e87cf682bf4eaf818a8bc2fe52e693444cf57991a7822bc701f48a39a49646c. Linguistic references: https://www.merriam-webster.com/dictionary/geothermal ; https://www.merriam-webster.com/dictionary/geo- ; https://www.merriam-webster.com/dictionary/thermal. UK pronunciation reference: https://dictionary.cambridge.org/pronunciation/english/geothermal. No external content licence asserted; source_licence/source_url are not configurable by this RPC. No recorded audio, requested skill intake, lesson publication or activation.",
+        "confidence": "high",
+        "review_status": "approved_for_first_exposure"
+      },
+      "rightsAndAssetScope": {
+        "editorialText": "AI-assisted original editorial wording, approved by owner; do not label as quoted reference-dictionary text.",
+        "referenceUse": "Linguistic facts and UK pronunciation transcription; URLs retained as provenance.",
+        "sourceLicence": null,
+        "externalCopyLicenceClaimed": false,
+        "externalAudioImported": false,
+        "externalExamplesImported": false,
+        "externalImagesImported": false,
+        "recordingRequired": false,
+        "remainingReview": "Owner approved the presented editorial package. Routine verification must confirm the same text/provenance and no added external assets; no repeated content approval is required."
+      },
+      "schemaLimitation": "Importer has no source_url/source_licence/source_category parameters. Rich provenance is retained in source_use_note and this sidecar; no schema or metadata writer is added."
+    }
+  ],
+  "intendedPilotMapping": {
+    "BIO": [
+      "biology",
+      "biography"
+    ],
+    "GEO": [
+      "geography",
+      "geology",
+      "geothermal"
+    ],
+    "countsArePilotIntersectionNotWholeFamilyTotals": true,
+    "canonicalMembershipIsNotLessonReadiness": true,
+    "derivedLanguageAssignmentView": "Once canonical family memberships exist, teaching_dictionary_root_language_assignments can expose the Greek association through a view even with requested skills empty. That is not a governed lesson release or activation."
+  },
+  "routineFreshChecks": [
+    "Check exact CSV/receipt/package hashes and all five parser results; requested skills must remain empty.",
+    "Re-read target spellings across active AND draft en-GB words; if a new word now exists, stop and rebase the same approved content onto its real identities; do not duplicate it or seek a new spelling/content decision.",
+    "Re-read the full current biology/geography sense and pronunciation rosters, reviewed_at, morphology, membership set and metadata. Preserve all current meanings; any unexpected extra family link or sense requires a refreshed preservation plan, not a blind rebase.",
+    "Verify BIO revision 3 and GEO revision 3 remain approved bound-root families with captured anchor word/sense, matching root source forms and existing spelling-family removals/grammatical exclusions. If revisions changed, compare semantic facts and refresh guards before execution.",
+    "Re-read live importer/morphology/member functions, views and trigger definitions; migration text alone is insufficient. In particular live membership validates kind/source form, not gloss string equality.",
+    "Check contextual_micro_skill_members for these exact five spellings; current result is zero. A future match would enable a canonical-word insert trigger to reconcile contextual demands, so assess that side effect before allowing a write. No learner records need be read for this check.",
+    "Use environment-local source identities and reviewed timestamps in staging; do not assume production UUIDs exist in staging. Record any fixture identity translation without changing approved content.",
+    "Record authenticated reviewer, environment and operation request UUIDs only when execution is separately authorised. Preserve return receipts; do not allocate fake canonical IDs now."
+  ],
+  "lexicalAndRootAuthorityDisposition": [
+    {
+      "fact": "Owner-selected five word sums, approved whole definitions/sentences and approved UK pronunciation drafts",
+      "status": "settled_do_not_reopen"
+    },
+    {
+      "fact": "BIO life and GEO Earth/land target families",
+      "status": "captured_approved_authority_revalidate_only",
+      "remaining": "Routine revision/anchor/form checks; no new BIO/GEO authority invention."
+    },
+    {
+      "fact": "Contextual log study/science in biology/geology",
+      "status": "settled_shared_authoring_direction_with_source_caveat",
+      "remaining": "Preserve -logy source granularity and contextual gloss; no claim that every log means study/science. No global log+y rewrite or independent LOG family link is proposed."
+    },
+    {
+      "fact": "THERM in geothermal",
+      "status": "selected_explicit_root_part_not_new_family_authority",
+      "remaining": "Exact root/heat part is storable under current shared morphology validator without registering a THERM family. Independent target-family registration is separate future work, not this import prerequisite."
+    },
+    {
+      "fact": "GRAPH in biography/geography",
+      "status": "explicit_part_preserved_no_new_secondary_family_write",
+      "remaining": "Existing Greek GRAPH authority is captured; geography exact link draft remains separately scoped. No automatic multi-root membership expansion."
+    },
+    {
+      "fact": "Provenance/rights of new text",
+      "status": "owner_approved_editorial_package_provenance_preserved",
+      "remaining": "Retain approved original AI-assisted editorial wording and exact receipt facts; do not reopen unchanged content. No reference audio/examples/images imported, no external content licence claimed. Rich provenance schema limitation is explicit, not a demand for paid recordings."
+    },
+    {
+      "fact": "Genuinely unresolved independent root authority",
+      "status": "none_required_for_the_planned_BIO_GEO_canonical_operations",
+      "remaining": "LOG/THERM independent family target authority, extra GRAPH links and native Greek runtime remain out of scope. Do not imply those authorities exist."
+    }
+  ],
+  "importerBehavior": {
+    "canonicalReview": "Importer creates active approved_for_first_exposure words for new entries and records reviewed senses/morphology. A future apply is a real canonical approval write, not a staging-only upload.",
+    "perWordAtomicity": true,
+    "adminCsvWholeBatchAtomicity": false,
+    "recommendedFutureControlledBoundary": "If separately authorised, call the existing RPCs inside one explicit caller-owned serializable transaction for the four imports plus three links, then run assertions. Use rollback for the disposable staging proof. The existing admin CSV loop alone commits word-by-word and does not implement this batch boundary.",
+    "appendOnlyHistory": "Morphology and membership events reject update/delete. Rollback a failed uncommitted transaction; do not promise destructive post-commit restoration. Any later committed correction requires new reviewed events and separate authority.",
+    "retry": "Never blindly rerun a new-entry request after an uncertain commit: the outer importer sees an existing spelling. Resolve the exact request/word receipt first, then reconcile using the importer idempotency contract and unchanged payload/actor. Do not generate a fresh duplicate request.",
+    "noOp": "Geography must be skipped because reviewer timestamps advance even if body content is unchanged.",
+    "noOverviewMetadataSyncClaim": "This shared importer writes reviewed sense sentences/morphology and new-word provenance. It does not by itself claim to populate every legacy metadata or published definition/audio table."
+  },
+  "stagedVerificationChecklist": [
+    {
+      "stage": "0_offline_complete",
+      "checks": [
+        "Parse five review CSV bundles; validate five canonical shapes and 15 negative controls.",
+        "Verify four planned dictionary operations, geography skipped, and three separately specified family operations.",
+        "Check exact approved content, local authoring ID labels, source/receipt hashes and empty skill arrays."
+      ]
+    },
+    {
+      "stage": "1_disposable_staging_preflight_future_authority_required",
+      "checks": [
+        "Confirm explicit staging-only execution authority and environment-local disposable fixture bindings. No staging operation has been run by this plan.",
+        "Take dictionary-only before snapshots and release/activation-head fingerprints; check trigger config matches zero.",
+        "Revalidate the freshness/authority guards above before opening the controlled write transaction."
+      ]
+    },
+    {
+      "stage": "2_staging_transaction_future",
+      "checks": [
+        "Invoke only the four specified imports; capture three real new word IDs and all current morphology IDs. Skip geography.",
+        "Check biology same word/sense/pronunciation/definition/sentence and source metadata; exact new bio+log+y shape and BIO part_1 membership.",
+        "Check exact new-entry approved facts and source_use_note provenance; no fabricated source licence or recording.",
+        "Apply only the three separately reviewed BIO/GEO derived membership operations if that phase is authorised.",
+        "Verify pilot intersection BIO=biology/biography (2), GEO=geography/geology/geothermal (3); compare family-wide before/after sets for unrelated losses.",
+        "Check geography full dictionary source identity, sense reviewed_at, morphology and GEO membership unchanged; GRAPH draft still unexecuted.",
+        "Check zero requested skill-intake rows for these request IDs; compare release/activation fingerprints unchanged. Greek association-view rows may exist after family linking and are not a release.",
+        "Roll back the disposable transaction; confirm no persisted word/morphology/member/request changes. Retain sanitised results and no learner/actor records."
+      ]
+    },
+    {
+      "stage": "3_later_controlled_apply_not_authorised",
+      "checks": [
+        "With canonical editorial package approval already captured, obtain separate exact execution authority and repeat fresh guards in the intended environment and apply the same existing RPC boundary.",
+        "Capture request/word/morphology/member receipts and read back exact facts; do not claim atomicity if the admin word-by-word path is used instead.",
+        "No publication, activation, schema migration, paid recording, production code or independent root-family creation is included."
+      ]
+    },
+    {
+      "stage": "4_future_Greek_release_separate",
+      "checks": [
+        "Build/register and verify native Greek runtime, governed authorities, seven-stage interactions and selected device-audio policy.",
+        "Run existing release/package/preflight/activation controls only once a real Greek adapter exists; do not substitute Latin skill/route to bypass it.",
+        "The unreviewed whole-dictionary semantic inventory is not a release prerequisite for this bounded pilot."
+      ]
+    }
+  ],
+  "widerQueueBoundary": {
+    "file": "greek-wider-correction-review-queue.json",
+    "sourceSenseInspectionsRemaining": 0,
+    "rootTaggedFinalEligibilityUnresolved": 266,
+    "openCurrentAuthorityGaps": 61,
+    "wholeInventoryPilotPrerequisite": false,
+    "cycle": "Exactly verb/root active drafts",
+    "graphic": "Approved noun retained",
+    "otherDirections": "therm+o+meter; Phys root direction; politic prudent adjective with civic links held; chem Substances; AUTO Sheet proposal separate from canonical facts; root-completed PHOTO/METER maintenance preserved, not repeated."
+  },
+  "validation": {
+    "status": "passed_offline_specification",
+    "csvBundles": 5,
+    "canonicalShapes": 5,
+    "dictionaryOperations": 4,
+    "newEntryOperations": 3,
+    "existingMorphologyUpdates": 1,
+    "noOpWords": 1,
+    "separateFamilyOperations": 3,
+    "pilotBIO": 2,
+    "pilotGEO": 3,
+    "liveContractFunctions": 6,
+    "liveContractViews": 3,
+    "liveContractTriggers": 4,
+    "contextualConfigMatches": 0,
+    "businessRpcsInvoked": 0,
+    "databaseWrites": 0,
+    "releaseWrites": 0
+  },
+  "packageSha256": "71ae48e0e94150c7b300b9815aca67d741edf7b905aef040422302994f30e91f"
+}

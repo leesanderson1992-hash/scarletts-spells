@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "status": "owner_approved_five_word_review_package",
+  "source": "Owner response in project-management chat to the five-word CSV and release review workbook",
+  "ownerResponse": "approved",
+  "words": ["biology", "biography", "geography", "geology", "geothermal"],
+  "approvedArtifacts": [
+    {
+      "path": "data/teaching-dictionary/greek-root-audit/greek-pilot-authoring.csv",
+      "sha256": "c52e740b48a53f008a9bb8c6613a7e243bee1354efaed2c53e6c27725b63dc14"
+    },
+    {
+      "path": "outputs/01a2264d-acc3-7d10-99c5-8e6032de4758/greek-release-and-word-review.xlsx",
+      "sha256": "d1a062ef367c243b5b48543487f9ea1e62434b3ab35b97ecc584a66fbd09c38c"
+    }
+  ],
+  "interpretation": "Approval of the presented five-word canonical editorial review package and release sequence. Do not reopen its exact definitions, sentences, selected word sums or approved pronunciation drafts merely to repeat approval.",
+  "audioMode": "device",
+  "executionBoundary": "Advance guarded import preparation and lesson development. This receipt is not an import execution receipt or approval of an unreviewed Production lesson release.",
+  "preserve": [
+    "Geography existing dictionary content is a no-op; its separately approved GRAPH-link draft remains distinct.",
+    "Biology keeps its existing identity and BIO membership when its morphology is updated.",
+    "New canonical identities must come from actual import receipts.",
+    "Family operations and fresh environment/source checks remain explicit in the controlled-import plan.",
+    "No approval of a particular audio recording or paid synthesis is inferred."
+  ]
+}

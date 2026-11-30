@@ -1,3 +1,6 @@
+import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
+import {GreekRootLessonReviewPanel,GreekRootLessonExports} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review-panel";
+import type {loadGreekRootLessonBulkReview} from "@/lib/teaching-dictionary-manager/greek-root-lesson-bulk-review";
 import {isLatinRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
 import {prepareLatinRootBulkPublication} from "@/lib/teaching-dictionary-manager/latin-root-bulk-review";
 import {publishLatinRootWorkbook} from "./latin-root-actions";
@@ -82,8 +85,10 @@ export default async function LessonUpdates({ searchParams }: {
   const compoundSkill = isCompoundWorkbookSkill(selected) ? selected : null;
   const compoundQueue = compoundSkill && view === "preview" ? await loadPendingCompoundWorkbookQueue(db, compoundSkill) : null;
   const readyCompounds = compoundQueue?.filter(row => !row.blockers.length).slice(0, 30) ?? [];
+  const greekRoots=isGreekRootReviewSkill(selected);
+  const greekReview=greekRoots&&specialist?specialist as Awaited<ReturnType<typeof loadGreekRootLessonBulkReview>>:null;
   const latinRoots=isLatinRootReviewSkill(selected);
-  const latinGroups=specialist&&"reviewGroups" in specialist&&Array.isArray(specialist.reviewGroups)?specialist.reviewGroups as LatinRootReviewGroup[]:null;
+  const latinGroups=latinRoots&&specialist&&"reviewGroups" in specialist&&Array.isArray(specialist.reviewGroups)?specialist.reviewGroups as LatinRootReviewGroup[]:null;
   const latinPreview=latinRoots&&view==="preview"?await prepareLatinRootBulkPublication(db):null;
   const schwaSkill = isSchwaWorkbookSkill(selected) ? selected : null;
   const schwaQueue = schwaSkill && view === "preview" ? specialist && "queue" in specialist ? specialist.queue : await loadSchwaWorkbookQueue(db, schwaSkill) : null;
@@ -121,7 +126,7 @@ export default async function LessonUpdates({ searchParams }: {
       href: `/admin/teaching-dictionary/${row.wordId}` }))
     ?? [];
   const activeWords = specialist?.current ?? base?.current ?? suffix?.current ?? update?.current ?? [];
-  const wordsToReview = view === "export" && !latinGroups ? await includeActiveWorkbookReview(db, selected, activeWords, initialReview,
+  const wordsToReview = view === "export" && !latinGroups && !greekRoots ? await includeActiveWorkbookReview(db, selected, activeWords, initialReview,
     specialistRoute !== "weak_vowel_word_lab") : initialReview;
   const baseReady = base?.rows.filter(row => row.choices.length) ?? [];
   const baseNeedsInformation = base?.rows.filter(row => !row.choices.length) ?? [];
@@ -147,14 +152,14 @@ export default async function LessonUpdates({ searchParams }: {
         <li key={row.word_id}><Link className="underline" href={`/admin/teaching-dictionary/${row.word_id}`}>{row.word}</Link></li>)}</ul>
     </section>}
     <BulkReviewFlow key={selected} families={families} clusters={clusters} skills={skills} selected={selected}
-      exportHeading={latinRoots?"Export Latin root review workbook":undefined}
-      exportControls={latinGroups ? <LatinRootReviewExports groups={latinGroups} /> : undefined}
+      exportHeading={greekRoots?"Export Greek root review workbook":latinRoots?"Export Latin root review workbook":undefined}
+      exportControls={greekReview?<GreekRootLessonExports groups={greekReview.reviewGroups}/>:latinGroups ? <LatinRootReviewExports groups={latinGroups} /> : undefined}
       savedReviews={view === "families" && params.skill && resolveAdleRouteActivationEnvironment() ? <SavedFamilyReviews db={db} environment={resolveAdleRouteActivationEnvironment()!} skill={params.skill} /> : null}
       familyGuidance={schwaSkill ? "Family exploration is optional. Link or create a family in this flow when you choose to use it." : undefined}
       familyRequired={!isHomophoneReviewSkill(selected) && !schwaSkill} initialFamily={params.family ?? ""} initialCluster={params.cluster ?? ""} supported={supported} view={view}
       fullPoolSize={specialist?.current.length ?? base?.current.length ?? suffix?.current.length ?? update?.current.length ?? null}
       blankWorkbookHref={blankWorkbookSkill ? `/admin/teaching-dictionary/export/review-workbook?skill=${blankWorkbookSkill}&scope=blank` : undefined}
-      review={view === "export" ? latinGroups ? <LatinRootReviewGroups groups={latinGroups} /> : <>
+      review={view === "export" ? greekReview ? <GreekRootLessonReviewPanel groups={greekReview.reviewGroups} families={greekReview.familySummary}/> : latinGroups ? <LatinRootReviewGroups groups={latinGroups} /> : <>
         {wordsToReview.length > 0 && <section className={card}>
           <h2 className="text-xl font-semibold">{base ? `${baseNeedsInformation.length} need information · ${baseReady.length} ready to publish`
             : `${wordsToReview.length} ${wordsToReview.length === 1 ? 'word to review or publish' : 'words to review or publish'}`}</h2>
@@ -198,10 +203,10 @@ export default async function LessonUpdates({ searchParams }: {
           </form>}
         </>}
       </div>}
-      {latinGroups ? <LatinRootReviewGroups groups={latinGroups} /> : <p>{new Set([...specialist.current.map(word => word.canonicalWordId), ...specialist.rows.map(word => word.id)]).size} words in this flow · {specialist.current.length} Active in ADLE · {specialist.rows.length} need information</p>}
+      {greekReview?<GreekRootLessonReviewPanel groups={greekReview.reviewGroups} families={greekReview.familySummary}/>:latinGroups ? <LatinRootReviewGroups groups={latinGroups} /> : <p>{new Set([...specialist.current.map(word => word.canonicalWordId), ...specialist.rows.map(word => word.id)]).size} words in this flow · {specialist.current.length} Active in ADLE · {specialist.rows.length} need information</p>}
       {!latinGroups&&specialist.rows.some(row => specialist.current.some(word => word.canonicalWordId === row.id)) &&
         <p className="text-sm text-slate-600">{specialist.rows.filter(row => specialist.current.some(word => word.canonicalWordId === row.id)).length} Active words are also in review for missing facts or unpublished updates. Their existing lesson version stays available.</p>}
-      <Link className="font-semibold underline" href={latinRoots?"#latin-root-publish":`/admin/adle-lesson-readiness?route=${specialist.routeId}&skill=${selected}`}>Open lesson readiness</Link>
+      {!greekRoots&&<Link className="font-semibold underline" href={latinRoots?"#latin-root-publish":`/admin/adle-lesson-readiness?route=${specialist.routeId}&skill=${selected}`}>Open lesson readiness</Link>}
       {latinPreview&&<section id="latin-root-publish" className="space-y-4 rounded-xl border p-4">
         <h2 className="text-xl font-semibold">Common Latin roots · Publish preview</h2>
         {params.published&&<p role="status">Published {params.published} reviewed words. New lessons use this reviewed pool.</p>}

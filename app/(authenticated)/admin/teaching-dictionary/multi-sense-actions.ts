@@ -1,4 +1,7 @@
 "use server";
+import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
+import {greekRootApprovedWorkbookFamily} from "@/lib/teaching-dictionary-manager/greek-root-lesson-bulk-review";
+
 import {loadCanonicalLatinRootFacts} from "@/lib/adle/loaders/latin-root-canonical-loader";
 import {isLatinRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
 import { saveReviewedSchwaDivisions } from "@/lib/teaching-dictionary-manager/schwa-syllable-authority";
@@ -67,7 +70,7 @@ function importIssue(message: string) {
 }
 
 function workbookBasePartOfSpeech(skill: string) {
-  if (isLatinRootReviewSkill(skill) || isIdentifyBaseReview(skill) || isSchwaWorkbookSkill(skill) || isCompoundWorkbookSkill(skill) || isSuffixWorkbookPilot(skill) || isComparativeReviewSkill(skill) || skill === SUB_INTER_SUPER_PREFIX_SKILL) return null;
+  if (isGreekRootReviewSkill(skill) || isLatinRootReviewSkill(skill) || isIdentifyBaseReview(skill) || isSchwaWorkbookSkill(skill) || isCompoundWorkbookSkill(skill) || isSuffixWorkbookPilot(skill) || isComparativeReviewSkill(skill) || skill === SUB_INTER_SUPER_PREFIX_SKILL) return null;
   return skill === NEGATIVE_PREFIX_SKILL ? "adjective" : "verb";
 }
 
@@ -104,7 +107,7 @@ export async function importReviewedMultiSenseCsv(
         throw new Error("Choose a valid family decision.");
       const { csv, rowNumbers, pendingFamilies, reviewSummary, schwaFacts: workbookSchwaFacts, compoundFacts: workbookCompoundFacts, suffixFacts: workbookSuffixFacts, prefixMeanings: workbookPrefixMeanings } = await readReviewWorkbook(await file.arrayBuffer(), skill, {
         targetRow, decisions,
-        resolve: (base, decision) => { if(isLatinRootReviewSkill(skill)&&decision.createSenseId)throw new Error("Choose an existing approved Latin root family.");return decision.createSenseId
+        resolve: (base, decision) => { if(isGreekRootReviewSkill(skill)){if(decision.createSenseId)throw new Error("Choose an existing approved Greek root family.");return greekRootApprovedWorkbookFamily(db,decision.familyKey??"");} if(isLatinRootReviewSkill(skill)&&decision.createSenseId)throw new Error("Choose an existing approved Latin root family.");return decision.createSenseId
           ? createWorkbookFamily(db, actor.id, base, decision.createSenseId, workbookBasePartOfSpeech(skill))
           : approvedWorkbookFamily(db, decision.familyKey ?? "", true); },
       });
@@ -145,7 +148,7 @@ export async function importReviewedMultiSenseCsv(
         continue;
       }
     }
-    if (workbook && (isCompoundWorkbookSkill(skill) || isLatinRootReviewSkill(skill)) && bundle.wordId) {
+    if (workbook && (isCompoundWorkbookSkill(skill) || isLatinRootReviewSkill(skill) || isGreekRootReviewSkill(skill)) && bundle.wordId) {
       const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
       const links = await db.from("teaching_dictionary_current_sense_family_memberships")
         .select("sense_id,component_part_id").eq("canonical_word_id", bundle.wordId);
@@ -153,7 +156,7 @@ export async function importReviewedMultiSenseCsv(
       const changedMultipleFamilies = bundle.analyses.some(analysis => {
         const prior=current?.analyses.find(row=>row.senseId===analysis.senseId);
         const count=links.data.filter(link=>link.sense_id===analysis.senseId).length;
-        if(count<2&&!(isLatinRootReviewSkill(skill)&&count>0&&prior?.parts.some(part=>part.kind==="base")))return false;
+        if(count<2&&!((isLatinRootReviewSkill(skill)||isGreekRootReviewSkill(skill))&&count>0&&prior?.parts.some(part=>part.kind==="base")))return false;
 
         return !prior || semanticJson(prior.parts) !== semanticJson(analysis.parts) || semanticJson(prior.joins) !== semanticJson(analysis.joins)
           || semanticJson(prior.transformations) !== semanticJson(analysis.transformations);
@@ -319,6 +322,12 @@ export async function getWorkbookFamilyChoices(skill: string, base: string) {
   await requireAdminUser();
   if (!supportsReviewWorkbook(skill) || !/^[a-z][a-z'-]{0,119}$/u.test(base))
     throw new Error("Choose a workbook row with a base spelling.");
+  if(isGreekRootReviewSkill(skill)){
+    const db=createServiceRoleClient(),roots=await db.from("teaching_dictionary_root_skill_families").select("family_key,root_word_id").eq("micro_skill_key",skill).eq("root_text",base);
+    if(roots.error)throw new Error("Could not load Greek root family choices.");
+    const families=(await Promise.all([...new Set(roots.data.map(r=>r.family_key))].map(key=>greekRootApprovedWorkbookFamily(db,key)))).filter((f):f is NonNullable<typeof f>=>Boolean(f));
+    return {families,bases:[],baseWordId:roots.data[0]?.root_word_id??null,basePartOfSpeech:null};
+  }
   if(isLatinRootReviewSkill(skill)){
     const db=createServiceRoleClient();const keys=await db.from("teaching_dictionary_root_skill_families").select("family_key").eq("root_text",base).eq("micro_skill_key",skill);if(keys.error)throw Error("Could not read Latin root choices.");const facts=await loadCanonicalLatinRootFacts(db,keys.data.map(r=>r.family_key));
     return {families:facts.families.map(f=>({key:f.familyKey,base:f.root,meaning:f.meaning,partOfSpeech:"root",kind:"bound_root" as const})),bases:[],baseWordId:facts.families[0]?.rootWordId??null,basePartOfSpeech:null};
