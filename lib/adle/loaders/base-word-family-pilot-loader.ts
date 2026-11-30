@@ -134,7 +134,7 @@ export async function loadBaseWordFamilyPilotReadiness(params: {
         reviewStatus: "approved_for_first_exposure" as const,
       })),
     );
-    const selection = selectBaseWordFamilyLesson(params.childId, activation.microSkillKey, { familyAuthoritySchemaVersion: activation.family.schemaVersion, selectionPolicyVersion: activation.family.schemaVersion === 2 ? activation.family.selectionPolicyVersion : undefined, learningItems, families, members, eligibleFamilyPairs, excludedCanonicalWordIds: excludedWordIds });
+    const selection = selectBaseWordFamilyLesson(params.childId, activation.microSkillKey, { allowReviewedPracticeFamily: true, familyAuthoritySchemaVersion: activation.family.schemaVersion, selectionPolicyVersion: activation.family.schemaVersion === 2 ? activation.family.selectionPolicyVersion : undefined, learningItems, families, members, eligibleFamilyPairs, excludedCanonicalWordIds: excludedWordIds });
     if (selection.skipReasons.length === 0 && selection.baseFamilyKeys.length === 2)
       candidates.push({ activation, microSkillKey: activation.microSkillKey, selection });
     else reasons.push(selection.skipReasons.join(","));
@@ -154,6 +154,7 @@ export async function loadBaseWordFamilyPilotReadiness(params: {
     microSkillKey, contentVersion: activation.teachingContent.contentVersion,
     releaseAuthority: activation,
     dictationSeed: `${params.childId}:${params.planDate}:${microSkillKey}`,
+    familySelectionPolicyVersion: selection.familySelectionPolicyVersion,
     authenticTargets: authenticTargets as NonNullable<(typeof authenticTargets)[number]>[],
     sections: selection.guidedFamilySections.map((section) => ({ baseFamilyKey: section.baseFamilyKey, authenticTargetWordIds: [...section.authenticTargetWordIds], guidedWordIds: [...section.guidedWordIds] })),
     independentSlots: selection.slots.map(({ canonicalWordId, provenance, assignmentRole, learnerProvenance, baseFamilyKey, learningItemId }) => ({ canonicalWordId, provenance, assignmentRole, learnerProvenance, baseFamilyKey, learningItemId })),

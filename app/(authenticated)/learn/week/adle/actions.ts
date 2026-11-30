@@ -1,5 +1,7 @@
 "use server";
 
+import { BASE_WORD_PRACTICE_FAMILY_POLICY } from "@/lib/adle/base-word-family-policy";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -1044,7 +1046,8 @@ export async function completeBaseWordFamilyLessonAction(formData: FormData) {
   const primaryIds = new Set(payload.independentSlots.filter((slot) => baseWordSlotAssignmentRole(slot) === "primary_authentic_target").map((slot) => slot.canonicalWordId));
   const learnerBackedIds = new Set(payload.independentSlots.filter(baseWordSlotHasLearnerEvidence).map((slot) => slot.canonicalWordId));
   const authenticProductionItems = readModel.partTwo.items.filter((item) => item.sectionKey === "lesson_production" && item.canonicalWordId !== null && primaryIds.has(item.canonicalWordId));
-  if (authenticProductionItems.length !== 2 || learnerBackedIds.size < 2 || learnerBackedIds.size > 6) finishWith(context, "This Word Lab needs a grown-up check before it can continue.");
+  const minimumTargets = payload.familySelectionPolicyVersion === BASE_WORD_PRACTICE_FAMILY_POLICY ? 1 : 2;
+  if (authenticProductionItems.length !== minimumTargets || learnerBackedIds.size < minimumTargets || learnerBackedIds.size > 6) finishWith(context, "This Word Lab needs a grown-up check before it can continue.");
   const { data: learningItemRows, error: itemsError } = await context.serviceClient.from("adle_learning_items")
     .select("id, child_id, canonical_word_id, micro_skill_key, item_status, source_kind, source_ref, source_attempt_text, reteach_priority, ejected_on, intake_on, row_status")
     .eq("child_id", context.childId).eq("row_status", "active");

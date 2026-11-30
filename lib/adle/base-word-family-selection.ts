@@ -4,6 +4,7 @@
  * schedules, rewards, or learning items.
  */
 
+import { BASE_WORD_PRACTICE_FAMILY_POLICY } from "./base-word-family-policy";
 import type { DictionaryReviewStatus, DictionaryRowStatus } from "./dictionary-eligibility";
 import { compareOldestItemFirst, selectableLearningItems, type LearningItemFact } from "./learning-items";
 
@@ -76,6 +77,8 @@ export type BaseWordFamilySelectionSkipReason =
   | "authentic_target_complexity_outlier";
 
 export interface BaseWordFamilySelectionFacts {
+  /** Explicit opt-in for current, reviewed family-authority v2 only. */
+  allowReviewedPracticeFamily?: boolean;
   /** Immutable family authority semantics. Omitted test/domain facts exercise
    * the current base-led v2 model; release-loader callers always provide it. */
   familyAuthoritySchemaVersion?: 1 | 2;
@@ -91,6 +94,7 @@ export interface BaseWordFamilySelectionFacts {
 }
 
 export interface BaseWordFamilySelectionResult {
+  familySelectionPolicyVersion?: typeof BASE_WORD_PRACTICE_FAMILY_POLICY;
   baseFamilyKeys: readonly string[];
   guidedFamilySections: readonly BaseWordGuidedFamilySection[];
   slots: readonly BaseWordLessonSlot[];
@@ -138,7 +142,8 @@ export function selectBaseWordFamilyLesson(
     seenWords.add(item.canonicalWordId);
     return true;
   });
-  if (uniqueAuthenticItems.length < BASE_WORD_AUTHENTIC_FAMILY_LIMIT) return empty(["insufficient_verified_authentic_targets"]);
+  const allowPractice = facts.allowReviewedPracticeFamily === true && facts.familyAuthoritySchemaVersion === 2;
+  if (uniqueAuthenticItems.length < (allowPractice ? 1 : BASE_WORD_AUTHENTIC_FAMILY_LIMIT)) return empty(["insufficient_verified_authentic_targets"]);
   const baseLedSemantics = facts.familyAuthoritySchemaVersion !== 1;
 
   const approvedFamilies = new Set(
@@ -171,7 +176,7 @@ export function selectBaseWordFamilyLesson(
       ),
     ))].sort();
   const eligibleAuthenticItems = uniqueAuthenticItems.filter((item) => eligibleFamilies(item).length > 0);
-  if (eligibleAuthenticItems.length < BASE_WORD_AUTHENTIC_FAMILY_LIMIT)
+  if (eligibleAuthenticItems.length < (allowPractice ? 1 : BASE_WORD_AUTHENTIC_FAMILY_LIMIT))
     return empty(["authentic_target_missing_reviewed_family_member"]);
   const allowedPairs = facts.eligibleFamilyPairs && new Set(facts.eligibleFamilyPairs.map(([left, right]) =>
     [left, right].sort().join("\u0000")));
@@ -197,13 +202,8 @@ export function selectBaseWordFamilyLesson(
       }
     }
   }
-  if (!selectedPair) return empty(["two_distinct_authentic_families_required"]);
-  const selectedAuthentic = [selectedPair[0], selectedPair[2]];
-  const authenticFamilyByItem = new Map<string, string>([
-    [selectedPair[0].learningItemId, selectedPair[1]],
-    [selectedPair[2].learningItemId, selectedPair[3]],
-  ]);
-  const familyKeys = [selectedPair[1], selectedPair[3]];
+  const assemble = (selectedAuthentic: LearningItemFact[], authenticFamilyByItem: Map<string, string>,
+    familyKeys: string[], practiceFamilyKey?: string): BaseWordFamilySelectionResult => {
   const slots: BaseWordLessonSlot[] = [];
   const selectedLearningItemIds = new Set(selectedAuthentic.map((item) => item.learningItemId));
   let complexityWindow: { min: number; max: number } | null = null;
@@ -233,6 +233,7 @@ export function selectBaseWordFamilyLesson(
   for (const familyKey of familyKeys) {
     const candidates = (membersByFamily.get(familyKey) ?? [])
       .filter((member) => member.assignmentEligible && !selectedWordIds.has(member.canonicalWordId) &&
+        (!practiceFamilyKey || member.baseFamilyKey !== practiceFamilyKey || member.complexityLevel !== null) &&
         (baseLedSemantics || member.memberRole === "base" || member.memberRole === "transfer"))
       .sort((a, b) => (a.complexityLevel ?? Number.MAX_SAFE_INTEGER) - (b.complexityLevel ?? Number.MAX_SAFE_INTEGER) || a.canonicalWordId.localeCompare(b.canonicalWordId));
     transferCandidatesByFamily.set(familyKey, candidates);
@@ -253,10 +254,14 @@ export function selectBaseWordFamilyLesson(
     slots.push({ canonicalWordId: candidate.member.canonicalWordId, provenance: "transfer", assignmentRole: "generated_family_practice", learnerProvenance: "generated_family_practice", learningItemId: null, baseFamilyKey: candidate.familyKey, complexityLevel: candidate.member.complexityLevel });
   }
 
+  if (practiceFamilyKey && !slots.some(slot => slot.baseFamilyKey === practiceFamilyKey &&
+      (membersByFamily.get(practiceFamilyKey) ?? []).some(member => member.canonicalWordId === slot.canonicalWordId && member.memberRole !== "base")))
+    return empty(["selected_family_missing_transfer_word"]);
+
   const guidedFamilySections = familyKeys.map((familyKey) => {
     const targetIds = selectedAuthentic.filter((item) => authenticFamilyByItem.get(item.learningItemId) === familyKey).map((item) => item.canonicalWordId);
     const independentIds = slots.filter((slot) => slot.baseFamilyKey === familyKey).map((slot) => slot.canonicalWordId);
-    const members = (membersByFamily.get(familyKey) ?? []).slice().sort((a, b) => {
+    const members = (membersByFamily.get(familyKey) ?? []).filter(member => !practiceFamilyKey || familyKey !== practiceFamilyKey || fitsWindow(complexityWindow, member.complexityLevel)).slice().sort((a, b) => {
       const rank = (member: BaseWordFamilyMemberFact) => member.memberRole === "base" ? 0 : independentIds.includes(member.canonicalWordId) ? 1 : targetIds.includes(member.canonicalWordId) ? 2 : 3;
       return rank(a) - rank(b) || a.canonicalWordId.localeCompare(b.canonicalWordId);
     });
@@ -290,5 +295,31 @@ export function selectBaseWordFamilyLesson(
   const deferredAuthenticLearningItemIds = uniqueAuthenticItems
     .filter((item) => !selectedLearningItemIds.has(item.learningItemId))
     .map((item) => item.learningItemId);
-  return { baseFamilyKeys: familyKeys, guidedFamilySections: cappedSections, slots, deferredAuthenticLearningItemIds, skipReasons: [], complexityWindow };
+  return { ...(practiceFamilyKey ? { familySelectionPolicyVersion: BASE_WORD_PRACTICE_FAMILY_POLICY } : {}), baseFamilyKeys: familyKeys, guidedFamilySections: cappedSections, slots, deferredAuthenticLearningItemIds, skipReasons: [], complexityWindow };
+  };
+  // Preserve the existing two-real-family selection and its exact slot order.
+  let primaryResult: BaseWordFamilySelectionResult | null = null;
+  if (selectedPair) {
+    primaryResult = assemble([selectedPair[0], selectedPair[2]],
+      new Map([[selectedPair[0].learningItemId, selectedPair[1]], [selectedPair[2].learningItemId, selectedPair[3]]]),
+      [selectedPair[1], selectedPair[3]]);
+    if (!primaryResult.skipReasons.length) return primaryResult;
+  }
+  if (allowPractice) {
+    for (const target of eligibleAuthenticItems) {
+      for (const targetFamily of eligibleFamilies(target)) {
+        const targetBaseIds = new Set((membersByFamily.get(targetFamily) ?? []).filter(m => m.memberRole === "base").map(m => m.canonicalWordId));
+        for (const practiceFamily of [...approvedFamilies].sort()) {
+          const members = membersByFamily.get(practiceFamily) ?? [];
+          if (practiceFamily === targetFamily || eligibleAuthenticItems.some(item => eligibleFamilies(item).includes(practiceFamily)) ||
+              !members.some(m => m.memberRole === "base" && m.assignmentEligible && m.complexityLevel !== null) ||
+              members.some(m => m.memberRole === "base" && targetBaseIds.has(m.canonicalWordId)) ||
+              (allowedPairs && !allowedPairs.has([targetFamily, practiceFamily].sort().join("\u0000")))) continue;
+          const fallback = assemble([target], new Map([[target.learningItemId, targetFamily]]), [targetFamily, practiceFamily], practiceFamily);
+          if (!fallback.skipReasons.length) return fallback;
+        }
+      }
+    }
+  }
+  return primaryResult ?? empty(["two_distinct_authentic_families_required"]);
 }

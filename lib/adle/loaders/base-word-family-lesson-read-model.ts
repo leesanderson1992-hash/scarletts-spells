@@ -11,6 +11,7 @@ import type {
   BaseWordFamilySnapshotWord,
 } from "../morphology/base-word-family-payload";
 import type { ActivatedBaseWordReleaseAuthority } from "../curriculum-release-activation";
+import { BASE_WORD_PRACTICE_FAMILY_POLICY } from "../base-word-family-policy";
 import {
   baseWordFamilyAuthorityAppliesToMicroSkill,
   baseWordFamilyMemberAppliesToMicroSkill,
@@ -20,6 +21,7 @@ import { baseWordMemberSelectable } from "../base-word-regularity";
 type Client = SupabaseClient;
 
 export interface BaseWordFamilyReadModelRequest {
+  familySelectionPolicyVersion?: typeof BASE_WORD_PRACTICE_FAMILY_POLICY;
   dictationSeed?: string;
   microSkillKey: string;
   contentVersion: string;
@@ -150,7 +152,7 @@ export async function loadBaseWordFamilyLessonReadModel(
   client: Client,
   request: BaseWordFamilyReadModelRequest,
 ): Promise<BaseWordFamilyLessonReadModel | null> {
-  if (request.authenticTargets.length !== 2 || request.sections.length < 1 || request.sections.length > 2 || request.independentSlots.length !== 6) return null;
+  if (request.authenticTargets.length !== (request.familySelectionPolicyVersion === BASE_WORD_PRACTICE_FAMILY_POLICY ? 1 : 2) || request.sections.length < 1 || request.sections.length > 2 || request.independentSlots.length !== 6) return null;
   const familyKeys = request.sections.map((section) => section.baseFamilyKey);
   if (new Set(familyKeys).size !== familyKeys.length) return null;
   if (request.releaseAuthority) {
@@ -205,6 +207,7 @@ export async function loadBaseWordFamilyLessonReadModel(
       });
     }
     return {
+      ...(request.familySelectionPolicyVersion ? { familySelectionPolicyVersion: request.familySelectionPolicyVersion } : {}),
       microSkillKey: request.microSkillKey,
       contentVersion: request.contentVersion,
       authenticTargets: request.authenticTargets,

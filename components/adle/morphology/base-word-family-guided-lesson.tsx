@@ -1,5 +1,7 @@
 "use client";
 
+import { baseWordFamilyCleaveTargets } from "@/lib/adle/morphology/base-word-family-payload";
+
 import { LESSON_ACTIVITY_COPY } from "@/lib/adle/lesson-activity-copy";
 
 import { useEffect, useState } from "react";
@@ -34,7 +36,7 @@ const INITIAL: BaseWordFamilyResumeState = {
 function guideBeat(stage: BaseWordFamilyResumeState["stage"]): GuideBeatV1 {
   const copy: Record<BaseWordFamilyResumeState["stage"], { say: string; goal: string; waitFor: string }> = {
     intro: { say: "Let’s use a familiar base word to unlock a whole family of words.", goal: "Learn the base-word strategy", waitFor: "your next step" },
-    families: { say: "Tap the word from your writing and watch its family appear.", goal: "Meet a word family", waitFor: "a family reveal" },
+    families: { say: "Tap the word card and watch its family appear.", goal: "Meet a word family", waitFor: "a family reveal" },
     cleave: { say: "Use the cleaver to find where the meaningful word parts join.", goal: "Find the base inside the word", waitFor: "the correct split" },
     word_sums: { say: "Build the word that matches the meaning. Each tile is a useful word part.", goal: "Build word sums", waitFor: "a completed word" },
     controlled: { say: "Now the word hides. Use the base word to help you remember its spelling.", goal: "Remember six words", waitFor: "your independent spelling" },
@@ -114,7 +116,7 @@ export function BaseWordFamilyGuidedLesson(props: {
         contractVersion: 1,
         label: `Split ${index + 1}`,
         createProps: ({ complete }) => ({
-          word: guidedWords.find((word) => word.canonicalWordId === props.payload.authenticTargets[index].canonicalWordId),
+          word: guidedWords.find((word) => word.canonicalWordId === baseWordFamilyCleaveTargets(props.payload)[index].canonicalWordId),
           cuts: state.cleaveCuts,
           misses: state.cleaveMisses,
           onCutsChange: (wordId: string, cuts: number[]) => update({ cleaveCuts: { ...state.cleaveCuts, [wordId]: cuts }, cleaveStep: cuts.length }),
@@ -181,10 +183,10 @@ function baseWordResumeStage(stageId: FirstImpressionStageId): Partial<BaseWordF
 
 function FamilyReveal(props: { section: BaseWordFamilyLessonSnapshotV1["familySections"][number]; number: number; total: number; onNext: () => void }) {
   const [revealed, setRevealed] = useState(false);
-  const target = props.section.guidedWords.find((word) => props.section.authenticTargetWordIds.includes(word.canonicalWordId))!;
+  const target = props.section.guidedWords.find((word) => props.section.authenticTargetWordIds.includes(word.canonicalWordId)) ?? props.section.baseWord;
   return <section className="grid gap-5 text-center" aria-labelledby={`family-${props.section.baseFamilyKey}`}>
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">Meet your words · family {props.number} of {props.total}</p>
-    <h2 id={`family-${props.section.baseFamilyKey}`} className="text-3xl font-black text-white">This word came from your writing</h2>
+    <h2 id={`family-${props.section.baseFamilyKey}`} className="text-3xl font-black text-white">{props.section.authenticTargetWordIds.length ? "This word came from your writing" : "Explore another word family"}</h2>
     <button type="button" onClick={() => setRevealed(true)} aria-expanded={revealed} className="group mx-auto grid min-h-32 min-w-56 place-items-center rounded-[2rem] border-4 border-amber-200 bg-amber-100 px-7 py-5 text-3xl font-black text-amber-950 shadow-[0_16px_0_rgba(146,64,14,.25)] transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300">
       <span className="text-xs font-black uppercase tracking-[.16em] text-amber-800">Tap to open</span><span>{target.displayWord}</span>
     </button>

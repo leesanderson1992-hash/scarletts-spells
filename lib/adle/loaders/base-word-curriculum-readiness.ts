@@ -177,7 +177,7 @@ export async function loadBaseWordCurriculumReadinessFacts(params: {
     const childSkillKey = `${item.childId}\u0000${item.microSkillKey}`;
     if (payloadByChildSkill.has(childSkillKey)) continue;
     const activated = projectedBySkill.get(item.microSkillKey);
-    const selection = selectBaseWordFamilyLesson(item.childId, item.microSkillKey, { familyAuthoritySchemaVersion: activated?.authority.family.schemaVersion, learningItems: activeItems, families, members });
+    const selection = selectBaseWordFamilyLesson(item.childId, item.microSkillKey, { allowReviewedPracticeFamily: true, familyAuthoritySchemaVersion: activated?.authority.family.schemaVersion, learningItems: activeItems, families, members });
     if (selection.skipReasons.length > 0) {
       payloadByChildSkill.set(childSkillKey, null);
       continue;
@@ -191,6 +191,7 @@ export async function loadBaseWordCurriculumReadinessFacts(params: {
         microSkillKey: item.microSkillKey,
         contentVersion: activated.authority.teachingContent.contentVersion,
         releaseAuthority: activated.authority,
+        familySelectionPolicyVersion: selection.familySelectionPolicyVersion,
         authenticTargets: selection.slots.filter((slot) => slot.assignmentRole === "primary_authentic_target").map((slot) => ({
           canonicalWordId: slot.canonicalWordId, learningItemId: slot.learningItemId!, sourceRef: activeItems.find((candidate) => candidate.learningItemId === slot.learningItemId)?.sourceRef ?? "",
         })),

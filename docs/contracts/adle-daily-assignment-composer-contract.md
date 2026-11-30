@@ -183,6 +183,26 @@ Rules:
 - no completion path may reinterpret the snapshot as proficiency or reward
   authority.
 
+## Base Word reviewed practice-family fallback (30 November 2026)
+
+Owner-approved policy `base_word_reviewed_practice_family_v1` preserves the
+existing preference for two families with genuine queued targets. When that
+cannot form a complete lesson, current family-authority v2 may pair one eligible
+authentic family with a different, fully reviewed published practice family.
+Keep six distinct independent words, two family sections, eighteen activity
+bindings, regularity, source/skill vetoes, reviewed morphology and content,
+known practice-word complexity, and the existing adjacent complexity window.
+The practice family must use a distinct canonical base, have a derived guided
+cleave target, and carry no invented learning-item or misspelling lineage.
+
+Freeze this policy and the selected words/families in the assignment. Preserve
+unselected authentic needs in the queue. Practice words retain generated
+practice provenance; normal taught-word scheduling and learner-item transitions
+apply only to genuinely learner-backed slots. Existing transfer-miss rules
+remain unchanged. Missing content, invalid releases, ownership failures and
+unavailable compatible families still fail closed. Historical snapshots without
+this explicit marker retain their original two-authentic-target contract.
+
 ## Canonical-intake boundary
 
 ### Comparative/superlative selection v1 (2026-09-29)

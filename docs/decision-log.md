@@ -1,5 +1,15 @@
 # Decision Log
 
+## 30 November 2026 — Base Word reviewed practice-family fallback
+
+The owner approves retaining two queued-target families as the first choice,
+with one queued-target family plus a suitable reviewed practice family as a
+fallback. Freeze the choice; do not invent misspelling history or consume
+unselected needs. The owning rule is the Base Word fallback section in
+[the composer contract](contracts/adle-daily-assignment-composer-contract.md).
+This decision authorises implementation; verified release evidence is separate.
+
+
 ## 2026-10-15 — Reviewed Teaching Dictionary to ADLE launch
 
 The owner approved the compact word workspace and route-level launch flow. Save records exact content review; Launch releases the complete compiler-checked group to the normal scheduler. Written syllable division remains separate from morphology. Native homophone/comparative dictation keeps paired passages and gains reviewed group variations. Active globally released routes use `all_eligible`; queue thresholds and scheduling remain authoritative. Schema rollout and controlled Test 2 Preview evidence are tracked in [the implementation receipt](implementation/teaching-dictionary-adle-launch-2026-10-15.md).

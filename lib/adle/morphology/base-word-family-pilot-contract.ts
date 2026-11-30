@@ -1,3 +1,4 @@
+import { baseWordFamilyCleaveTargets } from "./base-word-family-payload";
 import type { BaseWordFamilyLessonSnapshotV1 } from "./base-word-family-payload";
 import { validateBaseWordFamilyLessonSnapshot } from "./base-word-family-payload";
 
@@ -30,7 +31,7 @@ export function baseWordFamilyPilotBindingSpecs(payload: BaseWordFamilyLessonSna
   return [
     { binding: "strategy-intro", sectionKey: "lesson_intro", templateKey: "MICRO_READ_ONLY_INTRO", canonicalWordId: null, targetWord: null },
     ...payload.familySections.map((section) => ({ binding: `family-reveal-${section.baseFamilyKey}`, sectionKey: "guided_practice" as const, templateKey: "MOR_BASE_FAMILY_REVEAL", canonicalWordId: null, targetWord: null })),
-    ...payload.authenticTargets.map((target) => ({ binding: `cleave-${target.canonicalWordId}`, sectionKey: "guided_practice" as const, templateKey: "MOR_STRIP_BUILD", canonicalWordId: target.canonicalWordId, targetWord: payload.independentWords.find((word) => word.canonicalWordId === target.canonicalWordId)?.displayWord ?? null })),
+    ...baseWordFamilyCleaveTargets(payload).map((target) => ({ binding: `cleave-${target.canonicalWordId}`, sectionKey: "guided_practice" as const, templateKey: "MOR_STRIP_BUILD", canonicalWordId: target.canonicalWordId, targetWord: payload.independentWords.find((word) => word.canonicalWordId === target.canonicalWordId)?.displayWord ?? null })),
     { binding: "word-sum-builder", sectionKey: "guided_practice", templateKey: "MOR_BUILD_WORD", canonicalWordId: null, targetWord: null },
     ...payload.independentWords.map((word) => ({ binding: `controlled-${word.canonicalWordId}`, sectionKey: "lesson_production" as const, templateKey: "CONTROLLED_SPELLING", canonicalWordId: word.canonicalWordId, targetWord: word.displayWord })),
     ...payload.independentWords.map((word) => ({ binding: `dictation-${word.canonicalWordId}`, sectionKey: "lesson_dictation" as const, templateKey: "DICTATION_NO_IMAGE", canonicalWordId: word.canonicalWordId, targetWord: word.displayWord })),

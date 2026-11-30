@@ -1,3 +1,4 @@
+import { baseWordFamilyCleaveTargets } from "../morphology/base-word-family-payload";
 import { isLatinRootSnapshotV3, validateLatinRootSnapshotV3 } from "../morphology/latin-root-snapshot";
 import { canonicalSnapshotJson, fingerprintSnapshotValue } from "./canonical-fingerprint";
 import {
@@ -438,7 +439,7 @@ function validatePrefixOrBaseSnapshot(value: Record<string, unknown>, context: S
     if (new Set(ids).size !== ids.length || snapshot.activities.some((activity, index) => activity.order !== index + 1)) blockers.push(blocker("malformed_specialist_snapshot_v3"));
     const expectedIds = prefix
       ? (() => { const runtime = (snapshot as CompiledDynamicPrefixSpecialistSnapshotV3).payload.resolvedLesson.runtimePayload; return ["teaching-pages", "discover", "split", ...(runtime.activities.some((entry) => entry.type === "meaning_sort") ? ["meaning"] : []), "build", "cover", "dictation", "lesson-reflection"]; })()
-      : (() => { const source = (snapshot as CompiledBaseWordSpecialistSnapshotV3).payload.resolvedLesson.sourcePayload; return ["teaching-pages", ...source.familySections.map((section) => `family-${section.baseFamilyKey}`), ...source.authenticTargets.map((target) => `cleave-${target.canonicalWordId}`), "word-sums", "cover", "dictation", "lesson-reflection"]; })();
+      : (() => { const source = (snapshot as CompiledBaseWordSpecialistSnapshotV3).payload.resolvedLesson.sourcePayload; return ["teaching-pages", ...source.familySections.map((section) => `family-${section.baseFamilyKey}`), ...baseWordFamilyCleaveTargets(source).map((target) => `cleave-${target.canonicalWordId}`), "word-sums", "cover", "dictation", "lesson-reflection"]; })();
     if (canonicalSnapshotJson(ids) !== canonicalSnapshotJson(expectedIds)) blockers.push(blocker("specialist_payload_mismatch"));
     for (const activity of snapshot.activities) {
       const key = `${activity.canonical.concept}.${activity.canonical.mode}@${activity.canonical.contractVersion}`;

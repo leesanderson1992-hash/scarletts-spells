@@ -1,4 +1,5 @@
 import type { ActivityTemplateKey } from "./activity-template-registry";
+import { BASE_WORD_PRACTICE_FAMILY_POLICY } from "./base-word-family-policy";
 
 /** Only routes with an application consumer may be activated by this PR. */
 export type AdleLessonRouteKey = "base_word_family_v1";
@@ -37,6 +38,7 @@ export interface AdleCurriculumReadinessResult {
 }
 
 export interface AdleLessonRouteReadinessInput {
+  familySelectionPolicyVersion?: typeof BASE_WORD_PRACTICE_FAMILY_POLICY;
   microSkillKey: string;
   payloadVersion: number;
   authenticTargetCount: number;
@@ -65,6 +67,7 @@ function define(value: Omit<AdleLessonRouteDefinition, "validateReadiness">): Ad
     ...value,
     validateReadiness: (input) => {
       const blockers: AdleCurriculumReadinessResult["blockers"] = [];
+      const practice = input.familySelectionPolicyVersion === BASE_WORD_PRACTICE_FAMILY_POLICY;
       if (!value.payloadVersions.includes(input.payloadVersion)) {
         blockers.push({ reason: "route_payload_version_unsupported", evidence: { payloadVersion: input.payloadVersion } });
       }
@@ -73,13 +76,13 @@ function define(value: Omit<AdleLessonRouteDefinition, "validateReadiness">): Ad
       }
       if (!input.sharedCurriculumComplete) blockers.push({ reason: "missing_shared_curriculum", evidence: {} });
       if (!input.routeCurriculumComplete) blockers.push({ reason: "missing_route_curriculum", evidence: {} });
-      if (input.authenticTargetCount < value.authenticTargets.min || input.authenticTargetCount > value.authenticTargets.max) {
+      if (input.authenticTargetCount < (practice ? 1 : value.authenticTargets.min) || input.authenticTargetCount > (practice ? 1 : value.authenticTargets.max)) {
         blockers.push({ reason: "invalid_authentic_target_count", evidence: { authenticTargetCount: input.authenticTargetCount } });
       }
       if (input.practiceWordCount < value.practiceWords.min || input.practiceWordCount > value.practiceWords.max) {
         blockers.push({ reason: "invalid_word_count", evidence: { practiceWordCount: input.practiceWordCount } });
       }
-      if (input.transferWordCount < value.transferWords.min || input.transferWordCount > value.transferWords.max) {
+      if (input.transferWordCount < (practice ? 5 : value.transferWords.min) || input.transferWordCount > (practice ? 5 : value.transferWords.max)) {
         blockers.push({ reason: "invalid_transfer_word_count", evidence: { transferWordCount: input.transferWordCount } });
       }
       return { status: blockers.length === 0 ? "ready" : "blocked", blockers };

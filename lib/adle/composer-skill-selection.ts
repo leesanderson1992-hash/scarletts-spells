@@ -109,6 +109,7 @@ export function selectPartTwoSkill(facts: SkillSelectionFacts): SkillSelectionRe
     [...clusters.entries()]
       .filter(([skill, items]) => !homophoneInReview.has(skill) &&
         (skill !== LATIN_ROOT_SKILL && items.length >= MIN_SELECTABLE_ITEMS ||
+          (skill === "D4_MOR_BASE_WORDS_IDENTIFY_BASE" && items.some(item => item.sourceKind === "verified_misspelling")) ||
           (skill === LATIN_ROOT_SKILL && items.some(item => item.sourceKind !== "stretch_selection")) ||
           (getHomophoneLesson(skill) !== null && items.length === 1 &&
             facts.homophoneThresholdMetSkillKeys?.has(skill) === true)))
