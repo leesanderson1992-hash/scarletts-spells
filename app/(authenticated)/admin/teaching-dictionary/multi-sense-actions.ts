@@ -1,4 +1,5 @@
 "use server";
+import {greekRootReferenceImportIssue} from "@/lib/teaching-dictionary-manager/greek-root-content-prefill";
 import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
 import {greekRootApprovedWorkbookFamily} from "@/lib/teaching-dictionary-manager/greek-root-lesson-bulk-review";
 
@@ -135,6 +136,8 @@ export async function importReviewedMultiSenseCsv(
   let alreadyApproved = 0;
   for (const entry of entries) {
     const { word, rows, error } = entry;
+    const referenceIssue=workbook&&isGreekRootReviewSkill(skill)?greekRootReferenceImportIssue(word):null;
+    if(referenceIssue){issues.push({word,rows,reason:referenceIssue});continue;}
     let bundle = entry.bundle;
     if (!bundle) {
       issues.push({ word, rows, reason: error ?? "Check the word facts." });

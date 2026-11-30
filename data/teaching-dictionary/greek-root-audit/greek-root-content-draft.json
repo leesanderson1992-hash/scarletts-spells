@@ -1,0 +1,4513 @@
+{
+  "schemaVersion": 1,
+  "status": "blue_editorial_draft_not_canonical_approval",
+  "baseMainSha": "3234f6739bada378a01a516d71edb6900461431f",
+  "standardisationRule": "One gloss per typed form and meaning bin. Homographs keep distinct bins. Approved whole-word meanings, IPA and sentences are preserved; normalised part glosses are an owner-directed display draft, not a reissue of exact-byte approval.",
+  "registryObservedAt": "2026-11-30T21:19:54.594Z",
+  "standards": [
+    {
+      "key": "R:anthrop",
+      "kind": "root",
+      "form": "anthrop",
+      "gloss": "human/mankind",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:aster",
+      "kind": "root",
+      "form": "aster",
+      "gloss": "star",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:astr",
+      "kind": "root",
+      "form": "astr",
+      "gloss": "star",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:biblio",
+      "kind": "root",
+      "form": "biblio",
+      "gloss": "book",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:bio",
+      "kind": "root",
+      "form": "bio",
+      "gloss": "Life",
+      "source": "owner target/direction",
+      "status": "reviewed_family_meaning",
+      "familyKey": "bio_bound_root_base_family"
+    },
+    {
+      "key": "R:cardi",
+      "kind": "root",
+      "form": "cardi",
+      "gloss": "heart",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:chron",
+      "kind": "root",
+      "form": "chron",
+      "gloss": "time",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:dem",
+      "kind": "root",
+      "form": "dem",
+      "gloss": "people",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:derm",
+      "kind": "root",
+      "form": "derm",
+      "gloss": "skin",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:dermat",
+      "kind": "root",
+      "form": "dermat",
+      "gloss": "skin",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:dynam",
+      "kind": "root",
+      "form": "dynam",
+      "gloss": "power/force",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:geo",
+      "kind": "root",
+      "form": "geo",
+      "gloss": "Earth",
+      "source": "owner target/direction",
+      "status": "reviewed_family_meaning",
+      "familyKey": "geo_bound_root_base_family"
+    },
+    {
+      "key": "R:hydr",
+      "kind": "root",
+      "form": "hydr",
+      "gloss": "water",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:lith",
+      "kind": "root",
+      "form": "lith",
+      "gloss": "stone",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:morph",
+      "kind": "root",
+      "form": "morph",
+      "gloss": "form/shape",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:neur",
+      "kind": "root",
+      "form": "neur",
+      "gloss": "nerve",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:path-feeling",
+      "kind": "root",
+      "form": "path",
+      "gloss": "feeling",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:path-disease",
+      "kind": "root",
+      "form": "path",
+      "gloss": "disease",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:phil",
+      "kind": "root",
+      "form": "phil",
+      "gloss": "love",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:phon",
+      "kind": "root",
+      "form": "phon",
+      "gloss": "Sound, voice",
+      "source": "owner target/direction",
+      "status": "reviewed_family_meaning",
+      "familyKey": "phon_bound_root_base_family"
+    },
+    {
+      "key": "R:phone",
+      "kind": "root",
+      "form": "phone",
+      "gloss": "Sound, voice",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:psych",
+      "kind": "root",
+      "form": "psych",
+      "gloss": "Mind, soul",
+      "source": "owner target/direction",
+      "status": "reviewed_family_meaning",
+      "familyKey": "psych_root_root_base_family"
+    },
+    {
+      "key": "R:therm",
+      "kind": "root",
+      "form": "therm",
+      "gloss": "Heat",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:graph",
+      "kind": "root",
+      "form": "graph",
+      "gloss": "Write, record",
+      "source": "owner target/direction",
+      "status": "reviewed_family_meaning",
+      "familyKey": "graph_root_graph_root_write_base_family"
+    },
+    {
+      "key": "R:photo",
+      "kind": "root",
+      "form": "photo",
+      "gloss": "Light",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:meter",
+      "kind": "root",
+      "form": "meter",
+      "gloss": "measure",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:phys",
+      "kind": "root",
+      "form": "phys",
+      "gloss": "Nature or body",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:polit",
+      "kind": "root",
+      "form": "polit",
+      "gloss": "citizen or city-state",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:cycle",
+      "kind": "root",
+      "form": "cycle",
+      "gloss": "Wheel; circle",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:chem",
+      "kind": "root",
+      "form": "chem",
+      "gloss": "chemical substances",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:techn",
+      "kind": "root",
+      "form": "techn",
+      "gloss": "Skill, craft",
+      "source": "owner target/direction",
+      "status": "reviewed_family_meaning",
+      "familyKey": "techn_root_root_base_family"
+    },
+    {
+      "key": "R:log",
+      "kind": "root",
+      "form": "log",
+      "gloss": "study/science",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:iatr",
+      "kind": "root",
+      "form": "iatr",
+      "gloss": "Medicine, treatment",
+      "source": "owner target/direction",
+      "status": "reviewed_family_meaning",
+      "familyKey": "iatr_root_root_base_family"
+    },
+    {
+      "key": "R:gram",
+      "kind": "root",
+      "form": "gram",
+      "gloss": "written record",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:harmon",
+      "kind": "root",
+      "form": "harmon",
+      "gloss": "harmony",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:stat",
+      "kind": "root",
+      "form": "stat",
+      "gloss": "stand; stay",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:gon",
+      "kind": "root",
+      "form": "gon",
+      "gloss": "angle",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:logue",
+      "kind": "root",
+      "form": "logue",
+      "gloss": "speech; word",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:phragm",
+      "kind": "root",
+      "form": "phragm",
+      "gloss": "partition",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:vis",
+      "kind": "root",
+      "form": "vis",
+      "gloss": "to see",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "R:soci",
+      "kind": "root",
+      "form": "soci",
+      "gloss": "Companion",
+      "source": "owner target/direction",
+      "status": "owner_directed_or_sourced_root_proposal"
+    },
+    {
+      "key": "P:epi",
+      "kind": "prefix",
+      "form": "epi",
+      "gloss": "on or upon",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:hypo",
+      "kind": "prefix",
+      "form": "hypo",
+      "gloss": "below",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:de",
+      "kind": "prefix",
+      "form": "de",
+      "gloss": "remove or undo",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "reviewed_affix_registry"
+    },
+    {
+      "key": "P:mega",
+      "kind": "prefix",
+      "form": "mega",
+      "gloss": "large",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:mono",
+      "kind": "prefix",
+      "form": "mono",
+      "gloss": "one",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:palaeo",
+      "kind": "prefix",
+      "form": "palaeo",
+      "gloss": "ancient",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:a",
+      "kind": "prefix",
+      "form": "a",
+      "gloss": "not; without",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:meta",
+      "kind": "prefix",
+      "form": "meta",
+      "gloss": "change",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:poly",
+      "kind": "prefix",
+      "form": "poly",
+      "gloss": "many",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:em",
+      "kind": "prefix",
+      "form": "em",
+      "gloss": "in",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:sym",
+      "kind": "prefix",
+      "form": "sym",
+      "gloss": "together",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:tele",
+      "kind": "prefix",
+      "form": "tele",
+      "gloss": "Far, at a distance",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "reviewed_affix_registry"
+    },
+    {
+      "key": "P:dia",
+      "kind": "prefix",
+      "form": "dia",
+      "gloss": "through; across; between",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:bi",
+      "kind": "prefix",
+      "form": "bi",
+      "gloss": "two",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:uni",
+      "kind": "prefix",
+      "form": "uni",
+      "gloss": "one",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:auto",
+      "kind": "prefix",
+      "form": "auto",
+      "gloss": "self; by itself",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "P:anti",
+      "kind": "prefix",
+      "form": "anti",
+      "gloss": "against",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "reviewed_affix_registry"
+    },
+    {
+      "key": "P:caco",
+      "kind": "prefix",
+      "form": "caco",
+      "gloss": "bad; unpleasant",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:ic",
+      "kind": "suffix",
+      "form": "ic",
+      "gloss": "relating to",
+      "source": "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:al",
+      "kind": "suffix",
+      "form": "al",
+      "gloss": "relating to",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "reviewed_affix_registry"
+    },
+    {
+      "key": "S:ian",
+      "kind": "suffix",
+      "form": "ian",
+      "gloss": "a person skilled in",
+      "source": "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:ist",
+      "kind": "suffix",
+      "form": "ist",
+      "gloss": "a person who specialises in",
+      "source": "docs/implementation/greek-root-mat-phys-polit-cycle-chem-directions-2026-11-30.json",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:ist-participant",
+      "kind": "suffix",
+      "form": "ist",
+      "gloss": "a person who practises or supports",
+      "source": "https://www.collinsdictionary.com/dictionary/english/ist",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:s",
+      "kind": "suffix",
+      "form": "s",
+      "gloss": "more than one",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "reviewed_affix_registry"
+    },
+    {
+      "key": "S:s-field",
+      "kind": "suffix",
+      "form": "s",
+      "gloss": "names a field or activity",
+      "source": "owner requested shared field/discipline meaning bin; distinct from plural s",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:y",
+      "kind": "suffix",
+      "form": "y",
+      "gloss": "noun-forming",
+      "source": "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:nomy",
+      "kind": "suffix",
+      "form": "nomy",
+      "gloss": "a system of knowledge or study",
+      "source": "https://www.merriam-webster.com/dictionary/-nomy",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:oid",
+      "kind": "suffix",
+      "form": "oid",
+      "gloss": "like or resembling",
+      "source": "https://www.merriam-webster.com/dictionary/-oid",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:ac",
+      "kind": "suffix",
+      "form": "ac",
+      "gloss": "relating to",
+      "source": "https://www.merriam-webster.com/dictionary/-ac",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:er",
+      "kind": "suffix",
+      "form": "er",
+      "gloss": "person who",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "reviewed_affix_registry"
+    },
+    {
+      "key": "S:cracy",
+      "kind": "suffix",
+      "form": "cracy",
+      "gloss": "rule or government",
+      "source": "https://www.merriam-webster.com/dictionary/-cracy",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:itis",
+      "kind": "suffix",
+      "form": "itis",
+      "gloss": "inflammation",
+      "source": "https://www.merriam-webster.com/dictionary/-itis",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:ite",
+      "kind": "suffix",
+      "form": "ite",
+      "gloss": "to name a person, rock, chemical, or substance",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "reviewed_affix_registry"
+    },
+    {
+      "key": "S:ate",
+      "kind": "suffix",
+      "form": "ate",
+      "gloss": "make or cause",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "reviewed_affix_registry"
+    },
+    {
+      "key": "S:ous",
+      "kind": "suffix",
+      "form": "ous",
+      "gloss": "full of or having",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "reviewed_affix_registry"
+    },
+    {
+      "key": "S:osis",
+      "kind": "suffix",
+      "form": "osis",
+      "gloss": "a condition or process",
+      "source": "https://www.merriam-webster.com/dictionary/-osis",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:ia",
+      "kind": "suffix",
+      "form": "ia",
+      "gloss": "a condition",
+      "source": "https://www.merriam-webster.com/dictionary/-ia",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:ry",
+      "kind": "suffix",
+      "form": "ry",
+      "gloss": "practice or occupation",
+      "source": "https://www.collinsdictionary.com/dictionary/english/ery",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:ally",
+      "kind": "suffix",
+      "form": "ally",
+      "gloss": "in a certain way",
+      "source": "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "S:ity",
+      "kind": "suffix",
+      "form": "ity",
+      "gloss": "the state or quality of being",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "reviewed_affix_registry"
+    },
+    {
+      "key": "S:ion",
+      "kind": "suffix",
+      "form": "ion",
+      "gloss": "the action, process or result of",
+      "source": "greek-root-content-affix-registry.json",
+      "status": "reviewed_affix_registry"
+    },
+    {
+      "key": "C:o",
+      "kind": "connector",
+      "form": "o",
+      "gloss": "links the word parts",
+      "source": "owner target/direction",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:aristocrat",
+      "kind": "base",
+      "form": "aristocrat",
+      "gloss": "A person who belongs to a powerful or wealthy upper class.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:asterisk",
+      "kind": "base",
+      "form": "asterisk",
+      "gloss": "A star-shaped mark that points to a note.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:autocrat",
+      "kind": "base",
+      "form": "autocrat",
+      "gloss": "A ruler who makes decisions without sharing power.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:automatic",
+      "kind": "base",
+      "form": "automatic",
+      "gloss": "Working by itself once started, without needing constant control.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:bible",
+      "kind": "base",
+      "form": "Bible",
+      "gloss": "The holy book of the Christian religion.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:bibliophile",
+      "kind": "base",
+      "form": "bibliophile",
+      "gloss": "Someone who loves books and may collect them.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:bureau",
+      "kind": "base",
+      "form": "bureau",
+      "gloss": "an office",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:chronologic",
+      "kind": "base",
+      "form": "chronologic",
+      "gloss": "arranged in time order",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:cycle",
+      "kind": "base",
+      "form": "cycle",
+      "gloss": "To ride a bicycle.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:degradable",
+      "kind": "base",
+      "form": "degradable",
+      "gloss": "able to be broken down",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:diabetes",
+      "kind": "base",
+      "form": "diabetes",
+      "gloss": "An illness that makes it hard for the body to control sugar in the blood.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:diagnosis",
+      "kind": "base",
+      "form": "diagnosis",
+      "gloss": "Finding out what illness or problem someone has.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:disaster",
+      "kind": "base",
+      "form": "disaster",
+      "gloss": "An event that causes great harm or damage.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:dynamo",
+      "kind": "base",
+      "form": "dynamo",
+      "gloss": "A machine that makes electricity.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:electric",
+      "kind": "base",
+      "form": "electric",
+      "gloss": "Powered by electricity.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:epidermis",
+      "kind": "base",
+      "form": "epidermis",
+      "gloss": "The outer layer of skin.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:haemophilia",
+      "kind": "base",
+      "form": "haemophilia",
+      "gloss": "A condition in which bleeding is hard to stop because blood does not clot normally.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:hydraulic",
+      "kind": "base",
+      "form": "hydraulic",
+      "gloss": "Using the pressure of water or another liquid to work.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:meter",
+      "kind": "base",
+      "form": "meter",
+      "gloss": "A measuring device",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:misanthrope",
+      "kind": "base",
+      "form": "misanthrope",
+      "gloss": "A person who strongly dislikes other people.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:mobile",
+      "kind": "base",
+      "form": "mobile",
+      "gloss": "able to move",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:neuron",
+      "kind": "base",
+      "form": "neuron",
+      "gloss": "A nerve cell that carries messages in the body.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:pathetic",
+      "kind": "base",
+      "form": "pathetic",
+      "gloss": "Making someone feel pity or sadness.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:pericardium",
+      "kind": "base",
+      "form": "pericardium",
+      "gloss": "The protective sac of tissue around the heart.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:philosophy",
+      "kind": "base",
+      "form": "philosophy",
+      "gloss": "The study of big questions about life, knowledge and right and wrong.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:phonetic",
+      "kind": "base",
+      "form": "phonetic",
+      "gloss": "Connected with the sounds of speech.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:photo",
+      "kind": "base",
+      "form": "photo",
+      "gloss": "A picture taken using a camera.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:school",
+      "kind": "base",
+      "form": "school",
+      "gloss": "A place where children go to learn.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:symbiosis",
+      "kind": "base",
+      "form": "symbiosis",
+      "gloss": "A close relationship between two different kinds of living thing.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:synchronise",
+      "kind": "base",
+      "form": "synchronise",
+      "gloss": "To make things happen at the same time.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "B:technic",
+      "kind": "base",
+      "form": "technic",
+      "gloss": "The practical skills and methods used in an art or craft.",
+      "source": "selected whole-word draft or preserved English base",
+      "status": "owner_directed_draft"
+    },
+    {
+      "key": "R:physic",
+      "kind": "root",
+      "form": "physic",
+      "gloss": "Nature, natural world",
+      "source": "saved root reference; desired PHYS direction remains separate",
+      "status": "owner_directed_draft"
+    }
+  ],
+  "rows": [
+    {
+      "word": "anthropology",
+      "displayWord": "anthropology",
+      "definition": "The study of people and how they live.",
+      "partOfSpeech": "noun",
+      "sentence": "Anthropology explores how people live around the world.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:anthrop",
+        "C:o",
+        "R:log",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/it/pronuncia/inglese/anthropology",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-anthropology"
+      ],
+      "ipa": "/\u02cc\u00e6n.\u03b8r\u0259\u02c8p\u0252l.\u0259.d\u0292i/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 0
+    },
+    {
+      "word": "anthropomorphic",
+      "displayWord": "anthropomorphic",
+      "definition": "Giving an animal or object human looks or behaviour.",
+      "partOfSpeech": "adjective",
+      "sentence": "The anthropomorphic rabbit wore a blue coat.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:anthrop",
+        "C:o",
+        "R:morph",
+        "S:ic"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english/anthropomorphic",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-anthropomorphic"
+      ],
+      "ipa": "/\u02cc\u00e6n.\u03b8r\u0259.p\u0259\u02c8m\u0254\u02d0.f\u026ak/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-unstressed-primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "misanthrope",
+      "displayWord": "misanthrope",
+      "definition": "A person who strongly dislikes other people.",
+      "partOfSpeech": "noun",
+      "sentence": "The misanthrope avoided the busy town.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:misanthrope"
+      ],
+      "issues": [
+        "Greek-root target held. MISO hatred and ANTHROP human are historical components; the modern ending and exact forms need review. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://dictionary.cambridge.org/us/dictionary/english/misanthrope?topic=feelings-of-dislike-and-hatred",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-misanthrope"
+      ],
+      "ipa": "/\u02c8m\u026as.\u0259n.\u03b8r\u0259\u028ap/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 1,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "philanthropist",
+      "displayWord": "philanthropist",
+      "definition": "Someone who gives money to help people.",
+      "partOfSpeech": "noun",
+      "sentence": "The philanthropist paid for our new library.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:phil",
+        "R:anthrop",
+        "S:ist-participant"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english/philanthropist",
+        "owner target/direction",
+        "https://www.collinsdictionary.com/dictionary/english/ist"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-philanthropist"
+      ],
+      "ipa": "/f\u026a\u02c8l\u00e6n.\u03b8r\u0259.p\u026ast/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "asterisk",
+      "displayWord": "asterisk",
+      "definition": "A star-shaped mark (*) that points to a note.",
+      "partOfSpeech": "noun",
+      "sentence": "An asterisk marks the extra note.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:asterisk"
+      ],
+      "issues": [
+        "Greek-root target held. ASTER star is supported; the Greek diminutive ISK ending needs a reviewed category and meaning. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://dictionary.cambridge.org/pronunciation/english/asterisk",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-asterisk"
+      ],
+      "ipa": "/\u02c8\u00e6s.t\u0259r.\u026ask/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 1,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "asteroid",
+      "displayWord": "asteroid",
+      "definition": "A small rocky object that travels around the Sun.",
+      "partOfSpeech": "noun",
+      "sentence": "An asteroid travels through space.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:aster",
+        "S:oid"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english/asteroid",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-oid"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-asteroid"
+      ],
+      "ipa": "/\u02c8\u00e6s.t\u0259r.\u0254\u026ad/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "astronomy",
+      "displayWord": "astronomy",
+      "definition": "The study of stars, planets and other things in space.",
+      "partOfSpeech": "noun",
+      "sentence": "We learn about stars in astronomy.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:astr",
+        "C:o",
+        "S:nomy"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english/astronomy",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-nomy"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-astronomy"
+      ],
+      "ipa": "/\u0259\u02c8str\u0252n.\u0259.mi/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 5
+    },
+    {
+      "word": "disaster",
+      "displayWord": "disaster",
+      "definition": "An event that causes great harm or damage.",
+      "partOfSpeech": "noun",
+      "sentence": "The storm caused a disaster in the town.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:disaster"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://dictionary.cambridge.org/pronunciation/english/disaster",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-disaster"
+      ],
+      "ipa": "/d\u026a\u02c8z\u0251\u02d0.st\u0259/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "unstressed-primary-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "bible",
+      "displayWord": "Bible",
+      "definition": "The holy book of the Christian religion.",
+      "partOfSpeech": "noun",
+      "sentence": "We read a story from the Bible.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:bible"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://dictionary.cambridge.org/pronunciation/english/bible",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-bible"
+      ],
+      "ipa": "/\u02c8ba\u026a.b\u0259l/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "primary-unstressed",
+      "targetTokenIndex": 6
+    },
+    {
+      "word": "bibliographer",
+      "displayWord": "bibliographer",
+      "definition": "A person who studies the history and making of books.",
+      "partOfSpeech": "noun",
+      "sentence": "The bibliographer studied how the old book was made.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:biblio",
+        "R:graph",
+        "S:er"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/us/definition/english/bibliographer",
+        "owner target/direction",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-bibliographer"
+      ],
+      "ipa": "/\u02ccb\u026ab.li\u02c8\u0252\u0261.r\u0259.f\u0259/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "bibliography",
+      "displayWord": "bibliography",
+      "definition": "A list of books and articles used to write something.",
+      "partOfSpeech": "noun",
+      "sentence": "I added a bibliography to my project.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:biblio",
+        "R:graph",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english/bibliography",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-bibliography"
+      ],
+      "ipa": "/\u02ccb\u026ab.li\u02c8\u0252\u0261.r\u0259.fi/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 3
+    },
+    {
+      "word": "bibliophile",
+      "displayWord": "bibliophile",
+      "definition": "Someone who loves books and may collect them.",
+      "partOfSpeech": "noun",
+      "sentence": "The bibliophile filled her shelves with books.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:bibliophile"
+      ],
+      "issues": [
+        "Greek-root target held. BIBLIO book is supported; PHILE is a person combining form. Resolve that form and category without inventing a final-e suffix. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english/bibliophile",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-bibliophile"
+      ],
+      "ipa": "/\u02c8b\u026ab.li.\u0259.fa\u026al/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "primary-unstressed-unstressed-unstressed",
+      "targetTokenIndex": 1,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "biodegradable",
+      "displayWord": "biodegradable",
+      "definition": "Able to be broken down naturally by tiny living things.",
+      "partOfSpeech": "adjective",
+      "sentence": "Fruit peel is biodegradable.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:bio",
+        "B:degradable"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/us/dictionary/english/biodegradable",
+        "owner target/direction",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-biodegradable"
+      ],
+      "ipa": "/\u02ccba\u026a.\u0259\u028a.d\u026a\u02c8\u0261re\u026a.d\u0259.b\u0259l/",
+      "spokenSyllableCount": 6,
+      "stressPattern": "secondary-unstressed-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 3
+    },
+    {
+      "word": "biology",
+      "displayWord": "biology",
+      "definition": "The study of living things.",
+      "partOfSpeech": "noun",
+      "sentence": "Biology is the study of living things.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:bio",
+        "R:log",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "docs/implementation/greek-root-pilot-package-approval-2026-11-29.json",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T10:48:59.449301+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "The study of living things.",
+        "sentence": "Biology is the study of living things.",
+        "canonicalWordSum": "bio + logy \u2192 biology",
+        "partsWithMeanings": "bio [root, 0:3]: Greek: bios \u2014 \u201clife\u201d. | logy [suffix, 3:7]: the study of",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/ba\u026a\u02c8\u0252l.\u0259.d\u0292i/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 0,
+      "preserveApprovedWholeWordFacts": true
+    },
+    {
+      "word": "biography",
+      "displayWord": "biography",
+      "definition": "A written account of a real person\u2019s life.",
+      "partOfSpeech": "noun",
+      "sentence": "We read a biography of a famous scientist.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:bio",
+        "R:graph",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "docs/implementation/greek-root-pilot-package-approval-2026-11-29.json",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "draft-biography-main"
+      ],
+      "ipa": "/ba\u026a\u02c8\u0252\u0261.r\u0259.fi/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 3,
+      "preserveApprovedWholeWordFacts": true
+    },
+    {
+      "word": "symbiosis",
+      "displayWord": "symbiosis",
+      "definition": "A close relationship between two different kinds of living thing.",
+      "partOfSpeech": "noun",
+      "sentence": "Some plants and fungi live in symbiosis.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:symbiosis"
+      ],
+      "issues": [
+        "Greek-root target held. BIO life is supported. Resolve BIO plus SIS versus BI plus OSIS and its spelling/category; do not create an automatic BI alias. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://dictionary.cambridge.org/us/dictionary/english/symbiosis",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-symbiosis"
+      ],
+      "ipa": "/\u02ccs\u026am.ba\u026a\u02c8\u0259\u028a.s\u026as/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 6,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "cardiac",
+      "displayWord": "cardiac",
+      "definition": "Connected with the heart.",
+      "partOfSpeech": "adjective",
+      "sentence": "The doctor checked the patient's cardiac health.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:cardi",
+        "S:ac"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/pronunciation/english/cardiac",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-ac"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-cardiac"
+      ],
+      "ipa": "/\u02c8k\u0251\u02d0.di.\u00e6k/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 5
+    },
+    {
+      "word": "cardiogram",
+      "displayWord": "cardiogram",
+      "definition": "A picture or recording that shows how the heart is working.",
+      "partOfSpeech": "noun",
+      "sentence": "The doctor looked at the cardiogram.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:cardi",
+        "C:o",
+        "R:gram"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english/cardiogram",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-cardiogram"
+      ],
+      "ipa": "/\u02c8k\u0251\u02d0.di.\u0259.\u0261r\u00e6m/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "primary-unstressed-unstressed-unstressed",
+      "targetTokenIndex": 5
+    },
+    {
+      "word": "cardiology",
+      "displayWord": "cardiology",
+      "definition": "The study and medical care of the heart.",
+      "partOfSpeech": "noun",
+      "sentence": "She studies cardiology to help people with heart problems.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:cardi",
+        "C:o",
+        "R:log",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/pronunciation/english/cardiology",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-cardiology"
+      ],
+      "ipa": "/\u02cck\u0251\u02d0.di\u02c8\u0252l.\u0259.d\u0292i/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "pericardium",
+      "displayWord": "pericardium",
+      "definition": "The protective sac of tissue around the heart.",
+      "partOfSpeech": "noun",
+      "sentence": "The pericardium helps to protect the heart.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:pericardium"
+      ],
+      "issues": [
+        "Greek-root target held. PERI around and CARDI heart are supported; the final UM/IUM anatomical ending needs a reviewed form/category. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english/pericardium",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-pericardium"
+      ],
+      "ipa": "/\u02ccper.\u026a\u02c8k\u0251\u02d0.di.\u0259m/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 1,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "chronic",
+      "displayWord": "chronic",
+      "definition": "Lasting a long time or happening again and again.",
+      "partOfSpeech": "adjective",
+      "sentence": "The nurse helped a patient with chronic pain.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:chron",
+        "S:ic"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/chronic",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-chronic"
+      ],
+      "ipa": "/\u02c8kr\u0252n\u026ak/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "primary-unstressed",
+      "targetTokenIndex": 6
+    },
+    {
+      "word": "chronological",
+      "displayWord": "chronological",
+      "definition": "Arranged in the order that things happened.",
+      "partOfSpeech": "adjective",
+      "sentence": "Put the pictures in chronological order.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:chronologic",
+        "S:al"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/chronological",
+        "https://www.merriam-webster.com/dictionary/chronologic",
+        "selected whole-word draft or preserved English base",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-chronological"
+      ],
+      "ipa": "/\u02cckr\u0252n\u0259\u02c8l\u0252d\u0292\u026akl/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "chronometer",
+      "displayWord": "chronometer",
+      "definition": "A clock or watch that keeps time very accurately.",
+      "partOfSpeech": "noun",
+      "sentence": "The sailor checked the chronometer.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:chron",
+        "C:o",
+        "B:meter"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/chronometer",
+        "owner target/direction",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-chronometer"
+      ],
+      "ipa": "/kr\u0259\u02c8n\u0252m\u026at\u0259/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "synchronise",
+      "displayWord": "synchronise",
+      "definition": "To make things happen at the same time.",
+      "partOfSpeech": "verb",
+      "sentence": "We synchronise our watches before the race.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:synchronise"
+      ],
+      "issues": [
+        "Greek-root target held. Resolve the SYN/CHRON forms and whether the S belongs to the historical stem or the ISE spelling. Do not invent an unaccounted linking letter. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/synchronize",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-synchronise"
+      ],
+      "ipa": "/\u02c8s\u026a\u014bkr\u0259na\u026az/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 1,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "aristocrat",
+      "displayWord": "aristocrat",
+      "definition": "A person who belongs to a powerful or wealthy upper class.",
+      "partOfSpeech": "noun",
+      "sentence": "The aristocrat lived in a large house.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:aristocrat"
+      ],
+      "issues": [
+        "Greek-root target held. ARISTO best and CRAT ruler are historical components; CRAT is a person combining form, not an approved CRAT bound root. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/aristocrat",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-aristocrat"
+      ],
+      "ipa": "/\u02c8\u00e6r\u026ast\u0259kr\u00e6t/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "primary-unstressed-unstressed-unstressed",
+      "targetTokenIndex": 1,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "autocrat",
+      "displayWord": "autocrat",
+      "definition": "A ruler who makes decisions without sharing power.",
+      "partOfSpeech": "noun",
+      "sentence": "The autocrat refused to share power.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:autocrat"
+      ],
+      "issues": [
+        "Greek-root target held. AUTO self is a prefix. Resolve the person combining form CRAT separately; do not promote AUTO or CRAT to a bound-root authority. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/autocrat",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-autocrat"
+      ],
+      "ipa": "/\u02c8\u0254\u02d0t\u0259kr\u00e6t/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 1,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "bureaucracy",
+      "displayWord": "bureaucracy",
+      "definition": "A system run by officials using many rules and forms.",
+      "partOfSpeech": "noun",
+      "sentence": "The new forms added to the bureaucracy.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:bureau",
+        "S:cracy"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/bureaucracy",
+        "selected whole-word draft or preserved English base",
+        "https://www.merriam-webster.com/dictionary/-cracy"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-bureaucracy"
+      ],
+      "ipa": "/bj\u028a\u0259\u02c8r\u0252kr\u0259si/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 6
+    },
+    {
+      "word": "democracy",
+      "displayWord": "democracy",
+      "definition": "A way of governing in which people choose their representatives.",
+      "partOfSpeech": "noun",
+      "sentence": "People can vote for leaders in a democracy.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:dem",
+        "C:o",
+        "S:cracy"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/democracy",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-cracy"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-democracy"
+      ],
+      "ipa": "/d\u026a\u02c8m\u0252kr\u0259si/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 7
+    },
+    {
+      "word": "demographics",
+      "displayWord": "demographics",
+      "definition": "Facts about the people in a group, such as their ages.",
+      "partOfSpeech": "noun",
+      "sentence": "The report shows the town's demographics.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:dem",
+        "C:o",
+        "R:graph",
+        "S:ic",
+        "S:s"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/pronunciation/english/demographics",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-demographics"
+      ],
+      "ipa": "/\u02ccdem.\u0259\u02c8\u0261r\u00e6f.\u026aks/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 5
+    },
+    {
+      "word": "demography",
+      "displayWord": "demography",
+      "definition": "The study of groups of people and how they change.",
+      "partOfSpeech": "noun",
+      "sentence": "Demography studies how populations change.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:dem",
+        "C:o",
+        "R:graph",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/demography",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-demography"
+      ],
+      "ipa": "/d\u026a\u02c8m\u0252\u0261r\u0259fi/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 0
+    },
+    {
+      "word": "epidemic",
+      "displayWord": "epidemic",
+      "definition": "An illness spreading to many people in the same place at the same time.",
+      "partOfSpeech": "noun",
+      "sentence": "The hospital prepared for a flu epidemic.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:epi",
+        "R:dem",
+        "S:ic"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/epidemic",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-epidemic"
+      ],
+      "ipa": "/\u02ccep\u026a\u02c8dem\u026ak/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 6
+    },
+    {
+      "word": "dermatitis",
+      "displayWord": "dermatitis",
+      "definition": "A condition in which skin becomes sore or inflamed.",
+      "partOfSpeech": "noun",
+      "sentence": "The doctor treated her dermatitis.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:dermat",
+        "S:itis"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/dermatitis",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-itis"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-dermatitis"
+      ],
+      "ipa": "/\u02ccd\u025c\u02d0m\u0259\u02c8ta\u026at\u026as/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "dermatology",
+      "displayWord": "dermatology",
+      "definition": "The study and medical care of skin.",
+      "partOfSpeech": "noun",
+      "sentence": "She works in dermatology and treats skin problems.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:dermat",
+        "C:o",
+        "R:log",
+        "S:y"
+      ],
+      "issues": [
+        "DERMAT is an evidenced proposed skin allomorph. Its exact family/form authority remains separate; no DERM-to-DERMAT alias or approval is inferred."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/dermatology",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-dermatology"
+      ],
+      "ipa": "/\u02ccd\u025c\u02d0m\u0259\u02c8t\u0252l\u0259d\u0292i/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 3
+    },
+    {
+      "word": "epidermis",
+      "displayWord": "epidermis",
+      "definition": "The outer layer of skin.",
+      "partOfSpeech": "noun",
+      "sentence": "The epidermis helps to protect the body.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:epidermis"
+      ],
+      "issues": [
+        "Greek-root target held. EPI upon and DERM skin are supported. Resolve the final IS borrowed ending before typing it as an English suffix. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/epidermis",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-epidermis"
+      ],
+      "ipa": "/\u02ccep\u026a\u02c8d\u025c\u02d0m\u026as/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 1,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "hypodermic",
+      "displayWord": "hypodermic",
+      "definition": "Going or placed under the skin.",
+      "partOfSpeech": "adjective",
+      "sentence": "The nurse used a hypodermic needle.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:hypo",
+        "R:derm",
+        "S:ic"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/hypodermic",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-hypodermic"
+      ],
+      "ipa": "/\u02ccha\u026ap\u0259\u02c8d\u025c\u02d0m\u026ak/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "dynamic",
+      "displayWord": "dynamic",
+      "definition": "Full of energy and new ideas.",
+      "partOfSpeech": "adjective",
+      "sentence": "Our dynamic coach made training exciting.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:dynam",
+        "S:ic"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/dynamic",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-dynamic"
+      ],
+      "ipa": "/da\u026a\u02c8n\u00e6m\u026ak/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "unstressed-primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "dynamite",
+      "displayWord": "dynamite",
+      "definition": "A powerful explosive used for breaking rock.",
+      "partOfSpeech": "noun",
+      "sentence": "Trained workers used dynamite to break the rock.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:dynam",
+        "S:ite"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/dynamite",
+        "owner target/direction",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-dynamite"
+      ],
+      "ipa": "/\u02c8da\u026an\u0259ma\u026at/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 3
+    },
+    {
+      "word": "dynamo",
+      "displayWord": "dynamo",
+      "definition": "A machine that makes electricity.",
+      "partOfSpeech": "noun",
+      "sentence": "The bicycle's dynamo powers its lamp.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:dynamo"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/dynamo",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-dynamo"
+      ],
+      "ipa": "/\u02c8da\u026an\u0259m\u0259\u028a/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "thermodynamics",
+      "displayWord": "thermodynamics",
+      "definition": "The study of heat, energy and the work they can do.",
+      "partOfSpeech": "noun",
+      "sentence": "Thermodynamics helps explain how engines work.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:therm",
+        "C:o",
+        "R:dynam",
+        "S:ic",
+        "S:s-field"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/thermodynamics",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "owner requested shared field/discipline meaning bin; distinct from plural s"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-thermodynamics"
+      ],
+      "ipa": "/\u02cc\u03b8\u025c\u02d0m\u0259\u028ada\u026a\u02c8n\u00e6m\u026aks/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-unstressed-primary-unstressed",
+      "targetTokenIndex": 0
+    },
+    {
+      "word": "geography",
+      "displayWord": "geography",
+      "definition": "The study of places, countries, land and people on Earth.",
+      "partOfSpeech": "noun",
+      "sentence": "Geography teaches us about places, people and the earth.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:geo",
+        "R:graph",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "docs/implementation/greek-root-pilot-package-approval-2026-11-29.json",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T10:59:06.347767+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "The study of places, countries, land and people on Earth.",
+        "sentence": "Geography teaches us about places, people and the earth.",
+        "canonicalWordSum": "geo + graph + y \u2192 geography",
+        "partsWithMeanings": "geo [root, 0:3]: Greek: g\u0113 \u2014 \u201cearth or land\u201d. | graph [root, 3:8]: write, draw or record | y [suffix, 8:9]: an activity or field of study",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/d\u0292i\u02c8\u0252\u0261.r\u0259.fi/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 0,
+      "preserveApprovedWholeWordFacts": true
+    },
+    {
+      "word": "geologist",
+      "displayWord": "geologist",
+      "definition": "A scientist who studies rocks and the Earth.",
+      "partOfSpeech": "noun",
+      "sentence": "The geologist examined the rock.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:geo",
+        "R:log",
+        "S:ist"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/geologist",
+        "https://www.collinsdictionary.com/us/dictionary/english/geologist",
+        "owner target/direction",
+        "docs/implementation/greek-root-mat-phys-polit-cycle-chem-directions-2026-11-30.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-geologist"
+      ],
+      "ipa": "/d\u0292i\u02c8\u0252l\u0259d\u0292\u026ast/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "geology",
+      "displayWord": "geology",
+      "definition": "The study of rocks and Earth\u2019s physical history.",
+      "partOfSpeech": "noun",
+      "sentence": "Geology helps us understand rocks and Earth\u2019s history.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:geo",
+        "R:log",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "docs/implementation/greek-root-pilot-package-approval-2026-11-29.json",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "draft-geology-main"
+      ],
+      "ipa": "/d\u0292i\u02c8\u0252l.\u0259.d\u0292i/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 0,
+      "preserveApprovedWholeWordFacts": true
+    },
+    {
+      "word": "geothermal",
+      "displayWord": "geothermal",
+      "definition": "Connected with heat from inside Earth.",
+      "partOfSpeech": "adjective",
+      "sentence": "The town uses geothermal energy to heat its homes.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:geo",
+        "R:therm",
+        "S:al"
+      ],
+      "issues": [],
+      "sources": [
+        "docs/implementation/greek-root-pilot-package-approval-2026-11-29.json",
+        "owner target/direction",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "draft-geothermal-main"
+      ],
+      "ipa": "/\u02ccd\u0292i\u02d0.\u0259\u028a\u02c8\u03b8\u025c\u02d0.m\u0259l/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 3,
+      "preserveApprovedWholeWordFacts": true
+    },
+    {
+      "word": "dehydrate",
+      "displayWord": "dehydrate",
+      "definition": "To remove water or lose too much water.",
+      "partOfSpeech": "verb",
+      "sentence": "Hot weather can dehydrate plants.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:de",
+        "R:hydr",
+        "S:ate"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/dehydrate",
+        "greek-root-content-affix-registry.json",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-dehydrate"
+      ],
+      "ipa": "/\u02ccdi\u02d0ha\u026a\u02c8dre\u026at/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "secondary-unstressed-primary",
+      "targetTokenIndex": 3
+    },
+    {
+      "word": "hydrate",
+      "displayWord": "hydrate",
+      "definition": "To give or add water to something.",
+      "partOfSpeech": "verb",
+      "sentence": "We drink water to hydrate our bodies.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:hydr",
+        "S:ate"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/hydrate",
+        "owner target/direction",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-hydrate"
+      ],
+      "ipa": "/ha\u026a\u02c8dre\u026at/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "unstressed-primary",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "hydraulic",
+      "displayWord": "hydraulic",
+      "definition": "Using the pressure of water or another liquid to work.",
+      "partOfSpeech": "adjective",
+      "sentence": "The hydraulic lift raised the car.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:hydraulic"
+      ],
+      "issues": [
+        "Greek-root target held. HYDR water is supported. Resolve the historical AUL pipe component and exact modern cut; do not leave unexplained letters or force a new root. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/hydraulic",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-hydraulic"
+      ],
+      "ipa": "/ha\u026a\u02c8dr\u0252l\u026ak/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "unstressed-primary-unstressed",
+      "targetTokenIndex": 1,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "hydroelectric",
+      "displayWord": "hydroelectric",
+      "definition": "Using moving water to make electricity.",
+      "partOfSpeech": "adjective",
+      "sentence": "The river powers a hydroelectric station.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:hydr",
+        "C:o",
+        "B:electric"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/hydroelectric",
+        "owner target/direction",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-hydroelectric"
+      ],
+      "ipa": "/\u02ccha\u026adr\u0259\u028a\u026a\u02c8lektr\u026ak/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-unstressed-primary-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "lithography",
+      "displayWord": "lithography",
+      "definition": "A way of printing using a flat stone or metal surface.",
+      "partOfSpeech": "noun",
+      "sentence": "The artist used lithography to make prints.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:lith",
+        "C:o",
+        "R:graph",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/lithography",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-lithography"
+      ],
+      "ipa": "/l\u026a\u02c8\u03b8\u0252\u0261r\u0259fi/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 3
+    },
+    {
+      "word": "megalith",
+      "displayWord": "megalith",
+      "definition": "A very large stone used in an ancient building or monument.",
+      "partOfSpeech": "noun",
+      "sentence": "We saw a megalith beside the path.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:mega",
+        "R:lith"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/megalith",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-megalith"
+      ],
+      "ipa": "/\u02c8me\u0261\u0259l\u026a\u03b8/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 3
+    },
+    {
+      "word": "monolith",
+      "displayWord": "monolith",
+      "definition": "A single large block of stone.",
+      "partOfSpeech": "noun",
+      "sentence": "A tall monolith stood beside the temple.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:mono",
+        "R:lith"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/monolith",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-monolith"
+      ],
+      "ipa": "/\u02c8m\u0252n\u0259l\u026a\u03b8/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "palaeolithic",
+      "displayWord": "palaeolithic",
+      "definition": "Connected with the earliest part of the Stone Age.",
+      "partOfSpeech": "adjective",
+      "sentence": "We saw palaeolithic tools in the museum.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:palaeo",
+        "R:lith",
+        "S:ic"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/palaeolithic",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-palaeolithic"
+      ],
+      "ipa": "/\u02ccp\u00e6li\u0259\u02c8l\u026a\u03b8\u026ak/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-unstressed-primary-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "amorphous",
+      "displayWord": "amorphous",
+      "definition": "Without a clear or fixed shape.",
+      "partOfSpeech": "adjective",
+      "sentence": "The clay formed an amorphous lump.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:a",
+        "R:morph",
+        "S:ous"
+      ],
+      "issues": [
+        "Greek privative A not/without is a separate meaning from the reviewed manner prefix A. Exact meaning-bin authority remains pending."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/amorphous",
+        "owner target/direction",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-amorphous"
+      ],
+      "ipa": "/\u0259\u02c8m\u0254\u02d0f\u0259s/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "unstressed-primary-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "metamorphosis",
+      "displayWord": "metamorphosis",
+      "definition": "A major change in shape or form as a living thing develops.",
+      "partOfSpeech": "noun",
+      "sentence": "A caterpillar changes during metamorphosis.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:meta",
+        "R:morph",
+        "S:osis"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/metamorphosis",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-osis"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-metamorphosis"
+      ],
+      "ipa": "/\u02ccmet\u0259\u02c8m\u0254\u02d0f\u0259s\u026as/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "morphology",
+      "displayWord": "morphology",
+      "definition": "The study of word parts and how they form words.",
+      "partOfSpeech": "noun",
+      "sentence": "Morphology helps us understand word parts.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:morph",
+        "C:o",
+        "R:log",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/morphology",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-morphology"
+      ],
+      "ipa": "/m\u0254\u02d0\u02c8f\u0252l\u0259d\u0292i/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 0
+    },
+    {
+      "word": "polymorphic",
+      "displayWord": "polymorphic",
+      "definition": "Having or appearing in several different forms.",
+      "partOfSpeech": "adjective",
+      "sentence": "The polymorphic species has several different forms.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:poly",
+        "R:morph",
+        "S:ic"
+      ],
+      "issues": [],
+      "sources": [
+        "https://dictionary.cambridge.org/us/pronunciation/english/polymorphic",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-polymorphic"
+      ],
+      "ipa": "/\u02ccp\u0252l.i\u02c8m\u0254\u02d0.f\u026ak/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "neural",
+      "displayWord": "neural",
+      "definition": "Connected with nerves or the nervous system.",
+      "partOfSpeech": "adjective",
+      "sentence": "Neural signals carry messages through the body.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:neur",
+        "S:al"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/neural",
+        "owner target/direction",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-neural"
+      ],
+      "ipa": "/\u02c8nj\u028a\u0259r\u0259l/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "primary-unstressed",
+      "targetTokenIndex": 0
+    },
+    {
+      "word": "neurology",
+      "displayWord": "neurology",
+      "definition": "The study and medical care of nerves and the nervous system.",
+      "partOfSpeech": "noun",
+      "sentence": "The doctor works in neurology.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:neur",
+        "C:o",
+        "R:log",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/neurology",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-neurology"
+      ],
+      "ipa": "/nj\u028a\u0259\u02c8r\u0252l\u0259d\u0292i/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "neuron",
+      "displayWord": "neuron",
+      "definition": "A nerve cell that carries messages in the body.",
+      "partOfSpeech": "noun",
+      "sentence": "A neuron can carry a message to the brain.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:neuron"
+      ],
+      "issues": [
+        "Greek-root target held. NEUR nerve is supported, but NEURON was borrowed from a whole Greek word. Resolve the modern NEUR/ON boundary instead of inventing an ON suffix. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/neuron",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-neuron"
+      ],
+      "ipa": "/\u02c8nj\u028a\u0259r\u0252n/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "primary-unstressed",
+      "targetTokenIndex": 1,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "neurosis",
+      "displayWord": "neurosis",
+      "definition": "An older term for a mental health problem involving strong worry or distress.",
+      "partOfSpeech": "noun",
+      "sentence": "The old book used the term neurosis.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:neur",
+        "S:osis"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/neurosis",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-osis"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-neurosis"
+      ],
+      "ipa": "/nj\u028a\u0259\u02c8r\u0259\u028as\u026as/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "unstressed-primary-unstressed",
+      "targetTokenIndex": 6
+    },
+    {
+      "word": "apathy",
+      "displayWord": "apathy",
+      "definition": "A lack of interest or concern.",
+      "partOfSpeech": "noun",
+      "sentence": "His apathy meant he did not join the game.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:a",
+        "R:path-feeling",
+        "S:y"
+      ],
+      "issues": [
+        "Greek privative A not/without is a separate meaning from the reviewed manner prefix A. Exact meaning-bin authority remains pending."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/apathy",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-apathy"
+      ],
+      "ipa": "/\u02c8\u00e6p\u0259\u03b8i/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "empathy",
+      "displayWord": "empathy",
+      "definition": "Understanding how someone else feels.",
+      "partOfSpeech": "noun",
+      "sentence": "She showed empathy when her friend was upset.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:em",
+        "R:path-feeling",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/empathy",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-empathy"
+      ],
+      "ipa": "/\u02c8emp\u0259\u03b8i/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "pathetic",
+      "displayWord": "pathetic",
+      "definition": "Making someone feel pity or sadness.",
+      "partOfSpeech": "adjective",
+      "sentence": "The lost kitten gave a pathetic cry.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:pathetic"
+      ],
+      "issues": [
+        "Greek-root target held. PATH feeling is supported. Resolve PATHET as a stem or the historical ET ending before IC; do not silently omit the ET letters. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/pathetic",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-pathetic"
+      ],
+      "ipa": "/p\u0259\u02c8\u03b8et\u026ak/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "unstressed-primary-unstressed",
+      "targetTokenIndex": 5,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "pathology",
+      "displayWord": "pathology",
+      "definition": "The study of diseases and how they affect the body.",
+      "partOfSpeech": "noun",
+      "sentence": "Pathology helps doctors understand disease.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:path-disease",
+        "C:o",
+        "R:log",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/pathology",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-pathology"
+      ],
+      "ipa": "/p\u0259\u02c8\u03b8\u0252l\u0259d\u0292i/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 0
+    },
+    {
+      "word": "haemophilia",
+      "displayWord": "haemophilia",
+      "definition": "A condition in which bleeding is hard to stop because blood does not clot normally.",
+      "partOfSpeech": "noun",
+      "sentence": "The clinic helps people with haemophilia.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:haemophilia"
+      ],
+      "issues": [
+        "Greek-root target held. HAEM blood is supported. Medical PHILIA expresses a tendency/condition, not love. Resolve that suffix sense and its role without using the PHIL love gloss. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/haemophilia",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-haemophilia"
+      ],
+      "ipa": "/\u02cchi\u02d0m\u0259\u02c8f\u026ali\u0259/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 5,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "philanthropy",
+      "displayWord": "philanthropy",
+      "definition": "Giving money or help to improve other people's lives.",
+      "partOfSpeech": "noun",
+      "sentence": "Her philanthropy helped build a new school.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:phil",
+        "R:anthrop",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/philanthropy",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-philanthropy"
+      ],
+      "ipa": "/f\u026a\u02c8l\u00e6n\u03b8r\u0259pi/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "philharmonic",
+      "displayWord": "philharmonic",
+      "definition": "An orchestra that plays classical music.",
+      "partOfSpeech": "noun",
+      "sentence": "The philharmonic played a beautiful tune.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:phil",
+        "R:harmon",
+        "S:ic"
+      ],
+      "issues": [
+        "The selected meaning is a noun; the whole-word meaning includes lexical noun use beyond the relating-to ending."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/philharmonic",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-philharmonic"
+      ],
+      "ipa": "/\u02ccf\u026al\u0251\u02d0\u02c8m\u0252n\u026ak/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "philosophy",
+      "displayWord": "philosophy",
+      "definition": "The study of big questions about life, knowledge and right and wrong.",
+      "partOfSpeech": "noun",
+      "sentence": "Philosophy asks big questions about life.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:philosophy"
+      ],
+      "issues": [
+        "Greek-root target held. PHIL love and SOPH wisdom are historical components. Resolve the SOPH/SOPHY ending and category before making a canonical cut. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/philosophy",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-philosophy"
+      ],
+      "ipa": "/f\u0259\u02c8l\u0252s\u0259fi/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 0,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "cacophony",
+      "displayWord": "cacophony",
+      "definition": "A loud mixture of unpleasant sounds.",
+      "partOfSpeech": "noun",
+      "sentence": "The bells made a cacophony of noise.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:caco",
+        "R:phon",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/cacophony",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-cacophony"
+      ],
+      "ipa": "/k\u0259\u02c8k\u0252f\u0259ni/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "phonetic",
+      "displayWord": "phonetic",
+      "definition": "Connected with the sounds of speech.",
+      "partOfSpeech": "adjective",
+      "sentence": "The dictionary uses phonetic symbols for sounds.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:phonetic"
+      ],
+      "issues": [
+        "Greek-root target held. PHON sound is supported. Resolve the PHONET stem or ET ending before IC; do not omit the ET letters. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/phonetic",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-phonetic"
+      ],
+      "ipa": "/f\u0259\u02c8net\u026ak/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "unstressed-primary-unstressed",
+      "targetTokenIndex": 3,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "symphony",
+      "displayWord": "symphony",
+      "definition": "A long piece of music written for an orchestra.",
+      "partOfSpeech": "noun",
+      "sentence": "The orchestra played a symphony.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:sym",
+        "R:phon",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/symphony",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-symphony"
+      ],
+      "ipa": "/\u02c8s\u026amf\u0259ni/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "telephone",
+      "displayWord": "telephone",
+      "definition": "A device that lets people talk to each other from different places.",
+      "partOfSpeech": "noun",
+      "sentence": "We used the telephone during our lesson.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:tele",
+        "R:phone"
+      ],
+      "issues": [
+        "Exact root form/sense authority remains separate: do not alias PHONE/PHON, METER device/root or LOGUE/LOG study from spelling alone."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/telephone",
+        "greek-root-content-affix-registry.json",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-telephone"
+      ],
+      "legacyContext": {
+        "definition": "A device that lets people talk to each other from different places.",
+        "sentence": "We used the telephone during our lesson.",
+        "canonicalWordSum": "tele + phon \u2192 telephone",
+        "partsWithMeanings": "tele [base]: (meaning not stored) | phon [base]: (meaning not stored)",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8tel\u026af\u0259\u028an/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 3
+    },
+    {
+      "word": "psychiatrist",
+      "displayWord": "psychiatrist",
+      "definition": "A doctor who helps people with mental health difficulties.",
+      "partOfSpeech": "noun",
+      "sentence": "The psychiatrist listened carefully to the patient.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:psych",
+        "R:iatr",
+        "S:ist"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/psychiatrist",
+        "owner target/direction",
+        "docs/implementation/greek-root-mat-phys-polit-cycle-chem-directions-2026-11-30.json"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T18:11:30.100287+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "A doctor who helps people with mental health difficulties.",
+        "sentence": "The psychiatrist listened carefully.",
+        "canonicalWordSum": "psych + iatr + ist \u2192 psychiatrist",
+        "partsWithMeanings": "psych [root, 0:5]: the mind | iatr [root, 5:9]: medicine or treatment | ist [suffix, 9:12]: a person who specialises in",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/sa\u026a\u02c8ka\u026a\u0259tr\u026ast/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "psychiatry",
+      "displayWord": "psychiatry",
+      "definition": "The medical care of mental health difficulties.",
+      "partOfSpeech": "noun",
+      "sentence": "She studies psychiatry to help people.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:psych",
+        "R:iatr",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/psychiatry",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-psychiatry"
+      ],
+      "ipa": "/sa\u026a\u02c8ka\u026a\u0259tri/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "psychologist",
+      "displayWord": "psychologist",
+      "definition": "A person who studies how people think, feel and behave.",
+      "partOfSpeech": "noun",
+      "sentence": "The psychologist studied how children learn.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:psych",
+        "C:o",
+        "R:log",
+        "S:ist"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/psychologist",
+        "owner target/direction",
+        "docs/implementation/greek-root-mat-phys-polit-cycle-chem-directions-2026-11-30.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-psychologist"
+      ],
+      "ipa": "/sa\u026a\u02c8k\u0252l\u0259d\u0292\u026ast/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "psychology",
+      "displayWord": "psychology",
+      "definition": "The study of how people think, feel and behave.",
+      "partOfSpeech": "noun",
+      "sentence": "Psychology helps us understand how people think.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:psych",
+        "C:o",
+        "R:log",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/psychology",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T18:11:30.409724+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "The study of how people think, feel and behave.",
+        "sentence": "Psychology studies thoughts and behaviour.",
+        "canonicalWordSum": "psych + ology \u2192 psychology",
+        "partsWithMeanings": "psych [root, 0:5]: the mind | ology [suffix, 5:10]: the study of",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/sa\u026a\u02c8k\u0252l\u0259d\u0292i/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 0
+    },
+    {
+      "word": "psychosis",
+      "displayWord": "psychosis",
+      "definition": "A mental health condition that can make it hard to tell what is real.",
+      "partOfSpeech": "noun",
+      "sentence": "The doctor explained how psychosis can affect someone.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:psych",
+        "S:osis"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/psychosis",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-osis"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-psychosis"
+      ],
+      "ipa": "/sa\u026a\u02c8k\u0259\u028as\u026as/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "unstressed-primary-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "hypothermia",
+      "displayWord": "hypothermia",
+      "definition": "A dangerous condition in which the body becomes too cold.",
+      "partOfSpeech": "noun",
+      "sentence": "The rescuers gave blankets to someone with hypothermia.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:hypo",
+        "R:therm",
+        "S:ia"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/hypothermia",
+        "owner target/direction",
+        "https://www.merriam-webster.com/dictionary/-ia"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-hypothermia"
+      ],
+      "ipa": "/\u02ccha\u026ap\u0259\u02c8\u03b8\u025c\u02d0mi\u0259/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 7
+    },
+    {
+      "word": "thermal",
+      "displayWord": "thermal",
+      "definition": "Connected with heat.",
+      "partOfSpeech": "adjective",
+      "sentence": "We wore thermal socks in the snow.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:therm",
+        "S:al"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/thermal",
+        "owner target/direction",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-thermal"
+      ],
+      "ipa": "/\u02c8\u03b8\u025c\u02d0ml/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "primary-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "thermometer",
+      "displayWord": "thermometer",
+      "definition": "A tool used to measure temperature.",
+      "partOfSpeech": "noun",
+      "sentence": "The nurse checked the thermometer.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:therm",
+        "C:o",
+        "B:meter"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/thermometer",
+        "owner target/direction",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-23T18:06:55.271423+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "A tool used to measure temperature.",
+        "sentence": "A thermometer measures how hot or cold something is.",
+        "canonicalWordSum": "thermo + meter \u2192 thermometer",
+        "partsWithMeanings": "thermo [root, 0:6]: Greek: thermos \u2014 \u201cwarm or hot\u201d. | meter [root, 6:11]: Greek: metron \u2014 \u201ca measure\u201d.",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u03b8\u0259\u02c8m\u0252m\u026at\u0259/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "thermostat",
+      "displayWord": "thermostat",
+      "definition": "A device that keeps a place at a chosen temperature.",
+      "partOfSpeech": "noun",
+      "sentence": "We turned down the thermostat at night.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:therm",
+        "C:o",
+        "R:stat"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/thermostat",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-thermostat"
+      ],
+      "ipa": "/\u02c8\u03b8\u025c\u02d0m\u0259st\u00e6t/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "diabetes",
+      "displayWord": "diabetes",
+      "definition": "An illness that makes it hard for the body to control sugar in the blood.",
+      "partOfSpeech": "noun",
+      "sentence": "The doctor helps people manage diabetes.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:diabetes"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/diabetes",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T10:50:59.27821+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "An illness that makes it hard for the body to control sugar in the blood.",
+        "sentence": "Diabetes affects blood sugar levels.",
+        "canonicalWordSum": "diabetes \u2192 diabetes",
+        "partsWithMeanings": "diabetes [base, 0:8]: An illness that makes it hard for the body to control sugar in the blood",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02ccda\u026a\u0259\u02c8bi\u02d0ti\u02d0z/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 5
+    },
+    {
+      "word": "diagnosis",
+      "displayWord": "diagnosis",
+      "definition": "Finding out what illness or problem someone has.",
+      "partOfSpeech": "noun",
+      "sentence": "The doctor made a diagnosis after the tests.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:diagnosis"
+      ],
+      "issues": [
+        "Greek-root target held. DIA through and GNOS knowing are historical components. Resolve the GNOS/OSIS/IS boundary before typing the ending. A whole English-base draft is retained for Dictionary review; it is not a reviewed Greek-root analysis."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/diagnosis",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-diagnosis"
+      ],
+      "ipa": "/\u02ccda\u026a\u0259\u0261\u02c8n\u0259\u028as\u026as/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 4,
+      "rootAnalysisHeld": true
+    },
+    {
+      "word": "diagonal",
+      "displayWord": "diagonal",
+      "definition": "Running from one corner towards the opposite corner.",
+      "partOfSpeech": "adjective",
+      "sentence": "Draw a diagonal line across the square.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:dia",
+        "R:gon",
+        "S:al"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/diagonal",
+        "owner target/direction",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-diagonal"
+      ],
+      "ipa": "/da\u026a\u02c8\u00e6\u0261\u0259nl/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "dialogue",
+      "displayWord": "dialogue",
+      "definition": "A conversation between two or more people.",
+      "partOfSpeech": "noun",
+      "sentence": "The actors practised their dialogue.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:dia",
+        "R:logue"
+      ],
+      "issues": [
+        "Exact root form/sense authority remains separate: do not alias PHONE/PHON, METER device/root or LOGUE/LOG study from spelling alone."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/dialogue",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-dialogue"
+      ],
+      "ipa": "/\u02c8da\u026a\u0259l\u0252\u0261/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "diameter",
+      "displayWord": "diameter",
+      "definition": "A straight line across a circle through its centre, or the length of that line.",
+      "partOfSpeech": "noun",
+      "sentence": "Measure the diameter of the circle.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:dia",
+        "R:meter"
+      ],
+      "issues": [
+        "Exact root form/sense authority remains separate: do not alias PHONE/PHON, METER device/root or LOGUE/LOG study from spelling alone."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/diameter",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-diameter"
+      ],
+      "ipa": "/da\u026a\u02c8\u00e6m\u026at\u0259/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "diaphragm",
+      "displayWord": "diaphragm",
+      "definition": "The sheet of muscle below the lungs that helps us breathe.",
+      "partOfSpeech": "noun",
+      "sentence": "Your diaphragm helps move air into your lungs.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:dia",
+        "R:phragm"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/diaphragm",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-diaphragm"
+      ],
+      "ipa": "/\u02c8da\u026a\u0259fr\u00e6m/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "graphic",
+      "displayWord": "graphic",
+      "definition": "A picture or design, often used to explain something.",
+      "partOfSpeech": "noun",
+      "sentence": "The graphic showed the results clearly.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:graph",
+        "S:ic"
+      ],
+      "issues": [
+        "The selected meaning is a noun; the whole-word meaning includes lexical noun use beyond the relating-to ending."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/graphic",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-graphic"
+      ],
+      "legacyContext": {
+        "definition": "A picture or design, often used to explain something.",
+        "sentence": "The graphic showed the results clearly.",
+        "canonicalWordSum": "graph + ic \u2192 graphic",
+        "partsWithMeanings": "graph [base]: (meaning not stored) | ic [suffix]: (meaning not stored)",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8\u0261r\u00e6f\u026ak/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "photograph",
+      "displayWord": "photograph",
+      "definition": "a picture made using light and a camera",
+      "partOfSpeech": "noun",
+      "sentence": "The photograph shows a sunny beach.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:photo",
+        "R:graph"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/photograph",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-26T10:38:24.878813+00:00",
+      "targetSenseIds": [
+        "review",
+        "draft-photograph-verb"
+      ],
+      "legacyContext": {
+        "definition": "a picture made using light and a camera",
+        "sentence": "A photograph is a picture made with a camera.",
+        "canonicalWordSum": "photo + graph \u2192 photograph",
+        "partsWithMeanings": "photo [base, 0:5]: A picture taken using a camera. | graph [root, 5:10]: write, draw or record",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8f\u0259\u028at\u0259\u0261r\u0251\u02d0f/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "photographer",
+      "displayWord": "photographer",
+      "definition": "Someone who takes photographs, often as a job.",
+      "partOfSpeech": "noun",
+      "sentence": "The photographer took a picture of the team.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:photo",
+        "R:graph",
+        "S:er"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/photographer",
+        "owner target/direction",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T18:11:13.914046+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "Someone who takes photographs, often as a job.",
+        "sentence": "The photographer took a picture of the garden.",
+        "canonicalWordSum": "photo + graph + er \u2192 photographer",
+        "partsWithMeanings": "photo [base, 0:5]: a picture taken with a camera | graph [root, 5:10]: to write, draw, or record information | er [suffix, 10:12]: a person who",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/f\u0259\u02c8t\u0252\u0261r\u0259f\u0259/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "photography",
+      "displayWord": "photography",
+      "definition": "the art of making pictures using light and a camera",
+      "partOfSpeech": "noun",
+      "sentence": "She enjoys photography and takes pictures of birds.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:photo",
+        "R:graph",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/photography",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-26T10:38:25.25096+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "the art of making pictures using light and a camera",
+        "sentence": "Photography is the art of taking pictures with a camera.",
+        "canonicalWordSum": "photo + graph + y \u2192 photography",
+        "partsWithMeanings": "photo [base, 0:5]: A picture taken using a camera. | graph [root, 5:10]: write, draw or record | y [suffix, 10:11]: an activity or field; taking pictures",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/f\u0259\u02c8t\u0252\u0261r\u0259fi/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "photo",
+      "displayWord": "photo",
+      "definition": "A picture taken using a camera.",
+      "partOfSpeech": "noun",
+      "sentence": "The photo shows our family at the beach.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:photo"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/photo",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-26T10:38:24.499628+00:00",
+      "targetSenseIds": [
+        "legacy-sense:b8b1e8a8-7890-52e0-af65-0c76dfeddc88"
+      ],
+      "legacyContext": {
+        "definition": "A picture taken using a camera.",
+        "sentence": "We looked at the photo to find information.",
+        "canonicalWordSum": "photo \u2192 photo",
+        "partsWithMeanings": "photo [base, 0:5]: A picture taken using a camera.",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8f\u0259\u028at\u0259\u028a/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "meter",
+      "displayWord": "meter",
+      "definition": "A measuring device",
+      "partOfSpeech": "noun",
+      "sentence": "The meter shows how much water we used.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:meter"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/meter",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-29T21:41:43.290385+00:00",
+      "targetSenseIds": [
+        "root"
+      ],
+      "legacyContext": {
+        "definition": "A measuring device",
+        "sentence": "Please check the smart meter before you leave.",
+        "canonicalWordSum": "meter \u2192 meter",
+        "partsWithMeanings": "meter [base, 0:5]: A measuring device",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8mi\u02d0t\u0259/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "physic",
+      "displayWord": "physic",
+      "definition": "Nature or body",
+      "partOfSpeech": "root",
+      "sentence": "",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": true,
+      "partStandardKeys": [
+        "R:physic"
+      ],
+      "issues": [],
+      "sources": [
+        "saved root reference; desired PHYS direction remains separate"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-27T05:58:49.294852+00:00",
+      "targetSenseIds": [
+        "root"
+      ],
+      "legacyContext": {
+        "definition": "Nature, natural world",
+        "sentence": null,
+        "canonicalWordSum": "physic \u2192 physic",
+        "partsWithMeanings": "physic [root, 0:6]: Nature, natural world",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": null,
+      "spokenSyllableCount": null,
+      "stressPattern": null,
+      "targetTokenIndex": null,
+      "referenceNote": "Non-standalone root/prefix reference. No IPA, sentence or audio is required."
+    },
+    {
+      "word": "physical",
+      "displayWord": "physical",
+      "definition": "Connected with the body or with things you can touch.",
+      "partOfSpeech": "adjective",
+      "sentence": "Running is a physical activity.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:phys",
+        "S:ic",
+        "S:al"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/physical",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T18:59:56.129867+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "Connected with the body or with things you can touch.",
+        "sentence": "Running is physical exercise.",
+        "canonicalWordSum": "physic + al \u2192 physical",
+        "partsWithMeanings": "physic [root, 0:6]: nature or the natural world | al [suffix, 6:8]: relating to",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8f\u026az\u026akl/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 3
+    },
+    {
+      "word": "physician",
+      "displayWord": "physician",
+      "definition": "A doctor trained to treat illnesses.",
+      "partOfSpeech": "noun",
+      "sentence": "The physician examined the patient.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:phys",
+        "S:ic",
+        "S:ian"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/physician",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-physician"
+      ],
+      "legacyContext": {
+        "definition": "A doctor trained to treat illnesses.",
+        "sentence": "The physician examined the patient.",
+        "canonicalWordSum": "phys + ic + ian \u2192 physician",
+        "partsWithMeanings": "phys [root]: (meaning not stored) | ic [suffix]: (meaning not stored) | ian [suffix]: (meaning not stored)",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/f\u026a\u02c8z\u026a\u0283n/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "unstressed-primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "politic",
+      "displayWord": "politic",
+      "definition": "Wise and showing the ability to make the right decisions.",
+      "partOfSpeech": "adjective",
+      "sentence": "It was politic to listen before making a choice.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:polit",
+        "S:ic"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/politic",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-27T05:58:40.298122+00:00",
+      "targetSenseIds": [
+        "draft-politic-prudent-adjective"
+      ],
+      "legacyContext": {
+        "definition": "Citizens, government",
+        "sentence": null,
+        "canonicalWordSum": "politic \u2192 politic",
+        "partsWithMeanings": "politic [root, 0:7]: Citizens, government",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8p\u0252l\u0259t\u026ak/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "political",
+      "displayWord": "political",
+      "definition": "Connected with government or public decisions.",
+      "partOfSpeech": "adjective",
+      "sentence": "The class discussed a political issue.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:polit",
+        "S:ic",
+        "S:al"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/political",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-political"
+      ],
+      "ipa": "/p\u0259\u02c8l\u026at\u026akl/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "politician",
+      "displayWord": "politician",
+      "definition": "A person involved in making decisions about how a country is run.",
+      "partOfSpeech": "noun",
+      "sentence": "The politician answered questions about the new law.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:polit",
+        "S:ic",
+        "S:ian"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/politician",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-politician"
+      ],
+      "legacyContext": {
+        "definition": "A person involved in making decisions about how a country is run.",
+        "sentence": "The politician spoke about plans for the country.",
+        "canonicalWordSum": "politic + ian \u2192 politician",
+        "partsWithMeanings": "politic [base]: (meaning not stored) | ian [suffix]: (meaning not stored)",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02ccp\u0252l\u0259\u02c8t\u026a\u0283n/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "politics",
+      "displayWord": "politics",
+      "definition": "The ideas and activities involved in governing a place.",
+      "partOfSpeech": "noun",
+      "sentence": "We discussed politics and how laws are made.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:polit",
+        "S:ic",
+        "S:s-field"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/politics",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset",
+        "owner requested shared field/discipline meaning bin; distinct from plural s"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-politics"
+      ],
+      "ipa": "/\u02c8p\u0252l\u0259t\u026aks/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 2
+    },
+    {
+      "word": "bicycle",
+      "displayWord": "bicycle",
+      "definition": "A vehicle with two wheels that you move by pedalling.",
+      "partOfSpeech": "noun",
+      "sentence": "She rode her bicycle to the park.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:bi",
+        "R:cycle"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/bicycle",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T10:48:55.700097+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "A vehicle with two wheels that you move by pedalling.",
+        "sentence": "Her bicycle has a basket.",
+        "canonicalWordSum": "bi + cycle \u2192 bicycle",
+        "partsWithMeanings": "bi [prefix, 0:2]: two | cycle [base, 2:7]: A series that repeats, or a bicycle.",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8ba\u026as\u026akl/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 3
+    },
+    {
+      "word": "cycle",
+      "displayWord": "cycle",
+      "definition": "To ride a bicycle.",
+      "partOfSpeech": "verb",
+      "sentence": "Please cycle on the safe path beside an adult.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:cycle"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/cycle",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-cycle"
+      ],
+      "legacyContext": {
+        "definition": "A series that repeats, or a bicycle.",
+        "sentence": "Please cycle on the safe path beside an adult.",
+        "canonicalWordSum": "cycle",
+        "partsWithMeanings": "cycle [base]: (meaning not stored)",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8sa\u026akl/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "unicycle",
+      "displayWord": "unicycle",
+      "definition": "A cycle with one wheel, usually moved by pedals.",
+      "partOfSpeech": "noun",
+      "sentence": "The performer rode a unicycle.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:uni",
+        "R:cycle"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/unicycle",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-28T21:06:38.083841+00:00",
+      "targetSenseIds": [
+        "un-family"
+      ],
+      "legacyContext": {
+        "definition": "A cycle with one wheel, usually moved by pedals.",
+        "sentence": "She balanced carefully on the unicycle.",
+        "canonicalWordSum": "un + i + cycle \u2192 unicycle",
+        "partsWithMeanings": "un [root, 0:2]: One | i [connector, 2:3]: linking vowel; no separate meaning | cycle [root, 3:8]: wheel or circle",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8ju\u02d0n\u026asa\u026akl/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "primary-unstressed-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "chem",
+      "displayWord": "chem",
+      "definition": "chemical substances",
+      "partOfSpeech": "root",
+      "sentence": "",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": true,
+      "partStandardKeys": [
+        "R:chem"
+      ],
+      "issues": [],
+      "sources": [
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-27T05:58:44.577817+00:00",
+      "targetSenseIds": [
+        "root"
+      ],
+      "legacyContext": {
+        "definition": "Alchemy",
+        "sentence": null,
+        "canonicalWordSum": "chem \u2192 chem",
+        "partsWithMeanings": "chem [root, 0:4]: Alchemy",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": null,
+      "spokenSyllableCount": null,
+      "stressPattern": null,
+      "targetTokenIndex": null,
+      "referenceNote": "Non-standalone root/prefix reference. No IPA, sentence or audio is required."
+    },
+    {
+      "word": "chemist",
+      "displayWord": "chemist",
+      "definition": "A scientist who studies substances and how they change.",
+      "partOfSpeech": "noun",
+      "sentence": "The chemist studied how the substances reacted.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:chem",
+        "S:ist"
+      ],
+      "issues": [
+        "The scientist draft follows the owner CHEM+IST direction. Pharmacy/shop source meanings and the original pharmacy example remain in context and are not assigned to this scientist sense."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/chemist",
+        "owner target/direction",
+        "docs/implementation/greek-root-mat-phys-polit-cycle-chem-directions-2026-11-30.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-chemist"
+      ],
+      "legacyContext": {
+        "definition": "A scientist who studies substances, or a shop where medicines are sold.",
+        "sentence": "The chemist prepared medicine at the pharmacy.",
+        "canonicalWordSum": "chem + ist \u2192 chemist",
+        "partsWithMeanings": "chem [base]: (meaning not stored) | ist [suffix]: (meaning not stored)",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8kem\u026ast/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "chemistry",
+      "displayWord": "chemistry",
+      "definition": "The study of substances and how they change or react.",
+      "partOfSpeech": "noun",
+      "sentence": "Chemistry helps us understand how substances change.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:chem",
+        "S:ist",
+        "S:ry"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/chemistry",
+        "https://www.collinsdictionary.com/dictionary/english/chemistry",
+        "owner target/direction",
+        "docs/implementation/greek-root-mat-phys-polit-cycle-chem-directions-2026-11-30.json",
+        "https://www.collinsdictionary.com/dictionary/english/ery"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-chemistry"
+      ],
+      "ipa": "/\u02c8kem\u026astri/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "primary-unstressed-unstressed",
+      "targetTokenIndex": 0
+    },
+    {
+      "word": "auto",
+      "displayWord": "auto",
+      "definition": "self; by itself",
+      "partOfSpeech": "prefix reference",
+      "sentence": "",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": true,
+      "partStandardKeys": [
+        "P:auto"
+      ],
+      "issues": [],
+      "sources": [
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-auto"
+      ],
+      "legacyContext": {
+        "definition": "Short for automatic or related to a car.",
+        "sentence": "The auto factory made new cars.",
+        "canonicalWordSum": "auto",
+        "partsWithMeanings": "auto [base]: (meaning not stored)",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": null,
+      "spokenSyllableCount": null,
+      "stressPattern": null,
+      "targetTokenIndex": null,
+      "referenceNote": "Non-standalone root/prefix reference. No IPA, sentence or audio is required. The owner selected self/by itself, not the existing car abbreviation sense; that saved lexical context is retained separately."
+    },
+    {
+      "word": "automatic",
+      "displayWord": "automatic",
+      "definition": "Working by itself once started, without needing constant control.",
+      "partOfSpeech": "adjective",
+      "sentence": "The automatic door opened as we approached.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:automatic"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/automatic",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T10:48:19.657791+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "Working by itself once started, without needing constant control.",
+        "sentence": "The automatic doors opened by themselves.",
+        "canonicalWordSum": "automatic \u2192 automatic",
+        "partsWithMeanings": "automatic [base, 0:9]: Working by itself once started, without needing constant control.",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02cc\u0254\u02d0t\u0259\u02c8m\u00e6t\u026ak/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "automatically",
+      "displayWord": "automatically",
+      "definition": "By itself, without someone doing each step.",
+      "partOfSpeech": "adverb",
+      "sentence": "The light turns on automatically at dusk.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:automatic",
+        "S:ally"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/automatically",
+        "selected whole-word draft or preserved English base",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T10:48:22.956479+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "By itself, without someone doing each step.",
+        "sentence": "The doors close automatically.",
+        "canonicalWordSum": "automatic + ally \u2192 automatically",
+        "partsWithMeanings": "automatic [base, 0:9]: Working by itself once started, without needing constant control. | ally [suffix, 9:13]: in a certain way",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02cc\u0254\u02d0t\u0259\u02c8m\u00e6t\u026akli/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 4
+    },
+    {
+      "word": "automobile",
+      "displayWord": "automobile",
+      "definition": "A car or other road vehicle driven by an engine.",
+      "partOfSpeech": "noun",
+      "sentence": "The automobile moved slowly along the road.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:auto",
+        "B:mobile"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/automobile",
+        "owner target/direction",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T10:48:25.92319+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "A car or other road vehicle driven by an engine.",
+        "sentence": "The early automobile moved slowly.",
+        "canonicalWordSum": "auto + mobile \u2192 automobile",
+        "partsWithMeanings": "auto [prefix, 0:4]: self | mobile [base, 4:10]: Able to move or be moved.",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8\u0254\u02d0t\u0259m\u0259bi\u02d0l/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "primary-unstressed-unstressed-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "technic",
+      "displayWord": "technic",
+      "definition": "The practical skills and methods used in an art or craft.",
+      "partOfSpeech": "noun",
+      "sentence": "Technic concerns practical skills and methods.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:technic"
+      ],
+      "issues": [
+        "Meaning decision: this provisional noun is the technics reading with initial stress. Collins also lists the technique variant with final stress. Confirm the base sense before binding technician; do not merge these pronunciations.",
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.collinsdictionary.com/dictionary/english/technic",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-technic"
+      ],
+      "ipa": "/\u02c8tek.n\u026ak/",
+      "spokenSyllableCount": 2,
+      "stressPattern": "primary-unstressed",
+      "targetTokenIndex": 0
+    },
+    {
+      "word": "technician",
+      "displayWord": "technician",
+      "definition": "Someone trained to use, test or repair equipment.",
+      "partOfSpeech": "noun",
+      "sentence": "The technician fixed the computer.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:technic",
+        "S:ian"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/technician",
+        "selected whole-word draft or preserved English base",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-technician"
+      ],
+      "legacyContext": {
+        "definition": "Someone trained to use, test or repair equipment.",
+        "sentence": "The technician fixed the computer.",
+        "canonicalWordSum": "techn + ician \u2192 technician",
+        "partsWithMeanings": "techn [root]: (meaning not stored) | ician [suffix]: (meaning not stored)",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/tek\u02c8n\u026a\u0283n/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "unstressed-primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "technology",
+      "displayWord": "technology",
+      "definition": "Tools, machines and methods that people invent to solve problems.",
+      "partOfSpeech": "noun",
+      "sentence": "Technology helps us solve many problems.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "R:techn",
+        "C:o",
+        "R:log",
+        "S:y"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/technology",
+        "owner target/direction",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T18:12:07.784211+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "Tools, machines and methods that people invent to solve problems.",
+        "sentence": "Technology helps scientists measure change.",
+        "canonicalWordSum": "techn + ology \u2192 technology",
+        "partsWithMeanings": "techn [root, 0:5]: skill, craft or making things | ology [suffix, 5:10]: the study of",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/tek\u02c8n\u0252l\u0259d\u0292i/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-primary-unstressed-unstressed",
+      "targetTokenIndex": 0
+    },
+    {
+      "word": "electric",
+      "displayWord": "electric",
+      "definition": "Powered by electricity.",
+      "partOfSpeech": "adjective",
+      "sentence": "The electric light brightened the room.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:electric"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/electric",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T02:51:12.3635+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "Powered by electricity.",
+        "sentence": "The electric train used power instead of fuel.",
+        "canonicalWordSum": "electric \u2192 electric",
+        "partsWithMeanings": "electric [base, 0:8]: Powered by electricity.",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u026a\u02c8lektr\u026ak/",
+      "spokenSyllableCount": 3,
+      "stressPattern": "unstressed-primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "electrician",
+      "displayWord": "electrician",
+      "definition": "Someone who installs and repairs electrical wires and equipment.",
+      "partOfSpeech": "noun",
+      "sentence": "The electrician fixed the light safely.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:electric",
+        "S:ian"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/electrician",
+        "selected whole-word draft or preserved English base",
+        "owner direction; reviewed registry where exact; authoritative suffix sources in asset"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T02:51:15.694461+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "Someone who installs and repairs electrical wires and equipment.",
+        "sentence": "The electrician repaired the broken light safely.",
+        "canonicalWordSum": "electric + ian \u2192 electrician",
+        "partsWithMeanings": "electric [base, 0:8]: Powered by electricity. | ian [suffix, 8:11]: a person who specialises in",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u026a\u02cclek\u02c8tr\u026a\u0283n/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "unstressed-secondary-primary-unstressed",
+      "targetTokenIndex": 1
+    },
+    {
+      "word": "electricity",
+      "displayWord": "electricity",
+      "definition": "A kind of energy that powers lights and machines.",
+      "partOfSpeech": "noun",
+      "sentence": "Electricity powers the lights in our home.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:electric",
+        "S:ity"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/electricity",
+        "selected whole-word draft or preserved English base",
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-24T02:51:18.128996+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "A kind of energy that powers lights and machines.",
+        "sentence": "Electricity makes the lamp shine.",
+        "canonicalWordSum": "electric + ity \u2192 electricity",
+        "partsWithMeanings": "electric [base, 0:8]: Powered by electricity. | ity [suffix, 8:11]: the state or quality of being",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u026a\u02cclek\u02c8tr\u026as\u0259ti/",
+      "spokenSyllableCount": 5,
+      "stressPattern": "unstressed-secondary-primary-unstressed-unstressed",
+      "targetTokenIndex": 0
+    },
+    {
+      "word": "television",
+      "displayWord": "television",
+      "definition": "A device or service that shows programmes with sound and moving pictures.",
+      "partOfSpeech": "noun",
+      "sentence": "We watched a nature programme on television.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:tele",
+        "R:vis",
+        "S:ion"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/television",
+        "greek-root-content-affix-registry.json",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-28T06:37:40.660368+00:00",
+      "targetSenseIds": [
+        "legacy-sense:d1551f2e-1758-5ecc-8076-679b16cfd265"
+      ],
+      "legacyContext": {
+        "definition": "A device or service that shows programmes with sound and moving pictures.",
+        "sentence": "We watched wildlife on television.",
+        "canonicalWordSum": "tele + vis + ion \u2192 television",
+        "partsWithMeanings": "tele [prefix, 0:4]: Far, at a distance | vis [root, 4:7]: to see | ion [suffix, 7:10]: the action, process or result of",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02c8tel\u026av\u026a\u0292n/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "primary-unstressed-unstressed-unstressed",
+      "targetTokenIndex": 6
+    },
+    {
+      "word": "anti",
+      "displayWord": "anti",
+      "definition": "against",
+      "partOfSpeech": "prefix reference",
+      "sentence": "",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": true,
+      "partStandardKeys": [
+        "P:anti"
+      ],
+      "issues": [],
+      "sources": [
+        "greek-root-content-affix-registry.json"
+      ],
+      "expectedSourceSenseReviewedAt": "",
+      "targetSenseIds": [
+        "candidate-anti"
+      ],
+      "ipa": null,
+      "spokenSyllableCount": null,
+      "stressPattern": null,
+      "targetTokenIndex": null,
+      "referenceNote": "Non-standalone root/prefix reference. No IPA, sentence or audio is required."
+    },
+    {
+      "word": "antisocial",
+      "displayWord": "antisocial",
+      "definition": "Not behaving in a friendly or considerate way towards other people.",
+      "partOfSpeech": "adjective",
+      "sentence": "Dropping litter is antisocial behaviour.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "P:anti",
+        "R:soci",
+        "S:al"
+      ],
+      "issues": [],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/antisocial",
+        "greek-root-content-affix-registry.json",
+        "owner target/direction"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-29T07:38:48.94573+00:00",
+      "targetSenseIds": [
+        "soci-family"
+      ],
+      "legacyContext": {
+        "definition": "Not behaving in a friendly or considerate way towards other people.",
+        "sentence": "Dropping litter is antisocial behaviour.",
+        "canonicalWordSum": "anti + soci + al \u2192 antisocial",
+        "partsWithMeanings": "anti [prefix, 0:4]: against | soci [root, 4:8]: Companion | al [suffix, 8:10]: relating to",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/\u02cc\u00e6nti\u02c8s\u0259\u028a\u0283l/",
+      "spokenSyllableCount": 4,
+      "stressPattern": "secondary-unstressed-primary-unstressed",
+      "targetTokenIndex": 3
+    },
+    {
+      "word": "school",
+      "displayWord": "school",
+      "definition": "A place where children go to learn.",
+      "partOfSpeech": "noun",
+      "sentence": "We walk to school every morning.",
+      "contentStatus": "owner_directed_editorial_draft_not_saved",
+      "referenceOnly": false,
+      "partStandardKeys": [
+        "B:school"
+      ],
+      "issues": [
+        "Retained English-base analysis. Candidate grouping does not establish an independent Greek bound-root target."
+      ],
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/school",
+        "selected whole-word draft or preserved English base"
+      ],
+      "expectedSourceSenseReviewedAt": "2026-11-26T19:40:39.543401+00:00",
+      "targetSenseIds": [
+        "review"
+      ],
+      "legacyContext": {
+        "definition": "A place where children go to learn.",
+        "sentence": "The pupil walked to school with the class.",
+        "canonicalWordSum": "school \u2192 school",
+        "partsWithMeanings": "school [base, 0:6]: A place where children go to learn.",
+        "sourceObservedAt": "2026-11-30T15:58:25.651Z"
+      },
+      "ipa": "/sku\u02d0l/",
+      "spokenSyllableCount": 1,
+      "stressPattern": "primary",
+      "targetTokenIndex": 3
+    }
+  ],
+  "canonicalWrites": 0,
+  "ownerChoicesChanged": false
+}

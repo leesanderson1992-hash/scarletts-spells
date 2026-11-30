@@ -1,0 +1,903 @@
+{
+  "observedAt": "2026-11-30T21:19:54.594Z",
+  "affixMeanings": [
+    {
+      "part_kind": "prefix",
+      "source_text": "a",
+      "gloss": "In a specific manner"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "ac",
+      "gloss": "to or towards"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "ad",
+      "gloss": "to or towards"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "anti",
+      "gloss": "against"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "as",
+      "gloss": "to or towards"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "com",
+      "gloss": "together"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "com",
+      "gloss": "completely"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "con",
+      "gloss": "Together"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "de",
+      "gloss": "down or apart"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "de",
+      "gloss": "down or away"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "de",
+      "gloss": "down"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "de",
+      "gloss": "remove or undo"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "de",
+      "gloss": "undo or reverse"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "dis",
+      "gloss": "not or the opposite"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "dis",
+      "gloss": "reverse or remove"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "e",
+      "gloss": "out"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "en",
+      "gloss": "to cause or to be"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "ex",
+      "gloss": "out"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "im",
+      "gloss": "in or upon"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "im",
+      "gloss": "on or upon"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "im",
+      "gloss": "make"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "im",
+      "gloss": "not"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "in",
+      "gloss": "make"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "in",
+      "gloss": "into"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "in",
+      "gloss": "not"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "in",
+      "gloss": "in/on"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "in",
+      "gloss": "in or upon"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "infra",
+      "gloss": "below or beneath"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "juxta",
+      "gloss": "side by side"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "ob",
+      "gloss": "against or in the way"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "op",
+      "gloss": "against or facing"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "op",
+      "gloss": "against"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "pro",
+      "gloss": "forward"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "re",
+      "gloss": "again"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "re",
+      "gloss": "again or back"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "sup",
+      "gloss": "up from below"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "tele",
+      "gloss": "Far, at a distance"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "trans",
+      "gloss": "across"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "un",
+      "gloss": "not, the opposite of, or reverse"
+    },
+    {
+      "part_kind": "prefix",
+      "source_text": "un",
+      "gloss": "not"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "able",
+      "gloss": "inclined or suited to"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "able",
+      "gloss": "able to be or suitable for"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "able",
+      "gloss": "able to"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "able",
+      "gloss": "able to be"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "acy",
+      "gloss": "state, quality or skill"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "al",
+      "gloss": "relating to"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "al",
+      "gloss": "connected with"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "al",
+      "gloss": "act or result"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ar",
+      "gloss": "relating to"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ary",
+      "gloss": "relating to"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ate",
+      "gloss": "make or do"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ate",
+      "gloss": "person connected as a companion"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ate",
+      "gloss": "make or cause"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ation",
+      "gloss": "act or process"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ation",
+      "gloss": "result"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ed",
+      "gloss": "having been"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "en",
+      "gloss": "marks a past participle"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "er",
+      "gloss": "person who"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ety",
+      "gloss": "state or group"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ible",
+      "gloss": "Able to"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ible",
+      "gloss": "able to be"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ify",
+      "gloss": "make or cause to become"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ing",
+      "gloss": "Shows the action of doing something."
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ing",
+      "gloss": "causing a feeling or effect"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ing",
+      "gloss": "Doing something, currently."
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ion",
+      "gloss": "act, state or result"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ion",
+      "gloss": "act of"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ion",
+      "gloss": "the action, process or result of"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ion",
+      "gloss": "act or group"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ion",
+      "gloss": "act, result or group"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ion",
+      "gloss": "act or state"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ion",
+      "gloss": "act or result"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ion",
+      "gloss": "historically forms position; the whole word is used as a verb"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ion",
+      "gloss": "act or process"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ique",
+      "gloss": "historical adjective ending"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ise",
+      "gloss": "make or put into a state"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ise",
+      "gloss": "make or act in a way"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ite",
+      "gloss": "to name a person, rock, chemical, or substance"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ite",
+      "gloss": "historical verb ending; not a productive English suffix"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ite",
+      "gloss": "completed action, state, or quality"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ity",
+      "gloss": "state or quality"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ity",
+      "gloss": "the quality of"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ity",
+      "gloss": "the state or quality of being"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ive",
+      "gloss": "tending to"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "logy",
+      "gloss": "study of"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ly",
+      "gloss": "in a manner"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ly",
+      "gloss": "in a certain way"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ment",
+      "gloss": "result or means"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ment",
+      "gloss": "the name of an action or result"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ment",
+      "gloss": "historically forms the completing thing; the verb developed from the noun"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "or",
+      "gloss": "one who"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ous",
+      "gloss": "full of or having"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ous",
+      "gloss": "full of"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "s",
+      "gloss": "more than one"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "s",
+      "gloss": "Belongs to"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ular",
+      "gloss": "relating to"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ulous",
+      "gloss": "inclined to"
+    },
+    {
+      "part_kind": "suffix",
+      "source_text": "ure",
+      "gloss": "thing or result"
+    }
+  ],
+  "prefixProfiles": [
+    {
+      "micro_skill_key": "D4_MOR_PREFIXES_DIS_MIS",
+      "prefix_choices": [
+        {
+          "text": "dis",
+          "label": "dis-",
+          "rules": [
+            "Add dis- to the beginning of a base word. Keep every letter in dis- and in the base word."
+          ],
+          "status": "target",
+          "example": {
+            "base": "agree",
+            "word": "disagree",
+            "prefix": "dis",
+            "meaning": "not having the same opinion"
+          },
+          "meaning": "not or the opposite",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        },
+        {
+          "text": "mis",
+          "label": "mis-",
+          "rules": [
+            "Add mis- to the beginning when something is done wrongly or badly. Keep the base word’s spelling."
+          ],
+          "status": "valid_alternative",
+          "example": {
+            "base": "spell",
+            "word": "misspell",
+            "prefix": "mis",
+            "meaning": "spell wrongly"
+          },
+          "meaning": "wrongly or badly",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        },
+        {
+          "text": "un",
+          "label": "un-",
+          "rules": [
+            "Add un- to the beginning of a base word. Keep every letter in un- and in the base word."
+          ],
+          "status": "valid_alternative",
+          "example": {
+            "base": "happy",
+            "word": "unhappy",
+            "prefix": "un",
+            "meaning": "not happy"
+          },
+          "meaning": "not, the opposite of, or reverse",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_PREFIXES_IN_IM_IL_IR",
+      "prefix_choices": [
+        {
+          "text": "in",
+          "label": "in-",
+          "rules": [
+            "Use in- before most other letters."
+          ],
+          "status": "target",
+          "example": {
+            "base": "visible",
+            "word": "invisible",
+            "prefix": "in",
+            "meaning": "not able to be seen"
+          },
+          "meaning": "not",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        },
+        {
+          "text": "im",
+          "label": "im-",
+          "rules": [
+            "Use im- before b, m or p."
+          ],
+          "status": "valid_alternative",
+          "example": {
+            "base": "possible",
+            "word": "impossible",
+            "prefix": "im",
+            "meaning": "not able to happen or be done"
+          },
+          "meaning": "not",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        },
+        {
+          "text": "il",
+          "label": "il-",
+          "rules": [
+            "Use il- before l."
+          ],
+          "status": "valid_alternative",
+          "example": {
+            "base": "legal",
+            "word": "illegal",
+            "prefix": "il",
+            "meaning": "not allowed by law or rules"
+          },
+          "meaning": "not",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        },
+        {
+          "text": "ir",
+          "label": "ir-",
+          "rules": [
+            "Use ir- before r."
+          ],
+          "status": "valid_alternative",
+          "example": {
+            "base": "regular",
+            "word": "irregular",
+            "prefix": "ir",
+            "meaning": "not regular"
+          },
+          "meaning": "not",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_PREFIXES_RE_PRE",
+      "prefix_choices": [
+        {
+          "text": "re",
+          "label": "re-",
+          "rules": [
+            "Use re- at the beginning when the new word means again or back. Keep the base word’s spelling."
+          ],
+          "status": "target",
+          "example": {
+            "base": "build",
+            "word": "rebuild",
+            "prefix": "re",
+            "meaning": "build again"
+          },
+          "meaning": "again or back",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        },
+        {
+          "text": "pre",
+          "label": "pre-",
+          "rules": [
+            "Use pre- at the beginning when the new word means before. Keep the base word’s spelling."
+          ],
+          "status": "valid_alternative",
+          "example": {
+            "base": "view",
+            "word": "preview",
+            "prefix": "pre",
+            "meaning": "view before"
+          },
+          "meaning": "before",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        },
+        {
+          "text": "un",
+          "label": "un-",
+          "rules": [
+            "Add un- to the beginning of a base word. Keep every letter in un- and in the base word."
+          ],
+          "status": "valid_alternative",
+          "example": {
+            "base": "happy",
+            "word": "unhappy",
+            "prefix": "un",
+            "meaning": "not happy"
+          },
+          "meaning": "not, the opposite of, or reverse",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+      "prefix_choices": [
+        {
+          "text": "sub",
+          "label": "sub-",
+          "rules": [
+            "Spell sub- as one fixed chunk at the beginning of the word."
+          ],
+          "status": "target",
+          "example": {
+            "base": "marine",
+            "word": "submarine",
+            "prefix": "sub",
+            "meaning": "a boat that travels under the sea"
+          },
+          "meaning": "under",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        },
+        {
+          "text": "inter",
+          "label": "inter-",
+          "rules": [
+            "Spell inter- as one fixed chunk at the beginning of the word."
+          ],
+          "status": "valid_alternative",
+          "example": {
+            "base": "national",
+            "word": "international",
+            "prefix": "inter",
+            "meaning": "involving more than one country"
+          },
+          "meaning": "between",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        },
+        {
+          "text": "super",
+          "label": "super-",
+          "rules": [
+            "Spell super- as one fixed chunk at the beginning of the word."
+          ],
+          "status": "valid_alternative",
+          "example": {
+            "base": "hero",
+            "word": "superhero",
+            "prefix": "super",
+            "meaning": "a hero with special powers"
+          },
+          "meaning": "above or beyond",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_PREFIXES_UN",
+      "prefix_choices": [
+        {
+          "text": "un",
+          "label": "un-",
+          "rules": [
+            "Add un- to the beginning of a base word. Keep every letter in un- and in the base word."
+          ],
+          "status": "target",
+          "example": {
+            "base": "happy",
+            "word": "unhappy",
+            "prefix": "un",
+            "meaning": "not happy"
+          },
+          "meaning": "not, the opposite of, or reverse",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        },
+        {
+          "text": "dis",
+          "label": "dis-",
+          "rules": [
+            "Add dis- to the beginning of a base word. Keep every letter in dis- and in the base word."
+          ],
+          "status": "valid_alternative",
+          "example": {
+            "base": "agree",
+            "word": "disagree",
+            "prefix": "dis",
+            "meaning": "not having the same opinion"
+          },
+          "meaning": "not or the opposite",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        },
+        {
+          "text": "mis",
+          "label": "mis-",
+          "rules": [
+            "Add mis- to the beginning when something is done wrongly or badly. Keep the base word’s spelling."
+          ],
+          "status": "valid_alternative",
+          "example": {
+            "base": "spell",
+            "word": "misspell",
+            "prefix": "mis",
+            "meaning": "spell wrongly"
+          },
+          "meaning": "wrongly or badly",
+          "outcome": null,
+          "reviewedSource": "dynamic-prefix-pedagogy-v1"
+        }
+      ]
+    }
+  ],
+  "suffixProfiles": [
+    {
+      "micro_skill_key": "D4_MOR_SUFFIXES_ABLE_IBLE",
+      "meaning_bins": [
+        {
+          "id": "can_be",
+          "label": "CAPABLE OF, FIT FOR, OR ABLE TO BE",
+          "description": "Capable of, fit for, or able to be"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_SUFFIXES_AL",
+      "meaning_bins": [
+        {
+          "id": "connected_with",
+          "label": "CONNECTED WITH",
+          "description": "connected with"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_SUFFIXES_FUL_LESS",
+      "meaning_bins": [
+        {
+          "id": "full_of",
+          "label": "FULL OF",
+          "description": "full of or having"
+        },
+        {
+          "id": "without",
+          "label": "WITHOUT",
+          "description": "without or not having"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_SUFFIXES_ITY",
+      "meaning_bins": [
+        {
+          "id": "state_or_quality",
+          "label": "STATE OR QUALITY OF BEING",
+          "description": "the state or quality of being"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_SUFFIXES_LY",
+      "meaning_bins": [
+        {
+          "id": "in_a_certain_way",
+          "label": "IN A CERTAIN WAY",
+          "description": "in a certain way"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_SUFFIXES_MENT",
+      "meaning_bins": [
+        {
+          "id": "action_thing_process_result",
+          "label": "ACTION OR RESULT",
+          "description": "the name of an action or result"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_SUFFIXES_NESS",
+      "meaning_bins": [
+        {
+          "id": "state",
+          "label": "STATE OR QUALITY",
+          "description": "the name of a state or quality"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_SUFFIXES_OUS",
+      "meaning_bins": [
+        {
+          "id": "full_of_or_having",
+          "label": "FULL OF OR HAVING",
+          "description": "full of or having"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_SUFFIXES_SION",
+      "meaning_bins": [
+        {
+          "id": "action_process_result",
+          "label": "ACTION, PROCESS OR RESULT",
+          "description": "the action, process or result of"
+        }
+      ]
+    },
+    {
+      "micro_skill_key": "D4_MOR_SUFFIXES_TION",
+      "meaning_bins": [
+        {
+          "id": "action_process_result",
+          "label": "ACTION, PROCESS OR RESULT",
+          "description": "the action, process or result of"
+        }
+      ]
+    }
+  ],
+  "businessWrites": 0,
+  "learnerReads": 0
+}

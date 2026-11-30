@@ -5,6 +5,7 @@ import {greekRootDecisionCatalog} from "./greek-root-decision-choices";
 import {greekRootLessonWorkbookData} from "./greek-root-lesson-bulk-review";
 import {loadReviewedMeaningBundles, prefillReviewWorkbookMeanings} from "./multi-sense-export";
 import {prepareGreekRootDecisionData} from "./greek-root-decision-data";
+import {prefillGreekRootContent} from "./greek-root-content-prefill";
 
 /** Existing Dictionary read contracts only. No family or word is created by export. */
 export async function loadGreekRootDecisionWorkbookData(db:ReturnType<typeof createServiceRoleClient>){
@@ -26,5 +27,6 @@ export async function loadGreekRootDecisionWorkbookData(db:ReturnType<typeof cre
   const hydrated=await prefillReviewWorkbookMeanings(db,hydrate,notes);
   const byWord=new Map(hydrated.map(b=>[b.displayWord.toLowerCase(),b]));
   const filled=data.bundles.map(b=>byWord.get(b.displayWord.toLowerCase())??b);
-  return {...review,...data,bundles:filled,notes,greekRootChoices:true,title:"Common Greek roots: candidate choices",requestedSenses:new Map<string,string>(),sourceObservedAt:new Date().toISOString()};
+  const content=prefillGreekRootContent({...data,bundles:filled});
+  return {...review,...data,...content,notes,greekRootChoices:true,title:"Common Greek roots: candidate choices and blue content drafts",requestedSenses:new Map<string,string>(),sourceObservedAt:new Date().toISOString()};
 }

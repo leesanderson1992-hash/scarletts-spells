@@ -1,6 +1,7 @@
 import {isGreekRootReviewSkill} from "./greek-root-lesson-review";
 import {addGreekRootChoices, applyGreekRootChoices, greekRootDecisionCatalog} from "./greek-root-decision-choices";
 import type {GreekWordContext} from "./greek-root-decision-data";
+import type {GreekDraftFieldMap} from "./greek-root-content-prefill";
 import {isLatinRootReviewSkill} from "./latin-root-review";
 import type { LatinRootWorkbookReview } from "./latin-root-review-groups";
 import { CUT_SOURCES } from "./schwa-syllables";
@@ -55,6 +56,8 @@ const workbookLabel = (skill: string, key: string) => key === prefixMeaningKey ?
 export async function buildReviewWorkbook(input: { skill: string; title: string; bundles: MultiSenseCsvBundle[];
   greekRootChoices?: boolean;
   wordContext?: readonly GreekWordContext[];
+  draftFields?: GreekDraftFieldMap;
+  nonStandaloneRows?: ReadonlySet<string>;
   notes: ReadonlyMap<string, string>; rootReviewFacts?: ReadonlyMap<string,{root:string;origin:string;meaning:string}>; families: ReadonlyMap<string, string[]>;
   wordPartPrefills?: ReadonlyMap<string, WorkbookPartPrefill>; rootFamilyOptions?: readonly string[];
   schwaFacts?: ReadonlyMap<string, SchwaWorkbookFacts>; compoundFacts?: ReadonlyMap<string, CompoundWorkbookFacts>; suffixFacts?: ReadonlyMap<string, SuffixWorkbookFacts>; requestedSenses?: ReadonlyMap<string, string | null>;
@@ -125,14 +128,15 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
       entry[`${prefix}spelling_change_explanation`] ||= type ? transformationExplanation(type, source, surface) : "";
     }
     const schwa = input.schwaFacts?.get(entry.canonical_word_id);
+    const nonStandalone=input.nonStandaloneRows?.has(`${entry.canonical_word_id||entry.display_word.toLowerCase()}:${entry.sense_id}`)??false;
     const notes = [
       ...(isSchwaWorkbookSkill(input.skill) ? [!schwa?.written_syllable_breakdown ? "Review Dictionary spoken syllable divisions." : "",
         schwa?.activity_cut_source === "Review conflict" ? "Activity cuts conflict with Dictionary divisions. Choose the cut source." : ""] : []),
       input.notes.get(entry.canonical_word_id),
-      entry.part_of_speech !== "root" && !entry.dictation_sentence ? "Add a dictation sentence for this meaning." : "",
+      !nonStandalone && entry.part_of_speech !== "root" && !entry.dictation_sentence ? "Add a dictation sentence for this meaning." : "",
       ...(partPrefill?.issues ?? (!entry.part_1_kind ? ["Review the word parts."] : [])),
       !isHomophoneReviewSkill(input.skill) && !isSchwaWorkbookSkill(input.skill) && !entry.family_key ? "Choose the teaching family for this meaning." : "",
-      !entry.ipa || !entry.spoken_syllable_count || !entry.stress_pattern
+      !nonStandalone && (!entry.ipa || !entry.spoken_syllable_count || !entry.stress_pattern)
         ? "Check pronunciation, syllable count and stress." : "",
     ].filter(Boolean).join(" ");
     if (prefixWorkbook) {
@@ -165,10 +169,10 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
       row.getCell(key).note = partPrefill!.issues.join("\n");
     }
     if(isRootReviewWorkbook(input.skill)){
-      const required=["definition","part_of_speech","ipa","spoken_syllable_count","stress_pattern","dictation_sentence","dictation_target_token_index","family_key","component_part_id","relationship_kind"];
+      const required=nonStandalone?["definition"]:["definition","part_of_speech","ipa","spoken_syllable_count","stress_pattern","dictation_sentence","dictation_target_token_index","family_key","component_part_id","relationship_kind"];
       for(const index of partIndexes)if(entry[`part_${index}_underlying_form`]||index===1)required.push(...["kind","underlying_form","visible_letters","meaning"].map(field=>`part_${index}_${field}`),...(index>1?[`part_${index}_join_before`]:[]));
       for(const key of required)if(!entry[key]){row.getCell(key).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFDEDF7"}};row.getCell(key).note=`Complete this teaching fact before assigning the word to Common ${isGreekRootReviewSkill(input.skill)?"Greek":"Latin"} roots.`;}
-      if(!partIndexes.some(index=>entry[`part_${index}_kind`]==="root")){
+      if(!nonStandalone&&!input.draftFields&&!partIndexes.some(index=>entry[`part_${index}_kind`]==="root")){
         row.getCell("family_key").fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFDEDF7"}};
         const bases=partIndexes.filter(index=>entry[`part_${index}_kind`]==="base");
         for(const index of bases.length?bases:[1]){
@@ -191,6 +195,8 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
       if (key !== "use_in_lesson" && entry[key]) continue;
       row.getCell(key).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDEDF7" } };
     }
+    const drafted=input.draftFields?.get(`${entry.canonical_word_id||entry.display_word.toLowerCase()}:${entry.sense_id}`);
+    for(const key of drafted??[])if(keys.includes(key))row.getCell(key).font={color:{argb:"FF2563EB"}};
   }
   {
     const rootOptions = (isSchwaWorkbookSkill(input.skill)||isRootReviewWorkbook(input.skill)) ? input.rootFamilyOptions ?? [] : [];
@@ -242,6 +248,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Existing facts", "Confirm any facts copied from older Dictionary or lesson records. Keep the hidden IDs and source revision supplied in the workbook."],
   ]);
   if(input.greekRootChoices)guide.addRows([
+    ["Blue draft facts", "Blue text in the editable meaning, UK IPA, sentence and part fields is an editorial draft. Review it before upload. Check workbook saves complete reviewed facts through the existing flow; Include/Hold/Exclude remains a separate word choice. Saved facts and original approval wording are retained in Word context. Root/prefix references need no standalone IPA, sentence or recording."],
     ["Root choices", "Edit Include/Hold/Exclude on Root choices. Blue recommendations are not your approval. Include chooses a sole ordinary meaning automatically; for several meanings choose Yes on one Words to review row. Hold/Exclude skip this upload and do not deassign saved words. Include in any group selects the word once; groups never create family memberships."],
     ["Missing facts", "Pink cells are missing teaching facts. Complete the selected meaning's definition, pronunciation, sentence and parts before uploading. Root groups without an approved family remain proposals. Family resolution and Preview show what remains before assignment or publishing."],
     ["Word sums and memberships", "The sum is reconstructed from the exact underlying parts and spelling changes. Root grouping is a proposal only. Word family and component part ID specify a reviewed membership; existing multiple links are retained by the upload guard. Exact saved/proposed sums and all membership links are in Word context."],
@@ -303,7 +310,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     context.addRow(["Word","Meaning ID","Fact source","Whole-word meaning","Exact word sum","Part meanings","Root-family memberships (separate)","Owner direction","Lesson assignment (separate)"]);
     context.getRow(1).font={bold:true,color:{argb:"FFFFFFFF"}};
     context.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF0F172A"}};
-    for(const item of input.wordContext){const row=context.addRow([item.word,item.sense,item.source,item.meaning,item.sum,item.parts,item.families,item.direction,item.assignment??"Not asserted by this fixture"]);row.alignment={wrapText:true,vertical:"middle"};row.height=Math.max(60,Math.min(180,Math.ceil(Math.max(item.parts.length/65,item.direction.length/80))*15+16));}
+    for(const item of input.wordContext){const row=context.addRow([item.word,item.sense,item.source,item.meaning,item.sum,item.parts,item.families,item.direction,item.assignment??"Check the saved assignment in Preview."]);row.alignment={wrapText:true,vertical:"middle"};row.height=Math.max(60,Math.min(240,Math.ceil(Math.max(item.parts.length/65,item.direction.length/80))*15+16));if(item.source.startsWith("Blue"))row.font={color:{argb:"FF2563EB"}};}
     context.views=[{state:"frozen",xSplit:1,ySplit:1}];
     context.autoFilter=`A1:I${context.rowCount}`;
     const sources=workbook.getWorksheet("Root choices")!;
