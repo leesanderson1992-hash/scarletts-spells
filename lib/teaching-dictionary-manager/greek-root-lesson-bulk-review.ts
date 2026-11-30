@@ -1,15 +1,15 @@
 import 'server-only';
-import { assessNativeGreekPilotPool } from './greek-root-native-preflight';
+import { assessNativeGreekRootPool } from '@/lib/teaching-dictionary-manager/greek-root-native-preflight';
 import type{createServiceRoleClient}from'@/lib/supabase/service-role';
-import{loadTeachingDictionaryEvidenceAuthorityForSkill}from'./evidence-authority';
-import{loadReviewedMeaningBundles}from'./multi-sense-export';
-import type{MultiSenseCsvBundle}from'./multi-sense-csv';
-import{greekApprovedPilotBundles}from'./greek-root-approved-pilot';
-import{loadLessonReviewRequests}from'./lesson-review-requests';
-import{ingReviewEnvironment}from'./ing-staging-scope';
-import{assessGreekRootLessonReview,GREEK_ROOT_REVIEW_SKILL,GREEK_ROOT_REVIEW_ROUTE,type GreekReviewFamily,type GreekRootReviewInput}from'./greek-root-lesson-review';
-import pilotPlan from'../../data/teaching-dictionary/greek-root-audit/greek-pilot-controlled-import-plan.json';
-import ownerReceipt from'../../docs/implementation/greek-root-pm-integration-2026-11-30.json';
+import{loadTeachingDictionaryEvidenceAuthorityForSkill}from'@/lib/teaching-dictionary-manager/evidence-authority';
+import{loadReviewedMeaningBundles}from'@/lib/teaching-dictionary-manager/multi-sense-export';
+import type{MultiSenseCsvBundle}from'@/lib/teaching-dictionary-manager/multi-sense-csv';
+import{greekApprovedPilotBundles}from'@/lib/teaching-dictionary-manager/greek-root-approved-pilot';
+import{loadLessonReviewRequests}from'@/lib/teaching-dictionary-manager/lesson-review-requests';
+import{ingReviewEnvironment}from'@/lib/teaching-dictionary-manager/ing-staging-scope';
+import{assessGreekRootLessonReview,GREEK_ROOT_REVIEW_SKILL,GREEK_ROOT_REVIEW_ROUTE,type GreekReviewFamily,type GreekRootReviewInput}from'@/lib/teaching-dictionary-manager/greek-root-lesson-review';
+import pilotPlan from'@/data/teaching-dictionary/greek-root-audit/greek-pilot-controlled-import-plan.json';
+import ownerReceipt from'@/docs/implementation/greek-root-pm-integration-2026-11-30.json';
 type Db=ReturnType<typeof createServiceRoleClient>;
 type RootRow={family_key:string;revision:number;root_word_id:string;root_sense_id:string;root_text:string;origin_language:string};
 type AssociationRow={canonical_word_id:string;sense_id:string|null;family_key:string;assignment_role:string};
@@ -46,7 +46,7 @@ export async function loadGreekRootLessonBulkReview(db:Db){
  for(const draft of pilot)if(!words.some(w=>w.display_word.toLowerCase()===draft.displayWord.toLowerCase())){const id='draft-pilot:'+draft.displayWord;targets.push({id,display_word:draft.displayWord,review_status:'not_created'});const mapping=pilotPlan.familyOperations.find(o=>o.word===draft.displayWord.toLowerCase()),authority=mapping&&families.find(f=>f.approved&&f.familyKey===mapping.arguments.p_family_key&&f.revision===mapping.familyRevisionGuard&&f.rootWordId===mapping.rootWordIdGuard&&f.rootSenseId===mapping.rootSenseIdGuard);bundles.push({...draft,wordId:id,sourceSenseReviewedAt:'',analyses:draft.analyses.map(a=>authority&&mapping?{...a,familyKey:authority.familyKey,componentPartId:mapping.arguments.p_component_part_id,relationshipKind:'derived',familyLinks:[{familyKey:authority.familyKey,componentPartId:mapping.arguments.p_component_part_id,relationshipKind:'derived'}]}:a)});ownerChoices.set(id,'Include');}
  const reviewInput:GreekRootReviewInput={words:targets.map(w=>({id:w.id,word:w.display_word,approved:w.review_status==='approved_for_first_exposure'})),bundles,families,assignedIds:assigned.map(a=>a.canonicalWordId),bindings:bindings.map(r=>({wordId:r.canonical_word_id,senseId:r.sense_id})),requests:requests.map(r=>({wordId:r.canonical_word_id,senseId:r.sense_id})),excludedIds:[...decisions.filter(d=>d.action==='deassign'),...exclusions].map(r=>r.canonical_word_id),ownerChoices,pilotBundles:pilot,membershipFacts,currentMorphologyIds,sourceIdentities};
  const initial=assessGreekRootLessonReview(reviewInput);
- const compiler=await assessNativeGreekPilotPool(db,initial.rows,currentMorphologyIds);
+ const compiler=await assessNativeGreekRootPool(db,initial.rows,currentMorphologyIds,environment);
  const assessment=assessGreekRootLessonReview({...reviewInput,compiler});
  for(const row of assessment.rows)if(row.id.startsWith('draft-pilot:'))row.href='/admin/teaching-dictionary/import';
  return{...assessment,reviewGroups:assessment.groups,environment,title:'Common Greek roots',routeId:GREEK_ROOT_REVIEW_ROUTE,skill:GREEK_ROOT_REVIEW_SKILL,bundles,current:[]as{canonicalWordId:string;word:string;base:string;meaning:string;dictationSentence:string}[],compilerStatus:[...compiler.values()].some(c=>c.status==='ready')?'ready' as const:'blocked' as const,publication:null,sourceObservedAt:new Date().toISOString(),requestCount:requests.length,assignedCount:new Set(assigned.map(r=>r.canonicalWordId)).size};

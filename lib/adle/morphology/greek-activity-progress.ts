@@ -32,7 +32,7 @@ export function emptyForgeProgress(count: number): GreekForgeProgress {
 export function forgeProgressValid(value: unknown, expected: readonly string[], bank: readonly string[]): value is GreekForgeProgress {
   if (!only(value, ["placedIds", "placementSignature", "weldedJoinIndices", "completed"])) return false;
   const p = value as unknown as GreekForgeProgress;
-  return expected.length >= 2 && unique(expected) && expected.every(id => bank.includes(id)) && unique(bank) &&
+  return expected.length >= 1 && unique(expected) && expected.every(id => bank.includes(id)) && unique(bank) &&
     Array.isArray(p.placedIds) && p.placedIds.length === expected.length && p.placedIds.every(id => id === null || typeof id === "string" && bank.includes(id)) && unique(p.placedIds.filter(id => id !== null)) &&
     p.placementSignature === forgeSignature(p.placedIds) && Array.isArray(p.weldedJoinIndices) && unique(p.weldedJoinIndices) &&
     p.weldedJoinIndices.every(i => Number.isInteger(i) && i >= 0 && i < expected.length - 1 && p.placedIds[i] !== null && p.placedIds[i + 1] !== null) && typeof p.completed === "boolean" &&

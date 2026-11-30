@@ -52,6 +52,7 @@ export function SnapRail(props: {
   checkMode?: "automatic" | "manual";
   /** Sentence assembly checks placement in its owning activity, not on the rail. */
   showCheckControl?: boolean;
+  successAnnouncement?: string;
   renderCheckControl?: (check: () => void) => ReactNode;
   /** Optional forge joints, rendered in the actual gaps between placed blocks. */
   renderJoinControl?: (join: { index: number; placedIds: Array<string | null>; ready: boolean; check: () => void }) => ReactNode;
@@ -102,7 +103,7 @@ export function SnapRail(props: {
         return false;
       }
       engine.completeTarget(target.id);
-      setAnnouncement("Word parts joined successfully");
+      setAnnouncement(props.successAnnouncement ?? "Word parts joined successfully");
       if (props.completionSound !== false) playInteractionSound("fusion", props.muted);
       props.onComplete?.(word);
       return true;

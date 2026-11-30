@@ -1,4 +1,4 @@
-import type{MultiSenseCsvBundle}from'./multi-sense-csv';
+import type{MultiSenseCsvBundle}from'@/lib/teaching-dictionary-manager/multi-sense-csv';
 import{latinRootMorphologyBlocker as reviewedRootMorphologyBlocker}from'@/lib/adle/morphology/latin-root-morphology';
 import{fingerprintSnapshotValue as greekRootFactHash}from'@/lib/adle/composable-lesson/canonical-fingerprint';
 export const GREEK_ROOT_REVIEW_SKILL='D4_MOR_ROOTS_COMMON_GREEK_ROOTS';
@@ -53,10 +53,10 @@ export function assessGreekRootLessonReview(input:GreekRootReviewInput){
   return{id:word.id,word:word.word,href:`/admin/teaching-dictionary/${word.id}#td-overview`,bundle,senseId,ownerChoice,assigned,effectiveMeaningAssigned,canonicalVerified,familyKeys:families.map(f=>f.familyKey),families,wordSum:analysis?.wordSum??null,parts:analysis?.parts.map(p=>`${p.sourceText} [${p.kind}]: ${p.gloss||'meaning not stored'}`)??[],spreadsheetFixes:[...new Set(spreadsheetFixes)],lessonDevelopment,publicationRequirements,status,note:issues.join(' '),sourceFingerprint,active,ready,excluded,root:families.map(f=>f.root).join(' / '),issues};
  });
  const members=(key:string)=>rows.filter(r=>r.canonicalVerified&&r.effectiveMeaningAssigned&&!r.excluded&&r.familyKeys.includes(key));
- const eligibleFamilies=input.families.filter(f=>members(f.familyKey).length>=2);
+ const eligibleFamilies=input.families.filter(f=>members(f.familyKey).length>=1);
  const poolCapacity=eligibleFamilies.some((a,i)=>eligibleFamilies.slice(i).some(b=>new Set([...members(a.familyKey),...members(b.familyKey)].map(r=>r.id)).size>=5));
  for(const row of rows)if(!row.excluded){
-  if(!row.familyKeys.some(key=>eligibleFamilies.some(f=>f.familyKey===key)))row.publicationRequirements.push('This family needs two verified words before it can be used in a lesson.');
+  if(!row.familyKeys.some(key=>eligibleFamilies.some(f=>f.familyKey===key)))row.publicationRequirements.push('This family needs a verified word before it can be used in a lesson.');
   if(!poolCapacity)row.publicationRequirements.push('The lesson needs five verified words across one or two families.');
   if(row.publicationRequirements.length){row.ready=false;row.active=false;row.status='needs-attention';row.issues=[...new Set([...row.spreadsheetFixes,...row.lessonDevelopment,...row.publicationRequirements])];row.note=row.issues.join(' ');}
  }

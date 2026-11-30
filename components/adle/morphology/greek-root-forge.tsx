@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { canonicalSnapshotJson } from "@/lib/adle/composable-lesson/canonical-json";
-import type { GreekRootReviewWord } from "./greek-root-review-content";
+import type { GreekRootReviewWord } from "@/components/adle/morphology/greek-root-review-content";
 import type { LatinRootPartRole } from "@/lib/adle/morphology/latin-root-morphology";
 import { SnapRail } from "@/components/adle/activities/shared/snap-rail";
 import { ActivityResultPopup } from "@/components/adle/activities/shared/activity-result-popup";
-import { createForgeSoundPlayer } from "./greek-root-effects";
+import { createForgeSoundPlayer } from "@/components/adle/morphology/greek-root-effects";
 import { createActivityCheckpointGate, emptyForgeProgress, forgeProgressValid, forgeSignature, greekForgeBank, forgeWithRail, scheduleActivityAdvance, type GreekForgeProgress } from "@/lib/adle/morphology/greek-activity-progress";
 
 export interface GreekRootForgeProps {
@@ -57,12 +57,12 @@ function ForgeRun(props: GreekRootForgeProps) {
     retry.current = save; save();
   }
   return <section className="greek-forge grid gap-5 text-center" data-forge-strike={impact} aria-busy={pending}>
-    <p className="greek-forge-instruction">Pick the blocks and forge them together to build the word meaning:</p>
+    <p className="greek-forge-instruction">{tiles.length===1?"Choose the retained root block, then check the word meaning:":"Pick the blocks and forge them together to build the word meaning:"}</p>
     <div className="greek-meaning-box">{props.word.definition}</div>
     <fieldset disabled={pending || saveError} className="contents">
     <SnapRail layout="forge" tiles={bank} expectedIds={tiles.map(tile => tile.id)} initialProgress={initialRail}
       onProgress={rail => { const next = forgeWithRail(current.current, rail); if (canonicalSnapshotJson(next) !== canonicalSnapshotJson(current.current)) { setResult(null); commit(next); } }}
-      showPartMeanings completionSound={false} label="Forge word blocks" muted={props.muted} checkMode="manual" showCheckControl={progress.weldedJoinIndices.length === tiles.length - 1 && !progress.completed}
+      showPartMeanings completionSound={false} successAnnouncement={tiles.length===1?"Root block checked successfully":undefined} label="Forge word blocks" muted={props.muted} checkMode="manual" showCheckControl={progress.weldedJoinIndices.length === tiles.length - 1 && !progress.completed}
       onComplete={() => commit({ ...current.current, completed: true }, () => setResult("correct"))}
       onInvalid={() => commit({ ...current.current, weldedJoinIndices: [], completed: false }, () => setResult("wrong"))}
       renderJoinControl={({ index, placedIds, ready, check }) => {

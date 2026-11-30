@@ -4,9 +4,9 @@ import { greekForgeBank } from "@/lib/adle/morphology/greek-activity-progress";
 import type { LatinRootPartRole } from "@/lib/adle/morphology/latin-root-morphology";
 import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
 import { LESSON_REFLECTION_MAX_RESPONSE_LENGTH } from "@/lib/adle/lesson-reflection";
-import type { GreekRootCanonicalLessonV1 } from "./greek-root-canonical";
+import type { GreekRootCanonicalLessonV1 } from "@/lib/adle/morphology/greek-root-canonical";
 
-// Exact existing preview choices/media frozen for the five-word first release.
+// Preserve exact pilot choices. Additional reviewed words use deterministic spelling distractors.
 // Release approval references remain external governed publication facts.
 export const GREEK_PILOT_OPTIONS = {
   "biology": [
@@ -89,11 +89,18 @@ export const GREEK_MEDIA_SHA256 = {
   "/adle/greek-roots/athena-olive-grove.svg": "6df6ce1fb8e53237e572ed8a135c7f36cb3587296a318bfcb0fb09e8e479d767"
 } as const;
 export const GREEK_DEVICE_AUDIO_POLICY = { version: "greek_device_en_gb_v1", language: "en-GB", provider: "device_speech_synthesis", dictationRate: 0.7, requireStart: true, requireEnd: true, requireBritishVoice: true, startTimeoutMs: 15000, endTimeoutMs: 90000, failureBlocksCheck: true, muteBlocksCheck: true, paidProvider: false } as const;
+export function greekSpellingOptions(spelling: string) {
+  const pilot=GREEK_PILOT_OPTIONS[spelling as keyof typeof GREEK_PILOT_OPTIONS];
+  if(pilot)return pilot.map(o=>({...o}));
+  const texts=[spelling,spelling[0]+spelling,spelling+spelling.at(-1)];
+  if(new Set(texts).size!==3)throw Error('greek_spelling_options_unavailable');
+  return texts.map((text,i)=>({id:`${spelling}-spelling-${i+1}`,text}));
+}
 export function canonicalGreekPresentation(lesson: Pick<GreekRootCanonicalLessonV1, "facts" | "roster" | "contentVersion">): GreekRootReviewContent {
   return { id: lesson.contentVersion, families: lesson.facts.families.map(f => ({ id: f.familyKey, root: f.root, meaning: f.meaning })),
-    words: lesson.facts.words.map((w,i) => ({ id: w.canonicalWordId, word: w.spelling, definition: w.definition, sentence: w.sentence, familyId: lesson.roster[i].familyKey, wordSum: w.wordSum,
-      parts: structuredClone(w.parts), targetFamilyComponent: { partId: lesson.roster[i].componentPartId, displayRange: structuredClone(w.parts.find(p => p.id === lesson.roster[i].componentPartId)!.displayRange) },
-      apollo: { options: GREEK_PILOT_OPTIONS[w.spelling as keyof typeof GREEK_PILOT_OPTIONS].map(o => ({ ...o })) } })) };
+    words: lesson.facts.words.map(w => ({ id: w.canonicalWordId, word: w.spelling, definition: w.definition, sentence: w.sentence, familyId: lesson.roster.find(r=>r.canonicalWordId===w.canonicalWordId&&r.senseId===w.senseId)!.familyKey, wordSum: w.wordSum,
+      parts: structuredClone(w.parts), targetFamilyComponent: { partId: lesson.roster.find(r=>r.canonicalWordId===w.canonicalWordId&&r.senseId===w.senseId)!.componentPartId, displayRange: structuredClone(w.parts.find(p => p.id === lesson.roster.find(r=>r.canonicalWordId===w.canonicalWordId&&r.senseId===w.senseId)!.componentPartId)!.displayRange) },
+      apollo: { options: greekSpellingOptions(w.spelling) } })) };
 }
 export function greekTeachingAuthority(lesson: Pick<GreekRootCanonicalLessonV1, "facts" | "roster" | "contentVersion">) {
   const content = canonicalGreekPresentation(lesson), parts = content.words.flatMap(w => w.parts.map(p => ({ text: p.surfaceText, role: p.kind as LatinRootPartRole, gloss: p.gloss })));

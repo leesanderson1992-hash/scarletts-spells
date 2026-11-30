@@ -192,7 +192,7 @@ export function GrowingOliveWordTree(props: Props) {
               }}>{piece?.text ?? "+"}<small>{piece?.meaning ?? "place part"}</small></button>;
             })}
           </div>
-          <p className={styles.bankHelp}>Select a part, then a space. Or drag it.</p>
+          <p className={styles.bankHelp}>{target.expectedPieceIds.length?"Select a part, then a space. Or drag it.":"This retained root is already the whole word. Grow its branch."}</p>
           <div className={styles.bank} aria-label="Available word parts">{bank.map(piece => <DraggableTile key={piece.id} id={piece.id} text={piece.text} role={piece.role} gloss={piece.meaning} showGloss={props.showPartMeanings} label={`Select ${piece.text}`} selected={selected?.id===piece.id} recallNeutral muted={props.muted} onSelect={engine.selectPiece} onDrop={drop}/>)}</div>
           {feedback === "wrong" ? <p className={styles.wrong} role="status" data-adie-inline="off">Not quite. Move a part and try again.</p> : null}
           {placements.some(Boolean) ? <button className={styles.clear} type="button" onClick={() => {engine.resetTarget(activeId);setFeedback(null);}}>Clear spaces</button> : null}
@@ -200,7 +200,7 @@ export function GrowingOliveWordTree(props: Props) {
         </> : <div className={styles.success}>
           <strong>{allDone ? "Your word tree has grown!" : "A new branch has grown!"}</strong><p>{latinRootWordSum(word)}</p>
           <HearWordButton word={word.word} deviceOnly={props.deviceAudioOnly} muted={props.muted} label="Hear word"/>
-          {!allDone ? <button className="brand-primary-btn" type="button" onClick={nextWord}>Grow the next word</button> : <p>{completed.length} words share the root {family.root}.</p>}
+          {!allDone ? <button className="brand-primary-btn" type="button" onClick={nextWord}>Grow the next word</button> : <p>{completed.length} {completed.length===1?"word shares":"words share"} the root {family.root}.</p>}
         </div>}
         <span className="sr-only" aria-live="polite">{announcement}</span>
       </aside>

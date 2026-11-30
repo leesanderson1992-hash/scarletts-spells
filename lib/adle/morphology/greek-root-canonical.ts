@@ -68,15 +68,16 @@ export function validateCanonicalGreekRootLesson(value: unknown, options: { allo
   try {
     if (!exact(value, ["schemaVersion","routeId","microSkillKey","sourceClass","assignmentKey","childId","facts","roster","lineage","contentVersion"])) return false;
     const lesson = value as GreekRootCanonicalLessonV1;
-    if (lesson.schemaVersion !== 1 || lesson.routeId !== GREEK_ROOT_ROUTE || lesson.microSkillKey !== GREEK_ROOT_SKILL || !["canonical_reviewed","synthetic_fixture"].includes(lesson.sourceClass) || lesson.sourceClass === "synthetic_fixture" && !options.allowSynthetic || !text(lesson.assignmentKey) || !greekUuid(lesson.childId) || !exact(lesson.facts, ["families","words"]) || lesson.facts.families.length !== 2 || lesson.facts.words.length !== 5 || lesson.roster.length !== 5 || lesson.lineage.length !== 5) return false;
+    if (lesson.schemaVersion !== 1 || lesson.routeId !== GREEK_ROOT_ROUTE || lesson.microSkillKey !== GREEK_ROOT_SKILL || !["canonical_reviewed","synthetic_fixture"].includes(lesson.sourceClass) || lesson.sourceClass === "synthetic_fixture" && !options.allowSynthetic || !text(lesson.assignmentKey) || !greekUuid(lesson.childId) || !exact(lesson.facts, ["families","words"]) || lesson.facts.families.length < 1 || lesson.facts.families.length > 2 || lesson.facts.words.length !== 5 || lesson.roster.length !== 5 || lesson.lineage.length !== 5) return false;
     const { families, words } = lesson.facts;
-    if (new Set(families.map(f => f.familyKey)).size !== 2 || new Set(words.map(w => w.canonicalWordId)).size !== 5 || new Set(words.map(w => w.spelling)).size !== 5 || families.map(f => f.root).join("|") !== "bio|geo") return false;
+    if (new Set(families.map(f => f.familyKey)).size !== families.length || new Set(words.map(w => w.canonicalWordId)).size !== 5 || new Set(words.map(w => w.spelling)).size !== 5) return false;
     for (const [i, binding] of lesson.roster.entries()) {
       const word = words[i], family = families.find(f => f.familyKey === binding.familyKey);
-      if (!family || word.spelling !== GREEK_PILOT[i][0] || family.root !== GREEK_PILOT[i][1] || word.wordSum !== GREEK_PILOT_SUMS[i] || greekWordBlocker(word, family, binding)) return false;
+      if (!family || greekWordBlocker(word, family, binding)) return false;
       const line = lesson.lineage[i];
       if (!exact(line, ["canonicalWordId","learningItemId","sourceKind","sourceRef"]) || line.canonicalWordId !== word.canonicalWordId || (line.learningItemId === null ? line.sourceKind !== null || line.sourceRef !== null : !greekUuid(line.learningItemId) || !AUTHENTIC_SOURCE_KINDS.includes(line.sourceKind ?? "") || !text(line.sourceKind) || !text(line.sourceRef))) return false;
     }
+    if (families.some(f => lesson.roster.filter(r => r.familyKey === f.familyKey).length < 1)) return false;
     const authentic = lesson.lineage.filter(l => l.learningItemId !== null);
     if (authentic.length < 2 || new Set(authentic.map(l => l.learningItemId)).size !== authentic.length) return false;
     const { contentVersion: _ignored, ...body } = lesson; void _ignored;
@@ -97,7 +98,7 @@ export function prepareCanonicalGreekRootLesson(input: {
   if (demand.some((item, i) => demand.findIndex(other => other.canonicalWordId === item.canonicalWordId) !== i)) return blocked("ambiguous_greek_learning_item_lineage");
   const selectedWords = input.roster.map(r => input.words.filter(w => w.canonicalWordId === r.canonicalWordId && w.senseId === r.senseId));
   if (selectedWords.some(matches => matches.length !== 1)) return blocked("greek_exact_reviewed_sense_required");
-  const selectedFamilies = ["bio","geo"].map(root => input.families.filter(f => f.root === root && input.roster.some(r => r.familyKey === f.familyKey)));
+  const selectedFamilies = [...new Set(input.roster.map(r => r.familyKey))].map(key => input.families.filter(f => f.familyKey === key)).sort((a,b) => (a[0]?.root ?? "").localeCompare(b[0]?.root ?? "", "en"));
   if (selectedFamilies.some(matches => matches.length !== 1)) return blocked("greek_family_revision_ambiguous");
   const words = selectedWords.map(matches => structuredClone(matches[0]));
   const body: Omit<GreekRootCanonicalLessonV1, "contentVersion"> = { schemaVersion: 1, routeId: GREEK_ROOT_ROUTE, microSkillKey: GREEK_ROOT_SKILL, sourceClass: input.sourceClass, assignmentKey: input.assignmentKey, childId: input.childId,
@@ -105,4 +106,16 @@ export function prepareCanonicalGreekRootLesson(input: {
     lineage: words.map(w => { const item = demand.find(d => d.canonicalWordId === w.canonicalWordId); return { canonicalWordId: w.canonicalWordId, learningItemId: item?.learningItemId ?? null, sourceKind: item?.sourceKind ?? null, sourceRef: item?.sourceRef ?? null }; }) };
   const lesson = { ...body, contentVersion: lessonFingerprint(body) };
   return validateCanonicalGreekRootLesson(lesson, options) ? { status: "ready", lesson } : blocked("greek_canonical_admission_failed");
+}
+
+/** Pool facts are canonical authority, independent of child-specific admission. */
+export function validateGreekRootDictionaryFacts(c: {families: readonly GreekRootFamilyFact[]; words: readonly GreekRootWordFact[]; roster: readonly GreekRootRosterBinding[]}): boolean {
+  try {
+    if (c.words.length < 1 || c.words.length > 100 || c.families.length < 1 || c.families.length > 32 || c.roster.length < c.words.length || c.roster.length > 200 || new Set(c.words.map(w => w.canonicalWordId)).size !== c.words.length || new Set(c.words.map(w => w.spelling.toLowerCase())).size !== c.words.length || new Set(c.families.map(f => f.familyKey)).size !== c.families.length || new Set(c.roster.map(r => canonicalSnapshotJson(r))).size !== c.roster.length) return false;
+    if (c.words.some(w => !c.roster.some(r => r.canonicalWordId === w.canonicalWordId && r.senseId === w.senseId)) || c.families.some(f => !c.roster.some(r => r.familyKey === f.familyKey))) return false;
+    return c.roster.every(r => {
+      const word = c.words.find(w => w.canonicalWordId === r.canonicalWordId && w.senseId === r.senseId), family = c.families.find(f => f.familyKey === r.familyKey);
+      return !!word && !!family && !greekWordBlocker(word,family,r);
+    });
+  } catch { return false; }
 }

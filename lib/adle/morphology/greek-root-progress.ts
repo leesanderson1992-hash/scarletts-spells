@@ -41,11 +41,11 @@ export const greekForgePlacementSignature = (placedIds: readonly (string | null)
 function validContext(c: GreekRootProgressContext): boolean {
   const words = c.content.families.flatMap(f => f.words);
   const ids = words.map(w => w.id);
-  return !!c.content.id && ids.length === 5 && unique(ids) && c.content.families.length === 2 && unique(c.content.families.map(f => f.id)) &&
-    c.content.families.every(f => f.origin === "Greek" && f.words.length >= 2) && integer(c.oraclePageCount, 100) && c.oraclePageCount > 0 &&
+  return !!c.content.id && ids.length === 5 && unique(ids) && c.content.families.length >= 1 && c.content.families.length <= 2 && unique(c.content.families.map(f => f.id)) &&
+    c.content.families.every(f => f.origin === "Greek" && f.words.length >= 1) && integer(c.oraclePageCount, 100) && c.oraclePageCount > 0 &&
     c.words.length === ids.length && c.words.every((w, i) => w.id === ids[i] && integer(w.rootRange.start, words[i].word.length) &&
-      integer(w.rootRange.end, words[i].word.length) && w.rootRange.start < w.rootRange.end && (w.rootRange.start > 0 || w.rootRange.end < words[i].word.length) &&
-      w.expectedForgePieceIds.length >= 2 && w.expectedForgePieceIds.length === words[i].parts.length && unique(w.expectedForgePieceIds) &&
+      integer(w.rootRange.end, words[i].word.length) && w.rootRange.start < w.rootRange.end && (w.rootRange.start > 0 || w.rootRange.end < words[i].word.length || words[i].parts.length === 1) &&
+      w.expectedForgePieceIds.length >= 1 && w.expectedForgePieceIds.length === words[i].parts.length && unique(w.expectedForgePieceIds) &&
       unique(w.forgeBankPieceIds) && w.forgeBankPieceIds.every(id => typeof id === "string" && !!id) && w.expectedForgePieceIds.every(id => w.forgeBankPieceIds.includes(id)) &&
       w.archeryChoices.length >= 2 && unique(w.archeryChoices.map(a => a.id)) && w.archeryChoices.every(a => !!a.id && typeof a.correct === "boolean") && w.archeryChoices.filter(a => a.correct).length === 1);
 }
@@ -82,7 +82,7 @@ function treesValid(p: GreekRootProgressV1, c: GreekRootProgressContext): boolea
 function treesComplete(p: GreekRootProgressV1, c: GreekRootProgressContext) { return c.content.families.every(f => p.tree.familyProgress[f.id]?.completedTargetIds.length === f.words.length); }
 function rootCuts(c: GreekRootProgressContext, id: string) { const w = c.words.find(w => w.id === id)!; const text = c.content.families.flatMap(f => f.words).find(w => w.id === id)!.word;
   return [w.rootRange.start, w.rootRange.end].filter(n => n > 0 && n < text.length); }
-function javelinComplete(p: GreekRootProgressV1, c: GreekRootProgressContext) { return c.words.every(w => rootCuts(c, w.id).every(n => p.javelin.cutsByWord[w.id]?.includes(n))); }
+function javelinComplete(p: GreekRootProgressV1, c: GreekRootProgressContext) { return c.words.every(w => Object.hasOwn(p.javelin.cutsByWord,w.id) && rootCuts(c, w.id).every(n => p.javelin.cutsByWord[w.id]?.includes(n))); }
 function forgeValid(p: GreekRootProgressV1, c: GreekRootProgressContext): boolean {
   if (!keys(p.forge.progressByWord, c.words.map(w => w.id))) return false;
   return Object.entries(p.forge.progressByWord).every(([id, f]) => {
@@ -191,7 +191,7 @@ export function greekRootProgressTransitionValid(previous: unknown, next: unknow
   for (const name of ["coverAttempts", "sentenceAttempts"] as const) for (const [id, text] of Object.entries(p.trial[name])) if (n.trial[name][id] !== text) return false;
   for (const [id, s] of Object.entries(p.tree.familyProgress)) for (const word of s.completedTargetIds)
     if (!n.tree.familyProgress[id]?.completedTargetIds.includes(word) || !same(s.placements[word], n.tree.familyProgress[id].placements[word])) return false;
-  for (const w of c.words) if (rootCuts(c, w.id).every(cut => p.javelin.cutsByWord[w.id]?.includes(cut)) && !same(p.javelin.cutsByWord[w.id], n.javelin.cutsByWord[w.id])) return false;
+  for (const w of c.words) if (Object.hasOwn(p.javelin.cutsByWord,w.id) && rootCuts(c, w.id).every(cut => p.javelin.cutsByWord[w.id]?.includes(cut)) && !same(p.javelin.cutsByWord[w.id], n.javelin.cutsByWord[w.id])) return false;
   if (p.discus.connectedWordIds.some(id => !n.discus.connectedWordIds.includes(id))) return false;
   for (const [id, f] of Object.entries(p.forge.progressByWord)) {
     const after = n.forge.progressByWord[id];

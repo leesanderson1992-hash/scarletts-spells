@@ -1,57 +1,56 @@
 import 'server-only';
 import { canonicalSnapshotJson } from '@/lib/adle/composable-lesson/canonical-fingerprint';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { loadCanonicalGreekRootFacts } from '@/lib/adle/loaders/greek-root-canonical-loader';
-import { GREEK_PILOT, GREEK_PILOT_SUMS, type GreekRootRosterBinding } from '@/lib/adle/morphology/greek-root-canonical';
-import type { GreekCompilerAssessment, GreekRootLessonRow } from './greek-root-lesson-review';
+import { loadCanonicalGreekRootFacts, type GreekDictionaryClosure } from '@/lib/adle/loaders/greek-root-canonical-loader';
+import type { GreekRootRosterBinding } from '@/lib/adle/morphology/greek-root-canonical';
+import type { GreekCompilerAssessment, GreekRootLessonRow } from '@/lib/teaching-dictionary-manager/greek-root-lesson-review';
 
-/** Admin pool preflight only. No child demand, assignment, publication or activation writes. */
-export async function assessNativeGreekPilotPool(db: SupabaseClient, rows: readonly GreekRootLessonRow[], morphologyIds: ReadonlyMap<string, string>) {
-  const compiler = new Map<string, GreekCompilerAssessment>();
-  const pilot = GREEK_PILOT.map(([word]) => rows.find(row => row.word.toLowerCase() === word));
-  const roster: GreekRootRosterBinding[] = [];
-  let issue = '';
-  for (const [index, row] of pilot.entries()) {
-    const root = GREEK_PILOT[index][1];
-    const family = row?.families.filter(f => f.root === root && f.approved);
-    const analysis = row?.bundle?.analyses.find(a => a.senseId === row.senseId);
-    const links = analysis?.familyLinks?.filter(link => family?.some(f => f.familyKey === link.familyKey)) ?? [];
-    if (!row || !row.canonicalVerified || row.excluded || !row.senseId || family?.length !== 1 || links.length !== 1) {
-      issue = 'Save and verify all five approved pilot meanings and their exact current root-family links.';
-      break;
-    }
-    roster.push({ canonicalWordId: row.id, senseId: row.senseId, familyKey: links[0].familyKey, componentPartId: links[0].componentPartId });
+/** Read-only reviewed pool readiness. Publication and activation require their own ledgers. */
+export async function assessNativeGreekRootPool(db: SupabaseClient, rows: readonly GreekRootLessonRow[], morphologyIds: ReadonlyMap<string,string>, environment?:'local'|'staging'|'production') {
+ const compiler=new Map<string,GreekCompilerAssessment>();
+ const candidates=rows.filter(r=>r.canonicalVerified&&r.effectiveMeaningAssigned&&!r.excluded&&r.families.length>0&&r.senseId);
+ const roster:GreekRootRosterBinding[]=[];
+ for(const row of candidates){
+  const analysis=row.bundle?.analyses.find(a=>a.senseId===row.senseId);
+  for(const link of analysis?.familyLinks??[])if(row.families.some(f=>f.approved&&f.familyKey===link.familyKey))roster.push({canonicalWordId:row.id,senseId:row.senseId!,familyKey:link.familyKey,componentPartId:link.componentPartId});
+ }
+ let observedClosure:GreekDictionaryClosure|undefined;
+ let issue='';let eligibleKeys=new Set<string>();
+ if(candidates.length<5||roster.length<5)issue='The lesson needs five verified, meaning-assigned words across one or two reviewed families.';
+ else try{
+  const c=await loadCanonicalGreekRootFacts(db,roster);
+  if(c.words.some(word=>{
+   const row=candidates.find(r=>r.id===word.canonicalWordId&&r.senseId===word.senseId);if(!row)return true;
+   const sense=row.bundle?.senseSet.senses.find(s=>s.id===row.senseId),pronunciation=row.bundle?.senseSet.pronunciations.find(p=>p.id===sense?.pronunciationId),analysis=row.bundle?.analyses.find(a=>a.senseId===row.senseId);
+   const saved={definition:word.definition,partOfSpeech:word.partOfSpeech,pronunciationId:word.pronunciationId,ipa:word.ipa,spokenSyllableCount:word.spokenSyllableCount,stressPattern:word.stressPattern,sentence:word.sentence,targetTokenIndex:word.targetTokenIndex,parts:word.parts,joins:word.joins,transformations:word.transformations,wordSum:word.wordSum};
+   const observed={definition:sense?.definition,partOfSpeech:sense?.partOfSpeech,pronunciationId:sense?.pronunciationId,ipa:pronunciation?.ipa,spokenSyllableCount:pronunciation?.spokenSyllableCount,stressPattern:pronunciation?.stressPattern,sentence:sense?.dictationSentence,targetTokenIndex:sense?.dictationTargetTokenIndex,parts:analysis?.parts,joins:analysis?.joins,transformations:analysis?.transformations,wordSum:analysis?.wordSum};
+   return word.spelling!==row.word||word.morphologyId!==morphologyIds.get(`${row.id}:${row.senseId}`)||Date.parse(word.reviewedAt)!==Date.parse(row.bundle?.sourceSenseReviewedAt??'')||canonicalSnapshotJson(saved)!==canonicalSnapshotJson(observed);
+  })||c.families.some(f=>!candidates.some(r=>r.families.some(observed=>observed.familyKey===f.familyKey&&observed.revision===f.revision&&observed.rootWordId===f.rootWordId&&observed.rootSenseId===f.rootSenseId&&observed.meaning===f.meaning&&observed.root===f.root&&observed.origin===f.origin))))issue='The saved source changed during the lesson check. Refresh before preparing a release.';
+  else{
+   observedClosure=c;
+   const eligible=c.families.filter(f=>new Set(c.roster.filter(r=>r.familyKey===f.familyKey).map(r=>r.canonicalWordId)).size>=1);
+   eligibleKeys=new Set(eligible.filter(a=>eligible.some(b=>new Set(c.roster.filter(r=>r.familyKey===a.familyKey||r.familyKey===b.familyKey).map(r=>r.canonicalWordId)).size>=5)).map(f=>f.familyKey));
   }
-  if (!issue) {
-    try {
-      const closure = await loadCanonicalGreekRootFacts(db, roster);
-      if (closure.words.some((word, i) => {
-        const row = pilot[i]!;
-        const sense = row.bundle?.senseSet.senses.find(s => s.id === row.senseId);
-        const pronunciation = row.bundle?.senseSet.pronunciations.find(p => p.id === sense?.pronunciationId);
-        const analysis = row.bundle?.analyses.find(a => a.senseId === row.senseId);
-        const saved = {definition:word.definition, partOfSpeech:word.partOfSpeech, pronunciationId:word.pronunciationId, ipa:word.ipa, spokenSyllableCount:word.spokenSyllableCount, stressPattern:word.stressPattern, sentence:word.sentence, targetTokenIndex:word.targetTokenIndex, parts:word.parts, joins:word.joins, transformations:word.transformations, wordSum:word.wordSum};
-        const observed = {definition:sense?.definition, partOfSpeech:sense?.partOfSpeech, pronunciationId:sense?.pronunciationId, ipa:pronunciation?.ipa, spokenSyllableCount:pronunciation?.spokenSyllableCount, stressPattern:pronunciation?.stressPattern, sentence:sense?.dictationSentence, targetTokenIndex:sense?.dictationTargetTokenIndex, parts:analysis?.parts, joins:analysis?.joins, transformations:analysis?.transformations, wordSum:analysis?.wordSum};
-        const family = row.families.find(f => f.familyKey === roster[i].familyKey)!;
-        const freshFamily = closure.families.find(f => f.familyKey === family.familyKey);
-        return word.morphologyId !== morphologyIds.get(`${row.id}:${row.senseId}`) || Date.parse(word.reviewedAt) !== Date.parse(row.bundle?.sourceSenseReviewedAt ?? '') || word.spelling.toLowerCase() !== GREEK_PILOT[i][0] || word.wordSum !== GREEK_PILOT_SUMS[i] || canonicalSnapshotJson(saved) !== canonicalSnapshotJson(observed) || !freshFamily || freshFamily.revision !== family.revision || freshFamily.rootWordId !== family.rootWordId || freshFamily.rootSenseId !== family.rootSenseId || freshFamily.meaning !== family.meaning;
-      }) || closure.families.map(f => f.root).join('|') !== 'bio|geo') {
-        issue = 'The saved pilot content does not match the approved five-word lesson.';
-      }
-    } catch {
-      issue = 'The native lesson dictionary check is unavailable or its saved source has changed. Refresh after lesson setup is installed.';
-    }
-  }
-  for (const row of rows) {
-    const inPilot = GREEK_PILOT.some(([word]) => word === row.word.toLowerCase());
-    compiler.set(row.id, {
-      status: inPilot && !issue ? 'ready' : 'blocked',
-      issues: inPilot ? (issue ? [issue] : []) : ['This word is outside the current five-word Greek pilot; adding it needs a matching lesson release.'],
-      sourceFingerprint: row.sourceFingerprint,
-      compilerRevision: 'greek_root_word_lab:v1:canonical-preflight',
-      // A successful compiler check never establishes publication or activation.
-      publishedSourceFingerprint: null,
-    });
-  }
-  return compiler;
+ }catch{issue='The native lesson dictionary check is unavailable or its saved source has changed. Refresh after lesson setup is installed.';}
+ const active=environment&&observedClosure?await readActiveGreekPool(db,environment):null;
+ for(const row of rows){
+  const ready=!issue&&candidates.includes(row)&&row.familyKeys.some(k=>eligibleKeys.has(k));
+  compiler.set(row.id,{status:ready?'ready':'blocked',issues:ready?[]:[issue||(candidates.includes(row)?'This exact root family needs a suitable five-word lesson pool.':'Save and verify this meaning and its exact current root-family links before lesson admission.')],sourceFingerprint:row.sourceFingerprint,compilerRevision:'greek_root_word_lab:v1:reviewed-root-pool',publishedSourceFingerprint:ready&&active&&observedClosure&&active.roster.some(r=>r.canonicalWordId===row.id&&r.senseId===row.senseId&&row.familyKeys.includes(r.familyKey))&&canonicalSnapshotJson(active.words.find(w=>w.canonicalWordId===row.id&&w.senseId===row.senseId))===canonicalSnapshotJson(observedClosure.words.find(w=>w.canonicalWordId===row.id&&w.senseId===row.senseId))?row.sourceFingerprint:null});
+ }
+ return compiler;
+}
+
+/** Observe actual enabled, current activation plus fresh governed package; no inferred publication. */
+async function readActiveGreekPool(db:SupabaseClient,environment:'local'|'staging'|'production'):Promise<GreekDictionaryClosure|null>{
+ try{
+  const head=await db.from('adle_route_activation_heads').select('current_revision_id').eq('environment_key',environment).eq('route_id','greek_root_word_lab').eq('route_version','v1').eq('micro_skill_key','D4_MOR_ROOTS_COMMON_GREEK_ROOTS').maybeSingle();
+  if(head.error||!head.data?.current_revision_id)return null;
+  const revision=await db.from('adle_route_activation_revisions').select('id,release_manifest_id,release_manifest_sha256,dependency_fingerprint,activation_status').eq('id',head.data.current_revision_id).maybeSingle();
+  if(revision.error||revision.data?.activation_status!=='enabled')return null;
+  const r=revision.data;
+  const context=await db.rpc('adle_greek_release_context_v1',{p_release_id:r.release_manifest_id,p_require_fresh:true});
+  if(context.error||!context.data?.closure)return null;
+  const current=await db.rpc('adle_route_activation_revision_is_current_v2',{p_activation_revision_id:r.id,p_release_manifest_id:r.release_manifest_id,p_release_manifest_sha256:r.release_manifest_sha256,p_dependency_fingerprint:r.dependency_fingerprint});
+  return !current.error&&current.data===true?context.data.closure as GreekDictionaryClosure:null;
+ }catch{return null;}
 }
