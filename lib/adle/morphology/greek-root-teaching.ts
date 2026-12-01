@@ -1,3 +1,4 @@
+import { greekRootComponent, greekRootTreeParts } from './greek-root-ancestry';
 import type { GreekRootReviewContent } from "@/components/adle/morphology/greek-root-review-content";
 import { reviewPresentation, PHASES, TITLES, CUES } from "@/components/adle/morphology/greek-root-review-presentation";
 import { greekForgeBank } from "@/lib/adle/morphology/greek-activity-progress";
@@ -99,7 +100,7 @@ export function greekSpellingOptions(spelling: string) {
 export function canonicalGreekPresentation(lesson: Pick<GreekRootCanonicalLessonV1, "facts" | "roster" | "contentVersion">): GreekRootReviewContent {
   return { id: lesson.contentVersion, families: lesson.facts.families.map(f => ({ id: f.familyKey, root: f.root, meaning: f.meaning })),
     words: lesson.facts.words.map(w => ({ id: w.canonicalWordId, word: w.spelling, definition: w.definition, sentence: w.sentence, familyId: lesson.roster.find(r=>r.canonicalWordId===w.canonicalWordId&&r.senseId===w.senseId)!.familyKey, wordSum: w.wordSum,
-      parts: structuredClone(w.parts), targetFamilyComponent: { partId: lesson.roster.find(r=>r.canonicalWordId===w.canonicalWordId&&r.senseId===w.senseId)!.componentPartId, displayRange: structuredClone(w.parts.find(p => p.id === lesson.roster.find(r=>r.canonicalWordId===w.canonicalWordId&&r.senseId===w.senseId)!.componentPartId)!.displayRange) },
+      parts: structuredClone(w.parts), ...(w.rootAncestry?{treeParts:greekRootTreeParts(w,lesson.roster.find(r=>r.canonicalWordId===w.canonicalWordId&&r.senseId===w.senseId)!.componentPartId)}:{}), targetFamilyComponent: { partId: lesson.roster.find(r=>r.canonicalWordId===w.canonicalWordId&&r.senseId===w.senseId)!.componentPartId, displayRange: structuredClone(greekRootComponent(w,lesson.roster.find(r=>r.canonicalWordId===w.canonicalWordId&&r.senseId===w.senseId)!.componentPartId).displayRange) },
       apollo: { options: greekSpellingOptions(w.spelling) } })) };
 }
 export function greekTeachingAuthority(lesson: Pick<GreekRootCanonicalLessonV1, "facts" | "roster" | "contentVersion">) {

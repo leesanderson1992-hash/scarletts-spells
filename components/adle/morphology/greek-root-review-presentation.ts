@@ -13,7 +13,7 @@ const FAMILIES: LatinRootLessonFamily[] = content.families.map(family => ({
   words: WORDS.filter(word => word.familyId === family.id).map(word => ({
     id: word.id, word: word.word, meaning: word.definition, sentence: word.sentence,
     familyRootPartId: word.targetFamilyComponent.partId, wordSum: word.wordSum,
-    parts: word.parts.map(part => ({ id: part.id, text: part.surfaceText, sourceText: part.sourceText, meaning: part.gloss, role: part.kind as LatinRootPartRole })),
+    parts: (word.treeParts??word.parts).map(part => ({ id: part.id, text: part.surfaceText, sourceText: part.sourceText, meaning: part.gloss, role: part.kind as LatinRootPartRole })),
   })),
 }));
 const TEACHING: TeachingPagesConfig = {

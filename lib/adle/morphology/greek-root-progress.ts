@@ -14,6 +14,8 @@ export interface GreekRootProgressContext {
     rootRange: { start: number; end: number };
     forgeBankPieceIds: readonly string[];
     expectedForgePieceIds: readonly string[];
+    /** Derived from the validated primary analysis when tree parts expose ancestry. */
+    canonicalForgePartCount?: number;
     archeryChoices: readonly { id: string; correct: boolean }[];
   }[];
 }
@@ -45,7 +47,7 @@ function validContext(c: GreekRootProgressContext): boolean {
     c.content.families.every(f => f.origin === "Greek" && f.words.length >= 1) && integer(c.oraclePageCount, 100) && c.oraclePageCount > 0 &&
     c.words.length === ids.length && c.words.every((w, i) => w.id === ids[i] && integer(w.rootRange.start, words[i].word.length) &&
       integer(w.rootRange.end, words[i].word.length) && w.rootRange.start < w.rootRange.end && (w.rootRange.start > 0 || w.rootRange.end < words[i].word.length || words[i].parts.length === 1) &&
-      w.expectedForgePieceIds.length >= 1 && w.expectedForgePieceIds.length === words[i].parts.length && unique(w.expectedForgePieceIds) &&
+      w.expectedForgePieceIds.length >= 1 && (w.canonicalForgePartCount===undefined||integer(w.canonicalForgePartCount,words[i].word.length)&&w.canonicalForgePartCount>0) && w.expectedForgePieceIds.length === (w.canonicalForgePartCount??words[i].parts.length) && unique(w.expectedForgePieceIds) &&
       unique(w.forgeBankPieceIds) && w.forgeBankPieceIds.every(id => typeof id === "string" && !!id) && w.expectedForgePieceIds.every(id => w.forgeBankPieceIds.includes(id)) &&
       w.archeryChoices.length >= 2 && unique(w.archeryChoices.map(a => a.id)) && w.archeryChoices.every(a => !!a.id && typeof a.correct === "boolean") && w.archeryChoices.filter(a => a.correct).length === 1);
 }

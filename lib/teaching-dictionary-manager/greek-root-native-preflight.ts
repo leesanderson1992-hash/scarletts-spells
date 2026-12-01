@@ -11,8 +11,7 @@ export async function assessNativeGreekRootPool(db: SupabaseClient, rows: readon
  const candidates=rows.filter(r=>r.canonicalVerified&&r.effectiveMeaningAssigned&&!r.excluded&&r.families.length>0&&r.senseId);
  const roster:GreekRootRosterBinding[]=[];
  for(const row of candidates){
-  const analysis=row.bundle?.analyses.find(a=>a.senseId===row.senseId);
-  for(const link of analysis?.familyLinks??[])if(row.families.some(f=>f.approved&&f.familyKey===link.familyKey))roster.push({canonicalWordId:row.id,senseId:row.senseId!,familyKey:link.familyKey,componentPartId:link.componentPartId});
+  for(const link of row.familyComponents)if(row.families.some(f=>f.approved&&f.familyKey===link.familyKey))roster.push({canonicalWordId:row.id,senseId:row.senseId!,familyKey:link.familyKey,componentPartId:link.componentPartId});
  }
  let observedClosure:GreekDictionaryClosure|undefined;
  let issue='';let eligibleKeys=new Set<string>();
@@ -22,8 +21,8 @@ export async function assessNativeGreekRootPool(db: SupabaseClient, rows: readon
   if(c.words.some(word=>{
    const row=candidates.find(r=>r.id===word.canonicalWordId&&r.senseId===word.senseId);if(!row)return true;
    const sense=row.bundle?.senseSet.senses.find(s=>s.id===row.senseId),pronunciation=row.bundle?.senseSet.pronunciations.find(p=>p.id===sense?.pronunciationId),analysis=row.bundle?.analyses.find(a=>a.senseId===row.senseId);
-   const saved={definition:word.definition,partOfSpeech:word.partOfSpeech,pronunciationId:word.pronunciationId,ipa:word.ipa,spokenSyllableCount:word.spokenSyllableCount,stressPattern:word.stressPattern,sentence:word.sentence,targetTokenIndex:word.targetTokenIndex,parts:word.parts,joins:word.joins,transformations:word.transformations,wordSum:word.wordSum};
-   const observed={definition:sense?.definition,partOfSpeech:sense?.partOfSpeech,pronunciationId:sense?.pronunciationId,ipa:pronunciation?.ipa,spokenSyllableCount:pronunciation?.spokenSyllableCount,stressPattern:pronunciation?.stressPattern,sentence:sense?.dictationSentence,targetTokenIndex:sense?.dictationTargetTokenIndex,parts:analysis?.parts,joins:analysis?.joins,transformations:analysis?.transformations,wordSum:analysis?.wordSum};
+   const saved={definition:word.definition,partOfSpeech:word.partOfSpeech,pronunciationId:word.pronunciationId,ipa:word.ipa,spokenSyllableCount:word.spokenSyllableCount,stressPattern:word.stressPattern,sentence:word.sentence,targetTokenIndex:word.targetTokenIndex,parts:word.parts,joins:word.joins,transformations:word.transformations,wordSum:word.wordSum,...(word.rootAncestry?{rootAncestry:word.rootAncestry}:{})};
+   const observed={definition:sense?.definition,partOfSpeech:sense?.partOfSpeech,pronunciationId:sense?.pronunciationId,ipa:pronunciation?.ipa,spokenSyllableCount:pronunciation?.spokenSyllableCount,stressPattern:pronunciation?.stressPattern,sentence:sense?.dictationSentence,targetTokenIndex:sense?.dictationTargetTokenIndex,parts:analysis?.parts,joins:analysis?.joins,transformations:analysis?.transformations,wordSum:analysis?.wordSum,...(row.rootAncestry.length?{rootAncestry:row.rootAncestry}:{})};
    return word.spelling!==row.word||word.morphologyId!==morphologyIds.get(`${row.id}:${row.senseId}`)||Date.parse(word.reviewedAt)!==Date.parse(row.bundle?.sourceSenseReviewedAt??'')||canonicalSnapshotJson(saved)!==canonicalSnapshotJson(observed);
   })||c.families.some(f=>!candidates.some(r=>r.families.some(observed=>observed.familyKey===f.familyKey&&observed.revision===f.revision&&observed.rootWordId===f.rootWordId&&observed.rootSenseId===f.rootSenseId&&observed.meaning===f.meaning&&observed.root===f.root&&observed.origin===f.origin))))issue='The saved source changed during the lesson check. Refresh before preparing a release.';
   else{

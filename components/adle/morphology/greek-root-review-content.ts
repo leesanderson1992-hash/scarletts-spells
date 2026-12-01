@@ -17,6 +17,7 @@ export interface GreekRootReviewWord {
     gloss: string;
     displayRange: { start: number; end: number };
   }[];
+  treeParts?: GreekRootReviewWord["parts"];
   targetFamilyComponent: {
     partId: string;
     displayRange: { start: number; end: number };
