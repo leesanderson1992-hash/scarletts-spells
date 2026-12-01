@@ -41,7 +41,7 @@ export async function assessNativeGreekRootPool(db: SupabaseClient, rows: readon
 }
 
 /** Observe actual enabled, current activation plus fresh governed package; no inferred publication. */
-async function readActiveGreekPool(db:SupabaseClient,environment:'local'|'staging'|'production'):Promise<GreekDictionaryClosure|null>{
+export async function readActiveGreekPool(db:SupabaseClient,environment:'local'|'staging'|'production'):Promise<GreekDictionaryClosure|null>{
  try{
   const head=await db.from('adle_route_activation_heads').select('current_revision_id').eq('environment_key',environment).eq('route_id','greek_root_word_lab').eq('route_version','v1').eq('micro_skill_key','D4_MOR_ROOTS_COMMON_GREEK_ROOTS').maybeSingle();
   if(head.error||!head.data?.current_revision_id)return null;

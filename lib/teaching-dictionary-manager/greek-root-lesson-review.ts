@@ -1,3 +1,4 @@
+import type { GreekRootWordFact } from '@/lib/adle/morphology/greek-root-canonical';
 import type{MultiSenseCsvBundle}from'@/lib/teaching-dictionary-manager/multi-sense-csv';
 import{latinRootMorphologyBlocker as reviewedRootMorphologyBlocker}from'@/lib/adle/morphology/latin-root-morphology';
 import{fingerprintSnapshotValue as greekRootFactHash}from'@/lib/adle/composable-lesson/canonical-fingerprint';
@@ -7,7 +8,7 @@ export const isGreekRootReviewSkill=(skill:unknown):skill is typeof GREEK_ROOT_R
 export type GreekReviewFamily={familyKey:string;revision:number;root:string;meaning:string;origin:string;rootWordId:string;rootSenseId:string;approved:boolean};
 export type GreekCompilerAssessment={status:'unavailable'|'blocked'|'ready';issues:string[];sourceFingerprint:string;compilerRevision:string|null;publishedSourceFingerprint:string|null};
 export type GreekRootLessonRow={id:string;word:string;href:string;bundle:MultiSenseCsvBundle|null;senseId:string|null;ownerChoice:'Include'|'Exclude'|null;assigned:boolean;effectiveMeaningAssigned:boolean;canonicalVerified:boolean;familyKeys:string[];families:GreekReviewFamily[];wordSum:string|null;parts:string[];spreadsheetFixes:string[];lessonDevelopment:string[];publicationRequirements:string[];status:'already-live'|'ready-to-publish'|'needs-attention'|'excluded';note:string;sourceFingerprint:string;active:boolean;ready:boolean;excluded:boolean;root:string;issues:string[]};
-export type GreekRootReviewInput={words:{id:string;word:string;approved:boolean}[];bundles:MultiSenseCsvBundle[];families:GreekReviewFamily[];assignedIds:readonly string[];bindings:{wordId:string;senseId:string}[];requests:{wordId:string;senseId:string|null}[];excludedIds:readonly string[];ownerChoices:ReadonlyMap<string,'Include'|'Exclude'>;pilotBundles?:MultiSenseCsvBundle[];sourceIdentities?:ReadonlyMap<string,unknown>;membershipFacts?:{canonical_word_id:string;sense_id:string;sense_morphology_id:string;family_key:string;current_family_revision:number;component_part_id:string}[];currentMorphologyIds?:ReadonlyMap<string,string>;compiler?:ReadonlyMap<string,GreekCompilerAssessment>};
+export type GreekRootReviewInput={words:{id:string;word:string;approved:boolean}[];bundles:MultiSenseCsvBundle[];families:GreekReviewFamily[];assignedIds:readonly string[];bindings:{wordId:string;senseId:string}[];requests:{wordId:string;senseId:string|null}[];excludedIds:readonly string[];ownerChoices:ReadonlyMap<string,'Include'|'Exclude'>;pilotBundles?:MultiSenseCsvBundle[];publishedWords?:readonly GreekRootWordFact[];sourceIdentities?:ReadonlyMap<string,unknown>;membershipFacts?:{canonical_word_id:string;sense_id:string;sense_morphology_id:string;family_key:string;current_family_revision:number;component_part_id:string}[];currentMorphologyIds?:ReadonlyMap<string,string>;compiler?:ReadonlyMap<string,GreekCompilerAssessment>};
 /** Read-only assessment. Assignment, source-backed dictionary facts and compiler authority are independent. */
 export function assessGreekRootLessonReview(input:GreekRootReviewInput){
  const rows:GreekRootLessonRow[]=input.words.map(word=>{
@@ -37,8 +38,12 @@ export function assessGreekRootLessonReview(input:GreekRootReviewInput){
   }
   if(analysis?.parts.some(p=>p.kind!=='connector'&&!p.gloss.trim()))spreadsheetFixes.push('Confirm each part’s meaning without changing its reviewed role.');
   const approvedPilot=input.pilotBundles?.find(b=>b.displayWord.toLowerCase()===word.word.toLowerCase()),pilotAnalysis=approvedPilot?.analyses.find(a=>a.senseId===senseId);
-  const projection=(a:NonNullable<typeof analysis>)=>({parts:a.parts,joins:a.joins,transformations:a.transformations,wordSum:a.wordSum});
-  if(pilotAnalysis&&analysis&&greekRootFactHash(projection(pilotAnalysis))!==greekRootFactHash(projection(analysis)))spreadsheetFixes.push('The approved pilot word-parts update is not saved yet; carry forward its existing approval.');
+  const projection=(a:Pick<GreekRootWordFact,'parts'|'joins'|'transformations'|'wordSum'>)=>({parts:a.parts,joins:a.joins,transformations:a.transformations,wordSum:a.wordSum});
+  // A fresh governed, enabled package supersedes the original editorial pilot.
+  // Compare exact saved IDs, glosses and structure; never infer approval from spelling alone.
+  const publishedWord=input.publishedWords?.find(w=>w.canonicalWordId===word.id&&w.senseId===senseId);
+  const approvedAnalysis=publishedWord??pilotAnalysis;
+  if(approvedAnalysis&&analysis&&greekRootFactHash(projection(approvedAnalysis))!==greekRootFactHash(projection(analysis)))spreadsheetFixes.push(publishedWord?'Saved word-parts differ from the current published Greek package.':'The approved pilot word-parts update is not saved yet; carry forward its existing approval.');
   const assigned=input.assignedIds.includes(word.id),effectiveMeaningAssigned=assigned&&bound.includes(senseId??'');
   if(!effectiveMeaningAssigned)publicationRequirements.push('This teaching meaning is not yet included in the Greek lesson.');
   const sourceFingerprint=greekRootFactHash({word,bundle,senseId,families,assigned,effectiveMeaningAssigned,identities:input.sourceIdentities?.get(word.id)??null}),compiler=input.compiler?.get(word.id);
@@ -63,4 +68,18 @@ export function assessGreekRootLessonReview(input:GreekRootReviewInput){
  const familySummary=input.families.map(f=>({...f,members:rows.filter(r=>r.familyKeys.includes(f.familyKey)).map(r=>({id:r.id,word:r.word,draft:r.id.startsWith('draft-pilot:'),canonicalVerified:r.canonicalVerified})),candidates:rows.filter(r=>r.familyKeys.includes(f.familyKey)).length,canonicalReady:rows.filter(r=>r.familyKeys.includes(f.familyKey)&&r.canonicalVerified&&!r.excluded).length,ready:rows.filter(r=>r.familyKeys.includes(f.familyKey)&&r.ready&&!r.excluded).length}));
  const groups=([{key:'already-live',label:'Already live'},{key:'ready-to-publish',label:'Ready to publish'},{key:'needs-attention',label:'Needs attention'},{key:'excluded',label:'Excluded'}]as const).map(g=>({...g,rows:rows.filter(r=>r.status===g.key)}));
  return{rows,familySummary,groups,writeExecutable:false as const};
+}
+
+/** Current words come only from rows matched to a fresh enabled native package. */
+export function greekRootActiveWords(rows:readonly GreekRootLessonRow[]){
+ return rows.filter(r=>r.active&&!r.excluded).map(r=>{
+  const sense=r.bundle!.senseSet.senses.find(s=>s.id===r.senseId)!;
+  return{canonicalWordId:r.id,word:r.word,base:r.root,meaning:sense.definition,dictationSentence:sense.dictationSentence??''};
+ });
+}
+export function greekRootPublicationSummary(rows:readonly GreekRootLessonRow[]){
+ const live=rows.filter(r=>r.active&&!r.excluded).length,ready=rows.filter(r=>r.ready&&!r.active&&!r.excluded).length;
+ if(live)return`${live} words are live in Greek lessons. Other candidates retain their individual review requirements.`;
+ if(ready)return`${ready} words are ready for publication review. Greek lessons are not currently live.`;
+ return'Greek lessons are not ready to publish yet. Your assignments and approved Dictionary facts are retained.';
 }
