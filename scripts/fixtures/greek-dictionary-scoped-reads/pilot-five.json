@@ -1,0 +1,481 @@
+{
+  "fixtureKind": "approved dictionary content only; no learner records",
+  "label": "pilot-five",
+  "packageFileSha256": "b482a719ec751ea1a316eb4b22140e23945b5f64458bab0e8fdc46d6d6c7dea0",
+  "packageSemanticSha256": "867085ee8b962d1d03dbdd5d16137822665479f5c90c18435433ad678af2508e",
+  "releaseKey": "greek-roots-approved-bio-geo-current-20261130",
+  "approvalRefs": [
+    "Owner approved BIO and GEO family sets in PM chat 01a2264d-acc3-7d10-99c5-8e6032de4758, 2026-11-30"
+  ],
+  "closure": {
+    "sourceClass": "canonical_reviewed",
+    "families": [
+      {
+        "familyKey": "bio_bound_root_base_family",
+        "revision": 3,
+        "rootWordId": "9386d25b-d4c8-4f57-9f2d-5091b81efcd3",
+        "rootSenseId": "root",
+        "root": "bio",
+        "meaning": "Life",
+        "origin": "Greek",
+        "baseKind": "bound_root",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "reviewStatus": "approved",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:bio_bound_root_base_family:3",
+        "sourceFingerprint": "e698f11105b1057f9a3cb6a562121b0f91b0dc702cfd9e1582ad786ea4f4b9dd"
+      },
+      {
+        "familyKey": "geo_bound_root_base_family",
+        "revision": 3,
+        "rootWordId": "693a767e-2760-4a50-912f-24cb5a10106d",
+        "rootSenseId": "root",
+        "root": "geo",
+        "meaning": "Earth",
+        "origin": "Greek",
+        "baseKind": "bound_root",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "reviewStatus": "approved",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:geo_bound_root_base_family:3",
+        "sourceFingerprint": "3fdd9400d7bdef8f8d5cc5294b06386ecb8235d4cc18ca5c07b315e3563e272f"
+      }
+    ],
+    "words": [
+      {
+        "canonicalWordId": "021408d5-ab2f-5bb8-886d-f565e5a313f0",
+        "spelling": "biology",
+        "dialect": "en-GB",
+        "rowStatus": "active",
+        "senseId": "review",
+        "pronunciationId": "legacy-pronunciation",
+        "definition": "The study of living things.",
+        "partOfSpeech": "noun",
+        "ipa": "/baɪˈɒl.ə.dʒi/",
+        "spokenSyllableCount": 4,
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "sentence": "Biology is the study of living things.",
+        "targetTokenIndex": 0,
+        "morphologyId": "4334190b-3064-40e9-8b41-7553536c7fc1",
+        "wordSum": "bio + log + y → biology",
+        "parts": [
+          {
+            "id": "part_1",
+            "kind": "root",
+            "gloss": "Life",
+            "sourceText": "bio",
+            "surfaceText": "bio",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "bio-review-biology-part-2",
+            "kind": "root",
+            "gloss": "study/science",
+            "sourceText": "log",
+            "surfaceText": "log",
+            "displayRange": {
+              "end": 6,
+              "start": 3
+            }
+          },
+          {
+            "id": "bio-review-biology-part-3",
+            "kind": "suffix",
+            "gloss": "noun-forming",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "displayRange": {
+              "end": 7,
+              "start": 6
+            }
+          }
+        ],
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "part_1",
+            "beforePartId": "bio-review-biology-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "bio-review-biology-part-2",
+            "beforePartId": "bio-review-biology-part-3"
+          }
+        ],
+        "transformations": [],
+        "memberships": [
+          {
+            "familyKey": "bio_bound_root_base_family",
+            "familyRevision": 3,
+            "senseId": "review",
+            "morphologyId": "4334190b-3064-40e9-8b41-7553536c7fc1",
+            "componentPartId": "part_1",
+            "reviewStatus": "approved"
+          }
+        ],
+        "reviewStatus": "approved_for_first_exposure",
+        "reviewedAt": "2026-11-30T22:37:10.032Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:021408d5-ab2f-5bb8-886d-f565e5a313f0:2026-11-30T22:37:10.032Z",
+        "sourceFingerprint": "3fffa17610db99848d34dc005775bb7a06bb151cea54631ff51209fd10b9205b"
+      },
+      {
+        "canonicalWordId": "47f93b94-8a02-4edf-9019-391eae888d57",
+        "spelling": "biography",
+        "dialect": "en-GB",
+        "rowStatus": "active",
+        "senseId": "draft-biography-main",
+        "pronunciationId": "draft-biography-uk-1",
+        "definition": "A written account of a real person’s life.",
+        "partOfSpeech": "noun",
+        "ipa": "/baɪˈɒɡ.rə.fi/",
+        "spokenSyllableCount": 4,
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "sentence": "We read a biography of a famous scientist.",
+        "targetTokenIndex": 3,
+        "morphologyId": "d172c37a-af27-45ad-9e1b-cb4aef27a7cb",
+        "wordSum": "bio + graph + y → biography",
+        "parts": [
+          {
+            "id": "draft-part-1",
+            "kind": "root",
+            "gloss": "Life",
+            "sourceText": "bio",
+            "surfaceText": "bio",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "draft-part-2",
+            "kind": "root",
+            "gloss": "Write, record",
+            "sourceText": "graph",
+            "surfaceText": "graph",
+            "displayRange": {
+              "end": 8,
+              "start": 3
+            }
+          },
+          {
+            "id": "draft-part-3",
+            "kind": "suffix",
+            "gloss": "noun-forming",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "displayRange": {
+              "end": 9,
+              "start": 8
+            }
+          }
+        ],
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "draft-part-1",
+            "beforePartId": "draft-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "draft-part-2",
+            "beforePartId": "draft-part-3"
+          }
+        ],
+        "transformations": [],
+        "memberships": [
+          {
+            "familyKey": "bio_bound_root_base_family",
+            "familyRevision": 3,
+            "senseId": "draft-biography-main",
+            "morphologyId": "d172c37a-af27-45ad-9e1b-cb4aef27a7cb",
+            "componentPartId": "draft-part-1",
+            "reviewStatus": "approved"
+          }
+        ],
+        "reviewStatus": "approved_for_first_exposure",
+        "reviewedAt": "2026-11-30T22:37:10.405Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:47f93b94-8a02-4edf-9019-391eae888d57:2026-11-30T22:37:10.405Z",
+        "sourceFingerprint": "b2c79d0beded5561c92b64b5995446fccd747b1f44cbc8b35c7caf4b2331a09c"
+      },
+      {
+        "canonicalWordId": "c6444d13-55d8-53c7-ac63-15d7b61765c5",
+        "spelling": "geography",
+        "dialect": "en-GB",
+        "rowStatus": "active",
+        "senseId": "review",
+        "pronunciationId": "legacy-pronunciation",
+        "definition": "The study of places, countries, land and people on Earth.",
+        "partOfSpeech": "noun",
+        "ipa": "/dʒiˈɒɡ.rə.fi/",
+        "spokenSyllableCount": 4,
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "sentence": "Geography teaches us about places, people and the earth.",
+        "targetTokenIndex": 0,
+        "morphologyId": "4c32c8c7-c0ab-46e1-b63e-f9eab83e1a04",
+        "wordSum": "geo + graph + y → geography",
+        "parts": [
+          {
+            "id": "part_1",
+            "kind": "root",
+            "gloss": "Earth",
+            "sourceText": "geo",
+            "surfaceText": "geo",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "part_2",
+            "kind": "root",
+            "gloss": "Write, record",
+            "sourceText": "graph",
+            "surfaceText": "graph",
+            "displayRange": {
+              "end": 8,
+              "start": 3
+            }
+          },
+          {
+            "id": "part_3",
+            "kind": "suffix",
+            "gloss": "noun-forming",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "displayRange": {
+              "end": 9,
+              "start": 8
+            }
+          }
+        ],
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "part_1",
+            "beforePartId": "part_2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "part_2",
+            "beforePartId": "part_3"
+          }
+        ],
+        "transformations": [],
+        "memberships": [
+          {
+            "familyKey": "geo_bound_root_base_family",
+            "familyRevision": 3,
+            "senseId": "review",
+            "morphologyId": "4c32c8c7-c0ab-46e1-b63e-f9eab83e1a04",
+            "componentPartId": "part_1",
+            "reviewStatus": "approved"
+          }
+        ],
+        "reviewStatus": "approved_for_first_exposure",
+        "reviewedAt": "2026-11-30T22:55:57.951Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:c6444d13-55d8-53c7-ac63-15d7b61765c5:2026-11-30T22:55:57.951Z",
+        "sourceFingerprint": "47971d57d97b51dc50976618ef7d24061a7e62baf2f44d77ae5bc41f9e8d991e"
+      },
+      {
+        "canonicalWordId": "a9cca801-bdfe-401f-9463-a3a5ffa49516",
+        "spelling": "geology",
+        "dialect": "en-GB",
+        "rowStatus": "active",
+        "senseId": "draft-geology-main",
+        "pronunciationId": "geo-review-geology-uk",
+        "definition": "The study of rocks and Earth’s physical history.",
+        "partOfSpeech": "noun",
+        "ipa": "/dʒiˈɒl.ə.dʒi/",
+        "spokenSyllableCount": 4,
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "sentence": "Geology helps us understand rocks and Earth’s history.",
+        "targetTokenIndex": 0,
+        "morphologyId": "ab028fe6-a74c-4522-bf99-89bd8422429c",
+        "wordSum": "geo + log + y → geology",
+        "parts": [
+          {
+            "id": "geo-review-geology-part-1",
+            "kind": "root",
+            "gloss": "Earth",
+            "sourceText": "geo",
+            "surfaceText": "geo",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "geo-review-geology-part-2",
+            "kind": "root",
+            "gloss": "study/science",
+            "sourceText": "log",
+            "surfaceText": "log",
+            "displayRange": {
+              "end": 6,
+              "start": 3
+            }
+          },
+          {
+            "id": "geo-review-geology-part-3",
+            "kind": "suffix",
+            "gloss": "noun-forming",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "displayRange": {
+              "end": 7,
+              "start": 6
+            }
+          }
+        ],
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "geo-review-geology-part-1",
+            "beforePartId": "geo-review-geology-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "geo-review-geology-part-2",
+            "beforePartId": "geo-review-geology-part-3"
+          }
+        ],
+        "transformations": [],
+        "memberships": [
+          {
+            "familyKey": "geo_bound_root_base_family",
+            "familyRevision": 3,
+            "senseId": "draft-geology-main",
+            "morphologyId": "ab028fe6-a74c-4522-bf99-89bd8422429c",
+            "componentPartId": "geo-review-geology-part-1",
+            "reviewStatus": "approved"
+          }
+        ],
+        "reviewStatus": "approved_for_first_exposure",
+        "reviewedAt": "2026-11-30T22:55:57.951Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:a9cca801-bdfe-401f-9463-a3a5ffa49516:2026-11-30T22:55:57.951Z",
+        "sourceFingerprint": "fa3e2fd04524a78c0f50eeaba11f6587c1b0fa3e429a32ff3061b9adbfccf62c"
+      },
+      {
+        "canonicalWordId": "b408eb87-e26c-431f-933b-4c778ab366ad",
+        "spelling": "geothermal",
+        "dialect": "en-GB",
+        "rowStatus": "active",
+        "senseId": "draft-geothermal-main",
+        "pronunciationId": "geo-review-geothermal-uk",
+        "definition": "Connected with heat from inside Earth.",
+        "partOfSpeech": "adjective",
+        "ipa": "/ˌdʒiː.əʊˈθɜː.məl/",
+        "spokenSyllableCount": 4,
+        "stressPattern": "secondary-unstressed-primary-unstressed",
+        "sentence": "The town uses geothermal energy to heat its homes.",
+        "targetTokenIndex": 3,
+        "morphologyId": "088b9788-5b40-4aff-9ec6-c336e1a084ac",
+        "wordSum": "geo + therm + al → geothermal",
+        "parts": [
+          {
+            "id": "geo-review-geothermal-part-1",
+            "kind": "root",
+            "gloss": "Earth",
+            "sourceText": "geo",
+            "surfaceText": "geo",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "geo-review-geothermal-part-2",
+            "kind": "root",
+            "gloss": "Heat",
+            "sourceText": "therm",
+            "surfaceText": "therm",
+            "displayRange": {
+              "end": 8,
+              "start": 3
+            }
+          },
+          {
+            "id": "geo-review-geothermal-part-3",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "al",
+            "surfaceText": "al",
+            "displayRange": {
+              "end": 10,
+              "start": 8
+            }
+          }
+        ],
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "geo-review-geothermal-part-1",
+            "beforePartId": "geo-review-geothermal-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "geo-review-geothermal-part-2",
+            "beforePartId": "geo-review-geothermal-part-3"
+          }
+        ],
+        "transformations": [],
+        "memberships": [
+          {
+            "familyKey": "geo_bound_root_base_family",
+            "familyRevision": 3,
+            "senseId": "draft-geothermal-main",
+            "morphologyId": "088b9788-5b40-4aff-9ec6-c336e1a084ac",
+            "componentPartId": "geo-review-geothermal-part-1",
+            "reviewStatus": "approved"
+          },
+          {
+            "familyKey": "therm_root_root_base_family",
+            "familyRevision": 1,
+            "senseId": "draft-geothermal-main",
+            "morphologyId": "088b9788-5b40-4aff-9ec6-c336e1a084ac",
+            "componentPartId": "geo-review-geothermal-part-2",
+            "reviewStatus": "approved"
+          }
+        ],
+        "reviewStatus": "approved_for_first_exposure",
+        "reviewedAt": "2026-11-30T23:00:57.252Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:b408eb87-e26c-431f-933b-4c778ab366ad:2026-11-30T23:00:57.252Z",
+        "sourceFingerprint": "a86d036a3d9b8fe09e573b57b4fb6d0a3156bedc037908de5ccbb6ccbe87d767"
+      }
+    ],
+    "roster": [
+      {
+        "canonicalWordId": "021408d5-ab2f-5bb8-886d-f565e5a313f0",
+        "senseId": "review",
+        "familyKey": "bio_bound_root_base_family",
+        "componentPartId": "part_1"
+      },
+      {
+        "canonicalWordId": "47f93b94-8a02-4edf-9019-391eae888d57",
+        "senseId": "draft-biography-main",
+        "familyKey": "bio_bound_root_base_family",
+        "componentPartId": "draft-part-1"
+      },
+      {
+        "canonicalWordId": "c6444d13-55d8-53c7-ac63-15d7b61765c5",
+        "senseId": "review",
+        "familyKey": "geo_bound_root_base_family",
+        "componentPartId": "part_1"
+      },
+      {
+        "canonicalWordId": "a9cca801-bdfe-401f-9463-a3a5ffa49516",
+        "senseId": "draft-geology-main",
+        "familyKey": "geo_bound_root_base_family",
+        "componentPartId": "geo-review-geology-part-1"
+      },
+      {
+        "canonicalWordId": "b408eb87-e26c-431f-933b-4c778ab366ad",
+        "senseId": "draft-geothermal-main",
+        "familyKey": "geo_bound_root_base_family",
+        "componentPartId": "geo-review-geothermal-part-1"
+      }
+    ],
+    "dictionaryFingerprint": "fdf64d0edea9740cbf1798fddb9d4073435f5e988e62c8048baf4e730b55963b"
+  }
+}

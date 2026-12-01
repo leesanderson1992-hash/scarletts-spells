@@ -1,0 +1,3239 @@
+{
+  "fixtureKind": "approved dictionary content only; no learner records",
+  "label": "reviewed-36",
+  "packageFileSha256": "9aecc53caedc4d426c156be03a22678620beaba39d9836c9095cc40490007db1",
+  "packageSemanticSha256": "4fa6b0dcc8763651200dec52b1f1112698cc06e6c6feec10098023d45b911986",
+  "releaseKey": "greek-reviewed-root-pool-20261201-c42dabf7c371",
+  "approvalRefs": [
+    "approved-dictionary-BIO:sha256:826f5849c001ebdd47eea8ccaa139562b9b90e84e8eb052e337dd74a346a0d17",
+    "approved-dictionary-CHEM:owner-2026-12-01-chem-family-approved:sha256:0accf73456af01b0beac09aebe4f42d0d98bd9d6bcdc4791d3078e5f50254655",
+    "approved-dictionary-CHRON:sha256:c960b981c51e1ec6272708a16d3d16927c55ba34c849055540f60ea7041e2d6a",
+    "approved-dictionary-DYNAM:sha256:4fbf4f119e8969e58db6ae524a10148790ae750b03e20d57fa1c959887b48a89",
+    "approved-dictionary-GEO:sha256:2ddd55755592746c1b6d80089883177315af0869a54065400c3b2d5f46740a6d",
+    "approved-dictionary-HYDR:sha256:90f4cdb6f11b56081be80093ae42d9d2a4a0be923d9447b11668456f952f54c7",
+    "approved-dictionary-LITH:owner-2026-12-01-lith-family-approved:sha256:8dd5f70a0dea4af34e1a67648f82cb94113fe586f0fc6f582cc407f5ea36dc88",
+    "approved-dictionary-MORPH:owner-2026-12-01-morph-family-approved:sha256:b9e8d87f6a0cc5005ca742852b6f7ec55fcdf86f26cc367b85ea96334224995c",
+    "approved-dictionary-THERM:sha256:c1194d3de0dbff1971ef397577b2dde0ea75122ac44175bc2c6a1156aba47e81"
+  ],
+  "closure": {
+    "words": [
+      {
+        "ipa": "/baɪˈɒl.ə.dʒi/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "part_1",
+            "beforePartId": "bio-review-biology-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "bio-review-biology-part-2",
+            "beforePartId": "bio-review-biology-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "part_1",
+            "kind": "root",
+            "gloss": "Life",
+            "sourceText": "bio",
+            "surfaceText": "bio",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "bio-review-biology-part-2",
+            "kind": "root",
+            "gloss": "study/science",
+            "sourceText": "log",
+            "surfaceText": "log",
+            "displayRange": {
+              "end": 6,
+              "start": 3
+            }
+          },
+          {
+            "id": "bio-review-biology-part-3",
+            "kind": "suffix",
+            "gloss": "noun-forming",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "displayRange": {
+              "end": 7,
+              "start": 6
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "review",
+        "wordSum": "bio + log + y → biology",
+        "sentence": "Biology is the study of living things.",
+        "spelling": "biology",
+        "rowStatus": "active",
+        "definition": "The study of living things.",
+        "reviewedAt": "2026-11-30T22:37:10.032Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:021408d5-ab2f-5bb8-886d-f565e5a313f0:2026-11-30T22:37:10.032Z",
+        "memberships": [
+          {
+            "senseId": "review",
+            "familyKey": "bio_bound_root_base_family",
+            "morphologyId": "4334190b-3064-40e9-8b41-7553536c7fc1",
+            "reviewStatus": "approved",
+            "familyRevision": 3,
+            "componentPartId": "part_1"
+          }
+        ],
+        "morphologyId": "4334190b-3064-40e9-8b41-7553536c7fc1",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "021408d5-ab2f-5bb8-886d-f565e5a313f0",
+        "pronunciationId": "legacy-pronunciation",
+        "transformations": [],
+        "targetTokenIndex": 0,
+        "sourceFingerprint": "3fffa17610db99848d34dc005775bb7a06bb151cea54631ff51209fd10b9205b",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/baɪˈɒɡ.rə.fi/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "draft-part-1",
+            "beforePartId": "draft-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "draft-part-2",
+            "beforePartId": "draft-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "draft-part-1",
+            "kind": "root",
+            "gloss": "Life",
+            "sourceText": "bio",
+            "surfaceText": "bio",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "draft-part-2",
+            "kind": "root",
+            "gloss": "Write, record",
+            "sourceText": "graph",
+            "surfaceText": "graph",
+            "displayRange": {
+              "end": 8,
+              "start": 3
+            }
+          },
+          {
+            "id": "draft-part-3",
+            "kind": "suffix",
+            "gloss": "noun-forming",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "displayRange": {
+              "end": 9,
+              "start": 8
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "draft-biography-main",
+        "wordSum": "bio + graph + y → biography",
+        "sentence": "We read a biography of a famous scientist.",
+        "spelling": "biography",
+        "rowStatus": "active",
+        "definition": "A written account of a real person’s life.",
+        "reviewedAt": "2026-11-30T22:37:10.405Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:47f93b94-8a02-4edf-9019-391eae888d57:2026-11-30T22:37:10.405Z",
+        "memberships": [
+          {
+            "senseId": "draft-biography-main",
+            "familyKey": "bio_bound_root_base_family",
+            "morphologyId": "d172c37a-af27-45ad-9e1b-cb4aef27a7cb",
+            "reviewStatus": "approved",
+            "familyRevision": 3,
+            "componentPartId": "draft-part-1"
+          }
+        ],
+        "morphologyId": "d172c37a-af27-45ad-9e1b-cb4aef27a7cb",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "47f93b94-8a02-4edf-9019-391eae888d57",
+        "pronunciationId": "draft-biography-uk-1",
+        "transformations": [],
+        "targetTokenIndex": 3,
+        "sourceFingerprint": "b2c79d0beded5561c92b64b5995446fccd747b1f44cbc8b35c7caf4b2331a09c",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/ˌbaɪ.əʊ.dɪˈɡreɪ.də.bəl/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "draft-biodegradable-candidate-biodegradable-part-1",
+            "beforePartId": "draft-biodegradable-candidate-biodegradable-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "draft-biodegradable-candidate-biodegradable-part-2",
+            "beforePartId": "draft-biodegradable-candidate-biodegradable-part-3"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "draft-biodegradable-candidate-biodegradable-part-3",
+            "beforePartId": "draft-biodegradable-candidate-biodegradable-part-4"
+          }
+        ],
+        "parts": [
+          {
+            "id": "draft-biodegradable-candidate-biodegradable-part-1",
+            "kind": "root",
+            "gloss": "Life",
+            "sourceText": "bio",
+            "surfaceText": "bio",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "draft-biodegradable-candidate-biodegradable-part-2",
+            "kind": "prefix",
+            "gloss": "down",
+            "sourceText": "de",
+            "surfaceText": "de",
+            "displayRange": {
+              "end": 5,
+              "start": 3
+            }
+          },
+          {
+            "id": "draft-biodegradable-candidate-biodegradable-part-3",
+            "kind": "root",
+            "gloss": "step; move",
+            "sourceText": "grad",
+            "surfaceText": "grad",
+            "displayRange": {
+              "end": 9,
+              "start": 5
+            }
+          },
+          {
+            "id": "draft-biodegradable-candidate-biodegradable-part-4",
+            "kind": "suffix",
+            "gloss": "able to be",
+            "sourceText": "able",
+            "surfaceText": "able",
+            "displayRange": {
+              "end": 13,
+              "start": 9
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-biodegradable",
+        "wordSum": "bio + de + grad + able → biodegradable",
+        "sentence": "Fruit peel is biodegradable.",
+        "spelling": "biodegradable",
+        "rowStatus": "active",
+        "definition": "Able to be broken down naturally by tiny living things.",
+        "reviewedAt": "2026-11-30T22:37:10.725Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:2fdfc5ff-57e5-42f2-9bda-762108475a95:2026-11-30T22:37:10.725Z",
+        "memberships": [
+          {
+            "senseId": "candidate-biodegradable",
+            "familyKey": "bio_bound_root_base_family",
+            "morphologyId": "a839b7d3-f3bc-4254-812e-081bcc3ed20b",
+            "reviewStatus": "approved",
+            "familyRevision": 3,
+            "componentPartId": "draft-biodegradable-candidate-biodegradable-part-1"
+          }
+        ],
+        "morphologyId": "a839b7d3-f3bc-4254-812e-081bcc3ed20b",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "2fdfc5ff-57e5-42f2-9bda-762108475a95",
+        "pronunciationId": "uk-draft-biodegradable-candidate-biodegradable",
+        "transformations": [],
+        "targetTokenIndex": 3,
+        "sourceFingerprint": "75867c188e545b237899e2293fc87134c0d34492b6c42afa686b671698764aba",
+        "spokenSyllableCount": 6
+      },
+      {
+        "ipa": "/ˌsɪm.baɪˈəʊ.sɪs/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "draft-symbiosis-candidate-symbiosis-part-1",
+            "beforePartId": "draft-symbiosis-candidate-symbiosis-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "draft-symbiosis-candidate-symbiosis-part-2",
+            "beforePartId": "draft-symbiosis-candidate-symbiosis-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "draft-symbiosis-candidate-symbiosis-part-1",
+            "kind": "prefix",
+            "gloss": "together",
+            "sourceText": "sym",
+            "surfaceText": "sym",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "draft-symbiosis-candidate-symbiosis-part-2",
+            "kind": "root",
+            "gloss": "Life",
+            "sourceText": "bio",
+            "surfaceText": "bio",
+            "displayRange": {
+              "end": 6,
+              "start": 3
+            }
+          },
+          {
+            "id": "draft-symbiosis-candidate-symbiosis-part-3",
+            "kind": "suffix",
+            "gloss": "process or action",
+            "sourceText": "sis",
+            "surfaceText": "sis",
+            "displayRange": {
+              "end": 9,
+              "start": 6
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-symbiosis",
+        "wordSum": "sym + bio + sis → symbiosis",
+        "sentence": "Some plants and fungi live in symbiosis.",
+        "spelling": "symbiosis",
+        "rowStatus": "active",
+        "definition": "A close relationship between two different kinds of living thing.",
+        "reviewedAt": "2026-11-30T22:37:10.940Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:9e5f6d0f-597e-4852-a876-b17a74b3c4d3:2026-11-30T22:37:10.940Z",
+        "memberships": [
+          {
+            "senseId": "candidate-symbiosis",
+            "familyKey": "bio_bound_root_base_family",
+            "morphologyId": "65288810-e0d4-4b2a-8834-1329fe82e84a",
+            "reviewStatus": "approved",
+            "familyRevision": 3,
+            "componentPartId": "draft-symbiosis-candidate-symbiosis-part-2"
+          }
+        ],
+        "morphologyId": "65288810-e0d4-4b2a-8834-1329fe82e84a",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-primary-unstressed",
+        "canonicalWordId": "9e5f6d0f-597e-4852-a876-b17a74b3c4d3",
+        "pronunciationId": "uk-draft-symbiosis-candidate-symbiosis",
+        "transformations": [],
+        "targetTokenIndex": 6,
+        "sourceFingerprint": "bbb66d60e1c67d05b9db663a92b7d8d88abc421fa6245cf8838205d2fb89450a",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/dʒiˈɒɡ.rə.fi/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "part_1",
+            "beforePartId": "part_2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "part_2",
+            "beforePartId": "part_3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "part_1",
+            "kind": "root",
+            "gloss": "Earth",
+            "sourceText": "geo",
+            "surfaceText": "geo",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "part_2",
+            "kind": "root",
+            "gloss": "Write, record",
+            "sourceText": "graph",
+            "surfaceText": "graph",
+            "displayRange": {
+              "end": 8,
+              "start": 3
+            }
+          },
+          {
+            "id": "part_3",
+            "kind": "suffix",
+            "gloss": "noun-forming",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "displayRange": {
+              "end": 9,
+              "start": 8
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "review",
+        "wordSum": "geo + graph + y → geography",
+        "sentence": "Geography teaches us about places, people and the earth.",
+        "spelling": "geography",
+        "rowStatus": "active",
+        "definition": "The study of places, countries, land and people on Earth.",
+        "reviewedAt": "2026-11-30T22:55:57.951Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:c6444d13-55d8-53c7-ac63-15d7b61765c5:2026-11-30T22:55:57.951Z",
+        "memberships": [
+          {
+            "senseId": "review",
+            "familyKey": "geo_bound_root_base_family",
+            "morphologyId": "4c32c8c7-c0ab-46e1-b63e-f9eab83e1a04",
+            "reviewStatus": "approved",
+            "familyRevision": 3,
+            "componentPartId": "part_1"
+          }
+        ],
+        "morphologyId": "4c32c8c7-c0ab-46e1-b63e-f9eab83e1a04",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "c6444d13-55d8-53c7-ac63-15d7b61765c5",
+        "pronunciationId": "legacy-pronunciation",
+        "transformations": [],
+        "targetTokenIndex": 0,
+        "sourceFingerprint": "47971d57d97b51dc50976618ef7d24061a7e62baf2f44d77ae5bc41f9e8d991e",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/dʒiˈɒl.ə.dʒi/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "geo-review-geology-part-1",
+            "beforePartId": "geo-review-geology-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "geo-review-geology-part-2",
+            "beforePartId": "geo-review-geology-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "geo-review-geology-part-1",
+            "kind": "root",
+            "gloss": "Earth",
+            "sourceText": "geo",
+            "surfaceText": "geo",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "geo-review-geology-part-2",
+            "kind": "root",
+            "gloss": "study/science",
+            "sourceText": "log",
+            "surfaceText": "log",
+            "displayRange": {
+              "end": 6,
+              "start": 3
+            }
+          },
+          {
+            "id": "geo-review-geology-part-3",
+            "kind": "suffix",
+            "gloss": "noun-forming",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "displayRange": {
+              "end": 7,
+              "start": 6
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "draft-geology-main",
+        "wordSum": "geo + log + y → geology",
+        "sentence": "Geology helps us understand rocks and Earth’s history.",
+        "spelling": "geology",
+        "rowStatus": "active",
+        "definition": "The study of rocks and Earth’s physical history.",
+        "reviewedAt": "2026-11-30T22:55:57.951Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:a9cca801-bdfe-401f-9463-a3a5ffa49516:2026-11-30T22:55:57.951Z",
+        "memberships": [
+          {
+            "senseId": "draft-geology-main",
+            "familyKey": "geo_bound_root_base_family",
+            "morphologyId": "ab028fe6-a74c-4522-bf99-89bd8422429c",
+            "reviewStatus": "approved",
+            "familyRevision": 3,
+            "componentPartId": "geo-review-geology-part-1"
+          }
+        ],
+        "morphologyId": "ab028fe6-a74c-4522-bf99-89bd8422429c",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "a9cca801-bdfe-401f-9463-a3a5ffa49516",
+        "pronunciationId": "geo-review-geology-uk",
+        "transformations": [],
+        "targetTokenIndex": 0,
+        "sourceFingerprint": "fa3e2fd04524a78c0f50eeaba11f6587c1b0fa3e429a32ff3061b9adbfccf62c",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/ˌdʒiː.əʊˈθɜː.məl/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "geo-review-geothermal-part-1",
+            "beforePartId": "geo-review-geothermal-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "geo-review-geothermal-part-2",
+            "beforePartId": "geo-review-geothermal-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "geo-review-geothermal-part-1",
+            "kind": "root",
+            "gloss": "Earth",
+            "sourceText": "geo",
+            "surfaceText": "geo",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "geo-review-geothermal-part-2",
+            "kind": "root",
+            "gloss": "Heat",
+            "sourceText": "therm",
+            "surfaceText": "therm",
+            "displayRange": {
+              "end": 8,
+              "start": 3
+            }
+          },
+          {
+            "id": "geo-review-geothermal-part-3",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "al",
+            "surfaceText": "al",
+            "displayRange": {
+              "end": 10,
+              "start": 8
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "draft-geothermal-main",
+        "wordSum": "geo + therm + al → geothermal",
+        "sentence": "The town uses geothermal energy to heat its homes.",
+        "spelling": "geothermal",
+        "rowStatus": "active",
+        "definition": "Connected with heat from inside Earth.",
+        "reviewedAt": "2026-11-30T23:00:57.252Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:b408eb87-e26c-431f-933b-4c778ab366ad:2026-11-30T23:00:57.252Z",
+        "memberships": [
+          {
+            "senseId": "draft-geothermal-main",
+            "familyKey": "geo_bound_root_base_family",
+            "morphologyId": "088b9788-5b40-4aff-9ec6-c336e1a084ac",
+            "reviewStatus": "approved",
+            "familyRevision": 3,
+            "componentPartId": "geo-review-geothermal-part-1"
+          },
+          {
+            "senseId": "draft-geothermal-main",
+            "familyKey": "therm_root_root_base_family",
+            "morphologyId": "088b9788-5b40-4aff-9ec6-c336e1a084ac",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "geo-review-geothermal-part-2"
+          }
+        ],
+        "morphologyId": "088b9788-5b40-4aff-9ec6-c336e1a084ac",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-primary-unstressed",
+        "canonicalWordId": "b408eb87-e26c-431f-933b-4c778ab366ad",
+        "pronunciationId": "geo-review-geothermal-uk",
+        "transformations": [],
+        "targetTokenIndex": 3,
+        "sourceFingerprint": "a86d036a3d9b8fe09e573b57b4fb6d0a3156bedc037908de5ccbb6ccbe87d767",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/dʒiˈɒlədʒɪst/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "geo-review-geologist-part-1",
+            "beforePartId": "geo-review-geologist-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "geo-review-geologist-part-2",
+            "beforePartId": "geo-review-geologist-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "geo-review-geologist-part-1",
+            "kind": "root",
+            "gloss": "Earth",
+            "sourceText": "geo",
+            "surfaceText": "geo",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "geo-review-geologist-part-2",
+            "kind": "root",
+            "gloss": "study/science",
+            "sourceText": "log",
+            "surfaceText": "log",
+            "displayRange": {
+              "end": 6,
+              "start": 3
+            }
+          },
+          {
+            "id": "geo-review-geologist-part-3",
+            "kind": "suffix",
+            "gloss": "a person who specialises in",
+            "sourceText": "ist",
+            "surfaceText": "ist",
+            "displayRange": {
+              "end": 9,
+              "start": 6
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-geologist",
+        "wordSum": "geo + log + ist → geologist",
+        "sentence": "The geologist examined the rock.",
+        "spelling": "geologist",
+        "rowStatus": "active",
+        "definition": "A scientist who studies rocks and the Earth.",
+        "reviewedAt": "2026-11-30T22:55:57.951Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:b7b18e00-81d2-4ded-9a51-832f1320eb6e:2026-11-30T22:55:57.951Z",
+        "memberships": [
+          {
+            "senseId": "candidate-geologist",
+            "familyKey": "geo_bound_root_base_family",
+            "morphologyId": "9f33b51b-8b45-4a9d-b47f-bd03ad354ac0",
+            "reviewStatus": "approved",
+            "familyRevision": 3,
+            "componentPartId": "geo-review-geologist-part-1"
+          }
+        ],
+        "morphologyId": "9f33b51b-8b45-4a9d-b47f-bd03ad354ac0",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "b7b18e00-81d2-4ded-9a51-832f1320eb6e",
+        "pronunciationId": "geo-review-geologist-uk",
+        "transformations": [],
+        "targetTokenIndex": 1,
+        "sourceFingerprint": "58057a9019355d87cc693299390e901903b6d45766dc5f0e09a819585f5e04c6",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/ˈθɜːml/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "therm-review-thermal-part-1",
+            "beforePartId": "therm-review-thermal-part-2"
+          }
+        ],
+        "parts": [
+          {
+            "id": "therm-review-thermal-part-1",
+            "kind": "root",
+            "gloss": "Heat",
+            "sourceText": "therm",
+            "surfaceText": "therm",
+            "displayRange": {
+              "end": 5,
+              "start": 0
+            }
+          },
+          {
+            "id": "therm-review-thermal-part-2",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "al",
+            "surfaceText": "al",
+            "displayRange": {
+              "end": 7,
+              "start": 5
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-thermal",
+        "wordSum": "therm + al → thermal",
+        "sentence": "We wore thermal socks in the snow.",
+        "spelling": "thermal",
+        "rowStatus": "active",
+        "definition": "Connected with heat.",
+        "reviewedAt": "2026-11-30T23:00:57.252Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:6806b2b0-11f1-4950-884f-e183d51c73ca:2026-11-30T23:00:57.252Z",
+        "memberships": [
+          {
+            "senseId": "candidate-thermal",
+            "familyKey": "therm_root_root_base_family",
+            "morphologyId": "4b06049c-4528-45a8-973c-8c5a2aca8a25",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "therm-review-thermal-part-1"
+          }
+        ],
+        "morphologyId": "4b06049c-4528-45a8-973c-8c5a2aca8a25",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "primary-unstressed",
+        "canonicalWordId": "6806b2b0-11f1-4950-884f-e183d51c73ca",
+        "pronunciationId": "therm-review-thermal-uk",
+        "transformations": [],
+        "targetTokenIndex": 2,
+        "sourceFingerprint": "35399c641d9ef6579c93e41ab45a4320791493e66de8810537c6cb8c06c2f766",
+        "spokenSyllableCount": 2
+      },
+      {
+        "ipa": "/θəˈmɒmɪtə/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "therm-review-thermometer-part-1",
+            "beforePartId": "therm-review-thermometer-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "therm-review-thermometer-part-2",
+            "beforePartId": "therm-review-thermometer-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "therm-review-thermometer-part-1",
+            "kind": "root",
+            "gloss": "Heat",
+            "sourceText": "therm",
+            "surfaceText": "therm",
+            "displayRange": {
+              "end": 5,
+              "start": 0
+            }
+          },
+          {
+            "id": "therm-review-thermometer-part-2",
+            "kind": "connector",
+            "gloss": "links the word parts",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "displayRange": {
+              "end": 6,
+              "start": 5
+            }
+          },
+          {
+            "id": "therm-review-thermometer-part-3",
+            "kind": "base",
+            "gloss": "A measuring device",
+            "sourceText": "meter",
+            "surfaceText": "meter",
+            "displayRange": {
+              "end": 11,
+              "start": 6
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "review",
+        "wordSum": "therm + o + meter → thermometer",
+        "sentence": "A thermometer measures how hot or cold something is.",
+        "spelling": "thermometer",
+        "rowStatus": "active",
+        "definition": "A tool used to measure temperature.",
+        "reviewedAt": "2026-11-30T23:00:57.252Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:af6dfbc1-4f2b-54ab-b676-88b588c61feb:2026-11-30T23:00:57.252Z",
+        "memberships": [
+          {
+            "senseId": "review",
+            "familyKey": "therm_root_root_base_family",
+            "morphologyId": "2fbb4b3a-a677-4e07-aa2b-b47f4f4442ce",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "therm-review-thermometer-part-1"
+          }
+        ],
+        "morphologyId": "2fbb4b3a-a677-4e07-aa2b-b47f4f4442ce",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "af6dfbc1-4f2b-54ab-b676-88b588c61feb",
+        "pronunciationId": "legacy-pronunciation",
+        "transformations": [],
+        "targetTokenIndex": 1,
+        "sourceFingerprint": "42b2714e16a7f6789c8a17e6d23d790b91e25f0c4f18118c43bd8ebf647e2622",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/ˈθɜːməstæt/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "therm-review-thermostat-part-1",
+            "beforePartId": "therm-review-thermostat-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "therm-review-thermostat-part-2",
+            "beforePartId": "therm-review-thermostat-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "therm-review-thermostat-part-1",
+            "kind": "root",
+            "gloss": "Heat",
+            "sourceText": "therm",
+            "surfaceText": "therm",
+            "displayRange": {
+              "end": 5,
+              "start": 0
+            }
+          },
+          {
+            "id": "therm-review-thermostat-part-2",
+            "kind": "connector",
+            "gloss": "links the word parts",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "displayRange": {
+              "end": 6,
+              "start": 5
+            }
+          },
+          {
+            "id": "therm-review-thermostat-part-3",
+            "kind": "root",
+            "gloss": "stand; stay",
+            "sourceText": "stat",
+            "surfaceText": "stat",
+            "displayRange": {
+              "end": 10,
+              "start": 6
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-thermostat",
+        "wordSum": "therm + o + stat → thermostat",
+        "sentence": "We turned down the thermostat at night.",
+        "spelling": "thermostat",
+        "rowStatus": "active",
+        "definition": "A device that keeps a place at a chosen temperature.",
+        "reviewedAt": "2026-11-30T23:00:57.252Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:77ea9a0a-cdb3-415a-bc98-402175936630:2026-11-30T23:00:57.252Z",
+        "memberships": [
+          {
+            "senseId": "candidate-thermostat",
+            "familyKey": "therm_root_root_base_family",
+            "morphologyId": "e6923071-d87f-4b84-ae56-5b1e8b1eb0e2",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "therm-review-thermostat-part-1"
+          }
+        ],
+        "morphologyId": "e6923071-d87f-4b84-ae56-5b1e8b1eb0e2",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "primary-unstressed-unstressed",
+        "canonicalWordId": "77ea9a0a-cdb3-415a-bc98-402175936630",
+        "pronunciationId": "therm-review-thermostat-uk",
+        "transformations": [],
+        "targetTokenIndex": 4,
+        "sourceFingerprint": "80ef93dd9a6555e7320bdea0ea7d97485fd7693eb85e1692b6cd53fa389f31eb",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/ˌhaɪpəˈθɜːmiə/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "therm-review-hypothermia-part-1",
+            "beforePartId": "therm-review-hypothermia-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "therm-review-hypothermia-part-2",
+            "beforePartId": "therm-review-hypothermia-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "therm-review-hypothermia-part-1",
+            "kind": "prefix",
+            "gloss": "below",
+            "sourceText": "hypo",
+            "surfaceText": "hypo",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "therm-review-hypothermia-part-2",
+            "kind": "root",
+            "gloss": "Heat",
+            "sourceText": "therm",
+            "surfaceText": "therm",
+            "displayRange": {
+              "end": 9,
+              "start": 4
+            }
+          },
+          {
+            "id": "therm-review-hypothermia-part-3",
+            "kind": "suffix",
+            "gloss": "a condition",
+            "sourceText": "ia",
+            "surfaceText": "ia",
+            "displayRange": {
+              "end": 11,
+              "start": 9
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-hypothermia",
+        "wordSum": "hypo + therm + ia → hypothermia",
+        "sentence": "The rescuers gave blankets to someone with hypothermia.",
+        "spelling": "hypothermia",
+        "rowStatus": "active",
+        "definition": "A dangerous condition in which the body becomes too cold.",
+        "reviewedAt": "2026-11-30T23:00:57.252Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:a0e59eb6-1a11-4382-83e5-a71297228a9a:2026-11-30T23:00:57.252Z",
+        "memberships": [
+          {
+            "senseId": "candidate-hypothermia",
+            "familyKey": "therm_root_root_base_family",
+            "morphologyId": "0c88a27a-cb66-4027-9d88-0878fa5c2adf",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "therm-review-hypothermia-part-2"
+          }
+        ],
+        "morphologyId": "0c88a27a-cb66-4027-9d88-0878fa5c2adf",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "a0e59eb6-1a11-4382-83e5-a71297228a9a",
+        "pronunciationId": "therm-review-hypothermia-uk",
+        "transformations": [],
+        "targetTokenIndex": 7,
+        "sourceFingerprint": "2a990538cd2d6da23120f2732bdb7bf6c12e35099c4d9480d15eca96ba79f137",
+        "spokenSyllableCount": 5
+      },
+      {
+        "ipa": "/ˌθɜːməʊdaɪˈnæmɪks/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "therm-review-thermodynamics-part-1",
+            "beforePartId": "therm-review-thermodynamics-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "therm-review-thermodynamics-part-2",
+            "beforePartId": "therm-review-thermodynamics-part-3"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "therm-review-thermodynamics-part-3",
+            "beforePartId": "therm-review-thermodynamics-part-4"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "therm-review-thermodynamics-part-4",
+            "beforePartId": "therm-review-thermodynamics-part-5"
+          }
+        ],
+        "parts": [
+          {
+            "id": "therm-review-thermodynamics-part-1",
+            "kind": "root",
+            "gloss": "Heat",
+            "sourceText": "therm",
+            "surfaceText": "therm",
+            "displayRange": {
+              "end": 5,
+              "start": 0
+            }
+          },
+          {
+            "id": "therm-review-thermodynamics-part-2",
+            "kind": "connector",
+            "gloss": "links the word parts",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "displayRange": {
+              "end": 6,
+              "start": 5
+            }
+          },
+          {
+            "id": "therm-review-thermodynamics-part-3",
+            "kind": "root",
+            "gloss": "power/force",
+            "sourceText": "dynam",
+            "surfaceText": "dynam",
+            "displayRange": {
+              "end": 11,
+              "start": 6
+            }
+          },
+          {
+            "id": "therm-review-thermodynamics-part-4",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "displayRange": {
+              "end": 13,
+              "start": 11
+            }
+          },
+          {
+            "id": "therm-review-thermodynamics-part-5",
+            "kind": "suffix",
+            "gloss": "names a field or activity",
+            "sourceText": "s",
+            "surfaceText": "s",
+            "displayRange": {
+              "end": 14,
+              "start": 13
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-thermodynamics",
+        "wordSum": "therm + o + dynam + ic + s → thermodynamics",
+        "sentence": "Thermodynamics helps explain how engines work.",
+        "spelling": "thermodynamics",
+        "rowStatus": "active",
+        "definition": "The study of heat, energy and the work they can do.",
+        "reviewedAt": "2026-11-30T23:01:25.045Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:0fc506f7-3da6-41ba-be55-0f49d1f26d2b:2026-11-30T23:01:25.045Z",
+        "memberships": [
+          {
+            "senseId": "candidate-thermodynamics",
+            "familyKey": "dynam_root_root_base_family",
+            "morphologyId": "f02bd698-31e5-464f-89f7-05e310a1b6b6",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "therm-review-thermodynamics-part-3"
+          },
+          {
+            "senseId": "candidate-thermodynamics",
+            "familyKey": "therm_root_root_base_family",
+            "morphologyId": "f02bd698-31e5-464f-89f7-05e310a1b6b6",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "therm-review-thermodynamics-part-1"
+          }
+        ],
+        "morphologyId": "f02bd698-31e5-464f-89f7-05e310a1b6b6",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-unstressed-primary-unstressed",
+        "canonicalWordId": "0fc506f7-3da6-41ba-be55-0f49d1f26d2b",
+        "pronunciationId": "therm-review-thermodynamics-uk",
+        "transformations": [],
+        "targetTokenIndex": 0,
+        "sourceFingerprint": "202ab31cacc9ce739d1787145febb96ece788e3e21382efbdc4c7a0db17bf1d4",
+        "spokenSyllableCount": 5
+      },
+      {
+        "ipa": "/daɪˈnæmɪk/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "dyn-review-dynamic-part-1",
+            "beforePartId": "dyn-review-dynamic-part-2"
+          }
+        ],
+        "parts": [
+          {
+            "id": "dyn-review-dynamic-part-1",
+            "kind": "root",
+            "gloss": "power/force",
+            "sourceText": "dynam",
+            "surfaceText": "dynam",
+            "displayRange": {
+              "end": 5,
+              "start": 0
+            }
+          },
+          {
+            "id": "dyn-review-dynamic-part-2",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "displayRange": {
+              "end": 7,
+              "start": 5
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-dynamic",
+        "wordSum": "dynam + ic → dynamic",
+        "sentence": "Our dynamic coach made training exciting.",
+        "spelling": "dynamic",
+        "rowStatus": "active",
+        "definition": "Full of energy and new ideas.",
+        "reviewedAt": "2026-11-30T23:01:25.045Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:ca1facbf-340b-422d-be8a-cdbd77b25547:2026-11-30T23:01:25.045Z",
+        "memberships": [
+          {
+            "senseId": "candidate-dynamic",
+            "familyKey": "dynam_root_root_base_family",
+            "morphologyId": "3c68ffd5-fdaa-4368-a3f5-4efabfd05b5e",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "dyn-review-dynamic-part-1"
+          }
+        ],
+        "morphologyId": "3c68ffd5-fdaa-4368-a3f5-4efabfd05b5e",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed",
+        "canonicalWordId": "ca1facbf-340b-422d-be8a-cdbd77b25547",
+        "pronunciationId": "dyn-review-dynamic-uk",
+        "transformations": [],
+        "targetTokenIndex": 1,
+        "sourceFingerprint": "df7df608426d2bc3267e41d492a681e33f0bb350f1f27319f35f42539ab0dcfc",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/ˈdaɪnəmaɪt/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "dyn-review-dynamite-part-1",
+            "beforePartId": "dyn-review-dynamite-part-2"
+          }
+        ],
+        "parts": [
+          {
+            "id": "dyn-review-dynamite-part-1",
+            "kind": "root",
+            "gloss": "power/force",
+            "sourceText": "dynam",
+            "surfaceText": "dynam",
+            "displayRange": {
+              "end": 5,
+              "start": 0
+            }
+          },
+          {
+            "id": "dyn-review-dynamite-part-2",
+            "kind": "suffix",
+            "gloss": "forms a substance name",
+            "sourceText": "ite",
+            "surfaceText": "ite",
+            "displayRange": {
+              "end": 8,
+              "start": 5
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-dynamite",
+        "wordSum": "dynam + ite → dynamite",
+        "sentence": "Trained workers used dynamite to break the rock.",
+        "spelling": "dynamite",
+        "rowStatus": "active",
+        "definition": "A powerful explosive used for breaking rock.",
+        "reviewedAt": "2026-11-30T23:01:25.045Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:e085bdd5-b01d-4e03-8882-9bf2da3bbcd6:2026-11-30T23:01:25.045Z",
+        "memberships": [
+          {
+            "senseId": "candidate-dynamite",
+            "familyKey": "dynam_root_root_base_family",
+            "morphologyId": "f33b1ede-fa30-44a6-9b78-fa7aacabc88b",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "dyn-review-dynamite-part-1"
+          }
+        ],
+        "morphologyId": "f33b1ede-fa30-44a6-9b78-fa7aacabc88b",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "primary-unstressed-unstressed",
+        "canonicalWordId": "e085bdd5-b01d-4e03-8882-9bf2da3bbcd6",
+        "pronunciationId": "dyn-review-dynamite-uk",
+        "transformations": [],
+        "targetTokenIndex": 3,
+        "sourceFingerprint": "c9609f384621a2efcf6560b784e0e756e076727683a356be7e2fdf84e9ba2f52",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/ˈdaɪnəməʊ/",
+        "joins": [],
+        "parts": [
+          {
+            "id": "dyn-review-dynamo-part-1",
+            "kind": "root",
+            "gloss": "power/force",
+            "sourceText": "dynamo",
+            "surfaceText": "dynamo",
+            "displayRange": {
+              "end": 6,
+              "start": 0
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-dynamo",
+        "wordSum": "dynamo → dynamo",
+        "sentence": "The bicycle's dynamo powers its lamp.",
+        "spelling": "dynamo",
+        "rowStatus": "active",
+        "definition": "A machine that makes electricity.",
+        "reviewedAt": "2026-11-30T23:01:25.045Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:ac73d00d-88b7-444a-886c-9270a9240534:2026-11-30T23:01:25.045Z",
+        "memberships": [
+          {
+            "senseId": "candidate-dynamo",
+            "familyKey": "dynamo_root_root_base_family",
+            "morphologyId": "73e6fb89-86a8-44c7-9873-a34dad6f9f3f",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "dyn-review-dynamo-part-1"
+          }
+        ],
+        "morphologyId": "73e6fb89-86a8-44c7-9873-a34dad6f9f3f",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "primary-unstressed-unstressed",
+        "canonicalWordId": "ac73d00d-88b7-444a-886c-9270a9240534",
+        "pronunciationId": "dyn-review-dynamo-uk",
+        "transformations": [],
+        "targetTokenIndex": 2,
+        "sourceFingerprint": "4a6fe6b7f6fea5dd16e59a144ab4b403c831b321e8a2de1d65cf2be54852c2f8",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/ˈkrɒnɪk/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "chron-review-chronic-part-1",
+            "beforePartId": "chron-review-chronic-part-2"
+          }
+        ],
+        "parts": [
+          {
+            "id": "chron-review-chronic-part-1",
+            "kind": "root",
+            "gloss": "time",
+            "sourceText": "chron",
+            "surfaceText": "chron",
+            "displayRange": {
+              "end": 5,
+              "start": 0
+            }
+          },
+          {
+            "id": "chron-review-chronic-part-2",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "displayRange": {
+              "end": 7,
+              "start": 5
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-chronic",
+        "wordSum": "chron + ic → chronic",
+        "sentence": "The nurse helped a patient with chronic pain.",
+        "spelling": "chronic",
+        "rowStatus": "active",
+        "definition": "Lasting a long time or happening again and again.",
+        "reviewedAt": "2026-11-30T23:03:58.752Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:6b33e4ee-a8d9-4afd-a58e-07e4e4daa78e:2026-11-30T23:03:58.752Z",
+        "memberships": [
+          {
+            "senseId": "candidate-chronic",
+            "familyKey": "chron_root_root_base_family",
+            "morphologyId": "3136c408-3dbd-4aff-b1a7-84c356df8992",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "chron-review-chronic-part-1"
+          }
+        ],
+        "morphologyId": "3136c408-3dbd-4aff-b1a7-84c356df8992",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "primary-unstressed",
+        "canonicalWordId": "6b33e4ee-a8d9-4afd-a58e-07e4e4daa78e",
+        "pronunciationId": "chron-review-chronic-uk",
+        "transformations": [],
+        "targetTokenIndex": 6,
+        "sourceFingerprint": "7ac79a61ce918e58af51dcb8aabf1fdf9db0a375900877e757baa7afd2afdf9f",
+        "spokenSyllableCount": 2
+      },
+      {
+        "ipa": "/ˌkrɒnəˈlɒdʒɪkl/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "chron-review-chronological-part-1",
+            "beforePartId": "chron-review-chronological-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "chron-review-chronological-part-2",
+            "beforePartId": "chron-review-chronological-part-3"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "chron-review-chronological-part-3",
+            "beforePartId": "chron-review-chronological-part-4"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "chron-review-chronological-part-4",
+            "beforePartId": "chron-review-chronological-part-5"
+          }
+        ],
+        "parts": [
+          {
+            "id": "chron-review-chronological-part-1",
+            "kind": "root",
+            "gloss": "time",
+            "sourceText": "chron",
+            "surfaceText": "chron",
+            "displayRange": {
+              "end": 5,
+              "start": 0
+            }
+          },
+          {
+            "id": "chron-review-chronological-part-2",
+            "kind": "connector",
+            "gloss": "links the word parts",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "displayRange": {
+              "end": 6,
+              "start": 5
+            }
+          },
+          {
+            "id": "chron-review-chronological-part-3",
+            "kind": "root",
+            "gloss": "account; record",
+            "sourceText": "log",
+            "surfaceText": "log",
+            "displayRange": {
+              "end": 9,
+              "start": 6
+            }
+          },
+          {
+            "id": "chron-review-chronological-part-4",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "displayRange": {
+              "end": 11,
+              "start": 9
+            }
+          },
+          {
+            "id": "chron-review-chronological-part-5",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "al",
+            "surfaceText": "al",
+            "displayRange": {
+              "end": 13,
+              "start": 11
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-chronological",
+        "wordSum": "chron + o + log + ic + al → chronological",
+        "sentence": "Put the pictures in chronological order.",
+        "spelling": "chronological",
+        "rowStatus": "active",
+        "definition": "Arranged in the order that things happened.",
+        "reviewedAt": "2026-11-30T23:03:58.752Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:f3ca759a-60c2-429c-a242-714da1618827:2026-11-30T23:03:58.752Z",
+        "memberships": [
+          {
+            "senseId": "candidate-chronological",
+            "familyKey": "chron_root_root_base_family",
+            "morphologyId": "a0fb1610-0b5d-4a80-bd77-2528daf40d4c",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "chron-review-chronological-part-1"
+          }
+        ],
+        "morphologyId": "a0fb1610-0b5d-4a80-bd77-2528daf40d4c",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "f3ca759a-60c2-429c-a242-714da1618827",
+        "pronunciationId": "chron-review-chronological-uk",
+        "transformations": [],
+        "targetTokenIndex": 4,
+        "sourceFingerprint": "1ccffd63dfd087ebbe1098794512bb6b58b05f546329e10cfdaf6d74a5e768d5",
+        "spokenSyllableCount": 5
+      },
+      {
+        "ipa": "/krəˈnɒmɪtə/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "chron-review-chronometer-part-1",
+            "beforePartId": "chron-review-chronometer-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "chron-review-chronometer-part-2",
+            "beforePartId": "chron-review-chronometer-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "chron-review-chronometer-part-1",
+            "kind": "root",
+            "gloss": "time",
+            "sourceText": "chron",
+            "surfaceText": "chron",
+            "displayRange": {
+              "end": 5,
+              "start": 0
+            }
+          },
+          {
+            "id": "chron-review-chronometer-part-2",
+            "kind": "connector",
+            "gloss": "links the word parts",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "displayRange": {
+              "end": 6,
+              "start": 5
+            }
+          },
+          {
+            "id": "chron-review-chronometer-part-3",
+            "kind": "base",
+            "gloss": "A measuring device",
+            "sourceText": "meter",
+            "surfaceText": "meter",
+            "displayRange": {
+              "end": 11,
+              "start": 6
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-chronometer",
+        "wordSum": "chron + o + meter → chronometer",
+        "sentence": "The sailor checked the chronometer.",
+        "spelling": "chronometer",
+        "rowStatus": "active",
+        "definition": "A clock or watch that keeps time very accurately.",
+        "reviewedAt": "2026-11-30T23:03:58.752Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:0c3d3e20-d172-47d4-896c-3a50e72d2bf1:2026-11-30T23:03:58.752Z",
+        "memberships": [
+          {
+            "senseId": "candidate-chronometer",
+            "familyKey": "chron_root_root_base_family",
+            "morphologyId": "b5bd1166-43fa-46e1-b961-3db7aa1fec92",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "chron-review-chronometer-part-1"
+          }
+        ],
+        "morphologyId": "b5bd1166-43fa-46e1-b961-3db7aa1fec92",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "0c3d3e20-d172-47d4-896c-3a50e72d2bf1",
+        "pronunciationId": "chron-review-chronometer-uk",
+        "transformations": [],
+        "targetTokenIndex": 4,
+        "sourceFingerprint": "5a08e45eb697b62e0fe9c8f359a6ebbe42c68b4e13c08da16423fe0e1f5bda68",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/ˈsɪŋkrənaɪz/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "chron-review-synchronise-part-1",
+            "beforePartId": "chron-review-synchronise-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "chron-review-synchronise-part-2",
+            "beforePartId": "chron-review-synchronise-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "chron-review-synchronise-part-1",
+            "kind": "prefix",
+            "gloss": "together",
+            "sourceText": "syn",
+            "surfaceText": "syn",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "chron-review-synchronise-part-2",
+            "kind": "root",
+            "gloss": "time",
+            "sourceText": "chron",
+            "surfaceText": "chron",
+            "displayRange": {
+              "end": 8,
+              "start": 3
+            }
+          },
+          {
+            "id": "chron-review-synchronise-part-3",
+            "kind": "suffix",
+            "gloss": "make or put into a state",
+            "sourceText": "ise",
+            "surfaceText": "ise",
+            "displayRange": {
+              "end": 11,
+              "start": 8
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-synchronise",
+        "wordSum": "syn + chron + ise → synchronise",
+        "sentence": "We synchronise our watches before the race.",
+        "spelling": "synchronise",
+        "rowStatus": "active",
+        "definition": "To make things happen at the same time.",
+        "reviewedAt": "2026-11-30T23:03:58.752Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:70c7d5c2-efdf-4091-8387-766d1b92af6b:2026-11-30T23:03:58.752Z",
+        "memberships": [
+          {
+            "senseId": "candidate-synchronise",
+            "familyKey": "chron_root_root_base_family",
+            "morphologyId": "92311695-4e20-4518-a7d2-75dc0768044c",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "chron-review-synchronise-part-2"
+          }
+        ],
+        "morphologyId": "92311695-4e20-4518-a7d2-75dc0768044c",
+        "partOfSpeech": "verb",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "primary-unstressed-unstressed",
+        "canonicalWordId": "70c7d5c2-efdf-4091-8387-766d1b92af6b",
+        "pronunciationId": "chron-review-synchronise-uk",
+        "transformations": [],
+        "targetTokenIndex": 1,
+        "sourceFingerprint": "19aab7f75f8769385bae19ea4ccc451e53b7e3aee23c03404c54b1deeabbee08",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/haɪˈdreɪt/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "hydr-review-hydrate-part-1",
+            "beforePartId": "hydr-review-hydrate-part-2"
+          }
+        ],
+        "parts": [
+          {
+            "id": "hydr-review-hydrate-part-1",
+            "kind": "root",
+            "gloss": "water",
+            "sourceText": "hydr",
+            "surfaceText": "hydr",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "hydr-review-hydrate-part-2",
+            "kind": "suffix",
+            "gloss": "make or cause",
+            "sourceText": "ate",
+            "surfaceText": "ate",
+            "displayRange": {
+              "end": 7,
+              "start": 4
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-hydrate",
+        "wordSum": "hydr + ate → hydrate",
+        "sentence": "We drink water to hydrate our bodies.",
+        "spelling": "hydrate",
+        "rowStatus": "active",
+        "definition": "To give or add water to something.",
+        "reviewedAt": "2026-11-30T23:06:49.147Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:798322a9-bd98-4eeb-83d1-aba6d35441ef:2026-11-30T23:06:49.147Z",
+        "memberships": [
+          {
+            "senseId": "candidate-hydrate",
+            "familyKey": "hydr_root_root_base_family",
+            "morphologyId": "7bfb957e-6dac-4da1-97e5-2f897ae830b8",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "hydr-review-hydrate-part-1"
+          }
+        ],
+        "morphologyId": "7bfb957e-6dac-4da1-97e5-2f897ae830b8",
+        "partOfSpeech": "verb",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary",
+        "canonicalWordId": "798322a9-bd98-4eeb-83d1-aba6d35441ef",
+        "pronunciationId": "hydr-review-hydrate-uk",
+        "transformations": [],
+        "targetTokenIndex": 4,
+        "sourceFingerprint": "a830028b21e7163111af2b511d0d69562c3fd01f82d2c019a9603a37d2f97280",
+        "spokenSyllableCount": 2
+      },
+      {
+        "ipa": "/ˌdiːhaɪˈdreɪt/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "hydr-review-dehydrate-part-1",
+            "beforePartId": "hydr-review-dehydrate-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "hydr-review-dehydrate-part-2",
+            "beforePartId": "hydr-review-dehydrate-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "hydr-review-dehydrate-part-1",
+            "kind": "prefix",
+            "gloss": "remove or undo",
+            "sourceText": "de",
+            "surfaceText": "de",
+            "displayRange": {
+              "end": 2,
+              "start": 0
+            }
+          },
+          {
+            "id": "hydr-review-dehydrate-part-2",
+            "kind": "root",
+            "gloss": "water",
+            "sourceText": "hydr",
+            "surfaceText": "hydr",
+            "displayRange": {
+              "end": 6,
+              "start": 2
+            }
+          },
+          {
+            "id": "hydr-review-dehydrate-part-3",
+            "kind": "suffix",
+            "gloss": "make or cause",
+            "sourceText": "ate",
+            "surfaceText": "ate",
+            "displayRange": {
+              "end": 9,
+              "start": 6
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-dehydrate",
+        "wordSum": "de + hydr + ate → dehydrate",
+        "sentence": "Hot weather can dehydrate plants.",
+        "spelling": "dehydrate",
+        "rowStatus": "active",
+        "definition": "To remove water or lose too much water.",
+        "reviewedAt": "2026-11-30T23:06:49.147Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:86077cc1-dae9-4fdc-9579-031c78d43cfb:2026-11-30T23:06:49.147Z",
+        "memberships": [
+          {
+            "senseId": "candidate-dehydrate",
+            "familyKey": "hydr_root_root_base_family",
+            "morphologyId": "8343d6e0-11f8-435c-9811-705062f6d586",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "hydr-review-dehydrate-part-2"
+          }
+        ],
+        "morphologyId": "8343d6e0-11f8-435c-9811-705062f6d586",
+        "partOfSpeech": "verb",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-primary",
+        "canonicalWordId": "86077cc1-dae9-4fdc-9579-031c78d43cfb",
+        "pronunciationId": "hydr-review-dehydrate-uk",
+        "transformations": [],
+        "targetTokenIndex": 3,
+        "sourceFingerprint": "12fac0a7a51025baf26e7f28e5c12b29dd4e15740933631cb357a899e0ed5fdd",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/haɪˈdrɒlɪk/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "hydr-review-hydraulic-part-1",
+            "beforePartId": "hydr-review-hydraulic-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "hydr-review-hydraulic-part-2",
+            "beforePartId": "hydr-review-hydraulic-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "hydr-review-hydraulic-part-1",
+            "kind": "root",
+            "gloss": "water",
+            "sourceText": "hydr",
+            "surfaceText": "hydr",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "hydr-review-hydraulic-part-2",
+            "kind": "root",
+            "gloss": "pipe",
+            "sourceText": "aul",
+            "surfaceText": "aul",
+            "displayRange": {
+              "end": 7,
+              "start": 4
+            }
+          },
+          {
+            "id": "hydr-review-hydraulic-part-3",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "displayRange": {
+              "end": 9,
+              "start": 7
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-hydraulic",
+        "wordSum": "hydr + aul + ic → hydraulic",
+        "sentence": "The hydraulic lift raised the car.",
+        "spelling": "hydraulic",
+        "rowStatus": "active",
+        "definition": "Using the pressure of water or another liquid to work.",
+        "reviewedAt": "2026-11-30T23:06:49.147Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:777c793c-dd98-446c-8ceb-75a52b4df126:2026-11-30T23:06:49.147Z",
+        "memberships": [
+          {
+            "senseId": "candidate-hydraulic",
+            "familyKey": "hydr_root_root_base_family",
+            "morphologyId": "30226865-bb69-4ecc-bc41-5d57a03f6d9e",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "hydr-review-hydraulic-part-1"
+          }
+        ],
+        "morphologyId": "30226865-bb69-4ecc-bc41-5d57a03f6d9e",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed",
+        "canonicalWordId": "777c793c-dd98-446c-8ceb-75a52b4df126",
+        "pronunciationId": "hydr-review-hydraulic-uk",
+        "transformations": [],
+        "targetTokenIndex": 1,
+        "sourceFingerprint": "bb5fd58c5a7894093900325dc3d994b09bc40e40b9fe888a417cf0f0341faf83",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/ˌhaɪdrəʊɪˈlektrɪk/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "hydr-review-hydroelectric-part-1",
+            "beforePartId": "hydr-review-hydroelectric-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "hydr-review-hydroelectric-part-2",
+            "beforePartId": "hydr-review-hydroelectric-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "hydr-review-hydroelectric-part-1",
+            "kind": "root",
+            "gloss": "water",
+            "sourceText": "hydr",
+            "surfaceText": "hydr",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "hydr-review-hydroelectric-part-2",
+            "kind": "connector",
+            "gloss": "links the word parts",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "displayRange": {
+              "end": 5,
+              "start": 4
+            }
+          },
+          {
+            "id": "hydr-review-hydroelectric-part-3",
+            "kind": "base",
+            "gloss": "connected with electricity",
+            "sourceText": "electric",
+            "surfaceText": "electric",
+            "displayRange": {
+              "end": 13,
+              "start": 5
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-hydroelectric",
+        "wordSum": "hydr + o + electric → hydroelectric",
+        "sentence": "The river powers a hydroelectric station.",
+        "spelling": "hydroelectric",
+        "rowStatus": "active",
+        "definition": "Using moving water to make electricity.",
+        "reviewedAt": "2026-11-30T23:06:49.147Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:b848beea-aa8d-49c6-8f1a-00c01c66b75e:2026-11-30T23:06:49.147Z",
+        "memberships": [
+          {
+            "senseId": "candidate-hydroelectric",
+            "familyKey": "hydr_root_root_base_family",
+            "morphologyId": "2d0d677c-ab89-4156-ba10-a8749c3355d0",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "hydr-review-hydroelectric-part-1"
+          }
+        ],
+        "morphologyId": "2d0d677c-ab89-4156-ba10-a8749c3355d0",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-unstressed-primary-unstressed",
+        "canonicalWordId": "b848beea-aa8d-49c6-8f1a-00c01c66b75e",
+        "pronunciationId": "hydr-review-hydroelectric-uk",
+        "transformations": [],
+        "targetTokenIndex": 4,
+        "sourceFingerprint": "cf3646675ac00af4951c16b84901b54d4fc8a2b456787faa556b732aaaab0cea",
+        "spokenSyllableCount": 5
+      },
+      {
+        "ipa": "/ˈkemɪst/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "chem-review-chemist-part-1",
+            "beforePartId": "chem-review-chemist-part-2"
+          }
+        ],
+        "parts": [
+          {
+            "id": "chem-review-chemist-part-1",
+            "kind": "root",
+            "gloss": "substances",
+            "sourceText": "chem",
+            "surfaceText": "chem",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "chem-review-chemist-part-2",
+            "kind": "suffix",
+            "gloss": "a person who specialises in",
+            "sourceText": "ist",
+            "surfaceText": "ist",
+            "displayRange": {
+              "end": 7,
+              "start": 4
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-chemist",
+        "wordSum": "chem + ist → chemist",
+        "sentence": "The chemist studied how the substances reacted.",
+        "spelling": "chemist",
+        "rowStatus": "active",
+        "definition": "A scientist who studies substances and how they change.",
+        "reviewedAt": "2026-12-01T10:11:47.190Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:75fd3941-51a0-514d-8269-1c764d8f4d96:2026-12-01T10:11:47.190Z",
+        "memberships": [
+          {
+            "senseId": "candidate-chemist",
+            "familyKey": "chem_bound_root_base_family",
+            "morphologyId": "ead8c56e-8824-4ba1-8e35-39224c334607",
+            "reviewStatus": "approved",
+            "familyRevision": 4,
+            "componentPartId": "chem-review-chemist-part-1"
+          }
+        ],
+        "morphologyId": "ead8c56e-8824-4ba1-8e35-39224c334607",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "primary-unstressed",
+        "canonicalWordId": "75fd3941-51a0-514d-8269-1c764d8f4d96",
+        "pronunciationId": "chem-review-chemist-uk",
+        "transformations": [],
+        "targetTokenIndex": 1,
+        "sourceFingerprint": "b74ca6fddb83cb9ae9e6a0a3129d85132f290f54ea66ba5e310aada2e69271e7",
+        "spokenSyllableCount": 2
+      },
+      {
+        "ipa": "/ˈkemɪkəl/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "chem-review-chemical-part-1",
+            "beforePartId": "chem-review-chemical-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "chem-review-chemical-part-2",
+            "beforePartId": "chem-review-chemical-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "chem-review-chemical-part-1",
+            "kind": "root",
+            "gloss": "substances",
+            "sourceText": "chem",
+            "surfaceText": "chem",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "chem-review-chemical-part-2",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "displayRange": {
+              "end": 6,
+              "start": 4
+            }
+          },
+          {
+            "id": "chem-review-chemical-part-3",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "al",
+            "surfaceText": "al",
+            "displayRange": {
+              "end": 8,
+              "start": 6
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-chemical",
+        "wordSum": "chem + ic + al → chemical",
+        "sentence": "We watched a chemical reaction in class.",
+        "spelling": "chemical",
+        "rowStatus": "active",
+        "definition": "Connected with substances and the ways they change or combine.",
+        "reviewedAt": "2026-12-01T10:11:47.190Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:77997127-4ba1-4548-b9e5-ef3a5c2f03bb:2026-12-01T10:11:47.190Z",
+        "memberships": [
+          {
+            "senseId": "candidate-chemical",
+            "familyKey": "chem_bound_root_base_family",
+            "morphologyId": "57ea914b-d7c0-4136-9697-1051c43166d4",
+            "reviewStatus": "approved",
+            "familyRevision": 4,
+            "componentPartId": "chem-review-chemical-part-1"
+          }
+        ],
+        "morphologyId": "57ea914b-d7c0-4136-9697-1051c43166d4",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "primary-unstressed-unstressed",
+        "canonicalWordId": "77997127-4ba1-4548-b9e5-ef3a5c2f03bb",
+        "pronunciationId": "chem-review-chemical-uk",
+        "transformations": [],
+        "targetTokenIndex": 3,
+        "sourceFingerprint": "15751a5efd7861345ef499e50155572d467e7ead42e55b048d443f8c9eb87ff5",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/ˈkemɪstri/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "chem-review-chemistry-part-1",
+            "beforePartId": "chem-review-chemistry-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "chem-review-chemistry-part-2",
+            "beforePartId": "chem-review-chemistry-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "chem-review-chemistry-part-1",
+            "kind": "root",
+            "gloss": "substances",
+            "sourceText": "chem",
+            "surfaceText": "chem",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "chem-review-chemistry-part-2",
+            "kind": "suffix",
+            "gloss": "a person who specialises in",
+            "sourceText": "ist",
+            "surfaceText": "ist",
+            "displayRange": {
+              "end": 7,
+              "start": 4
+            }
+          },
+          {
+            "id": "chem-review-chemistry-part-3",
+            "kind": "suffix",
+            "gloss": "a field of study or practice",
+            "sourceText": "ry",
+            "surfaceText": "ry",
+            "displayRange": {
+              "end": 9,
+              "start": 7
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-chemistry",
+        "wordSum": "chem + ist + ry → chemistry",
+        "sentence": "We learn about substances in chemistry.",
+        "spelling": "chemistry",
+        "rowStatus": "active",
+        "definition": "The science of substances and how they change or combine.",
+        "reviewedAt": "2026-12-01T10:11:47.190Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:d7dc5701-4e10-47e2-b2b8-ab35bdca30f5:2026-12-01T10:11:47.190Z",
+        "memberships": [
+          {
+            "senseId": "candidate-chemistry",
+            "familyKey": "chem_bound_root_base_family",
+            "morphologyId": "8ee7b464-5a81-40ac-b622-5d30f0eaa5d6",
+            "reviewStatus": "approved",
+            "familyRevision": 4,
+            "componentPartId": "chem-review-chemistry-part-1"
+          }
+        ],
+        "morphologyId": "8ee7b464-5a81-40ac-b622-5d30f0eaa5d6",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "primary-unstressed-unstressed",
+        "canonicalWordId": "d7dc5701-4e10-47e2-b2b8-ab35bdca30f5",
+        "pronunciationId": "chem-review-chemistry-uk",
+        "transformations": [],
+        "targetTokenIndex": 5,
+        "sourceFingerprint": "a74b273203a906880b44cd83ee036f20626128f8983fc428e07820064e2b69fa",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/ˈkemɪkəlz/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "chem-review-chemicals-part-1",
+            "beforePartId": "chem-review-chemicals-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "chem-review-chemicals-part-2",
+            "beforePartId": "chem-review-chemicals-part-3"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "chem-review-chemicals-part-3",
+            "beforePartId": "chem-review-chemicals-part-4"
+          }
+        ],
+        "parts": [
+          {
+            "id": "chem-review-chemicals-part-1",
+            "kind": "root",
+            "gloss": "substances",
+            "sourceText": "chem",
+            "surfaceText": "chem",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "chem-review-chemicals-part-2",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "displayRange": {
+              "end": 6,
+              "start": 4
+            }
+          },
+          {
+            "id": "chem-review-chemicals-part-3",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "al",
+            "surfaceText": "al",
+            "displayRange": {
+              "end": 8,
+              "start": 6
+            }
+          },
+          {
+            "id": "chem-review-chemicals-part-4",
+            "kind": "suffix",
+            "gloss": "more than one",
+            "sourceText": "s",
+            "surfaceText": "s",
+            "displayRange": {
+              "end": 9,
+              "start": 8
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-chemicals",
+        "wordSum": "chem + ic + al + s → chemicals",
+        "sentence": "The bottles contain different chemicals.",
+        "spelling": "chemicals",
+        "rowStatus": "active",
+        "definition": "Substances that are studied, used or made in chemistry.",
+        "reviewedAt": "2026-12-01T10:11:47.190Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:532b787f-f259-41e5-96d4-b6c1842c6d77:2026-12-01T10:11:47.190Z",
+        "memberships": [
+          {
+            "senseId": "candidate-chemicals",
+            "familyKey": "chem_bound_root_base_family",
+            "morphologyId": "10237e2b-e284-401c-98bc-44143987423e",
+            "reviewStatus": "approved",
+            "familyRevision": 4,
+            "componentPartId": "chem-review-chemicals-part-1"
+          }
+        ],
+        "morphologyId": "10237e2b-e284-401c-98bc-44143987423e",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "primary-unstressed-unstressed",
+        "canonicalWordId": "532b787f-f259-41e5-96d4-b6c1842c6d77",
+        "pronunciationId": "chem-review-chemicals-uk",
+        "transformations": [],
+        "targetTokenIndex": 4,
+        "sourceFingerprint": "a60ca01f09f4a2795791f101eac7ba3f595fa08fe3cb886e3ed881171b04cc37",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/əˈmɔːfəs/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "morph-review-amorphous-part-1",
+            "beforePartId": "morph-review-amorphous-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "morph-review-amorphous-part-2",
+            "beforePartId": "morph-review-amorphous-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "morph-review-amorphous-part-1",
+            "kind": "prefix",
+            "gloss": "not; without",
+            "sourceText": "a",
+            "surfaceText": "a",
+            "displayRange": {
+              "end": 1,
+              "start": 0
+            }
+          },
+          {
+            "id": "morph-review-amorphous-part-2",
+            "kind": "root",
+            "gloss": "form/shape",
+            "sourceText": "morph",
+            "surfaceText": "morph",
+            "displayRange": {
+              "end": 6,
+              "start": 1
+            }
+          },
+          {
+            "id": "morph-review-amorphous-part-3",
+            "kind": "suffix",
+            "gloss": "full of or having",
+            "sourceText": "ous",
+            "surfaceText": "ous",
+            "displayRange": {
+              "end": 9,
+              "start": 6
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-amorphous",
+        "wordSum": "a + morph + ous → amorphous",
+        "sentence": "The clay formed an amorphous lump.",
+        "spelling": "amorphous",
+        "rowStatus": "active",
+        "definition": "Without a clear or fixed shape.",
+        "reviewedAt": "2026-12-01T10:20:48.333Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:9d4e3ed9-2ca5-467c-94f0-5ec99d7be746:2026-12-01T10:20:48.333Z",
+        "memberships": [
+          {
+            "senseId": "candidate-amorphous",
+            "familyKey": "morph_root_root_base_family",
+            "morphologyId": "77626b9e-0047-4860-bdc8-25523f2b739c",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "morph-review-amorphous-part-2"
+          }
+        ],
+        "morphologyId": "77626b9e-0047-4860-bdc8-25523f2b739c",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed",
+        "canonicalWordId": "9d4e3ed9-2ca5-467c-94f0-5ec99d7be746",
+        "pronunciationId": "morph-review-amorphous-uk",
+        "transformations": [],
+        "targetTokenIndex": 4,
+        "sourceFingerprint": "aff9913e0c9c811effb95c68982bb0b1646e0bb669cf1dfb8d9119ce5288a20d",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/ˌmetəˈmɔːfəsɪs/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "morph-review-metamorphosis-part-1",
+            "beforePartId": "morph-review-metamorphosis-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "morph-review-metamorphosis-part-2",
+            "beforePartId": "morph-review-metamorphosis-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "morph-review-metamorphosis-part-1",
+            "kind": "prefix",
+            "gloss": "change",
+            "sourceText": "meta",
+            "surfaceText": "meta",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "morph-review-metamorphosis-part-2",
+            "kind": "root",
+            "gloss": "form/shape",
+            "sourceText": "morph",
+            "surfaceText": "morph",
+            "displayRange": {
+              "end": 9,
+              "start": 4
+            }
+          },
+          {
+            "id": "morph-review-metamorphosis-part-3",
+            "kind": "suffix",
+            "gloss": "a condition or process",
+            "sourceText": "osis",
+            "surfaceText": "osis",
+            "displayRange": {
+              "end": 13,
+              "start": 9
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-metamorphosis",
+        "wordSum": "meta + morph + osis → metamorphosis",
+        "sentence": "A caterpillar changes during metamorphosis.",
+        "spelling": "metamorphosis",
+        "rowStatus": "active",
+        "definition": "A major change in shape or form as a living thing develops.",
+        "reviewedAt": "2026-12-01T10:20:48.333Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:3a812709-7871-43f7-9235-b68f3d20d761:2026-12-01T10:20:48.333Z",
+        "memberships": [
+          {
+            "senseId": "candidate-metamorphosis",
+            "familyKey": "morph_root_root_base_family",
+            "morphologyId": "774579e4-70c8-4641-9453-e118490a0548",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "morph-review-metamorphosis-part-2"
+          }
+        ],
+        "morphologyId": "774579e4-70c8-4641-9453-e118490a0548",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "3a812709-7871-43f7-9235-b68f3d20d761",
+        "pronunciationId": "morph-review-metamorphosis-uk",
+        "transformations": [],
+        "targetTokenIndex": 4,
+        "sourceFingerprint": "c6af2294e84b0148a317fb04e0e889cc2fadf4b3af4429cffb916d334f76a70c",
+        "spokenSyllableCount": 5
+      },
+      {
+        "ipa": "/mɔːˈfɒlədʒi/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "morph-review-morphology-part-1",
+            "beforePartId": "morph-review-morphology-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "morph-review-morphology-part-2",
+            "beforePartId": "morph-review-morphology-part-3"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "morph-review-morphology-part-3",
+            "beforePartId": "morph-review-morphology-part-4"
+          }
+        ],
+        "parts": [
+          {
+            "id": "morph-review-morphology-part-1",
+            "kind": "root",
+            "gloss": "form/shape",
+            "sourceText": "morph",
+            "surfaceText": "morph",
+            "displayRange": {
+              "end": 5,
+              "start": 0
+            }
+          },
+          {
+            "id": "morph-review-morphology-part-2",
+            "kind": "connector",
+            "gloss": "links the word parts",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "displayRange": {
+              "end": 6,
+              "start": 5
+            }
+          },
+          {
+            "id": "morph-review-morphology-part-3",
+            "kind": "root",
+            "gloss": "study/science",
+            "sourceText": "log",
+            "surfaceText": "log",
+            "displayRange": {
+              "end": 9,
+              "start": 6
+            }
+          },
+          {
+            "id": "morph-review-morphology-part-4",
+            "kind": "suffix",
+            "gloss": "noun-forming",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "displayRange": {
+              "end": 10,
+              "start": 9
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-morphology",
+        "wordSum": "morph + o + log + y → morphology",
+        "sentence": "Morphology helps us understand word parts.",
+        "spelling": "morphology",
+        "rowStatus": "active",
+        "definition": "The study of word parts and how they form words.",
+        "reviewedAt": "2026-12-01T10:20:48.333Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:0e59885d-e464-48a8-bfd5-bed034479dbb:2026-12-01T10:20:48.333Z",
+        "memberships": [
+          {
+            "senseId": "candidate-morphology",
+            "familyKey": "morph_root_root_base_family",
+            "morphologyId": "18749123-1254-4b40-b916-6e108634857e",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "morph-review-morphology-part-1"
+          }
+        ],
+        "morphologyId": "18749123-1254-4b40-b916-6e108634857e",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "0e59885d-e464-48a8-bfd5-bed034479dbb",
+        "pronunciationId": "morph-review-morphology-uk",
+        "transformations": [],
+        "targetTokenIndex": 0,
+        "sourceFingerprint": "5c63364786b605f2422185cb4b9779e84667cd930e5fa233039725aeebe92be7",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/ˌpɒl.iˈmɔː.fɪk/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "morph-review-polymorphic-part-1",
+            "beforePartId": "morph-review-polymorphic-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "morph-review-polymorphic-part-2",
+            "beforePartId": "morph-review-polymorphic-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "morph-review-polymorphic-part-1",
+            "kind": "prefix",
+            "gloss": "many",
+            "sourceText": "poly",
+            "surfaceText": "poly",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "morph-review-polymorphic-part-2",
+            "kind": "root",
+            "gloss": "form/shape",
+            "sourceText": "morph",
+            "surfaceText": "morph",
+            "displayRange": {
+              "end": 9,
+              "start": 4
+            }
+          },
+          {
+            "id": "morph-review-polymorphic-part-3",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "displayRange": {
+              "end": 11,
+              "start": 9
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-polymorphic",
+        "wordSum": "poly + morph + ic → polymorphic",
+        "sentence": "The polymorphic species has several different forms.",
+        "spelling": "polymorphic",
+        "rowStatus": "active",
+        "definition": "Having or appearing in several different forms.",
+        "reviewedAt": "2026-12-01T10:20:48.333Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:9ab4606e-6cf6-4513-a803-b957e475f5a9:2026-12-01T10:20:48.333Z",
+        "memberships": [
+          {
+            "senseId": "candidate-polymorphic",
+            "familyKey": "morph_root_root_base_family",
+            "morphologyId": "02e4a8c3-af67-4b83-94ae-6371340a81d9",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "morph-review-polymorphic-part-2"
+          }
+        ],
+        "morphologyId": "02e4a8c3-af67-4b83-94ae-6371340a81d9",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-primary-unstressed",
+        "canonicalWordId": "9ab4606e-6cf6-4513-a803-b957e475f5a9",
+        "pronunciationId": "morph-review-polymorphic-uk",
+        "transformations": [],
+        "targetTokenIndex": 1,
+        "sourceFingerprint": "6958a5b5237c69dc8c8f3a7ac93947df247f2054b54e9045c9e6619448565cc7",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/ˈmɒnəlɪθ/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "lith-review-monolith-part-1",
+            "beforePartId": "lith-review-monolith-part-2"
+          }
+        ],
+        "parts": [
+          {
+            "id": "lith-review-monolith-part-1",
+            "kind": "prefix",
+            "gloss": "one",
+            "sourceText": "mono",
+            "surfaceText": "mono",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "lith-review-monolith-part-2",
+            "kind": "root",
+            "gloss": "stone",
+            "sourceText": "lith",
+            "surfaceText": "lith",
+            "displayRange": {
+              "end": 8,
+              "start": 4
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-monolith",
+        "wordSum": "mono + lith → monolith",
+        "sentence": "A tall monolith stood beside the temple.",
+        "spelling": "monolith",
+        "rowStatus": "active",
+        "definition": "A single, very large block of stone.",
+        "reviewedAt": "2026-12-01T14:43:36.312Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:17502213-412e-4b11-984d-1f5d9a75256c:2026-12-01T14:43:36.312Z",
+        "memberships": [
+          {
+            "senseId": "candidate-monolith",
+            "familyKey": "lith_root_root_base_family",
+            "morphologyId": "baaf4cee-d930-4e90-86df-3766a432b378",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "lith-review-monolith-part-2"
+          }
+        ],
+        "morphologyId": "baaf4cee-d930-4e90-86df-3766a432b378",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "primary-unstressed-unstressed",
+        "canonicalWordId": "17502213-412e-4b11-984d-1f5d9a75256c",
+        "pronunciationId": "lith-review-monolith-uk",
+        "transformations": [],
+        "targetTokenIndex": 2,
+        "sourceFingerprint": "07fd144978fdd484ec62211a9ccd49d383872c16718f4268310fe91877e09b4f",
+        "spokenSyllableCount": 3
+      },
+      {
+        "ipa": "/lɪˈθɒɡrəfi/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "lith-review-lithography-part-1",
+            "beforePartId": "lith-review-lithography-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "lith-review-lithography-part-2",
+            "beforePartId": "lith-review-lithography-part-3"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "lith-review-lithography-part-3",
+            "beforePartId": "lith-review-lithography-part-4"
+          }
+        ],
+        "parts": [
+          {
+            "id": "lith-review-lithography-part-1",
+            "kind": "root",
+            "gloss": "stone",
+            "sourceText": "lith",
+            "surfaceText": "lith",
+            "displayRange": {
+              "end": 4,
+              "start": 0
+            }
+          },
+          {
+            "id": "lith-review-lithography-part-2",
+            "kind": "connector",
+            "gloss": "links the word parts",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "displayRange": {
+              "end": 5,
+              "start": 4
+            }
+          },
+          {
+            "id": "lith-review-lithography-part-3",
+            "kind": "root",
+            "gloss": "Write, record",
+            "sourceText": "graph",
+            "surfaceText": "graph",
+            "displayRange": {
+              "end": 10,
+              "start": 5
+            }
+          },
+          {
+            "id": "lith-review-lithography-part-4",
+            "kind": "suffix",
+            "gloss": "noun-forming",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "displayRange": {
+              "end": 11,
+              "start": 10
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-lithography",
+        "wordSum": "lith + o + graph + y → lithography",
+        "sentence": "The artist used lithography to make prints.",
+        "spelling": "lithography",
+        "rowStatus": "active",
+        "definition": "A method of making prints from a flat stone or metal surface.",
+        "reviewedAt": "2026-12-01T14:43:36.312Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:7b66316e-8ee1-42c0-96cb-8eeab1802269:2026-12-01T14:43:36.312Z",
+        "memberships": [
+          {
+            "senseId": "candidate-lithography",
+            "familyKey": "lith_root_root_base_family",
+            "morphologyId": "dda5787b-061e-4674-87d5-9d823125b177",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "lith-review-lithography-part-1"
+          }
+        ],
+        "morphologyId": "dda5787b-061e-4674-87d5-9d823125b177",
+        "partOfSpeech": "noun",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "canonicalWordId": "7b66316e-8ee1-42c0-96cb-8eeab1802269",
+        "pronunciationId": "lith-review-lithography-uk",
+        "transformations": [],
+        "targetTokenIndex": 3,
+        "sourceFingerprint": "98db05ec888c902e1f6cd5bb30f0057ea2a2a5ab8addb775c3717699eceb1b49",
+        "spokenSyllableCount": 4
+      },
+      {
+        "ipa": "/ˌpæliəˈlɪθɪk/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "lith-review-palaeolithic-part-1",
+            "beforePartId": "lith-review-palaeolithic-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "lith-review-palaeolithic-part-2",
+            "beforePartId": "lith-review-palaeolithic-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "lith-review-palaeolithic-part-1",
+            "kind": "prefix",
+            "gloss": "ancient",
+            "sourceText": "palaeo",
+            "surfaceText": "palaeo",
+            "displayRange": {
+              "end": 6,
+              "start": 0
+            }
+          },
+          {
+            "id": "lith-review-palaeolithic-part-2",
+            "kind": "root",
+            "gloss": "stone",
+            "sourceText": "lith",
+            "surfaceText": "lith",
+            "displayRange": {
+              "end": 10,
+              "start": 6
+            }
+          },
+          {
+            "id": "lith-review-palaeolithic-part-3",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "displayRange": {
+              "end": 12,
+              "start": 10
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-palaeolithic",
+        "wordSum": "palaeo + lith + ic → palaeolithic",
+        "sentence": "We saw palaeolithic tools in the museum.",
+        "spelling": "palaeolithic",
+        "rowStatus": "active",
+        "definition": "Relating to the earliest part of the Stone Age, when people made chipped stone tools.",
+        "reviewedAt": "2026-12-01T14:43:36.312Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:6acb2e87-6dbb-4bba-b914-7bf836b81ea7:2026-12-01T14:43:36.312Z",
+        "memberships": [
+          {
+            "senseId": "candidate-palaeolithic",
+            "familyKey": "lith_root_root_base_family",
+            "morphologyId": "a57688d8-7d51-4e99-962a-ff49531e959c",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "lith-review-palaeolithic-part-2"
+          }
+        ],
+        "morphologyId": "a57688d8-7d51-4e99-962a-ff49531e959c",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-unstressed-primary-unstressed",
+        "canonicalWordId": "6acb2e87-6dbb-4bba-b914-7bf836b81ea7",
+        "pronunciationId": "lith-review-palaeolithic-uk",
+        "transformations": [],
+        "targetTokenIndex": 2,
+        "sourceFingerprint": "4019f443e00add3ab10641ad772a532b902b9d35fd181e57cf9177f19e3336a1",
+        "spokenSyllableCount": 5
+      },
+      {
+        "ipa": "/ˌniːəˈlɪθɪk/",
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "lith-review-neolithic-part-1",
+            "beforePartId": "lith-review-neolithic-part-2"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "lith-review-neolithic-part-2",
+            "beforePartId": "lith-review-neolithic-part-3"
+          }
+        ],
+        "parts": [
+          {
+            "id": "lith-review-neolithic-part-1",
+            "kind": "prefix",
+            "gloss": "new",
+            "sourceText": "neo",
+            "surfaceText": "neo",
+            "displayRange": {
+              "end": 3,
+              "start": 0
+            }
+          },
+          {
+            "id": "lith-review-neolithic-part-2",
+            "kind": "root",
+            "gloss": "stone",
+            "sourceText": "lith",
+            "surfaceText": "lith",
+            "displayRange": {
+              "end": 7,
+              "start": 3
+            }
+          },
+          {
+            "id": "lith-review-neolithic-part-3",
+            "kind": "suffix",
+            "gloss": "relating to",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "displayRange": {
+              "end": 9,
+              "start": 7
+            }
+          }
+        ],
+        "dialect": "en-GB",
+        "senseId": "candidate-neolithic",
+        "wordSum": "neo + lith + ic → neolithic",
+        "sentence": "They found neolithic pottery near the village.",
+        "spelling": "neolithic",
+        "rowStatus": "active",
+        "definition": "Relating to the later part of the Stone Age, when people began farming and used polished stone tools.",
+        "reviewedAt": "2026-12-01T14:43:36.312Z",
+        "approvalRef": "db:teaching_dictionary_reviewed_sense_sets:cc1bb08e-4314-4ada-98e4-d9374cbec03f:2026-12-01T14:43:36.312Z",
+        "memberships": [
+          {
+            "senseId": "candidate-neolithic",
+            "familyKey": "lith_root_root_base_family",
+            "morphologyId": "48b67355-2089-43d8-80c1-520f3df8a9e2",
+            "reviewStatus": "approved",
+            "familyRevision": 1,
+            "componentPartId": "lith-review-neolithic-part-2"
+          }
+        ],
+        "morphologyId": "48b67355-2089-43d8-80c1-520f3df8a9e2",
+        "partOfSpeech": "adjective",
+        "reviewStatus": "approved_for_first_exposure",
+        "stressPattern": "secondary-unstressed-primary-unstressed",
+        "canonicalWordId": "cc1bb08e-4314-4ada-98e4-d9374cbec03f",
+        "pronunciationId": "lith-review-neolithic-uk",
+        "transformations": [],
+        "targetTokenIndex": 2,
+        "sourceFingerprint": "08931172eb65dda40a159be733392ded7cd096c77d07fb9b5d391f288dc94089",
+        "spokenSyllableCount": 4
+      }
+    ],
+    "roster": [
+      {
+        "senseId": "review",
+        "familyKey": "bio_bound_root_base_family",
+        "canonicalWordId": "021408d5-ab2f-5bb8-886d-f565e5a313f0",
+        "componentPartId": "part_1"
+      },
+      {
+        "senseId": "draft-biography-main",
+        "familyKey": "bio_bound_root_base_family",
+        "canonicalWordId": "47f93b94-8a02-4edf-9019-391eae888d57",
+        "componentPartId": "draft-part-1"
+      },
+      {
+        "senseId": "candidate-biodegradable",
+        "familyKey": "bio_bound_root_base_family",
+        "canonicalWordId": "2fdfc5ff-57e5-42f2-9bda-762108475a95",
+        "componentPartId": "draft-biodegradable-candidate-biodegradable-part-1"
+      },
+      {
+        "senseId": "candidate-symbiosis",
+        "familyKey": "bio_bound_root_base_family",
+        "canonicalWordId": "9e5f6d0f-597e-4852-a876-b17a74b3c4d3",
+        "componentPartId": "draft-symbiosis-candidate-symbiosis-part-2"
+      },
+      {
+        "senseId": "review",
+        "familyKey": "geo_bound_root_base_family",
+        "canonicalWordId": "c6444d13-55d8-53c7-ac63-15d7b61765c5",
+        "componentPartId": "part_1"
+      },
+      {
+        "senseId": "draft-geology-main",
+        "familyKey": "geo_bound_root_base_family",
+        "canonicalWordId": "a9cca801-bdfe-401f-9463-a3a5ffa49516",
+        "componentPartId": "geo-review-geology-part-1"
+      },
+      {
+        "senseId": "draft-geothermal-main",
+        "familyKey": "geo_bound_root_base_family",
+        "canonicalWordId": "b408eb87-e26c-431f-933b-4c778ab366ad",
+        "componentPartId": "geo-review-geothermal-part-1"
+      },
+      {
+        "senseId": "candidate-geologist",
+        "familyKey": "geo_bound_root_base_family",
+        "canonicalWordId": "b7b18e00-81d2-4ded-9a51-832f1320eb6e",
+        "componentPartId": "geo-review-geologist-part-1"
+      },
+      {
+        "senseId": "draft-geothermal-main",
+        "familyKey": "therm_root_root_base_family",
+        "canonicalWordId": "b408eb87-e26c-431f-933b-4c778ab366ad",
+        "componentPartId": "geo-review-geothermal-part-2"
+      },
+      {
+        "senseId": "candidate-thermal",
+        "familyKey": "therm_root_root_base_family",
+        "canonicalWordId": "6806b2b0-11f1-4950-884f-e183d51c73ca",
+        "componentPartId": "therm-review-thermal-part-1"
+      },
+      {
+        "senseId": "review",
+        "familyKey": "therm_root_root_base_family",
+        "canonicalWordId": "af6dfbc1-4f2b-54ab-b676-88b588c61feb",
+        "componentPartId": "therm-review-thermometer-part-1"
+      },
+      {
+        "senseId": "candidate-thermostat",
+        "familyKey": "therm_root_root_base_family",
+        "canonicalWordId": "77ea9a0a-cdb3-415a-bc98-402175936630",
+        "componentPartId": "therm-review-thermostat-part-1"
+      },
+      {
+        "senseId": "candidate-hypothermia",
+        "familyKey": "therm_root_root_base_family",
+        "canonicalWordId": "a0e59eb6-1a11-4382-83e5-a71297228a9a",
+        "componentPartId": "therm-review-hypothermia-part-2"
+      },
+      {
+        "senseId": "candidate-thermodynamics",
+        "familyKey": "therm_root_root_base_family",
+        "canonicalWordId": "0fc506f7-3da6-41ba-be55-0f49d1f26d2b",
+        "componentPartId": "therm-review-thermodynamics-part-1"
+      },
+      {
+        "senseId": "candidate-dynamic",
+        "familyKey": "dynam_root_root_base_family",
+        "canonicalWordId": "ca1facbf-340b-422d-be8a-cdbd77b25547",
+        "componentPartId": "dyn-review-dynamic-part-1"
+      },
+      {
+        "senseId": "candidate-dynamite",
+        "familyKey": "dynam_root_root_base_family",
+        "canonicalWordId": "e085bdd5-b01d-4e03-8882-9bf2da3bbcd6",
+        "componentPartId": "dyn-review-dynamite-part-1"
+      },
+      {
+        "senseId": "candidate-dynamo",
+        "familyKey": "dynamo_root_root_base_family",
+        "canonicalWordId": "ac73d00d-88b7-444a-886c-9270a9240534",
+        "componentPartId": "dyn-review-dynamo-part-1"
+      },
+      {
+        "senseId": "candidate-thermodynamics",
+        "familyKey": "dynam_root_root_base_family",
+        "canonicalWordId": "0fc506f7-3da6-41ba-be55-0f49d1f26d2b",
+        "componentPartId": "therm-review-thermodynamics-part-3"
+      },
+      {
+        "senseId": "candidate-chronic",
+        "familyKey": "chron_root_root_base_family",
+        "canonicalWordId": "6b33e4ee-a8d9-4afd-a58e-07e4e4daa78e",
+        "componentPartId": "chron-review-chronic-part-1"
+      },
+      {
+        "senseId": "candidate-chronological",
+        "familyKey": "chron_root_root_base_family",
+        "canonicalWordId": "f3ca759a-60c2-429c-a242-714da1618827",
+        "componentPartId": "chron-review-chronological-part-1"
+      },
+      {
+        "senseId": "candidate-chronometer",
+        "familyKey": "chron_root_root_base_family",
+        "canonicalWordId": "0c3d3e20-d172-47d4-896c-3a50e72d2bf1",
+        "componentPartId": "chron-review-chronometer-part-1"
+      },
+      {
+        "senseId": "candidate-synchronise",
+        "familyKey": "chron_root_root_base_family",
+        "canonicalWordId": "70c7d5c2-efdf-4091-8387-766d1b92af6b",
+        "componentPartId": "chron-review-synchronise-part-2"
+      },
+      {
+        "senseId": "candidate-hydrate",
+        "familyKey": "hydr_root_root_base_family",
+        "canonicalWordId": "798322a9-bd98-4eeb-83d1-aba6d35441ef",
+        "componentPartId": "hydr-review-hydrate-part-1"
+      },
+      {
+        "senseId": "candidate-dehydrate",
+        "familyKey": "hydr_root_root_base_family",
+        "canonicalWordId": "86077cc1-dae9-4fdc-9579-031c78d43cfb",
+        "componentPartId": "hydr-review-dehydrate-part-2"
+      },
+      {
+        "senseId": "candidate-hydraulic",
+        "familyKey": "hydr_root_root_base_family",
+        "canonicalWordId": "777c793c-dd98-446c-8ceb-75a52b4df126",
+        "componentPartId": "hydr-review-hydraulic-part-1"
+      },
+      {
+        "senseId": "candidate-hydroelectric",
+        "familyKey": "hydr_root_root_base_family",
+        "canonicalWordId": "b848beea-aa8d-49c6-8f1a-00c01c66b75e",
+        "componentPartId": "hydr-review-hydroelectric-part-1"
+      },
+      {
+        "senseId": "candidate-chemist",
+        "familyKey": "chem_bound_root_base_family",
+        "canonicalWordId": "75fd3941-51a0-514d-8269-1c764d8f4d96",
+        "componentPartId": "chem-review-chemist-part-1"
+      },
+      {
+        "senseId": "candidate-chemical",
+        "familyKey": "chem_bound_root_base_family",
+        "canonicalWordId": "77997127-4ba1-4548-b9e5-ef3a5c2f03bb",
+        "componentPartId": "chem-review-chemical-part-1"
+      },
+      {
+        "senseId": "candidate-chemistry",
+        "familyKey": "chem_bound_root_base_family",
+        "canonicalWordId": "d7dc5701-4e10-47e2-b2b8-ab35bdca30f5",
+        "componentPartId": "chem-review-chemistry-part-1"
+      },
+      {
+        "senseId": "candidate-chemicals",
+        "familyKey": "chem_bound_root_base_family",
+        "canonicalWordId": "532b787f-f259-41e5-96d4-b6c1842c6d77",
+        "componentPartId": "chem-review-chemicals-part-1"
+      },
+      {
+        "senseId": "candidate-amorphous",
+        "familyKey": "morph_root_root_base_family",
+        "canonicalWordId": "9d4e3ed9-2ca5-467c-94f0-5ec99d7be746",
+        "componentPartId": "morph-review-amorphous-part-2"
+      },
+      {
+        "senseId": "candidate-metamorphosis",
+        "familyKey": "morph_root_root_base_family",
+        "canonicalWordId": "3a812709-7871-43f7-9235-b68f3d20d761",
+        "componentPartId": "morph-review-metamorphosis-part-2"
+      },
+      {
+        "senseId": "candidate-morphology",
+        "familyKey": "morph_root_root_base_family",
+        "canonicalWordId": "0e59885d-e464-48a8-bfd5-bed034479dbb",
+        "componentPartId": "morph-review-morphology-part-1"
+      },
+      {
+        "senseId": "candidate-polymorphic",
+        "familyKey": "morph_root_root_base_family",
+        "canonicalWordId": "9ab4606e-6cf6-4513-a803-b957e475f5a9",
+        "componentPartId": "morph-review-polymorphic-part-2"
+      },
+      {
+        "senseId": "candidate-monolith",
+        "familyKey": "lith_root_root_base_family",
+        "canonicalWordId": "17502213-412e-4b11-984d-1f5d9a75256c",
+        "componentPartId": "lith-review-monolith-part-2"
+      },
+      {
+        "senseId": "candidate-lithography",
+        "familyKey": "lith_root_root_base_family",
+        "canonicalWordId": "7b66316e-8ee1-42c0-96cb-8eeab1802269",
+        "componentPartId": "lith-review-lithography-part-1"
+      },
+      {
+        "senseId": "candidate-palaeolithic",
+        "familyKey": "lith_root_root_base_family",
+        "canonicalWordId": "6acb2e87-6dbb-4bba-b914-7bf836b81ea7",
+        "componentPartId": "lith-review-palaeolithic-part-2"
+      },
+      {
+        "senseId": "candidate-neolithic",
+        "familyKey": "lith_root_root_base_family",
+        "canonicalWordId": "cc1bb08e-4314-4ada-98e4-d9374cbec03f",
+        "componentPartId": "lith-review-neolithic-part-2"
+      }
+    ],
+    "families": [
+      {
+        "root": "bio",
+        "origin": "Greek",
+        "meaning": "Life",
+        "baseKind": "bound_root",
+        "revision": 3,
+        "familyKey": "bio_bound_root_base_family",
+        "rootWordId": "9386d25b-d4c8-4f57-9f2d-5091b81efcd3",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:bio_bound_root_base_family:3",
+        "rootSenseId": "root",
+        "reviewStatus": "approved",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "sourceFingerprint": "e698f11105b1057f9a3cb6a562121b0f91b0dc702cfd9e1582ad786ea4f4b9dd"
+      },
+      {
+        "root": "chem",
+        "origin": "Greek",
+        "meaning": "substances",
+        "baseKind": "bound_root",
+        "revision": 4,
+        "familyKey": "chem_bound_root_base_family",
+        "rootWordId": "fe308a86-4ddb-413f-8edc-f62aacf0df1c",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:chem_bound_root_base_family:4",
+        "rootSenseId": "root",
+        "reviewStatus": "approved",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "sourceFingerprint": "5c0e3fce841f64c10bf5954a5e682055fc694c6b3bb5347179227a47858a0d29"
+      },
+      {
+        "root": "chron",
+        "origin": "Greek",
+        "meaning": "time",
+        "baseKind": "bound_root",
+        "revision": 1,
+        "familyKey": "chron_root_root_base_family",
+        "rootWordId": "530f3bb4-cebe-48c3-9503-493ebc70f66c",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:chron_root_root_base_family:1",
+        "rootSenseId": "root",
+        "reviewStatus": "approved",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "sourceFingerprint": "ada387755561e5d5958b0d8809938c049066fddd69983564a8e26a641a18a858"
+      },
+      {
+        "root": "dynam",
+        "origin": "Greek",
+        "meaning": "power/force",
+        "baseKind": "bound_root",
+        "revision": 1,
+        "familyKey": "dynam_root_root_base_family",
+        "rootWordId": "8c8b9f2b-8afb-44dd-854d-b0898b2c102c",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:dynam_root_root_base_family:1",
+        "rootSenseId": "root",
+        "reviewStatus": "approved",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "sourceFingerprint": "68feb53411622f2a715734077c7a55ad81a8400bf06d6cd0e124d415a042dc42"
+      },
+      {
+        "root": "dynamo",
+        "origin": "Greek",
+        "meaning": "power/force",
+        "baseKind": "bound_root",
+        "revision": 1,
+        "familyKey": "dynamo_root_root_base_family",
+        "rootWordId": "ac73d00d-88b7-444a-886c-9270a9240534",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:dynamo_root_root_base_family:1",
+        "rootSenseId": "root",
+        "reviewStatus": "approved",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "sourceFingerprint": "09c5b7e376e562c23a43a3f8ebec55472fab199b8a57490c5996c6dc8f196384"
+      },
+      {
+        "root": "geo",
+        "origin": "Greek",
+        "meaning": "Earth",
+        "baseKind": "bound_root",
+        "revision": 3,
+        "familyKey": "geo_bound_root_base_family",
+        "rootWordId": "693a767e-2760-4a50-912f-24cb5a10106d",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:geo_bound_root_base_family:3",
+        "rootSenseId": "root",
+        "reviewStatus": "approved",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "sourceFingerprint": "3fdd9400d7bdef8f8d5cc5294b06386ecb8235d4cc18ca5c07b315e3563e272f"
+      },
+      {
+        "root": "hydr",
+        "origin": "Greek",
+        "meaning": "water",
+        "baseKind": "bound_root",
+        "revision": 1,
+        "familyKey": "hydr_root_root_base_family",
+        "rootWordId": "61876a21-a0dc-420b-9ebc-3bcdf499ce60",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:hydr_root_root_base_family:1",
+        "rootSenseId": "root",
+        "reviewStatus": "approved",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "sourceFingerprint": "c9b57d04644020467b3dd09976bbc0aab1de6706832b1d57cdc4254f8cad5703"
+      },
+      {
+        "root": "lith",
+        "origin": "Greek",
+        "meaning": "stone",
+        "baseKind": "bound_root",
+        "revision": 1,
+        "familyKey": "lith_root_root_base_family",
+        "rootWordId": "80da3709-6b8e-419f-b68f-52c7d99c6c7c",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:lith_root_root_base_family:1",
+        "rootSenseId": "root",
+        "reviewStatus": "approved",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "sourceFingerprint": "552b653ec386e9c50cbca2ee653d8e1fc14845e03f365401b27fa433ff61cdbc"
+      },
+      {
+        "root": "morph",
+        "origin": "Greek",
+        "meaning": "form/shape",
+        "baseKind": "bound_root",
+        "revision": 1,
+        "familyKey": "morph_root_root_base_family",
+        "rootWordId": "fe8c0b6e-5190-4047-8c9f-2023498d8083",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:morph_root_root_base_family:1",
+        "rootSenseId": "root",
+        "reviewStatus": "approved",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "sourceFingerprint": "3cf3be98a73d9a68d5376f2f2d7bd2fd70614c4b75a5d577412ccc96481cdaf2"
+      },
+      {
+        "root": "therm",
+        "origin": "Greek",
+        "meaning": "Heat",
+        "baseKind": "bound_root",
+        "revision": 1,
+        "familyKey": "therm_root_root_base_family",
+        "rootWordId": "12af41e6-dff1-4f36-926c-8bfc00c08d4c",
+        "approvalRef": "db:canonical_teaching_dictionary_lexical_base_families:therm_root_root_base_family:1",
+        "rootSenseId": "root",
+        "reviewStatus": "approved",
+        "microSkillKey": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "sourceFingerprint": "8c2c60aecbaa9a6c663e9e32688db896fe52327aeff5ae8fdf135efc23e4b774"
+      }
+    ],
+    "sourceClass": "canonical_reviewed",
+    "dictionaryFingerprint": "c42dabf7c371d29728a4caee2a76f500df79f1006449ca0719ab1d60f114903a"
+  }
+}
