@@ -35,7 +35,7 @@ export function createGreekSessionService(ports:GreekSessionServicePorts){
    const {userId,header,snapshot}=await owned(request.assignmentId);
    if(request.snapshotFingerprint!==snapshot.provenance.sourceFingerprint)throw Error('greek_finish_snapshot_invalid');
    const args={p_assignment_id:request.assignmentId,p_child_id:header.childId,p_parent_user_id:userId};
-   const loaded=await ports.rpc('adle_greek_finish_context_v1',args);
+   const loaded=await ports.rpc('adle_greek_finish_context_finish_day_v2',args);
    if(loaded.error)throw Error(errorCode(loaded.error.message));
    const context=loaded.data as GreekFinishContext;
    if(!context||context.assignmentId!==request.assignmentId||context.childId!==header.childId||context.parentUserId!==userId||context.snapshotFingerprint!==request.snapshotFingerprint||!context.checkpoint||!greekNativeCheckpointValid(context.checkpoint.payload,snapshot))throw Error('greek_finish_context_invalid');
@@ -46,7 +46,7 @@ export function createGreekSessionService(ports:GreekSessionServicePorts){
     if(context.checkpoint.stateVersion!==request.expectedStateVersion)throw Error('greek_checkpoint_version_conflict');
     plan=planGreekRootFinish({snapshot,context,bundleId:randomUUID()});
    }
-   const result=await ports.rpc('complete_adle_greek_root_lesson_v1',{...args,p_snapshot_fingerprint:request.snapshotFingerprint,p_expected_state_version:request.expectedStateVersion,p_plan:plan});
+   const result=await ports.rpc('complete_adle_greek_root_finish_day_v2',{...args,p_snapshot_fingerprint:request.snapshotFingerprint,p_expected_state_version:request.expectedStateVersion,p_plan:plan});
    if(result.error)throw Error(errorCode(result.error.message));
    if(!greekNativeFinishReadValid(result.data,snapshot,before,request.expectedStateVersion))throw Error('greek_finish_ack_invalid');
    return structuredClone(result.data);

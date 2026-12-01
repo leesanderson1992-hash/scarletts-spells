@@ -1,5 +1,13 @@
 # ADLE C2B.2 scheduler persistence migration gate
 
+Later temporal extension (2026-12-01): the explicit opt-in
+`persist_adle_controlled_graduation_finish_day_v2` uses the sealed successful
+lesson Finish instant under the owning
+[Finish-day contract](../contracts/adle-word-progression-and-review-contract.md#lesson-finish-day).
+The occurrence-date checks described below remain the unchanged contract of
+the original C2b2 RPC. This historical receipt does not override the new
+version, and the new migration does not rewrite original evidence.
+
 Date: 2026-08-31
 
 Scope: additive persistence schema, migration, database proof, and migration

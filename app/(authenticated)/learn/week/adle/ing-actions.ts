@@ -1,4 +1,5 @@
 "use server";
+import { loadLessonFinishClock } from "@/lib/adle/lesson-finish-clock";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +16,6 @@ import { onLessonCompleted } from "@/lib/adle/composer-completions";
 import { buildLessonAttemptEvents } from "@/lib/adle/assignment-attempt-events";
 import { loadPinnedTargetScheduleWordIds, integrateTargetControlledGraduationForCompletedLesson } from "@/lib/adle/review-policy/controlled-graduation-integration";
 import { advanceForgeForAdleTaughtWords } from "@/lib/rewards/adle-reward-bridge";
-import type { IsoDate } from "@/lib/adle/review-scheduler";
 
 export async function completeIngLessonAction(request: { assignmentId: string; snapshotFingerprint: string; progress: unknown }): Promise<{ status: "completed" | "already_completed" }> {
   const userClient = await createClient();
@@ -24,6 +24,7 @@ export async function completeIngLessonAction(request: { assignmentId: string; s
   const header = await userClient.from("daily_assignments").select("child_id,assignment_date,compiled_lesson_snapshot,status,lesson_route_metadata").eq("id", request.assignmentId).eq("parent_user_id", user.id).maybeSingle();
   if (header.error || !header.data) throw new Error("ing_finish_assignment_not_owned");
   const serviceClient = createServiceRoleClient();
+  const finishClock = await loadLessonFinishClock({client:serviceClient,assignmentId:request.assignmentId,childId:header.data.child_id,parentUserId:user.id});
   const readModel = await getAdleDailyPlanReadModel({ userClient, parentUserId: user.id, childId: header.data.child_id, planDate: header.data.assignment_date, assignmentId: request.assignmentId });
   const items = readModel.partTwo.items;
   const validated = validateIngSnapshotV3(header.data.compiled_lesson_snapshot, { lessonRouteMetadata: header.data.lesson_route_metadata, assignmentGenerationSource: "adle_composer_v1", items: items.map(i => ({ ...i, metadata: i.itemMetadata })) });
@@ -37,7 +38,7 @@ export async function completeIngLessonAction(request: { assignmentId: string; s
   // These existing integrations are idempotent. A lost response or a failed
   // post-commit integration must retry them, not skip them on a completed header.
   const finishFollowups = async () => {
-    if (pinned.size) await integrateTargetControlledGraduationForCompletedLesson({ client: serviceClient, parentUserId: user.id, childId: header.data!.child_id, assignmentId: request.assignmentId, completedOn: header.data!.assignment_date as IsoDate, sourceRef, assignmentItemIds: items.map(i => i.id), canonicalWordIds: [...pinned.keys()] });
+    if (pinned.size) await integrateTargetControlledGraduationForCompletedLesson({ client: serviceClient, parentUserId: user.id, childId: header.data!.child_id, assignmentId: request.assignmentId, completedOn: finishClock.completedOn, sourceRef, assignmentItemIds: items.map(i => i.id), canonicalWordIds: [...pinned.keys()] });
     await advanceForgeForAdleTaughtWords({ supabase: serviceClient, parentUserId: user.id, childId: header.data!.child_id, dailyAssignmentId: request.assignmentId, taughtWords: items.filter(i => i.sectionKey === "lesson_production" && lesson.queuedTargets.some(t => t.canonicalWordId === i.canonicalWordId)).map(i => ({ assignmentItemId: i.id, targetWord: i.targetWord! })) });
     revalidatePath("/learn/week/adle");
   };
@@ -51,11 +52,11 @@ export async function completeIngLessonAction(request: { assignmentId: string; s
   if (rows.error) throw new Error("ing_finish_learning_items_unavailable");
   const learningItems = (rows.data as LearningItemRow[]).map(learningItemFromRow);
   if (lesson.queuedTargets.some(t => !learningItems.some(i => i.learningItemId === t.learningItemId && i.canonicalWordId === t.canonicalWordId && i.microSkillKey === lesson.microSkillKey))) throw new Error("ing_finish_lineage_changed");
-  const completion = onLessonCompleted(await loadActiveReviewPolicy(serviceClient), { childId: header.data.child_id, microSkillKey: lesson.microSkillKey, completedOn: header.data.assignment_date as IsoDate,
+  const completion = onLessonCompleted(await loadActiveReviewPolicy(serviceClient), { childId: header.data.child_id, microSkillKey: lesson.microSkillKey, completedOn: finishClock.completedOn,
     sourceRef, bundleId: randomUUID(), producedWords: facts.producedWords, wordPolicies: facts.wordPolicies.map(p => ({ ...p, scheduleEligible: p.scheduleEligible && !pinned.has(p.canonicalWordId) })), learningItems });
   const attempts = buildLessonAttemptEvents({ context: { childId: header.data.child_id, parentUserId: user.id, assignmentId: request.assignmentId, planDate: header.data.assignment_date }, sourceRef, items,
     controlledAttempts: facts.controlledAttempts, dictationAttempts: facts.dictationAttempts, guidedAttempts: new Map(items.filter(i => i.sectionKey === "lesson_intro" || i.sectionKey === "guided_practice").map(i => [i.id, "completed"])), probeAttempts: new Map() });
-  const result = await serviceClient.rpc("complete_adle_ing_lesson_v1", { p_parent_user_id: user.id, p_child_id: header.data.child_id, p_assignment_id: request.assignmentId,
+  const result = await serviceClient.rpc("complete_adle_ing_finish_day_v1", { p_expected_completed_on: finishClock.completedOn, p_parent_user_id: user.id, p_child_id: header.data.child_id, p_assignment_id: request.assignmentId,
     p_plan_date: header.data.assignment_date, p_micro_skill_key: lesson.microSkillKey, p_source_ref: sourceRef, p_assignment_item_ids: items.map(i => i.id), p_attempts: attempts, p_lesson: completion,
     p_reflection: { childId: header.data.child_id, parentUserId: user.id, assignmentId: request.assignmentId, microSkillKey: lesson.microSkillKey, contentVersion: "ing_endings_word_lab:v1", promptKey: `ing:${lesson.microSkillKey}:reflection:v1`, promptText: lesson.reflectionPrompt, reflectionText: request.progress.reflection } });
   if (result.error) throw new Error(`ing_finish:${result.error.message}`);

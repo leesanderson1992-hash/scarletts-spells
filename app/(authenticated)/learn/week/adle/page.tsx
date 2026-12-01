@@ -1,3 +1,4 @@
+import { loadLessonFinishClock } from "@/lib/adle/lesson-finish-clock";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
@@ -231,16 +232,21 @@ export default async function AdleSessionPage({ searchParams }: AdleSessionPageP
   // derive today's celebration (Nugget->Forge from lesson completion + any
   // Golden Bar earned today). Read-model-driven (the completion redirect
   // revalidates this page); a failure falls back to the plain "all done" card.
+  let celebrationDate = readModel.planDate;
   let celebration: AdleSessionCelebrationModel | null = null;
   let completedReflection: ChildLearningReflection | null = null;
   const sessionCompleted = r6Session?.majorStage === "session_complete" || readModel.state === "completed";
   if (sessionCompleted) {
+    if (readModel.assignmentId && readModel.partTwo.items.some(item => item.sectionKey === "lesson_production" || item.sectionKey === "lesson_dictation")) {
+      const clock = await loadLessonFinishClock({client:serviceClient,assignmentId:readModel.assignmentId,childId:selectedChild.id,parentUserId:user.id});
+      if (clock.sealed) celebrationDate = clock.completedOn;
+    }
     const completedDetails = await loadAdleCompletedRouteDetails({
       supabase,
       parentUserId: user.id,
       childId: selectedChild.id,
       assignmentId: readModel.assignmentId,
-      planDate: resolvedPlanDate,
+      planDate: celebrationDate,
       traceId: resolvedSearchParams?.completionTrace,
     });
     celebration = completedDetails.celebration;
@@ -303,7 +309,7 @@ export default async function AdleSessionPage({ searchParams }: AdleSessionPageP
             {resolvedSearchParams?.completionTrace && /^[0-9a-f-]{36}$/i.test(resolvedSearchParams.completionTrace) ? <WordLabCompletionPerformanceObserver traceId={resolvedSearchParams.completionTrace} /> : null}
             {resolvedContentVersion && readModel.assignmentId ? <ClearCompletedMorphologyResume assignmentId={readModel.assignmentId} contentVersion={resolvedContentVersion} /> : null}
             {celebration !== null ? (
-              <AdleSessionCelebration model={celebration} planDate={readModel.planDate} backPath={backPath} />
+              <AdleSessionCelebration model={celebration} planDate={celebrationDate} backPath={backPath} />
             ) : (
               <div className="adle-presentation review-scene rounded-3xl p-4 md:p-5"><p className="text-sm text-emerald-200">Today&apos;s spelling plan is all done. See you tomorrow.</p></div>
             )}

@@ -1,3 +1,4 @@
+import { loadLessonFinishClock } from "@/lib/adle/lesson-finish-clock";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { AssignmentAttemptEventWrite, LessonCompletionWrite } from "./session-completion-loader";
@@ -42,7 +43,8 @@ export async function persistReleaseBoundWordLabCompletion(
     reflection: WordLabReflectionWrite;
   },
 ): Promise<{ status: "completed" | "already_completed"; committedAt: string; counts: ReleaseBoundWordLabCompletionCounts }> {
-  const { data, error } = await client.rpc("complete_adle_release_bound_word_lab_v2", {
+  const finishClock = await loadLessonFinishClock({client,assignmentId:input.assignmentId,childId:input.childId,parentUserId:input.parentUserId});
+  const { data, error } = await client.rpc("complete_adle_word_lab_finish_day_v1", { p_expected_completed_on: finishClock.completedOn,
     p_parent_user_id: input.parentUserId,
     p_child_id: input.childId,
     p_assignment_id: input.assignmentId,

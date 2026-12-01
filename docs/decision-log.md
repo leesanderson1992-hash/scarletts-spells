@@ -1746,3 +1746,18 @@ proofs remain gates; Production requires separate explicit approval.
 - Parent-created courses let the platform support subjects like chess, YouTube, and creative work.
 - Writing inside tasks gives the platform its own meaningful writing inputs, which can later strengthen the spelling engine naturally.
 - Separating the course/task model from the spelling queue keeps the architecture cleaner and easier to scale.
+
+
+## 2026-12-01 — Actual lesson Finish day
+
+Owner evidence `owner-2026-12-01-actual-finish-day` approves actual successful
+Finish day for lesson completion and next-review anchoring, preserving the
+original assignment date. The owning
+[Word Progression and Review Contract](contracts/adle-word-progression-and-review-contract.md#lesson-finish-day)
+defines `ADLE_LESSON_FINISH_DAY_V1` and the versioned
+`ADLE_CONTROLLED_FINISH_DAY_V2` receipt timing. Failed transactions do not seal
+a date, retries reuse the successful anchor, original evidence is immutable,
+and scheduled Review policy is unchanged. Explicit new RPCs preserve the old
+live application's signatures and temporal behavior during migration before
+promotion. No historical date backfill or cohort activation is authorised by
+this implementation record.

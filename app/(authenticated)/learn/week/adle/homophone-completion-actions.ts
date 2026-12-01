@@ -1,5 +1,6 @@
 "use server";
 
+import { loadLessonFinishClock } from "@/lib/adle/lesson-finish-clock";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +16,6 @@ import { learningItemFromRow, type LearningItemRow } from "@/lib/adle/loaders/ro
 import { onLessonCompleted } from "@/lib/adle/composer-completions";
 import { loadPinnedTargetScheduleWordIds, integrateTargetControlledGraduationForCompletedLesson } from "@/lib/adle/review-policy/controlled-graduation-integration";
 import { advanceForgeForAdleTaughtWords } from "@/lib/rewards/adle-reward-bridge";
-import type { IsoDate } from "@/lib/adle/review-scheduler";
 
 export async function completeHomophoneLessonAction(request: { assignmentId: string; snapshotFingerprint: string; progress: unknown }): Promise<{ status: "completed" | "already_completed" }> {
   const userClient = await createClient();
@@ -25,6 +25,7 @@ export async function completeHomophoneLessonAction(request: { assignmentId: str
     .eq("id", request.assignmentId).eq("parent_user_id", user.id).maybeSingle();
   if (header.error || !header.data) throw new Error("homophone_finish_assignment_not_owned");
   const serviceClient = createServiceRoleClient();
+  const finishClock = await loadLessonFinishClock({client:serviceClient,assignmentId:request.assignmentId,childId:header.data.child_id,parentUserId:user.id});
   const readModel = await getAdleDailyPlanReadModel({ userClient, parentUserId: user.id, childId: header.data.child_id,
     planDate: header.data.assignment_date, assignmentId: request.assignmentId });
   const items = readModel.partTwo.items;
@@ -48,7 +49,7 @@ export async function completeHomophoneLessonAction(request: { assignmentId: str
   const sourceRef = `lesson:${header.data.child_id}:${header.data.assignment_date}:${lesson.microSkillKey}`;
   const finishFollowups = async () => {
     if (pinned.size) await integrateTargetControlledGraduationForCompletedLesson({ client: serviceClient, parentUserId: user.id,
-      childId: header.data!.child_id, assignmentId: request.assignmentId, completedOn: header.data!.assignment_date as IsoDate,
+      childId: header.data!.child_id, assignmentId: request.assignmentId, completedOn: finishClock.completedOn,
       sourceRef, assignmentItemIds: items.map(item => item.id), canonicalWordIds: [...pinned.keys()] });
     await advanceForgeForAdleTaughtWords({ supabase: serviceClient, parentUserId: user.id, childId: header.data!.child_id,
       dailyAssignmentId: request.assignmentId, taughtWords: items.filter(item => item.sectionKey === "lesson_production"
@@ -69,12 +70,12 @@ export async function completeHomophoneLessonAction(request: { assignmentId: str
   if (snapshot.words.some(word => word.learningItemId && !learningItems.some(item => item.learningItemId === word.learningItemId
     && item.canonicalWordId === word.canonicalWordId && item.microSkillKey === lesson.microSkillKey))) throw new Error("homophone_finish_lineage_changed");
   const completion = onLessonCompleted(await loadActiveReviewPolicy(serviceClient), { childId: header.data.child_id,
-    microSkillKey: lesson.microSkillKey, completedOn: header.data.assignment_date as IsoDate, sourceRef, bundleId: randomUUID(),
+    microSkillKey: lesson.microSkillKey, completedOn: finishClock.completedOn, sourceRef, bundleId: randomUUID(),
     producedWords: facts.producedWords, wordPolicies: facts.wordPolicies.map(policy => ({ ...policy,
       scheduleEligible: policy.scheduleEligible && !pinned.has(policy.canonicalWordId) })), learningItems });
   const attempts = homophoneAttemptEvents({ snapshot, progress: request.progress, items, childId: header.data.child_id,
     parentUserId: user.id, assignmentId: request.assignmentId, planDate: header.data.assignment_date });
-  const result = await serviceClient.rpc("complete_adle_homophone_lesson_v2", { p_parent_user_id: user.id,
+  const result = await serviceClient.rpc("complete_adle_homophone_finish_day_v1", { p_expected_completed_on: finishClock.completedOn, p_parent_user_id: user.id,
     p_child_id: header.data.child_id, p_assignment_id: request.assignmentId, p_plan_date: header.data.assignment_date,
     p_micro_skill_key: lesson.microSkillKey, p_source_ref: sourceRef, p_assignment_item_ids: items.map(item => item.id),
     p_attempts: attempts, p_lesson: completion,

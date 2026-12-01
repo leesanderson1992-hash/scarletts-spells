@@ -1,3 +1,4 @@
+import { loadLessonFinishClock } from "@/lib/adle/lesson-finish-clock";
 import type { AdleRouteActivationEnvironment } from "../route-activation-environment";
 import { projectPublishedBaseWordRelease } from "./published-base-family-words";
 import { canonicalBaseWordWorkflowEnabled } from "../base-word-canonical-workflow";
@@ -265,7 +266,8 @@ export async function persistBaseWordFamilyPilotCompletion(params: {
   reflection: WordLabReflectionWrite;
   transferMisses: readonly BaseWordTransferMissWrite[];
 }): Promise<{ status: "completed" | "already_completed" }> {
-  const { data, error } = await params.client.rpc("complete_adle_base_word_family_pilot_v2", {
+  const finishClock = await loadLessonFinishClock(params);
+  const { data, error } = await params.client.rpc("complete_adle_base_word_finish_day_v1", { p_expected_completed_on: finishClock.completedOn,
     p_parent_user_id: params.parentUserId, p_child_id: params.childId, p_assignment_id: params.assignmentId,
     p_plan_date: params.planDate, p_micro_skill_key: params.microSkillKey, p_source_ref: params.sourceRef,
     p_assignment_item_ids: params.assignmentItemIds, p_attempts: params.attempts, p_lesson: { ...params.lesson, reflection: params.reflection },

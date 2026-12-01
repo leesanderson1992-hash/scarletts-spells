@@ -6,6 +6,7 @@ import { hydratePersistedReviewSchedule,targetPolicyConfigFromRegistry,type Pers
 import { serializeTargetReducerState,type TargetTransitionSource } from '@/lib/adle/review-policy/target-transition-persistence';
 import { TARGET_REVIEW_POLICY_VERSION,TARGET_PER_WORD_STATE_SHAPE_VERSION } from '@/lib/adle/review-policy/contracts';
 import { decideControlledGraduationV1 } from '@/lib/adle/review-policy/controlled-graduation-v1';
+import type {LessonFinishClock} from '@/lib/adle/lesson-finish-clock';
 import { greekUuid } from './greek-root-canonical';
 import { greekRootCompletionProjection } from './greek-root-completion';
 import type { CompiledGreekRootSnapshotV3 } from './greek-root-snapshot';
@@ -14,12 +15,15 @@ import type { AdleSessionItem } from '@/lib/adle/loaders/daily-plan-surface';
 interface StoredItem {id:string;source_entity_id:string;position:number;status:string;template_key:string;target_word:string|null;prompt_data:Record<string,unknown>;metadata:Record<string,unknown>}
 export interface GreekFinishContext {
  schemaVersion:1;assignmentId:string;childId:string;parentUserId:string;assignmentDate:string;snapshotFingerprint:string;assignmentStatus:string;
+ completionDay:LessonFinishClock;
  checkpoint:{stateVersion:number;payload:GreekNativeCheckpointV1};items:StoredItem[];learningItems:LearningItemRow[];
  schedules:PersistedReviewScheduleWordRow[];policies:(PersistedReviewPolicyRow&Record<string,unknown>)[];transitions:PersistedTargetTransitionRow[];completion:unknown;contextFingerprint:string;
 }
 export function planGreekRootFinish(input:{snapshot:CompiledGreekRootSnapshotV3;context:GreekFinishContext;bundleId:string},options:{allowSynthetic?:boolean}={}){
  const {snapshot:s,context:c,bundleId}=input,{contextFingerprint,...body}=c;
- if(Object.keys(c).length!==15||c.schemaVersion!==1||!greekUuid(c.assignmentId)||!greekUuid(bundleId)||c.childId!==s.assignment.childId||c.parentUserId!==s.assignment.parentUserId||c.assignmentDate!==s.assignment.date||c.snapshotFingerprint!==s.provenance.sourceFingerprint||c.assignmentStatus!=='pending'||c.completion!==null||fingerprintSnapshotValue(body)!==contextFingerprint||!Number.isSafeInteger(c.checkpoint.stateVersion)||c.checkpoint.stateVersion<1||c.checkpoint.payload.state.trial.finished)throw Error('greek_finish_context_invalid');
+ const {observedAt,...stableDay}=c.completionDay;
+ const stableBody={...body,completionDay:stableDay};
+ if(Object.keys(c).length!==16||c.schemaVersion!==1||!greekUuid(c.assignmentId)||!greekUuid(bundleId)||c.childId!==s.assignment.childId||c.parentUserId!==s.assignment.parentUserId||c.assignmentDate!==s.assignment.date||c.snapshotFingerprint!==s.provenance.sourceFingerprint||c.assignmentStatus!=='pending'||c.completion!==null||fingerprintSnapshotValue(stableBody)!==contextFingerprint||!Number.isSafeInteger(c.checkpoint.stateVersion)||c.checkpoint.stateVersion<1||c.checkpoint.payload.state.trial.finished)throw Error('greek_finish_context_invalid');
  const items:AdleSessionItem[]=c.items.map(i=>({id:i.id,sourceEntityId:i.source_entity_id,position:i.position,status:i.status,templateKey:i.template_key,targetWord:i.target_word,promptData:i.prompt_data,itemMetadata:i.metadata,canonicalWordId:i.metadata.canonicalWordId as string|null,microSkillKey:i.metadata.microSkillKey as string|null,adleLearningItemRef:i.metadata.adleLearningItemRef as string|null,sectionKey:i.metadata.sectionKey as string}));
  const projection=greekRootCompletionProjection({snapshot:s,checkpoint:c.checkpoint.payload,assignmentId:c.assignmentId,items},options);
  const lineage=s.payload.resolvedLesson.lineage.filter(l=>l.learningItemId!==null);
@@ -29,7 +33,7 @@ export function planGreekRootFinish(input:{snapshot:CompiledGreekRootSnapshotV3;
  const policies=c.policies.filter(p=>p.is_active);
  if(policies.length!==1||policies[0].schedule_policy_version!=='review_policy_v1_2026-07-04'||!Array.isArray(policies[0].catch_up_offsets_days))throw Error('greek_finish_legacy_policy_invalid');
  const policy=reviewPolicyFromRow(policies[0] as unknown as ReviewPolicyRow);
- const legacy=onLessonCompleted(policy,{childId:c.childId,microSkillKey:s.taxonomy.microSkillKey,completedOn:s.assignment.date,sourceRef:projection.sourceRef,bundleId,producedWords:projection.producedWords,wordPolicies:projection.wordPolicies.map(p=>({...p,scheduleEligible:p.scheduleEligible&&!pinned.some(w=>w.canonical_word_id===p.canonicalWordId)})),learningItems:c.learningItems.map(learningItemFromRow)});
+ const legacy=onLessonCompleted(policy,{childId:c.childId,microSkillKey:s.taxonomy.microSkillKey,completedOn:c.completionDay.completedOn,sourceRef:projection.sourceRef,bundleId,producedWords:projection.producedWords,wordPolicies:projection.wordPolicies.map(p=>({...p,scheduleEligible:p.scheduleEligible&&!pinned.some(w=>w.canonical_word_id===p.canonicalWordId)})),learningItems:c.learningItems.map(learningItemFromRow)});
  const targetPlans=pinned.map(row=>{
   const hydrated=hydratePersistedReviewSchedule({row,transitions:c.transitions.filter(e=>e.schedule_word_id===row.id)});
   const registry=c.policies.find(p=>p.schedule_policy_version===row.word_schedule_policy_version),targetPolicy=registry?targetPolicyConfigFromRegistry(registry):null;
@@ -42,10 +46,10 @@ export function planGreekRootFinish(input:{snapshot:CompiledGreekRootSnapshotV3;
   // SQL binds the reducer-produced state to the real receipt created in the
   // same Finish transaction, then invokes the existing transition RPC.
   const eventId=`greek-finish-plan:${c.assignmentId}:${row.canonical_word_id}`;
-  const reduced=hydrated.schedule.executor.reduce(hydrated.schedule.state,{kind:'CONTROLLED_PASS',eventId,occurredOn:s.assignment.date},targetPolicy);
+  const reduced=hydrated.schedule.executor.reduce(hydrated.schedule.state,{kind:'CONTROLLED_PASS',eventId,occurredOn:c.completionDay.completedOn},targetPolicy);
   if(reduced.disposition==='REJECTED'||reduced.finalRungDelegated)throw Error('greek_finish_target_reducer_rejected');
-  const source:TargetTransitionSource={kind:'CONTROLLED_PASS_APPLIED',receipt:{id:eventId,child_id:c.childId,canonical_word_id:row.canonical_word_id,controlled_policy_version:'ADLE_CONTROLLED_GRADUATION_V1_OR',decision:'PASS',completed_on:s.assignment.date,decided_at:`${s.assignment.date}T12:00:00.000Z`}};
-  const toState=serializeTargetReducerState({state:reduced.nextState,previous:hydrated.schedule.persistedState,source,occurredOn:s.assignment.date,occurredAt:source.receipt.decided_at});
+  const source:TargetTransitionSource={kind:'CONTROLLED_PASS_APPLIED',receipt:{id:eventId,child_id:c.childId,canonical_word_id:row.canonical_word_id,controlled_policy_version:'ADLE_CONTROLLED_GRADUATION_V1_OR',decision:'PASS',completed_on:c.completionDay.completedOn,decided_at:observedAt}};
+  const toState=serializeTargetReducerState({state:reduced.nextState,previous:hydrated.schedule.persistedState,source,occurredOn:c.completionDay.completedOn,occurredAt:source.receipt.decided_at});
   if(!toState)throw Error('greek_finish_target_serialization_invalid');
   return {...base,transition:{fromState:hydrated.schedule.persistedState,toState,reason:reduced.reason,reducerVersion:TARGET_REVIEW_POLICY_VERSION}};
  });

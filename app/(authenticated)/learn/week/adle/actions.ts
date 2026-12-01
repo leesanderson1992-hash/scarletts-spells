@@ -1,4 +1,5 @@
 "use server";
+import { loadLessonFinishClock } from "@/lib/adle/lesson-finish-clock";
 
 import { BASE_WORD_PRACTICE_FAMILY_POLICY } from "@/lib/adle/base-word-family-policy";
 
@@ -198,11 +199,14 @@ async function markItemsCompleted(
   if (ids.length === 0) {
     return;
   }
-  const { error } = await context.userClient.rpc("complete_adle_assignment_items_v1", {
+  const isLesson=items.some(item=>item.sectionKey==='lesson_production'||item.sectionKey==='lesson_dictation');
+  const finishClock=isLesson?await loadLessonFinishClock({client:context.serviceClient,assignmentId:context.assignmentId,childId:context.childId,parentUserId:context.parentUserId}):null;
+  const { error } = await context.userClient.rpc(isLesson?"complete_adle_lesson_items_finish_day_v1":"complete_adle_assignment_items_v1", {
     p_parent_user_id: context.parentUserId,
     p_child_id: context.childId,
     p_assignment_id: context.assignmentId,
     p_item_ids: ids,
+    ...(finishClock?{p_expected_completed_on:finishClock.completedOn}:{}),
   });
   if (error) {
     throw new Error(`markItemsCompleted: ${error.message}`);
@@ -645,6 +649,7 @@ export async function completeAdleLessonPartAction(formData: FormData) {
     }));
   const integratePinnedTargetControlledGraduation = async () => {
     if (pinnedTargetSchedules.size === 0) return;
+    await markItemsCompleted(context, readModel.partTwo.items);
     await integrateTargetControlledGraduationForCompletedLesson({
       client: serviceClient,
       parentUserId: context.parentUserId,
@@ -857,10 +862,11 @@ export async function completeAdleLessonPartAction(formData: FormData) {
         : policy;
     });
   }
+  const lessonFinishClock = await loadLessonFinishClock({client:serviceClient,assignmentId:context.assignmentId,childId,parentUserId:context.parentUserId});
   const lessonResult = onLessonCompleted(policy, {
     childId,
     microSkillKey,
-    completedOn: planDate,
+    completedOn: lessonFinishClock.completedOn,
     sourceRef: lessonSourceRef,
     bundleId: randomUUID(),
     scheduleAllProducedWords: dynamicSuffix !== null || compoundV2 !== null,
@@ -1061,8 +1067,9 @@ export async function completeBaseWordFamilyLessonAction(formData: FormData) {
     childId: context.childId,
     canonicalWordIds: baseWordProducedAttempts.map((attempt) => attempt.canonicalWordId),
   });
+  const baseWordFinishClock = await loadLessonFinishClock({client:context.serviceClient,assignmentId:context.assignmentId,childId:context.childId,parentUserId:context.parentUserId});
   const lesson = onLessonCompleted(policy, {
-    childId: context.childId, microSkillKey: payload.microSkillKey, completedOn: context.planDate,
+    childId: context.childId, microSkillKey: payload.microSkillKey, completedOn: baseWordFinishClock.completedOn,
     sourceRef: `lesson:${context.childId}:${context.planDate}:${payload.microSkillKey}`,
     bundleId: randomUUID(),
     scheduleAllProducedWords: true,

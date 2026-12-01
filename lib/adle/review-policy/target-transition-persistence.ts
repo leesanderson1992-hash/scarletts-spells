@@ -35,6 +35,7 @@ export type TargetReviewOutcomeSourceFact = {
 };
 
 export type TargetControlledPassSourceFact = {
+  temporal_policy_version?: 'ADLE_CONTROLLED_FINISH_DAY_V2';
   id: string;
   child_id: string;
   canonical_word_id: string;
@@ -304,7 +305,13 @@ export function buildTargetReviewTransitionPlan(input: {
   if (decision.finalRungDelegated) {
     return { disposition: "REJECTED", result: { disposition: "REJECTED", reason: "TARGET_FINAL_RUNG_AUTHORITY_NOT_INTEGRATED" } };
   }
-  const occurredAt = canonicalUtcTimestampMilliseconds(fact.occurredAt);
+  const canonicalInstant = canonicalUtcTimestampMilliseconds(fact.occurredAt);
+  // Only the new Finish-day contract opts into PostgreSQL's fractional-zero
+  // encoding. Review and occurrence-day callers retain their existing path.
+  const occurredAt = input.source.kind === 'CONTROLLED_PASS_APPLIED'
+    && input.source.receipt.temporal_policy_version === 'ADLE_CONTROLLED_FINISH_DAY_V2'
+    ? canonicalInstant.replace(/(\.\d+?)0+(?=\+00:00$)/, '$1')
+    : canonicalInstant;
   const toState = serializeTargetReducerState({
     state: decision.nextState,
     previous: input.schedule.persistedState,

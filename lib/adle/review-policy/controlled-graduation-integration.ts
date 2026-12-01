@@ -1,3 +1,4 @@
+import {loadLessonFinishClock,type LessonFinishClock} from '@/lib/adle/lesson-finish-clock';
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -58,6 +59,7 @@ export type ControlledCycleSelection = {
 };
 
 export type ControlledReceiptPersistenceResult = {
+  temporalPolicyVersion?: 'ADLE_CONTROLLED_FINISH_DAY_V2';
   disposition: "PERSISTED" | "IDEMPOTENT_REPLAY";
   receiptId: string;
   decision: "PASS" | "NOT_PASSED";
@@ -105,6 +107,7 @@ export async function persistControlledReceiptTargetHandoff(input: {
         decision: "PASS",
         completed_on: input.completedOn,
         decided_at: input.decidedAt,
+        temporal_policy_version: input.receipt.temporalPolicyVersion,
       },
     },
     policyConfig: input.policyConfig,
@@ -207,6 +210,7 @@ export async function persistGovernedControlledReceipt(input: {
   assignmentId: string;
   completedOn: IsoDate;
   cycle: GovernedControlledCycle;
+  finishClock?:LessonFinishClock;
 }): Promise<ControlledReceiptPersistenceResult> {
   const decision = input.cycle.decision;
   const envelope = {
@@ -227,7 +231,8 @@ export async function persistGovernedControlledReceipt(input: {
     completedOn: input.completedOn,
     decidedAt: postgresUtcJsonTimestamp(input.cycle.decidedAt),
   };
-  const response = await input.client.rpc("persist_adle_controlled_graduation_receipt_c2b2", {
+  const finishDay=input.finishClock?.sealed&&input.finishClock.policyVersion==='ADLE_LESSON_FINISH_DAY_V1'?input.finishClock:null;
+  const response = await input.client.rpc(finishDay?"persist_adle_controlled_graduation_finish_day_v2":"persist_adle_controlled_graduation_receipt_c2b2", {
     p_child_id: input.childId,
     p_daily_assignment_id: input.assignmentId,
     p_canonical_word_id: input.cycle.canonicalWordId,
@@ -238,9 +243,9 @@ export async function persistGovernedControlledReceipt(input: {
     p_later_clean_attempt_event_id: null,
     p_decision: decision.decision,
     p_decision_reason: decision.reason,
-    p_completed_on: input.completedOn,
-    p_decided_at: input.cycle.decidedAt,
-    p_source_fingerprint: fingerprintSnapshotValue(envelope),
+    p_completed_on: finishDay?.completedOn??input.completedOn,
+    p_decided_at: finishDay?.observedAt??input.cycle.decidedAt,
+    ...(finishDay?{}:{p_source_fingerprint:fingerprintSnapshotValue(envelope)}),
   });
   if (response.error) throw new Error(`persistGovernedControlledReceipt:${response.error.message}`);
   const result = response.data as {
@@ -256,6 +261,7 @@ export async function persistGovernedControlledReceipt(input: {
   ) throw new Error("persistGovernedControlledReceipt:invalid_rpc_response");
   return {
     disposition: result.status === "persisted" ? "PERSISTED" : "IDEMPOTENT_REPLAY",
+    ...(finishDay?{temporalPolicyVersion:'ADLE_CONTROLLED_FINISH_DAY_V2' as const}:{}),
     receiptId: result.receiptId,
     decision: result.decision as "PASS" | "NOT_PASSED",
   };
@@ -302,6 +308,8 @@ export async function integrateTargetControlledGraduationForCompletedLesson(inpu
     canonicalWordIds: input.canonicalWordIds,
   });
   if (targetScheduleIds.size === 0) return [];
+  const finishClock=await loadLessonFinishClock({client:input.client,assignmentId:input.assignmentId,childId:input.childId,parentUserId:input.parentUserId});
+  const completedOn=finishClock.sealed&&finishClock.policyVersion==='ADLE_LESSON_FINISH_DAY_V1'?finishClock.completedOn:input.completedOn;
 
   const [itemsResult, attemptsResult] = await Promise.all([
     input.client.from("assignment_items")
@@ -336,8 +344,8 @@ export async function integrateTargetControlledGraduationForCompletedLesson(inpu
       client: input.client,
       childId: input.childId,
       assignmentId: input.assignmentId,
-      completedOn: input.completedOn,
-      cycle,
+      completedOn,
+      cycle,finishClock,
     });
     if (receipt.decision === "NOT_PASSED") {
       results.push({
@@ -350,8 +358,8 @@ export async function integrateTargetControlledGraduationForCompletedLesson(inpu
           receipt,
           childId: input.childId,
           canonicalWordId: cycle.canonicalWordId,
-          completedOn: input.completedOn,
-          decidedAt: cycle.decidedAt,
+          completedOn,
+          decidedAt: finishClock.sealed&&finishClock.policyVersion==='ADLE_LESSON_FINISH_DAY_V1'?finishClock.observedAt:cycle.decidedAt,
         }),
       });
       continue;
@@ -390,8 +398,8 @@ export async function integrateTargetControlledGraduationForCompletedLesson(inpu
       receipt,
       childId: input.childId,
       canonicalWordId: cycle.canonicalWordId,
-      completedOn: input.completedOn,
-      decidedAt: cycle.decidedAt,
+      completedOn,
+      decidedAt: finishClock.sealed&&finishClock.policyVersion==='ADLE_LESSON_FINISH_DAY_V1'?finishClock.observedAt:cycle.decidedAt,
     });
     results.push({ canonicalWordId: cycle.canonicalWordId, receipt, targetTransition });
   }

@@ -90,6 +90,32 @@ If both productions fail:
 Only the two governed opportunities vote in `ControlledPass`. Extra lesson
 activities cannot substitute for either or create additional votes.
 
+## Lesson Finish day
+
+Owner approval `owner-2026-12-01-actual-finish-day` authorises
+`ADLE_LESSON_FINISH_DAY_V1`: an unfinished lesson completed on a later London
+calendar day records completion and anchors its next review from the actual
+successful Finish day. Assignment identity, assignment date, intake/day
+admission, and original answer/check/evidence timestamps remain unchanged.
+One server-observed Finish instant is sealed only in the durable completion
+transaction. Failed or rolled-back Finish attempts leave no anchor. Retries
+reuse a sealed anchor even on another day; a pending plan crossing midnight
+must be replanned. This does not alter scheduled Review session policy.
+
+The associated controlled-receipt timing contract is explicitly
+`ADLE_CONTROLLED_FINISH_DAY_V2`. Its `decided_at` is the sealed Finish instant,
+`completed_on` is that instant's London day, and
+`original_evidence_observed_at` retains the actual latest source-voter instant.
+The original voter IDs, outcomes and event timestamps remain immutable. The
+OR rule and existing review reducer/CAS authority are unchanged.
+
+This is an opt-in migration and release boundary. Existing RPC signatures and
+`ADLE_CONTROLLED_OCCURRENCE_DAY_V1` receipt semantics remain available to the
+currently deployed code. New code uses explicit Finish-day RPCs. Previously
+completed lessons without an anchor retain their legacy date; there is no
+historical date backfill. Deployment status belongs in the release registry,
+not this policy approval.
+
 ## Spaced ladder
 
 The canonical target rungs are:

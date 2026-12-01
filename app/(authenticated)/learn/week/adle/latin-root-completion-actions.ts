@@ -1,5 +1,6 @@
 "use server";
 
+import { loadLessonFinishClock } from "@/lib/adle/lesson-finish-clock";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +16,6 @@ import { learningItemFromRow, type LearningItemRow } from "@/lib/adle/loaders/ro
 import { onLessonCompleted } from "@/lib/adle/composer-completions";
 import { loadPinnedTargetScheduleWordIds, integrateTargetControlledGraduationForCompletedLesson } from "@/lib/adle/review-policy/controlled-graduation-integration";
 import { advanceForgeForAdleTaughtWords } from "@/lib/rewards/adle-reward-bridge";
-import type { IsoDate } from "@/lib/adle/review-scheduler";
 
 export async function completeLatinRootLessonAction(request: {
   assignmentId: string; snapshotFingerprint: string; progress: unknown;
@@ -28,6 +28,7 @@ export async function completeLatinRootLessonAction(request: {
     .eq("id", request.assignmentId).eq("parent_user_id", user.id).maybeSingle();
   if (header.error || !header.data) throw new Error("latin_root_finish_assignment_not_owned");
   const serviceClient = createServiceRoleClient();
+  const finishClock = await loadLessonFinishClock({client:serviceClient,assignmentId:request.assignmentId,childId:header.data.child_id,parentUserId:user.id});
   const readModel = await getAdleDailyPlanReadModel({ userClient, parentUserId: user.id,
     childId: header.data.child_id, planDate: header.data.assignment_date,
     assignmentId: request.assignmentId });
@@ -59,7 +60,7 @@ export async function completeLatinRootLessonAction(request: {
   const finishFollowups = async () => {
     if (pinned.size) await integrateTargetControlledGraduationForCompletedLesson({ client: serviceClient,
       parentUserId: user.id, childId: header.data!.child_id, assignmentId: request.assignmentId,
-      completedOn: header.data!.assignment_date as IsoDate, sourceRef,
+      completedOn: finishClock.completedOn, sourceRef,
       assignmentItemIds: items.map((item) => item.id), canonicalWordIds: [...pinned.keys()] });
     await advanceForgeForAdleTaughtWords({ supabase: serviceClient, parentUserId: user.id,
       childId: header.data!.child_id, dailyAssignmentId: request.assignmentId,
@@ -88,7 +89,7 @@ export async function completeLatinRootLessonAction(request: {
     throw new Error("latin_root_finish_lineage_changed");
   const completion = onLessonCompleted(await loadActiveReviewPolicy(serviceClient), {
     childId: header.data.child_id, microSkillKey: lesson.microSkillKey,
-    completedOn: header.data.assignment_date as IsoDate, sourceRef, bundleId: randomUUID(),
+    completedOn: finishClock.completedOn, sourceRef, bundleId: randomUUID(),
     producedWords: facts.producedWords,
     wordPolicies: facts.wordPolicies.map((policy) => ({ ...policy,
       scheduleEligible: policy.scheduleEligible && !pinned.has(policy.canonicalWordId) })), learningItems,
@@ -96,7 +97,7 @@ export async function completeLatinRootLessonAction(request: {
   const attempts = latinRootAttemptEvents({ snapshot, progress: request.progress, items,
     childId: header.data.child_id, parentUserId: user.id,
     assignmentId: request.assignmentId, planDate: header.data.assignment_date });
-  const result = await serviceClient.rpc("complete_adle_latin_root_lesson_v1", {
+  const result = await serviceClient.rpc("complete_adle_latin_root_finish_day_v1", { p_expected_completed_on: finishClock.completedOn,
     p_parent_user_id: user.id, p_child_id: header.data.child_id,
     p_assignment_id: request.assignmentId, p_plan_date: header.data.assignment_date,
     p_micro_skill_key: lesson.microSkillKey, p_source_ref: sourceRef,
