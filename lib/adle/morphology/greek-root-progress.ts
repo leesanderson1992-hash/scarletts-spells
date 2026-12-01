@@ -43,13 +43,19 @@ export const greekForgePlacementSignature = (placedIds: readonly (string | null)
 function validContext(c: GreekRootProgressContext): boolean {
   const words = c.content.families.flatMap(f => f.words);
   const ids = words.map(w => w.id);
+  const wordById = new Map(words.map(w => [w.id, w]));
   return !!c.content.id && ids.length === 5 && unique(ids) && c.content.families.length >= 1 && c.content.families.length <= 2 && unique(c.content.families.map(f => f.id)) &&
     c.content.families.every(f => f.origin === "Greek" && f.words.length >= 1) && integer(c.oraclePageCount, 100) && c.oraclePageCount > 0 &&
-    c.words.length === ids.length && c.words.every((w, i) => w.id === ids[i] && integer(w.rootRange.start, words[i].word.length) &&
-      integer(w.rootRange.end, words[i].word.length) && w.rootRange.start < w.rootRange.end && (w.rootRange.start > 0 || w.rootRange.end < words[i].word.length || words[i].parts.length === 1) &&
-      w.expectedForgePieceIds.length >= 1 && (w.canonicalForgePartCount===undefined||integer(w.canonicalForgePartCount,words[i].word.length)&&w.canonicalForgePartCount>0) && w.expectedForgePieceIds.length === (w.canonicalForgePartCount??words[i].parts.length) && unique(w.expectedForgePieceIds) &&
+    c.words.length === ids.length && unique(c.words.map(w => w.id)) && c.words.every(w => {
+      // Family presentation order can differ from the immutable lesson roster.
+      // Match the canonical word by identity without changing activity order.
+      const word = wordById.get(w.id);
+      return !!word && integer(w.rootRange.start, word.word.length) &&
+      integer(w.rootRange.end, word.word.length) && w.rootRange.start < w.rootRange.end && (w.rootRange.start > 0 || w.rootRange.end < word.word.length || word.parts.length === 1) &&
+      w.expectedForgePieceIds.length >= 1 && (w.canonicalForgePartCount===undefined||integer(w.canonicalForgePartCount,word.word.length)&&w.canonicalForgePartCount>0) && w.expectedForgePieceIds.length === (w.canonicalForgePartCount??word.parts.length) && unique(w.expectedForgePieceIds) &&
       unique(w.forgeBankPieceIds) && w.forgeBankPieceIds.every(id => typeof id === "string" && !!id) && w.expectedForgePieceIds.every(id => w.forgeBankPieceIds.includes(id)) &&
-      w.archeryChoices.length >= 2 && unique(w.archeryChoices.map(a => a.id)) && w.archeryChoices.every(a => !!a.id && typeof a.correct === "boolean") && w.archeryChoices.filter(a => a.correct).length === 1);
+      w.archeryChoices.length >= 2 && unique(w.archeryChoices.map(a => a.id)) && w.archeryChoices.every(a => !!a.id && typeof a.correct === "boolean") && w.archeryChoices.filter(a => a.correct).length === 1;
+    });
 }
 export function initialGreekRootProgress(c: GreekRootProgressContext): GreekRootProgressV1 {
   if (!validContext(c)) throw new Error("greek_progress_context_invalid");
