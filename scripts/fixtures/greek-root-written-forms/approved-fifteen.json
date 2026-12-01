@@ -1,0 +1,1259 @@
+{
+  "scope": "Project-authored approved teaching facts; test identities/proofs are synthetic, never live authority.",
+  "evidence": "owner-2026-12-01-phon-fifteen-approved-micro-prefix",
+  "rows": [
+    {
+      "displayWord": "cacophony",
+      "definition": "A mixture of loud, harsh sounds that is unpleasant to hear.",
+      "dictationSentence": "The traffic made a cacophony outside.",
+      "dictationTargetTokenIndex": 4,
+      "canonicalMorphology": {
+        "rawSegmentation": "cac + o + phon + y \u2192 cacophony",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-cacophony-1",
+            "kind": "root",
+            "sourceText": "cac",
+            "surfaceText": "cac",
+            "gloss": "bad; unpleasant",
+            "displayRange": {
+              "start": 0,
+              "end": 3
+            }
+          },
+          {
+            "id": "phon16-cacophony-2",
+            "kind": "connector",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "gloss": "links the word parts",
+            "displayRange": {
+              "start": 3,
+              "end": 4
+            }
+          },
+          {
+            "id": "phon16-cacophony-3",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phon",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 4,
+              "end": 8
+            }
+          },
+          {
+            "id": "phon16-cacophony-4",
+            "kind": "suffix",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "gloss": "noun-forming",
+            "displayRange": {
+              "start": 8,
+              "end": 9
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-cacophony-1",
+            "beforePartId": "phon16-cacophony-2",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-cacophony-2",
+            "beforePartId": "phon16-cacophony-3",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-cacophony-3",
+            "beforePartId": "phon16-cacophony-4",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [],
+        "transformationNotes": "No source-to-surface spelling change in this proposal. Exact written parts concatenate without alteration.",
+        "wordSum": "cac + o + phon + y \u2192 cacophony",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nCAC is proposed as a bound lexical stem from Greek kakos, not automatically a prefix; splitting dictionary caco- into cac+o is a specific editorial teaching proposal. Keep the whole-word harsh-sound meaning. This replaces the earlier caco prefix analysis; it does not assert a general vowel connector rule.\n\nEvery typed part: cac [root: bad; unpleasant] + o [connector: links the word parts] + phon [root: Sound, voice] + y [suffix: noun-forming].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-cacophony-3 has exact source phon, surface phon. exact_source_and_surface_form. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /k\u0259\u02c8k\u0252f.\u0259.ni/; 4 spoken syllables; primary 2; secondary none; written spoken divisions ca\u00b7coph\u00b7o\u00b7ny; standalone schwa true. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands lower_secondary / low / high (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nSources: https://www.collinsdictionary.com/dictionary/english/cacophony | https://www.collinsdictionary.com/dictionary/english/caco | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-cacophony",
+            "definition": "A mixture of loud, harsh sounds that is unpleasant to hear.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-cacophony-uk",
+            "dictationSentence": "The traffic made a cacophony outside.",
+            "dictationTargetTokenIndex": 4
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-cacophony-uk",
+            "ipa": "/k\u0259\u02c8k\u0252f.\u0259.ni/",
+            "spokenSyllableCount": 4,
+            "stressPattern": "unstressed-primary-unstressed-unstressed"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "euphony",
+      "definition": "A pleasant, smooth combination of sounds, especially in spoken words.",
+      "dictationSentence": "The poem has a gentle euphony.",
+      "dictationTargetTokenIndex": 5,
+      "canonicalMorphology": {
+        "rawSegmentation": "eu + phon + y \u2192 euphony",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-euphony-1",
+            "kind": "prefix",
+            "sourceText": "eu",
+            "surfaceText": "eu",
+            "gloss": "good; pleasant",
+            "displayRange": {
+              "start": 0,
+              "end": 2
+            }
+          },
+          {
+            "id": "phon16-euphony-2",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phon",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 2,
+              "end": 6
+            }
+          },
+          {
+            "id": "phon16-euphony-3",
+            "kind": "suffix",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "gloss": "noun-forming",
+            "displayRange": {
+              "start": 6,
+              "end": 7
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-euphony-1",
+            "beforePartId": "phon16-euphony-2",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-euphony-2",
+            "beforePartId": "phon16-euphony-3",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [],
+        "transformationNotes": "No source-to-surface spelling change in this proposal. Exact written parts concatenate without alteration.",
+        "wordSum": "eu + phon + y \u2192 euphony",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nEU is the good/well prefix; historical euph\u014dnia underlies the modern pleasing-sound meaning. PHON+y is an editorial teaching decomposition of the historical ending, not proof of a productive English formation.\n\nEvery typed part: eu [prefix: good; pleasant] + phon [root: Sound, voice] + y [suffix: noun-forming].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-euphony-2 has exact source phon, surface phon. exact_source_and_surface_form. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02c8ju\u02d0.f\u0259.ni/; 3 spoken syllables; primary 1; secondary none; written spoken divisions eu\u00b7pho\u00b7ny; standalone schwa true. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands lower_secondary / low / high (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nSources: https://www.collinsdictionary.com/dictionary/english/euphony | https://www.collinsdictionary.com/dictionary/english/phono | https://www.collinsdictionary.com/dictionary/english/eu"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-euphony",
+            "definition": "A pleasant, smooth combination of sounds, especially in spoken words.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-euphony-uk",
+            "dictationSentence": "The poem has a gentle euphony.",
+            "dictationTargetTokenIndex": 5
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-euphony-uk",
+            "ipa": "/\u02c8ju\u02d0.f\u0259.ni/",
+            "spokenSyllableCount": 3,
+            "stressPattern": "primary-unstressed-unstressed"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "homophone",
+      "definition": "A word that sounds the same as another word but has a different meaning.",
+      "dictationSentence": "Sea is a homophone of see.",
+      "dictationTargetTokenIndex": 3,
+      "canonicalMorphology": {
+        "rawSegmentation": "hom + o + phon \u2192 homophone",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-homophone-1",
+            "kind": "root",
+            "sourceText": "hom",
+            "surfaceText": "hom",
+            "gloss": "same",
+            "displayRange": {
+              "start": 0,
+              "end": 3
+            }
+          },
+          {
+            "id": "phon16-homophone-2",
+            "kind": "connector",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "gloss": "links the word parts",
+            "displayRange": {
+              "start": 3,
+              "end": 4
+            }
+          },
+          {
+            "id": "phon16-homophone-3",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phone",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 4,
+              "end": 9
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-homophone-1",
+            "beforePartId": "phon16-homophone-2",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-homophone-2",
+            "beforePartId": "phon16-homophone-3",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [
+          {
+            "type": "historical_written_form_variant",
+            "sourcePartId": "phon16-homophone-3",
+            "sourceText": "phon",
+            "surfaceText": "phone",
+            "explanation": "PROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required."
+          }
+        ],
+        "transformationNotes": "PROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required.",
+        "wordSum": "hom + o + phon \u2192 homophone",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nHOM is proposed as the bound Greek lexical same stem, from homos, with a specific hom+o split of homo-. It is not the unrelated Latin human noun. Final E is part of the PHONE written surface variant of PHON, not a meaningful suffix. PHON-family admission requires exact reviewed variant/ancestry support; not currently ready.\n\nEvery typed part: hom [root: same] + o [connector: links the word parts] + phon \u2192 phone [root: Sound, voice].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-homophone-3 has exact source phon, surface phone. proposed_exact_variant_requires_reviewed_ancestry_or_form_support. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02c8h\u0252m.\u0259\u02ccf\u0259\u028an/; 3 spoken syllables; primary 1; secondary 3; written spoken divisions hom\u00b7o\u00b7phone; standalone schwa true. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands middle_primary / medium / high (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nPROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required.\n\nSources: https://www.collinsdictionary.com/dictionary/english/homophone | https://www.collinsdictionary.com/dictionary/english/homo | https://www.collinsdictionary.com/dictionary/english/phone | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-homophone",
+            "definition": "A word that sounds the same as another word but has a different meaning.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-homophone-uk",
+            "dictationSentence": "Sea is a homophone of see.",
+            "dictationTargetTokenIndex": 3
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-homophone-uk",
+            "ipa": "/\u02c8h\u0252m.\u0259\u02ccf\u0259\u028an/",
+            "spokenSyllableCount": 3,
+            "stressPattern": "primary-unstressed-secondary"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "megaphone",
+      "definition": "A device you speak into to make your voice louder.",
+      "dictationSentence": "The coach spoke through a megaphone.",
+      "dictationTargetTokenIndex": 5,
+      "canonicalMorphology": {
+        "rawSegmentation": "mega + phon \u2192 megaphone",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-megaphone-1",
+            "kind": "prefix",
+            "sourceText": "mega",
+            "surfaceText": "mega",
+            "gloss": "large; great",
+            "displayRange": {
+              "start": 0,
+              "end": 4
+            }
+          },
+          {
+            "id": "phon16-megaphone-2",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phone",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 4,
+              "end": 9
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-megaphone-1",
+            "beforePartId": "phon16-megaphone-2",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [
+          {
+            "type": "historical_written_form_variant",
+            "sourcePartId": "phon16-megaphone-2",
+            "sourceText": "phon",
+            "surfaceText": "phone",
+            "explanation": "PROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required."
+          }
+        ],
+        "transformationNotes": "PROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required.",
+        "wordSum": "mega + phon \u2192 megaphone",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nMEGA remains the whole prefix; its A is not a connector. Final E is represented by PHON\u2192PHONE spelling variant, without an E suffix or E meaning. Variant approval is still required.\n\nEvery typed part: mega [prefix: large; great] + phon \u2192 phone [root: Sound, voice].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-megaphone-2 has exact source phon, surface phone. proposed_exact_variant_requires_reviewed_ancestry_or_form_support. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02c8me\u0261.\u0259\u02ccf\u0259\u028an/; 3 spoken syllables; primary 1; secondary 3; written spoken divisions meg\u00b7a\u00b7phone; standalone schwa true. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands middle_primary / medium / medium (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nPROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required.\n\nSources: https://www.collinsdictionary.com/dictionary/english/megaphone | https://www.collinsdictionary.com/dictionary/english/mega | https://www.collinsdictionary.com/dictionary/english/phone | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-megaphone",
+            "definition": "A device you speak into to make your voice louder.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-megaphone-uk",
+            "dictationSentence": "The coach spoke through a megaphone.",
+            "dictationTargetTokenIndex": 5
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-megaphone-uk",
+            "ipa": "/\u02c8me\u0261.\u0259\u02ccf\u0259\u028an/",
+            "spokenSyllableCount": 3,
+            "stressPattern": "primary-unstressed-secondary"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "microphone",
+      "definition": "A device that picks up sound so it can be recorded or made louder.",
+      "dictationSentence": "She spoke into the microphone.",
+      "dictationTargetTokenIndex": 4,
+      "canonicalMorphology": {
+        "rawSegmentation": "micro + phon \u2192 microphone",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon15-microphone-prefix",
+            "kind": "prefix",
+            "sourceText": "micro",
+            "surfaceText": "micro",
+            "gloss": "small",
+            "displayRange": {
+              "start": 0,
+              "end": 5
+            }
+          },
+          {
+            "id": "phon16-microphone-3",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phone",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 5,
+              "end": 10
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon15-microphone-prefix",
+            "beforePartId": "phon16-microphone-3",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [
+          {
+            "type": "historical_written_form_variant",
+            "sourcePartId": "phon16-microphone-3",
+            "sourceText": "phon",
+            "surfaceText": "phone",
+            "explanation": "PROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required."
+          }
+        ],
+        "transformationNotes": "PROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required.",
+        "wordSum": "micro + phon \u2192 microphone",
+        "analysisStatus": "in_review",
+        "reviewNotes": "Owner correction and approval: MICRO is the whole prefix meaning small; no separate MICR root or O connector. PHON is written PHONE in this word; final E is a written form feature, not a suffix. All other displayed microphone facts are approved unchanged. Human approval does not bypass schema, exact-form or native admission checks."
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-microphone",
+            "definition": "A device that picks up sound so it can be recorded or made louder.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-microphone-uk",
+            "dictationSentence": "She spoke into the microphone.",
+            "dictationTargetTokenIndex": 4
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-microphone-uk",
+            "ipa": "/\u02c8ma\u026a.kr\u0259\u02ccf\u0259\u028an/",
+            "spokenSyllableCount": 3,
+            "stressPattern": "primary-unstressed-secondary"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "polyphonic",
+      "definition": "Having several different tunes or voice parts sounding at the same time.",
+      "dictationSentence": "The choir sang a polyphonic song.",
+      "dictationTargetTokenIndex": 4,
+      "canonicalMorphology": {
+        "rawSegmentation": "poly + phon + ic \u2192 polyphonic",
+        "rawPartOfSpeech": "adjective",
+        "parts": [
+          {
+            "id": "phon16-polyphonic-1",
+            "kind": "prefix",
+            "sourceText": "poly",
+            "surfaceText": "poly",
+            "gloss": "many",
+            "displayRange": {
+              "start": 0,
+              "end": 4
+            }
+          },
+          {
+            "id": "phon16-polyphonic-2",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phon",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 4,
+              "end": 8
+            }
+          },
+          {
+            "id": "phon16-polyphonic-3",
+            "kind": "suffix",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "gloss": "relating to",
+            "displayRange": {
+              "start": 8,
+              "end": 10
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-polyphonic-1",
+            "beforePartId": "phon16-polyphonic-2",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-polyphonic-2",
+            "beforePartId": "phon16-polyphonic-3",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [],
+        "transformationNotes": "No source-to-surface spelling change in this proposal. Exact written parts concatenate without alteration.",
+        "wordSum": "poly + phon + ic \u2192 polyphonic",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nThe selected sense is music with independent sounding lines. POLY is the whole many prefix; Y belongs to POLY and is not a connector or noun suffix here.\n\nEvery typed part: poly [prefix: many] + phon [root: Sound, voice] + ic [suffix: relating to].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-polyphonic-2 has exact source phon, surface phon. exact_source_and_surface_form. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02ccp\u0252l.\u026a\u02c8f\u0252n.\u026ak/; 4 spoken syllables; primary 3; secondary 1; written spoken divisions pol\u00b7y\u00b7phon\u00b7ic; standalone schwa false. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands lower_secondary / low / high (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nSources: https://www.collinsdictionary.com/dictionary/english/polyphonic | https://www.collinsdictionary.com/dictionary/english/poly | https://www.collinsdictionary.com/dictionary/english/phonic | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-polyphonic",
+            "definition": "Having several different tunes or voice parts sounding at the same time.",
+            "partOfSpeech": "adjective",
+            "pronunciationId": "phon16-polyphonic-uk",
+            "dictationSentence": "The choir sang a polyphonic song.",
+            "dictationTargetTokenIndex": 4
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-polyphonic-uk",
+            "ipa": "/\u02ccp\u0252l.\u026a\u02c8f\u0252n.\u026ak/",
+            "spokenSyllableCount": 4,
+            "stressPattern": "secondary-unstressed-primary-unstressed"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "stereophonic",
+      "definition": "Using separate sound channels to make recorded sound seem to come from different places.",
+      "dictationSentence": "The speakers produce stereophonic sound.",
+      "dictationTargetTokenIndex": 3,
+      "canonicalMorphology": {
+        "rawSegmentation": "stere + o + phon + ic \u2192 stereophonic",
+        "rawPartOfSpeech": "adjective",
+        "parts": [
+          {
+            "id": "phon16-stereophonic-1",
+            "kind": "root",
+            "sourceText": "stere",
+            "surfaceText": "stere",
+            "gloss": "solid; three-dimensional",
+            "displayRange": {
+              "start": 0,
+              "end": 5
+            }
+          },
+          {
+            "id": "phon16-stereophonic-2",
+            "kind": "connector",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "gloss": "links the word parts",
+            "displayRange": {
+              "start": 5,
+              "end": 6
+            }
+          },
+          {
+            "id": "phon16-stereophonic-3",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phon",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 6,
+              "end": 10
+            }
+          },
+          {
+            "id": "phon16-stereophonic-4",
+            "kind": "suffix",
+            "sourceText": "ic",
+            "surfaceText": "ic",
+            "gloss": "relating to",
+            "displayRange": {
+              "start": 10,
+              "end": 12
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-stereophonic-1",
+            "beforePartId": "phon16-stereophonic-2",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-stereophonic-2",
+            "beforePartId": "phon16-stereophonic-3",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-stereophonic-3",
+            "beforePartId": "phon16-stereophonic-4",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [],
+        "transformationNotes": "No source-to-surface spelling change in this proposal. Exact written parts concatenate without alteration.",
+        "wordSum": "stere + o + phon + ic \u2192 stereophonic",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nSTERE is proposed as the bound lexical solid stem, from Greek stereos, with a three-dimensional sense extension. Stere+o is a specific teaching decomposition of stereo-, not an automatically productive connector rule. The whole word means spatial sound reproduction, not literally solid sound. Selected five-syllable British pronunciation; other British variants exist.\n\nEvery typed part: stere [root: solid; three-dimensional] + o [connector: links the word parts] + phon [root: Sound, voice] + ic [suffix: relating to].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-stereophonic-3 has exact source phon, surface phon. exact_source_and_surface_form. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02ccster.i.\u0259\u02c8f\u0252n.\u026ak/; 5 spoken syllables; primary 4; secondary 1; written spoken divisions ster\u00b7e\u00b7o\u00b7phon\u00b7ic; standalone schwa true. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands lower_secondary / low / high (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nSources: https://www.collinsdictionary.com/dictionary/english/stereophonic | https://www.collinsdictionary.com/dictionary/english/stereo | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-stereophonic",
+            "definition": "Using separate sound channels to make recorded sound seem to come from different places.",
+            "partOfSpeech": "adjective",
+            "pronunciationId": "phon16-stereophonic-uk",
+            "dictationSentence": "The speakers produce stereophonic sound.",
+            "dictationTargetTokenIndex": 3
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-stereophonic-uk",
+            "ipa": "/\u02ccster.i.\u0259\u02c8f\u0252n.\u026ak/",
+            "spokenSyllableCount": 5,
+            "stressPattern": "secondary-unstressed-unstressed-primary-unstressed"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "symphony",
+      "definition": "A long piece of music written for an orchestra, usually in several sections.",
+      "dictationSentence": "The orchestra played a symphony.",
+      "dictationTargetTokenIndex": 4,
+      "canonicalMorphology": {
+        "rawSegmentation": "sym + phon + y \u2192 symphony",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-symphony-1",
+            "kind": "prefix",
+            "sourceText": "sym",
+            "surfaceText": "sym",
+            "gloss": "together",
+            "displayRange": {
+              "start": 0,
+              "end": 3
+            }
+          },
+          {
+            "id": "phon16-symphony-2",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phon",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 3,
+              "end": 7
+            }
+          },
+          {
+            "id": "phon16-symphony-3",
+            "kind": "suffix",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "gloss": "noun-forming",
+            "displayRange": {
+              "start": 7,
+              "end": 8
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-symphony-1",
+            "beforePartId": "phon16-symphony-2",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-symphony-2",
+            "beforePartId": "phon16-symphony-3",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [],
+        "transformationNotes": "No source-to-surface spelling change in this proposal. Exact written parts concatenate without alteration.",
+        "wordSum": "sym + phon + y \u2192 symphony",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nUse the exact written SYM prefix; its historical relation to SYN is noted without inventing a current spelling transformation. Modern orchestra composition meaning is retained. PHON+y is a teaching proposal for the historical ending, not a literal definition of every sound together.\n\nEvery typed part: sym [prefix: together] + phon [root: Sound, voice] + y [suffix: noun-forming].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-symphony-2 has exact source phon, surface phon. exact_source_and_surface_form. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02c8s\u026am.f\u0259.ni/; 3 spoken syllables; primary 1; secondary none; written spoken divisions sym\u00b7pho\u00b7ny; standalone schwa true. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands upper_primary / medium / high (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nSources: https://www.collinsdictionary.com/dictionary/english/symphony | https://www.collinsdictionary.com/dictionary/english/sym | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-symphony",
+            "definition": "A long piece of music written for an orchestra, usually in several sections.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-symphony-uk",
+            "dictationSentence": "The orchestra played a symphony.",
+            "dictationTargetTokenIndex": 4
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-symphony-uk",
+            "ipa": "/\u02c8s\u026am.f\u0259.ni/",
+            "spokenSyllableCount": 3,
+            "stressPattern": "primary-unstressed-unstressed"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "telephone",
+      "definition": "A device that lets people talk to each other from different places.",
+      "dictationSentence": "We used the telephone during our lesson.",
+      "dictationTargetTokenIndex": 3,
+      "canonicalMorphology": {
+        "rawSegmentation": "tele + phon \u2192 telephone",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-telephone-1",
+            "kind": "prefix",
+            "sourceText": "tele",
+            "surfaceText": "tele",
+            "gloss": "Far, at a distance",
+            "displayRange": {
+              "start": 0,
+              "end": 4
+            }
+          },
+          {
+            "id": "phon16-telephone-2",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phone",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 4,
+              "end": 9
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-telephone-1",
+            "beforePartId": "phon16-telephone-2",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [
+          {
+            "type": "historical_written_form_variant",
+            "sourcePartId": "phon16-telephone-2",
+            "sourceText": "phon",
+            "surfaceText": "phone",
+            "explanation": "PROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required."
+          }
+        ],
+        "transformationNotes": "PROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required.",
+        "wordSum": "tele + phon \u2192 telephone",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nPreserve saved definition, sentence, target, bands and written divisions. Replace the old base-typed tele+phon analysis only as an explicit proposed correction: TELE is prefix; PHON is root with written surface PHONE. The E is a spelling ending without meaning, not a suffix. Normalize old malformed IPA /t\u02c8\u025bl\u026af\u02cc\u0259\u028an/; keep selected first-primary/third-secondary stress. Propose has_schwa=false because /\u0259\u028a/ is a diphthong. No TELE root-family assignment. Exact PHON\u2192PHONE variant/ancestry still needs review.\n\nEvery typed part: tele [prefix: Far, at a distance] + phon \u2192 phone [root: Sound, voice].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-telephone-2 has exact source phon, surface phone. proposed_exact_variant_requires_reviewed_ancestry_or_form_support. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02c8tel.\u026a\u02ccf\u0259\u028an/; 3 spoken syllables; primary 1; secondary 3; written spoken divisions tel\u00b7e\u00b7phone; standalone schwa false. Saved written divisions preserved. /\u0259\u028a/ alone does not count as schwa.\n\nBands early_primary / high / medium (saved unchanged).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nPROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required.\n\nSources: https://www.collinsdictionary.com/dictionary/english/telephone | https://www.collinsdictionary.com/dictionary/english/tele | https://www.collinsdictionary.com/dictionary/english/phone | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-telephone",
+            "definition": "A device that lets people talk to each other from different places.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-telephone-uk",
+            "dictationSentence": "We used the telephone during our lesson.",
+            "dictationTargetTokenIndex": 3
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-telephone-uk",
+            "ipa": "/\u02c8tel.\u026a\u02ccf\u0259\u028an/",
+            "spokenSyllableCount": 3,
+            "stressPattern": "primary-unstressed-secondary"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "xylophone",
+      "definition": "A musical instrument with wooden bars that you strike with small beaters.",
+      "dictationSentence": "She played a tune on the xylophone.",
+      "dictationTargetTokenIndex": 6,
+      "canonicalMorphology": {
+        "rawSegmentation": "xyl + o + phon \u2192 xylophone",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-xylophone-1",
+            "kind": "root",
+            "sourceText": "xyl",
+            "surfaceText": "xyl",
+            "gloss": "wood",
+            "displayRange": {
+              "start": 0,
+              "end": 3
+            }
+          },
+          {
+            "id": "phon16-xylophone-2",
+            "kind": "connector",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "gloss": "links the word parts",
+            "displayRange": {
+              "start": 3,
+              "end": 4
+            }
+          },
+          {
+            "id": "phon16-xylophone-3",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phone",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 4,
+              "end": 9
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-xylophone-1",
+            "beforePartId": "phon16-xylophone-2",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-xylophone-2",
+            "beforePartId": "phon16-xylophone-3",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [
+          {
+            "type": "historical_written_form_variant",
+            "sourcePartId": "phon16-xylophone-3",
+            "sourceText": "phon",
+            "surfaceText": "phone",
+            "explanation": "PROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required."
+          }
+        ],
+        "transformationNotes": "PROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required.",
+        "wordSum": "xyl + o + phon \u2192 xylophone",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nXYL is a proposed bound Greek lexical wood stem from xulon; xyl+o splits the evidenced xylo- combining form. It is not automatically a prefix. PHON\u2192PHONE carries the non-meaningful final written E, requiring exact reviewed variant/ancestry support.\n\nEvery typed part: xyl [root: wood] + o [connector: links the word parts] + phon \u2192 phone [root: Sound, voice].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-xylophone-3 has exact source phon, surface phone. proposed_exact_variant_requires_reviewed_ancestry_or_form_support. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02c8za\u026a.l\u0259\u02ccf\u0259\u028an/; 3 spoken syllables; primary 1; secondary 3; written spoken divisions xy\u00b7lo\u00b7phone; standalone schwa true. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands middle_primary / medium / high (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nPROPOSED, UNAPPROVED: source root PHON is represented by exact written surface PHONE. Final E is a non-meaningful written ending, not an E morpheme, suffix or connector. This is a recorded form relationship, not a general productive add-E rule. Exact reviewed authority/ancestry is still required.\n\nSources: https://www.collinsdictionary.com/dictionary/english/xylophone | https://www.collinsdictionary.com/dictionary/english/xylo | https://www.collinsdictionary.com/dictionary/english/phone | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-xylophone",
+            "definition": "A musical instrument with wooden bars that you strike with small beaters.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-xylophone-uk",
+            "dictationSentence": "She played a tune on the xylophone.",
+            "dictationTargetTokenIndex": 6
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-xylophone-uk",
+            "ipa": "/\u02c8za\u026a.l\u0259\u02ccf\u0259\u028an/",
+            "spokenSyllableCount": 3,
+            "stressPattern": "primary-unstressed-secondary"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "phoneme",
+      "definition": "A speech-sound unit that can distinguish one word from another, such as p and b in pat and bat.",
+      "dictationSentence": "Changing one phoneme can change a word.",
+      "dictationTargetTokenIndex": 2,
+      "canonicalMorphology": {
+        "rawSegmentation": "phon + eme \u2192 phoneme",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-phoneme-1",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phon",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 0,
+              "end": 4
+            }
+          },
+          {
+            "id": "phon16-phoneme-2",
+            "kind": "suffix",
+            "sourceText": "eme",
+            "surfaceText": "eme",
+            "gloss": "a distinctive unit of language",
+            "displayRange": {
+              "start": 4,
+              "end": 7
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-phoneme-1",
+            "beforePartId": "phon16-phoneme-2",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [],
+        "transformationNotes": "No source-to-surface spelling change in this proposal. Exact written parts concatenate without alteration.",
+        "wordSum": "phon + eme \u2192 phoneme",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nPHON+EME is a transparent modern teaching/back-analysis proposal. Historically the word came through French from Greek ph\u014dn\u0113ma; the linguistic suffix -eme was abstracted from phoneme, so do not claim phoneme was historically built by adding an already productive English suffix. /\u0259\u028a/ is a diphthong and gives no standalone schwa in the selected pronunciation.\n\nEvery typed part: phon [root: Sound, voice] + eme [suffix: a distinctive unit of language].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-phoneme-1 has exact source phon, surface phon. exact_source_and_surface_form. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02c8f\u0259\u028a.ni\u02d0m/; 2 spoken syllables; primary 1; secondary none; written spoken divisions pho\u00b7neme; standalone schwa false. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands middle_primary / medium / high (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nSources: https://www.collinsdictionary.com/dictionary/english/phoneme | https://www.collinsdictionary.com/dictionary/english/eme | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-phoneme",
+            "definition": "A speech-sound unit that can distinguish one word from another, such as p and b in pat and bat.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-phoneme-uk",
+            "dictationSentence": "Changing one phoneme can change a word.",
+            "dictationTargetTokenIndex": 2
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-phoneme-uk",
+            "ipa": "/\u02c8f\u0259\u028a.ni\u02d0m/",
+            "spokenSyllableCount": 2,
+            "stressPattern": "primary-unstressed"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "phonics",
+      "definition": "A way of learning to read by linking letters with the sounds they represent.",
+      "dictationSentence": "We practise phonics at school.",
+      "dictationTargetTokenIndex": 2,
+      "canonicalMorphology": {
+        "rawSegmentation": "phon + ics \u2192 phonics",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-phonics-1",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phon",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 0,
+              "end": 4
+            }
+          },
+          {
+            "id": "phon16-phonics-2",
+            "kind": "suffix",
+            "sourceText": "ics",
+            "surfaceText": "ics",
+            "gloss": "a field of study or practice",
+            "displayRange": {
+              "start": 4,
+              "end": 7
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-phonics-1",
+            "beforePartId": "phon16-phonics-2",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [],
+        "transformationNotes": "No source-to-surface spelling change in this proposal. Exact written parts concatenate without alteration.",
+        "wordSum": "phon + ics \u2192 phonics",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nThe revised proposal treats ICS as one field/practice suffix; phonics is singular in this reading-method sense. This replaces the earlier phon+ic+s primary proposal; the separated analysis remains an alternative history, not a simultaneous approved sum.\n\nEvery typed part: phon [root: Sound, voice] + ics [suffix: a field of study or practice].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-phonics-1 has exact source phon, surface phon. exact_source_and_surface_form. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02c8f\u0252n.\u026aks/; 2 spoken syllables; primary 1; secondary none; written spoken divisions pho\u00b7nics; standalone schwa false. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands early_primary / medium / medium (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nSources: https://www.collinsdictionary.com/dictionary/english/phonics | https://www.collinsdictionary.com/dictionary/english/ics | https://www.collinsdictionary.com/dictionary/english/phonic | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-phonics",
+            "definition": "A way of learning to read by linking letters with the sounds they represent.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-phonics-uk",
+            "dictationSentence": "We practise phonics at school.",
+            "dictationTargetTokenIndex": 2
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-phonics-uk",
+            "ipa": "/\u02c8f\u0252n.\u026aks/",
+            "spokenSyllableCount": 2,
+            "stressPattern": "primary-unstressed"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "phonogram",
+      "definition": "A written letter or group of letters that represents a speech sound or syllable.",
+      "dictationSentence": "The letters sh form a phonogram.",
+      "dictationTargetTokenIndex": 5,
+      "canonicalMorphology": {
+        "rawSegmentation": "phon + o + gram \u2192 phonogram",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-phonogram-1",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phon",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 0,
+              "end": 4
+            }
+          },
+          {
+            "id": "phon16-phonogram-2",
+            "kind": "connector",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "gloss": "links the word parts",
+            "displayRange": {
+              "start": 4,
+              "end": 5
+            }
+          },
+          {
+            "id": "phon16-phonogram-3",
+            "kind": "root",
+            "sourceText": "gram",
+            "surfaceText": "gram",
+            "gloss": "written record",
+            "displayRange": {
+              "start": 5,
+              "end": 9
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-phonogram-1",
+            "beforePartId": "phon16-phonogram-2",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-phonogram-2",
+            "beforePartId": "phon16-phonogram-3",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [],
+        "transformationNotes": "No source-to-surface spelling change in this proposal. Exact written parts concatenate without alteration.",
+        "wordSum": "phon + o + gram \u2192 phonogram",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nThe selected sense is a written sound symbol, not a recording. PHON+O+GRAM is a specific combining-form teaching proposal. GRAM is a separate exact root/combining-form authority proposal and is not silently aliased to GRAPH. No automatic GRAM family assignment.\n\nEvery typed part: phon [root: Sound, voice] + o [connector: links the word parts] + gram [root: written record].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-phonogram-1 has exact source phon, surface phon. exact_source_and_surface_form. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02c8f\u0259\u028a.n\u0259\u02cc\u0261r\u00e6m/; 3 spoken syllables; primary 1; secondary 3; written spoken divisions pho\u00b7no\u00b7gram; standalone schwa true. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands upper_primary / low / high (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nSources: https://www.collinsdictionary.com/dictionary/english/phonogram | https://www.collinsdictionary.com/dictionary/english/phono | https://www.collinsdictionary.com/dictionary/english/gram | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-phonogram",
+            "definition": "A written letter or group of letters that represents a speech sound or syllable.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-phonogram-uk",
+            "dictationSentence": "The letters sh form a phonogram.",
+            "dictationTargetTokenIndex": 5
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-phonogram-uk",
+            "ipa": "/\u02c8f\u0259\u028a.n\u0259\u02cc\u0261r\u00e6m/",
+            "spokenSyllableCount": 3,
+            "stressPattern": "primary-unstressed-secondary"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "phonograph",
+      "definition": "An early machine that recorded sound and played it back from a grooved cylinder.",
+      "dictationSentence": "The museum displayed an old phonograph.",
+      "dictationTargetTokenIndex": 5,
+      "canonicalMorphology": {
+        "rawSegmentation": "phon + o + graph \u2192 phonograph",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-phonograph-1",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phon",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 0,
+              "end": 4
+            }
+          },
+          {
+            "id": "phon16-phonograph-2",
+            "kind": "connector",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "gloss": "links the word parts",
+            "displayRange": {
+              "start": 4,
+              "end": 5
+            }
+          },
+          {
+            "id": "phon16-phonograph-3",
+            "kind": "root",
+            "sourceText": "graph",
+            "surfaceText": "graph",
+            "gloss": "To write, draw or record",
+            "displayRange": {
+              "start": 5,
+              "end": 10
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-phonograph-1",
+            "beforePartId": "phon16-phonograph-2",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-phonograph-2",
+            "beforePartId": "phon16-phonograph-3",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [],
+        "transformationNotes": "No source-to-surface spelling change in this proposal. Exact written parts concatenate without alteration.",
+        "wordSum": "phon + o + graph \u2192 phonograph",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nThe selected British historical machine sense is explicitly a cylinder recorder/player. Retain the approved GRAPH gloss To write, draw or record; do not redefine GRAPH as device. The whole definition supplies the machine meaning. Proposed secondary GRAPH link still requires exact word/component review; no automatic assignment. Selected British long-a pronunciation; short-a variant is also documented.\n\nEvery typed part: phon [root: Sound, voice] + o [connector: links the word parts] + graph [root: To write, draw or record].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-phonograph-1 has exact source phon, surface phon. exact_source_and_surface_form. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /\u02c8f\u0259\u028a.n\u0259\u02cc\u0261r\u0251\u02d0f/; 3 spoken syllables; primary 1; secondary 3; written spoken divisions pho\u00b7no\u00b7graph; standalone schwa true. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands upper_primary / low / high (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nSources: https://www.collinsdictionary.com/dictionary/english/phonograph | https://www.collinsdictionary.com/dictionary/english/phono | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-phonograph",
+            "definition": "An early machine that recorded sound and played it back from a grooved cylinder.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-phonograph-uk",
+            "dictationSentence": "The museum displayed an old phonograph.",
+            "dictationTargetTokenIndex": 5
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-phonograph-uk",
+            "ipa": "/\u02c8f\u0259\u028a.n\u0259\u02cc\u0261r\u0251\u02d0f/",
+            "spokenSyllableCount": 3,
+            "stressPattern": "primary-unstressed-secondary"
+          }
+        ]
+      }
+    },
+    {
+      "displayWord": "phonology",
+      "definition": "The study of how speech sounds are organised and used in a language.",
+      "dictationSentence": "We study speech sounds in phonology.",
+      "dictationTargetTokenIndex": 5,
+      "canonicalMorphology": {
+        "rawSegmentation": "phon + o + log + y \u2192 phonology",
+        "rawPartOfSpeech": "noun",
+        "parts": [
+          {
+            "id": "phon16-phonology-1",
+            "kind": "root",
+            "sourceText": "phon",
+            "surfaceText": "phon",
+            "gloss": "Sound, voice",
+            "displayRange": {
+              "start": 0,
+              "end": 4
+            }
+          },
+          {
+            "id": "phon16-phonology-2",
+            "kind": "connector",
+            "sourceText": "o",
+            "surfaceText": "o",
+            "gloss": "links the word parts",
+            "displayRange": {
+              "start": 4,
+              "end": 5
+            }
+          },
+          {
+            "id": "phon16-phonology-3",
+            "kind": "root",
+            "sourceText": "log",
+            "surfaceText": "log",
+            "gloss": "Reasoning or study of",
+            "displayRange": {
+              "start": 5,
+              "end": 8
+            }
+          },
+          {
+            "id": "phon16-phonology-4",
+            "kind": "suffix",
+            "sourceText": "y",
+            "surfaceText": "y",
+            "gloss": "noun-forming",
+            "displayRange": {
+              "start": 8,
+              "end": 9
+            }
+          }
+        ],
+        "featureKeys": [],
+        "joins": [
+          {
+            "afterPartId": "phon16-phonology-1",
+            "beforePartId": "phon16-phonology-2",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-phonology-2",
+            "beforePartId": "phon16-phonology-3",
+            "joinType": "none"
+          },
+          {
+            "afterPartId": "phon16-phonology-3",
+            "beforePartId": "phon16-phonology-4",
+            "joinType": "none"
+          }
+        ],
+        "transformations": [],
+        "transformationNotes": "No source-to-surface spelling change in this proposal. Exact written parts concatenate without alteration.",
+        "wordSum": "phon + o + log + y \u2192 phonology",
+        "analysisStatus": "in_review",
+        "reviewNotes": "LOCAL APPROVAL PACK ONLY \u2014 all new facts and relationships UNAPPROVED. Expanded 16-word set; replaces earlier six-word proposal in preparation only. No manager draft upload, canonical mutation, approval, family/skill assignment or publication.\n\nRetain approved LOG teaching meaning Reasoning or study of and shared Y noun-forming. PHON+O+LOG+Y is the proposed fuller teaching structure behind dictionary phono-+-logy. Spoken syllables do not define morpheme boundaries. Proposed secondary LOG component link still needs word-level review; no new LOG meaning or automatic assignment.\n\nEvery typed part: phon [root: Sound, voice] + o [connector: links the word parts] + log [root: Reasoning or study of] + y [suffix: noun-forming].\n\nPHON family phon_bound_root_base_family@3; existing root means Sound, voice. This word's proposed component phon16-phonology-1 has exact source phon, surface phon. exact_source_and_surface_form. No reviewed alias or runtime readiness is asserted. Proposed Greek skill D4_MOR_ROOTS_COMMON_GREEK_ROOTS; actual requestedSkillKeys remains empty.\n\nBritish IPA /f\u0259\u02c8n\u0252l.\u0259.d\u0292i/; 4 spoken syllables; primary 2; secondary none; written spoken divisions pho\u00b7nol\u00b7o\u00b7gy; standalone schwa true. Written divisions are editorial proposals guided by spoken count, not claimed verbatim dictionary syllabifications. /\u0259\u028a/ alone does not count as schwa.\n\nBands lower_secondary / low / high (editorial proposals, not corpus frequency measurements).\n\nMorphology categories/specific connector decompositions are proposals; no blanket vowel-ending connector rule. Final E never has a separate morpheme/gloss. ET never becomes a connector. Y always uses noun-forming. GRAPH remains To write, draw or record; LOG remains Reasoning or study of.\n\nSources: https://www.collinsdictionary.com/dictionary/english/phonology | https://www.collinsdictionary.com/dictionary/english/phono | https://www.collinsdictionary.com/dictionary/english/logy | https://www.collinsdictionary.com/dictionary/english/phono"
+      },
+      "senseSet": {
+        "senses": [
+          {
+            "id": "phon16-phonology",
+            "definition": "The study of how speech sounds are organised and used in a language.",
+            "partOfSpeech": "noun",
+            "pronunciationId": "phon16-phonology-uk",
+            "dictationSentence": "We study speech sounds in phonology.",
+            "dictationTargetTokenIndex": 5
+          }
+        ],
+        "pronunciations": [
+          {
+            "id": "phon16-phonology-uk",
+            "ipa": "/f\u0259\u02c8n\u0252l.\u0259.d\u0292i/",
+            "spokenSyllableCount": 4,
+            "stressPattern": "unstressed-primary-unstressed-unstressed"
+          }
+        ]
+      }
+    }
+  ]
+}

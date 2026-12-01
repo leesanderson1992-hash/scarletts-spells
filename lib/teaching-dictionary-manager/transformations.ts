@@ -7,6 +7,7 @@ export const TRANSFORMATION_OPTIONS = [
   { type: "change_final_f_to_v", label: "Change final f to v" },
   { type: "change_final_fe_to_v", label: "Change final fe to v" },
   { type: "contraction", label: "Contraction" },
+  { type: "historical_written_form_variant", label: "Reviewed PHON → PHONE form" },
   { type: "other_reviewed_change", label: "Other reviewed change" },
 ] as const;
 export const AUTO_TRANSFORMATION = "Auto (from spelling)";
@@ -28,6 +29,7 @@ function result(type: string, source: string) {
     case "change_final_f_to_v": return source.endsWith("f") ? source.slice(0, -1) + "v" : null;
     case "change_final_fe_to_v": return source.endsWith("fe") ? source.slice(0, -2) + "v" : null;
     case "contraction": return contractedForms[source.toLowerCase()] ?? null;
+    case "historical_written_form_variant": return source === "phon" ? "phone" : null;
     default: return null;
   }
 }

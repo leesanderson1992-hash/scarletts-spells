@@ -1,3 +1,4 @@
+import { greekRootWrittenFormValid, type GreekRootWrittenFormFact } from './greek-root-written-form';
 import { greekAncestryPath, greekRootAncestryValid, type GreekRootAncestryFact } from './greek-root-ancestry';
 import { fingerprintSnapshotValue, canonicalSnapshotJson } from "@/lib/adle/composable-lesson/canonical-fingerprint";
 import { selectableLearningItems, type LearningItemFact } from "@/lib/adle/learning-items";
@@ -17,6 +18,7 @@ export interface GreekRootFamilyFact {
 }
 export interface GreekRootWordFact {
   rootAncestry?: GreekRootAncestryFact[];
+  rootWrittenForms?: GreekRootWrittenFormFact[];
   canonicalWordId: string; spelling: string; dialect: "en-GB"; rowStatus: "active";
   senseId: string; pronunciationId: string; definition: string; partOfSpeech: string;
   ipa: string; spokenSyllableCount: number; stressPattern: string;
@@ -46,7 +48,7 @@ export function greekFactFingerprint(value: { sourceFingerprint: string }) { con
 export function greekWordBlocker(word: GreekRootWordFact, family: GreekRootFamilyFact, binding: GreekRootRosterBinding): string | null {
   try {
     if (!exact(family, ["familyKey","revision","rootWordId","rootSenseId","root","meaning","origin","baseKind","microSkillKey","reviewStatus","approvalRef","sourceFingerprint"]) || family.baseKind !== "bound_root" || family.microSkillKey !== GREEK_ROOT_SKILL || !/^(Ancient |Classical )?Greek( via .+)?$/i.test(family.origin) || family.reviewStatus !== "approved" || !greekUuid(family.rootWordId) || !text(family.familyKey) || !text(family.rootSenseId) || !Number.isSafeInteger(family.revision) || family.revision < 1 || !text(family.root) || !text(family.meaning) || !text(family.approvalRef) || greekFactFingerprint(family) !== family.sourceFingerprint) return "greek_family_authority_invalid";
-    if (!exact(word, ["canonicalWordId","spelling","dialect","rowStatus","senseId","pronunciationId","definition","partOfSpeech","ipa","spokenSyllableCount","stressPattern","sentence","targetTokenIndex","morphologyId","wordSum","parts","joins","transformations","memberships","reviewStatus","reviewedAt","approvalRef","sourceFingerprint",...(word.rootAncestry ? ["rootAncestry"] : [])]) || !greekUuid(word.canonicalWordId) || !greekUuid(word.morphologyId) || word.dialect !== "en-GB" || word.rowStatus !== "active" || word.reviewStatus !== "approved_for_first_exposure" || !text(word.approvalRef) || !text(word.reviewedAt) || !Number.isFinite(Date.parse(word.reviewedAt)) || greekFactFingerprint(word) !== word.sourceFingerprint) return "greek_word_authority_invalid";
+    if (!exact(word, ["canonicalWordId","spelling","dialect","rowStatus","senseId","pronunciationId","definition","partOfSpeech","ipa","spokenSyllableCount","stressPattern","sentence","targetTokenIndex","morphologyId","wordSum","parts","joins","transformations","memberships","reviewStatus","reviewedAt","approvalRef","sourceFingerprint",...(word.rootAncestry ? ["rootAncestry"] : []),...(word.rootWrittenForms ? ["rootWrittenForms"] : [])]) || !greekUuid(word.canonicalWordId) || !greekUuid(word.morphologyId) || word.dialect !== "en-GB" || word.rowStatus !== "active" || word.reviewStatus !== "approved_for_first_exposure" || !text(word.approvalRef) || !text(word.reviewedAt) || !Number.isFinite(Date.parse(word.reviewedAt)) || greekFactFingerprint(word) !== word.sourceFingerprint) return "greek_word_authority_invalid";
     if (word.partOfSpeech === "root" || word.canonicalWordId === family.rootWordId && word.senseId === family.rootSenseId) return "root_support_not_spelling_target";
     if (![word.senseId, word.pronunciationId, word.definition, word.partOfSpeech, word.ipa, word.stressPattern, word.wordSum].every(text) || !Number.isSafeInteger(word.spokenSyllableCount) || word.spokenSyllableCount < 1 || word.spokenSyllableCount > 20) return "greek_word_facts_incomplete";
     if (!exact(binding, ["canonicalWordId","senseId","familyKey","componentPartId"]) || binding.canonicalWordId !== word.canonicalWordId || binding.senseId !== word.senseId || binding.familyKey !== family.familyKey || !text(binding.componentPartId)) return "greek_roster_binding_invalid";
@@ -64,7 +66,9 @@ export function greekWordBlocker(word: GreekRootWordFact, family: GreekRootFamil
     const nestedRoot=nested.length===1&&greekRootAncestryValid(nested[0],word,family);
     const blocker = latinRootMorphologyBlocker({ spelling: word.spelling, root: family.root, componentPartId: binding.componentPartId, parts: word.parts, joins: word.joins, transformations: word.transformations });
     if (blocker && !(blocker==="reviewed_root_component_mismatch"&&nestedRoot)) return blocker;
-    if (word.transformations.length || word.parts.some(p => p.sourceText !== p.surfaceText)) return "greek_pilot_unapproved_spelling_transformation";
+    const writtenForms=word.rootWrittenForms??[];
+    if(word.rootWrittenForms&&(!Array.isArray(writtenForms)||writtenForms.length!==1||!greekRootWrittenFormValid(writtenForms[0],word,family)||writtenForms[0].componentPartId!==binding.componentPartId))return "greek_root_written_form_invalid";
+    if ((word.transformations.length || word.parts.some(p => p.sourceText !== p.surfaceText)) && writtenForms.length!==1) return "greek_pilot_unapproved_spelling_transformation";
     if (word.wordSum !== `${word.parts.map(p => p.sourceText).join(" + ")} → ${word.spelling}`) return "greek_shared_word_sum_mismatch";
     const tokens = word.sentence.match(/[\p{L}]+(?:['’ʼ-][\p{L}]+)*/gu) ?? [];
     if (!Number.isSafeInteger(word.targetTokenIndex) || tokens[word.targetTokenIndex]?.toLowerCase() !== word.spelling.toLowerCase() || tokens.filter(t => t.toLowerCase() === word.spelling).length !== 1) return "greek_sentence_target_invalid";
