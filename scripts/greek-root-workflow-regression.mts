@@ -1,3 +1,4 @@
+import {spellRootOptions} from "../lib/adle/morphology/latin-root-spell-ingredients";
 import assert from "node:assert/strict";
 import ExcelJS from "exceljs";
 import {buildReviewWorkbook,readReviewWorkbook} from "../lib/teaching-dictionary-manager/review-workbook";
@@ -37,7 +38,7 @@ sheet.spliceColumns(column("Dictionary spoken syllable divisions"),1);const old=
 const blank=new ExcelJS.Workbook();await blank.xlsx.load(await buildReviewWorkbook({...data,bundles:[]}) as unknown as ExcelJS.Buffer);assert.equal(blank.getWorksheet("Words to review")!.getRow(4).getCell(column("Part 1 meaning")).dataValidation.type,"list");
 const item:LearningItemFact={learningItemId:uuid(80),childId:uuid(70),canonicalWordId:words[0].canonicalWordId,microSkillKey:skill,itemStatus:"pending",sourceKind:"verified_misspelling",sourceRef:"synthetic:greek-workflow",sourceAttemptText:null,reteachPriority:false,ejectedOn:null,intakeOn:"2026-12-02",rowStatus:"active"};
 const lesson=prepareCanonicalLatinRootLesson({microSkillKey:skill,childId:item.childId,assignmentKey:"synthetic-greek-proof",families:[family],words,learningItems:[item],allowedFamilyKeys:new Set([family.familyKey])});
-assert.equal(lesson.status,"ready");if(lesson.status!=="ready")throw Error("Expected a Greek lesson.");assert(validateCanonicalLatinRootLesson(lesson.lesson));assert.equal(lesson.lesson.microSkillKey,skill);
+assert.equal(lesson.status,"ready");if(lesson.status!=="ready")throw Error("Expected a Greek lesson.");assert(validateCanonicalLatinRootLesson(lesson.lesson));assert.deepEqual(spellRootOptions(lesson.lesson.content.families),[{root:"graph",meaning:family.meaning}],"Greek creative choices cannot borrow Latin roots.");assert.equal(lesson.lesson.microSkillKey,skill);
 const forged=structuredClone(lesson.lesson);forged.microSkillKey=latin;assert(!validateCanonicalLatinRootLesson(forged));
 const teaching=latinRootTeachingAuthority(skill);assert(teaching.pages.every(page=>!JSON.stringify(page).includes("Latin")));assert(latinRootTeachingAuthoritySupported(teaching,skill));assert(!latinRootTeachingAuthoritySupported(teaching,latin));
 const pkg=buildLatinRootReleasePackage({microSkillKey:skill,releaseKey:"synthetic-greek",approvalRefs:["Synthetic regression only"],families:[family],words,selectionMode:"reviewed_subset",reviewEnvironment:"staging",teachingSenseBindings:Object.fromEntries(words.map(w=>[w.canonicalWordId,w.senseId]))});assert.equal(pkg.manifest.microSkills[0].microSkillKey,skill);assert.equal(fingerprintSnapshotValue(latinRootTeachingAuthority()),fingerprintSnapshotValue(latinRootTeachingAuthority(latin)));

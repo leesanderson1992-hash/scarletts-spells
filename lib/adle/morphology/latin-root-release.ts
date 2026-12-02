@@ -16,7 +16,7 @@ export function latinRootTeachingAuthority(skill:RootReviewSkill=DEFAULT_ROOT_SK
   return { pages: latinRootTeachingPages({ id: "shared", families: [] },rootWorkflow(skill).language).pages,
     guide: skill===DEFAULT_ROOT_SKILL?LATIN_ROOT_INTRO_GUIDE:GREEK_ROOT_INTRO_GUIDE, wordCount: [5, 6], familyCount: [1, 2],
     reflectionPrompt: rootReflectionPrompt(skill),
-    creativeEndings: ["o", "os", "is", "um"], wordPartSupport:["reviewed_spelling_changes","connectors","multiple_roots","root_and_base"], version: "latin_root_word_lab:morphology_v2" };
+    creativeEndings: ["o", "os", "is", "um"], ...(skill!==DEFAULT_ROOT_SKILL?{creativeRootSource:"published_families_only"}:{}), wordPartSupport:["reviewed_spelling_changes","connectors","multiple_roots","root_and_base"], version: "latin_root_word_lab:morphology_v2" };
 }
 /** The renderer also supports the exact earlier template while a pool is being upgraded. */
 export function latinRootTeachingAuthoritySupported(value: unknown,skill:RootReviewSkill=DEFAULT_ROOT_SKILL): boolean {

@@ -71,12 +71,12 @@ export function loadLatinRootBulkReview(db:Db,associationWordId?:string,skill:Ro
 /** Blank imports need catalogue choices, not every word's full review history. */
 export async function blankRootWorkbookData(db:Db,skill:RootReviewSkill){
  const [roots,affixChoices]=await Promise.all([
-  db.from("teaching_dictionary_root_skill_families").select("family_key,root_text").eq("micro_skill_key",skill),loadWorkbookAffixChoices(db),
+  db.from("teaching_dictionary_root_skill_families").select("family_key,root_text,revision").eq("micro_skill_key",skill),loadWorkbookAffixChoices(db),
  ]);
  if(roots.error)throw Error("Could not load root family choices.");
- const meanings=roots.data.length?await db.from("teaching_dictionary_families_with_current_meaning").select("family_key,base_meaning").in("family_key",roots.data.map(f=>f.family_key)).eq("is_current_family",true).eq("review_status","approved"):{data:[],error:null};
+ const meanings=roots.data.length?await db.from("teaching_dictionary_families_with_current_meaning").select("family_key,base_meaning,revision").in("family_key",roots.data.map(f=>f.family_key)).eq("is_current_family",true).eq("review_status","approved"):{data:[],error:null};
  if(meanings.error)throw Error("Could not read approved root meanings.");
- const families=new Map<string,string[]>();for(const root of roots.data){const meaning=meanings.data.find(f=>f.family_key===root.family_key)?.base_meaning;if(meaning)families.set(root.root_text,[...(families.get(root.root_text)??[]),`${root.root_text} — ${meaning} (${rootWorkflow(skill).language} root) | ${root.family_key}`]);}
+ const families=new Map<string,string[]>();for(const root of roots.data){const meaning=meanings.data.find(f=>f.family_key===root.family_key&&f.revision===root.revision)?.base_meaning;if(meaning)families.set(root.root_text,[...(families.get(root.root_text)??[]),`${root.root_text} — ${meaning} (${rootWorkflow(skill).language} root) | ${root.family_key}`]);}
  return {skill,title:rootWorkflow(skill).title,bundles:[] as MultiSenseCsvBundle[],notes:new Map<string,string>(),families,rootFamilyOptions:[...families.values()].flat(),affixChoices};
 }
 export async function latinRootWorkbookData(db:Db,skill:RootReviewSkill=DEFAULT_ROOT_SKILL){const review=await loadLatinRootBulkReview(db,undefined,skill);

@@ -8,6 +8,9 @@ const INGREDIENTS: SpellRootIngredient[] = [
   { root: "fect", meaning: "Make or do" },
 ];
 export function spellRootOptions(families: LatinRootLessonFamily[]): SpellRootIngredient[] {
-  const all = [...families.map(family => ({ root: family.root, meaning: family.meaning })), ...INGREDIENTS];
+  const greek = families[0]?.origin.startsWith("Greek");
+  // Greek choices are taken from its published families; Latin examples never
+  // become Greek teaching ingredients. Keep the existing Latin game unchanged.
+  const all = [...families.map(family => ({ root: family.root, meaning: family.meaning })), ...(greek ? [] : INGREDIENTS)];
   return all.filter((item, index) => all.findIndex(other => other.root === item.root) === index).slice(0, 5);
 }
