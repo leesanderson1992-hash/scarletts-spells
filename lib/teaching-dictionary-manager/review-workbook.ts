@@ -131,6 +131,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
         workbook.definedNames.add(`'Affix meanings'!$E$${row.number}:$${last}$${row.number}`,String(row.getCell(2).value));
       }
     }
+    workbook.definedNames.add(`'Affix meanings'!$A$2:$B$${Math.max(2,affixSheet.rowCount)}`,"ReviewedAffixMeaningLists");
     workbook.definedNames.add("'Affix meanings'!$A$2000", "NoAffixChoices");
   }
   const addDropdowns = (row: ExcelJS.Row) => {
@@ -139,7 +140,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
       const kind=`$${sheet.getColumn(`part_${index}_kind`).letter}${row.number}`;
       const source=`$${sheet.getColumn(`part_${index}_underlying_form`).letter}${row.number}`;
       row.getCell(`part_${index}_underlying_form`).dataValidation={type:"list",allowBlank:true,formulae:[`INDIRECT(IF(${kind}="prefix","ReviewedPrefixForms",IF(${kind}="suffix","ReviewedSuffixForms","NoAffixChoices")))`],showErrorMessage:false};
-      row.getCell(`part_${index}_meaning`).dataValidation={type:"list",allowBlank:true,formulae:[`INDIRECT(IFERROR(VLOOKUP(${kind}&":"&${source},'Affix meanings'!$A$2:$B$1999,2,FALSE),"NoAffixChoices"))`],showErrorMessage:false};
+      row.getCell(`part_${index}_meaning`).dataValidation={type:"list",allowBlank:true,formulae:[`INDIRECT(IFERROR(VLOOKUP(${kind}&":"&${source},ReviewedAffixMeaningLists,2,FALSE),"NoAffixChoices"))`],showErrorMessage:false};
       row.getCell(`part_${index}_meaning`).note="Choose a reviewed meaning for this affix and this word. A different reviewed meaning may be entered as text; do not use the whole word definition.";
     }
     // Preserve literal apostrophes and prevent Excel coercing editable word forms.

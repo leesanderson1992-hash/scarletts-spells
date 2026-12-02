@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import ExcelJS from "exceljs";
-import { latinRootWorkbookData, loadLatinRootBulkReview } from "../lib/teaching-dictionary-manager/latin-root-bulk-review";
+import { latinRootWorkbookData, loadLatinRootBulkReview,blankRootWorkbookData } from "../lib/teaching-dictionary-manager/latin-root-bulk-review";
 import { buildReviewWorkbook } from "../lib/teaching-dictionary-manager/review-workbook";
 import { LATIN_ROOT_REVIEW_SKILL } from "../lib/teaching-dictionary-manager/latin-root-review";
 
@@ -35,7 +35,8 @@ const tables:Record<string,Record<string,unknown>[]>={
  ].map(r=>({...r,row_status:"active",morphology_joins:[],morphology_transformations:[],raw_morpholex_pos:null})),
 };
 const baseline=JSON.stringify(tables);
-const db={from(table:string){let rows=tables[table]??[],single=false;const query={select:()=>query,eq:(k:string,v:unknown)=>{rows=rows.filter(r=>r[k]===v);return query;},is:(k:string,v:unknown)=>{rows=rows.filter(r=>r[k]===v);return query;},in:(k:string,v:unknown[])=>{rows=rows.filter(r=>v.includes(r[k]));return query;},order:()=>query,limit:(n:number)=>{rows=rows.slice(0,n);return query;},range:(a:number,b:number)=>{rows=rows.slice(a,b+1);return query;},maybeSingle:()=>{single=true;return query;},single:()=>{single=true;return query;},then:(resolve:(v:unknown)=>unknown)=>Promise.resolve({data:single?rows[0]??null:rows,error:null}).then(resolve)};return query;}} as unknown as Parameters<typeof latinRootWorkbookData>[0];
+const readTables:string[]=[];
+const db={from(table:string){readTables.push(table);let rows=tables[table]??[],single=false;const query={select:()=>query,eq:(k:string,v:unknown)=>{rows=rows.filter(r=>r[k]===v);return query;},is:(k:string,v:unknown)=>{rows=rows.filter(r=>r[k]===v);return query;},in:(k:string,v:unknown[])=>{rows=rows.filter(r=>v.includes(r[k]));return query;},order:()=>query,limit:(n:number)=>{rows=rows.slice(0,n);return query;},range:(a:number,b:number)=>{rows=rows.slice(a,b+1);return query;},maybeSingle:()=>{single=true;return query;},single:()=>{single=true;return query;},then:(resolve:(v:unknown)=>unknown)=>Promise.resolve({data:single?rows[0]??null:rows,error:null}).then(resolve)};return query;}} as unknown as Parameters<typeof latinRootWorkbookData>[0];
 const before=await loadLatinRootBulkReview(db);
 assert(before.rows.some(row=>row.word==="station"&&row.issues.some(issue=>issue.includes("Overview"))),"Unapproved assigned words must remain in review.");
 const exportData=await latinRootWorkbookData(db);
@@ -65,3 +66,5 @@ assert.equal(row("station").getCell(col("Part 1 meaning")).dataValidation.type,"
 assert(String(row("station").getCell(col("Part 1 meaning")).dataValidation.formulae?.[0]).includes("VLOOKUP"));
 assert.equal(sheet.getRow(9).getCell(col("Part 1 meaning")).dataValidation.type,"list","Blank rows retain dependent choices.");
 console.log("PASS: unapproved assigned words remain queued; blank rows retain affix choices and filtered meanings.");
+
+const blankStart=readTables.length;const blank=await blankRootWorkbookData(db,LATIN_ROOT_REVIEW_SKILL);assert.equal(blank.bundles.length,0);assert(blank.rootFamilyOptions.length>0);assert(!readTables.slice(blankStart).some(name=>/canonical_teaching_dictionary_words|reviewed_sense_sets|sense_morphology|membership/.test(name)),"Blank workbook cannot read word histories.");console.log("PASS: blank root templates load approved catalogues without reading word histories.");

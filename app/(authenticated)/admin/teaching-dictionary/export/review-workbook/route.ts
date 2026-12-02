@@ -2,7 +2,7 @@ import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-ro
 import {greekRootLessonWorkbookData} from "@/lib/teaching-dictionary-manager/greek-root-lesson-bulk-review";
 import {isLatinRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
-import {latinRootWorkbookData} from "@/lib/teaching-dictionary-manager/latin-root-bulk-review";
+import {latinRootWorkbookData,blankRootWorkbookData} from "@/lib/teaching-dictionary-manager/latin-root-bulk-review";
 import {latinRootExportGroup,latinRootExportBatch} from "@/lib/teaching-dictionary-manager/latin-root-review-groups";
 import { isSchwaWorkbookSkill } from "@/lib/teaching-dictionary-manager/weak-vowel-workbook";
 import { loadSchwaWorkbookFacts } from "@/lib/teaching-dictionary-manager/schwa-bulk-review";
@@ -54,7 +54,7 @@ export async function GET(request: Request) {
     return downloadWorkbook(bytes, `teaching-dictionary-blank-${skill}.xlsx`);
   }
   if(scope==="blank"&&isRootReviewSkill(skill)) {
-    const data=await latinRootWorkbookData(createServiceRoleClient(),skill);
+    const data=await blankRootWorkbookData(createServiceRoleClient(),skill);
     return downloadWorkbook(await buildReviewWorkbook({...data,bundles:[]}),`teaching-dictionary-blank-${skill}.xlsx`);
   }
   if (scope !== "review" && scope !== "pool")
