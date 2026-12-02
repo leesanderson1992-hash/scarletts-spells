@@ -45,6 +45,7 @@ try{
  await db.exec(poolSql.slice(poolSql.indexOf('create or replace function public.adle_greek_teaching_v1'),poolSql.indexOf('create function public.adle_greek_selected_facts_in_pool_v2')));
  await db.exec(read('supabase/migrations/20261201200000_greek_reviewed_root_ancestry.sql'));
  await db.exec(read('supabase/migrations/20261201210000_greek_reviewed_root_written_forms.sql'));
+ await db.exec(read('supabase/migrations/20261201220000_greek_proof_reads_shared_scope.sql'));
  for(const name of ['pilot-five','reviewed-32','reviewed-36']){
   const f=fixture(name);await load(f);const actual=await closure(f.closure.roster);
   await check(name+' exact historical closure preserved',async()=>{assert.deepEqual(actual,f.closure);assert.equal(validateGreekRootDictionaryFacts(actual),true);const ts=buildGreekRootReleasePackage({releaseKey:f.releaseKey,approvalRefs:f.approvalRefs,closure:actual});assert.equal(ts.packageSha256,f.packageSemanticSha256);});
