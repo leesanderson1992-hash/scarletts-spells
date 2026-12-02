@@ -2,6 +2,7 @@ import "server-only";
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import type { CompoundWordMicroSkillKey } from "@/lib/adle/morphology/compound-word-structure-v2";
 import { inheritFamilyPartMeanings } from "./family-part-meanings";
+import { compoundLessonParts } from "./compound-lesson-parts";
 import { dictationVariants } from "./authoring";
 import { semanticJson } from "@/lib/adle/inflection/semantic-json";
 import { DICTIONARY_BANDS, emptyMetadata, emptyMorphology, publicationBlockers, routeBlockers, routeWithSharedFacts, type WordDraftPayload } from "./contracts";
@@ -25,7 +26,9 @@ export async function stageCompoundWorkbookDraft(db: Db, actorId: string, bundle
   ]);
   if (memberships.error || revision.error || word.error || metadata.error || previous.error || componentWords.error) throw new Error("Could not read the compound's dictionary facts.");
   const parts = inheritFamilyPartMeanings(analysis.parts, memberships.data);
-  const components = parts.map((part, index) => {
+  const projected = compoundLessonParts(parts, analysis.joins, sense.partOfSpeech);
+  if (!projected) throw new Error("Review the compound bases and any regular noun plural ending.");
+  const components = projected.components.map((part, index) => {
     const component = componentWords.data.find(row => row.normalised_word === part.sourceText.toLowerCase());
     if (!component) throw new Error(`Add the component word “${part.sourceText}” to the Teaching Dictionary first.`);
     return { ordinal: index + 1, canonicalWordId: component.id, displaySurface: part.surfaceText, meaning: part.gloss, sense: part.gloss };
@@ -51,7 +54,7 @@ export async function stageCompoundWorkbookDraft(db: Db, actorId: string, bundle
   };
   payload.dictationVariants = dictationVariants(payload);
   payload.routeContents = [routeWithSharedFacts({ routeId: "compound_word_lab", routeVersion: "v2", microSkillKey: skill, wordMeaning: "", wordSum: "", content: {
-    components, joins: analysis.joins.map(join => join.joinType), componentToWholeRelationship: facts.componentToWholeRelationship.trim(),
+    components, joins: projected.joins, componentToWholeRelationship: facts.componentToWholeRelationship.trim(),
     morphologyProvenance: { source: "Approved Teaching Dictionary word parts", reviewedSenseId: senseId, reviewedAt: revision.data.reviewed_at },
     dictation: { sentence: payload.dictationSentence, targetStart: payload.dictationTargetTokenIndex, targetEndExclusive: payload.dictationTargetTokenIndex + bundle.displayWord.trim().split(/\s+/u).length, exactGovernedAnswer: bundle.displayWord },
     workbookSenseRevision: revision.data.reviewed_at,

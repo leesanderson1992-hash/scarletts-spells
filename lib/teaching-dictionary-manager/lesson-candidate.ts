@@ -1,6 +1,7 @@
 import { hasUsefulSpellingConnection } from "@/lib/adle/spelling-family-connection";
 import { isHomophoneReviewSkill, homophoneReviewWords } from "./homophone-review-contract";
 import { isCompoundWorkbookSkill } from "./compound-workbook";
+import { compoundLessonParts } from "./compound-lesson-parts";
 import { COMPARATIVE_MICRO_SKILLS, degreeRuleForSkill, type ComparativeMicroSkill } from "@/lib/adle/inflection/contracts";
 import { ABLE_IBLE_SKILL } from "./able-ible-workbook";
 import { ING_RULE_FOR_SKILL, ingStem, type IngDoublingPattern, type IngMicroSkill } from "@/lib/adle/ing/contracts";
@@ -121,10 +122,9 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     return done(issues.length ? "needs_facts" : "ready");
   }
   if (isCompoundWorkbookSkill(input.skillKey)) {
-    if (parts.length < 2 || parts.some(part => part.kind !== "base"
-      || String(part.sourceText).toLowerCase() !== String(part.surfaceText).toLowerCase())) return done("not_match");
-    const joins = input.morphology?.joins as { joinType?: string }[];
-    const separated = joins.some(join => join.joinType === "space" || join.joinType === "hyphen");
+    const projected = compoundLessonParts(parts, Array.isArray(input.morphology?.joins) ? input.morphology.joins : [], selectedSense?.partOfSpeech ?? "");
+    if (!projected) return done("not_match");
+    const separated = projected.joins.some(join => join === "space" || join === "hyphen");
     if (input.skillKey.endsWith("CLOSED_COMPOUNDS") === separated) return done("not_match");
     if (!selectedSense?.dictationSentence) add("DICTATION", "Approve a dictation sentence for this compound meaning.", "td-dictation");
     if (!input.familyLinks.some(link => link.sense_id === input.senseId && parts.some(part =>

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { evaluateLessonCandidate } from "../lib/teaching-dictionary-manager/lesson-candidate";
 import { canonicalWordSum, type CanonicalPart } from "../lib/teaching-dictionary-manager/canonical-morphology";
 import { resolveSeparatedHyphenatedReadingIntroductionV2 } from "../lib/adle/morphology/compound-word-reading-release-v2";
+import { compoundLessonParts } from "../lib/teaching-dictionary-manager/compound-lesson-parts";
 
 for (const [word, components, joinType, skill] of [
   ["bedroom", ["bed", "room"], "none", "D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS"],
@@ -30,4 +31,23 @@ for (const [word, components, joinType, skill] of [
 }
 assert.equal(resolveSeparatedHyphenatedReadingIntroductionV2({ schemaVersion: 1,
   microSkillKey: "D4_MOR_COMPOUND_WORDS_SEPARATED_HYPHENATED", childFriendlyExplanation: "Historical teaching", ruleExplanation: "Join the components." }), null);
+const parts: CanonicalPart[] = [
+  {id:"shoe",kind:"base",sourceText:"shoe",surfaceText:"shoe",gloss:"Something worn on a foot.",displayRange:{start:0,end:4}},
+  {id:"lace",kind:"base",sourceText:"lace",surfaceText:"lace",gloss:"A cord used to fasten a shoe.",displayRange:{start:4,end:8}},
+  {id:"plural",kind:"suffix",sourceText:"s",surfaceText:"s",gloss:"More than one.",displayRange:{start:8,end:9}},
+];
+const joins = [{afterPartId:"shoe",beforePartId:"lace",joinType:"none" as const},{afterPartId:"lace",beforePartId:"plural",joinType:"none" as const}];
+const before = JSON.stringify(parts);
+assert.deepEqual(compoundLessonParts(parts,joins,"noun"),{
+  components:[{id:"shoe",sourceText:"shoe",surfaceText:"shoe",gloss:parts[0].gloss},{id:"lace",sourceText:"lace",surfaceText:"laces",gloss:parts[1].gloss}],joins:["none"],
+});
+assert.equal(JSON.stringify(parts),before,"canonical plural suffix is preserved");
+assert.equal(compoundLessonParts(parts,joins,"verb"),null,"a present-tense verb ending is not a noun plural");
+assert.equal(compoundLessonParts(parts.map((p,i)=>i===2?{...p,sourceText:"ness",surfaceText:"ness"}:p),joins,"noun"),null,"derivational suffixes stay excluded");
+assert.equal(compoundLessonParts(parts,[joins[0],{...joins[1],joinType:"hyphen"}],"noun"),null,"plural ending cannot be separated");
+assert.equal(compoundLessonParts(parts.slice(1),joins.slice(1),"noun"),null,"a single base with a suffix is not a compound");
+assert.equal(compoundLessonParts(parts.map((p,i)=>i===0?{...p,kind:"root"}:p),joins,"noun"),null,"bound roots stay excluded");
+const pluralInput={wordId:"00000000-0000-4000-8000-000000000001",displayWord:"shoelaces",skillKey:"D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS",senseId:"meaning",senseSet:{pronunciations:[{id:"spoken",ipa:"/ˈʃuːleɪsɪz/",spokenSyllableCount:3,stressPattern:"primary-unstressed-unstressed"}],senses:[{id:"meaning",definition:"Strings used to fasten shoes.",partOfSpeech:"noun",pronunciationId:"spoken",dictationSentence:"I tied my shoelaces tightly.",dictationTargetTokenIndex:3}]},morphology:{parts,joins,wordSum:canonicalWordSum(parts,"shoelaces"),analysisStatus:"approved",reviewStatus:"approved_for_first_exposure"},familyLinks:[{sense_id:"meaning",component_part_id:"shoe",family_key:"shoe",relationship_kind:"derived"}]};
+assert.equal(evaluateLessonCandidate(pluralInput).status,"ready","regular plural compound can qualify");
+assert.equal(evaluateLessonCandidate({...pluralInput,familyLinks:[]}).status,"needs_facts","plural compound still needs its teaching family");
 console.log("PASS: closed, open and hyphenated compounds, family requirement, wrong joins, lesson matching and historical teaching fallback");

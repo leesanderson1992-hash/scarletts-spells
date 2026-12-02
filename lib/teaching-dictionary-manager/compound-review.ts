@@ -48,6 +48,7 @@ export async function loadCompoundBulkReview(db: Db, skill: CompoundWordMicroSki
     }] : [];
   });
   const rows = words.data.flatMap(word => {
+    if (vetoes.has(canonicalPairKey(word.id, skill))) return [];
     const bundle = bundles.find(row => row.wordId === word.id);
     const bound = senses.get(`${word.id}:${skill}`);
     const senseId = requests.get(word.id)?.sense_id ?? (bound?.status === "current" ? bound.senseId : bundle?.senseSet.senses.length === 1 ? bundle.senseSet.senses[0].id : undefined);

@@ -2,6 +2,7 @@ import { canonicalStructureBlockers, dictationVariantBlockers, dictationVariants
 import { ADLE_CURRICULUM_ROUTE_REGISTRY } from "@/lib/adle/curriculum-readiness/route-registry";
 import { weakVowelRouteBlockers } from "./weak-vowel-authoring";
 import { auditCanonicalMorphology } from "./canonical-morphology";
+import { compoundLessonParts } from "./compound-lesson-parts";
 import { PART_OF_SPEECH_OPTIONS } from "./part-of-speech-options";
 import { ING_RULE_FOR_SKILL, ingStem, type IngMicroSkill } from "@/lib/adle/ing/contracts";
 
@@ -526,13 +527,12 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
     }
   }
   if (route.routeId === "compound_word_lab") {
-    const parts = payload.canonicalMorphology.parts as { id?: string; kind?: string; surfaceText?: string; gloss?: string }[];
+    const projected = compoundLessonParts(payload.canonicalMorphology.parts, payload.canonicalMorphology.joins, payload.canonicalMorphology.rawPartOfSpeech);
     const components = Array.isArray(route.content.components) ? route.content.components as { displaySurface?: string; meaning?: string }[] : [];
-    if (payload.canonicalMorphology.analysisStatus === "approved" && parts.every(part => part.kind === "base" && part.surfaceText)) {
-      if (components.length !== parts.length || components.some((component, index) => component.displaySurface !== parts[index]?.surfaceText || component.meaning !== parts[index]?.gloss))
+    if (payload.canonicalMorphology.analysisStatus === "approved" && projected) {
+      if (components.length !== projected.components.length || components.some((component, index) => component.displaySurface !== projected.components[index]?.surfaceText || component.meaning !== projected.components[index]?.gloss))
         blockers.push("Refresh the compound components from the approved Word parts for this meaning.");
-      const joins = payload.canonicalMorphology.joins as { joinType?: string }[];
-      if (JSON.stringify(route.content.joins) !== JSON.stringify(joins.map(join => join.joinType)))
+      if (JSON.stringify(route.content.joins) !== JSON.stringify(projected.joins))
         blockers.push("Refresh the compound joins from the approved Word parts for this meaning.");
     }
     for (const [field, label] of [["components", "component words and meanings"], ["joins", "component joins"],
