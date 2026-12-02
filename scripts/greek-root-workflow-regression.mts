@@ -1,5 +1,5 @@
 import {routeForSkill} from "../lib/teaching-dictionary-manager/contracts";
-import {ADLE_CURRICULUM_ROUTE_REGISTRY} from "../lib/adle/curriculum-readiness/route-registry";
+import {ADLE_CURRICULUM_ROUTE_REGISTRY,getNewAssignmentCurriculumRouteForMicroSkill} from "../lib/adle/curriculum-readiness/route-registry";
 import {spellRootOptions} from "../lib/adle/morphology/latin-root-spell-ingredients";
 import assert from "node:assert/strict";
 import ExcelJS from "exceljs";
@@ -27,6 +27,7 @@ const bundle:MultiSenseCsvBundle={wordId:words[0].canonicalWordId,displayWord:"g
 assert.deepEqual(latinRootReviewIssues(bundle,"meaning",[family],skill),[]);
 assert(supportsReviewWorkbook(skill));
 assert.equal(routeForSkill(skill)?.routeId,"latin_root_word_lab");
+assert.equal(getNewAssignmentCurriculumRouteForMicroSkill(skill)?.routeId,"latin_root_word_lab");
 assert(ADLE_CURRICULUM_ROUTE_REGISTRY.some(route=>route.routeId==="greek_root_word_lab"&&!route.newAssignmentCapable),"Legacy Greek replay route is preserved");
 const data={skill,title:"Common Greek roots",bundles:[bundle],notes:new Map<string,string>(),families:new Map([["graph",["graph — write or draw | synthetic-graph"]]]),rootFamilyOptions:["graph — write or draw | synthetic-graph"],requestedSenses:new Map([[bundle.wordId,"meaning"]]),dictionaryDivisions:new Map([[bundle.wordId,"graph-ic"]]),affixChoices:{prefix:{un:["not","reverse"]},suffix:{ic:["relating to"],al:["relating to"]}}};
 const bytes=await buildReviewWorkbook(data),book=new ExcelJS.Workbook();await book.xlsx.load(bytes as unknown as ExcelJS.Buffer);
