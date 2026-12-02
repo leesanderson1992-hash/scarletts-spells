@@ -1,6 +1,8 @@
 import "server-only";
 import { lexicalFamilyDisplayName } from "./family-display-name";
 import { isSchwaWorkbookSkill } from "./weak-vowel-workbook";
+import { isCompoundWorkbookSkill } from "./compound-workbook";
+import { normaliseWrittenSyllableBreakdown } from "./authoring";
 import { prefillWorkbookParts, type WorkbookPartPrefill } from "./review-workbook-part-prefill";
 
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
@@ -166,7 +168,20 @@ export async function prefillReviewWorkbookFacts(db: Db, bundles: MultiSenseCsvB
     }
   }
   const storedWordSums = new Map([...morphology].filter(([,facts])=>facts.wordSum.trim()).map(([id,facts])=>[id,facts.wordSum]));
-  return { bundles: hydrated, families, wordPartPrefills, rootFamilyOptions, storedWordSums };
+  const dictionaryDivisions = new Map<string, string>();
+  if (isCompoundWorkbookSkill(skill)) for (let offset = 0; offset < bundles.length; offset += 75) {
+    const batch = bundles.slice(offset, offset + 75);
+    const result = await db.from("canonical_teaching_dictionary_word_metadata")
+      .select("canonical_word_id,written_syllable_breakdown").in("canonical_word_id", batch.map(bundle => bundle.wordId))
+      .eq("row_status", "active").eq("review_status", "approved_for_first_exposure")
+      .order("created_at", { ascending: false }).order("id", { ascending: false });
+    if (result.error) throw new Error("Could not load Dictionary spoken syllable divisions for the review workbook.");
+    for (const row of result.data) if (!dictionaryDivisions.has(row.canonical_word_id)) {
+      const word = batch.find(bundle => bundle.wordId === row.canonical_word_id)!;
+      dictionaryDivisions.set(row.canonical_word_id, normaliseWrittenSyllableBreakdown(row.written_syllable_breakdown ?? "", word.displayWord));
+    }
+  }
+  return { bundles: hydrated, families, wordPartPrefills, rootFamilyOptions, storedWordSums, ...(isCompoundWorkbookSkill(skill) ? { dictionaryDivisions } : {}) };
 }
 
 function prefixPartSuggestions(raw: unknown, word: string, skill: PrefixWorkbookSkill): CanonicalPart[] | null {

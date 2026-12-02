@@ -1,3 +1,4 @@
+import { normaliseWrittenSyllableBreakdown, parseSyllableBreakdown } from "./authoring";
 import {isGreekRootReviewSkill} from "./greek-root-lesson-review";
 import {addGreekRootChoices, applyGreekRootChoices, greekRootDecisionCatalog} from "./greek-root-decision-choices";
 import type {GreekWordContext} from "./greek-root-decision-data";
@@ -41,7 +42,7 @@ const workbookPrefixParts = (row: Record<string, string>, allowed: readonly stri
   row[`part_${index}_kind`] === "prefix" && allowed.includes(row[`part_${index}_underlying_form`]?.toLowerCase()));
 const latinGuidanceKeys = ["lesson_review_status", "spreadsheet_fixes", "lesson_development", "publication_requirements"];
 const partSummaryKey = "word_parts_summary";
-const workbookKeys = (skill: string) => isRootReviewWorkbook(skill) ? [...reviewKeys.slice(0,4), ...(isGreekRootReviewSkill(skill) ? [partSummaryKey] : []), "root_family_root", "root_family_origin", "root_family_meaning", ...latinGuidanceKeys, ...reviewKeys.slice(4)] : isSchwaWorkbookSkill(skill) ? [...reviewKeys.slice(0, 3), "written_syllable_breakdown", ...reviewKeys.slice(3), ...SCHWA_WORKBOOK_FIELDS, "activity_cut_source"] : isCompoundWorkbookSkill(skill) ? [...reviewKeys, ...suffixFields, "component_to_whole_relationship"]
+const workbookKeys = (skill: string) => isRootReviewWorkbook(skill) ? [...reviewKeys.slice(0,4), ...(isGreekRootReviewSkill(skill) ? [partSummaryKey] : []), "root_family_root", "root_family_origin", "root_family_meaning", ...latinGuidanceKeys, ...reviewKeys.slice(4)] : isSchwaWorkbookSkill(skill) ? [...reviewKeys.slice(0, 3), "written_syllable_breakdown", ...reviewKeys.slice(3), ...SCHWA_WORKBOOK_FIELDS, "activity_cut_source"] : isCompoundWorkbookSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, "component_to_whole_relationship"]
   : isSuffixReviewSkill(skill) ? [...reviewKeys, ...suffixFields]
   : isPrefixWorkbookSkill(skill) ? [...reviewKeys.slice(0, 4), prefixMeaningKey, ...reviewKeys.slice(4)] : reviewKeys;
 const hidden = new Set(["canonical_word_id", "source_sense_reviewed_at", "sense_id", "pronunciation_id"]);
@@ -62,6 +63,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   nonStandaloneRows?: ReadonlySet<string>;
   notes: ReadonlyMap<string, string>; rootReviewFacts?: ReadonlyMap<string,{root:string;origin:string;meaning:string}>; families: ReadonlyMap<string, string[]>;
   wordPartPrefills?: ReadonlyMap<string, WorkbookPartPrefill>; rootFamilyOptions?: readonly string[];
+  dictionaryDivisions?: ReadonlyMap<string, string>;
   schwaFacts?: ReadonlyMap<string, SchwaWorkbookFacts>; compoundFacts?: ReadonlyMap<string, CompoundWorkbookFacts>; suffixFacts?: ReadonlyMap<string, SuffixWorkbookFacts>; requestedSenses?: ReadonlyMap<string, string | null>;
   rootLessonReview?: ReadonlyMap<string, LatinRootWorkbookReview>;
   latinRootReview?: ReadonlyMap<string, LatinRootWorkbookReview> }) {
@@ -153,7 +155,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     }
     const rootFacts=input.rootReviewFacts?.get(entry.canonical_word_id);
     const latinReview=(input.rootLessonReview?.get(entry.canonical_word_id)||input.rootLessonReview?.get(entry.display_word.toLowerCase()))||input.latinRootReview?.get(entry.canonical_word_id);
-    const row = sheet.addRow({ ...entry, root_family_root:rootFacts?.root??"",root_family_origin:rootFacts?.origin??"",root_family_meaning:rootFacts?.meaning??"", ...input.schwaFacts?.get(entry.canonical_word_id), ...input.suffixFacts?.get(entry.canonical_word_id), component_to_whole_relationship: input.compoundFacts?.get(entry.canonical_word_id)?.componentToWholeRelationship ?? "", use_in_lesson: latinReview?.status === "Excluded" ? "No" : input.requestedSenses?.get(entry.canonical_word_id) === entry.sense_id ? "Yes" : "Review", needs_review: notes,
+    const row = sheet.addRow({ ...entry, written_syllable_breakdown: input.dictionaryDivisions?.get(entry.canonical_word_id) ?? "", root_family_root:rootFacts?.root??"",root_family_origin:rootFacts?.origin??"",root_family_meaning:rootFacts?.meaning??"", ...input.schwaFacts?.get(entry.canonical_word_id), ...input.suffixFacts?.get(entry.canonical_word_id), component_to_whole_relationship: input.compoundFacts?.get(entry.canonical_word_id)?.componentToWholeRelationship ?? "", use_in_lesson: latinReview?.status === "Excluded" ? "No" : input.requestedSenses?.get(entry.canonical_word_id) === entry.sense_id ? "Yes" : "Review", needs_review: notes,
       lesson_review_status:latinReview?.status??"", spreadsheet_fixes:latinReview?.spreadsheetFixes.join("\n")??"",
       lesson_development:latinReview?.lessonDevelopment.join("\n")??"", publication_requirements:latinReview?.publicationRequirements.join("\n")??"" });
     const guidanceLength=latinReview?Math.max(...[latinReview.spreadsheetFixes,latinReview.lessonDevelopment,latinReview.publicationRequirements].map(items=>items.join("\n").length)):notes.length;
@@ -265,6 +267,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Dictation", "Use the word once. Count from zero for the target position. In She is caring for a sick bird, caring is position 2."],
     ["Existing facts", "Confirm any facts copied from older Dictionary or lesson records. Keep the hidden IDs and source revision supplied in the workbook."],
   ]);
+  if (isCompoundWorkbookSkill(input.skill)) guide.addRow(["Dictionary spoken syllable divisions", "Review the split as the word is spoken, for example bed·room. Use ordinary spelling and middle dots, not word parts or IPA. Separator hyphens are normalised on upload. Choosing Yes under Use in lesson approves the supplied divisions and updates the Teaching Dictionary. A blank preserves the existing divisions."]);
   if(input.greekRootChoices)guide.addRows([
     ["Word parts and meanings", "The breakdown beside each word reads from its editable Part 1, Part 2 and later fields. Each part has its own meaning. Change those part fields to correct an analysis; the summary updates when the workbook recalculates."],
     ["Blue draft facts", "Blue text in the editable meaning, UK IPA, sentence and part fields is an editorial draft. Review it before upload. Check workbook saves complete reviewed facts through the existing flow; Include/Hold/Exclude remains a separate word choice. Saved facts and original approval wording are retained in Word context. Root/prefix references need no standalone IPA, sentence or recording."],
@@ -383,7 +386,9 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     ? currentLayoutKeys.filter(key=>key!==partSummaryKey) : currentLayoutKeys;
   // Accept existing Latin files exported before status/action columns were added.
   const legacyLatin = isLatinRootReviewSkill(skill) && sheet?.getCell(headerRow, 8).value !== label("lesson_review_status");
-  const currentKeys = legacyLatin ? allKeys.filter(key => !latinGuidanceKeys.includes(key)) : allKeys;
+  const withGuidance = legacyLatin ? allKeys.filter(key => !latinGuidanceKeys.includes(key)) : allKeys;
+  const hasCompoundDivisions = isCompoundWorkbookSkill(skill) && sheet?.getCell(headerRow, withGuidance.indexOf("written_syllable_breakdown") + 1).value === label("written_syllable_breakdown");
+  const currentKeys = isCompoundWorkbookSkill(skill) && !hasCompoundDivisions ? withGuidance.filter(key => key !== "written_syllable_breakdown") : withGuidance;
   const legacySchwa = isSchwaWorkbookSkill(skill) && sheet?.getCell(headerRow, currentKeys.length).value !== workbookLabel(skill, "activity_cut_source");
   const keys = legacySchwa ? currentKeys.filter(key => !(SCHWA_SYLLABLE_FIELDS as readonly string[]).includes(key)) : currentKeys;
   const matchesHeader = (key: string, value: unknown) => value === workbookLabel(skill, key)
@@ -416,6 +421,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     group.push(entry);
     groups.set(groupKey, group);
   }
+  const dictionaryDivisions = new Map<number, string>();
   const compoundFacts = new Map<number, CompoundWorkbookFacts>();
   if(isGreekRootReviewSkill(skill))applyGreekRootChoices(workbook,groups);
   const pendingFamilies: WorkbookFamilyTask[] = [];
@@ -432,6 +438,14 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     if ((isSchwaWorkbookSkill(skill)||isRootReviewWorkbook(skill)) && group.filter(row => row.use_in_lesson === "Yes").length > 1)
       throw new Error(`Choose one teaching meaning under Use in lesson for ${group[0].display_word}. Other meanings stay in the Dictionary.`);
     if (isCompoundWorkbookSkill(skill)) for (const row of group) compoundFacts.set(Number(row.workbook_row), { componentToWholeRelationship: row.component_to_whole_relationship ?? "" });
+    if(isCompoundWorkbookSkill(skill)) for(const row of group) if(row.written_syllable_breakdown?.trim()) {
+      const divisions=normaliseWrittenSyllableBreakdown(row.written_syllable_breakdown,row.display_word);
+      const parsed=parseSyllableBreakdown(row.display_word,divisions);
+      if(!parsed)throw new Error(`Workbook row ${row.workbook_row}: spoken syllable divisions must reproduce the spelling.`);
+      if(row.use_in_lesson==="Yes"&&row.part_of_speech!=="root"&&parsed.length!==Number(row.spoken_syllable_count))throw new Error(`Workbook row ${row.workbook_row}: spoken syllable divisions must match the spoken syllable count.`);
+      dictionaryDivisions.set(Number(row.workbook_row),divisions);
+    }
+    if((isCompoundWorkbookSkill(skill))&&new Set(group.map(row=>dictionaryDivisions.get(Number(row.workbook_row))).filter(Boolean)).size>1)throw new Error(`Use the same spoken syllable divisions for every meaning of ${group[0].display_word}.`);
     const tasks: WorkbookFamilyTask[] = [];
     if (hasPrefixChoice) {
       const lessonRows = group.filter(row => row.use_in_lesson === "Yes");
@@ -535,7 +549,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   const prefixMeanings = new Map<number, string>();
   if (hasPrefixChoice) for (const row of requestedRows)
     prefixMeanings.set(Number(row.workbook_row), row[prefixMeaningKey]);
-  return { reviewSummary: { meaningRows: [...groups.values()].reduce((count, rows) => count + rows.length, 0),
+  return { dictionaryDivisions, reviewSummary: { meaningRows: [...groups.values()].reduce((count, rows) => count + rows.length, 0),
     selectedMeanings: requestedRows.length, selectedWords: selected.length },
     schwaFacts: new Map(requestedRows.map(row => [Number(row.workbook_row), Object.fromEntries([...SCHWA_WORKBOOK_FIELDS, ...SCHWA_SYLLABLE_FIELDS.filter(key => !legacySchwa || row[key] !== undefined)].map(key => [key, row[key] ?? ""])) as SchwaWorkbookFacts])), compoundFacts, prefixMeanings, suffixFacts: new Map(requestedRows.map(row => [Number(row.workbook_row),
     { age_band: row.age_band ?? "", frequency_band: row.frequency_band ?? "", complexity_band: row.complexity_band ?? "", has_schwa: row.has_schwa ?? "" } satisfies SuffixWorkbookFacts])), csv, rowNumbers: records.map(row => Number(row.workbook_row)), pendingFamilies };

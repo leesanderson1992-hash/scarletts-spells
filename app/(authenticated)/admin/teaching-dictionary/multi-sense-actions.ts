@@ -89,6 +89,7 @@ export async function importReviewedMultiSenseCsv(
   const db = createServiceRoleClient();
   let familyTasks: WorkbookFamilyTask[] | undefined;
   let schwaFacts = new Map<number, SchwaWorkbookFacts>();
+  let dictionaryDivisions = new Map<number, string>();
   let compoundFacts = new Map<number, CompoundWorkbookFacts>();
   let prefixMeanings = new Map<number, string>();
   let suffixFacts = new Map<number, SuffixWorkbookFacts>();
@@ -106,13 +107,14 @@ export async function importReviewedMultiSenseCsv(
           (typeof item.familyKey === "string") === (typeof item.createSenseId === "string") ||
           (item.familyKey?.length ?? 0) > 200 || (item.createSenseId?.length ?? 0) > 200))
         throw new Error("Choose a valid family decision.");
-      const { csv, rowNumbers, pendingFamilies, reviewSummary, schwaFacts: workbookSchwaFacts, compoundFacts: workbookCompoundFacts, suffixFacts: workbookSuffixFacts, prefixMeanings: workbookPrefixMeanings } = await readReviewWorkbook(await file.arrayBuffer(), skill, {
+      const { csv, rowNumbers, pendingFamilies, reviewSummary, dictionaryDivisions: workbookDivisions, schwaFacts: workbookSchwaFacts, compoundFacts: workbookCompoundFacts, suffixFacts: workbookSuffixFacts, prefixMeanings: workbookPrefixMeanings } = await readReviewWorkbook(await file.arrayBuffer(), skill, {
         targetRow, decisions,
         resolve: (base, decision) => { if(isGreekRootReviewSkill(skill)){if(decision.createSenseId)throw new Error("Choose an existing approved Greek root family.");return greekRootApprovedWorkbookFamily(db,decision.familyKey??"");} if(isLatinRootReviewSkill(skill)&&decision.createSenseId)throw new Error("Choose an existing approved Latin root family.");return decision.createSenseId
           ? createWorkbookFamily(db, actor.id, base, decision.createSenseId, workbookBasePartOfSpeech(skill))
           : approvedWorkbookFamily(db, decision.familyKey ?? "", true); },
       });
       workbookSummary = { fileName: file.name.slice(0, 120), ...reviewSummary };
+      dictionaryDivisions = workbookDivisions;
       schwaFacts = workbookSchwaFacts;
       compoundFacts = workbookCompoundFacts;
       suffixFacts = workbookSuffixFacts;
@@ -194,8 +196,8 @@ export async function importReviewedMultiSenseCsv(
     }
     words += 1;
     const wordId = applied.data;
-    if (workbook && isSchwaWorkbookSkill(skill)) {
-      const divisions = rows.map(row => schwaFacts.get(row)?.written_syllable_breakdown).filter(Boolean) as string[];
+    if (workbook && (isSchwaWorkbookSkill(skill)||isCompoundWorkbookSkill(skill))) {
+      const divisions = rows.map(row => dictionaryDivisions.get(row)??schwaFacts.get(row)?.written_syllable_breakdown).filter(Boolean) as string[];
       if (new Set(divisions).size > 1) { issues.push({ word, wordId, rows, reason: "Use the same Dictionary spoken syllable divisions for all meanings of this spelling." }); continue; }
       if (divisions[0]) try { await saveReviewedSchwaDivisions(db, bundle.displayWord, wordId, divisions[0], actor.id); }
       catch (error) { issues.push({ word, wordId, rows, reason: error instanceof Error ? error.message : "Could not save spoken syllable divisions." }); continue; }
