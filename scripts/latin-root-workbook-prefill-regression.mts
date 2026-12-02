@@ -17,7 +17,7 @@ const tables:Record<string,Record<string,unknown>[]>={
  teaching_dictionary_root_skill_families:roots.map((root,i)=>({family_key:root,root_text:root,root_word_id:uuid(90+i),root_sense_id:"root",origin_language:"Latin",revision:1,micro_skill_key:LATIN_ROOT_REVIEW_SKILL})),
  teaching_dictionary_root_language_assignments:spellings.map(word=>({canonical_word_id:ids.get(word),family_key:rootFor[word],micro_skill_key:LATIN_ROOT_REVIEW_SKILL,assignment_role:"family_member"})),
  teaching_dictionary_families_with_current_meaning:roots.map(root=>({family_key:root,base_lemma:root,base_meaning:root==="port"?"Carry":"Reviewed root meaning",base_kind:"bound_root",review_status:"approved",revision:1,is_current_family:true})),
- canonical_teaching_dictionary_words:spellings.map(word=>({id:ids.get(word),display_word:word,review_status:"approved_for_first_exposure",row_status:"active",dialect_code:"en-GB"})),
+ canonical_teaching_dictionary_words:spellings.map(word=>({id:ids.get(word),display_word:word,review_status:word==="station"?"pending_review":"approved_for_first_exposure",row_status:"active",dialect_code:"en-GB"})),
  teaching_dictionary_reviewed_sense_sets:[
   reviewed("portable",[{id:"carry",definition:"The reviewed portable meaning.",partOfSpeech:"adjective",pronunciationId:"p",dictationSentence:"The portable lamp is small.",dictationTargetTokenIndex:1}]),
   reviewed("picture",[{id:"image",definition:"The reviewed picture meaning.",partOfSpeech:"noun",pronunciationId:"p",dictationSentence:"The picture is clear.",dictationTargetTokenIndex:1}]),
@@ -37,6 +37,7 @@ const tables:Record<string,Record<string,unknown>[]>={
 const baseline=JSON.stringify(tables);
 const db={from(table:string){let rows=tables[table]??[],single=false;const query={select:()=>query,eq:(k:string,v:unknown)=>{rows=rows.filter(r=>r[k]===v);return query;},is:(k:string,v:unknown)=>{rows=rows.filter(r=>r[k]===v);return query;},in:(k:string,v:unknown[])=>{rows=rows.filter(r=>v.includes(r[k]));return query;},order:()=>query,limit:(n:number)=>{rows=rows.slice(0,n);return query;},range:(a:number,b:number)=>{rows=rows.slice(a,b+1);return query;},maybeSingle:()=>{single=true;return query;},single:()=>{single=true;return query;},then:(resolve:(v:unknown)=>unknown)=>Promise.resolve({data:single?rows[0]??null:rows,error:null}).then(resolve)};return query;}} as unknown as Parameters<typeof latinRootWorkbookData>[0];
 const before=await loadLatinRootBulkReview(db);
+assert(before.rows.some(row=>row.word==="station"&&row.issues.some(issue=>issue.includes("Overview"))),"Unapproved assigned words must remain in review.");
 const exportData=await latinRootWorkbookData(db);
 assert.deepEqual(exportData.rows,before.rows,"Prefill cannot approve words or change readiness.");
 assert.equal(JSON.stringify(tables),baseline,"Export must not mutate dictionary records.");
@@ -57,3 +58,10 @@ assert.equal(row("predict").getCell(col("Part 1 kind")).value,"prefix");assert.e
 assert.equal(row("picture").getCell(col("Part 1 underlying form")).value,"picto");assert.equal(row("picture").getCell(col("Part 1 visible letters")).value,"pict");assert.equal(row("picture").getCell(col("Part 1 spelling change explanation")).value,"");
 for(const name of ["Use in lesson","Word family","Part 1 kind"])assert.equal(row("station").getCell(col(name)).dataValidation.type,"list");
 console.log("PASS: Latin fallback carries existing meanings, IPA, syllables, stress, dictation, sums and historical parts; preserves reviewed/multi-sense facts, root/base decisions, missing-field highlights, dropdowns and readiness.");
+
+assert.equal(row("station").getCell(col("Dictionary spoken syllable divisions")).value, "");
+assert.equal(row("station").getCell(col("Part 1 underlying form")).dataValidation.type,"list");
+assert.equal(row("station").getCell(col("Part 1 meaning")).dataValidation.type,"list");
+assert(String(row("station").getCell(col("Part 1 meaning")).dataValidation.formulae?.[0]).includes("VLOOKUP"));
+assert.equal(sheet.getRow(9).getCell(col("Part 1 meaning")).dataValidation.type,"list","Blank rows retain dependent choices.");
+console.log("PASS: unapproved assigned words remain queued; blank rows retain affix choices and filtered meanings.");

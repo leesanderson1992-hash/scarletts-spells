@@ -1,4 +1,5 @@
 import "server-only";
+import {loadWorkbookAffixChoices} from "./workbook-affix-choices";
 import {createHash} from "node:crypto";
 import type {createServiceRoleClient} from "@/lib/supabase/service-role";
 import {loadCanonicalLatinRootFacts} from "@/lib/adle/loaders/latin-root-canonical-loader";
@@ -32,7 +33,7 @@ export async function loadLatinRootBulkReview(db:Db, associationWordId?: string)
  const wordRows=ids.length?await db.from("canonical_teaching_dictionary_words").select("id,display_word,review_status").in("id",ids).eq("row_status","active").eq("dialect_code","en-GB"): {data:[],error:null};
  if(wordRows.error)throw Error("Could not read the existing Latin root dictionary words.");
  const reviewed=await loadReviewedMeaningBundles(db,ids);
- const bundles:MultiSenseCsvBundle[]=wordRows.data!.filter(w=>w.review_status==="approved_for_first_exposure").map(w=>reviewed.find(b=>b.wordId===w.id)??{
+ const bundles:MultiSenseCsvBundle[]=wordRows.data!.map(w=>reviewed.find(b=>b.wordId===w.id)??{
   wordId:w.id,displayWord:w.display_word,sourceSenseReviewedAt:"",senseSet:{pronunciations:[{id:"british-1",ipa:"",spokenSyllableCount:null,stressPattern:""}],senses:[{id:"review",definition:"",partOfSpeech:"",pronunciationId:"british-1"}]},analyses:[]}).filter(bundle=>latinRootSpellingReviewEligible(bundle,facts.families,new Set(facts.words.map(w=>w.canonicalWordId)))&&!requests.data!.some(r=>r.canonical_word_id===bundle.wordId&&bundle.senseSet.senses.some(s=>s.id===r.sense_id&&s.partOfSpeech==="root")&&!associations.data!.some(a=>a.canonical_word_id===bundle.wordId)));
  const senseIds=new Map<string,string>();for(const row of bindings.data!){const old=senseIds.get(row.canonical_word_id);if(old&&old!==row.sense_id)throw Error("A Latin root word has conflicting teaching meanings.");senseIds.set(row.canonical_word_id,row.sense_id);}
  const requested=new Map(requests.data!.filter(r=>r.sense_id).map(r=>[r.canonical_word_id,r.sense_id as string]));
@@ -48,6 +49,7 @@ export async function loadLatinRootBulkReview(db:Db, associationWordId?: string)
  const rows=bundles.map(bundle=>{const choice=senseIds.get(bundle.wordId)??requested.get(bundle.wordId)??(bundle.senseSet.senses.length===1?bundle.senseSet.senses[0].id:undefined);
   const feedback=latinRootReviewFeedback(bundle,choice,facts.families);
   if(bundle.senseSet.senses.length>1&&choice&&!senseIds.has(bundle.wordId))feedback.spreadsheetFixes.push("Approve the selected teaching meaning before publishing this multi-meaning word.");
+  if(wordRows.data!.find(w=>w.id===bundle.wordId)?.review_status!=="approved_for_first_exposure")feedback.spreadsheetFixes.push("Review and approve Overview facts for this word.");
   const issues=[...feedback.spreadsheetFixes,...feedback.lessonDevelopment];if(vetoed.has(bundle.wordId))issues.push("Excluded or deassigned. Explicitly approve this word again before publishing it.");
   const word=facts.words.find(w=>w.canonicalWordId===bundle.wordId&&w.senseId===choice);
   const family=word?facts.families.find(f=>f.familyKey===word.familyKey):facts.families.find(f=>associations.data!.some(a=>a.canonical_word_id===bundle.wordId&&a.family_key===f.familyKey));
@@ -59,7 +61,10 @@ export async function loadLatinRootBulkReview(db:Db, associationWordId?: string)
  const reviewGroups=groupLatinRootReview({rows,familySummary,headStatus});
  return {environment,facts,bundles,rows,current,familySummary,reviewGroups,senseIds,vetoed,headId:head.data?.current_revision_id??null,headStatus,currentReleaseKey,title:"Common Latin roots",routeId:LATIN_ROOT_REVIEW_ROUTE,skill:LATIN_ROOT_REVIEW_SKILL};
 }
-export async function latinRootWorkbookData(db:Db){const review=await loadLatinRootBulkReview(db);const families=new Map(review.facts.families.map(f=>[f.root,[`${f.root} — ${f.meaning} (Latin root) | ${f.familyKey}`]]));
+export async function latinRootWorkbookData(db:Db){const review=await loadLatinRootBulkReview(db);
+ const [affixChoices,divisions]=await Promise.all([loadWorkbookAffixChoices(db),review.bundles.length?db.from("canonical_teaching_dictionary_word_metadata").select("canonical_word_id,written_syllable_breakdown").in("canonical_word_id",review.bundles.map(b=>b.wordId)).eq("row_status","active").order("created_at",{ascending:false}).order("id",{ascending:false}):Promise.resolve({data:[],error:null})]);
+ if(divisions.error)throw Error("Could not read Dictionary spoken syllable divisions.");
+ const dictionaryDivisions=new Map<string,string>();for(const row of divisions.data??[])if(!dictionaryDivisions.has(row.canonical_word_id))dictionaryDivisions.set(row.canonical_word_id,row.written_syllable_breakdown??"");const families=new Map(review.facts.families.map(f=>[f.root,[`${f.root} — ${f.meaning} (Latin root) | ${f.familyKey}`]]));
  const notes=new Map(review.rows.map(r=>[r.id,r.note]));
  const withMeanings=await prefillReviewWorkbookMeanings(db,review.bundles,notes);
  const prefilled=await prefillReviewWorkbookFacts(db,withMeanings,LATIN_ROOT_REVIEW_SKILL);
@@ -74,7 +79,7 @@ export async function latinRootWorkbookData(db:Db){const review=await loadLatinR
   return [row.id,{...row,spreadsheetFixes:[...new Set([...row.spreadsheetFixes,...extra])]}];
  })));
  // Export-only hydration. Publication readiness continues to use the original reviewed rows/facts.
- return {...review,bundles:[...prefilled.bundles].sort((a,b)=>review.rows.findIndex(r=>r.id===a.wordId)-review.rows.findIndex(r=>r.id===b.wordId)),families,wordPartPrefills:prefilled.wordPartPrefills,rootFamilyOptions:[...families.values()].flat(),notes,latinRootReview,rootReviewFacts:new Map(review.rows.map(r=>[r.id,{root:r.root,origin:r.origin,meaning:r.rootMeaning}])),requestedSenses:new Map(review.rows.filter(r=>r.active).map(r=>[r.id,r.senseId!]))};}
+ return {...review,affixChoices,dictionaryDivisions,bundles:[...prefilled.bundles].sort((a,b)=>review.rows.findIndex(r=>r.id===a.wordId)-review.rows.findIndex(r=>r.id===b.wordId)),families,wordPartPrefills:prefilled.wordPartPrefills,rootFamilyOptions:[...families.values()].flat(),notes,latinRootReview,rootReviewFacts:new Map(review.rows.map(r=>[r.id,{root:r.root,origin:r.origin,meaning:r.rootMeaning}])),requestedSenses:new Map(review.rows.filter(r=>r.active).map(r=>[r.id,r.senseId!]))};}
 export async function prepareLatinRootBulkPublication(db:Db){const review=await loadLatinRootBulkReview(db);
  const ready=review.rows.filter(r=>r.ready);const familyKeys=new Set(review.familySummary.filter(f=>f.ready>=2).map(f=>f.familyKey));
  const selected=ready.filter(r=>r.familyKey&&familyKeys.has(r.familyKey));const pairs=new Set(selected.map(r=>`${r.id}:${r.senseId}`));

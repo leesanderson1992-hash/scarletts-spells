@@ -88,6 +88,7 @@ export async function importReviewedMultiSenseCsv(
     return { error: workbook ? "Choose a workbook smaller than 4 MB." : "Choose a CSV smaller than 4 MB." };
   const db = createServiceRoleClient();
   let familyTasks: WorkbookFamilyTask[] | undefined;
+  let dictionaryDivisions = new Map<number,string>();
   let schwaFacts = new Map<number, SchwaWorkbookFacts>();
   let dictionaryDivisions = new Map<number, string>();
   let compoundFacts = new Map<number, CompoundWorkbookFacts>();
@@ -113,6 +114,7 @@ export async function importReviewedMultiSenseCsv(
           ? createWorkbookFamily(db, actor.id, base, decision.createSenseId, workbookBasePartOfSpeech(skill))
           : approvedWorkbookFamily(db, decision.familyKey ?? "", true); },
       });
+      dictionaryDivisions=workbookDivisions;
       workbookSummary = { fileName: file.name.slice(0, 120), ...reviewSummary };
       dictionaryDivisions = workbookDivisions;
       schwaFacts = workbookSchwaFacts;
@@ -196,7 +198,7 @@ export async function importReviewedMultiSenseCsv(
     }
     words += 1;
     const wordId = applied.data;
-    if (workbook && (isSchwaWorkbookSkill(skill)||isCompoundWorkbookSkill(skill))) {
+    if (workbook && (isSchwaWorkbookSkill(skill)||isLatinRootReviewSkill(skill)||isCompoundWorkbookSkill(skill))) {
       const divisions = rows.map(row => dictionaryDivisions.get(row)??schwaFacts.get(row)?.written_syllable_breakdown).filter(Boolean) as string[];
       if (new Set(divisions).size > 1) { issues.push({ word, wordId, rows, reason: "Use the same Dictionary spoken syllable divisions for all meanings of this spelling." }); continue; }
       if (divisions[0]) try { await saveReviewedSchwaDivisions(db, bundle.displayWord, wordId, divisions[0], actor.id); }

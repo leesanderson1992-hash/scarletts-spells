@@ -52,6 +52,10 @@ export async function GET(request: Request) {
     const bytes = await buildReviewWorkbook({ skill, title: suffixReviewTitle(skill), bundles: [], notes: new Map(), families: new Map() });
     return downloadWorkbook(bytes, `teaching-dictionary-blank-${skill}.xlsx`);
   }
+  if(scope==="blank"&&isLatinRootReviewSkill(skill)) {
+    const data=await latinRootWorkbookData(createServiceRoleClient());
+    return downloadWorkbook(await buildReviewWorkbook({...data,bundles:[]}),`teaching-dictionary-blank-${skill}.xlsx`);
+  }
   if (scope !== "review" && scope !== "pool")
     return new Response("This workbook export is unavailable.", { status: 404 });
   if (!Number.isSafeInteger(batch) || batch < 1)
