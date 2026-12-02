@@ -26,7 +26,7 @@ async function download(scope){const res=await GET(new Request(`http://localhost
  }else book=await download('review');
  const sheet=book.getWorksheet('Words to review'),headers=sheet.getRow(3).values;
  const c=(r,n)=>r.getCell(headers.indexOf(n)),set=(r,n,v)=>{assert(headers.includes(n),n);c(r,n).value=v};const targets=[];
- for(let n=4;n<=sheet.rowCount;n++){const r=sheet.getRow(n),word=c(r,'Word').text;if(!word)continue;set(r,'Use in lesson',selected.includes(word)?'Yes':'No');if(selected.includes(word)){set(r,'Part of speech',word==='part-time'?'adjective':'noun');if(word==='part-time'){set(r,'Spoken syllable count',2);set(r,'Stress pattern','secondary-primary');}}if(selected.includes(word))targets.push({r,n,word})}
+ for(let n=4;n<=sheet.rowCount;n++){const r=sheet.getRow(n),word=c(r,'Word').text;if(!word)continue;set(r,'Use in lesson',selected.includes(word)?'Yes':'No');if(selected.includes(word)){if(word==='ice cream'){set(r,'Dictionary spoken syllable divisions','ice· cream');set(r,'Spoken syllable count',2);}if(word==='part-time')set(r,'Dictionary spoken syllable divisions','part-·time');set(r,'Part of speech',word==='part-time'?'adjective':'noun');if(word==='part-time'){set(r,'Spoken syllable count',2);set(r,'Stress pattern','secondary-primary');}}if(selected.includes(word))targets.push({r,n,word})}
  assert.equal(targets.length,2);
  const makeForm=async decisions=>{const form=new FormData();form.set('workbook_skill',skill);form.set('review_workbook',new File([await book.xlsx.writeBuffer()],'reviewed-compounds.xlsx'));if(decisions)form.set('family_decisions',JSON.stringify(decisions));return form};
  // Resolve each primary teaching family using the same reviewed component facts.
