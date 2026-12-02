@@ -1,5 +1,5 @@
 import "server-only";
-import {isLatinRootReviewSkill,latinRootReviewIssues} from "./latin-root-review";
+import {isRootReviewSkill,latinRootReviewIssues} from "./latin-root-review";
 import {loadReviewedMeaningBundles} from "./multi-sense-export";
 import {loadCanonicalLatinRootFacts} from "@/lib/adle/loaders/latin-root-canonical-loader";
 import { isSchwaWorkbookSkill } from "./weak-vowel-workbook";
@@ -105,14 +105,15 @@ export async function saveBulkSkillApprovalsAsActor(input: {
     || input.microSkillKey === IDENTIFY_BASE_SKILL &&
       (environment === "staging" || canonicalBaseWordWorkflowEnabled(environment));
   const schwaReapproval = isSchwaWorkbookSkill(input.microSkillKey);
-  const rootReview=isLatinRootReviewSkill(input.microSkillKey);
+  const rootReview=isRootReviewSkill(input.microSkillKey);
   const snapshotFacts = hasRule || schwaReapproval || rootReview;
-  if(rootReview&&applyWordIds.length){
+  if(isRootReviewSkill(input.microSkillKey)&&applyWordIds.length){
+    const rootSkill=input.microSkillKey;
     const roots=await db.from("teaching_dictionary_root_skill_families").select("family_key").eq("micro_skill_key",input.microSkillKey);
-    if(roots.error)return failed("Could not check Latin root origins.");
-    const [facts,bundles]=await Promise.all([loadCanonicalLatinRootFacts(db,roots.data.map(r=>r.family_key)),loadReviewedMeaningBundles(db,applyWordIds)]);
-    const blocked=applyWordIds.flatMap(id=>{const issues=latinRootReviewIssues(bundles.find(b=>b.wordId===id),senseIds[id],facts.families);return issues.length?[{id,word:byId.get(id)?.display_word??id,reason:issues.join(" ")}]:[];});
-    if(blocked.length)return failed("Complete the reviewed Latin root facts before assigning these words.",blocked);
+    if(roots.error)return failed("Could not check root family origins.");
+    const [facts,bundles]=await Promise.all([loadCanonicalLatinRootFacts(db,roots.data.map(r=>r.family_key),input.microSkillKey),loadReviewedMeaningBundles(db,applyWordIds)]);
+    const blocked=applyWordIds.flatMap(id=>{const issues=latinRootReviewIssues(bundles.find(b=>b.wordId===id),senseIds[id],facts.families,rootSkill);return issues.length?[{id,word:byId.get(id)?.display_word??id,reason:issues.join(" ")}]:[];});
+    if(blocked.length)return failed("Complete the reviewed root lesson facts before assigning these words.",blocked);
   }
   const expectedFacts: Record<string, { senseId: string; senseSet: DictionarySenseSet;
     morphologyId: string; morphologySource: "legacy" | "sense"; familyLinkIds: string[] }> = {};

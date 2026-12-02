@@ -1,3 +1,4 @@
+import {rootWorkflow,DEFAULT_ROOT_SKILL,type RootReviewSkill} from "./root-workflow";
 export type LatinRootReviewListRow = {
   id: string; word: string; href: string; note: string; root: string;
   familyKey?: string; active: boolean; ready: boolean; excluded: boolean; issues: string[];
@@ -27,10 +28,10 @@ export function latinRootExportBatch(group: LatinRootReviewGroup, batch: number)
 export function groupLatinRootReview(input: {
   rows: readonly LatinRootReviewListRow[];
   familySummary: readonly { familyKey: string; ready: number }[];
-  headStatus: string;
+  headStatus: string; skill?:RootReviewSkill;
 }): LatinRootReviewGroup[] {
   const groups: LatinRootReviewGroup[] = [
-    { key: "already-live", label: "Already live", description: "These reviewed word meanings are already available in the Latin lesson.", rows: [] },
+    { key: "already-live", label: "Already live", description: `These reviewed word meanings are already available in the ${rootWorkflow(input.skill??DEFAULT_ROOT_SKILL).language} lesson.`, rows: [] },
     { key: "ready-to-publish", label: "Ready to publish", description: "These words meet the word and family requirements and can be added by publishing the reviewed pool.", rows: [] },
     { key: "needs-attention", label: "Needs attention", description: "Check the action beside each word. A lesson limitation does not mean its dictionary analysis is wrong.", rows: [] },
     { key: "excluded", label: "Excluded", description: "These words were excluded or deassigned. They stay out unless you explicitly approve them again.", rows: [] },
@@ -50,7 +51,7 @@ export function groupLatinRootReview(input: {
         const family = input.familySummary.find(f => f.familyKey === row.familyKey);
         if (!family || family.ready < 2) publicationRequirements.push("Word facts are complete. Add at least one more compatible reviewed word to this root family before publishing.");
         if (capacity < 5) publicationRequirements.push("Publishing needs at least five compatible words across one or two eligible root families.");
-        if (input.headStatus !== "enabled") publicationRequirements.push("The Latin lesson route must be enabled before publishing.");
+        if (input.headStatus !== "enabled") publicationRequirements.push("The root lesson route must be enabled before publishing.");
       }
       nextSteps.push(...publicationRequirements);
       key = row.ready && !nextSteps.length ? "ready-to-publish" : "needs-attention";

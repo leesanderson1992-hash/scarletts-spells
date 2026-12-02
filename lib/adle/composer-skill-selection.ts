@@ -1,3 +1,4 @@
+import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/root-workflow";
 /**
  * ADLE Slice 3 (3C): Part 2 skill selection — the pinned lexicographic
  * tie-breakers (2026-07-04 amendment item 4, extended by the 2026-07-05
@@ -108,9 +109,9 @@ export function selectPartTwoSkill(facts: SkillSelectionFacts): SkillSelectionRe
   const candidates = sortedKeys(
     [...clusters.entries()]
       .filter(([skill, items]) => !homophoneInReview.has(skill) &&
-        (skill !== LATIN_ROOT_SKILL && items.length >= MIN_SELECTABLE_ITEMS ||
+        (!isRootReviewSkill(skill) && items.length >= MIN_SELECTABLE_ITEMS ||
           (skill === "D4_MOR_BASE_WORDS_IDENTIFY_BASE" && items.some(item => item.sourceKind === "verified_misspelling")) ||
-          (skill === LATIN_ROOT_SKILL && items.some(item => item.sourceKind !== "stretch_selection")) ||
+          (isRootReviewSkill(skill) && items.some(item => item.sourceKind !== "stretch_selection")) ||
           (getHomophoneLesson(skill) !== null && items.length === 1 &&
             facts.homophoneThresholdMetSkillKeys?.has(skill) === true)))
       .map(([skill]) => skill),

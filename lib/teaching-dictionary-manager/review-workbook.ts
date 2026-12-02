@@ -4,6 +4,7 @@ import {addGreekRootChoices, applyGreekRootChoices, greekRootDecisionCatalog} fr
 import type {GreekWordContext} from "./greek-root-decision-data";
 import type {GreekDraftFieldMap} from "./greek-root-content-prefill";
 import {isLatinRootReviewSkill} from "./latin-root-review";
+import {rootWorkflow,isRootReviewSkill} from "./root-workflow";
 import type { LatinRootWorkbookReview } from "./latin-root-review-groups";
 import { CUT_SOURCES } from "./schwa-syllables";
 import type { WorkbookPartPrefill } from "./review-workbook-part-prefill";
@@ -301,7 +302,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Missing facts", "Pink cells are missing teaching facts. Complete the selected meaning's definition, pronunciation, sentence and parts before uploading. Root groups without an approved family remain proposals. Family resolution and Preview show what remains before assignment or publishing."],
     ["Word sums and memberships", "The sum is reconstructed from the exact underlying parts and spelling changes. Root grouping is a proposal only. Word family and component part ID specify a reviewed membership; existing multiple links are retained by the upload guard. Exact saved/proposed sums and all membership links are in Word context."],
   ]);
-  if (isLatinRootReviewSkill(input.skill)) guide.addRows([
+  if (isRootReviewSkill(input.skill)) guide.addRows([
     ["Existing Dictionary facts", "Missing export fields are prefilled from existing Dictionary records for a single teaching meaning. Copied facts and historical word parts still need confirmation. Existing base/root roles are retained. Missing part meanings and spelling-change explanations stay highlighted. Words with several meanings keep their separate reviewed records."],
     ["Spoken syllable divisions", "Review the Dictionary spoken divisions using a middle dot, for example por·ta·ble. Hyphens used as syllable separators are normalised on upload. A blank preserves the existing divisions; this field updates Dictionary facts, not a separate lesson copy."],
     ["Affix choices", "Choose prefix or suffix, then select its underlying form and the meaning used in this word. Meaning choices follow that affix. Existing reviewed meanings are retained; review a new meaning before typing it."],
@@ -413,7 +414,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   const allKeys = isGreekRootReviewSkill(skill) && sheet?.getCell(headerRow,5).value!==label(partSummaryKey)
     ? currentLayoutKeys.filter(key=>key!==partSummaryKey) : currentLayoutKeys;
   // Accept existing Latin files exported before status/action columns were added.
-  const legacyLatin = isLatinRootReviewSkill(skill) && sheet?.getCell(headerRow, 8).value !== label("lesson_review_status");
+  const legacyLatin = isRootReviewSkill(skill) && sheet?.getCell(headerRow, 8).value !== label("lesson_review_status");
   const withGuidance = legacyLatin ? allKeys.filter(key => !latinGuidanceKeys.includes(key)) : allKeys;
   const hasRootDivisions=isRootReviewWorkbook(skill)&&sheet?.getCell(headerRow,withGuidance.length).value===label("written_syllable_breakdown");
   const hasCompoundDivisions = isCompoundWorkbookSkill(skill) && sheet?.getCell(headerRow, withGuidance.indexOf("written_syllable_breakdown") + 1).value === label("written_syllable_breakdown");

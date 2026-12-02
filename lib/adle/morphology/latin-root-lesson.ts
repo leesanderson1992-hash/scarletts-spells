@@ -23,8 +23,7 @@ export type LatinRootLessonFamily = {
   id: string;
   root: string;
   meaning: string;
-  /** Presentation can be reused by Greek previews; Latin admission below stays Latin-only. */
-  origin: "Latin" | "Latin-derived" | "Greek";
+  origin: "Latin" | "Latin-derived" | "Greek" | "Greek-derived";
   words: LatinRootLessonWord[];
   /** Reviewed creative prompts; fictional effects are never spelling targets. */
   spellEffects?: string[];
@@ -47,7 +46,7 @@ export function validateLatinRootLesson(content: LatinRootLessonContent): void {
   if (new Set(content.families.map(f => f.id)).size !== content.families.length || new Set(content.families.map(f => f.root.toLowerCase())).size !== content.families.length || new Set(words.map(w => w.id)).size !== words.length || new Set(words.map(w => w.word.toLowerCase())).size !== words.length) throw new Error("Duplicate Latin Roots family or word.");
   if (content.families.length === 2 && content.families.some(family => family.words.length < 2 || family.words.length > words.length - 2)) throw new Error("Two root families each need at least two words, with six words at most in total.");
   for (const family of content.families) {
-    if (!family.root.trim() || !family.meaning.trim() || !["Latin", "Latin-derived"].includes(family.origin) || family.words.length < 2 || !family.words.some(w => w.target)) throw new Error("Each Latin root family needs a meaning, origin and target word.");
+    if (!family.root.trim() || !family.meaning.trim() || !(content.families[0].origin.startsWith("Greek")?["Greek","Greek-derived"]:["Latin","Latin-derived"]).includes(family.origin) || family.words.length < 2 || !family.words.some(w => w.target)) throw new Error("Each Latin root family needs a meaning, origin and target word.");
     const preceding = new Set<string>();
     for (const word of family.words) {
       const anchor=latinRootFamilyPartIndex(word);

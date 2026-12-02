@@ -1,7 +1,5 @@
-import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
-import {GreekRootLessonReviewPanel,GreekRootLessonExports} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review-panel";
-import type {loadGreekRootLessonBulkReview} from "@/lib/teaching-dictionary-manager/greek-root-lesson-bulk-review";
-import {isLatinRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
+import {rootWorkflow} from "@/lib/teaching-dictionary-manager/root-workflow";
+import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
 import {prepareLatinRootBulkPublication} from "@/lib/teaching-dictionary-manager/latin-root-bulk-review";
 import {publishLatinRootWorkbook} from "./latin-root-actions";
 import {LatinRootReviewGroups,LatinRootReviewExports} from "./latin-root-review-groups";
@@ -85,11 +83,9 @@ export default async function LessonUpdates({ searchParams }: {
   const compoundSkill = isCompoundWorkbookSkill(selected) ? selected : null;
   const compoundQueue = compoundSkill && view === "preview" ? await loadPendingCompoundWorkbookQueue(db, compoundSkill) : null;
   const readyCompounds = compoundQueue?.filter(row => !row.blockers.length).slice(0, 30) ?? [];
-  const greekRoots=isGreekRootReviewSkill(selected);
-  const greekReview=greekRoots&&specialist?specialist as Awaited<ReturnType<typeof loadGreekRootLessonBulkReview>>:null;
-  const latinRoots=isLatinRootReviewSkill(selected);
-  const latinGroups=latinRoots&&specialist&&"reviewGroups" in specialist&&Array.isArray(specialist.reviewGroups)?specialist.reviewGroups as LatinRootReviewGroup[]:null;
-  const latinPreview=latinRoots&&view==="preview"?await prepareLatinRootBulkPublication(db):null;
+  const latinRoots=isRootReviewSkill(selected);
+  const latinGroups=specialist&&"reviewGroups" in specialist&&Array.isArray(specialist.reviewGroups)?specialist.reviewGroups as LatinRootReviewGroup[]:null;
+  const latinPreview=latinRoots&&view==="preview"?await prepareLatinRootBulkPublication(db,selected):null;
   const schwaSkill = isSchwaWorkbookSkill(selected) ? selected : null;
   const schwaQueue = schwaSkill && view === "preview" ? specialist && "queue" in specialist ? specialist.queue : await loadSchwaWorkbookQueue(db, schwaSkill) : null;
   const readySchwa = schwaQueue?.filter(row => !row.blockers.length && !row.published).slice(0, 200) ?? [];
@@ -152,14 +148,14 @@ export default async function LessonUpdates({ searchParams }: {
         <li key={row.word_id}><Link className="underline" href={`/admin/teaching-dictionary/${row.word_id}`}>{row.word}</Link></li>)}</ul>
     </section>}
     <BulkReviewFlow key={selected} families={families} clusters={clusters} skills={skills} selected={selected}
-      exportHeading={greekRoots?"Export Greek root review workbook":latinRoots?"Export Latin root review workbook":undefined}
-      exportControls={greekReview?<GreekRootLessonExports groups={greekReview.reviewGroups}/>:latinGroups ? <LatinRootReviewExports groups={latinGroups} /> : undefined}
+      exportHeading={latinRoots?`Export ${rootWorkflow(selected).language} root review workbook`:undefined}
+      exportControls={latinGroups ? <LatinRootReviewExports groups={latinGroups} skill={selected} /> : undefined}
       savedReviews={view === "families" && params.skill && resolveAdleRouteActivationEnvironment() ? <SavedFamilyReviews db={db} environment={resolveAdleRouteActivationEnvironment()!} skill={params.skill} /> : null}
       familyGuidance={schwaSkill ? "Family exploration is optional. Link or create a family in this flow when you choose to use it." : undefined}
       familyRequired={!isHomophoneReviewSkill(selected) && !schwaSkill} initialFamily={params.family ?? ""} initialCluster={params.cluster ?? ""} supported={supported} view={view}
       fullPoolSize={specialist?.current.length ?? base?.current.length ?? suffix?.current.length ?? update?.current.length ?? null}
       blankWorkbookHref={blankWorkbookSkill ? `/admin/teaching-dictionary/export/review-workbook?skill=${blankWorkbookSkill}&scope=blank` : undefined}
-      review={view === "export" ? greekReview ? <GreekRootLessonReviewPanel groups={greekReview.reviewGroups} families={greekReview.familySummary}/> : latinGroups ? <LatinRootReviewGroups groups={latinGroups} /> : <>
+      review={view === "export" ? latinGroups ? <LatinRootReviewGroups groups={latinGroups} skill={selected} /> : <>
         {wordsToReview.length > 0 && <section className={card}>
           <h2 className="text-xl font-semibold">{base ? `${baseNeedsInformation.length} need information · ${baseReady.length} ready to publish`
             : `${wordsToReview.length} ${wordsToReview.length === 1 ? 'word to review or publish' : 'words to review or publish'}`}</h2>
@@ -203,19 +199,19 @@ export default async function LessonUpdates({ searchParams }: {
           </form>}
         </>}
       </div>}
-      {greekReview?<GreekRootLessonReviewPanel groups={greekReview.reviewGroups} families={greekReview.familySummary}/>:latinGroups ? <LatinRootReviewGroups groups={latinGroups} /> : <p>{new Set([...specialist.current.map(word => word.canonicalWordId), ...specialist.rows.map(word => word.id)]).size} words in this flow · {specialist.current.length} Active in ADLE · {specialist.rows.length} need information</p>}
+      {latinGroups ? <LatinRootReviewGroups groups={latinGroups} skill={selected} /> : <p>{new Set([...specialist.current.map(word => word.canonicalWordId), ...specialist.rows.map(word => word.id)]).size} words in this flow · {specialist.current.length} Active in ADLE · {specialist.rows.length} need information</p>}
       {!latinGroups&&specialist.rows.some(row => specialist.current.some(word => word.canonicalWordId === row.id)) &&
         <p className="text-sm text-slate-600">{specialist.rows.filter(row => specialist.current.some(word => word.canonicalWordId === row.id)).length} Active words are also in review for missing facts or unpublished updates. Their existing lesson version stays available.</p>}
       {!greekRoots&&<Link className="font-semibold underline" href={latinRoots?"#latin-root-publish":`/admin/adle-lesson-readiness?route=${specialist.routeId}&skill=${selected}`}>Open lesson readiness</Link>}
       {latinPreview&&<section id="latin-root-publish" className="space-y-4 rounded-xl border p-4">
-        <h2 className="text-xl font-semibold">Common Latin roots · Publish preview</h2>
+        <h2 className="text-xl font-semibold">{latinPreview.title} · Publish preview</h2>
         {params.published&&<p role="status">Published {params.published} reviewed words. New lessons use this reviewed pool.</p>}
         {params.error&&<p role="alert">{params.error}</p>}
         <p>Each root family needs at least two reviewed words. Lessons use five or six words across one or two families, with one tree page per family. Existing lessons keep their saved content.</p>
         <table className="w-full text-left text-sm"><thead><tr><th>Root</th><th>Meaning</th><th>Ready words</th><th>Family status</th></tr></thead><tbody>{latinPreview.familySummary.map(f=><tr key={f.familyKey}><td>{f.root}</td><td>{f.meaning}</td><td>{f.ready} of {f.candidates}</td><td>{f.ready>=2?"Ready for combined lessons":"Needs at least two reviewed members"}</td></tr>)}</tbody></table>
         {latinPreview.publication?latinPreview.currentReleaseKey===latinPreview.publication.pkg.manifest.releaseKey
-          ? <p role="status">The published Latin root pool is up to date. {latinPreview.publication.wordCount} words are already available in {latinPreview.publication.familyCount} families.</p>
-          : <form action={publishLatinRootWorkbook}><input type="hidden" name="preview_hash" value={latinPreview.publication.previewHash}/><input type="hidden" name="head_id" value={latinPreview.headId??""}/><p>The updated pool will contain {latinPreview.publication.wordCount} compatible words in {latinPreview.publication.familyCount} families, including words already live.</p><ActionSubmitButton className={button} pendingLabel="Publishing reviewed roots…">Publish reviewed Latin root pool</ActionSubmitButton></form>:<p role="status">{latinPreview.publicationError}</p>}
+          ? <p role="status">The published {rootWorkflow(latinPreview.skill).language} root pool is up to date. {latinPreview.publication.wordCount} words are already available in {latinPreview.publication.familyCount} families.</p>
+          : <form action={publishLatinRootWorkbook}><input type="hidden" name="root_skill" value={latinPreview.skill}/><input type="hidden" name="preview_hash" value={latinPreview.publication.previewHash}/><input type="hidden" name="head_id" value={latinPreview.headId??""}/><p>The updated pool will contain {latinPreview.publication.wordCount} compatible words in {latinPreview.publication.familyCount} families, including words already live.</p><ActionSubmitButton className={button} pendingLabel="Publishing reviewed roots…">Publish reviewed {rootWorkflow(latinPreview.skill).language} root pool</ActionSubmitButton></form>:<p role="status">{latinPreview.publicationError}</p>}
       </section>}
       {schwaSkill && schwaQueue && <div className="space-y-4">
         {params.published && <p role="status">{params.published} words published. Passing words are Active in ADLE.</p>}

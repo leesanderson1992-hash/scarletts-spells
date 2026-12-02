@@ -1,3 +1,5 @@
+import {rootWorkflow, type RootReviewSkill,DEFAULT_ROOT_SKILL} from "./root-workflow";
+export {isRootReviewSkill} from "./root-workflow";
 import { latinRootWordBlocker, type CanonicalLatinRootFamily, type CanonicalLatinRootWord } from "@/lib/adle/morphology/latin-root-word-facts";
 import type { MultiSenseCsvBundle } from "./multi-sense-csv";
 export const LATIN_ROOT_REVIEW_SKILL = "D4_MOR_ROOTS_COMMON_LATIN_ROOTS";
@@ -7,13 +9,13 @@ export type LatinRootReviewFeedback = { spreadsheetFixes: string[]; lessonDevelo
 const spreadsheetFeedback = (...spreadsheetFixes: string[]): LatinRootReviewFeedback => ({ spreadsheetFixes, lessonDevelopment: [] });
 
 export function latinRootReviewFeedback(bundle: MultiSenseCsvBundle | undefined, senseId: string | undefined,
-  families: readonly CanonicalLatinRootFamily[]): LatinRootReviewFeedback {
+  families: readonly CanonicalLatinRootFamily[],skill:RootReviewSkill=DEFAULT_ROOT_SKILL): LatinRootReviewFeedback {
   if (!bundle) return spreadsheetFeedback("Review this word's meaning, British pronunciation and word parts.");
   if (bundle.analyses.length && bundle.senseSet.senses.every(s => s.partOfSpeech!=="root" && bundle.analyses.some(a => a.senseId === s.id && a.parts.length === 1 && a.parts[0].kind === "base")))
-    return spreadsheetFeedback("All reviewed meanings use whole base words. Keep their base-word families. Choose No under Use in lesson to leave them out of this upload; remove any stale Latin request in the Dictionary. A root lesson would need a separately reviewed root analysis.");
+    return spreadsheetFeedback("All reviewed meanings use whole base words. Keep their base-word families. Choose No under Use in lesson to leave them out of this upload; remove any stale root-lesson request in the Dictionary. A root lesson would need a separately reviewed root analysis.");
   const sense = bundle.senseSet.senses.find(s=>s.id===senseId);
   if (!sense) {
-    const choices=bundle.senseSet.senses.filter(s=>s.partOfSpeech!=="root").map(s=>latinRootReviewFeedback(bundle,s.id,families));
+    const choices=bundle.senseSet.senses.filter(s=>s.partOfSpeech!=="root").map(s=>latinRootReviewFeedback(bundle,s.id,families,skill));
     const shared = (key: keyof LatinRootReviewFeedback) => choices[0]?.[key].filter(issue=>choices.every(choice=>choice[key].includes(issue)))??[];
     return { spreadsheetFixes: ["Choose one reviewed teaching meaning for this word.", ...shared("spreadsheetFixes")], lessonDevelopment: shared("lessonDevelopment") };
   }
@@ -22,8 +24,8 @@ export function latinRootReviewFeedback(bundle: MultiSenseCsvBundle | undefined,
   if(!analysis)return spreadsheetFeedback("Approve the word parts for this meaning.");
   const family = families.find(f=>f.familyKey===analysis.familyKey || analysis.familyLinks?.some(link=>link.familyKey===f.familyKey));
   if(!family)return spreadsheetFeedback(analysis.parts.some(p=>p.kind==="base")
-    ? "This reviewed meaning uses a base-word analysis. Keep the base family, or approve a separate Latin-root analysis before assigning this lesson."
-    : "Choose an approved Latin or Latin-derived root family for this meaning.");
+    ? "This reviewed meaning uses a base-word analysis. Keep the base family, or approve a separate root analysis before assigning this lesson."
+    : `Choose an approved ${rootWorkflow(skill).language} root family for this meaning.`);
   const link=analysis.familyLinks?.find(l=>l.familyKey===family.familyKey);
   const pronunciation=bundle.senseSet.pronunciations.find(p=>p.id===sense.pronunciationId);
   const facts:CanonicalLatinRootWord={canonicalWordId:bundle.wordId,spelling:bundle.displayWord,familyKey:family.familyKey,
@@ -32,8 +34,8 @@ export function latinRootReviewFeedback(bundle: MultiSenseCsvBundle | undefined,
     reviewStatus:"approved_for_first_exposure",reviewedAt:bundle.sourceSenseReviewedAt,morphologyId:"reviewed",
     componentPartId:link?.componentPartId??analysis.componentPartId,wordSum:analysis.wordSum,
     parts:analysis.parts as CanonicalLatinRootWord["parts"],joins:analysis.joins,transformations:analysis.transformations};
-  const blocker=latinRootWordBlocker(facts,family);
-  const messages:Record<string,string>={root_family_not_approved_latin:"The selected family needs an approved Latin origin.",
+  const blocker=latinRootWordBlocker(facts,family,skill);
+  const messages:Record<string,string>={root_family_not_approved_latin:"The selected family needs an approved Latin origin.",root_family_not_approved_greek:"The selected family needs an approved Greek origin.",
     word_meaning_or_parts_not_reviewed:"Approve this meaning and its word parts.",meaning_sentence_target_invalid:"Add a full dictation sentence containing this word once and set its exact position.",
     word_definition_pronunciation_or_sum_missing:"Complete the meaning, British IPA and word sum.",
     unsupported_or_incomplete_reviewed_word_parts:"Review the explicit root, prefix/suffix meanings and spelling. Keep the reviewed underlying forms and the letters visible in the word.",
@@ -48,8 +50,8 @@ export function latinRootReviewFeedback(bundle: MultiSenseCsvBundle | undefined,
 
 /** Flat compatibility view for existing eligibility and upload gates. */
 export function latinRootReviewIssues(bundle: MultiSenseCsvBundle | undefined, senseId: string | undefined,
-  families: readonly CanonicalLatinRootFamily[]): string[] {
-  const feedback = latinRootReviewFeedback(bundle, senseId, families);
+  families: readonly CanonicalLatinRootFamily[],skill:RootReviewSkill=DEFAULT_ROOT_SKILL): string[] {
+  const feedback = latinRootReviewFeedback(bundle, senseId, families,skill);
   return [...feedback.spreadsheetFixes, ...feedback.lessonDevelopment];
 }
 

@@ -1,3 +1,4 @@
+import {isRootReviewSkill} from "./root-workflow";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadReviewedMeaningBundles } from "./multi-sense-export";
@@ -25,16 +26,17 @@ export async function loadWordLessonProgress(input: {
   const keys = [...new Set([...input.assignedSkillKeys, ...roots.data!.map(r => r.micro_skill_key),
     ...pending.map(r => r.micro_skill_key), ...exclusions.data!.map(r => r.micro_skill_key),
     ...decisions.data!.filter(r => r.action === "deassign").map(r => r.micro_skill_key)])];
-  const latin = keys.includes(LATIN_ROOT_REVIEW_SKILL) ? await loadLatinRootBulkReview(db, wordId) : null;
-  const latinRow = latin?.rows.find(r => r.id === wordId);
-  const group = latin?.reviewGroups.find(g => g.rows.some(r => r.id === wordId));
-  const groupRow = group?.rows.find(r => r.id === wordId);
+  const rootReviews=new Map(await Promise.all(keys.filter(isRootReviewSkill).map(async skill=>[skill,await loadLatinRootBulkReview(db,wordId,skill)] as const)));
   const bundle = bundles[0];
   return keys.flatMap(skillKey => (bundle?.senseSet.senses ?? [{ id: "" }]).map(sense => {
+    const latin=isRootReviewSkill(skillKey)?rootReviews.get(skillKey):undefined;
+    const latinRow=latin?.rows.find(r=>r.id===wordId);
+    const group=latin?.reviewGroups.find(g=>g.rows.some(r=>r.id===wordId));
+    const groupRow=group?.rows.find(r=>r.id===wordId);
     const excluded = exclusions.data!.some(r => r.micro_skill_key === skillKey) ||
       decisions.data!.some(r => r.micro_skill_key === skillKey && r.action === "deassign");
-    const feedback = skillKey === LATIN_ROOT_REVIEW_SKILL && latin
-      ? latinRootReviewFeedback(bundle, sense.id, latin.facts.families) : null;
+    const feedback = isRootReviewSkill(skillKey) && latin
+      ? latinRootReviewFeedback(bundle, sense.id, latin.facts.families,skillKey) : null;
     return wordLessonProgress({ skillKey, senseId: sense.id, bundle, excluded,
       assigned: input.assignedSkillKeys.includes(skillKey),
       boundSenseIds: bindings.data!.filter(r => r.micro_skill_key === skillKey).map(r => r.sense_id),
@@ -42,7 +44,7 @@ export async function loadWordLessonProgress(input: {
       latinFamilies: latin?.facts.families,
       latinStatus: latinRow?.senseId === sense.id ? group?.key : undefined,
       latinIssues: feedback ? [...feedback.spreadsheetFixes, ...feedback.lessonDevelopment] : [],
-      publicationIssues: skillKey === LATIN_ROOT_REVIEW_SKILL ? groupRow?.publicationRequirements : [],
+      publicationIssues: isRootReviewSkill(skillKey) ? groupRow?.publicationRequirements : [],
       activated: latin?.headStatus === "enabled",
     });
   }));

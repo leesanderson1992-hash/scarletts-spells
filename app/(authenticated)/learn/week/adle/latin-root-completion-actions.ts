@@ -1,4 +1,5 @@
 "use server";
+import {rootReflectionPrompt} from "@/lib/teaching-dictionary-manager/root-workflow";
 
 import { loadLessonFinishClock } from "@/lib/adle/lesson-finish-clock";
 import { randomUUID } from "node:crypto";
@@ -107,7 +108,7 @@ export async function completeLatinRootLessonAction(request: {
       assignmentId: request.assignmentId, microSkillKey: lesson.microSkillKey,
       contentVersion: "latin_root_word_lab:v1",
       promptKey: `latin-root:${lesson.microSkillKey}:reflection:v1`,
-      promptText: "How did finding the Latin root help you understand or spell a word?", reflectionText: request.progress.reflection },
+      promptText: rootReflectionPrompt(lesson.microSkillKey), reflectionText: request.progress.reflection },
   });
   if (result.error) throw new Error(`latin_root_finish:${result.error.message}`);
   await finishFollowups();

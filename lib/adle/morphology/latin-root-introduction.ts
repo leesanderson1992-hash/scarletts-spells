@@ -23,3 +23,5 @@ export const LATIN_ROOT_INTRO_GUIDE = [
   "Here is a harder one. Read the two Latin ingredients. Which spell might they inspire?",
   "Expelliarmus! Two Latin words inspired this fictional disarming spell. Now discover the roots in your own words.",
 ] as const;
+
+export const GREEK_ROOT_INTRO_GUIDE = ["Discover the Greek roots in English words.","Read the root and its meaning.","See how the prefix, root and suffix make a word.","Notice linking vowels and reviewed spelling changes.","Read the word sums and compare the meanings.","Now build your Greek root family tree."] as const;

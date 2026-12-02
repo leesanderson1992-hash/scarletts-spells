@@ -1,6 +1,7 @@
 import { GREEK_ROOT_SKILL } from "../morphology/greek-root-canonical";
 import { buildGreekRootReleasePackage } from "../morphology/greek-root-release";
 import type { GreekDictionaryClosure } from "../loaders/greek-root-canonical-loader";
+import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/root-workflow";
 import { publishedDictionaryDegreeFamilies } from "../inflection/published-dictionary-families";
 import type { ComparativeMicroSkill } from "../inflection/contracts";
 import { currentReleasedIngWordIds } from "../ing/current-released-pool";
@@ -182,10 +183,10 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
     }
     if (routeId === "latin_root_word_lab") {
       const projection = exact[2].semantic_projection as LatinRootDictionaryClosure;
-      if (skill !== LATIN_ROOT_SKILL || projection.schemaVersion !== 1 || projection.routeId !== routeId ||
+      if (!isRootReviewSkill(skill) || projection.microSkillKey!==skill || projection.schemaVersion !== 1 || projection.routeId !== routeId ||
         !Array.isArray(projection.dictionary?.families) || !Array.isArray(projection.dictionary?.words) ||
         !projection.dictionary.families.length ||
-        !latinRootTeachingAuthoritySupported(exact[1].semantic_projection.teaching) ||
+        !latinRootTeachingAuthoritySupported(exact[1].semantic_projection.teaching,skill) ||
         fingerprintSnapshotValue(exact[0].semantic_projection.families) !== fingerprintSnapshotValue(projection.dictionary.families) ||
         fingerprintSnapshotValue(projection.dictionary) !== projection.dictionaryFingerprint) {
         const result = fail("latin_root_release_projection_invalid"); authorityCache.set(cacheKey, result); return result;
@@ -197,14 +198,14 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
           const result = fail("latin_root_reviewed_subset_changed"); authorityCache.set(cacheKey, result); return result;
         }
       }
-      const facts = await loadCanonicalLatinRootFacts(client, projection.dictionary.families.map(family => family.familyKey));
+      const facts = await loadCanonicalLatinRootFacts(client, projection.dictionary.families.map(family => family.familyKey),skill);
       const current = projection.selectionMode === "reviewed_subset" ? { families: facts.families,
         words: facts.words.filter(word => projection.dictionary.words.some(selected =>
           selected.canonicalWordId === word.canonicalWordId && selected.senseId === word.senseId)) } : facts;
       if (fingerprintSnapshotValue(latinRootDictionaryProjection(current)) !== projection.dictionaryFingerprint ||
         current.words.some(word => {
           const family = current.families.find(entry => entry.familyKey === word.familyKey);
-          return !family || latinRootWordBlocker(word, family);
+          return !family || latinRootWordBlocker(word, family,skill);
         })) {
         const result = fail("latin_root_reviewed_dictionary_changed"); authorityCache.set(cacheKey, result); return result;
       }

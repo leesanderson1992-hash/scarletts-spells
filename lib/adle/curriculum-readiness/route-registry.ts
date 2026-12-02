@@ -96,7 +96,7 @@ export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[
     coverageRequirements: ["family_sections", "unique_dictation_sentences"],
   },
   {
-    routeId: "latin_root_word_lab", routeVersion: "v1", supportedMicroSkillKeys: ["D4_MOR_ROOTS_COMMON_LATIN_ROOTS"],
+    routeId: "latin_root_word_lab", routeVersion: "v1", supportedMicroSkillKeys: ["D4_MOR_ROOTS_COMMON_LATIN_ROOTS","D4_MOR_ROOTS_COMMON_GREEK_ROOTS"],
     routeOwnership: { kind: "declared_micro_skills" }, implementationState: "registered", newAssignmentCapable: true,
     requiresAuthenticSelectableItem: true, payloadKind: "latin_root_lesson_v1", payloadVersions: [1],
     activationAuthority: "database_route_activation", wordSupportAuthority: "route_content", canonicalContentAuthority: "route_content",

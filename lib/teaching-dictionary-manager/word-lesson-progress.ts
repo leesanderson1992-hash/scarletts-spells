@@ -1,3 +1,4 @@
+import {isRootReviewSkill} from "./root-workflow";
 import { canonicalStructureBlockers, generatedWordSum, targetOccurrences } from "./authoring";
 import { emptyMorphology } from "./contracts";
 import { senseSetErrors } from "./senses";
@@ -26,7 +27,7 @@ export function wordLessonProgress(input: {
   const pronunciation = bundle?.senseSet.pronunciations.find(p => p.id === sense?.pronunciationId);
   const analysis = bundle?.analyses.find(a => a.senseId === senseId);
   const rootOnly = sense?.partOfSpeech === "root";
-  const latin = skillKey === "D4_MOR_ROOTS_COMMON_LATIN_ROOTS";
+  const latin = isRootReviewSkill(skillKey);
   const family = input.latinFamilies?.find(f => f.familyKey === analysis?.familyKey || analysis?.familyLinks?.some(l => l.familyKey === f.familyKey));
   const hasFamily = latin ? Boolean(family) : Boolean(analysis?.familyKey || analysis?.familyLinks?.length);
   const meaning = Boolean(sense?.definition.trim() && sense.partOfSpeech && !rootOnly);
@@ -48,15 +49,15 @@ export function wordLessonProgress(input: {
   add("meaning", "Meaning", meaning, meaning ? sense!.definition : rootOnly ? "Root support entries are teaching ingredients, not spelling targets." : "Approve a clear meaning and part of speech.", "#td-definition");
   add("pronunciation", "British pronunciation and syllables", spoken, spoken ? pronunciation!.ipa : "Review British IPA, spoken syllable count and stress.", "#td-written-syllables");
   add("parts", "Word parts and spelling changes", parts, parts ? analysis!.wordSum : "Review this meaning’s word sum, joins, linking vowels and spelling changes.", "#td-canonical-parts");
-  add("family", latin ? "Latin root family" : "Word family", hasFamily, hasFamily ? latin ? `${family!.root} — ${family!.meaning}` : "Reviewed family link present." : "Approve the family link for this meaning.", "#td-canonical-parts");
+  add("family", latin ? "Root family" : "Word family", hasFamily, hasFamily ? latin ? `${family!.root} — ${family!.meaning}` : "Reviewed family link present." : "Approve the family link for this meaning.", "#td-canonical-parts");
   add("sentence", "Dictation sentence and target word", sentence, sentence ? sense!.dictationSentence! : "Approve a full sentence with this word once and its exact target position.", "#td-dictation");
   if (latin) {
-    add("introduction", "Introduction and root meaning", meaning && hasFamily, "Uses the reviewed word meaning and Latin root meaning.");
+    add("introduction", "Introduction and root meaning", meaning && hasFamily, "Uses the reviewed word meaning and family root meaning.");
     add("family_tree", "Family tree and word builder", meaning && spoken && parts && hasFamily, "Uses the reviewed family, word parts, meanings and pronunciation.");
     add("spell_class", "Spells class", parts && hasFamily, "Uses the reviewed root and its meaning as the spell ingredient.");
     add("cover_check", "Cover and check", meaning && spoken && parts, "Uses this spelling, meaning and British pronunciation.");
     add("dictation", "Full-sentence dictation", sentence && spoken && meaning && parts, "Uses the reviewed full sentence and target word.");
-    add("reflection", "ADLE reflection", true, "The shared ADLE reflection and error feedback are built into the Latin template.");
+    add("reflection", "ADLE reflection", true, "The shared ADLE reflection and error feedback are built into the root lesson template.");
   } else {
     add("activities", "Lesson activities", input.route?.contentPreflightReady === true,
       input.route?.blockers.join(" ") || "The native lesson validator must confirm this word’s activities.", undefined, !input.route);
@@ -64,7 +65,7 @@ export function wordLessonProgress(input: {
   const bound = input.boundSenseIds.includes(senseId);
   const publishedMeaning = latin && input.latinStatus === "already-live" && !input.excluded && !rootOnly;
   add("approval", "Teaching meaning approval", (input.assigned && bound || publishedMeaning) && !input.excluded,
-    input.excluded ? "Deassigned. Family membership will not automatically reassign this word." : publishedMeaning ? "This meaning is approved in the published Latin lesson." : bound && input.assigned ? "This meaning is approved for this micro-skill." : "Approve this meaning for the lesson in Bulk review.");
+    input.excluded ? "Deassigned. Family membership will not automatically reassign this word." : publishedMeaning ? "This meaning is approved in the published root lesson." : bound && input.assigned ? "This meaning is approved for this micro-skill." : "Approve this meaning for the lesson in Bulk review.");
   const published = !input.excluded && !rootOnly && (latin ? input.latinStatus === "already-live" : bound && input.route?.administrativeCandidate === true);
   const publicationIssues = input.publicationIssues ?? [];
   add("publication", "Family and lesson publication", published, published ? "This meaning’s current facts are in the published lesson pool." : publicationIssues.join(" ") || "Preview and publish the reviewed lesson update.");
@@ -83,7 +84,7 @@ export function wordLessonProgress(input: {
 
 /** Native compiler results can arrive later without rerunning dictionary/bulk reads. */
 export function withNativeWordLessonProgress(progress: WordLessonProgress, routes: readonly WordRouteStatus[]): WordLessonProgress {
-  if (progress.skillKey === "D4_MOR_ROOTS_COMMON_LATIN_ROOTS") return progress;
+  if (isRootReviewSkill(progress.skillKey)) return progress;
   const route = routes.find(r => r.microSkillKey === progress.skillKey);
   if (!route) return progress;
   const approved = progress.steps.some(s => s.key === "approval" && s.ready);

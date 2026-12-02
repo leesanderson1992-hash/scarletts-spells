@@ -1,3 +1,4 @@
+import {isRootReviewSkill,rootOriginMatches,DEFAULT_ROOT_SKILL,type RootReviewSkill} from "@/lib/teaching-dictionary-manager/root-workflow";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import { selectableLearningItems, type LearningItemFact } from "../learning-items";
 import { validateLatinRootLesson, type LatinRootLessonContent, type LatinRootLessonWord } from "./latin-root-lesson";
@@ -12,7 +13,7 @@ export const LATIN_ROOT_ROUTE = "latin_root_word_lab" as const;
 export const LATIN_ROOT_CONTENT_VERSION = "latin_root_word_lab:v1" as const;
 
 export interface LatinRootCanonicalLessonV1 {
-  schemaVersion: 1; routeId: typeof LATIN_ROOT_ROUTE; microSkillKey: typeof LATIN_ROOT_SKILL;
+  schemaVersion: 1; routeId: typeof LATIN_ROOT_ROUTE; microSkillKey: RootReviewSkill;
   assignmentKey: string; contentVersion: string; content: LatinRootLessonContent;
   words: { canonicalWordId: string; senseId: string; learningItemId: string | null;
     targetTokenIndex: number; sourceFingerprint: string }[];
@@ -25,9 +26,10 @@ export function validateCanonicalLatinRootLesson(value: unknown): value is Latin
   try {
     if (!value || typeof value !== "object") return false;
     const lesson = value as LatinRootCanonicalLessonV1;
-    if (lesson.schemaVersion !== 1 || lesson.routeId !== LATIN_ROOT_ROUTE || lesson.microSkillKey !== LATIN_ROOT_SKILL ||
+    if (lesson.schemaVersion !== 1 || lesson.routeId !== LATIN_ROOT_ROUTE || !isRootReviewSkill(lesson.microSkillKey) ||
       !lesson.assignmentKey || lesson.content.id !== lesson.assignmentKey) return false;
     validateLatinRootLesson(lesson.content);
+    if(lesson.content.families.some(f=>!rootOriginMatches(f.origin,lesson.microSkillKey)))return false;
     const words = lesson.content.families.flatMap(family => family.words);
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const hash = /^[0-9a-f]{64}$/;
@@ -43,14 +45,16 @@ export function validateCanonicalLatinRootLesson(value: unknown): value is Latin
 
 /** One or two relevant root families; five/six words, without manufacturing learner lineage. */
 export function prepareCanonicalLatinRootLesson(input: {
+  microSkillKey?:RootReviewSkill;
   childId: string; assignmentKey: string; families: readonly CanonicalLatinRootFamily[];
   words: readonly CanonicalLatinRootWord[]; learningItems: readonly LearningItemFact[];
   allowedFamilyKeys: ReadonlySet<string>; teachingSenseIds?: ReadonlyMap<string, string>; desiredWordCount?: 5 | 6;
 }): LatinRootReadiness {
   const blocked = (wordId: string, reason: string): LatinRootReadiness => ({ status: "blocked", blockers: [{ wordId, reason }] });
+  const skill=input.microSkillKey??DEFAULT_ROOT_SKILL;
   const familyByKey = new Map(input.families.map(f => [f.familyKey, f]));
   if (familyByKey.size !== input.families.length) return blocked("*", "ambiguous_current_root_family");
-  const targets = selectableLearningItems(input.learningItems).filter(item => item.childId === input.childId && item.microSkillKey === LATIN_ROOT_SKILL && item.sourceKind !== "stretch_selection");
+  const targets = selectableLearningItems(input.learningItems).filter(item => item.childId === input.childId && item.microSkillKey === skill && item.sourceKind !== "stretch_selection");
   if (!targets.length) return blocked("*", "no_authentic_root_target");
   const selectableWords = input.words.filter(word => !input.teachingSenseIds?.has(word.canonicalWordId) || input.teachingSenseIds.get(word.canonicalWordId) === word.senseId);
   const matched = targets.map(target => ({ target, candidates: selectableWords.filter(word => word.canonicalWordId === target.canonicalWordId && input.allowedFamilyKeys.has(word.familyKey)) }));
@@ -68,9 +72,9 @@ export function prepareCanonicalLatinRootLesson(input: {
     const relevant = matched.filter(m => m.candidates.some(w => w.familyKey === key));
     if (relevant.some(m => m.candidates.length !== 1)) return { key, family, demand: [], pool: [], blocker: "ambiguous_target_meaning" };
     const demand = relevant.map(m => m.candidates[0]);
-    const invalid = demand.find(word => latinRootWordBlocker(word, family));
-    if (invalid) return { key, family, demand, pool: [], blocker: latinRootWordBlocker(invalid, family) };
-    const pool = selectableWords.filter(word => word.familyKey === key && !demand.some(target => target.canonicalWordId === word.canonicalWordId) && !latinRootWordBlocker(word, family))
+    const invalid = demand.find(word => latinRootWordBlocker(word, family,skill));
+    if (invalid) return { key, family, demand, pool: [], blocker: latinRootWordBlocker(invalid, family,skill) };
+    const pool = selectableWords.filter(word => word.familyKey === key && !demand.some(target => target.canonicalWordId === word.canonicalWordId) && !latinRootWordBlocker(word, family,skill))
       .sort((a, b) => a.parts.length - b.parts.length || a.spelling.localeCompare(b.spelling));
     return { key, family, demand, pool: pool.filter(word => pool.filter(other => other.canonicalWordId === word.canonicalWordId).length === 1), blocker: null };
   });
@@ -94,7 +98,7 @@ export function prepareCanonicalLatinRootLesson(input: {
   }
   const content: LatinRootLessonContent = { id: input.assignmentKey, families: selectedKeys.map(key => {
     const family = familyByKey.get(key)!;
-    return { id: key, root: family.root, meaning: family.meaning, origin: family.origin as "Latin" | "Latin-derived",
+    return { id: key, root: family.root, meaning: family.meaning, origin: family.origin as "Latin" | "Latin-derived" | "Greek" | "Greek-derived",
       words: selected.filter(word => word.familyKey === key).map((word): LatinRootLessonWord => ({
         id: word.canonicalWordId, word: word.spelling, meaning: word.definition,
         familyRootPartId:word.componentPartId,wordSum:word.wordSum,transformations:word.transformations as Transformation[],
@@ -108,7 +112,7 @@ export function prepareCanonicalLatinRootLesson(input: {
   const words = selected.map(word => ({ canonicalWordId: word.canonicalWordId, senseId: word.senseId,
     learningItemId: targetByWord.get(word.canonicalWordId)?.learningItemId ?? null,
     targetTokenIndex: word.targetTokenIndex, sourceFingerprint: fingerprintSnapshotValue(word) }));
-  return { status: "ready", lesson: { schemaVersion: 1, routeId: LATIN_ROOT_ROUTE, microSkillKey: LATIN_ROOT_SKILL,
+  return { status: "ready", lesson: { schemaVersion: 1, routeId: LATIN_ROOT_ROUTE, microSkillKey: skill,
     assignmentKey: input.assignmentKey, contentVersion: `${LATIN_ROOT_CONTENT_VERSION}:${fingerprintSnapshotValue({ content, familyAuthorities, words })}`,
     content, familyAuthorities, words } };
 }

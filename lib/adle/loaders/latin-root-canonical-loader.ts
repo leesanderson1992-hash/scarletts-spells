@@ -1,3 +1,4 @@
+import {DEFAULT_ROOT_SKILL,type RootReviewSkill} from "@/lib/teaching-dictionary-manager/root-workflow";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CanonicalLatinRootFamily, CanonicalLatinRootWord } from "../morphology/latin-root-canonical";
@@ -16,7 +17,7 @@ async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: str
 }
 
 /** Bulk read the same reviewed, sense-specific facts exposed by the Teaching Dictionary. */
-export async function loadCanonicalLatinRootFacts(client: SupabaseClient, familyKeys: readonly string[]): Promise<{
+export async function loadCanonicalLatinRootFacts(client: SupabaseClient, familyKeys: readonly string[],skill:RootReviewSkill=DEFAULT_ROOT_SKILL): Promise<{
   families: CanonicalLatinRootFamily[]; words: CanonicalLatinRootWord[];
 }> {
   if (!familyKeys.length) return { families: [], words: [] };
@@ -29,7 +30,7 @@ export async function loadCanonicalLatinRootFacts(client: SupabaseClient, family
   const meanings = await rows<MeaningRow>(client.from("teaching_dictionary_families_with_current_meaning").select("family_key,revision,base_meaning,review_status,is_current_family").in("family_key", [...latest.keys()]).eq("is_current_family", true));
   const families: CanonicalLatinRootFamily[] = [...latest.values()].flatMap(family => {
     const meaning = meanings.find(row => row.family_key === family.family_key && row.revision === family.revision);
-    return meaning && family.micro_skill_key === "D4_MOR_ROOTS_COMMON_LATIN_ROOTS" ? [{ familyKey: family.family_key,
+    return meaning && family.micro_skill_key === skill ? [{ familyKey: family.family_key,
       revision: family.revision, rootWordId: family.root_word_id, rootSenseId: family.root_sense_id,
       root: family.root_text, meaning: meaning.base_meaning, origin: family.origin_language, reviewStatus: meaning.review_status }] : [];
   });

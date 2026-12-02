@@ -1,3 +1,4 @@
+import {rootReflectionPrompt} from "@/lib/teaching-dictionary-manager/root-workflow";
 import type { AssignmentHeaderDraft, AssignmentItemDraft } from "../assignment-persistence";
 import { canonicalSnapshotJson, fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import type { PersistedCurriculumReleaseAuthorityV2, PersistedLessonRouteMetadataV2 } from "../composable-lesson/contracts";
@@ -73,7 +74,7 @@ function activities(lesson: LatinRootCanonicalLessonV1, items: readonly Assignme
     { id: "dictation", label: "Dictation", section: "lesson_dictation", concept: "DICTATION",
       mode: "whole_sentence", payload: { rounds: lesson.content.families.flatMap(family => family.words).map(word => ({ sentence: word.sentence, word: word.word })) }, ids: allIds },
     { id: "reflection", label: "Reflection", section: "lesson_reflection", concept: "LESSON_REFLECTION",
-      mode: "standard_lesson_reflection", payload: { prompt: "How did finding the Latin root help you understand or spell a word?" }, ids: allIds },
+      mode: "standard_lesson_reflection", payload: { prompt: rootReflectionPrompt(lesson.microSkillKey) }, ids: allIds },
   ];
   return declarations.map((entry, index) => ({
     contractVersion: 3, activityId: entry.id, label: entry.label, order: index + 1,

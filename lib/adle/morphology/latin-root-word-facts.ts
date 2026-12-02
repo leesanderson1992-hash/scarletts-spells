@@ -1,3 +1,4 @@
+import {rootOriginMatches,DEFAULT_ROOT_SKILL,type RootReviewSkill} from "@/lib/teaching-dictionary-manager/root-workflow";
 import { latinRootMorphologyBlocker } from "./latin-root-morphology";
 
 export interface CanonicalLatinRootFamily {
@@ -15,8 +16,8 @@ export interface CanonicalLatinRootWord {
 }
 
 /** Sense-bound canonical facts only. A spelling in a root's example list is not a member. */
-export function latinRootWordBlocker(word: CanonicalLatinRootWord, family: CanonicalLatinRootFamily): string | null {
-  if (family.reviewStatus !== "approved" || !["Latin", "Latin-derived"].includes(family.origin)) return "root_family_not_approved_latin";
+export function latinRootWordBlocker(word: CanonicalLatinRootWord, family: CanonicalLatinRootFamily,skill:RootReviewSkill=DEFAULT_ROOT_SKILL): string | null {
+  if (family.reviewStatus !== "approved" || !rootOriginMatches(family.origin,skill)) return skill===DEFAULT_ROOT_SKILL?"root_family_not_approved_latin":"root_family_not_approved_greek";
   if (word.reviewStatus !== "approved_for_first_exposure" || !word.reviewedAt || !word.senseId || !word.morphologyId) return "word_meaning_or_parts_not_reviewed";
   if (word.partOfSpeech === "root" || word.canonicalWordId === family.rootWordId && word.senseId === family.rootSenseId) return "root_support_is_not_a_spelling_target";
   if (!word.definition.trim() || !word.ipa.trim() || !word.wordSum.trim()) return "word_definition_pronunciation_or_sum_missing";

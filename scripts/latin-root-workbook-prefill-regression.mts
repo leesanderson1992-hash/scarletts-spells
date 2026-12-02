@@ -15,7 +15,7 @@ const portableParts=[{id:"root",kind:"root",sourceText:"port",surfaceText:"port"
 const reviewed=(word:string,senses:unknown[])=>({canonical_word_id:ids.get(word),reviewed_at:"2026-11-28T00:00:00.000Z",sense_set:{pronunciations:[{id:"p",ipa:"/reviewed/",spokenSyllableCount:2,stressPattern:"primary-unstressed"}],senses}});
 const tables:Record<string,Record<string,unknown>[]>={
  teaching_dictionary_root_skill_families:roots.map((root,i)=>({family_key:root,root_text:root,root_word_id:uuid(90+i),root_sense_id:"root",origin_language:"Latin",revision:1,micro_skill_key:LATIN_ROOT_REVIEW_SKILL})),
- teaching_dictionary_root_language_assignments:spellings.map(word=>({canonical_word_id:ids.get(word),family_key:rootFor[word],micro_skill_key:LATIN_ROOT_REVIEW_SKILL,assignment_role:"family_member"})),
+ teaching_dictionary_spelling_lexical_members:spellings.map(word=>({canonical_word_id:ids.get(word),family_key:rootFor[word],micro_skill_key:LATIN_ROOT_REVIEW_SKILL,assignment_role:"family_member"})),
  teaching_dictionary_families_with_current_meaning:roots.map(root=>({family_key:root,base_lemma:root,base_meaning:root==="port"?"Carry":"Reviewed root meaning",base_kind:"bound_root",review_status:"approved",revision:1,is_current_family:true})),
  canonical_teaching_dictionary_words:spellings.map(word=>({id:ids.get(word),display_word:word,review_status:word==="station"?"pending_review":"approved_for_first_exposure",row_status:"active",dialect_code:"en-GB"})),
  teaching_dictionary_reviewed_sense_sets:[
