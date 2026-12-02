@@ -124,7 +124,7 @@ export default async function LessonUpdates({ searchParams }: {
       href: `/admin/teaching-dictionary/${row.wordId}` }))
     ?? [];
   const activeWords = specialist?.current ?? base?.current ?? suffix?.current ?? update?.current ?? [];
-  const wordsToReview = view === "export" && !latinGroups && !greekRoots ? await includeActiveWorkbookReview(db, selected, activeWords, initialReview,
+  const wordsToReview = view === "export" && !latinGroups ? await includeActiveWorkbookReview(db, selected, activeWords, initialReview,
     specialistRoute !== "weak_vowel_word_lab") : initialReview;
   const baseReady = base?.rows.filter(row => row.choices.length) ?? [];
   const baseNeedsInformation = base?.rows.filter(row => !row.choices.length) ?? [];
@@ -204,7 +204,7 @@ export default async function LessonUpdates({ searchParams }: {
       {latinGroups ? <LatinRootReviewGroups groups={latinGroups} skill={selected} /> : <p>{new Set([...specialist.current.map(word => word.canonicalWordId), ...specialist.rows.map(word => word.id)]).size} words in this flow · {specialist.current.length} Active in ADLE · {specialist.rows.length} need information</p>}
       {!latinGroups&&specialist.rows.some(row => specialist.current.some(word => word.canonicalWordId === row.id)) &&
         <p className="text-sm text-slate-600">{specialist.rows.filter(row => specialist.current.some(word => word.canonicalWordId === row.id)).length} Active words are also in review for missing facts or unpublished updates. Their existing lesson version stays available.</p>}
-      {!greekRoots&&<Link className="font-semibold underline" href={latinRoots?"#latin-root-publish":`/admin/adle-lesson-readiness?route=${specialist.routeId}&skill=${selected}`}>Open lesson readiness</Link>}
+      <Link className="font-semibold underline" href={latinRoots?"#latin-root-publish":`/admin/adle-lesson-readiness?route=${specialist.routeId}&skill=${selected}`}>Open lesson readiness</Link>
       {latinPreview&&<section id="latin-root-publish" className="space-y-4 rounded-xl border p-4">
         <h2 className="text-xl font-semibold">{latinPreview.title} · Publish preview</h2>
         {params.published&&<p role="status">Published {params.published} reviewed words. New lessons use this reviewed pool.</p>}

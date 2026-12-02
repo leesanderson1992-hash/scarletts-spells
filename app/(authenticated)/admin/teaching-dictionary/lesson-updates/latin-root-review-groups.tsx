@@ -2,7 +2,6 @@ import {rootWorkflow,isRootReviewSkill,DEFAULT_ROOT_SKILL} from "@/lib/teaching-
 import Link from "next/link";
 import type { LatinRootReviewGroup } from "@/lib/teaching-dictionary-manager/latin-root-review-groups";
 import { LATIN_ROOT_REVIEW_BATCH_SIZE } from "@/lib/teaching-dictionary-manager/latin-root-review-groups";
-import { LATIN_ROOT_REVIEW_SKILL } from "@/lib/teaching-dictionary-manager/latin-root-review";
 
 function ExportLinks({ group,skill }: { group: LatinRootReviewGroup;skill:string }) {
   const batches = Math.ceil(group.rows.length / LATIN_ROOT_REVIEW_BATCH_SIZE);

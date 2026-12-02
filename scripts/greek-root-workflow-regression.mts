@@ -1,3 +1,5 @@
+import {routeForSkill} from "../lib/teaching-dictionary-manager/contracts";
+import {ADLE_CURRICULUM_ROUTE_REGISTRY} from "../lib/adle/curriculum-readiness/route-registry";
 import {spellRootOptions} from "../lib/adle/morphology/latin-root-spell-ingredients";
 import assert from "node:assert/strict";
 import ExcelJS from "exceljs";
@@ -24,6 +26,8 @@ for(const word of words){assert.equal(latinRootWordBlocker(word,family,skill),nu
 const bundle:MultiSenseCsvBundle={wordId:words[0].canonicalWordId,displayWord:"graphic",sourceSenseReviewedAt:words[0].reviewedAt,senseSet:{pronunciations:[{id:"british",ipa:"/reviewed/",spokenSyllableCount:2,stressPattern:"primary-unstressed"}],senses:[{id:"meaning",definition:words[0].definition,partOfSpeech:"adjective",pronunciationId:"british",dictationSentence:words[0].sentence,dictationTargetTokenIndex:2}]},analyses:[{senseId:"meaning",parts:words[0].parts.map((p,i)=>({...p,kind:p.kind as "root"|"suffix",displayRange:{start:i?5:0,end:i?7:5}})),joins:words[0].joins as MultiSenseCsvBundle["analyses"][number]["joins"],transformations:[],wordSum:words[0].wordSum,familyKey:family.familyKey,componentPartId:"root",relationshipKind:"derived",requestedSkillKeys:[skill]}]};
 assert.deepEqual(latinRootReviewIssues(bundle,"meaning",[family],skill),[]);
 assert(supportsReviewWorkbook(skill));
+assert.equal(routeForSkill(skill)?.routeId,"latin_root_word_lab");
+assert(ADLE_CURRICULUM_ROUTE_REGISTRY.some(route=>route.routeId==="greek_root_word_lab"&&!route.newAssignmentCapable),"Legacy Greek replay route is preserved");
 const data={skill,title:"Common Greek roots",bundles:[bundle],notes:new Map<string,string>(),families:new Map([["graph",["graph — write or draw | synthetic-graph"]]]),rootFamilyOptions:["graph — write or draw | synthetic-graph"],requestedSenses:new Map([[bundle.wordId,"meaning"]]),dictionaryDivisions:new Map([[bundle.wordId,"graph-ic"]]),affixChoices:{prefix:{un:["not","reverse"]},suffix:{ic:["relating to"],al:["relating to"]}}};
 const bytes=await buildReviewWorkbook(data),book=new ExcelJS.Workbook();await book.xlsx.load(bytes as unknown as ExcelJS.Buffer);
 const sheet=book.getWorksheet("Words to review")!,headers=sheet.getRow(3).values as string[],column=(name:string)=>headers.indexOf(name);
@@ -31,6 +35,7 @@ assert.equal(sheet.getRow(4).getCell(column("Part 2 meaning")).dataValidation.ty
 assert.equal(sheet.getRow(5).getCell(column("Part 2 underlying form")).dataValidation.type,"list");
 const resolve=async()=>({key:family.familyKey,base:"graph",meaning:family.meaning,partOfSpeech:"root",kind:"bound_root" as const});
 const parse=(value:Uint8Array)=>readReviewWorkbook(value.buffer.slice(value.byteOffset,value.byteOffset+value.byteLength) as ArrayBuffer,skill,{decisions:[],resolve});
+const withoutSummary=new ExcelJS.Workbook();await withoutSummary.xlsx.load(bytes as unknown as ExcelJS.Buffer);const oldSheet=withoutSummary.getWorksheet("Words to review")!;const oldHeaders=oldSheet.getRow(3).values as string[];if(oldHeaders.includes("Word parts and meanings (read only)"))oldSheet.spliceColumns(oldHeaders.indexOf("Word parts and meanings (read only)"),1);assert.equal((await parse(await withoutSummary.xlsx.writeBuffer() as unknown as Uint8Array)).reviewSummary.selectedWords,1,"New staging files without the legacy summary remain readable");
 const parsed=await parse(bytes);assert.equal(parsed.reviewSummary.selectedWords,1);assert.equal(parsed.dictionaryDivisions.get(4),"graph·ic");assert(parsed.csv.includes(skill));assert(!parsed.csv.includes(latin));
 await assert.rejects(()=>readReviewWorkbook(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer,latin),/this micro-skill/);
 sheet.getRow(4).getCell(column("Dictionary spoken syllable divisions")).value="graphic";await assert.rejects(()=>book.xlsx.writeBuffer().then(value=>parse(value as unknown as Uint8Array)),/match the spoken syllable count/);sheet.getRow(4).getCell(column("Dictionary spoken syllable divisions")).value="graph-ic";

@@ -1,7 +1,6 @@
 "use server";
 import {greekRootReferenceImportIssue} from "@/lib/teaching-dictionary-manager/greek-root-content-prefill";
 import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
-import {greekRootApprovedWorkbookFamily} from "@/lib/teaching-dictionary-manager/greek-root-lesson-bulk-review";
 
 import {rootOriginMatches} from "@/lib/teaching-dictionary-manager/root-workflow";
 import {loadCanonicalLatinRootFacts} from "@/lib/adle/loaders/latin-root-canonical-loader";
@@ -91,7 +90,6 @@ export async function importReviewedMultiSenseCsv(
   let familyTasks: WorkbookFamilyTask[] | undefined;
   let dictionaryDivisions = new Map<number,string>();
   let schwaFacts = new Map<number, SchwaWorkbookFacts>();
-  let dictionaryDivisions = new Map<number, string>();
   let compoundFacts = new Map<number, CompoundWorkbookFacts>();
   let prefixMeanings = new Map<number, string>();
   let suffixFacts = new Map<number, SuffixWorkbookFacts>();

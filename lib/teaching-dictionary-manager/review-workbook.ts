@@ -417,7 +417,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   const allKeys = isGreekRootReviewSkill(skill) && sheet?.getCell(headerRow,5).value!==label(partSummaryKey)
     ? currentLayoutKeys.filter(key=>key!==partSummaryKey) : currentLayoutKeys;
   // Accept existing Latin files exported before status/action columns were added.
-  const legacyLatin = isRootReviewSkill(skill) && sheet?.getCell(headerRow, 8).value !== label("lesson_review_status");
+  const legacyLatin = isRootReviewSkill(skill) && sheet?.getCell(headerRow, allKeys.indexOf("lesson_review_status") + 1).value !== label("lesson_review_status");
   const withGuidance = legacyLatin ? allKeys.filter(key => !latinGuidanceKeys.includes(key)) : allKeys;
   const hasRootDivisions=isRootReviewWorkbook(skill)&&sheet?.getCell(headerRow,withGuidance.length).value===label("written_syllable_breakdown");
   const hasCompoundDivisions = isCompoundWorkbookSkill(skill) && sheet?.getCell(headerRow, withGuidance.indexOf("written_syllable_breakdown") + 1).value === label("written_syllable_breakdown");
