@@ -65,7 +65,7 @@ export async function loadCompoundBulkReview(db: Db, skill: CompoundWordMicroSki
     const note = draft ? draft.blockers.join(" ") || "Reviewed changes are ready to publish."
       : choice.status === "not_match" ? "Check the component words and the joins for this compound lesson."
         : choice.issues.map(issue => issue.message).join(" ") || "Review the component words, meanings and joins, then publish this compound.";
-    return [{ id: word.id, word: word.display_word, href: `/admin/teaching-dictionary/${word.id}#td-canonical-parts`, note: `${inPool ? "Active in the existing lesson. " : ""}${note}` }];
+    return [{ id: word.id, word: word.display_word, href: `/admin/teaching-dictionary/${word.id}#td-canonical-parts`, reviewStatus: draft && !draft.blockers.length ? "ready_to_publish" as const : "needs_information" as const, note: `${inPool ? "Active in the existing lesson. " : ""}${note}` }];
   }).sort((a, b) => a.word.localeCompare(b.word, "en-GB"));
   return { current, rows, bundles: includeBundles ? rows.map(row => bundles.find(bundle => bundle.wordId === row.id) ?? {
     wordId: row.id, displayWord: row.word, sourceSenseReviewedAt: "", analyses: [],

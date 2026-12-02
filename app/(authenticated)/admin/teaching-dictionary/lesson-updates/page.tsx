@@ -1,3 +1,4 @@
+import { compoundReviewStatusGroups } from "@/lib/teaching-dictionary-manager/compound-review-status";
 import { CompoundPublishPanel } from "./compound-publish-panel";
 import {rootWorkflow} from "@/lib/teaching-dictionary-manager/root-workflow";
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
@@ -124,6 +125,7 @@ export default async function LessonUpdates({ searchParams }: {
     ?? review?.map(row => ({ id: row.wordId, word: row.displayWord, note: row.note,
       href: `/admin/teaching-dictionary/${row.wordId}` }))
     ?? [];
+  const compoundGroups = compoundSkill && specialist ? compoundReviewStatusGroups(specialist.rows) : null;
   const activeWords = specialist?.current ?? base?.current ?? suffix?.current ?? update?.current ?? [];
   const wordsToReview = view === "export" && !latinGroups ? await includeActiveWorkbookReview(db, selected, activeWords, initialReview,
     specialistRoute !== "weak_vowel_word_lab") : initialReview;
@@ -159,7 +161,15 @@ export default async function LessonUpdates({ searchParams }: {
       fullPoolSize={specialist?.current.length ?? base?.current.length ?? suffix?.current.length ?? update?.current.length ?? null}
       blankWorkbookHref={blankWorkbookSkill ? `/admin/teaching-dictionary/export/review-workbook?skill=${blankWorkbookSkill}&scope=blank` : undefined}
       review={view === "export" ? latinGroups ? <LatinRootReviewGroups groups={latinGroups} skill={selected} /> : <>
-        {wordsToReview.length > 0 && <section className={card}>
+        {compoundGroups ? <>{[
+          { title: "Ready to publish", rows: compoundGroups.ready },
+          { title: "Needs information", rows: compoundGroups.needsInformation },
+        ].map(group => <details key={group.title} open={group.rows.length > 0} className={card}>
+          <summary className="cursor-pointer font-semibold">{group.title} ({group.rows.length})</summary>
+          <ul className="divide-y divide-[var(--border)]">{group.rows.map(row => <li key={row.id} className="py-2">
+            <Link prefetch={false} className="font-semibold underline" href={row.href}>{row.word}</Link><p className="text-sm">{row.note}</p>
+          </li>)}</ul>
+        </details>)}</> : wordsToReview.length > 0 && <section className={card}>
           <h2 className="text-xl font-semibold">{base ? `${baseNeedsInformation.length} need information · ${baseReady.length} ready to publish`
             : `${wordsToReview.length} ${wordsToReview.length === 1 ? 'word to review or publish' : 'words to review or publish'}`}</h2>
           <ul className="divide-y divide-[var(--border)]">{wordsToReview.map(row => <li key={row.id} className="py-2">
@@ -168,7 +178,7 @@ export default async function LessonUpdates({ searchParams }: {
           </li>)}</ul>
         </section>}
         <details className={card}>
-          <summary className="cursor-pointer font-semibold">Resolved words ({resolvedWords.length})</summary>
+          <summary className="cursor-pointer font-semibold">{compoundSkill ? "Active words" : "Resolved words"} ({resolvedWords.length})</summary>
           {resolvedWords.length ? <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {resolvedWords.map(word => <li key={word.canonicalWordId}>
               <Link prefetch={false} className="underline" href={`/admin/teaching-dictionary/${word.canonicalWordId}`}>{word.word}</Link>
@@ -202,7 +212,13 @@ export default async function LessonUpdates({ searchParams }: {
           </form>}
         </>}
       </div>}
-      {latinGroups ? <LatinRootReviewGroups groups={latinGroups} skill={selected} /> : <p>{new Set([...specialist.current.map(word => word.canonicalWordId), ...specialist.rows.map(word => word.id)]).size} words in this flow · {specialist.current.length} Active in ADLE · {specialist.rows.length} need information</p>}
+      {latinGroups ? <LatinRootReviewGroups groups={latinGroups} skill={selected} /> : <p>{new Set([...specialist.current.map(word => word.canonicalWordId), ...specialist.rows.map(word => word.id)]).size} words in this flow · {specialist.current.length} Active in ADLE · {compoundGroups ? `${compoundGroups.ready.length} ready to publish · ${compoundGroups.needsInformation.length} need information` : `${specialist.rows.length} need information`}</p>}
+      {compoundGroups && compoundGroups.needsInformation.length > 0 && <details className="rounded-lg border p-3" open>
+        <summary className="cursor-pointer font-semibold">Needs information ({compoundGroups.needsInformation.length})</summary>
+        <ul className="divide-y">{compoundGroups.needsInformation.map(row => <li key={row.id} className="py-2">
+          <Link prefetch={false} className="font-semibold underline" href={row.href}>{row.word}</Link><p className="text-sm">{row.note}</p>
+        </li>)}</ul>
+      </details>}
       {!latinGroups&&specialist.rows.some(row => specialist.current.some(word => word.canonicalWordId === row.id)) &&
         <p className="text-sm text-slate-600">{specialist.rows.filter(row => specialist.current.some(word => word.canonicalWordId === row.id)).length} Active words are also in review for missing facts or unpublished updates. Their existing lesson version stays available.</p>}
       <Link className="font-semibold underline" href={latinRoots?"#latin-root-publish":`/admin/adle-lesson-readiness?route=${specialist.routeId}&skill=${selected}`}>Open lesson readiness</Link>
