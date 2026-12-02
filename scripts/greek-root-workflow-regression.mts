@@ -8,7 +8,7 @@ import {latinRootWordBlocker,type CanonicalLatinRootWord,type CanonicalLatinRoot
 import {prepareCanonicalLatinRootLesson,validateCanonicalLatinRootLesson} from "../lib/adle/morphology/latin-root-canonical";
 import {buildLatinRootReleasePackage,latinRootTeachingAuthority,latinRootTeachingAuthoritySupported} from "../lib/adle/morphology/latin-root-release";
 import type {LearningItemFact} from "../lib/adle/learning-items";
-import type {MultiSenseCsvBundle} from "../lib/teaching-dictionary-manager/multi-sense-csv";
+import {parseMultiSenseCsv,type MultiSenseCsvBundle} from "../lib/teaching-dictionary-manager/multi-sense-csv";
 import {fingerprintSnapshotValue} from "../lib/adle/composable-lesson/canonical-fingerprint";
 const skill="D4_MOR_ROOTS_COMMON_GREEK_ROOTS",latin="D4_MOR_ROOTS_COMMON_LATIN_ROOTS";
 process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT="staging";
@@ -36,6 +36,9 @@ await assert.rejects(()=>readReviewWorkbook(bytes.buffer.slice(bytes.byteOffset,
 sheet.getRow(4).getCell(column("Dictionary spoken syllable divisions")).value="graphic";await assert.rejects(()=>book.xlsx.writeBuffer().then(value=>parse(value as unknown as Uint8Array)),/match the spoken syllable count/);sheet.getRow(4).getCell(column("Dictionary spoken syllable divisions")).value="graph-ic";
 sheet.spliceColumns(column("Dictionary spoken syllable divisions"),1);const old=await book.xlsx.writeBuffer();assert.equal((await parse(old as unknown as Uint8Array)).csv,parsed.csv,"Old root workbooks remain uploadable.");
 const blank=new ExcelJS.Workbook();await blank.xlsx.load(await buildReviewWorkbook({...data,bundles:[]}) as unknown as ExcelJS.Buffer);assert.equal(blank.getWorksheet("Words to review")!.getRow(4).getCell(column("Part 1 meaning")).dataValidation.type,"list");
+const blankSheet=blank.getWorksheet("Words to review")!;blankSheet.getRow(4).values=sheet.getRow(4).values;
+for(const name of ["Canonical word id","Source sense reviewed at","Sense id","Pronunciation id"])blankSheet.getRow(4).getCell(column(name)).value="";
+const newRow=await parse(await blank.xlsx.writeBuffer() as unknown as Uint8Array),newBundle=parseMultiSenseCsv(newRow.csv)[0];assert.equal(newBundle.wordId,"");assert.equal(newBundle.senseSet.senses[0].id,"meaning-4");assert.equal(newBundle.senseSet.pronunciations[0].id,"pronunciation-4");
 const item:LearningItemFact={learningItemId:uuid(80),childId:uuid(70),canonicalWordId:words[0].canonicalWordId,microSkillKey:skill,itemStatus:"pending",sourceKind:"verified_misspelling",sourceRef:"synthetic:greek-workflow",sourceAttemptText:null,reteachPriority:false,ejectedOn:null,intakeOn:"2026-12-02",rowStatus:"active"};
 const lesson=prepareCanonicalLatinRootLesson({microSkillKey:skill,childId:item.childId,assignmentKey:"synthetic-greek-proof",families:[family],words,learningItems:[item],allowedFamilyKeys:new Set([family.familyKey])});
 assert.equal(lesson.status,"ready");if(lesson.status!=="ready")throw Error("Expected a Greek lesson.");assert(validateCanonicalLatinRootLesson(lesson.lesson));assert.deepEqual(spellRootOptions(lesson.lesson.content.families),[{root:"graph",meaning:family.meaning}],"Greek creative choices cannot borrow Latin roots.");assert.equal(lesson.lesson.microSkillKey,skill);
