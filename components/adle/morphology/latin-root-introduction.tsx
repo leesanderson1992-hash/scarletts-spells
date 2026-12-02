@@ -8,7 +8,14 @@ import { playInteractionSound } from "@/components/adle/activities/shared/sound"
 import { SpellWandStars } from "./spell-wand-stars";
 import styles from "./latin-root-lesson.module.css";
 
-export function LatinRootIntroduction({ content, muted, onPageChange, onComplete, initialSlide = 0, canonicalContentOnly = false }: {
+type IntroductionProps = {canonicalContentOnly?:boolean;initialSlide?:number;content:LatinRootLessonContent;muted:boolean;onPageChange:(slide:number)=>void;onComplete:()=>void};
+export function LatinRootIntroduction(props:IntroductionProps){return props.content.families[0]?.origin.startsWith("Greek")?<GreekRootIntroduction {...props}/>:<LatinRootIntroductionRun {...props}/>;}
+function GreekRootIntroduction({content,onPageChange,onComplete,initialSlide=0}:IntroductionProps){
+ const [slide,setSlide]=useState(Math.min(5,Math.max(0,initialSlide)));
+ const page=latinRootTeachingPages(content,"Greek").pages[slide];
+ return <section className={styles.introPageViewport}><article className={styles.introReading} aria-label="Greek root introduction"><h1>{page.title}</h1>{page.paragraphs?.map(text=><p key={text}>{text}</p>)}{slide===4&&content.families.map(f=><section key={f.id}><h2>{f.root}: {f.meaning}</h2>{f.words.map(w=><p key={w.id}><strong>{w.wordSum??w.parts.map(latinRootPartSource).join(" + ")}</strong> — {w.meaning}</p>)}</section>)}<div className="flex gap-3"><button type="button" disabled={slide===0} onClick={()=>{setSlide(slide-1);onPageChange(slide-1);}}>Back</button><button type="button" onClick={()=>{if(slide===5)onComplete();else{setSlide(slide+1);onPageChange(slide+1);}}}>{slide===5?"Build the family":"Next"}</button></div></article></section>;
+}
+function LatinRootIntroductionRun({ content, muted, onPageChange, onComplete, initialSlide = 0, canonicalContentOnly = false }: {
   canonicalContentOnly?: boolean; initialSlide?: number; content: LatinRootLessonContent; muted: boolean; onPageChange: (slide: number) => void; onComplete: () => void;
 }) {
   const [slide, setSlide] = useState(Math.min(5, Math.max(0, initialSlide)));

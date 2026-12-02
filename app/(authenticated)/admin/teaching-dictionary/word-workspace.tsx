@@ -1,4 +1,5 @@
 "use client";
+import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/root-workflow";
 import { WordLessonProgressPanel } from "./word-lesson-progress-panel";
 import { withNativeWordLessonProgress, type WordLessonProgress } from "@/lib/teaching-dictionary-manager/word-lesson-progress";
 import { rootSkillsForMeaning, type RootLanguageAssignment } from "@/lib/teaching-dictionary-manager/root-language";
@@ -1565,7 +1566,7 @@ export function WordWorkspace(props: {
             }} />}
           {!payload.skillKeys.length && !automaticRootSkills.length && <p className="text-sm text-[color:var(--mid)]">No micro-skills assigned yet.</p>}
           <div className="grid gap-2">
-              {payload.skillKeys.filter(key => key !== "D4_MOR_ROOTS_COMMON_LATIN_ROOTS").map((key) => {
+              {payload.skillKeys.filter(key => !isRootReviewSkill(key)).map((key) => {
                 const route = routeForSkill(key);
                 const candidate = props.wordId && hasCandidateRule(key) ? evaluateLessonCandidate({
                   wordId: props.wordId, displayWord: props.approvedWord ?? payload.displayWord,

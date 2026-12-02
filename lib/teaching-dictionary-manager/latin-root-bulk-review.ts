@@ -85,21 +85,28 @@ export async function latinRootWorkbookData(db:Db,skill:RootReviewSkill=DEFAULT_
    storedSum?`Existing Dictionary word sum: ${storedSum}. Confirm the copied word parts for this teaching meaning.`:"",...partIssues].filter(Boolean);
   return [row.id,{...row,spreadsheetFixes:[...new Set([...row.spreadsheetFixes,...extra])]}];
  })));
+ // The flat workbook's one teaching-family field must describe this lesson's
+ // selected component, while all other approved component links stay intact.
+ const exportedBundles=prefilled.bundles.map(bundle=>({...bundle,analyses:bundle.analyses.map(analysis=>{
+  const selected=review.rows.find(row=>row.id===bundle.wordId&&row.senseId===analysis.senseId);
+  const fact=review.facts.words.find(word=>word.canonicalWordId===bundle.wordId&&word.senseId===analysis.senseId&&word.familyKey===selected?.familyKey);
+  return fact?{...analysis,familyKey:fact.familyKey,componentPartId:fact.componentPartId,relationshipKind:analysis.familyLinks?.find(link=>link.familyKey===fact.familyKey&&link.componentPartId===fact.componentPartId)?.relationshipKind||analysis.relationshipKind||"derived"}:analysis;
+ })}));
  // Export-only hydration. Publication readiness continues to use the original reviewed rows/facts.
- return {...review,affixChoices,dictionaryDivisions,bundles:[...prefilled.bundles].sort((a,b)=>review.rows.findIndex(r=>r.id===a.wordId)-review.rows.findIndex(r=>r.id===b.wordId)),families,wordPartPrefills:prefilled.wordPartPrefills,rootFamilyOptions:[...families.values()].flat(),notes,latinRootReview,rootReviewFacts:new Map(review.rows.map(r=>[r.id,{root:r.root,origin:r.origin,meaning:r.rootMeaning}])),requestedSenses:new Map(review.rows.filter(r=>r.active).map(r=>[r.id,r.senseId!]))};}
+ return {...review,affixChoices,dictionaryDivisions,bundles:[...exportedBundles].sort((a,b)=>review.rows.findIndex(r=>r.id===a.wordId)-review.rows.findIndex(r=>r.id===b.wordId)),families,wordPartPrefills:prefilled.wordPartPrefills,rootFamilyOptions:[...families.values()].flat(),notes,latinRootReview,rootReviewFacts:new Map(review.rows.map(r=>[r.id,{root:r.root,origin:r.origin,meaning:r.rootMeaning}])),requestedSenses:new Map(review.rows.filter(r=>r.active).map(r=>[r.id,r.senseId!]))};}
 export async function prepareLatinRootBulkPublication(db:Db,skill:RootReviewSkill=DEFAULT_ROOT_SKILL){const review=await loadLatinRootBulkReview(db,undefined,skill);
  const ready=review.rows.filter(r=>r.ready);const familyKeys=new Set(review.familySummary.filter(f=>f.ready>=2).map(f=>f.familyKey));
  const selected=ready.filter(r=>r.familyKey&&familyKeys.has(r.familyKey));const pairs=new Set(selected.map(r=>`${r.id}:${r.senseId}`));
  const dictionary=latinRootDictionaryProjection({families:review.facts.families.filter(f=>familyKeys.has(f.familyKey)),words:review.facts.words.filter(w=>pairs.has(`${w.canonicalWordId}:${w.senseId}`))});
- if(review.headStatus!=="enabled")return {...review,publication:null,publicationError:"The root lesson route must already be enabled before this workflow can publish an update."};
+ if(review.headStatus!=="enabled"&&!(skill==="D4_MOR_ROOTS_COMMON_GREEK_ROOTS"&&!review.headId))return {...review,publication:null,publicationError:"The root lesson route must already be enabled before this workflow can publish an update."};
  if(!dictionary.families.length||dictionary.words.length<5||dictionary.families.map(f=>dictionary.words.filter(w=>w.familyKey===f.familyKey).length).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0)<5)return {...review,publication:null,publicationError:"At least five reviewed words across one or two families are needed. Each participating family needs at least two words."};
  const teachingSenseBindings=Object.fromEntries(dictionary.words.map(w=>[w.canonicalWordId,w.senseId]));
  const fingerprint=fingerprintSnapshotValue({dictionary,teachingSenseBindings,teaching:latinRootTeachingAuthority(skill)});
  const pkg=buildLatinRootReleasePackage({microSkillKey:skill,releaseKey:`${rootWorkflow(skill).language.toLowerCase()}_roots_bulk_v1_${fingerprint.slice(0,20)}`,approvalRefs:[`Teaching Dictionary Latin roots bulk review ${fingerprint}`],...dictionary,selectionMode:"reviewed_subset",reviewEnvironment:review.environment,teachingSenseBindings});
  return {...review,publication:{pkg,previewHash:fingerprintSnapshotValue(pkg),wordCount:dictionary.words.length,familyCount:dictionary.families.length},publicationError:null};}
-export async function publishLatinRootBulkReview(db:Db,actorId:string,previewHash:string,headId:string|null,skill:RootReviewSkill=DEFAULT_ROOT_SKILL){const prepared=await prepareLatinRootBulkPublication(db,skill);
+export async function publishLatinRootBulkReview(db:Db,actorId:string,previewHash:string,headId:string|null,skill:RootReviewSkill=DEFAULT_ROOT_SKILL,initialChild:string|null=null){const prepared=await prepareLatinRootBulkPublication(db,skill);
  if(prepared.publication&&prepared.publication.previewHash===previewHash&&prepared.currentReleaseKey===prepared.publication.pkg.manifest.releaseKey)return prepared.publication;
  if(!prepared.publication||prepared.publication.previewHash!==previewHash||prepared.headId!==headId)throw Error("The dictionary or release changed. Open Preview again before publishing.");
- const pkg=prepared.publication.pkg;const result=await db.rpc("publish_adle_latin_root_bulk_review_v1",{p_package:pkg,p_package_file_sha256:createHash("sha256").update(JSON.stringify(pkg)).digest("hex"),p_environment:prepared.environment,p_expected_head:headId,p_actor:actorId});if(result.error)throw Error(result.error.message);
+ const pkg=prepared.publication.pkg;const result=await db.rpc("publish_adle_root_bulk_review_v2",{p_initial_child:initialChild,p_package:pkg,p_package_file_sha256:createHash("sha256").update(JSON.stringify(pkg)).digest("hex"),p_environment:prepared.environment,p_expected_head:headId,p_actor:actorId});if(result.error)throw Error(result.error.message);
  return prepared.publication;
 }

@@ -149,9 +149,11 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   const [headers, ...rows] = csvRecords(renderMultiSenseCsvBundles(input.bundles));
   for (const values of rows) {
     const entry = Object.fromEntries(headers.map((key, i) => [key, (values[i] ?? "").replace(/^'(?=[=+@\-\t\r])/u, "")]));
+    const rootContext=input.rootReviewFacts?.get(entry.canonical_word_id);
     const partPrefill = input.wordPartPrefills?.get(`${entry.canonical_word_id}:${entry.sense_id}`);
     for (const [key, value] of Object.entries(partPrefill?.fields ?? {})) if (!entry[key] || /^part_\d+_id$/u.test(key)) entry[key] = value;
     for (const index of partIndexes) {
+      if(rootContext&&entry[`part_${index}_kind`]==="root"&&entry[`part_${index}_underlying_form`]===rootContext.root&&entry[`part_${index}_id`]===entry.component_part_id)entry[`part_${index}_meaning`]=rootContext.meaning;
       const prefix = `part_${index}_`;
       const source = entry[`${prefix}underlying_form`], surface = entry[`${prefix}visible_letters`];
       if (!source || !surface || source === surface) continue;

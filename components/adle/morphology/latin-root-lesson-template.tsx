@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { LatinRootIntroduction } from "./latin-root-introduction";
-import { LATIN_ROOT_INTRO_GUIDE } from "@/lib/adle/morphology/latin-root-introduction";
+import { LATIN_ROOT_INTRO_GUIDE,GREEK_ROOT_INTRO_GUIDE } from "@/lib/adle/morphology/latin-root-introduction";
 import { LessonReflection } from "@/components/adle/activities/lesson-reflection";
 import { latinRootReflectionModel } from "@/lib/adle/morphology/latin-root-reflection";
 import { CoverShutter } from "@/components/adle/activities/shared/cover-shutter";
@@ -30,6 +30,7 @@ export function LatinRootLessonTemplate(props: LatinRootTemplateProps) {
   return <LatinRootLessonRun key={`${props.content.id}:${props.previewStart ?? "learn"}`} {...props} />;
 }
 function LatinRootLessonRun(props: LatinRootTemplateProps) {
+  const language=props.content.families[0]?.origin.startsWith("Greek")?"Greek":"Latin";
   const { content } = props;
   const words = content.families.flatMap(family => family.words);
   const [muted, setMuted] = useState(false);
@@ -68,10 +69,10 @@ function LatinRootLessonRun(props: LatinRootTemplateProps) {
   const reflectionModel = latinRootReflectionModel(words, coverAttempts, sentenceAttempts);
   const go = (next: LatinRootStage) => update("stage", next);
   const independent = stage === "cover" || stage === "dictation";
-  return <article className={styles.lesson} aria-label="Common Latin roots lesson">
+  return <article className={styles.lesson} aria-label={`Common ${language} roots lesson`}>
     <WordLabScene
       className={`${styles.scene} ${stage === "tree" ? styles.treeScene : stage === "spell" ? styles.spellScene : ""}`}
-      beat={{ id: `latin-root-${stage}`, activityId: stage, state: stage === "reflect" ? "reflect" : "focus", say: stage === "tree" ? "Match each branch’s meaning. Drag a word part into a space, or select it and tap the space. The word checks itself when the spaces are full." : stage === "learn" ? LATIN_ROOT_INTRO_GUIDE[introSlide] : stage === "spell" ? "Choose what your spell will do. Match its meaning to a root, then add a fun ending. You can even combine two roots!" : stage === "reflect" ? "Think about how the root helped you today." : "Take your time. Listen, remember, and write.", goal: "Understand and spell Latin root families", waitFor: "your next step", onComplete: "Keep using the root to help you." }}
+      beat={{ id: `latin-root-${stage}`, activityId: stage, state: stage === "reflect" ? "reflect" : "focus", say: stage === "tree" ? "Match each branch’s meaning. Drag a word part into a space, or select it and tap the space. The word checks itself when the spaces are full." : stage === "learn" ? (language==="Greek"?GREEK_ROOT_INTRO_GUIDE:LATIN_ROOT_INTRO_GUIDE)[introSlide] : stage === "spell" ? "Choose what your spell will do. Match its meaning to a root, then add a fun ending. You can even combine two roots!" : stage === "reflect" ? "Think about how the root helped you today." : "Take your time. Listen, remember, and write.", goal: `Understand and spell ${language} root families`, waitFor: "your next step", onComplete: "Keep using the root to help you." }}
       phase={Math.max(0, stageKeys.indexOf(stage === "done" ? "reflect" : stage))}
       phases={stages}
       phaseCues={stages}
@@ -103,14 +104,14 @@ function LatinRootLessonRun(props: LatinRootTemplateProps) {
       sentenceComparisons={reflectionModel.sentenceComparisons}
       highlightDifferences
       autoFocus={false}
-      prompt="How did finding the Latin root help you understand or spell a word?"
+      prompt={`How did finding the ${language} root help you understand or spell a word?`}
       response={reflection}
       onResponseChange={setReflection}
       onComplete={finish}
       pending={finishing}
       completionLabel={props.onFinish ? "Finish lesson" : "Finish preview"}
     />{finishError ? <p role="alert">{finishError}</p> : null}</section>}
-    {stage === "done" && <section className={styles.panel}><h2>Your word trees have grown!</h2><p>You explored {words.length} words and their Latin roots.</p><p>{props.onFinish ? "Your lesson has been saved." : "This preview has not saved learning evidence or changed progress."}</p></section>}
+    {stage === "done" && <section className={styles.panel}><h2>Your word trees have grown!</h2><p>You explored {words.length} words and their {language} roots.</p><p>{props.onFinish ? "Your lesson has been saved." : "This preview has not saved learning evidence or changed progress."}</p></section>}
     </WordLabScene>
   </article>;
 }

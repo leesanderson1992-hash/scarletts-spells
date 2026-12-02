@@ -51,7 +51,7 @@ export function groupLatinRootReview(input: {
         const family = input.familySummary.find(f => f.familyKey === row.familyKey);
         if (!family || family.ready < 2) publicationRequirements.push("Word facts are complete. Add at least one more compatible reviewed word to this root family before publishing.");
         if (capacity < 5) publicationRequirements.push("Publishing needs at least five compatible words across one or two eligible root families.");
-        if (input.headStatus !== "enabled") publicationRequirements.push("The root lesson route must be enabled before publishing.");
+        if (input.headStatus !== "enabled"&&!(input.skill==="D4_MOR_ROOTS_COMMON_GREEK_ROOTS"&&!input.headStatus)) publicationRequirements.push("The root lesson route must be enabled before publishing.");
       }
       nextSteps.push(...publicationRequirements);
       key = row.ready && !nextSteps.length ? "ready-to-publish" : "needs-attention";
