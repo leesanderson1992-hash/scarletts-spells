@@ -269,17 +269,19 @@ export async function buildStructuralPackage(input: {
       ]),
     );
     const supportIds = ids.filter((id) => !candidates.has(id) && !oldById.has(id));
-    const supportRows = supportIds.length ? await read(input.db
+    const identityOnlyComponents = input.routeId === "compound_word_lab" && closure.schemaVersion === 2;
+    const supportRows = supportIds.length && !identityOnlyComponents ? await read(input.db
       .from("canonical_teaching_dictionary_dictation_sentences")
       .select("canonical_word_id,dictation_sentence,dictation_target_token_index,audio_text")
       .in("canonical_word_id", supportIds).eq("row_status", "active")
       .eq("review_status", "approved_for_first_exposure")) : [];
     const supportById = new Map<string, any>(supportRows.map((row: any) => [row.canonical_word_id, row]));
-    if (supportIds.some((id) => !supportById.has(id)))
+    if (!identityOnlyComponents && supportIds.some((id) => !supportById.has(id)))
       throw new Error("A structural base needs approved dictionary dictation before release");
     closure.sourceBindings = ids.map((canonicalWordId) => ({
       canonicalWordId,
       wordKey: wordById.get(canonicalWordId)?.word_key,
+      ...(identityOnlyComponents && supportIds.includes(canonicalWordId) ? { role: "compound_component" } : {}),
     }));
     closure.semanticProjection.words = ids
       .map((id) => {
@@ -289,6 +291,8 @@ export async function buildStructuralPackage(input: {
         if (!row)
           throw new Error("A lesson word has no canonical dictionary identity");
         if (!candidate && !prior) {
+          if (identityOnlyComponents) return { wordKey: row.word_key, normalisedWord: row.normalised_word,
+            displayWord: row.display_word, dialectCode: row.dialect_code, dictation: null };
           const support = supportById.get(id);
           const variants = Array.isArray(support.dictation_variants) && support.dictation_variants.length
             ? support.dictation_variants : [{ id: "primary", sentence: support.dictation_sentence,
