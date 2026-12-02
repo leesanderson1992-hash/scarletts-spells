@@ -14,7 +14,9 @@ assert.equal(selectPartTwoSkill({ ...facts, learningItems: [0, 1].map(index => (
   learningItemId: `transfer-${index}`, sourceKind: "stretch_selection" })) }).microSkillKey, null);
 for (const itemStatus of ["in_lesson", "awaiting_review_outcome"] as const)
   assert.equal(selectPartTwoSkill({ ...facts, learningItems: [{ ...item, itemStatus }] }).microSkillKey, null);
-assert.equal(selectPartTwoSkill({ ...facts, learningItems: [{ ...item, microSkillKey: "D4_MOR_ROOTS_COMMON_GREEK_ROOTS" }] }).microSkillKey, null,
-  "This does not lower the threshold for the undeveloped Greek route");
+const greek="D4_MOR_ROOTS_COMMON_GREEK_ROOTS";
+assert.equal(selectPartTwoSkill({ ...facts, learningItems: [{ ...item, microSkillKey: greek }] }).microSkillKey, greek,
+  "The separate Greek route also accepts one authentic target; its published pool supplies approved practice words");
+assert.equal(selectPartTwoSkill({ ...facts, learningItems: [{ ...item, microSkillKey: greek,sourceKind:"stretch_selection" }] }).microSkillKey,null);
 assert.equal(selectPartTwoSkill({ ...facts, learningItems: [{ ...item, itemStatus: "pending_reteach", reteachPriority: true, ejectedOn: "2026-11-28" }] }).microSkillKey, skill);
-console.log("PASS: one authentic Latin target selects; no target, transfer-only, in-flight work and unsupported Greek remain blocked.");
+console.log("PASS: one authentic Latin or Greek target selects; no target, transfer-only and in-flight work remain blocked.");
