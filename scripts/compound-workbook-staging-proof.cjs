@@ -3,7 +3,7 @@ assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL,'https://qkpjbajicacbrphthibk.
 Module._load=function(r,...a){if(r==='@/lib/admin/access')return{requireAdminUser:async()=>({id:actor})};if(r==='next/cache')return{revalidatePath(){},updateTag(){},cacheLife(){},cacheTag(){},unstable_cache:fn=>fn};if(r==='next/navigation')return{redirect(url){throw Object.assign(new Error(url),{redirectTo:url})}};return old.call(this,r,...a)};
 const {GET}=require('../app/(authenticated)/admin/teaching-dictionary/export/review-workbook/route');
 const {importReviewedMultiSenseCsv}=require('../app/(authenticated)/admin/teaching-dictionary/multi-sense-actions');
-const {publishCompoundWorkbookWords}=require('../app/(authenticated)/admin/teaching-dictionary/lesson-updates/compound-actions');
+const {startCompoundPublishJob,processCompoundPublishJob}=require('../lib/teaching-dictionary-manager/compound-publish-jobs');
 const {createServiceRoleClient}=require('../lib/supabase/service-role');
 const {loadPendingCompoundWorkbookQueue}=require('../lib/teaching-dictionary-manager/compound-workbook-draft');
 const {compoundReviewSource,loadCompoundBulkReview}=require('../lib/teaching-dictionary-manager/compound-review');
@@ -56,7 +56,9 @@ async function download(scope){const res=await GET(new Request(`http://localhost
  let imported=await importReviewedMultiSenseCsv({},await makeForm(decisions));console.log({imported});assert(!imported.error,JSON.stringify(imported));assert.equal(imported.issues?.length??0,0,JSON.stringify(imported));assert(!imported.familyTasks?.length,JSON.stringify(imported));
  const queue=await loadPendingCompoundWorkbookQueue(db,skill);const ready=queue.filter(row=>selected.includes(row.payload.displayWord));assert.equal(ready.length,2);assert(ready.every(row=>!row.blockers.length),JSON.stringify(ready.map(row=>({word:row.payload.displayWord,blockers:row.blockers}))));
  const form=new FormData();form.set('skill',skill);for(const row of ready){form.append('word_id',row.wordId);form.append('draft_id',row.id)}
- try{await publishCompoundWorkbookWords(form);assert.fail('Expected redirect')}catch(e){assert.match(e.redirectTo??e.message,/published=2$/,e.redirectTo??e.message)}
+ let job=await startCompoundPublishJob(db,{environment:'staging',actor,skill},randomUUID(),ready.map(row=>row.id));
+ for(let n=0;n<30&&job.phase!=='completed';n++){job=await processCompoundPublishJob(db,{environment:'staging',actor,skill},job.id);assert(!job.error,job.error)}
+ assert.equal(job.phase,'completed');
  const after=await loadCompoundBulkReview(db,skill);assert(selected.every(word=>after.current.some(row=>row.word===word)));assert(selected.every(word=>!after.rows.some(row=>row.word===word)));
  for(const row of ready){const analysis=await read(db.from('teaching_dictionary_current_sense_morphology').select('id').eq('canonical_word_id',row.wordId).eq('sense_id',row.payload.skillSenseIds[skill]).single());const links=await read(db.from('teaching_dictionary_current_sense_family_memberships').select('family_key').eq('canonical_word_id',row.wordId).eq('sense_morphology_id',analysis.id));assert.equal(links.length,Math.max(1,beforeFamilyCounts.filter(link=>link.canonical_word_id===row.wordId).length),'Preserve the distinct component families');}
  const finalSource=await compoundReviewSource(db,skill);const revision=await read(db.from('adle_route_activation_revisions').select('readiness_report').eq('id',finalSource.activationRevisionId).single());assert.equal(revision.readiness_report.scope.kind,'child_allowlist');

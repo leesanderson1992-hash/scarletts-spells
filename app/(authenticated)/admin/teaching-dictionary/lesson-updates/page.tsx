@@ -1,3 +1,4 @@
+import { CompoundPublishPanel } from "./compound-publish-panel";
 import {rootWorkflow} from "@/lib/teaching-dictionary-manager/root-workflow";
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
 import {prepareLatinRootBulkPublication} from "@/lib/teaching-dictionary-manager/latin-root-bulk-review";
@@ -15,7 +16,7 @@ import { SavedFamilyReviews } from "./saved-family-reviews";
 import { resolveAdleRouteActivationEnvironment } from "@/lib/adle/route-activation-environment";
 import { isCompoundWorkbookSkill } from "@/lib/teaching-dictionary-manager/compound-workbook";
 import { loadPendingCompoundWorkbookQueue } from "@/lib/teaching-dictionary-manager/compound-workbook-draft";
-import { publishCompoundWorkbookWords, saveCompoundWorkbookDetails } from "./compound-actions";
+import { saveCompoundWorkbookDetails } from "./compound-actions";
 import { FormatHint } from "../format-hint";
 import { isComparativeReviewSkill } from "@/lib/teaching-dictionary-manager/lesson-candidate";
 import { loadComparativeReview } from "@/lib/teaching-dictionary-manager/comparative-review";
@@ -261,11 +262,7 @@ export default async function LessonUpdates({ searchParams }: {
           </label>
           <div className="flex flex-wrap items-center gap-3"><ActionSubmitButton className={button} pendingLabel="Checking compound…">Save and recheck</ActionSubmitButton><Link className="text-sm underline" href={`/admin/teaching-dictionary/${row.wordId}?draft=${row.id}#td-canonical-parts`}>Open word details</Link></div>
         </form>)}
-        {readyCompounds.length > 0 && <form action={publishCompoundWorkbookWords}>
-          <input type="hidden" name="skill" value={compoundSkill} />
-          {readyCompounds.map(row => <div key={row.id} hidden><input type="hidden" name="word_id" value={row.wordId} /><input type="hidden" name="draft_id" value={row.id} /></div>)}
-          <ActionSubmitButton className={button} pendingLabel="Publishing compound words…">Publish {readyCompounds.length} ready words</ActionSubmitButton>
-        </form>}
+        <CompoundPublishPanel key={compoundSkill} skill={compoundSkill} draftIds={readyCompounds.map(row => row.id)} />
       </>}
       {prefixSkill && prefixQueue && <>
         {params.published && <p role="status">{params.published} words published and available in ADLE.</p>}
