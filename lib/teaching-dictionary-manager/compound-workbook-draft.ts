@@ -27,7 +27,7 @@ export async function stageCompoundWorkbookDraft(db: Db, actorId: string, bundle
   if (memberships.error || revision.error || word.error || metadata.error || previous.error || componentWords.error) throw new Error("Could not read the compound's dictionary facts.");
   const parts = inheritFamilyPartMeanings(analysis.parts, memberships.data);
   const projected = compoundLessonParts(parts, analysis.joins, sense.partOfSpeech);
-  if (!projected) throw new Error("Review the compound bases and any regular noun plural ending.");
+  if (!projected) throw new Error("Review the compound bases, joins and any supported -ing or noun plural ending.");
   const components = projected.components.map((part, index) => {
     const component = componentWords.data.find(row => row.normalised_word === part.sourceText.toLowerCase());
     if (!component) throw new Error(`Add the component word “${part.sourceText}” to the Teaching Dictionary first.`);

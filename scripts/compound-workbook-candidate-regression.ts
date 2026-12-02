@@ -50,4 +50,22 @@ assert.equal(compoundLessonParts(parts.map((p,i)=>i===0?{...p,kind:"root"}:p),jo
 const pluralInput={wordId:"00000000-0000-4000-8000-000000000001",displayWord:"shoelaces",skillKey:"D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS",senseId:"meaning",senseSet:{pronunciations:[{id:"spoken",ipa:"/ˈʃuːleɪsɪz/",spokenSyllableCount:3,stressPattern:"primary-unstressed-unstressed"}],senses:[{id:"meaning",definition:"Strings used to fasten shoes.",partOfSpeech:"noun",pronunciationId:"spoken",dictationSentence:"I tied my shoelaces tightly.",dictationTargetTokenIndex:3}]},morphology:{parts,joins,wordSum:canonicalWordSum(parts,"shoelaces"),analysisStatus:"approved",reviewStatus:"approved_for_first_exposure"},familyLinks:[{sense_id:"meaning",component_part_id:"shoe",family_key:"shoe",relationship_kind:"derived"}]};
 assert.equal(evaluateLessonCandidate(pluralInput).status,"ready","regular plural compound can qualify");
 assert.equal(evaluateLessonCandidate({...pluralInput,familyLinks:[]}).status,"needs_facts","plural compound still needs its teaching family");
+for (const [word, stem, visible, final, boundary, pos] of [
+  ["living room", "live", "liv", "room", "space", "noun"],
+  ["mouth-watering", "water", "water", "mouth", "hyphen", "adjective"],
+] as const) {
+  const base={id:"stem",kind:"base",sourceText:stem,surfaceText:visible,gloss:`Reviewed ${stem}`};
+  const ing={id:"ing",kind:"suffix",sourceText:"ing",surfaceText:"ing",gloss:"Reviewed -ing"};
+  const other={id:"other",kind:"base",sourceText:final,surfaceText:final,gloss:`Reviewed ${final}`};
+  const p=word==="living room"?[base,ing,other]:[other,base,ing];
+  const j=p.slice(1).map((part,i)=>({afterPartId:p[i].id,beforePartId:part.id,joinType:part===ing?"none":boundary}));
+  const snapshot=JSON.stringify(p);
+  const projection=compoundLessonParts(p,j,pos);
+  assert(projection,word);
+  assert.deepEqual(projection.components.map(c=>c.surfaceText),word==="living room"?["living","room"]:["mouth","watering"]);
+  assert.deepEqual(projection.joins,[boundary]);
+  assert.equal(JSON.stringify(p),snapshot,"projection preserves the approved morphology");
+  assert.equal(compoundLessonParts(p,j.map(join=>join.beforePartId==="ing"?{...join,joinType:"space"}:join),pos),null,"suffix cannot be separated");
+  assert.equal(compoundLessonParts(p.map(part=>part.id==="stem"?{...part,surfaceText:"wrong"}:part),j,pos),null,"arbitrary stem changes fail closed");
+}
 console.log("PASS: closed, open and hyphenated compounds, family requirement, wrong joins, lesson matching and historical teaching fallback");
