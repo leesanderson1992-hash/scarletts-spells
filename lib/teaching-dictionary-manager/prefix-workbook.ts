@@ -100,3 +100,13 @@ export function negativePrefixForBase(base: string) {
 export function prefixWorkbookChoice(skill: PrefixWorkbookSkill, meaning: unknown) {
   return prefixWorkbooks[skill].choices.find(choice => choice.id === meaning);
 }
+
+/** Assimilated in- forms share meaning choices, not a single written prefix. */
+export function prefixWorkbookChoiceForPart(skill: PrefixWorkbookSkill,
+  part: { kind: string; sourceText: string; gloss: string } | undefined) {
+  if (part?.kind !== "prefix" || !prefixWorkbookForms(skill).includes(part.sourceText)) return undefined;
+  const choices = prefixWorkbooks[skill].choices.filter(choice =>
+    (skill === NEGATIVE_PREFIX_SKILL || choice.prefix === part.sourceText)
+      && choice.gloss === part.gloss.trim().toLowerCase());
+  return choices.length === 1 ? choices[0] : undefined;
+}

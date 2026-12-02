@@ -4,7 +4,7 @@ import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { isSuffixReviewSkill } from "./able-ible-workbook";
 import { loadAbleIbleWorkbook, stageAbleIbleWord, suffixWorkbookIssues } from "./able-ible-review";
 import { loadReviewedMeaningBundles } from "./multi-sense-export";
-import { prefixWorkbookEnabled, prefixWorkbooks } from "./prefix-workbook";
+import { prefixWorkbookEnabled, prefixWorkbookChoiceForPart } from "./prefix-workbook";
 import { stagePrefixWorkbookDraft } from "./prefix-workbook-draft";
 import { loadPrefixWorkbookQueue } from "./prefix-bulk-review";
 
@@ -34,10 +34,9 @@ export async function stageQueuedAffixReview(db: Db, actor: string, skill: strin
         try {
           if (prefix) {
             const part = bundle.analyses.find(item => item.senseId === senseId)?.parts[0];
-            const choices = prefixWorkbooks[prefix].choices.filter(choice => part?.kind === "prefix" &&
-              choice.prefix === part.sourceText && choice.gloss === part.gloss.trim().toLowerCase());
-            if (choices.length !== 1) return record(id, "Choose the reviewed prefix meaning in the workbook.");
-            await stagePrefixWorkbookDraft(db, actor, bundle, prefix, senseId, choices[0].id);
+            const choice = prefixWorkbookChoiceForPart(prefix, part);
+            if (!choice) return record(id, "Choose the reviewed prefix meaning in the workbook.");
+            await stagePrefixWorkbookDraft(db, actor, bundle, prefix, senseId, choice.id);
             const [review] = await loadPrefixWorkbookQueue(db, prefix, [id]);
             if (review?.blockers.length) record(id, review.blockers.join(" "));
             return;

@@ -104,6 +104,14 @@ type LearningItemRow = {
   row_status: LearningItemFact["rowStatus"];
 };
 
+export function prefixRuntimeMeaningBin(skill: string, bins: readonly { id: string }[],
+  prefixText: string, stored: string) {
+  // Older releases grouped in-/im- together. The current form-sort has four
+  // spelling bins; canonical visible parts supply the spelling being taught.
+  return skill === "D4_MOR_PREFIXES_IN_IM_IL_IR" && bins.some(bin => bin.id === prefixText)
+    ? prefixText : stored;
+}
+
 function isIntroductionExample(value: unknown): value is DictionaryIntroductionExample {
   if (typeof value !== "object" || value === null) return false;
   const example = value as Record<string, unknown>;
@@ -368,7 +376,8 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
       const teachingBuildText = readyParts.filter((part) => part.kind !== "prefix").map((part) => part.surfaceText).join("");
       if (!prefixText || !teachingBuildText || `${prefixText}${teachingBuildText}` !== word.display_word) { safe = false; break; }
       const base = facts ? readyParts.find(part => part.kind === "base" || part.kind === "root") : null;
-      words.set(member.canonical_word_id, { canonicalWordId: member.canonical_word_id, displayWord: word.display_word, audioText: dictation.audio_text, baseWord: base?.sourceText ?? member.base_word, teachingBuildText, baseMeaning: base?.gloss ?? member.base_meaning, derivedMeaning: facts?.sense.meaning ?? member.child_friendly_meaning, effect: member.meaning_bin_key, parts: readyParts.map((part) => ({ id: part.id, text: part.surfaceText, sourceText: part.sourceText, role: part.kind as MorphologyPartRole, gloss: part.gloss || undefined, start: part.displayRange.start, end: part.displayRange.end })), joins: readyJoins.map((join) => ({ afterPartId: join.afterPartId, beforePartId: join.beforePartId, joinType: join.joinType })), splitPoints: cleaverSplitPoints, dictationSentence: dictation.dictation_sentence, dictationTargetTokenIndex: dictation.dictation_target_token_index, prefixText, prefixLabel: `${prefixText}-`, prefixMeaning: prefixPart?.gloss || undefined, approvedTransfer: true, governance: { memberId: member.id, memberSourceRowHash: member.source_row_hash, dictionaryWordSourceRowHash: word.source_row_hash, dictationId: dictation.id, dictationSourceRowHash: dictation.source_row_hash } });
+      const meaningBin = prefixRuntimeMeaningBin(source.micro_skill_key, source.meaning_bins, prefixText, member.meaning_bin_key);
+      words.set(member.canonical_word_id, { canonicalWordId: member.canonical_word_id, displayWord: word.display_word, audioText: dictation.audio_text, baseWord: base?.sourceText ?? member.base_word, teachingBuildText, baseMeaning: base?.gloss ?? member.base_meaning, derivedMeaning: facts?.sense.meaning ?? member.child_friendly_meaning, effect: meaningBin, parts: readyParts.map((part) => ({ id: part.id, text: part.surfaceText, sourceText: part.sourceText, role: part.kind as MorphologyPartRole, gloss: part.gloss || undefined, start: part.displayRange.start, end: part.displayRange.end })), joins: readyJoins.map((join) => ({ afterPartId: join.afterPartId, beforePartId: join.beforePartId, joinType: join.joinType })), splitPoints: cleaverSplitPoints, dictationSentence: dictation.dictation_sentence, dictationTargetTokenIndex: dictation.dictation_target_token_index, prefixText, prefixLabel: `${prefixText}-`, prefixMeaning: prefixPart?.gloss || undefined, approvedTransfer: true, governance: { memberId: member.id, memberSourceRowHash: member.source_row_hash, dictionaryWordSourceRowHash: word.source_row_hash, dictationId: dictation.id, dictationSourceRowHash: dictation.source_row_hash } });
     }
     const loadedForms = [...new Set([...words.values()].map((word) => word.prefixText).filter((form): form is string => Boolean(form)))].sort();
     const declaredForms = [...mapping.forms].sort();

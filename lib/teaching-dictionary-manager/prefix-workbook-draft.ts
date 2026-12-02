@@ -2,7 +2,7 @@ import "server-only";
 
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { semanticJson } from "@/lib/adle/inflection/semantic-json";
-import { emptyMetadata, emptyMorphology, routeForSkill, routeWithSharedFacts,
+import { DICTIONARY_BANDS, emptyMetadata, emptyMorphology, routeForSkill, routeWithSharedFacts,
   type RouteContentDraft, type WordDraftPayload } from "./contracts";
 import { normaliseWrittenSyllableBreakdown, writtenSyllableBlockers } from "./authoring";
 import { inheritFamilyPartMeanings } from "./family-part-meanings";
@@ -14,6 +14,15 @@ type Db = ReturnType<typeof createServiceRoleClient>;
 
 export type PrefixWorkbookDetails = Pick<WordDraftPayload, "ageBand" | "frequencyBand" | "complexityBand" | "writtenSyllableBreakdown">
   & { hasSchwa?: boolean };
+
+export function prefixWorkbookDetails(fields?: {age_band:string;frequency_band:string;complexity_band:string;has_schwa:string}): PrefixWorkbookDetails | undefined {
+  if (!fields) return undefined;
+  for (const [field,allowed] of [["age_band",DICTIONARY_BANDS.ageBand],["frequency_band",DICTIONARY_BANDS.frequencyBand],["complexity_band",DICTIONARY_BANDS.complexityBand]] as const)
+    if (fields[field] && !(allowed as readonly string[]).includes(fields[field])) throw new Error(`Choose a listed ${field.replaceAll("_"," ")}.`);
+  if (fields.has_schwa && !["Yes","No"].includes(fields.has_schwa)) throw new Error("Choose Yes or No for schwa.");
+  return {ageBand:fields.age_band,frequencyBand:fields.frequency_band,complexityBand:fields.complexity_band,
+    ...(fields.has_schwa?{hasSchwa:fields.has_schwa==="Yes"}:{})};
+}
 
 export async function stagePrefixWorkbookDraft(db: Db, actorId: string, bundle: MultiSenseCsvBundle,
   skill: PrefixWorkbookSkill, senseId: string, meaning: string, details?: PrefixWorkbookDetails) {
@@ -69,12 +78,12 @@ export async function stagePrefixWorkbookDraft(db: Db, actorId: string, bundle: 
     dictationSentence: sense.dictationSentence ?? "", dictationTargetTokenIndex: sense.dictationTargetTokenIndex ?? 0,
     writtenSyllableBreakdown: normaliseWrittenSyllableBreakdown(written
       || details?.writtenSyllableBreakdown || priorDetails?.writtenSyllableBreakdown || "", bundle.displayWord),
-    ageBand: facts.age_band || details?.ageBand || priorDetails?.ageBand || "",
-    frequencyBand: facts.frequency_band || details?.frequencyBand || priorDetails?.frequencyBand || "",
-    complexityBand: facts.complexity_band || details?.complexityBand || priorDetails?.complexityBand || "",
+    ageBand: details?.ageBand || priorDetails?.ageBand || facts.age_band || "",
+    frequencyBand: details?.frequencyBand || priorDetails?.frequencyBand || facts.frequency_band || "",
+    complexityBand: details?.complexityBand || priorDetails?.complexityBand || facts.complexity_band || "",
     metadata: { ...emptyMetadata(), syllables: String(pronunciation?.spokenSyllableCount ?? ""),
       phoneme_hint: pronunciation?.ipa ?? "", stress_pattern: pronunciation?.stressPattern ?? "",
-      morphemes: analysis.wordSum, has_schwa: metadata.data?.has_schwa ?? details?.hasSchwa ?? priorDetails?.metadata.has_schwa ?? null,
+      morphemes: analysis.wordSum, has_schwa: details?.hasSchwa ?? priorDetails?.metadata.has_schwa ?? metadata.data?.has_schwa ?? null,
       grapheme_notes: metadata.data?.grapheme_notes ?? "", morphology_notes: metadata.data?.morphology_notes?.trim()
         || (pilot ? `The prefix ${prefixText}- means ${choice.gloss} in this word.` : ""),
       irregularity_notes: metadata.data?.irregularity_notes ?? "" },

@@ -38,7 +38,7 @@ import { stageAbleIbleWord, suffixWorkbookIssues } from "@/lib/teaching-dictiona
 import { NEGATIVE_PREFIX_SKILL, prefixWorkbookChoice, prefixWorkbookEnabled, prefixWorkbookFieldLabel,
   SUB_INTER_SUPER_PREFIX_SKILL } from "@/lib/teaching-dictionary-manager/prefix-workbook";
 import { loadPrefixWorkbookQueue } from "@/lib/teaching-dictionary-manager/prefix-bulk-review";
-import { stagePrefixWorkbookDraft } from "@/lib/teaching-dictionary-manager/prefix-workbook-draft";
+import { prefixWorkbookDetails, stagePrefixWorkbookDraft } from "@/lib/teaching-dictionary-manager/prefix-workbook-draft";
 import { saveBulkSkillApprovals } from "./bulk-assign/actions";
 
 type ImportIssue = { word: string; rows: number[]; wordId?: string; reason: string };
@@ -202,7 +202,7 @@ export async function importReviewedMultiSenseCsv(
     }
     words += 1;
     const wordId = applied.data;
-    if (workbook && (isSchwaWorkbookSkill(skill)||isCompoundWorkbookSkill(skill)||isRootReviewSkill(skill))) {
+    if (workbook && (isSchwaWorkbookSkill(skill)||isCompoundWorkbookSkill(skill)||isRootReviewSkill(skill)||prefixWorkbookEnabled(skill))) {
       const divisions = rows.map(row => dictionaryDivisions.get(row)??schwaFacts.get(row)?.written_syllable_breakdown).filter(Boolean) as string[];
       if (new Set(divisions).size > 1) { issues.push({ word, wordId, rows, reason: "Use the same Dictionary spoken syllable divisions for all meanings of this spelling." }); continue; }
       if (divisions[0]) try { await saveReviewedSchwaDivisions(db, bundle.displayWord, wordId, divisions[0], actor.id); }
@@ -245,7 +245,7 @@ export async function importReviewedMultiSenseCsv(
         const prefixMeaning = prefixMeanings.get(rows[index]);
         if (prefixMeaning && prefixWorkbookEnabled(skillKey)) {
           try {
-            lesson.draftId = await stagePrefixWorkbookDraft(db, actor.id, { ...bundle, wordId }, skillKey, analysis.senseId, prefixMeaning);
+            lesson.draftId = await stagePrefixWorkbookDraft(db, actor.id, { ...bundle, wordId }, skillKey, analysis.senseId, prefixMeaning, prefixWorkbookDetails(suffixFacts.get(rows[index])));
             const label = prefixWorkbookChoice(skillKey, prefixMeaning)?.label;
             const [row] = await loadPrefixWorkbookQueue(db, skillKey, [wordId]);
             lesson.release = row && !row.blockers.length ? `Ready to publish · ${label}` : `Complete missing facts in Preview · ${label}`;
