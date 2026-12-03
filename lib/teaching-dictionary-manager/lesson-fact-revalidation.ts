@@ -5,15 +5,21 @@ import type { MultiSenseCsvBundle } from "./multi-sense-csv";
 import type { WordDraftPayload } from "./contracts";
 import type { CanonicalPart, CanonicalJoin } from "./canonical-morphology";
 
+export type LessonRevalidationBundle = MultiSenseCsvBundle & { sharedLessonFacts?: {
+  ageBand: string; frequencyBand: string; complexityBand: string;
+  spokenDivisions: string; hasSchwa: boolean | null;
+} };
+
 /** Content used by a lesson, excluding review timestamps and storage IDs.
  * Another meaning on the same spelling cannot invalidate this selection. */
-export function lessonFacts(bundle: MultiSenseCsvBundle, senseId: string) {
+export function lessonFacts(bundle: LessonRevalidationBundle, senseId: string, includeShared = Boolean(bundle.sharedLessonFacts)) {
   const sense = bundle.senseSet.senses.find(s => s.id === senseId);
   const pronunciation = bundle.senseSet.pronunciations.find(p => p.id === sense?.pronunciationId);
   const analysis = bundle.analyses.find(a => a.senseId === senseId);
   const index = new Map(analysis?.parts.map((part, i) => [part.id, i]));
   return {
     spelling: bundle.displayWord, senseId, sense,
+    ...(includeShared ? { shared: bundle.sharedLessonFacts } : {}),
     pronunciation: pronunciation ? { ...pronunciation,
       stressPattern: normaliseStressPattern(pronunciation.stressPattern, pronunciation.spokenSyllableCount) } : null,
     analysis: analysis ? {
@@ -25,9 +31,12 @@ export function lessonFacts(bundle: MultiSenseCsvBundle, senseId: string) {
   };
 }
 
-export function draftLessonBundle(wordId: string, payload: WordDraftPayload): MultiSenseCsvBundle {
+export function draftLessonBundle(wordId: string, payload: WordDraftPayload): LessonRevalidationBundle {
   return { wordId, displayWord: payload.displayWord, sourceSenseReviewedAt: "",
     senseSet: payload.senseSet ?? { senses: [], pronunciations: [] },
+    sharedLessonFacts: { ageBand: payload.ageBand, frequencyBand: payload.frequencyBand,
+      complexityBand: payload.complexityBand, spokenDivisions: payload.writtenSyllableBreakdown ?? "",
+      hasSchwa: payload.metadata.has_schwa },
     analyses: Object.values(payload.skillSenseIds ?? {}).map(senseId => ({ senseId,
       parts: payload.canonicalMorphology.parts as CanonicalPart[], joins: payload.canonicalMorphology.joins as CanonicalJoin[],
       transformations: payload.canonicalMorphology.transformations ?? [], wordSum: payload.canonicalMorphology.wordSum,
@@ -48,7 +57,7 @@ export function prefixMemberMatchesPublished(member: { base_word: string; base_m
 }
 
 export function revalidateLessonFacts(input: {
-  bundle: MultiSenseCsvBundle | undefined; skill: string; selectedSenseId?: string;
+  bundle: LessonRevalidationBundle | undefined; skill: string; selectedSenseId?: string;
   published?: WordDraftPayload;
 }) {
   const { bundle, skill, published } = input;
@@ -70,6 +79,6 @@ export function revalidateLessonFacts(input: {
   };
   const publishedSense = published?.skillSenseIds?.[skill];
   const current = published && publishedSense === senseId && fingerprintSnapshotValue(lessonFacts(bundle, senseId)) ===
-    fingerprintSnapshotValue(lessonFacts(draftLessonBundle(bundle.wordId, published), senseId));
+    fingerprintSnapshotValue(lessonFacts(draftLessonBundle(bundle.wordId, published), senseId, Boolean(bundle.sharedLessonFacts)));
   return { status: current ? "current" as const : "ready_to_publish" as const, senseId, issues: [] as string[] };
 }

@@ -3,21 +3,33 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadReviewedMeaningBundles } from "./multi-sense-export";
 import { inheritFamilyPartMeanings } from "./family-part-meanings";
 import type { WordDraftPayload } from "./contracts";
+import type { LessonRevalidationBundle } from "./lesson-fact-revalidation";
+import { normaliseWrittenSyllableBreakdown } from "./authoring";
 
 /** Batch current approved facts, including inherited family meanings. */
 export async function loadLessonRevalidationBundles(db: SupabaseClient, ids: string[]) {
   if (!ids.length) return [];
-  const [bundles, links] = await Promise.all([
+  const [bundles, links, words, metadata] = await Promise.all([
     loadReviewedMeaningBundles(db, ids),
     db.from("teaching_dictionary_current_sense_family_memberships")
       .select("canonical_word_id,sense_id,family_key,component_part_id,base_meaning").in("canonical_word_id", ids),
+    db.from("canonical_teaching_dictionary_words").select("id,age_band,frequency_band,complexity_band").in("id", ids),
+    db.from("canonical_teaching_dictionary_word_metadata").select("canonical_word_id,written_syllable_breakdown,has_schwa")
+      .in("canonical_word_id", ids).eq("row_status", "active").eq("review_status", "approved_for_first_exposure")
+      .order("created_at", { ascending: false }),
   ]);
-  if (links.error) throw new Error("Could not recheck approved family meanings.");
-  return bundles.map(bundle => ({ ...bundle, analyses: bundle.analyses.map(analysis => ({ ...analysis,
+  if (links.error || words.error || metadata.error) throw new Error("Could not recheck approved Dictionary facts.");
+  return bundles.map((bundle): LessonRevalidationBundle => {
+    const word = words.data.find(row => row.id === bundle.wordId);
+    const details = metadata.data.find(row => row.canonical_word_id === bundle.wordId);
+    return { ...bundle, sharedLessonFacts: { ageBand: word?.age_band ?? "", frequencyBand: word?.frequency_band ?? "",
+      complexityBand: word?.complexity_band ?? "", spokenDivisions: normaliseWrittenSyllableBreakdown(details?.written_syllable_breakdown ?? "", bundle.displayWord), hasSchwa: details?.has_schwa ?? null },
+      analyses: bundle.analyses.map(analysis => ({ ...analysis,
     parts: inheritFamilyPartMeanings(analysis.parts, links.data.filter(link => link.canonical_word_id === bundle.wordId &&
       link.sense_id === analysis.senseId && (analysis.familyLinks?.some(f => f.familyKey === link.family_key &&
         f.componentPartId === link.component_part_id) || analysis.familyKey === link.family_key))),
-  })) }));
+  })) };
+  });
 }
 
 /** Read immutable reviewed publication payloads; a legacy runtime row alone is
