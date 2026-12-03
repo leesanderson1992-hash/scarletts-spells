@@ -43,6 +43,7 @@ import { DICTIONARY_BANDS } from "@/lib/teaching-dictionary-manager/contracts";
 import { NEGATIVE_PREFIX_SKILL, prefixMeaningFromParts, prefixWorkbookChoice, prefixWorkbookEnabled, prefixWorkbookFieldLabel, PREFIX_PUBLISH_BATCH_SIZE } from "@/lib/teaching-dictionary-manager/prefix-workbook";
 import { loadPendingPrefixWorkbookQueue } from "@/lib/teaching-dictionary-manager/prefix-bulk-review";
 import { publishPrefixWorkbookWords, savePrefixWorkbookDetails } from "./prefix-actions";
+import { canonicalLessonRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
 import { publishAbleIbleLesson } from "./able-ible-actions";
 import { chooseIngLessonMeaning, generateIngLesson, publishIngLesson } from "./actions";
 
@@ -281,6 +282,7 @@ export default async function LessonUpdates({ searchParams }: {
         <CompoundPublishPanel key={compoundSkill} skill={compoundSkill} draftIds={readyCompounds.map(row => row.id)} />
       </>}
       {prefixSkill && prefixQueue && <>
+        {canonicalLessonRevalidationEnabled() && <p className="text-sm">Approved Dictionary facts fill these updates automatically. Only listed gaps need input. Publish makes the updated version available to new lessons.</p>}
         {params.published && <p role="status">{params.published} words published and available in ADLE.</p>}
         {prefixQueue.map(row => <form action={savePrefixWorkbookDetails} key={row.id} className="space-y-2 rounded-lg border p-3">
           <input type="hidden" name="skill" value={prefixSkill} />

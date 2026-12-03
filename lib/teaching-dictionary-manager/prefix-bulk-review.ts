@@ -3,6 +3,15 @@ import "server-only";
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { publicationBlockers, routeBlockers, type WordDraftPayload } from "./contracts";
 import { PREFIX_WORKBOOK_ROUTE, prefixWorkbooks, type PrefixWorkbookSkill } from "./prefix-workbook";
+import { prefixWorkbookChoiceForPart } from "./prefix-workbook";
+import { loadLessonRevalidationBundles } from "./lesson-revalidation-source";
+import { revalidateLessonFacts } from "./lesson-fact-revalidation";
+import { canonicalLessonRevalidationEnabled } from "./lesson-revalidation-scope";
+import { preparePrefixWorkbookDraft } from "./prefix-workbook-draft";
+import { loadPrefixReconciliationCandidates } from "./prefix-reconciliation";
+import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
+import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
+import { ingReviewEnvironment } from "./ing-staging-scope";
 
 type Db = ReturnType<typeof createServiceRoleClient>;
 
@@ -19,21 +28,41 @@ export async function loadPrefixWorkbookQueue(db: Db, skill: PrefixWorkbookSkill
   if (error) throw new Error("Could not load the prefix workbook drafts.");
   const latest = new Map<string, typeof data[number]>();
   for (const row of data) if (row.canonical_word_id && !latest.has(row.canonical_word_id)) latest.set(row.canonical_word_id, row);
-  const selected = [...latest.values()].filter(row => row.source_reference === prefixWorkbooks[skill].source);
+  let selected = [...latest.values()].filter(row => row.source_reference === prefixWorkbooks[skill].source);
+  const environment = ingReviewEnvironment();
+  if (canonicalLessonRevalidationEnabled() && environment) {
+    const vetoes = await loadCurrentPairDeassignments({ client: db, environmentKey: environment,
+      pairs: selected.map(row => ({ canonicalWordId: row.canonical_word_id!, microSkillKey: skill })) });
+    selected = selected.filter(row => !vetoes.has(canonicalPairKey(row.canonical_word_id!, skill)));
+  }
   if (!selected.length) return [];
   const revisions = await db.from("teaching_dictionary_reviewed_sense_sets").select("canonical_word_id,reviewed_at")
     .in("canonical_word_id", selected.map(row => row.canonical_word_id!));
   if (revisions.error) throw new Error("Could not check the current word review versions.");
   const revisionByWord = new Map(revisions.data.map(row => [row.canonical_word_id, row.reviewed_at]));
-  return selected.map(row => {
+  const revalidate = canonicalLessonRevalidationEnabled();
+  const bundles = revalidate ? await loadLessonRevalidationBundles(db, selected.map(row => row.canonical_word_id!)) : [];
+  return Promise.all(selected.map(async row => {
     const payload = row.payload as WordDraftPayload;
     const revision = revisionByWord.get(row.canonical_word_id!);
     const route = payload.routeContents.find(route => route.microSkillKey === skill);
     const blockers = prefixWorkbookBlockers(payload, skill);
-    if (!revision || route?.content.workbookSenseRevision !== revision)
+    if (revalidate) {
+      const bundle = bundles.find(bundle => bundle.wordId === row.canonical_word_id);
+      const check = revalidateLessonFacts({ bundle, skill, selectedSenseId: payload.skillSenseIds?.[skill], published: payload });
+      if (check.status === "needs_facts") return { id: row.id, wordId: row.canonical_word_id!, payload, blockers: check.issues };
+      if (bundle && check.senseId && (check.status !== "current" || route?.content.workbookSenseRevision !== revision)) {
+        const choice = prefixWorkbookChoiceForPart(skill, bundle.analyses.find(a => a.senseId === check.senseId)?.parts[0]);
+        if (!choice) return { id: row.id, wordId: row.canonical_word_id!, payload,
+          blockers: ["Choose the reviewed prefix meaning for this lesson in Word parts."] };
+        const prepared = await preparePrefixWorkbookDraft(db, bundle, skill, check.senseId, choice.id);
+        return { id: row.id, wordId: row.canonical_word_id!, payload: prepared.payload,
+          blockers: prefixWorkbookBlockers(prepared.payload, skill) };
+      }
+    } else if (!revision || route?.content.workbookSenseRevision !== revision)
       blockers.push("Upload your reviewed workbook again to refresh this word's saved review version.");
     return { id: row.id, wordId: row.canonical_word_id!, payload, blockers };
-  });
+  }));
 }
 
 export async function loadPendingPrefixWorkbookQueue(db: Db, skill: PrefixWorkbookSkill) {
@@ -42,11 +71,11 @@ export async function loadPendingPrefixWorkbookQueue(db: Db, skill: PrefixWorkbo
   if (candidates.error) throw new Error("Could not load the prefix workbook queue.");
   const ids = [...new Set(candidates.data.flatMap(row => row.canonical_word_id ? [row.canonical_word_id] : []))];
   const rows = await loadPrefixWorkbookQueue(db, skill, ids);
-  if (!rows.length) return [];
+  if (!rows.length) return loadPrefixReconciliationCandidates(db, skill);
   const versions = await db.from("teaching_dictionary_route_content_versions").select("id,draft_id")
     .in("draft_id", rows.map(row => row.id)).eq("route_id", PREFIX_WORKBOOK_ROUTE).eq("micro_skill_key", skill);
   if (versions.error) throw new Error("Could not check the prefix workbook publications.");
-  if (!versions.data.length) return rows;
+  if (!versions.data.length) return [...rows, ...await loadPrefixReconciliationCandidates(db, skill, rows.map(row => row.wordId))];
   const versionIds = versions.data.map(row => row.id);
   const [published, rolledBack] = await Promise.all([
     db.from("teaching_dictionary_route_content_publications").select("content_version_id").in("content_version_id", versionIds),
@@ -56,5 +85,13 @@ export async function loadPendingPrefixWorkbookQueue(db: Db, skill: PrefixWorkbo
   const rolledBackIds = new Set(rolledBack.data.map(row => row.content_version_id));
   const publishedIds = new Set(published.data.filter(row => !rolledBackIds.has(row.content_version_id)).map(row => row.content_version_id));
   const completed = new Set(versions.data.filter(row => publishedIds.has(row.id)).map(row => row.draft_id));
-  return rows.filter(row => !completed.has(row.id));
+  const pending = rows.filter(row => !completed.has(row.id));
+  return [...pending, ...await loadPrefixReconciliationCandidates(db, skill, pending.map(row => row.wordId))];
+}
+
+export async function loadPrefixPublicationSelection(db: Db, skill: PrefixWorkbookSkill, ids: string[], expectedTokens: string[]) {
+  const rows = (await loadPrefixWorkbookQueue(db, skill, ids))
+    .filter(row => row.id === expectedTokens[ids.indexOf(row.wordId)]);
+  const missing = ids.filter(id => !rows.some(row => row.wordId === id));
+  return [...rows, ...await loadPrefixReconciliationCandidates(db, skill, [], missing)];
 }

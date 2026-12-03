@@ -55,7 +55,9 @@ const accepted=await importReviewedMultiSenseCsv({},staleForm);assert.equal(acce
 const [updated]=await loadReviewedMeaningBundles(db,[words.find(w=>w.display_word==='imperfect').id]);assert.equal(updated.senseSet.senses[0].definition,reviewedDefinition);
 // A later review invalidates the draft immediately in Preview, before Publish.
 await read(db.rpc('import_reviewed_teaching_dictionary_word',{p_request_id:require('node:crypto').randomUUID(),p_word_id:updated.wordId,p_display_word:updated.displayWord,p_expected_reviewed_at:updated.sourceSenseReviewedAt,p_sense_set:updated.senseSet,p_analyses:updated.analyses,p_actor:actor,p_source_reference:'Disposable staging review version refresh'}));
-assert((await loadPendingPrefixWorkbookQueue(db,skill)).find(r=>r.wordId===updated.wordId).blockers.some(b=>b.includes('review version')));
+const noOpRow=(await loadPendingPrefixWorkbookQueue(db,skill)).find(r=>r.wordId===updated.wordId);
+if(process.env.ADLE_CANONICAL_LESSON_REVALIDATION==='enabled')assert.equal(noOpRow.blockers.length,0,'Unchanged approved facts revalidate without another upload');
+else assert(noOpRow.blockers.some(b=>b.includes('review version')));
 // The same original workbook repairs both the conflicting facts and stale draft.
 const retryForm=new FormData();retryForm.set('workbook_skill',skill);retryForm.set('review_workbook',new File([originalWorkbook],'authoritative-prefix-retry.xlsx'));
 const retried=await importReviewedMultiSenseCsv({},retryForm);assert.equal(retried.words,2,JSON.stringify(retried));assert.equal(retried.issues?.length??0,0,JSON.stringify(retried));
@@ -64,7 +66,30 @@ const finalPublish=new FormData();finalPublish.set('skill',skill);for(const r of
 try{await publishPrefixWorkbookWords(finalPublish);assert.fail('Expected redirect')}catch(e){assert.match(e.redirectTo??e.message,/published=2$/,e.redirectTo??e.message)}
 const finalRuntime=await loadDynamicPrefixProfiles(db,child,{microSkillKeys:[skill],allowStagingProfiles:true});
 for(const w of words)assert(finalRuntime.profiles.find(p=>p.microSkillKey===skill).wordsByCanonicalId.has(w.id));
+let approvedEditWithoutUpload=false;
+if(process.env.ADLE_CANONICAL_LESSON_REVALIDATION==='enabled'){
+ const target=words.find(w=>w.display_word==='imperfect');
+ const [current]=await loadReviewedMeaningBundles(db,[target.id]);
+ const senseId=finalRuntime.profiles.find(p=>p.microSkillKey===skill).wordsByCanonicalId.get(target.id);
+ const oldMeaning=senseId.derivedMeaning;
+ const changed=structuredClone(current);changed.senseSet.senses[0].definition=oldMeaning==='Not perfect; having small faults.'?'Not perfect; having minor flaws.':'Not perfect; having small faults.';
+ await read(db.rpc('import_reviewed_teaching_dictionary_word',{p_request_id:require('node:crypto').randomUUID(),p_word_id:changed.wordId,p_display_word:changed.displayWord,p_expected_reviewed_at:changed.sourceSenseReviewedAt,p_sense_set:changed.senseSet,p_analyses:changed.analyses,p_actor:actor,p_source_reference:'Disposable canonical revalidation proof: already reviewed definition update'}));
+ const stillPublished=await loadDynamicPrefixProfiles(db,child,{microSkillKeys:[skill],allowStagingProfiles:true});
+ assert.equal(stillPublished.profiles.find(p=>p.microSkillKey===skill).wordsByCanonicalId.get(target.id).derivedMeaning,oldMeaning,'Approved but unpublished facts cannot leak into a lesson');
+ const pending=(await loadPendingPrefixWorkbookQueue(db,skill)).find(r=>r.wordId===target.id);
+ assert(pending);assert.equal(pending.blockers.length,0,'Approved canonical edits must be ready without re-upload or reapproval');
+ const publish=new FormData();publish.set('skill',skill);publish.append('word_id',pending.wordId);publish.append('draft_id',pending.id);
+ try{await publishPrefixWorkbookWords(publish);assert.fail('Expected redirect')}catch(e){assert.match(e.redirectTo??e.message,/published=1$/)}
+ const next=await loadDynamicPrefixProfiles(db,child,{microSkillKeys:[skill],allowStagingProfiles:true});
+ assert.equal(next.profiles.find(p=>p.microSkillKey===skill).wordsByCanonicalId.get(target.id).derivedMeaning,changed.senseSet.senses[0].definition);
+ approvedEditWithoutUpload=true;
+}
 const [authority,pool]=await Promise.all([loadTeachingDictionaryEvidenceAuthorityForSkill(db,'staging',skill),loadSpecialistBulkReview(db,skill,'dynamic_prefix_word_lab')]);
 const covered=new Set([...pool.current.map(w=>w.canonicalWordId),...pool.rows.map(w=>w.id)]);assert(authority.every(r=>covered.has(r.canonicalWordId)),'Every assignment must be Active or in review');
-const {selectDynamicPrefixWordLab,compileDynamicPrefixWordLabPayload}=require('../lib/adle/morphology/dynamic-prefix-word-lab');const p=finalRuntime.profiles.find(p=>p.microSkillKey===skill);const target=words.find(w=>w.display_word==='imperfect');const selection=selectDynamicPrefixWordLab({profiles:[p],learningItems:[{learningItemId:'canonical-prefix-proof',childId:child,canonicalWordId:target.id,microSkillKey:skill,itemStatus:'pending',sourceKind:'verified_misspelling',sourceRef:'disposable-staging-proof',sourceAttemptText:null,reteachPriority:false,ejectedOn:null,intakeOn:'2026-01-01',rowStatus:'active'}]});assert(selection);const generated=compileDynamicPrefixWordLabPayload(selection);assert(generated);assert(generated.words.lesson.some(w=>w.canonicalWordId===target.id));const result={canonicalFactsVerified:true,generatedWords:generated.words.lesson.map(w=>w.displayWord),status:'passed',receipts,assigned:authority.length,active:pool.current.length,review:pool.rows.length};fs.writeFileSync('.tmp/prefix-workbook-canonical-facts-staging-proof.json',JSON.stringify(result,null,2));console.log(result);
+const {selectDynamicPrefixWordLab,compileDynamicPrefixWordLabPayload}=require('../lib/adle/morphology/dynamic-prefix-word-lab');const latestRuntime=await loadDynamicPrefixProfiles(db,child,{microSkillKeys:[skill],allowStagingProfiles:true});const p=latestRuntime.profiles.find(p=>p.microSkillKey===skill);const target=words.find(w=>w.display_word==='imperfect');const selection=selectDynamicPrefixWordLab({profiles:[p],learningItems:[{learningItemId:'canonical-prefix-proof',childId:child,canonicalWordId:target.id,microSkillKey:skill,itemStatus:'pending',sourceKind:'verified_misspelling',sourceRef:'disposable-staging-proof',sourceAttemptText:null,reteachPriority:false,ejectedOn:null,intakeOn:'2026-01-01',rowStatus:'active'}]});assert(selection);const generated=compileDynamicPrefixWordLabPayload(selection);assert(generated);assert(generated.words.lesson.some(w=>w.canonicalWordId===target.id));if(process.env.ADLE_CANONICAL_LESSON_REVALIDATION==='enabled'){
+ const raw=await read(db.from('canonical_teaching_dictionary_prefix_profiles').select('canonical_teaching_dictionary_prefix_members(canonical_word_id,source_metadata)').eq('micro_skill_key',skill).eq('row_status','active').single());
+ const snapshots=await require('../lib/teaching-dictionary-manager/lesson-revalidation-source').loadPublishedPrefixPayloads(db,skill,raw.canonical_teaching_dictionary_prefix_members.map(m=>({wordId:m.canonical_word_id,contentVersionId:m.source_metadata?.contentVersionId})));
+ for(const w of generated.words.lesson){const snapshot=snapshots.get(w.canonicalWordId);assert(snapshot,'Every target and practice word needs canonical publication proof');const selected=snapshot.senseSet.senses.find(s=>s.id===snapshot.skillSenseIds[skill]);assert.equal(w.derivedMeaning,selected.definition);assert.equal(w.audioText,selected.dictationSentence);assert.deepEqual(w.parts.map(p=>p.sourceText),snapshot.canonicalMorphology.parts.map(p=>p.sourceText));}
+}
+const result={canonicalFactsVerified:true,approvedEditWithoutUpload,generatedWords:generated.words.lesson.map(w=>w.displayWord),status:'passed',receipts,assigned:authority.length,active:pool.current.length,review:pool.rows.length};fs.writeFileSync('.tmp/prefix-workbook-canonical-facts-staging-proof.json',JSON.stringify(result,null,2));console.log(result);
 })().catch(e=>{console.error(e);process.exitCode=1});

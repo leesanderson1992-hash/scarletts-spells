@@ -16,6 +16,9 @@ import {
 } from "./dynamic-prefix-word-lab";
 import type { MorphologyPartRole } from "./payload";
 import { getSharedAffixProfileMapping } from "./shared-affix-profile-registry";
+import { canonicalLessonRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
+import { loadPublishedPrefixRuntimeFacts } from "@/lib/teaching-dictionary-manager/published-prefix-runtime-facts";
+import { prefixMemberMatchesPublished } from "@/lib/teaching-dictionary-manager/lesson-fact-revalidation";
 
 export const DYNAMIC_PREFIX_PROFILE_KEYS = [
   "D4_MOR_PREFIXES_UN",
@@ -252,6 +255,9 @@ function pedagogyFromIntroduction(
  */
 export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId: string, options: { allowStagingProfiles?: boolean; microSkillKeys?: readonly string[]; dictationSeed?: string;
   allowLegacyUn?: boolean;
+  /** Publication proves the complete registered pool, including excluded
+   * historical members. Never use this option for learner selection. */
+  includeLegacyCompilerWitnesses?: boolean;
   candidateMembers?: readonly { microSkillKey: string; canonicalWordId: string; content: Record<string, unknown>; wordMeaning: string; dictionary?: WordDraftPayload }[] } = {}): Promise<{ profiles: DynamicPrefixProfile[]; learningItems: LearningItemFact[] }> {
   const profileKeys = DYNAMIC_PREFIX_PROFILE_KEYS.filter(key => !options.microSkillKeys || options.microSkillKeys.includes(key));
   if (!profileKeys.length) return { profiles: [], learningItems: [] };
@@ -341,6 +347,8 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
     const strict = ingReviewEnvironment() === "staging" && source.micro_skill_key === "D4_MOR_PREFIXES_UN"
       && process.env.ADLE_UN_DICTIONARY_ONLY === "enabled" && !options.allowLegacyUn;
     const members = source.canonical_teaching_dictionary_prefix_members ?? [];
+    const frozen = canonicalLessonRevalidationEnabled() && !options.includeLegacyCompilerWitnesses ? await loadPublishedPrefixRuntimeFacts(client, source.micro_skill_key,
+      members.map(member => ({ wordId: member.canonical_word_id, contentVersionId: member.source_metadata?.contentVersionId }))) : null;
     const dictionary = strict ? await loadPublishedAffixFacts(client, source.micro_skill_key, members.flatMap(member => {
       const word = member.canonical_teaching_dictionary_words?.display_word;
       const contentVersionId = member.source_metadata?.contentVersionId;
@@ -349,15 +357,21 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
     const words = new Map<string, DynamicPrefixWord>();
     let safe = true;
     for (const member of members) {
-      const facts = dictionary?.get(member.canonical_word_id);
-      if (strict && !facts) continue;
-      const word = member.canonical_teaching_dictionary_words;
+      const publishedFacts = frozen?.get(member.canonical_word_id);
+      const candidate = options.candidateMembers?.some(c => c.microSkillKey === source.micro_skill_key &&
+        c.canonicalWordId === member.canonical_word_id && c.dictionary);
+      if (frozen && !candidate && (!publishedFacts || !prefixMemberMatchesPublished(member, publishedFacts.payload, source.micro_skill_key))) continue;
+      const facts = publishedFacts ?? dictionary?.get(member.canonical_word_id);
+      if (strict && !facts && !candidate) continue;
+      const storedWord = member.canonical_teaching_dictionary_words;
+      const word = storedWord && publishedFacts ? { ...storedWord, age_band: publishedFacts.payload.ageBand,
+        frequency_band: publishedFacts.payload.frequencyBand, complexity_band: publishedFacts.payload.complexityBand } : storedWord;
       const dictation = facts ? {
         id: facts.sense.dictationAuthorityId!, source_row_hash: facts.sense.dictationSourceHash!,
         dictation_sentence: facts.sense.dictationSentence!, audio_text: facts.sense.dictationSentence!,
         dictation_target_token_index: facts.sense.dictationTargetTokenIndex!,
       } : pool.get(member.canonical_word_id) ?? word?.canonical_teaching_dictionary_dictation_sentences?.find((entry) => entry.row_status === "active" && entry.review_status === "approved_for_first_exposure");
-      const metadata = metadataByCanonicalWordId.get(member.canonical_word_id);
+      const metadata = publishedFacts ? publishedFacts.payload.metadata : metadataByCanonicalWordId.get(member.canonical_word_id);
       const teachingParts = (facts?.parts ?? member.teaching_split_parts) as DictionaryPart[];
       const teachingJoins = (facts?.joins ?? member.teaching_split_joins) as DictionaryJoin[];
       const readyParts = (Array.isArray(teachingParts) ? teachingParts : []).filter(isReadyDictionaryPart);
@@ -372,12 +386,12 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
       const cleaverSplitPoints = readyParts.filter((part) => part.kind === "prefix").map((part) => part.displayRange.end).filter((point) => point > 0 && point < word.display_word.length);
       if (cleaverSplitPoints.length !== 1 || readyParts.map((part) => part.surfaceText).join("") !== word.display_word) { safe = false; break; }
       const prefixPart = readyParts.find((part) => part.kind === "prefix");
-      const prefixText = member.prefix_variant ?? prefixPart?.surfaceText;
+      const prefixText = publishedFacts?.prefixText ?? member.prefix_variant ?? prefixPart?.surfaceText;
       const teachingBuildText = readyParts.filter((part) => part.kind !== "prefix").map((part) => part.surfaceText).join("");
       if (!prefixText || !teachingBuildText || `${prefixText}${teachingBuildText}` !== word.display_word) { safe = false; break; }
       const base = facts ? readyParts.find(part => part.kind === "base" || part.kind === "root") : null;
-      const meaningBin = prefixRuntimeMeaningBin(source.micro_skill_key, source.meaning_bins, prefixText, member.meaning_bin_key);
-      words.set(member.canonical_word_id, { canonicalWordId: member.canonical_word_id, displayWord: word.display_word, audioText: dictation.audio_text, baseWord: base?.sourceText ?? member.base_word, teachingBuildText, baseMeaning: base?.gloss ?? member.base_meaning, derivedMeaning: facts?.sense.meaning ?? member.child_friendly_meaning, effect: meaningBin, parts: readyParts.map((part) => ({ id: part.id, text: part.surfaceText, sourceText: part.sourceText, role: part.kind as MorphologyPartRole, gloss: part.gloss || undefined, start: part.displayRange.start, end: part.displayRange.end })), joins: readyJoins.map((join) => ({ afterPartId: join.afterPartId, beforePartId: join.beforePartId, joinType: join.joinType })), splitPoints: cleaverSplitPoints, dictationSentence: dictation.dictation_sentence, dictationTargetTokenIndex: dictation.dictation_target_token_index, prefixText, prefixLabel: `${prefixText}-`, prefixMeaning: prefixPart?.gloss || undefined, approvedTransfer: true, governance: { memberId: member.id, memberSourceRowHash: member.source_row_hash, dictionaryWordSourceRowHash: word.source_row_hash, dictationId: dictation.id, dictationSourceRowHash: dictation.source_row_hash } });
+      const meaningBin = prefixRuntimeMeaningBin(source.micro_skill_key, source.meaning_bins, prefixText, publishedFacts?.meaningBin ?? member.meaning_bin_key);
+      words.set(member.canonical_word_id, { canonicalWordId: member.canonical_word_id, displayWord: word.display_word, audioText: dictation.audio_text, baseWord: publishedFacts?.baseWord ?? base?.sourceText ?? member.base_word, teachingBuildText, baseMeaning: publishedFacts?.baseMeaning ?? base?.gloss ?? member.base_meaning, derivedMeaning: facts?.sense.meaning ?? member.child_friendly_meaning, effect: meaningBin, parts: readyParts.map((part) => ({ id: part.id, text: part.surfaceText, sourceText: part.sourceText, role: part.kind as MorphologyPartRole, gloss: part.gloss || undefined, start: part.displayRange.start, end: part.displayRange.end })), joins: readyJoins.map((join) => ({ afterPartId: join.afterPartId, beforePartId: join.beforePartId, joinType: join.joinType })), splitPoints: cleaverSplitPoints, dictationSentence: dictation.dictation_sentence, dictationTargetTokenIndex: dictation.dictation_target_token_index, prefixText, prefixLabel: `${prefixText}-`, prefixMeaning: prefixPart?.gloss || undefined, approvedTransfer: true, governance: { memberId: member.id, memberSourceRowHash: member.source_row_hash, dictionaryWordSourceRowHash: word.source_row_hash, dictationId: dictation.id, dictationSourceRowHash: dictation.source_row_hash } });
     }
     const loadedForms = [...new Set([...words.values()].map((word) => word.prefixText).filter((form): form is string => Boolean(form)))].sort();
     const declaredForms = [...mapping.forms].sort();
@@ -388,7 +402,7 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
     const unStaging = ingReviewEnvironment() === "staging" && source.micro_skill_key === "D4_MOR_PREFIXES_UN";
     // Re-publishing a word appends its new, validated choice audit to the profile.
     // Use the latest audit for each word still eligible for this lesson.
-    const currentIntroduction = unStaging && introduction?.validChoiceAudit ? { ...introduction,
+    const currentIntroduction = (unStaging || frozen !== null) && introduction?.validChoiceAudit ? { ...introduction,
       validChoiceAudit: [...new Map(introduction.validChoiceAudit
         .filter(entry => eligibleNames.has(entry.word)).map(entry => [entry.word, entry])).values()] } : introduction;
     const pedagogy = pedagogyFromIntroduction(currentIntroduction, source.micro_skill_key, mapping.forms, source.prefix_choices, wordNamesByForm);

@@ -28,6 +28,10 @@ import { loadLessonReadiness } from "./lesson-preflight";
 import { targetOccurrences } from "./authoring";
 import { loadReviewedMeaningBundles } from "./multi-sense-export";
 import type { MultiSenseCsvBundle } from "./multi-sense-csv";
+import type { WordDraftPayload } from "./contracts";
+import { loadLessonRevalidationBundles, loadPublishedPrefixPayloads } from "./lesson-revalidation-source";
+import { canonicalLessonRevalidationEnabled } from "./lesson-revalidation-scope";
+import { revalidateLessonFacts } from "./lesson-fact-revalidation";
 
 type Db = ReturnType<typeof createServiceRoleClient>;
 type PoolWord = { canonicalWordId: string; word: string; base: string; meaning: string; dictationSentence: string };
@@ -59,12 +63,13 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
   for (const row of requests.values()) words.set(row.word_id, row.word);
   const comparativeNotes = new Map<string, string>();
   const pendingPrefixNotes = new Map<string, string>();
+  let publishedPrefixPayloads = new Map<string, WordDraftPayload>();
   let blockedNote = "Review the word and publish the lesson content from its Micro-skills section.";
   if (routeId === "dynamic_prefix_word_lab") {
     const child = "00000000-0000-4000-8000-000000000001";
     const [ready, profile, assigned, pending] = await Promise.all([
       loadDynamicPrefixProfiles(db, child, { microSkillKeys: [skill], allowStagingProfiles: environment === "staging" }),
-      db.from("canonical_teaching_dictionary_prefix_profiles").select("canonical_teaching_dictionary_prefix_members(canonical_word_id,row_status,assignment_eligible,canonical_teaching_dictionary_words(display_word))")
+      db.from("canonical_teaching_dictionary_prefix_profiles").select("canonical_teaching_dictionary_prefix_members(canonical_word_id,row_status,assignment_eligible,source_metadata,canonical_teaching_dictionary_words(display_word))")
         .eq("micro_skill_key", skill).eq("row_status", "active").maybeSingle(),
       loadTeachingDictionaryEvidenceAuthorityForSkill(db, environment, skill),
       prefixWorkbookEnabled(skill) ? loadPendingPrefixWorkbookQueue(db, skill) : [],
@@ -85,8 +90,12 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
     }
     const members = (profile.data?.canonical_teaching_dictionary_prefix_members ?? []) as unknown as {
       canonical_word_id: string; row_status: string; assignment_eligible: boolean;
+      source_metadata?: { contentVersionId?: string };
       canonical_teaching_dictionary_words: { display_word: string } | null;
     }[];
+    if (canonicalLessonRevalidationEnabled()) publishedPrefixPayloads = await loadPublishedPrefixPayloads(db, skill,
+      members.filter(m => m.row_status === "active" && m.assignment_eligible)
+        .map(m => ({ wordId: m.canonical_word_id, contentVersionId: m.source_metadata?.contentVersionId })));
     for (const member of members) {
       const word = member.canonical_teaching_dictionary_words?.display_word;
       if (word && member.row_status === "active" && member.assignment_eligible) words.set(member.canonical_word_id, word);
@@ -140,7 +149,7 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
   for (let at = 0; at < ids.length; at += 75) {
     const batch = ids.slice(at, at + 75);
     const [bundles, bindings] = await Promise.all([
-      loadReviewedMeaningBundles(db, batch),
+      canonicalLessonRevalidationEnabled() && auditPrefix ? loadLessonRevalidationBundles(db, batch) : loadReviewedMeaningBundles(db, batch),
       auditPrefix ? db.from("teaching_dictionary_effective_lesson_sense_bindings")
         .select("canonical_word_id,sense_id").eq("environment_key", environment)
         .eq("micro_skill_key", skill).in("canonical_word_id", batch) : null,
@@ -153,7 +162,12 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
   const rows = [...words].flatMap(([id, word]) => {
     const entry = entries.get(id);
     const inPool = active.get(id);
-    const issues = comparativeNotes.has(id) ? [comparativeNotes.get(id)!] : auditPrefix ? prefixReviewIssues(
+    const issues = comparativeNotes.has(id) ? [comparativeNotes.get(id)!] : auditPrefix && canonicalLessonRevalidationEnabled() ? (() => {
+      const selectedSenseId = requests.get(id)?.sense_id ?? (lessonSenses.get(id)?.length === 1 ? lessonSenses.get(id)![0] : undefined);
+      const check = revalidateLessonFacts({ bundle: facts.get(id), skill, selectedSenseId, published: publishedPrefixPayloads.get(id) });
+      return check.status === "needs_facts" ? check.issues : check.status === "ready_to_publish"
+        ? ["Approved Dictionary facts are ready. Publish the updated lesson version; no repeat fact approval is needed."] : [];
+    })() : auditPrefix ? prefixReviewIssues(
       facts.get(id), requests.get(id)?.sense_id, lessonSenses.get(id) ?? [], inPool?.base,
     ) : [];
     if (pendingPrefixNotes.has(id)) issues.push(pendingPrefixNotes.get(id)!);

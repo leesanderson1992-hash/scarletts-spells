@@ -699,7 +699,7 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
   const suppliedSuffixPool = scope.liveSuffixPool;
   const [loadedPrefix, loadedSuffix, candidatePrefixRead, candidateSuffixRead] =
     await Promise.all([
-      loadDynamicPrefixProfiles(db, ZERO_CHILD, { microSkillKeys: prefixKeys, allowLegacyUn: true }),
+      loadDynamicPrefixProfiles(db, ZERO_CHILD, { microSkillKeys: prefixKeys, allowLegacyUn: true, includeLegacyCompilerWitnesses: true }),
       suppliedSuffixPool && suffixKeys.length === 1 && suffixKeys[0] === suppliedSuffixPool.skill
         ? suppliedSuffixPool.result
         : loadDynamicSuffixProfiles(db, ZERO_CHILD, { microSkillKeys: suffixKeys, allowLegacyAbleIble: true }),
@@ -707,6 +707,7 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
         ? loadDynamicPrefixProfiles(db, ZERO_CHILD, {
             microSkillKeys: prefixKeys,
             allowLegacyUn: true,
+            includeLegacyCompilerWitnesses: true,
             allowStagingProfiles: true,
             candidateMembers: prefixCandidateMembers,
           })

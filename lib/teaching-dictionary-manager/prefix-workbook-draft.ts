@@ -24,7 +24,7 @@ export function prefixWorkbookDetails(fields?: {age_band:string;frequency_band:s
     ...(fields.has_schwa?{hasSchwa:fields.has_schwa==="Yes"}:{})};
 }
 
-export async function stagePrefixWorkbookDraft(db: Db, actorId: string, bundle: MultiSenseCsvBundle,
+export async function preparePrefixWorkbookDraft(db: Db, bundle: MultiSenseCsvBundle,
   skill: PrefixWorkbookSkill, senseId: string, meaning: string, details?: PrefixWorkbookDetails) {
   const route = routeForSkill(skill);
   const sense = bundle.senseSet.senses.find(item => item.id === senseId);
@@ -70,7 +70,7 @@ export async function stagePrefixWorkbookDraft(db: Db, actorId: string, bundle: 
   const prior = priorPayload?.skillSenseIds?.[skill] === senseId
     ? priorPayload.routeContents.find(item => item.microSkillKey === skill) : undefined;
   const priorDetails = pilot && previous.data?.source_reference === source && prior
-    && prior.content.workbookSenseRevision === revision?.data?.reviewed_at ? priorPayload : undefined;
+    ? priorPayload : undefined;
   const approvedWritten = metadata.data?.written_syllable_breakdown ?? "";
   const written = pilot && writtenSyllableBlockers(bundle.displayWord, approvedWritten).length ? "" : approvedWritten;
   const payload: WordDraftPayload = {
@@ -78,12 +78,12 @@ export async function stagePrefixWorkbookDraft(db: Db, actorId: string, bundle: 
     dictationSentence: sense.dictationSentence ?? "", dictationTargetTokenIndex: sense.dictationTargetTokenIndex ?? 0,
     writtenSyllableBreakdown: normaliseWrittenSyllableBreakdown(written
       || details?.writtenSyllableBreakdown || priorDetails?.writtenSyllableBreakdown || "", bundle.displayWord),
-    ageBand: details?.ageBand || priorDetails?.ageBand || facts.age_band || "",
-    frequencyBand: details?.frequencyBand || priorDetails?.frequencyBand || facts.frequency_band || "",
-    complexityBand: details?.complexityBand || priorDetails?.complexityBand || facts.complexity_band || "",
+    ageBand: details?.ageBand || facts.age_band || priorDetails?.ageBand || "",
+    frequencyBand: details?.frequencyBand || facts.frequency_band || priorDetails?.frequencyBand || "",
+    complexityBand: details?.complexityBand || facts.complexity_band || priorDetails?.complexityBand || "",
     metadata: { ...emptyMetadata(), syllables: String(pronunciation?.spokenSyllableCount ?? ""),
       phoneme_hint: pronunciation?.ipa ?? "", stress_pattern: pronunciation?.stressPattern ?? "",
-      morphemes: analysis.wordSum, has_schwa: details?.hasSchwa ?? priorDetails?.metadata.has_schwa ?? metadata.data?.has_schwa ?? null,
+      morphemes: analysis.wordSum, has_schwa: details?.hasSchwa ?? metadata.data?.has_schwa ?? priorDetails?.metadata.has_schwa ?? null,
       grapheme_notes: metadata.data?.grapheme_notes ?? "", morphology_notes: metadata.data?.morphology_notes?.trim()
         || (pilot ? `The prefix ${prefixText}- means ${choice.gloss} in this word.` : ""),
       irregularity_notes: metadata.data?.irregularity_notes ?? "" },
@@ -108,10 +108,18 @@ export async function stagePrefixWorkbookDraft(db: Db, actorId: string, bundle: 
       expectedSourceRowHash: profile.data.source_row_hash, ...(pilot ? { workbookSenseRevision: revision!.data!.reviewed_at } : {}), ...(choiceAudit ? { choiceAudit } : {}) },
   };
   payload.routeContents = [routeWithSharedFacts(content, payload)];
-  let draftId = previous.data && semanticJson(priorPayload) === semanticJson(payload) ? previous.data.id : undefined;
+  return { payload, previous: previous.data, normalisedWord: facts.normalised_word, dialectCode: facts.dialect_code, pilot, source };
+}
+
+export async function stagePrefixWorkbookDraft(db: Db, actorId: string, bundle: MultiSenseCsvBundle,
+  skill: PrefixWorkbookSkill, senseId: string, meaning: string, details?: PrefixWorkbookDetails) {
+  const { payload, previous, normalisedWord, dialectCode, pilot, source } =
+    await preparePrefixWorkbookDraft(db, bundle, skill, senseId, meaning, details);
+  const wordId = bundle.wordId;
+  let draftId = previous && semanticJson(previous.payload) === semanticJson(payload) ? previous.id : undefined;
   if (!draftId) {
     const draft = await db.from("teaching_dictionary_manager_drafts").insert({
-      canonical_word_id: wordId, normalised_word: facts.normalised_word, dialect_code: facts.dialect_code, payload,
+      canonical_word_id: wordId, normalised_word: normalisedWord, dialect_code: dialectCode, payload,
       source_kind: "manual", source_reference: pilot ? source : "Prefix meaning from Bulk review workbook", created_by: actorId,
     }).select("id").single();
     if (draft.error) throw new Error("Could not save the prefix lesson draft.");
