@@ -18,6 +18,7 @@ import { loadWeakVowelSelectionPool } from "@/lib/adle/weak-vowel/readiness-load
 import { loadComparativeSelectionPool } from "@/lib/adle/inflection/readiness-loader";
 import { loadDynamicPrefixProfiles } from "@/lib/adle/morphology/dynamic-prefix-profile-loader";
 import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
+import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 import { excludeDeassignedDynamicPrefixWords } from "@/lib/adle/morphology/dynamic-prefix-pair-eligibility";
 import { ingReviewEnvironment } from "./ing-staging-scope";
 import type { ComparativeMicroSkill } from "@/lib/adle/inflection/contracts";
@@ -102,7 +103,12 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
     }
     const profiles = ready.profiles.filter(profile => profile.productionEnabled);
     const vetoes = await loadCurrentPairDeassignments({ client: db, environmentKey: environment,
-      pairs: profiles.flatMap(profile => [...profile.wordsByCanonicalId.keys()].map(canonicalWordId => ({ canonicalWordId, microSkillKey: skill }))) });
+      pairs: [...words.keys()].map(canonicalWordId => ({ canonicalWordId, microSkillKey: skill })) });
+    if (canonicalPrefixRevalidationEnabled(skill)) for (const id of words.keys()) {
+      if (!vetoes.has(canonicalPairKey(id, skill))) continue;
+      words.delete(id);
+      pendingPrefixNotes.delete(id);
+    }
     const [selectable] = excludeDeassignedDynamicPrefixWords(profiles, vetoes);
     for (const word of selectable && selectable.wordsByCanonicalId.size >= 4 ? selectable.wordsByCanonicalId.values() : []) current.push({
       canonicalWordId: word.canonicalWordId, word: word.displayWord, base: word.baseWord,
