@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {matchWorkbookIdentity,reviewedWorkbookAuthority} from '../lib/teaching-dictionary-manager/workbook-authority';
+import type{MultiSenseCsvBundle}from'../lib/teaching-dictionary-manager/multi-sense-csv';
+const b:MultiSenseCsvBundle={wordId:'',displayWord:'subfolder',sourceSenseReviewedAt:'',senseSet:{senses:[],pronunciations:[]},analyses:[]};
+const match={id:'00000000-0000-4000-8000-000000000001',normalised_word:'subfolder',dialect_code:'en-GB',row_status:'active'};
+assert.equal(matchWorkbookIdentity(b,null),b,'Genuinely new rows remain new');
+const resumed=matchWorkbookIdentity(b,match);assert.equal(resumed.wordId,match.id);assert.equal(b.wordId,'');
+assert.equal(reviewedWorkbookAuthority(resumed,{...resumed,sourceSenseReviewedAt:'2026-12-03T12:00:00Z'}).bundle.sourceSenseReviewedAt,'2026-12-03T12:00:00Z');
+for(const patch of [{normalised_word:'folder'},{dialect_code:'en-US'},{row_status:'withdrawn'}])assert.throws(()=>matchWorkbookIdentity(b,{...match,...patch}),/does not match/);
+const explicit={...b,wordId:'00000000-0000-4000-8000-000000000002'};assert.equal(matchWorkbookIdentity(explicit,match),explicit,'Never replace an explicitly supplied word identity');
+console.log('PASS: new workbook rows resume saved British word identities and current review revisions without overriding explicit IDs or accepting other spellings/dialects.');

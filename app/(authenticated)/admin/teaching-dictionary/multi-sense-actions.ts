@@ -15,7 +15,7 @@ import { stageCompoundWorkbookDraft } from "@/lib/teaching-dictionary-manager/co
 
 import { loadReviewedMeaningBundles } from "@/lib/teaching-dictionary-manager/multi-sense-export";
 import { semanticJson } from "@/lib/adle/inflection/semantic-json";
-import { reviewedWorkbookAuthority } from "@/lib/teaching-dictionary-manager/workbook-authority";
+import { reviewedWorkbookAuthority, matchWorkbookIdentity } from "@/lib/teaching-dictionary-manager/workbook-authority";
 
 import { randomUUID } from "node:crypto";
 import { scheduleFamilyDependencyRecheck } from "@/lib/teaching-dictionary-manager/family-dependency-scheduling";
@@ -29,7 +29,7 @@ import { readReviewWorkbook, type WorkbookFamilyTask, type WorkbookFamilyDecisio
 import { prepareReviewedCsv } from "@/lib/teaching-dictionary-manager/multi-sense-csv";
 import { TEACHING_DICTIONARY_EVIDENCE_TAG } from "@/lib/teaching-dictionary-manager/evidence-authority";
 import { hasCandidateRule, isComparativeReviewSkill } from "@/lib/teaching-dictionary-manager/lesson-candidate";
-import { routeForSkill } from "@/lib/teaching-dictionary-manager/contracts";
+import { routeForSkill, normaliseWord } from "@/lib/teaching-dictionary-manager/contracts";
 import { loadLessonReadiness } from "@/lib/teaching-dictionary-manager/lesson-preflight";
 import { canUpdateIngLesson, isStagingIngSkill, loadStagingIngWordReleaseStatuses } from "@/lib/teaching-dictionary-manager/ing-staging-release";
 import { type SuffixWorkbookFacts } from "@/lib/teaching-dictionary-manager/able-ible-workbook";
@@ -150,6 +150,14 @@ export async function importReviewedMultiSenseCsv(
     if (!bundle) {
       issues.push({ word, rows, reason: error ?? "Check the word facts." });
       continue;
+    }
+    if (workbook && !bundle.wordId) {
+      const match = await db.from("canonical_teaching_dictionary_words")
+        .select("id,normalised_word,dialect_code,row_status")
+        .eq("normalised_word", normaliseWord(bundle.displayWord)).eq("dialect_code", "en-GB")
+        .eq("row_status", "active").maybeSingle();
+      if (match.error) { issues.push({word,rows,reason:"Could not match this spelling to its saved review. Retry the upload."}); continue; }
+      bundle = matchWorkbookIdentity(bundle, match.data);
     }
     if (workbook && isSuffixWorkbookPilot(skill)) {
       const blockers = bundle.analyses.flatMap((analysis, index) => analysis.requestedSkillKeys.length
