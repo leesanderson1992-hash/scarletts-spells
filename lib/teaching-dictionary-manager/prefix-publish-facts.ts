@@ -7,7 +7,7 @@ import { loadReviewedMeaningBundles } from "./multi-sense-export";
 import { revalidateLessonFacts } from "./lesson-fact-revalidation";
 import { NEGATIVE_PREFIX_SKILL, prefixMeaningFromParts, prefixWorkbookChoice, prefixWorkbookChoiceForPart, type PrefixWorkbookSkill } from "./prefix-workbook";
 type Db = ReturnType<typeof createServiceRoleClient>;
-type QueueRow = Awaited<ReturnType<typeof loadPrefixWorkbookQueue>>[number];
+type QueueRow = Pick<Awaited<ReturnType<typeof loadPrefixWorkbookQueue>>[number], "id" | "wordId" | "payload" | "blockers">;
 export async function currentPrefixBundle(db: Db, skill: PrefixWorkbookSkill, row: QueueRow) {
   const revalidate = canonicalPrefixRevalidationEnabled(skill);
   const [bundle] = await (revalidate ? loadLessonRevalidationBundles(db, [row.wordId]) : loadReviewedMeaningBundles(db, [row.wordId]));

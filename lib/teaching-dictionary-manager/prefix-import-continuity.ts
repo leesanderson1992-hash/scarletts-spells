@@ -1,3 +1,4 @@
+import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
 import 'server-only';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {WordDraftPayload} from './contracts';
@@ -6,7 +7,7 @@ import type {PrefixWorkbookSkill} from './prefix-workbook';
 import {ingReviewEnvironment} from './ing-staging-scope';
 import {loadDynamicPrefixProfiles} from '@/lib/adle/morphology/dynamic-prefix-profile-loader';
 import {loadPublishedPrefixPayloads} from './lesson-revalidation-source';
-import {revalidateLessonFacts,type LessonRevalidationBundle} from './lesson-fact-revalidation';
+import {revalidateLessonFacts,lessonFacts,draftLessonBundle,type LessonRevalidationBundle} from './lesson-fact-revalidation';
 
 /** Load once per workbook/skill. An old draft alone cannot establish Active. */
 export async function loadActivePrefixImportPayloads(db:SupabaseClient,skill:PrefixWorkbookSkill){
@@ -39,4 +40,22 @@ export function prefixImportAlreadyActive(bundle:LessonRevalidationBundle|undefi
   complexityBand:details?.complexityBand||shared.complexityBand,
   hasSchwa:details?.hasSchwa??shared.hasSchwa,
  }}}).status==='current';
+}
+
+/** Ignore transport/review tokens, but preserve every changed fact or teaching decision. */
+export function prefixDraftAlreadyPublished(bundle: LessonRevalidationBundle | undefined, skill: PrefixWorkbookSkill,
+  draft: WordDraftPayload, published: WordDraftPayload | undefined) {
+  const senseId = draft.skillSenseIds?.[skill];
+  if (!bundle || !published || !senseId || published.skillSenseIds?.[skill] !== senseId
+    || revalidateLessonFacts({ bundle, skill, selectedSenseId: senseId, published }).status !== "current") return false;
+  const pending = draftLessonBundle(bundle.wordId, draft);
+  if (fingerprintSnapshotValue(lessonFacts(pending, senseId)) !== fingerprintSnapshotValue(lessonFacts(bundle, senseId))) return false;
+  const routeFacts = (payload: WordDraftPayload) => {
+    const route = payload.routeContents.find(row => row.routeId === "dynamic_prefix_word_lab" && row.microSkillKey === skill);
+    if (!route) return null;
+    return Object.fromEntries(Object.entries(route.content).filter(([key]) =>
+      !["expectedProfileId", "expectedSourceRowHash", "workbookSenseRevision"].includes(key)));
+  };
+  const incoming = routeFacts(draft), active = routeFacts(published);
+  return incoming !== null && active !== null && fingerprintSnapshotValue(incoming) === fingerprintSnapshotValue(active);
 }

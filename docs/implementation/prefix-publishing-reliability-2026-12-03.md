@@ -29,3 +29,13 @@ Audited canonical prefix status renders use native selectable words, assignments
 - Read-only staging comparison retained identical Active and review word IDs after preserving staged-only words. Specialist review requests decreased from 161 to 144 and response bytes from about 2.25MB to 2.01MB; this excludes the additional duplicate queue load removed from the old page. Wall-clock results varied and do not establish a latency improvement.
 
 The native proof used actual staging database and application functions in a CLI harness with Next cache hooks stubbed. It was not browser-driven publishing, learner Finish evidence or audio playback testing. Production has not been migrated or deployed by these tests. The staging migration is applied.
+
+## Follow-up found during Production verification
+
+The first release was promoted as 43119d8f. A real authenticated browser publication of seven already reviewed updates completed after Pause, full recovery-page reload and Resume. The database held one launch receipt and seven published versions. Reloading completion and returning to Preview succeeded without a crash. There were 12 selectable words and three remaining review entries.
+
+A subsequent Export check exposed equivalent drafts created after that publication. Direct read-only comparison confirmed that all seven published snapshots and copied member fields matched the current approved facts exactly. The shared assignment path unconditionally called stagePrefixWorkbookDraft even when an approved prefix word was already Active, creating fresh transport/profile tokens and making equivalent drafts look unpublished.
+
+The follow-up reuses the Active-import check in assignment preparation. Pending prefix drafts are compared with the current published snapshot and approved canonical facts. Only profile/review transport tokens are ignored; changed facts, teaching choices, missing publications and copied-member mismatches remain visible. A stale Publish request for equivalent already Active facts becomes a blocked, recoverable job instead of launching again. Publication inputs are limited to the selected words when loading snapshot payloads.
+
+Typecheck, targeted lint, assignment continuity, equivalent-draft/current-fact comparisons, API, interrupted/resumed publication and canonical un- regressions passed. A read-only check against the actual seven redundant Production drafts confirmed that the follow-up removes them from the pending queue without changing or deleting word data. The real disposable unclip staging publication/restore proof was repeated successfully with the follow-up code.

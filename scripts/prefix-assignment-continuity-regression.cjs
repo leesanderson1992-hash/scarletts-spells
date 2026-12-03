@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),Module=require('node:module');
+process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT='staging';process.env.NEXT_PUBLIC_SUPABASE_URL='https://qkpjbajicacbrphthibk.supabase.co';process.env.ADLE_CANONICAL_LESSON_REVALIDATION='enabled';
+const continuity=require('../lib/teaching-dictionary-manager/prefix-import-continuity');const {draftLessonBundle}=require('../lib/teaching-dictionary-manager/lesson-fact-revalidation');
+const skill='D4_MOR_PREFIXES_SUB_INTER_SUPER',senseId='meaning';
+const parts=[{id:'prefix',kind:'prefix',sourceText:'sub',surfaceText:'sub',gloss:'under',displayRange:{start:0,end:3}},
+{id:'base',kind:'base',sourceText:'folder',surfaceText:'folder',gloss:'A container for files.',displayRange:{start:3,end:9}}];
+const p={displayWord:'subfolder',ageBand:'middle_primary',frequencyBand:'low',complexityBand:'medium',writtenSyllableBreakdown:'sub·fold·er',metadata:{has_schwa:true},
+senseSet:{senses:[{id:senseId,definition:'A folder inside another folder.',partOfSpeech:'noun',pronunciationId:'uk',dictationSentence:'Open the subfolder.',dictationTargetTokenIndex:2}],pronunciations:[{id:'uk',ipa:'/ˈsʌbˌfəʊldə/',spokenSyllableCount:3,stressPattern:'primary-secondary-unstressed'}]},
+canonicalMorphology:{parts,joins:[{afterPartId:'prefix',beforePartId:'base',joinType:'none'}],transformations:[],wordSum:'sub + folder → subfolder'},skillSenseIds:{[skill]:senseId}};
+const b=draftLessonBundle('00000000-0000-4000-8000-000000000001',p);b.sourceSenseReviewedAt='2026-12-03T12:00:00Z';Object.assign(b.analyses[0],{familyKey:'folder',componentPartId:'base',relationshipKind:'derived'});
+
+let bundle=b,staged=0;const original=Module._load;Module._load=function(n,...args){if(n==='./lesson-revalidation-source')return{loadLessonRevalidationBundles:async()=>[bundle]};if(n==='./prefix-import-continuity')return{...continuity,loadActivePrefixImportPayloads:async()=>new Map([[b.wordId,p]])};if(n==='./prefix-workbook-draft')return{stagePrefixWorkbookDraft:async()=>{staged++}};if(n==='./prefix-bulk-review')return{loadPrefixWorkbookQueue:async()=>[{blockers:[]}]};return original.call(this,n,...args)};
+const {stageQueuedAffixReview}=require('../lib/teaching-dictionary-manager/lesson-review-affix');
+(async()=>{const words=new Map([[b.wordId,{display_word:p.displayWord}]]);assert.deepEqual(await stageQueuedAffixReview({},'actor',skill,{[b.wordId]:senseId},words),[]);assert.equal(staged,0,'Repeating an assignment must not restage Active facts');bundle=structuredClone(b);bundle.senseSet.senses[0].definition='A changed approved teaching meaning.';assert.deepEqual(await stageQueuedAffixReview({},'actor',skill,{[b.wordId]:senseId},words),[]);assert.equal(staged,1,'Changed approved facts still stage an update');console.log('PASS: repeated assignment skips already Active facts; actual approved changes still stage for review.');})().catch(e=>{console.error(e);process.exitCode=1});

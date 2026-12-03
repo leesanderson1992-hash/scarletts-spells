@@ -69,6 +69,8 @@ export async function processPrefixPublishJob(db: Db, scope: PrefixPublishScope,
         : loadPrefixWorkbookQueue(db, scope.skill, [wordId]));
       if (!row || row.id !== job.draft_ids[at] || row.blockers.length)
         throw new PrefixReviewChanged("The selected review changed or has missing facts. Refresh the preview and review this word.");
+      if ("alreadyPublished" in row && row.alreadyPublished)
+        throw new PrefixReviewChanged("These reviewed facts are already Active. Refresh the review to see the remaining words.");
       const { bundle, senseId, meaning } = await currentPrefixBundle(db, scope.skill, row);
       if (canonicalPrefixRevalidationEnabled(scope.skill)) {
         const prepared = await preparePrefixWorkbookDraft(db, bundle, scope.skill, senseId, meaning);

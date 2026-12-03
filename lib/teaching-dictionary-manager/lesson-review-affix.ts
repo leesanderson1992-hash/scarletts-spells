@@ -1,3 +1,6 @@
+import { loadLessonRevalidationBundles } from "./lesson-revalidation-source";
+import { canonicalPrefixRevalidationEnabled } from "./lesson-revalidation-scope";
+import { loadActivePrefixImportPayloads, prefixImportAlreadyActive } from "./prefix-import-continuity";
 import "server-only";
 
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
@@ -23,7 +26,8 @@ export async function stageQueuedAffixReview(db: Db, actor: string, skill: strin
     failures.push({ id, word: words.get(id)?.display_word ?? id, reason });
   try {
     const { bundles, suffixFacts } = suffix ? await loadAbleIbleWorkbook(db, ids)
-      : { bundles: await loadReviewedMeaningBundles(db, ids), suffixFacts: null };
+      : { bundles: await (prefix && canonicalPrefixRevalidationEnabled(prefix) ? loadLessonRevalidationBundles(db, ids) : loadReviewedMeaningBundles(db, ids)), suffixFacts: null };
+    const active = prefix && canonicalPrefixRevalidationEnabled(prefix) ? await loadActivePrefixImportPayloads(db, prefix) : new Map();
     const byId = new Map(bundles.map(bundle => [bundle.wordId, bundle]));
     // Bound parallel writes to independent words. Route publication is separate.
     for (let offset = 0; offset < ids.length; offset += 4) {
@@ -33,6 +37,7 @@ export async function stageQueuedAffixReview(db: Db, actor: string, skill: strin
         if (!bundle) return record(id, "Review the meaning and word parts.");
         try {
           if (prefix) {
+            if (canonicalPrefixRevalidationEnabled(prefix) && prefixImportAlreadyActive(bundle, prefix, senseId, active.get(id))) return;
             const part = bundle.analyses.find(item => item.senseId === senseId)?.parts[0];
             const choice = prefixWorkbookChoiceForPart(prefix, part);
             if (!choice) return record(id, "Choose the reviewed prefix meaning in the workbook.");

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {prefixImportAlreadyActive} from '../lib/teaching-dictionary-manager/prefix-import-continuity';
+import {prefixImportAlreadyActive,prefixDraftAlreadyPublished} from '../lib/teaching-dictionary-manager/prefix-import-continuity';
 import {draftLessonBundle} from '../lib/teaching-dictionary-manager/lesson-fact-revalidation';
 import type {WordDraftPayload} from '../lib/teaching-dictionary-manager/contracts';
 const skill='D4_MOR_PREFIXES_SUB_INTER_SUPER',senseId='meaning';
@@ -16,3 +16,10 @@ assert.equal(prefixImportAlreadyActive(b,skill,senseId,p,{ageBand:'upper_primary
 assert.equal(prefixImportAlreadyActive(b,skill,senseId,p,{ageBand:'',frequencyBand:'',complexityBand:'',hasSchwa:false}),false);
 for(const mutate of [(x:typeof b)=>x.senseSet.senses[0].definition='Another meaning.',(x:typeof b)=>x.analyses[0].parts[0].gloss='above or beyond',(x:typeof b)=>x.sharedLessonFacts!.spokenDivisions='sub·fol·der']){const changed=structuredClone(b);mutate(changed);assert.equal(prefixImportAlreadyActive(changed,skill,senseId,p),false);}
 console.log('PASS: unchanged Active imports retain publication; changed sense, parts, syllables, bands and schwa require checks/publication.');
+
+p.routeContents=[{routeId:'dynamic_prefix_word_lab',routeVersion:'v2',microSkillKey:skill,wordMeaning:p.definition,wordSum:p.canonicalMorphology.wordSum,content:{prefixVariant:'sub',meaningBinKey:'under',choiceAudit:{word:'subfolder',choiceVerdicts:{sub:true,inter:false,super:false}},expectedProfileId:'old-profile',expectedSourceRowHash:'old-hash',workbookSenseRevision:'old-review'}}];
+const repeated=structuredClone(p);Object.assign(repeated.routeContents[0].content,{expectedProfileId:'new-profile',expectedSourceRowHash:'new-hash',workbookSenseRevision:'new-review'});
+assert.equal(prefixDraftAlreadyPublished(b,skill,repeated,p),true,'Transport tokens alone cannot requeue Active facts');
+for(const mutate of [(x:typeof p)=>x.senseSet!.senses[0].definition='Another meaning.',(x:typeof p)=>x.writtenSyllableBreakdown='sub·fol·der',(x:typeof p)=>x.ageBand='upper_primary',(x:typeof p)=>x.canonicalMorphology.parts[0].gloss='above',(x:typeof p)=>x.routeContents[0].content.meaningBinKey='other',(x:typeof p)=>x.routeContents=[]]){const changed=structuredClone(repeated);mutate(changed);assert.equal(prefixDraftAlreadyPublished(b,skill,changed,p),false,'Changed facts or teaching decisions must remain visible');}
+assert.equal(prefixDraftAlreadyPublished(b,skill,repeated,undefined),false,'Unpublished words cannot disappear');
+console.log('PASS: duplicate prefix drafts with only new review/profile tokens stay out of review; changed facts, decisions and missing publications remain pending.');

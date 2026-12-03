@@ -1,11 +1,12 @@
+import { prefixDraftAlreadyPublished } from "./prefix-import-continuity";
 import "server-only";
 
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { publicationBlockers, routeBlockers, type WordDraftPayload } from "./contracts";
 import { PREFIX_WORKBOOK_ROUTE, prefixWorkbooks, type PrefixWorkbookSkill } from "./prefix-workbook";
 import { prefixWorkbookChoiceForPart } from "./prefix-workbook";
-import { loadLessonRevalidationBundles } from "./lesson-revalidation-source";
-import { revalidateLessonFacts } from "./lesson-fact-revalidation";
+import { loadLessonRevalidationBundles, loadPublishedPrefixPayloads } from "./lesson-revalidation-source";
+import { revalidateLessonFacts, prefixMemberMatchesPublished } from "./lesson-fact-revalidation";
 import { canonicalPrefixRevalidationEnabled } from "./lesson-revalidation-scope";
 import { preparePrefixWorkbookDraft } from "./prefix-workbook-draft";
 import { loadPrefixReconciliationCandidates } from "./prefix-reconciliation";
@@ -42,7 +43,16 @@ export async function loadPrefixWorkbookQueue(db: Db, skill: PrefixWorkbookSkill
   const revisionByWord = new Map(revisions.data.map(row => [row.canonical_word_id, row.reviewed_at]));
   const revalidate = canonicalPrefixRevalidationEnabled(skill);
   const bundles = revalidate ? await loadLessonRevalidationBundles(db, selected.map(row => row.canonical_word_id!)) : [];
-  return Promise.all(selected.map(async row => {
+  const profile = revalidate ? await db.from("canonical_teaching_dictionary_prefix_profiles")
+    .select("canonical_teaching_dictionary_prefix_members(canonical_word_id,source_metadata,row_status,assignment_eligible,base_word,base_meaning,child_friendly_meaning,meaning_bin_key,prefix_variant,teaching_split_parts,teaching_split_joins)")
+    .eq("micro_skill_key", skill).eq("row_status", "active").maybeSingle() : null;
+  if (profile?.error) throw new Error("Could not check the published prefix review versions.");
+  const selectedIds = new Set(selected.map(row => row.canonical_word_id));
+  const members = (profile?.data?.canonical_teaching_dictionary_prefix_members ?? []).filter(member => selectedIds.has(member.canonical_word_id));
+  const published = revalidate ? await loadPublishedPrefixPayloads(db, skill, members.map(member => ({
+    wordId: member.canonical_word_id, contentVersionId: (member.source_metadata as { contentVersionId?: string } | null)?.contentVersionId,
+  }))) : new Map<string, WordDraftPayload>();
+  const queue = await Promise.all(selected.map(async row => {
     const payload = row.payload as WordDraftPayload;
     const revision = revisionByWord.get(row.canonical_word_id!);
     const route = payload.routeContents.find(route => route.microSkillKey === skill);
@@ -63,6 +73,14 @@ export async function loadPrefixWorkbookQueue(db: Db, skill: PrefixWorkbookSkill
       blockers.push("Upload your reviewed workbook again to refresh this word's saved review version.");
     return { id: row.id, wordId: row.canonical_word_id!, payload, blockers };
   }));
+  return queue.map(row => {
+    const snapshot = published.get(row.wordId);
+    const member = members.find(m => m.canonical_word_id === row.wordId);
+    const raw = selected.find(draft => draft.id === row.id)?.payload as WordDraftPayload | undefined;
+    return { ...row, alreadyPublished: Boolean(revalidate && snapshot && member && member.row_status === "active"
+      && member.assignment_eligible && raw && prefixMemberMatchesPublished(member, snapshot, skill)
+      && prefixDraftAlreadyPublished(bundles.find(b => b.wordId === row.wordId), skill, raw, snapshot)) };
+  });
 }
 
 export async function loadPendingPrefixWorkbookQueue(db: Db, skill: PrefixWorkbookSkill) {
@@ -70,7 +88,7 @@ export async function loadPendingPrefixWorkbookQueue(db: Db, skill: PrefixWorkbo
     .eq("source_reference", prefixWorkbooks[skill].source).order("created_at", { ascending: false }).limit(300);
   if (candidates.error) throw new Error("Could not load the prefix workbook queue.");
   const ids = [...new Set(candidates.data.flatMap(row => row.canonical_word_id ? [row.canonical_word_id] : []))];
-  const rows = await loadPrefixWorkbookQueue(db, skill, ids);
+  const rows = (await loadPrefixWorkbookQueue(db, skill, ids)).filter(row => !row.alreadyPublished);
   if (!rows.length) return loadPrefixReconciliationCandidates(db, skill);
   const versions = await db.from("teaching_dictionary_route_content_versions").select("id,draft_id")
     .in("draft_id", rows.map(row => row.id)).eq("route_id", PREFIX_WORKBOOK_ROUTE).eq("micro_skill_key", skill);
