@@ -1,3 +1,4 @@
+import {canonicalPrefixReviewMessages} from "./prefix-review-status";
 import {loadRootBulkReview} from "./root-bulk-workflow";
 import {isRootReviewSkill} from "./latin-root-review";
 import { isSchwaWorkbookSkill } from "./weak-vowel-workbook";
@@ -64,6 +65,7 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
   for (const row of requests.values()) words.set(row.word_id, row.word);
   const comparativeNotes = new Map<string, string>();
   const pendingPrefixNotes = new Map<string, string>();
+  const pendingPrefixBlockers = new Map<string, string[]>();
   let publishedPrefixPayloads = new Map<string, WordDraftPayload>();
   let blockedNote = "Review the word and publish the lesson content from its Micro-skills section.";
   if (routeId === "dynamic_prefix_word_lab") {
@@ -81,6 +83,7 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
     for (const row of pending) {
       words.set(row.wordId, row.payload.displayWord);
       pendingPrefixNotes.set(row.wordId, "Reviewed changes are waiting to be published. Open Preview and publish.");
+      pendingPrefixBlockers.set(row.wordId, row.blockers);
     }
     const missingAssignedIds = [...new Set(assigned.map(row => row.canonicalWordId))].filter(id => !words.has(id));
     for (let offset = 0; offset < missingAssignedIds.length; offset += 100) {
@@ -171,17 +174,18 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
     const issues = comparativeNotes.has(id) ? [comparativeNotes.get(id)!] : auditPrefix && canonicalPrefixRevalidationEnabled(skill) ? (() => {
       const selectedSenseId = requests.get(id)?.sense_id ?? (lessonSenses.get(id)?.length === 1 ? lessonSenses.get(id)![0] : undefined);
       const check = revalidateLessonFacts({ bundle: facts.get(id), skill, selectedSenseId, published: publishedPrefixPayloads.get(id) });
-      return check.status === "needs_facts" ? check.issues : check.status === "ready_to_publish"
-        ? ["Approved Dictionary facts are ready. Publish the updated lesson version; no repeat fact approval is needed."] : [];
+      return canonicalPrefixReviewMessages({state:check.status,issues:check.issues,
+        legacyBlockers:entry?.blockers??[],pending:pendingPrefixNotes.has(id),pendingBlockers:pendingPrefixBlockers.get(id)??[]});
     })() : auditPrefix ? prefixReviewIssues(
       facts.get(id), requests.get(id)?.sense_id, lessonSenses.get(id) ?? [], inPool?.base,
     ) : [];
-    if (pendingPrefixNotes.has(id)) issues.push(pendingPrefixNotes.get(id)!);
+    if (pendingPrefixNotes.has(id) && !canonicalPrefixRevalidationEnabled(skill)) issues.push(pendingPrefixNotes.get(id)!);
     if (inPool && !issues.length) return [];
     return [{ id, word, href: issues.length ? `/admin/teaching-dictionary/${id}#td-overview`
       : entry?.editHref ?? `/admin/teaching-dictionary/${id}#td-route-${skill}`,
       note: [...new Set([...(inPool ? ["Active in the live lesson."] : []), ...issues,
-        ...(entry?.blockers ?? []), ...(inPool ? [] : [blockedNote])])].join(" ") }];
+        ...(auditPrefix && canonicalPrefixRevalidationEnabled(skill) ? [] : entry?.blockers ?? []),
+        ...(inPool || auditPrefix && canonicalPrefixRevalidationEnabled(skill) ? [] : [blockedNote])])].join(" ") }];
   }).sort((a, b) => a.word.localeCompare(b.word, "en-GB"));
   const bundles: MultiSenseCsvBundle[] = includeBundles ? rows.map(row => facts.get(row.id) ?? ({
     wordId: row.id, displayWord: row.word, sourceSenseReviewedAt: "", analyses: [],
