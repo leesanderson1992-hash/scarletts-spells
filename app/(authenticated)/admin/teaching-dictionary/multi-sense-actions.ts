@@ -1,4 +1,7 @@
 "use server";
+import {loadActivePrefixImportPayloads,prefixImportAlreadyActive} from "@/lib/teaching-dictionary-manager/prefix-import-continuity";
+import {loadLessonRevalidationBundles} from "@/lib/teaching-dictionary-manager/lesson-revalidation-source";
+import {canonicalPrefixRevalidationEnabled} from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
 import {greekRootReferenceImportIssue} from "@/lib/teaching-dictionary-manager/greek-root-content-prefill";
 import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
 
@@ -142,6 +145,7 @@ export async function importReviewedMultiSenseCsv(
   let completedWords = 0;
   let approved = 0;
   let alreadyApproved = 0;
+  const activePrefixImports=new Map<string,ReturnType<typeof loadActivePrefixImportPayloads>>();
   for (const entry of entries) {
     const { word, rows, error } = entry;
     const referenceIssue=workbook&&isGreekRootReviewSkill(skill)?greekRootReferenceImportIssue(word):null;
@@ -253,7 +257,19 @@ export async function importReviewedMultiSenseCsv(
         const prefixMeaning = prefixMeanings.get(rows[index]);
         if (prefixMeaning && prefixWorkbookEnabled(skillKey)) {
           try {
-            lesson.draftId = await stagePrefixWorkbookDraft(db, actor.id, { ...bundle, wordId }, skillKey, analysis.senseId, prefixMeaning, prefixWorkbookDetails(suffixFacts.get(rows[index])));
+            const details=prefixWorkbookDetails(suffixFacts.get(rows[index]));
+            if(canonicalPrefixRevalidationEnabled(skillKey)){
+              if(!activePrefixImports.has(skillKey))activePrefixImports.set(skillKey,loadActivePrefixImportPayloads(db,skillKey));
+              const active=await activePrefixImports.get(skillKey)!;
+              const published=active.get(wordId);
+              if(published){
+                const [current]=await loadLessonRevalidationBundles(db,[wordId]);
+                if(prefixImportAlreadyActive(current,skillKey,analysis.senseId,published,details)){
+                  lesson.approval="Already approved";lesson.release="Active";alreadyApproved+=1;continue;
+                }
+              }
+            }
+            lesson.draftId = await stagePrefixWorkbookDraft(db, actor.id, { ...bundle, wordId }, skillKey, analysis.senseId, prefixMeaning, details);
             const label = prefixWorkbookChoice(skillKey, prefixMeaning)?.label;
             const [row] = await loadPrefixWorkbookQueue(db, skillKey, [wordId]);
             lesson.release = row && !row.blockers.length ? `Ready to publish · ${label}` : `Complete missing facts in Preview · ${label}`;
