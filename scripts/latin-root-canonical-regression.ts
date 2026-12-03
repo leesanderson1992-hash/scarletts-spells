@@ -9,6 +9,7 @@ import { buildLatinRootReleasePackage } from "../lib/adle/morphology/latin-root-
 import { fingerprintAdleCurriculumReleaseManifest } from "../lib/adle/curriculum-release-authority";
 import { fingerprintSnapshotValue } from "../lib/adle/composable-lesson/canonical-fingerprint";
 import type { LearningItemFact } from "../lib/adle/learning-items";
+import { rootWordContent } from "../lib/adle/morphology/root-word-content";
 
 // Synthetic reviewed facts exercise the gate; this fixture creates no dictionary approval.
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
@@ -27,6 +28,11 @@ const words: CanonicalLatinRootWord[] = preview.words.map((word,index) => ({
 const target: LearningItemFact = { learningItemId: uuid(80), childId: uuid(70), canonicalWordId: words[0].canonicalWordId,
   microSkillKey: "D4_MOR_ROOTS_COMMON_LATIN_ROOTS", itemStatus: "pending", sourceKind: "verified_misspelling",
   sourceRef: "synthetic:latin-roots", sourceAttemptText: null, reteachPriority:false, ejectedOn:null,intakeOn:"2026-11-27",rowStatus:"active" };
+const rereviewed = { ...words[0], reviewedAt: "2026-12-03T00:00:00.000Z", morphologyId: uuid(999) };
+assert.equal(fingerprintSnapshotValue(rootWordContent(rereviewed)), fingerprintSnapshotValue(rootWordContent(words[0])));
+assert.notEqual(fingerprintSnapshotValue(rereviewed), fingerprintSnapshotValue(words[0]), "Immutable publication provenance remains exact");
+assert.notEqual(fingerprintSnapshotValue(rootWordContent({ ...rereviewed, definition: "Another meaning." })),
+  fingerprintSnapshotValue(rootWordContent(words[0])), "Meaning changes cannot borrow metadata-only continuity");
 const input = { childId: target.childId, assignmentKey: "canonical-root-test", families:[family],words,learningItems:[target],allowedFamilyKeys:new Set([family.familyKey]) };
 const ready = prepareCanonicalLatinRootLesson(input);
 assert.equal(ready.status,"ready"); if(ready.status!=="ready")throw Error("Expected ready");

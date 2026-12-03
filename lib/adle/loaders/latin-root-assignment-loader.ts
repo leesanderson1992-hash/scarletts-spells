@@ -4,10 +4,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LearningItemFact } from "../learning-items";
 import { activationAllowsChild } from "../route-activation-scope";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
-import { LATIN_ROOT_SKILL, prepareCanonicalLatinRootLesson } from "../morphology/latin-root-canonical";
+import { prepareCanonicalLatinRootLesson } from "../morphology/latin-root-canonical";
 import { latinRootDictionaryProjection, latinRootTeachingAuthoritySupported, type LatinRootDictionaryClosure } from "../morphology/latin-root-release";
 import { compileLatinRootSnapshotV3 } from "../morphology/latin-root-snapshot";
 import { loadCanonicalLatinRootFacts } from "./latin-root-canonical-loader";
+import { canonicalLessonRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
+import { rootDictionaryContent } from "../morphology/root-word-content";
 
 export async function latinRootRouteSelectedForChild(input: { client: SupabaseClient; childId: string; microSkillKey: string; environmentKey: string }): Promise<boolean> {
   if (!isRootReviewSkill(input.microSkillKey)) return false;
@@ -55,17 +57,25 @@ export async function prepareLatinRootAssignment(input: {
   const projection = authority.data.semantic_projection as LatinRootDictionaryClosure;
   if (projection.schemaVersion !== 1 || projection.microSkillKey !== input.microSkillKey) return blocked("latin_root_teaching_template_changed");
   if(projection.selectionMode==="reviewed_subset"&&projection.reviewEnvironment!==input.environmentKey)return blocked("latin_root_review_environment_mismatch");
+  const metadataContinuity = canonicalLessonRevalidationEnabled() && projection.selectionMode === "reviewed_subset";
   if(projection.selectionMode==="reviewed_subset"){
-    const current=await input.client.rpc("adle_latin_root_reviewed_subset_current_v1",{p:projection});
+    const current=await input.client.rpc(metadataContinuity ? "adle_latin_root_reviewed_subset_content_current_v1" : "adle_latin_root_reviewed_subset_current_v1",{p:projection});
     if(current.error||current.data!==true)return blocked("latin_root_reviewed_subset_changed");
   }
   const facts = await loadCanonicalLatinRootFacts(input.client, projection.dictionary.families.map(f => f.familyKey),input.microSkillKey as RootReviewSkill);
   const currentFacts = projection.selectionMode === "reviewed_subset" ? {
     families:facts.families, words:facts.words.filter(word=>projection.dictionary.words.some(selected=>selected.canonicalWordId===word.canonicalWordId&&selected.senseId===word.senseId))
   }:facts;
-  if (fingerprintSnapshotValue(latinRootDictionaryProjection(currentFacts)) !== projection.dictionaryFingerprint) return blocked("latin_root_reviewed_dictionary_changed");
+  const contentMatches = metadataContinuity
+    ? fingerprintSnapshotValue(rootDictionaryContent(latinRootDictionaryProjection(currentFacts))) ===
+      fingerprintSnapshotValue(rootDictionaryContent(projection.dictionary))
+    : fingerprintSnapshotValue(latinRootDictionaryProjection(currentFacts)) === projection.dictionaryFingerprint;
+  if (!contentMatches) return blocked("latin_root_reviewed_dictionary_changed");
+  // The metadata-only equivalence above never upgrades lesson content. Keep
+  // the published provenance/fingerprints, as required by database verification.
+  const lessonFacts = metadataContinuity ? projection.dictionary : currentFacts;
   const prepared = prepareCanonicalLatinRootLesson({ microSkillKey:input.microSkillKey as RootReviewSkill,childId: input.childId,
-    assignmentKey: `latin-root:${input.childId}:${input.date}`, ...currentFacts, learningItems: input.learningItems,
+    assignmentKey: `latin-root:${input.childId}:${input.date}`, ...lessonFacts, learningItems: input.learningItems,
     teachingSenseIds: projection.teachingSenseBindings ? new Map(Object.entries(projection.teachingSenseBindings)) : undefined,
     allowedFamilyKeys: new Set(projection.dictionary.families.map(f => f.familyKey)), desiredWordCount: 6 });
   if (prepared.status !== "ready") return blocked(prepared.blockers.map(b => `${b.wordId}:${b.reason}`).join(";"));

@@ -7,6 +7,8 @@ import type { ComparativeMicroSkill } from "../inflection/contracts";
 import { currentReleasedIngWordIds } from "../ing/current-released-pool";
 import type { IngMicroSkill } from "../ing/contracts";
 import "server-only";
+import { canonicalLessonRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
+import { rootDictionaryContent } from "../morphology/root-word-content";
 /* eslint-disable @typescript-eslint/no-explicit-any -- immutable release projections are validated at this boundary */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -28,7 +30,7 @@ import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerp
 import { weakVowelTeaching } from "../weak-vowel/lesson";
 import { loadCanonicalLatinRootFacts } from "../loaders/latin-root-canonical-loader";
 import { latinRootDictionaryProjection, latinRootTeachingAuthoritySupported, type LatinRootDictionaryClosure } from "../morphology/latin-root-release";
-import { LATIN_ROOT_SKILL, latinRootWordBlocker } from "../morphology/latin-root-canonical";
+import { latinRootWordBlocker } from "../morphology/latin-root-canonical";
 import { RELEASE_SPECIALIST_ROUTES } from "./release-specialist-routes";
 export { RELEASE_SPECIALIST_ROUTES } from "./release-specialist-routes";
 
@@ -191,9 +193,10 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
         fingerprintSnapshotValue(projection.dictionary) !== projection.dictionaryFingerprint) {
         const result = fail("latin_root_release_projection_invalid"); authorityCache.set(cacheKey, result); return result;
       }
+      const metadataContinuity = canonicalLessonRevalidationEnabled() && projection.selectionMode === "reviewed_subset";
       if (projection.selectionMode === "reviewed_subset") {
         const current = projection.reviewEnvironment === environmentKey && await read(client.rpc(
-          "adle_latin_root_reviewed_subset_current_v1", { p: projection }), "Latin root reviewed selection");
+          metadataContinuity ? "adle_latin_root_reviewed_subset_content_current_v1" : "adle_latin_root_reviewed_subset_current_v1", { p: projection }), "Latin root reviewed selection");
         if (current !== true) {
           const result = fail("latin_root_reviewed_subset_changed"); authorityCache.set(cacheKey, result); return result;
         }
@@ -202,7 +205,9 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
       const current = projection.selectionMode === "reviewed_subset" ? { families: facts.families,
         words: facts.words.filter(word => projection.dictionary.words.some(selected =>
           selected.canonicalWordId === word.canonicalWordId && selected.senseId === word.senseId)) } : facts;
-      if (fingerprintSnapshotValue(latinRootDictionaryProjection(current)) !== projection.dictionaryFingerprint ||
+      const contentMatches = metadataContinuity ? fingerprintSnapshotValue(rootDictionaryContent(latinRootDictionaryProjection(current))) ===
+        fingerprintSnapshotValue(rootDictionaryContent(projection.dictionary)) : fingerprintSnapshotValue(latinRootDictionaryProjection(current)) === projection.dictionaryFingerprint;
+      if (!contentMatches ||
         current.words.some(word => {
           const family = current.families.find(entry => entry.familyKey === word.familyKey);
           return !family || latinRootWordBlocker(word, family,skill);

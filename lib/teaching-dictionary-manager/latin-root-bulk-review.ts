@@ -12,6 +12,8 @@ import {loadReviewedMeaningBundles,prefillReviewWorkbookMeanings} from "./multi-
 import {prefillReviewWorkbookFacts} from "./review-workbook-facts";
 import type {MultiSenseCsvBundle} from "./multi-sense-csv";
 import {ingReviewEnvironment} from "./ing-staging-scope";
+import {canonicalLessonRevalidationEnabled} from "./lesson-revalidation-scope";
+import {rootWordContent} from "@/lib/adle/morphology/root-word-content";
 import {groupLatinRootReview,type LatinRootWorkbookReview} from "./latin-root-review-groups";
 type Db=ReturnType<typeof createServiceRoleClient>;
 const readRootBulkReview=cache(async (db:Db, associationWordId:string|undefined,skill:RootReviewSkill) => {
@@ -50,7 +52,7 @@ const readRootBulkReview=cache(async (db:Db, associationWordId:string|undefined,
   headStatus=revision.data.activation_status;const manifest=await db.from("adle_curriculum_release_manifests").select("release_key").eq("id",revision.data.release_manifest_id).single();if(manifest.error)throw Error("Could not read the Latin release identity.");currentReleaseKey=manifest.data.release_key;
   const dependency=await db.from("adle_curriculum_release_dependencies").select("authority_id").eq("release_manifest_id",revision.data.release_manifest_id).eq("micro_skill_key",skill).eq("authority_type","teaching_dictionary_closure").single();if(dependency.error)throw Error("Could not read the published Latin words.");
   const authority=await db.from("adle_curriculum_dependency_authorities").select("semantic_projection").eq("id",dependency.data.authority_id).single();if(authority.error)throw Error("Could not read the published Latin word facts.");publishedDictionary=authority.data.semantic_projection.dictionary;
-  publishedWords=publishedDictionary!.words.map(w=>({canonicalWordId:w.canonicalWordId,senseId:w.senseId,sourceFingerprint:fingerprintSnapshotValue(w)}));
+  publishedWords=publishedDictionary!.words.map(w=>({canonicalWordId:w.canonicalWordId,senseId:w.senseId,sourceFingerprint:fingerprintSnapshotValue(canonicalLessonRevalidationEnabled()?rootWordContent(w):w)}));
  }
  const rows=bundles.map(bundle=>{const choice=senseIds.get(bundle.wordId)??requested.get(bundle.wordId)??(bundle.senseSet.senses.length===1?bundle.senseSet.senses[0].id:undefined);
   const feedback=latinRootReviewFeedback(bundle,choice,facts.families,skill);
@@ -59,7 +61,7 @@ const readRootBulkReview=cache(async (db:Db, associationWordId:string|undefined,
   const issues=[...feedback.spreadsheetFixes,...feedback.lessonDevelopment];if(vetoed.has(bundle.wordId))issues.push("Excluded or deassigned. Explicitly approve this word again before publishing it.");
   const word=facts.words.find(w=>w.canonicalWordId===bundle.wordId&&w.senseId===choice);
   const family=word?facts.families.find(f=>f.familyKey===word.familyKey):facts.families.find(f=>associations.data!.some(a=>a.canonical_word_id===bundle.wordId&&a.family_key===f.familyKey));
-  const active=Boolean(!vetoed.has(bundle.wordId)&&word&&publishedWords.some(w=>w.canonicalWordId===word.canonicalWordId&&w.senseId===word.senseId&&w.sourceFingerprint===fingerprintSnapshotValue(word)));
+  const active=Boolean(!vetoed.has(bundle.wordId)&&word&&publishedWords.some(w=>w.canonicalWordId===word.canonicalWordId&&w.senseId===word.senseId&&w.sourceFingerprint===fingerprintSnapshotValue(canonicalLessonRevalidationEnabled()?rootWordContent(word):word)));
   return {id:bundle.wordId,word:bundle.displayWord,senseId:choice,familyKey:word?.familyKey??family?.familyKey,root:family?.root??"",origin:family?.origin??"",rootMeaning:family?.meaning??"",...feedback,issues,ready:!issues.length,active,excluded:vetoed.has(bundle.wordId),href:`/admin/teaching-dictionary/${bundle.wordId}#td-overview`,note:issues.join(" ")|| (active?"Published in ADLE.":"Reviewed facts complete; preview family readiness and publish.")};
  }).sort((a,b)=>a.root.localeCompare(b.root)||a.word.localeCompare(b.word));
  const current=rows.filter(r=>r.active).map(r=>{const w=facts.words.find(w=>w.canonicalWordId===r.id&&w.senseId===r.senseId)!;return {canonicalWordId:r.id,word:r.word,base:r.root,meaning:w.definition,dictationSentence:w.sentence};});
