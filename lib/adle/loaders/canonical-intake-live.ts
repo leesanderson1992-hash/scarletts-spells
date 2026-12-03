@@ -191,7 +191,8 @@ function throwQuery(
 }
 
 export async function routeActivationFacts(client: AdleClient, childId: string,
-  targets: readonly SpecialistIntakeTarget[] = []) {
+  targets: readonly SpecialistIntakeTarget[] = [],
+  requestedSkillKeys: readonly string[] = targets.map(target => target.microSkillKey)) {
   const enabled = new Set<string>();
   const readyPairs = new Set<string>();
   const routeReadiness: CanonicalIntakeRouteReadinessFact[] = [];
@@ -202,6 +203,13 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
     normalisedWord: string;
   }> = [];
   const activationEnvironment = resolveAdleRouteActivationEnvironment();
+  // A Greek candidate is governed by its native published release. Loading
+  // unrelated affix profiles here made an affix-read failure block Greek intake.
+  if (requestedSkillKeys.length && requestedSkillKeys.every(skill => skill === "D4_MOR_ROOTS_COMMON_GREEK_ROOTS")) {
+    const specialist = await loadSpecialistReleaseIntakeFacts({ client, childId,
+      environmentKey: activationEnvironment ?? "local", targets: activationEnvironment ? targets : [] });
+    return { ...specialist, selectorProfiles: [], baseWordClosureWords };
+  }
   const compoundFactsPromise = loadReleasedCompoundWordIntakeFacts(client);
   const specialistFactsPromise = loadSpecialistReleaseIntakeFacts({ client, childId,
     environmentKey: activationEnvironment ?? "local", targets: activationEnvironment ? targets : [] });
@@ -833,7 +841,7 @@ async function intakeApprovedParentVerifiedCorrections(params: {
       : Promise.resolve({ data: [], error: null }),
     routeActivationFacts(client, params.childId, handoffEligibleCandidateRows.flatMap((candidate: any) =>
       (words ?? []).filter((word: any) => word.normalised_word === candidate.correct_spelling_normalized)
-        .map((word: any) => ({ canonicalWordId: word.id, microSkillKey: candidate.micro_skill_key })))),
+        .map((word: any) => ({ canonicalWordId: word.id, microSkillKey: candidate.micro_skill_key }))), skillKeys),
   ]);
   if (supportsError) throwQuery("canonical intake supports", supportsError);
   if (contentError) throwQuery("canonical intake content", contentError);
