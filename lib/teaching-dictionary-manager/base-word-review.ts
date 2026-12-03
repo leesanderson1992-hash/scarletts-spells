@@ -1,3 +1,4 @@
+import { extendAssignedBaseWordMembers } from "@/lib/adle/loaders/base-word-assigned-members";
 import { hasUsefulSpellingConnection } from "@/lib/adle/spelling-family-connection";
 import "server-only";
 
@@ -28,12 +29,14 @@ export async function loadIdentifyBaseReview(db: Db, includeBundles = false, ski
   if (!environment) throw new Error("Bulk review is unavailable.");
   const generationSupported = skill === IDENTIFY_BASE_SKILL;
   const canonicalEnabled = canonicalBaseWordWorkflowEnabled(environment);
-  const [[release], requests] = await Promise.all([
+  const [[publishedRelease], requests] = await Promise.all([
     loadEnabledBaseWordReleaseAuthorities({
       client: db, environmentKey: environment, microSkillKeys: [skill], includePaused: !generationSupported,
     }),
     loadLessonReviewRequests(db, skill),
   ]);
+  const release = publishedRelease && canonicalEnabled && generationSupported
+    ? await extendAssignedBaseWordMembers(db, publishedRelease, requests) : publishedRelease;
   const requestRows = [...requests.values()].map(({ word_id: id, word, sense_id }) => ({
     id, word, choices: [], base: "",
     note: !release ? "This lesson needs a supported release before the word can become Active."

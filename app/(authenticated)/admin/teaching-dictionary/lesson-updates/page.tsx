@@ -1,3 +1,4 @@
+import { ApprovedConnectionButton } from "./approved-connection-button";
 import { PrefixPublishPanel } from "./prefix-publish-panel";
 import { compoundReviewStatusGroups } from "@/lib/teaching-dictionary-manager/compound-review-status";
 import { CompoundPublishPanel } from "./compound-publish-panel";
@@ -90,6 +91,11 @@ export default async function LessonUpdates({ searchParams }: {
   const latinRoots=isRootReviewSkill(selected);
   const latinGroups=specialist&&"reviewGroups" in specialist&&Array.isArray(specialist.reviewGroups)?specialist.reviewGroups as LatinRootReviewGroup[]:null;
   const latinPreview=latinRoots&&view==="preview"?await prepareRootBulkPublication(db,selected):null;
+  const approvedConnections = latinPreview ? latinPreview.rows.flatMap(row => {
+    const candidate = "connectionCandidate" in row ? row.connectionCandidate
+      : "canonicalVerified" in row && row.canonicalVerified && row.assigned && !row.effectiveMeaningAssigned && !row.excluded;
+    return candidate && row.senseId ? [{ id: row.id, word: row.word, senseId: row.senseId }] : [];
+  }) : specialist && "connections" in specialist ? specialist.connections : [];
   const initialRootChildren=latinPreview&&latinPreview.skill==="D4_MOR_ROOTS_COMMON_GREEK_ROOTS"&&!latinPreview.headId&&resolveAdleRouteActivationEnvironment()==="staging"?await db.from("children").select("id,first_name").eq("parent_user_id",actor.id).eq("is_archived",false).order("first_name"):null;
   if(initialRootChildren?.error)throw Error("Could not load staging test children.");
   const schwaSkill = isSchwaWorkbookSkill(selected) ? selected : null;
@@ -224,6 +230,14 @@ export default async function LessonUpdates({ searchParams }: {
       {!latinGroups&&specialist.rows.some(row => specialist.current.some(word => word.canonicalWordId === row.id)) &&
         <p className="text-sm text-slate-600">{specialist.rows.filter(row => specialist.current.some(word => word.canonicalWordId === row.id)).length} Active words are also in review for missing facts or unpublished updates. Their existing lesson version stays available.</p>}
       <Link className="font-semibold underline" href={latinRoots?"#latin-root-publish":`/admin/adle-lesson-readiness?route=${specialist.routeId}&skill=${selected}`}>Open lesson readiness</Link>
+      {view === "preview" && approvedConnections.length > 0 && <section className="space-y-3 rounded-xl border p-4">
+        <h2 className="text-lg font-semibold">Connect existing approved facts</h2>
+        <p>These words can reuse their approved Dictionary facts. Connect them, then refresh Publish preview to run the lesson checks.</p>
+        {approvedConnections.map(row => <div key={row.id} className="space-y-2 border-t pt-3">
+          <p className="font-semibold">{row.word}</p>
+          <ApprovedConnectionButton skill={selected} wordId={row.id} senseId={row.senseId} />
+        </div>)}
+      </section>}
       {latinPreview&&<section id="latin-root-publish" className="space-y-4 rounded-xl border p-4">
         <h2 className="text-xl font-semibold">{latinPreview.title} · Publish preview</h2>
         {params.published&&<p role="status">Published {params.published} reviewed words. New lessons use this reviewed pool.</p>}

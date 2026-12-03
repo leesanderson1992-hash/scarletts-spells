@@ -1,3 +1,4 @@
+import { extendAssignedBaseWordMembers } from "./base-word-assigned-members";
 import { hasUsefulSpellingConnection } from "../spelling-family-connection";
 import { loadPublishedWritingAssociations } from "@/lib/writing-engine/whole-writing/knowledge-repository";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -130,6 +131,7 @@ export async function loadPublishedBaseFamilyWords(client: SupabaseClient, activ
 /** Keep the immutable release references for snapshot persistence while
  * replacing the selectable word facts with the matching dictionary records. */
 export async function projectPublishedBaseWordRelease(client: SupabaseClient, activation: ActivatedBaseWordReleaseAuthority) {
+  activation = await extendAssignedBaseWordMembers(client, activation);
   const approved = await loadPublishedBaseFamilyWords(client, activation);
   const family = structuredClone(activation.family);
   const factsByWord = new Map<string, CurrentSense>();

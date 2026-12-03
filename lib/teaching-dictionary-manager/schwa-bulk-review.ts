@@ -1,3 +1,4 @@
+import { schwaDraftPronunciationMatches } from "./schwa-connection-decisions";
 import { loadLessonDeassignments, loadPendingSyllableReviewResets } from "./lesson-deassignments";
 import { loadSchwaSyllableAuthority, saveReviewedSchwaDivisions } from "./schwa-syllable-authority";
 import { resolveSchwaSyllables } from "./schwa-syllables";
@@ -230,7 +231,7 @@ export async function loadSchwaWorkbookQueue(db: Db, skill: string, wordIds?: st
     if (payload.metadata.has_schwa === null) blockers.push("Choose whether the selected pronunciation has a schwa.");
     if (!payload.metadata.phoneme_hint.trim()) blockers.push("Approve British IPA for this meaning.");
     if (!payload.metadata.stress_pattern.trim()) blockers.push("Approve the stress pattern for this pronunciation.");
-    if (fingerprint?.sense_fingerprint !== facts.canonicalSenseFingerprint) blockers.push("Dictionary facts changed; upload the latest review workbook or save the current meaning again.");
+    if (fingerprint?.sense_fingerprint !== facts.canonicalSenseFingerprint) blockers.push("Dictionary facts changed. Recheck the lesson against the current approved facts; a changed pronunciation may need its weak-vowel activity decisions reviewed.");
     // Family exploration is optional; missing membership/choice cannot hold up core publishing.
     // Optional enrichment is checked live, independently of the core publication.
     // Retain the reviewed intent so family growth needs no workbook or republish.
@@ -311,5 +312,49 @@ export async function loadSchwaBulkReview(db: Db, skill: string, includeBundles 
     if (active && !issues.length) return [];
     return [{ id: word.id, word: word.display_word, href: `/admin/teaching-dictionary/${word.id}#td-overview`, note: issues.join(" ") }];
   }).sort((a, b) => a.word.localeCompare(b.word, "en-GB"));
-  return { current, rows, queue, bundles: includeBundles ? rows.map(row => bundles.find(bundle => bundle.wordId === row.id) ?? { wordId: row.id, displayWord: row.word, sourceSenseReviewedAt: "", analyses: [], senseSet: { pronunciations: [], senses: [{ id: "review", definition: "", partOfSpeech: "", pronunciationId: null }] } } satisfies MultiSenseCsvBundle) : [], title: "Schwa and weak vowels", routeId: "weak_vowel_word_lab", skill };
+  const connectionIds = rows.filter(row => !syllableReviews.data.some(s => s.canonical_word_id === row.id)
+    && (!queue.some(q => q.wordId === row.id) || queue.some(q => q.wordId === row.id && q.blockers.length))).map(row => row.id);
+  const connections: { id: string; word: string; senseId: string }[] = [];
+  for (let at = 0; at < connectionIds.length; at += 75) {
+    const batch = connectionIds.slice(at, at + 75);
+    const [fields, bindings] = await Promise.all([loadSchwaWorkbookFacts(db, skill, batch),
+      db.from("teaching_dictionary_effective_lesson_sense_bindings").select("canonical_word_id,sense_id")
+        .eq("environment_key", environment).eq("micro_skill_key", skill).in("canonical_word_id", batch)]);
+    if (bindings.error) throw new Error("Could not read the selected Schwa meanings.");
+    const selectedSenses = Object.fromEntries(batch.flatMap(id => {
+      const bundle = bundles.find(b => b.wordId === id);
+      const bound = [...new Set(bindings.data.filter(b => b.canonical_word_id === id).map(b => b.sense_id))];
+      const selected = bound.length > 1 ? null : bound[0] ?? requests.get(id)?.sense_id
+        ?? (bundle?.senseSet.senses.length === 1 ? bundle.senseSet.senses[0].id : null);
+      return selected ? [[id, selected]] : [];
+    }));
+    const unstaged = batch.filter(id => !queue.some(q => q.wordId === id));
+    const versions = unstaged.length ? await db.from("teaching_dictionary_route_content_versions").select("canonical_word_id,content")
+      .eq("micro_skill_key", skill).eq("route_id", "weak_vowel_word_lab").in("canonical_word_id", unstaged)
+      .order("published_at", { ascending: false }).order("id", { ascending: false }) : { data: [], error: null };
+    if (versions.error) throw new Error("Could not verify the saved Schwa decisions.");
+    const fingerprints = unstaged.length ? await db.rpc("teaching_dictionary_schwa_fingerprints", {
+      p_words: unstaged, p_senses: selectedSenses,
+    }) : { data: [], error: null };
+    if (fingerprints.error || !Array.isArray(fingerprints.data)) throw new Error("Could not verify current Schwa pronunciations.");
+    const currentFingerprints = new Map((fingerprints.data as { word_id: string; sense_fingerprint: string | null }[])
+      .map(row => [row.word_id, row.sense_fingerprint]));
+    for (const id of batch) {
+      const bundle = bundles.find(b => b.wordId === id), saved = fields.get(id);
+      if (!bundle?.sourceSenseReviewedAt || !saved || parseSchwaWorkbookFacts(bundle.displayWord, saved).errors.length) continue;
+      const selected = selectedSenses[id];
+      if (!selected) continue;
+      const staged = queue.find(q => q.wordId === id);
+      if (staged && !schwaDraftPronunciationMatches(staged.payload, bundle, selected, skill)) continue;
+      if (!staged) {
+        const prior = (versions.data.find(v => v.canonical_word_id === id)?.content as unknown as RouteContentDraft | undefined)?.content.weakVowel as WeakVowelRouteFactsV1 | undefined;
+        if (prior?.canonicalSenseId !== selected) continue;
+        const fingerprint = currentFingerprints.get(id);
+        if (!fingerprint || prior?.canonicalSenseFingerprint !== fingerprint) continue;
+      }
+      if (bundle.senseSet.senses.some(s => s.id === selected && s.partOfSpeech !== "root"))
+        connections.push({ id, word: bundle.displayWord, senseId: selected });
+    }
+  }
+  return { connections, current, rows, queue, bundles: includeBundles ? rows.map(row => bundles.find(bundle => bundle.wordId === row.id) ?? { wordId: row.id, displayWord: row.word, sourceSenseReviewedAt: "", analyses: [], senseSet: { pronunciations: [], senses: [{ id: "review", definition: "", partOfSpeech: "", pronunciationId: null }] } } satisfies MultiSenseCsvBundle) : [], title: "Schwa and weak vowels", routeId: "weak_vowel_word_lab", skill };
 }
