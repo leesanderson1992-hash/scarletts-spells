@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
 import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 import { ingReviewEnvironment } from "./ing-staging-scope";
-import { canonicalLessonRevalidationEnabled } from "./lesson-revalidation-scope";
+import { canonicalPrefixRevalidationEnabled } from "./lesson-revalidation-scope";
 import { loadLessonRevalidationBundles, loadPublishedPrefixPayloads } from "./lesson-revalidation-source";
 import { revalidateLessonFacts, prefixMemberMatchesPublished } from "./lesson-fact-revalidation";
 import { preparePrefixWorkbookDraft } from "./prefix-workbook-draft";
@@ -16,7 +16,7 @@ import { PREFIX_PUBLISH_BATCH_SIZE, prefixWorkbookChoiceForPart, type PrefixWork
 export async function loadPrefixReconciliationCandidates(db: SupabaseClient, skill: PrefixWorkbookSkill,
   excludedIds: readonly string[] = [], onlyIds?: readonly string[]) {
   const environment = ingReviewEnvironment();
-  if (!environment || !canonicalLessonRevalidationEnabled()) return [];
+  if (!environment || !canonicalPrefixRevalidationEnabled(skill)) return [];
   const profile = await db.from("canonical_teaching_dictionary_prefix_profiles")
     .select("canonical_teaching_dictionary_prefix_members(id,canonical_word_id,source_metadata,row_status,assignment_eligible,base_word,base_meaning,child_friendly_meaning,meaning_bin_key,prefix_variant,teaching_split_parts,teaching_split_joins)")
     .eq("micro_skill_key", skill).eq("row_status", "active").maybeSingle();

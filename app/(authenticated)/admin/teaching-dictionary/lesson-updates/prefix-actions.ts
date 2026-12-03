@@ -16,7 +16,7 @@ import { stagePrefixWorkbookDraft } from "@/lib/teaching-dictionary-manager/pref
 import { NEGATIVE_PREFIX_SKILL, prefixMeaningFromParts, prefixWorkbookChoice, prefixWorkbookEnabled, PREFIX_PUBLISH_BATCH_SIZE, PREFIX_WORKBOOK_ROUTE, type PrefixWorkbookSkill } from "@/lib/teaching-dictionary-manager/prefix-workbook";
 import { ingReviewEnvironment } from "@/lib/teaching-dictionary-manager/ing-staging-scope";
 import { loadPrefixWorkbookQueue, loadPrefixPublicationSelection } from "@/lib/teaching-dictionary-manager/prefix-bulk-review";
-import { canonicalLessonRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
+import { canonicalPrefixRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
 import { loadLessonRevalidationBundles } from "@/lib/teaching-dictionary-manager/lesson-revalidation-source";
 import { prefixWorkbookChoiceForPart } from "@/lib/teaching-dictionary-manager/prefix-workbook";
 import { revalidateLessonFacts } from "@/lib/teaching-dictionary-manager/lesson-fact-revalidation";
@@ -27,7 +27,7 @@ type Db = ReturnType<typeof createServiceRoleClient>;
 type QueueRow = Awaited<ReturnType<typeof loadPrefixWorkbookQueue>>[number];
 
 async function currentBundle(db: Db, skill: PrefixWorkbookSkill, row: QueueRow) {
-  const revalidate = canonicalLessonRevalidationEnabled();
+  const revalidate = canonicalPrefixRevalidationEnabled(skill);
   const [bundle] = await (revalidate ? loadLessonRevalidationBundles(db, [row.wordId]) : loadReviewedMeaningBundles(db, [row.wordId]));
   const route = row.payload.routeContents.find(route => route.microSkillKey === skill);
   const senseId = row.payload.skillSenseIds?.[skill];
@@ -61,7 +61,7 @@ export async function savePrefixWorkbookDetails(form: FormData) {
     const wordId = String(form.get("word_id") ?? "");
     if (!isUuid(wordId)) throw new Error("Choose a valid word.");
     const db = createServiceRoleClient();
-    const [row] = await (canonicalLessonRevalidationEnabled()
+    const [row] = await (canonicalPrefixRevalidationEnabled(skill)
       ? loadPrefixPublicationSelection(db, skill, [wordId], [String(form.get("draft_id"))]) : loadPrefixWorkbookQueue(db, skill, [wordId]));
     if (!row || row.id !== form.get("draft_id")) throw new Error("The draft changed. Refresh the review.");
     const { bundle, senseId, meaning } = await currentBundle(db, skill, row);
@@ -98,13 +98,13 @@ export async function publishPrefixWorkbookWords(form: FormData) {
     if (!ids.length || ids.length > PREFIX_PUBLISH_BATCH_SIZE || new Set(ids).size !== ids.length || ids.some(id => !isUuid(id))
       || draftIds.length !== ids.length || draftIds.some(id => !isUuid(id))) throw new Error("Choose a valid group of words.");
     const db = createServiceRoleClient();
-    let rows = await (canonicalLessonRevalidationEnabled()
+    let rows = await (canonicalPrefixRevalidationEnabled(skill)
       ? loadPrefixPublicationSelection(db, skill, ids, draftIds) : loadPrefixWorkbookQueue(db, skill, ids));
     if (rows.length !== ids.length || rows.some(row => row.id !== draftIds[ids.indexOf(row.wordId)] || row.blockers.length))
       throw new Error("The selection has missing facts or changed drafts. Refresh and recheck.");
     // Rebuild from already approved facts. Saving a newer Dictionary review
     // never requires downloading, re-entering or approving those facts again.
-    if (canonicalLessonRevalidationEnabled()) {
+    if (canonicalPrefixRevalidationEnabled(skill)) {
       const refreshed = new Map<string, string>();
       for (const row of rows) {
         const { bundle, senseId, meaning } = await currentBundle(db, skill, row);

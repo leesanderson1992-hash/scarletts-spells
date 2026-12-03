@@ -30,7 +30,7 @@ import { loadReviewedMeaningBundles } from "./multi-sense-export";
 import type { MultiSenseCsvBundle } from "./multi-sense-csv";
 import type { WordDraftPayload } from "./contracts";
 import { loadLessonRevalidationBundles, loadPublishedPrefixPayloads } from "./lesson-revalidation-source";
-import { canonicalLessonRevalidationEnabled } from "./lesson-revalidation-scope";
+import { canonicalPrefixRevalidationEnabled } from "./lesson-revalidation-scope";
 import { revalidateLessonFacts } from "./lesson-fact-revalidation";
 
 type Db = ReturnType<typeof createServiceRoleClient>;
@@ -93,7 +93,7 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
       source_metadata?: { contentVersionId?: string };
       canonical_teaching_dictionary_words: { display_word: string } | null;
     }[];
-    if (canonicalLessonRevalidationEnabled()) publishedPrefixPayloads = await loadPublishedPrefixPayloads(db, skill,
+    if (canonicalPrefixRevalidationEnabled(skill)) publishedPrefixPayloads = await loadPublishedPrefixPayloads(db, skill,
       members.filter(m => m.row_status === "active" && m.assignment_eligible)
         .map(m => ({ wordId: m.canonical_word_id, contentVersionId: m.source_metadata?.contentVersionId })));
     for (const member of members) {
@@ -149,7 +149,7 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
   for (let at = 0; at < ids.length; at += 75) {
     const batch = ids.slice(at, at + 75);
     const [bundles, bindings] = await Promise.all([
-      canonicalLessonRevalidationEnabled() && auditPrefix ? loadLessonRevalidationBundles(db, batch) : loadReviewedMeaningBundles(db, batch),
+      canonicalPrefixRevalidationEnabled(skill) && auditPrefix ? loadLessonRevalidationBundles(db, batch) : loadReviewedMeaningBundles(db, batch),
       auditPrefix ? db.from("teaching_dictionary_effective_lesson_sense_bindings")
         .select("canonical_word_id,sense_id").eq("environment_key", environment)
         .eq("micro_skill_key", skill).in("canonical_word_id", batch) : null,
@@ -162,7 +162,7 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
   const rows = [...words].flatMap(([id, word]) => {
     const entry = entries.get(id);
     const inPool = active.get(id);
-    const issues = comparativeNotes.has(id) ? [comparativeNotes.get(id)!] : auditPrefix && canonicalLessonRevalidationEnabled() ? (() => {
+    const issues = comparativeNotes.has(id) ? [comparativeNotes.get(id)!] : auditPrefix && canonicalPrefixRevalidationEnabled(skill) ? (() => {
       const selectedSenseId = requests.get(id)?.sense_id ?? (lessonSenses.get(id)?.length === 1 ? lessonSenses.get(id)![0] : undefined);
       const check = revalidateLessonFacts({ bundle: facts.get(id), skill, selectedSenseId, published: publishedPrefixPayloads.get(id) });
       return check.status === "needs_facts" ? check.issues : check.status === "ready_to_publish"

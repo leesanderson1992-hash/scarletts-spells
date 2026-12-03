@@ -6,7 +6,7 @@ import { PREFIX_WORKBOOK_ROUTE, prefixWorkbooks, type PrefixWorkbookSkill } from
 import { prefixWorkbookChoiceForPart } from "./prefix-workbook";
 import { loadLessonRevalidationBundles } from "./lesson-revalidation-source";
 import { revalidateLessonFacts } from "./lesson-fact-revalidation";
-import { canonicalLessonRevalidationEnabled } from "./lesson-revalidation-scope";
+import { canonicalPrefixRevalidationEnabled } from "./lesson-revalidation-scope";
 import { preparePrefixWorkbookDraft } from "./prefix-workbook-draft";
 import { loadPrefixReconciliationCandidates } from "./prefix-reconciliation";
 import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
@@ -30,7 +30,7 @@ export async function loadPrefixWorkbookQueue(db: Db, skill: PrefixWorkbookSkill
   for (const row of data) if (row.canonical_word_id && !latest.has(row.canonical_word_id)) latest.set(row.canonical_word_id, row);
   let selected = [...latest.values()].filter(row => row.source_reference === prefixWorkbooks[skill].source);
   const environment = ingReviewEnvironment();
-  if (canonicalLessonRevalidationEnabled() && environment) {
+  if (canonicalPrefixRevalidationEnabled(skill) && environment) {
     const vetoes = await loadCurrentPairDeassignments({ client: db, environmentKey: environment,
       pairs: selected.map(row => ({ canonicalWordId: row.canonical_word_id!, microSkillKey: skill })) });
     selected = selected.filter(row => !vetoes.has(canonicalPairKey(row.canonical_word_id!, skill)));
@@ -40,7 +40,7 @@ export async function loadPrefixWorkbookQueue(db: Db, skill: PrefixWorkbookSkill
     .in("canonical_word_id", selected.map(row => row.canonical_word_id!));
   if (revisions.error) throw new Error("Could not check the current word review versions.");
   const revisionByWord = new Map(revisions.data.map(row => [row.canonical_word_id, row.reviewed_at]));
-  const revalidate = canonicalLessonRevalidationEnabled();
+  const revalidate = canonicalPrefixRevalidationEnabled(skill);
   const bundles = revalidate ? await loadLessonRevalidationBundles(db, selected.map(row => row.canonical_word_id!)) : [];
   return Promise.all(selected.map(async row => {
     const payload = row.payload as WordDraftPayload;

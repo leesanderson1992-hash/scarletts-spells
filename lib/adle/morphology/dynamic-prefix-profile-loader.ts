@@ -16,7 +16,7 @@ import {
 } from "./dynamic-prefix-word-lab";
 import type { MorphologyPartRole } from "./payload";
 import { getSharedAffixProfileMapping } from "./shared-affix-profile-registry";
-import { canonicalLessonRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
+import { canonicalPrefixRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
 import { loadPublishedPrefixRuntimeFacts } from "@/lib/teaching-dictionary-manager/published-prefix-runtime-facts";
 import { prefixMemberMatchesPublished } from "@/lib/teaching-dictionary-manager/lesson-fact-revalidation";
 
@@ -347,7 +347,7 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
     const strict = ingReviewEnvironment() === "staging" && source.micro_skill_key === "D4_MOR_PREFIXES_UN"
       && process.env.ADLE_UN_DICTIONARY_ONLY === "enabled" && !options.allowLegacyUn;
     const members = source.canonical_teaching_dictionary_prefix_members ?? [];
-    const frozen = canonicalLessonRevalidationEnabled() && !options.includeLegacyCompilerWitnesses ? await loadPublishedPrefixRuntimeFacts(client, source.micro_skill_key,
+    const frozen = canonicalPrefixRevalidationEnabled(source.micro_skill_key) && !options.includeLegacyCompilerWitnesses ? await loadPublishedPrefixRuntimeFacts(client, source.micro_skill_key,
       members.map(member => ({ wordId: member.canonical_word_id, contentVersionId: member.source_metadata?.contentVersionId }))) : null;
     const dictionary = strict ? await loadPublishedAffixFacts(client, source.micro_skill_key, members.flatMap(member => {
       const word = member.canonical_teaching_dictionary_words?.display_word;

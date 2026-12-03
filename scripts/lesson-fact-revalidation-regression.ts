@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { revalidateLessonFacts, lessonFacts } from "../lib/teaching-dictionary-manager/lesson-fact-revalidation";
 import { emptyMetadata, emptyMorphology, type WordDraftPayload } from "../lib/teaching-dictionary-manager/contracts";
 import type { MultiSenseCsvBundle } from "../lib/teaching-dictionary-manager/multi-sense-csv";
+import { canonicalPrefixRevalidationEnabled } from "../lib/teaching-dictionary-manager/lesson-revalidation-scope";
 
 const skill = "D4_MOR_PREFIXES_IN_IM_IL_IR";
 const bundle: MultiSenseCsvBundle = { wordId: "incomplete", displayWord: "incomplete", sourceSenseReviewedAt: "reviewed-1",
@@ -40,4 +41,18 @@ const wrong = structuredClone(bundle); wrong.analyses[0].parts[0].sourceText = "
 assert.equal(check(wrong).status, "needs_facts", "An incorrect prefix shape remains blocked");
 const legacy = revalidateLessonFacts({ bundle, skill, selectedSenseId: "meaning" });
 assert.equal(legacy.status, "ready_to_publish", "Existing approved facts can replace an unbound legacy lesson copy");
+const envKeys = ["ADLE_CANONICAL_LESSON_REVALIDATION", "ADLE_ROUTE_ACTIVATION_ENVIRONMENT", "NEXT_PUBLIC_SUPABASE_URL"];
+const saved = envKeys.map(key => process.env[key]);
+try {
+  process.env.ADLE_CANONICAL_LESSON_REVALIDATION = "enabled";
+  process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT = "staging";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://qkpjbajicacbrphthibk.supabase.co";
+  assert(canonicalPrefixRevalidationEnabled(skill));
+  assert(canonicalPrefixRevalidationEnabled("D4_MOR_PREFIXES_SUB_INTER_SUPER"));
+  assert(!canonicalPrefixRevalidationEnabled("D4_MOR_PREFIXES_UN"), "Untested prefix pools cannot silently change readers");
+  process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT = "production";
+  assert(!canonicalPrefixRevalidationEnabled(skill), "Mismatched database and release environment must fail closed");
+} finally {
+  envKeys.forEach((key, i) => { if (saved[i] === undefined) delete process.env[key]; else process.env[key] = saved[i]; });
+}
 console.log("PASS: canonical revalidation retains selected approvals, queues changed publications, and flags genuine gaps without guessing senses.");
