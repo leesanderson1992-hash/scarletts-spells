@@ -4,6 +4,8 @@ import { evaluateLessonCandidate } from "./lesson-candidate";
 import type { MultiSenseCsvBundle } from "./multi-sense-csv";
 import type { WordDraftPayload } from "./contracts";
 import type { CanonicalPart, CanonicalJoin } from "./canonical-morphology";
+import { UN_PREFIX_SKILL } from "./prefix-content";
+import { prefixWorkbookChoiceForPart } from "./prefix-workbook";
 
 export type LessonRevalidationBundle = MultiSenseCsvBundle & { sharedLessonFacts?: {
   ageBand: string; frequencyBand: string; complexityBand: string;
@@ -76,6 +78,12 @@ export function revalidateLessonFacts(input: {
     status: "needs_facts" as const, senseId,
     issues: decision.issues.map(i => i.message).length ? decision.issues.map(i => i.message)
       : ["Review the approved meaning, pronunciation, word parts and family for this lesson."],
+  };
+  // The old combined un- gloss does not tell the lesson whether this word
+  // means Not or Reverse. Keep that genuine editorial choice in Bulk review.
+  if (skill === UN_PREFIX_SKILL && !prefixWorkbookChoiceForPart(skill, analysis?.parts[0])) return {
+    status: "needs_facts" as const, senseId,
+    issues: ["Choose the specific un- prefix meaning: Not or Reverse, in Word parts or the workbook."],
   };
   const publishedSense = published?.skillSenseIds?.[skill];
   const current = published && publishedSense === senseId && fingerprintSnapshotValue(lessonFacts(bundle, senseId)) ===
