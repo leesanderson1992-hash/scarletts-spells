@@ -37,15 +37,6 @@ const readRootBulkReview=cache(async (db:Db, associationWordId:string|undefined,
  const associations=roots.data!.length?await (associationWordId?legacyQuery.eq("canonical_word_id",associationWordId):legacyQuery):{data:[],error:null};
  if(associations.error||(associations.data?.length??0)>=1000)throw Error("Could not read the root family review members.");
  const facts=latinRootDictionaryProjection(await loadCanonicalLatinRootFacts(db,roots.data!.map(r=>r.family_key),skill));
- const ids=[...new Set([...associations.data!.map(r=>r.canonical_word_id),...requests.data!.map(r=>r.canonical_word_id),...facts.words.map(w=>w.canonicalWordId),...decisions.data!.filter(r=>r.action==="deassign").map(r=>r.canonical_word_id),...exclusions.data!.map(r=>r.canonical_word_id)])];
- const wordRows=ids.length?await db.from("canonical_teaching_dictionary_words").select("id,display_word,review_status").in("id",ids).eq("row_status","active").eq("dialect_code","en-GB"): {data:[],error:null};
- if(wordRows.error)throw Error("Could not read the existing Latin root dictionary words.");
- const reviewed=await loadReviewedMeaningBundles(db,ids);
- const bundles:MultiSenseCsvBundle[]=wordRows.data!.map(w=>reviewed.find(b=>b.wordId===w.id)??{
-  wordId:w.id,displayWord:w.display_word,sourceSenseReviewedAt:"",senseSet:{pronunciations:[{id:"british-1",ipa:"",spokenSyllableCount:null,stressPattern:""}],senses:[{id:"review",definition:"",partOfSpeech:"",pronunciationId:"british-1"}]},analyses:[]}).filter(bundle=>latinRootSpellingReviewEligible(bundle,facts.families,new Set(facts.words.map(w=>w.canonicalWordId)))&&!requests.data!.some(r=>r.canonical_word_id===bundle.wordId&&bundle.senseSet.senses.some(s=>s.id===r.sense_id&&s.partOfSpeech==="root")&&!associations.data!.some(a=>a.canonical_word_id===bundle.wordId)));
- const senseIds=new Map<string,string>();for(const row of bindings.data!){const old=senseIds.get(row.canonical_word_id);if(old&&old!==row.sense_id)throw Error("A root lesson word has conflicting teaching meanings.");senseIds.set(row.canonical_word_id,row.sense_id);}
- const requested=new Map(requests.data!.filter(r=>r.sense_id).map(r=>[r.canonical_word_id,r.sense_id as string]));
- const vetoed=new Set([...decisions.data!.filter(d=>d.action==="deassign").map(r=>r.canonical_word_id),...exclusions.data!.map(r=>r.canonical_word_id)]);
  let headStatus="";let currentReleaseKey="";
  let publishedWords:{canonicalWordId:string;senseId:string;sourceFingerprint:string}[]=[];let publishedDictionary:{words:typeof facts.words}|null=null;
  if(head.data){const revision=await db.from("adle_route_activation_revisions").select("release_manifest_id,activation_status").eq("id",head.data.current_revision_id).single();if(revision.error)throw Error("Could not read the active Latin release.");
@@ -54,6 +45,15 @@ const readRootBulkReview=cache(async (db:Db, associationWordId:string|undefined,
   const authority=await db.from("adle_curriculum_dependency_authorities").select("semantic_projection").eq("id",dependency.data.authority_id).single();if(authority.error)throw Error("Could not read the published Latin word facts.");publishedDictionary=authority.data.semantic_projection.dictionary;
   publishedWords=publishedDictionary!.words.map(w=>({canonicalWordId:w.canonicalWordId,senseId:w.senseId,sourceFingerprint:fingerprintSnapshotValue(canonicalLessonRevalidationEnabled()?rootWordContent(w):w)}));
  }
+ const ids=[...new Set([...(publishedDictionary?.words.map(w=>w.canonicalWordId)??[]),...associations.data!.map(r=>r.canonical_word_id),...requests.data!.map(r=>r.canonical_word_id),...facts.words.map(w=>w.canonicalWordId),...decisions.data!.filter(r=>r.action==="deassign").map(r=>r.canonical_word_id),...exclusions.data!.map(r=>r.canonical_word_id)])];
+ const wordRows=ids.length?await db.from("canonical_teaching_dictionary_words").select("id,display_word,review_status").in("id",ids).eq("row_status","active").eq("dialect_code","en-GB"): {data:[],error:null};
+ if(wordRows.error)throw Error("Could not read the existing Latin root dictionary words.");
+ const reviewed=await loadReviewedMeaningBundles(db,ids);
+ const bundles:MultiSenseCsvBundle[]=wordRows.data!.map(w=>reviewed.find(b=>b.wordId===w.id)??{
+  wordId:w.id,displayWord:w.display_word,sourceSenseReviewedAt:"",senseSet:{pronunciations:[{id:"british-1",ipa:"",spokenSyllableCount:null,stressPattern:""}],senses:[{id:"review",definition:"",partOfSpeech:"",pronunciationId:"british-1"}]},analyses:[]}).filter(bundle=>latinRootSpellingReviewEligible(bundle,facts.families,new Set(facts.words.map(w=>w.canonicalWordId)))&&!requests.data!.some(r=>r.canonical_word_id===bundle.wordId&&bundle.senseSet.senses.some(s=>s.id===r.sense_id&&s.partOfSpeech==="root")&&!associations.data!.some(a=>a.canonical_word_id===bundle.wordId)));
+ const senseIds=new Map<string,string>();for(const row of bindings.data!){const old=senseIds.get(row.canonical_word_id);if(old&&old!==row.sense_id)throw Error("A root lesson word has conflicting teaching meanings.");senseIds.set(row.canonical_word_id,row.sense_id);}
+ const requested=new Map(requests.data!.filter(r=>r.sense_id).map(r=>[r.canonical_word_id,r.sense_id as string]));
+ const vetoed=new Set([...decisions.data!.filter(d=>d.action==="deassign").map(r=>r.canonical_word_id),...exclusions.data!.map(r=>r.canonical_word_id)]);
  const rows=bundles.map(bundle=>{const choice=senseIds.get(bundle.wordId)??requested.get(bundle.wordId)??(bundle.senseSet.senses.length===1?bundle.senseSet.senses[0].id:undefined);
   const feedback=latinRootReviewFeedback(bundle,choice,facts.families,skill);
   if(bundle.senseSet.senses.length>1&&choice&&!senseIds.has(bundle.wordId))feedback.spreadsheetFixes.push("Approve the selected teaching meaning before publishing this multi-meaning word.");
@@ -67,7 +67,7 @@ const readRootBulkReview=cache(async (db:Db, associationWordId:string|undefined,
  const current=rows.filter(r=>r.active).map(r=>{const w=facts.words.find(w=>w.canonicalWordId===r.id&&w.senseId===r.senseId)!;return {canonicalWordId:r.id,word:r.word,base:r.root,meaning:w.definition,dictationSentence:w.sentence};});
  const familySummary=facts.families.map(f=>({root:f.root,meaning:f.meaning,origin:f.origin,familyKey:f.familyKey,candidates:rows.filter(r=>r.familyKey===f.familyKey).length,ready:rows.filter(r=>r.familyKey===f.familyKey&&r.ready).length}));
  const reviewGroups=groupLatinRootReview({rows,familySummary,headStatus,skill});
- return {environment,facts,bundles,rows,current,familySummary,reviewGroups,senseIds,vetoed,headId:head.data?.current_revision_id??null,headStatus,currentReleaseKey,title:rootWorkflow(skill).title,routeId:LATIN_ROOT_REVIEW_ROUTE,skill};
+ return {environment,facts,bundles,rows,current,publishedWordIds:publishedWords.map(w=>w.canonicalWordId),familySummary,reviewGroups,senseIds,vetoed,headId:head.data?.current_revision_id??null,headStatus,currentReleaseKey,title:rootWorkflow(skill).title,routeId:LATIN_ROOT_REVIEW_ROUTE,skill};
 });
 export function loadLatinRootBulkReview(db:Db,associationWordId?:string,skill:RootReviewSkill=DEFAULT_ROOT_SKILL){return readRootBulkReview(db,associationWordId,skill);}
 /** Blank imports need catalogue choices, not every word's full review history. */
