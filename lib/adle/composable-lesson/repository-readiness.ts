@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import {
   ADLE_CURRICULUM_ROUTE_REGISTRY,
+  getCurriculumRouteOwnedMicroSkills,
   type CurriculumRouteDefinition,
 } from "../curriculum-readiness/route-registry";
 import type {
@@ -45,7 +46,7 @@ export function buildRepositoryReadinessInput(mode: ReadinessAuditMode): {
     mode,
     routes: ADLE_CURRICULUM_ROUTE_REGISTRY,
     microSkills: productionRoutes.flatMap((route) =>
-      route.supportedMicroSkillKeys.map((microSkillKey) => ({
+      getCurriculumRouteOwnedMicroSkills(route).map((microSkillKey) => ({
         microSkillKey,
         route,
         taxonomyActive: true,

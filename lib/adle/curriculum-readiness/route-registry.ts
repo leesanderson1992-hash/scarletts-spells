@@ -422,6 +422,13 @@ export function getCurriculumRouteDefinition(
  * Resolves instructional route ownership from canonical taxonomy facts.
  * This deliberately does not assert release, activation, or recipe readiness.
  */
+/** Ownership controls new work; supported keys also include saved-lesson compatibility. */
+export function getCurriculumRouteOwnedMicroSkills(route: CurriculumRouteDefinition): readonly string[] {
+  return route.routeOwnership.kind === "declared_micro_skills"
+    ? route.routeOwnership.microSkillKeys ?? route.supportedMicroSkillKeys
+    : route.supportedMicroSkillKeys;
+}
+
 export function getCurriculumRouteOwnerForTaxonomy(input: {
   microSkillKey: string;
   skillClusterKey: string | null;
@@ -440,9 +447,7 @@ export function getCurriculumRouteOwnerForTaxonomy(input: {
           route.routeOwnership.skillClusterKeys.includes(input.skillClusterKey),
       );
     }
-    return (route.routeOwnership.kind === "declared_micro_skills"
-      ? route.routeOwnership.microSkillKeys ?? route.supportedMicroSkillKeys
-      : route.supportedMicroSkillKeys).includes(input.microSkillKey);
+    return getCurriculumRouteOwnedMicroSkills(route).includes(input.microSkillKey);
   });
   if (matches.length > 1) {
     throw new Error(
@@ -465,8 +470,7 @@ export function getNewAssignmentCurriculumRouteForMicroSkill(
       route.implementationState === "registered" &&
       route.newAssignmentCapable &&
       route.compatibilityScope.kind !== "generic_composer_fallback" &&
-      (route.routeOwnership.kind !== "declared_micro_skills" ||
-        (route.routeOwnership.microSkillKeys ?? route.supportedMicroSkillKeys).includes(microSkillKey)) &&
+      getCurriculumRouteOwnedMicroSkills(route).includes(microSkillKey) &&
       route.supportedMicroSkillKeys.includes(microSkillKey),
   );
   if (matches.length > 1) {

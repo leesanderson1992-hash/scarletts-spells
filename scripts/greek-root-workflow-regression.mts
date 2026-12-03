@@ -1,3 +1,4 @@
+import {buildRepositoryReadinessInput} from "../lib/adle/composable-lesson/repository-readiness";
 import {routeForSkill} from "../lib/teaching-dictionary-manager/contracts";
 import {ADLE_CURRICULUM_ROUTE_REGISTRY,getNewAssignmentCurriculumRouteForMicroSkill,getCurriculumRouteOwnerForTaxonomy,validateCurriculumRouteRegistry} from "../lib/adle/curriculum-readiness/route-registry";
 import {spellRootOptions} from "../lib/adle/morphology/latin-root-spell-ingredients";
@@ -33,6 +34,7 @@ assert.deepEqual(validateCurriculumRouteRegistry(ADLE_CURRICULUM_ROUTE_REGISTRY)
 assert.equal(getCurriculumRouteOwnerForTaxonomy({microSkillKey:skill,skillClusterKey:'D4_MOR_ROOTS'})?.routeId,'greek_root_word_lab');
 assert.equal(getNewAssignmentCurriculumRouteForMicroSkill(latin)?.routeId,'latin_root_word_lab');
 assert(ADLE_CURRICULUM_ROUTE_REGISTRY.find(r=>r.routeId==='latin_root_word_lab')?.supportedMicroSkillKeys.includes(skill),'Saved shared-engine Greek lessons retain recipe compatibility');
+const audited=buildRepositoryReadinessInput("repository/report").microSkills.filter(r=>r.microSkillKey===skill);assert.equal(audited.length,1);assert.equal(audited[0].route.routeId,'greek_root_word_lab');
 const data={skill,title:"Common Greek roots",bundles:[bundle],notes:new Map<string,string>(),families:new Map([["graph",["graph — write or draw | synthetic-graph"]]]),rootFamilyOptions:["graph — write or draw | synthetic-graph"],requestedSenses:new Map([[bundle.wordId,"meaning"]]),dictionaryDivisions:new Map([[bundle.wordId,"graph-ic"]]),affixChoices:{prefix:{un:["not","reverse"]},suffix:{ic:["relating to"],al:["relating to"]}}};
 const bytes=await buildReviewWorkbook(data),book=new ExcelJS.Workbook();await book.xlsx.load(bytes as unknown as ExcelJS.Buffer);
 const sheet=book.getWorksheet("Words to review")!,headers=sheet.getRow(3).values as string[],column=(name:string)=>headers.indexOf(name);

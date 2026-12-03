@@ -6,6 +6,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import {
   ADLE_CURRICULUM_ROUTE_REGISTRY,
+  getCurriculumRouteOwnedMicroSkills,
   type CurriculumRouteDefinition,
 } from "../curriculum-readiness/route-registry";
 import {
@@ -132,7 +133,7 @@ export async function buildLiveReadinessInput(input: {
     mode: input.mode,
     routes: ADLE_CURRICULUM_ROUTE_REGISTRY,
     microSkills: productionRoutes.flatMap((route) =>
-      route.supportedMicroSkillKeys.map((microSkillKey) => {
+      getCurriculumRouteOwnedMicroSkills(route).map((microSkillKey) => {
         const profile = profileFor(route, microSkillKey, tables);
         const catalogRow = catalog.get(microSkillKey);
         const minimumCompanions = Math.max(
