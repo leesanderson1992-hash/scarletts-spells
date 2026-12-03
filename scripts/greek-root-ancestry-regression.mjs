@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { delimiter, resolve } from 'node:path';
 import { prepareCanonicalGreekRootLesson, greekFactFingerprint, greekWordBlocker, validateGreekRootDictionaryFacts } from '../lib/adle/morphology/greek-root-canonical.ts';
-import { greekRootComponent, greekRootTreeParts } from '../lib/adle/morphology/greek-root-ancestry.ts';
+import { greekRootAncestryValid, greekRootComponent, greekRootTreeParts } from '../lib/adle/morphology/greek-root-ancestry.ts';
 import { fingerprintSnapshotValue } from '../lib/adle/composable-lesson/canonical-fingerprint.ts';
 import { greekTeachingAuthority, canonicalGreekPresentation } from '../lib/adle/morphology/greek-root-teaching.ts';
 import { assessGreekRootLessonReview } from '../lib/teaching-dictionary-manager/greek-root-lesson-review.ts';
@@ -48,6 +48,7 @@ try{
  await db.exec(read('supabase/migrations/20261130000400_greek_teaching_seed.sql'));
  await db.exec(poolSql.slice(poolSql.indexOf('create or replace function public.adle_greek_teaching_v1'),poolSql.indexOf('create function public.adle_greek_selected_facts_in_pool_v2')));
  await db.exec(read('supabase/migrations/20261201200000_greek_reviewed_root_ancestry.sql'));
+ await db.exec(read('supabase/migrations/20261203170000_greek_whole_base_root_ancestry.sql'));
  for(const name of ['pilot-five','reviewed-32','reviewed-36']){
   const f=fixture(name);await load(f);const actual=await closure(f.closure.roster);
   await check(name+' unchanged direct-root closure and package bytes',async()=>{assert.deepEqual(actual,f.closure);const sql=(await db.query('select adle_greek_release_package_v1($1,$2::jsonb,$3::jsonb) value',[f.releaseKey,JSON.stringify(f.approvalRefs),JSON.stringify(actual)])).rows[0].value;const ts=buildGreekRootReleasePackage({releaseKey:f.releaseKey,approvalRefs:f.approvalRefs,closure:actual});assert.deepEqual(sql,ts);assert.equal(sql.packageSha256,f.packageSemanticSha256);assert.equal(sha(JSON.stringify(buildGreekRootReleasePackage({releaseKey:f.releaseKey,approvalRefs:f.approvalRefs,closure:f.closure}),null,2)+'\n'),f.packageFileSha256);});
@@ -90,6 +91,16 @@ try{
  await check('root-language assignment derives from reviewed nested proof',async()=>{assert.equal((await db.query("select count(*) n from teaching_dictionary_root_language_assignments where canonical_word_id=$1 and family_key=$2 and assignment_role='family_member'",[id,familyKey])).rows[0].n,1);});
  await check('changed parent sense timestamp invalidates proof in fresh closure',async()=>{await db.query("update teaching_dictionary_reviewed_sense_sets set reviewed_at=reviewed_at+interval '1 second' where canonical_word_id=$1",[id]);assert.equal((await closure([binding])).words.length,0);await db.query('update teaching_dictionary_reviewed_sense_sets set reviewed_at=$1 where canonical_word_id=$2',[word.reviewedAt,id]);});
  await check('changed parent morphology invalidates proof in fresh closure',async()=>{await db.query('update teaching_dictionary_current_sense_morphology set id=$1 where canonical_word_id=$2',['00000000-0000-4000-8000-000000000099',id]);assert.equal((await closure([binding])).words.length,0);await db.query('update teaching_dictionary_current_sense_morphology set id=$1 where canonical_word_id=$2',[mid,id]);});
+ await check('whole free base shares spelling with reviewed root without changing its ordinary analysis',async()=>{
+  const ordinary=part('cycle-base','base','cycle','To ride a bicycle.',0),root=part('cycle-root','root','cycle','Wheel; circle',0),outer={canonicalWordId:id,senseId:'cycle-verb',morphologyId:mid,parts:[ordinary]},family={familyKey:'cycle-family',revision:1,root:'cycle',meaning:'Wheel; circle'};
+  const body={id:'00000000-0000-4000-8000-000000000090',canonicalWordId:id,senseId:outer.senseId,morphologyId:mid,basePartId:ordinary.id,familyKey:family.familyKey,familyRevision:1,rootPartId:root.id,meaning:ordinary.gloss,parts:[root],joins:[],transformations:[],wordSum:'cycle → cycle',reviewedAt:'2026-12-03T14:00:00.000Z',approvalRef:'synthetic_fixture:owner-approved-cycle'};
+  const proof={...body,sourceFingerprint:fingerprintSnapshotValue(body)};
+  const valid=async(p,w=outer,f=family)=>(await db.query('select adle_greek_root_ancestry_valid_v1($1::jsonb,$2::jsonb,$3::jsonb) ok',[JSON.stringify(p),JSON.stringify(w),JSON.stringify(f)])).rows[0].ok;
+  assert.equal(greekRootAncestryValid(proof,outer,family),true);assert.equal(await valid(proof),true);assert.equal(outer.parts[0].kind,'base');assert.equal(outer.parts[0].gloss,'To ride a bicycle.');
+  for(const edit of [p=>p.parts=[],p=>p.parts[0].kind='base',p=>p.parts[0].gloss='To ride a bicycle.',p=>p.parts[0].surfaceText='cycl',p=>p.familyRevision=2,p=>p.meaning='Wheel; circle',p=>p.joins=[{joinType:'none'}]]){
+   const bad=structuredClone(body);edit(bad);const signed={...bad,sourceFingerprint:fingerprintSnapshotValue(bad)};assert.equal(greekRootAncestryValid(signed,outer,family),false);assert.equal(await valid(signed),false);
+  }
+ });
  await check('withdrawn proof invalidates fresh closure',async()=>{await db.query('select teaching_dictionary_withdraw_root_ancestry_v1($1,$2,$3)',[proof.id,rpcArgs[11],'synthetic_fixture:withdraw']);assert.equal((await closure([binding])).words.length,0);});
  console.log(JSON.stringify({status:'passed',checks:checks.length,tests:checks,scope:'Isolated synthetic reference-only TECHNIC proof + historical approved direct-root closures; actual SQL/TS validators and factories; no live writes.'},null,2));
 }finally{await db.close();}

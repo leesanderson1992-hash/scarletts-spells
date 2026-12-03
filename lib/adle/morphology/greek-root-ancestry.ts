@@ -20,7 +20,7 @@ export function greekRootAncestryValid(a:GreekRootAncestryFact,w:Pick<GreekRootW
  const {sourceFingerprint,...body}=a;if(sourceFingerprint!==fingerprintSnapshotValue(body))return false;
  if(w.parts.some(p=>p.id.includes('/'))||a.parts.some(p=>p.id.includes('/')))return false;
  const bases=w.parts.filter(p=>p.id===a.basePartId);if(bases.length!==1)return false;const base=bases[0];
- if(base.kind!=='base'||base.sourceText!==base.surfaceText||base.gloss!==a.meaning||a.parts.length<2||a.parts.length>8||a.transformations.length||a.parts.some(p=>p.sourceText!==p.surfaceText))return false;
+ if(base.kind!=='base'||base.sourceText!==base.surfaceText||base.gloss!==a.meaning||a.parts.length<1||a.parts.length>8||a.transformations.length||a.parts.some(p=>p.sourceText!==p.surfaceText))return false;
  let offset=0;for(const p of a.parts){if(!exact(p,['id','kind','sourceText','surfaceText','gloss','displayRange'])||!text(p.gloss)||!exact(p.displayRange,['start','end'])||p.displayRange.start!==offset||p.displayRange.end!==offset+p.surfaceText.length)return false;offset=p.displayRange.end;}
  const root=a.parts.find(p=>p.id===a.rootPartId);if(root?.gloss!==f.meaning)return false;
  return a.wordSum===`${a.parts.map(p=>p.sourceText).join(' + ')} → ${base.sourceText}`&&!latinRootMorphologyBlocker({spelling:base.sourceText,root:f.root,componentPartId:a.rootPartId,parts:a.parts,joins:a.joins,transformations:a.transformations});
