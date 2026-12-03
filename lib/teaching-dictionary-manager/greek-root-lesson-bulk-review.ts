@@ -9,7 +9,6 @@ import{loadTeachingDictionaryEvidenceAuthorityForWords}from'@/lib/teaching-dicti
 import{loadReviewedMeaningBundles}from'@/lib/teaching-dictionary-manager/multi-sense-export';
 import type{MultiSenseCsvBundle}from'@/lib/teaching-dictionary-manager/multi-sense-csv';
 import{greekApprovedPilotBundles}from'@/lib/teaching-dictionary-manager/greek-root-approved-pilot';
-import{loadLessonReviewRequests}from'@/lib/teaching-dictionary-manager/lesson-review-requests';
 import{ingReviewEnvironment}from'@/lib/teaching-dictionary-manager/ing-staging-scope';
 import{assessGreekRootLessonReview,greekRootActiveWords,GREEK_ROOT_REVIEW_SKILL,GREEK_ROOT_REVIEW_ROUTE,type GreekReviewFamily,type GreekRootReviewInput}from'@/lib/teaching-dictionary-manager/greek-root-lesson-review';
 import pilotPlan from'@/data/teaching-dictionary/greek-root-audit/greek-pilot-controlled-import-plan.json';
@@ -18,6 +17,7 @@ type Db=ReturnType<typeof createServiceRoleClient>;
 type RootRow={family_key:string;revision:number;root_word_id:string;root_sense_id:string;root_text:string;origin_language:string};
 type AssociationRow={canonical_word_id:string;sense_id:string|null;family_key:string;assignment_role:string};
 type BindingRow={canonical_word_id:string;sense_id:string};
+type RequestRow={canonical_word_id:string;sense_id:string|null};
 type DecisionRow={canonical_word_id:string;action:string};
 type ExclusionRow={canonical_word_id:string};
 type MeaningRow={family_key:string;revision:number;base_meaning:string;review_status:string;base_kind:string;canonical_base_word_id:string;canonical_base_sense_id:string};
@@ -27,22 +27,27 @@ type MembershipRow=NonNullable<GreekRootReviewInput['membershipFacts']>[number]&
 async function all<T>(make:(from:number,to:number)=>PromiseLike<{data:unknown;error:unknown}>):Promise<T[]>{const rows:T[]=[];for(let from=0;from<20000;from+=500){const r=await make(from,from+499);if(r.error||!Array.isArray(r.data))throw Error('Could not read the complete Greek review queue.',{cause:r.error});rows.push(...r.data);if(r.data.length<500)return rows;}throw Error('Greek review queue exceeds the supported export bound.');}
 export const loadGreekRootLessonBulkReview=cache(async (db:Db,meaningChoices?:Readonly<Record<string,string>>)=>{
  const environment=ingReviewEnvironment();if(!environment)throw Error('Greek root review is unavailable in this environment.');
- const[rootRows,bindings,decisions,exclusions,pilotWords]=await Promise.all([
+ const[rootRows,bindings,decisions,exclusions,pilotWords,savedRequests,csvRequests,pairIds]=await Promise.all([
   all<RootRow>((a,b)=>db.from('teaching_dictionary_root_skill_families').select('*').eq('micro_skill_key',GREEK_ROOT_REVIEW_SKILL).order('family_key').order('revision').range(a,b)),
   all<BindingRow>((a,b)=>db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key',environment).eq('micro_skill_key',GREEK_ROOT_REVIEW_SKILL).order('canonical_word_id').order('sense_id').range(a,b)),
   all<DecisionRow>((a,b)=>db.from('teaching_dictionary_pair_latest_decisions').select('canonical_word_id,action').eq('environment_key',environment).eq('micro_skill_key',GREEK_ROOT_REVIEW_SKILL).order('canonical_word_id').range(a,b)),
   all<ExclusionRow>((a,b)=>db.from('teaching_dictionary_bulk_review_exclusions').select('canonical_word_id').eq('environment_key',environment).eq('micro_skill_key',GREEK_ROOT_REVIEW_SKILL).order('canonical_word_id').range(a,b)),
   db.from('canonical_teaching_dictionary_words').select('id,display_word').in('normalised_word',['biology','biography','geography','geology','geothermal']).eq('row_status','active').eq('dialect_code','en-GB'),
+  all<RequestRow>((a,b)=>db.from('teaching_dictionary_lesson_review_requests').select('canonical_word_id,sense_id').eq('environment_key',environment).eq('micro_skill_key',GREEK_ROOT_REVIEW_SKILL).order('canonical_word_id').order('request_id').range(a,b)),
+  all<BindingRow>((a,b)=>db.from('teaching_dictionary_multi_sense_csv_skill_requests').select('canonical_word_id,sense_id').eq('micro_skill_key',GREEK_ROOT_REVIEW_SKILL).order('canonical_word_id').order('request_id').range(a,b)),
+  all<ExclusionRow>((a,b)=>db.from('adle_reviewed_word_skill_pairs').select('canonical_word_id').eq('micro_skill_key',GREEK_ROOT_REVIEW_SKILL).eq('relationship_role','demonstrates').order('canonical_word_id').order('id').range(a,b)),
  ]);
- // These expand the same reviewed family/morphology histories. Running all
- // three concurrently repeatedly exhausted the database statement timeout.
+ // Read the Greek family history once. The generic all-route queue expands
+ // that history again and timed out for concurrent page/export requests.
+ // Raw requests/pair IDs seed missing-family words; the governed authority below
+ // still decides assignment and honours exclusions, withdrawals and environment.
  const associations=await all<AssociationRow>((a,b)=>db.from('teaching_dictionary_root_language_assignments').select('canonical_word_id,sense_id,family_key,assignment_role').eq('micro_skill_key',GREEK_ROOT_REVIEW_SKILL).order('canonical_word_id').order('family_key').order('sense_id').range(a,b));
- const requests=[...(await loadLessonReviewRequests(db,GREEK_ROOT_REVIEW_SKILL)).values()].map(r=>({canonical_word_id:r.word_id,sense_id:r.sense_id}));
+ const requests=[...savedRequests,...csvRequests];
  const activePool=await readActiveGreekPool(db,environment);
  if(pilotWords.error)throw Error('Could not read current pilot identities.');
  const latest=new Map<string,RootRow>();for(const r of rootRows)if(!latest.has(r.family_key)||latest.get(r.family_key)!.revision<r.revision)latest.set(r.family_key,r);
  const keys=[...latest.keys()],meaningRows=keys.length?await all<MeaningRow>((a,b)=>db.from('teaching_dictionary_families_with_current_meaning').select('*').in('family_key',keys).eq('is_current_family',true).order('family_key').order('revision').range(a,b)):[];
- const ids=[...new Set([...associations,...requests,...bindings,...decisions,...exclusions].map(r=>r.canonical_word_id).concat(activePool?.words.map(w=>w.canonicalWordId)??[],[...latest.values()].map(r=>r.root_word_id),pilotWords.data.map(r=>r.id),ownerReceipt.worksheet.ownerDecisions.filter(c=>c.key.startsWith("canonical:")).map(c=>c.key.split(":")[1])))];
+ const ids=[...new Set([...associations,...requests,...bindings,...decisions,...exclusions,...pairIds].map(r=>r.canonical_word_id).concat(activePool?.words.map(w=>w.canonicalWordId)??[],[...latest.values()].map(r=>r.root_word_id),pilotWords.data.map(r=>r.id),ownerReceipt.worksheet.ownerDecisions.filter(c=>c.key.startsWith("canonical:")).map(c=>c.key.split(":")[1])))];
  const assigned=(await loadTeachingDictionaryEvidenceAuthorityForWords(db,environment,ids,GREEK_ROOT_REVIEW_SKILL)).relationships.filter(r=>r.microSkillKey===GREEK_ROOT_REVIEW_SKILL);
  const words:WordRow[]=[],bundles:MultiSenseCsvBundle[]=[],membershipFacts:MembershipRow[]=[],currentMorphologyIds=new Map<string,string>(),sourceIdentities=new Map<string,unknown>();
  for(let i=0;i<ids.length;i+=75){const batch=ids.slice(i,i+75);const[w,b,m,l]=await Promise.all([db.from('canonical_teaching_dictionary_words').select('id,display_word,review_status').in('id',batch).eq('row_status','active').eq('dialect_code','en-GB'),loadReviewedMeaningBundles(db,batch),db.from('teaching_dictionary_current_sense_morphology').select('id,canonical_word_id,sense_id').in('canonical_word_id',batch),db.from('teaching_dictionary_current_sense_family_memberships').select('id,canonical_word_id,sense_id,sense_morphology_id,family_key,current_family_revision,component_part_id').in('canonical_word_id',batch)]);if(w.error||m.error||l.error)throw Error('Could not read Greek Dictionary words and exact current memberships.');words.push(...w.data);bundles.push(...b);membershipFacts.push(...l.data);for(const a of m.data)currentMorphologyIds.set(`${a.canonical_word_id}:${a.sense_id}`,a.id);for(const id of batch)sourceIdentities.set(id,{morphology:m.data.filter(a=>a.canonical_word_id===id).sort((a,b)=>a.id.localeCompare(b.id)),memberships:l.data.filter(a=>a.canonical_word_id===id).sort((a,b)=>a.id.localeCompare(b.id))});}
@@ -57,10 +62,10 @@ export const loadGreekRootLessonBulkReview=cache(async (db:Db,meaningChoices?:Re
  for(const draft of pilot)if(!words.some(w=>w.display_word.toLowerCase()===draft.displayWord.toLowerCase())){const id='draft-pilot:'+draft.displayWord;targets.push({id,display_word:draft.displayWord,review_status:'not_created'});const mapping=pilotPlan.familyOperations.find(o=>o.word===draft.displayWord.toLowerCase()),authority=mapping&&families.find(f=>f.approved&&f.familyKey===mapping.arguments.p_family_key&&f.revision===mapping.familyRevisionGuard&&f.rootWordId===mapping.rootWordIdGuard&&f.rootSenseId===mapping.rootSenseIdGuard);bundles.push({...draft,wordId:id,sourceSenseReviewedAt:'',analyses:draft.analyses.map(a=>authority&&mapping?{...a,familyKey:authority.familyKey,componentPartId:mapping.arguments.p_component_part_id,relationshipKind:'derived',familyLinks:[{familyKey:authority.familyKey,componentPartId:mapping.arguments.p_component_part_id,relationshipKind:'derived'}]}:a)});ownerChoices.set(id,'Include');}
  const reviewInput:GreekRootReviewInput={rootAncestry,rootWrittenForms,words:targets.map(w=>({id:w.id,word:w.display_word,approved:w.review_status==='approved_for_first_exposure'})),bundles,families,assignedIds:assigned.map(a=>a.canonicalWordId),bindings:[...bindings.filter(r=>!meaningChoices?.[r.canonical_word_id]).map(r=>({wordId:r.canonical_word_id,senseId:r.sense_id})),...Object.entries(meaningChoices??{}).map(([wordId,senseId])=>({wordId,senseId}))],requests:requests.map(r=>({wordId:r.canonical_word_id,senseId:r.sense_id})),excludedIds:[...decisions.filter(d=>d.action==='deassign'),...exclusions].map(r=>r.canonical_word_id),ownerChoices,pilotBundles:pilot,publishedWords:activePool?.words,membershipFacts,currentMorphologyIds,sourceIdentities};
  const initial=assessGreekRootLessonReview(reviewInput);
- const compiler=await assessNativeGreekRootPool(db,initial.rows,currentMorphologyIds,environment);
+ const compiler=await assessNativeGreekRootPool(db,initial.rows,currentMorphologyIds,environment,activePool);
  const assessment=assessGreekRootLessonReview({...reviewInput,compiler});
  for(const row of assessment.rows)if(row.id.startsWith('draft-pilot:'))row.href='/admin/teaching-dictionary/import';
- return{...assessment,reviewGroups:assessment.groups,environment,title:'Common Greek roots',routeId:GREEK_ROOT_REVIEW_ROUTE,skill:GREEK_ROOT_REVIEW_SKILL,bundles,current:greekRootActiveWords(assessment.rows),compilerStatus:[...compiler.values()].some(c=>c.status==='ready')?'ready' as const:'blocked' as const,publication:null,activePool,sourceObservedAt:new Date().toISOString(),requestCount:requests.length,assignedCount:new Set(assigned.map(r=>r.canonicalWordId)).size};
+ return{...assessment,reviewGroups:assessment.groups,environment,title:'Common Greek roots',routeId:GREEK_ROOT_REVIEW_ROUTE,skill:GREEK_ROOT_REVIEW_SKILL,bundles,current:greekRootActiveWords(assessment.rows),compilerStatus:[...compiler.values()].some(c=>c.status==='ready')?'ready' as const:'blocked' as const,publication:null,activePool,sourceObservedAt:new Date().toISOString(),requestCount:new Set(requests.map(r=>r.canonical_word_id)).size,assignedCount:new Set(assigned.map(r=>r.canonicalWordId)).size};
 });
 export async function greekRootLessonWorkbookData(db:Db){
  const review=await loadGreekRootLessonBulkReview(db),notes=new Map(review.rows.map(r=>[r.id,r.note]));

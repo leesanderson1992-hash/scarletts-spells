@@ -6,7 +6,7 @@ import type { GreekRootRosterBinding } from '@/lib/adle/morphology/greek-root-ca
 import type { GreekCompilerAssessment, GreekRootLessonRow } from '@/lib/teaching-dictionary-manager/greek-root-lesson-review';
 
 /** Read-only reviewed pool readiness. Publication and activation require their own ledgers. */
-export async function assessNativeGreekRootPool(db: SupabaseClient, rows: readonly GreekRootLessonRow[], morphologyIds: ReadonlyMap<string,string>, environment?:'local'|'staging'|'production') {
+export async function assessNativeGreekRootPool(db: SupabaseClient, rows: readonly GreekRootLessonRow[], morphologyIds: ReadonlyMap<string,string>, environment?:'local'|'staging'|'production',publishedPool?:GreekDictionaryClosure|null) {
  const compiler=new Map<string,GreekCompilerAssessment>();
  const candidates=rows.filter(r=>r.canonicalVerified&&r.effectiveMeaningAssigned&&!r.excluded&&r.families.length>0&&r.senseId);
  const roster:GreekRootRosterBinding[]=[];
@@ -31,7 +31,7 @@ export async function assessNativeGreekRootPool(db: SupabaseClient, rows: readon
    eligibleKeys=new Set(eligible.filter(a=>eligible.some(b=>new Set(c.roster.filter(r=>r.familyKey===a.familyKey||r.familyKey===b.familyKey).map(r=>r.canonicalWordId)).size>=5)).map(f=>f.familyKey));
   }
  }catch{issue='The native lesson dictionary check is unavailable or its saved source has changed. Refresh after lesson setup is installed.';}
- const active=environment&&observedClosure?await readActiveGreekPool(db,environment):null;
+ const active=environment&&observedClosure?(publishedPool===undefined?await readActiveGreekPool(db,environment):publishedPool):null;
  for(const row of rows){
   const ready=!issue&&candidates.includes(row)&&row.familyKeys.some(k=>eligibleKeys.has(k));
   compiler.set(row.id,{status:ready?'ready':'blocked',issues:ready?[]:[issue||(candidates.includes(row)?'This exact root family needs a suitable five-word lesson pool.':'Save and verify this meaning and its exact current root-family links before lesson admission.')],sourceFingerprint:row.sourceFingerprint,compilerRevision:'greek_root_word_lab:v1:reviewed-root-pool',publishedSourceFingerprint:ready&&active&&observedClosure&&active.roster.some(r=>r.canonicalWordId===row.id&&r.senseId===row.senseId&&row.familyKeys.includes(r.familyKey))&&canonicalSnapshotJson(active.words.find(w=>w.canonicalWordId===row.id&&w.senseId===row.senseId))===canonicalSnapshotJson(observedClosure.words.find(w=>w.canonicalWordId===row.id&&w.senseId===row.senseId))?row.sourceFingerprint:null});
