@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {canonicalPrefixExamples} from '../lib/adle/morphology/canonical-prefix-examples';
+const intro={title:'Meet un-',paragraphs:['A reviewed lesson rule.'],teachingCards:[{text:'un',label:'un-',meaning:'not or reverse',rules:['Keep the base spelling.'],example:{prefix:'un',base:'happy',word:'unhappy',meaning:'old copied definition'}}],examples:[{prefix:'un',base:'locked',word:'unlocked',meaning:'unapproved older example'}]};
+const words=[{displayWord:'unhappy',prefixText:'un',prefixMeaning:'not',baseWord:'happy',derivedMeaning:'not joyful.'},{displayWord:'unpack',prefixText:'un',prefixMeaning:'reverse',baseWord:'pack',derivedMeaning:'Take things out of a bag.'}];
+const result=canonicalPrefixExamples(intro,words);
+assert.equal(result.teachingCards[0].example?.meaning,'not joyful.');
+assert.equal(result.examples[0].word,'unhappy','An excluded example cannot leak into the lesson');
+assert.equal(result.examples[0].meaning,'not joyful.');
+assert.deepEqual(result.paragraphs,intro.paragraphs);
+assert.deepEqual(result.teachingCards[0].rules,intro.teachingCards[0].rules);
+assert.equal(intro.teachingCards[0].example.meaning,'old copied definition','Source curriculum remains immutable');
+console.log('PASS: prefix teaching examples use published Dictionary words and meanings while preserving curriculum instructions.');

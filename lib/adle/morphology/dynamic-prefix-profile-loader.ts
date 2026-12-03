@@ -19,6 +19,7 @@ import { getSharedAffixProfileMapping } from "./shared-affix-profile-registry";
 import { canonicalPrefixRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
 import { loadPublishedPrefixRuntimeFacts } from "@/lib/teaching-dictionary-manager/published-prefix-runtime-facts";
 import { prefixMemberMatchesPublished } from "@/lib/teaching-dictionary-manager/lesson-fact-revalidation";
+import { canonicalPrefixExamples } from "./canonical-prefix-examples";
 
 export const DYNAMIC_PREFIX_PROFILE_KEYS = [
   "D4_MOR_PREFIXES_UN",
@@ -402,12 +403,14 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
     const unStaging = ingReviewEnvironment() === "staging" && source.micro_skill_key === "D4_MOR_PREFIXES_UN";
     // Re-publishing a word appends its new, validated choice audit to the profile.
     // Use the latest audit for each word still eligible for this lesson.
-    const currentIntroduction = (unStaging || frozen !== null) && introduction?.validChoiceAudit ? { ...introduction,
-      validChoiceAudit: [...new Map(introduction.validChoiceAudit
-        .filter(entry => eligibleNames.has(entry.word)).map(entry => [entry.word, entry])).values()] } : introduction;
+    const publishedIntroduction = source.micro_skill_key === "D4_MOR_PREFIXES_UN" && frozen !== null && introduction
+      ? canonicalPrefixExamples(introduction, [...words.values()]) : introduction;
+    const currentIntroduction = (unStaging || frozen !== null) && publishedIntroduction?.validChoiceAudit ? { ...publishedIntroduction,
+      validChoiceAudit: [...new Map(publishedIntroduction.validChoiceAudit
+        .filter(entry => eligibleNames.has(entry.word)).map(entry => [entry.word, entry])).values()] } : publishedIntroduction;
     const pedagogy = pedagogyFromIntroduction(currentIntroduction, source.micro_skill_key, mapping.forms, source.prefix_choices, wordNamesByForm);
     if (pedagogy === null) continue;
-    profiles.push({ microSkillKey: source.micro_skill_key, productionEnabled: source.production_enabled === true || options.allowStagingProfiles === true, prefixLabel: source.prefix_label, prefixText: source.prefix_text, prefixMeaning: source.prefix_meaning, meaningBins: source.meaning_bins, wordsByCanonicalId: words, transferCanonicalWordIds: [...words.keys()], prefixChoices: source.prefix_choices, reflection: { promptKey: source.reflection_prompt_key, promptText: source.reflection_prompt_text }, introduction: introduction ? { title: introduction.title, paragraphs: introduction.paragraphs, examples: introduction.examples } : undefined, ...(pedagogy ? { pedagogy } : {}), governance: { profileId: source.id, importBatchId: source.import_batch_id, sourceRowHash: source.source_row_hash } });
+    profiles.push({ microSkillKey: source.micro_skill_key, productionEnabled: source.production_enabled === true || options.allowStagingProfiles === true, prefixLabel: source.prefix_label, prefixText: source.prefix_text, prefixMeaning: source.prefix_meaning, meaningBins: source.meaning_bins, wordsByCanonicalId: words, transferCanonicalWordIds: [...words.keys()], prefixChoices: source.prefix_choices, reflection: { promptKey: source.reflection_prompt_key, promptText: source.reflection_prompt_text }, introduction: currentIntroduction ? { title: currentIntroduction.title, paragraphs: currentIntroduction.paragraphs, examples: currentIntroduction.examples } : undefined, ...(pedagogy ? { pedagogy } : {}), governance: { profileId: source.id, importBatchId: source.import_batch_id, sourceRowHash: source.source_row_hash } });
   }
   const typedItemRows = (itemRows ?? []) as unknown as LearningItemRow[];
   return {
