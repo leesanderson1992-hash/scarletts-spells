@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { reviewedMorphologyFamilyCandidates, suggestedBaseWordSkill, virtualFamilyCandidate,
   type FamilyCandidateWord } from "../lib/teaching-dictionary-manager/base-family-candidates";
 import { eligibleBaseFamilyCounts, indexedEligibleBaseFamilyCounts, shortlistBaseFamilyPairs, unpairableBaseFamilyBlockers } from "../lib/adle/base-word-family-counts";
+import { regularityReviewedRelease } from "../lib/adle/base-word-regularity";
 import { buildReviewedBaseFamilyProjection } from "../lib/adle/base-word-reviewed-family-release";
 import { appendReviewedLexicalFamilies } from "../lib/adle/lexical-base-family-release";
 import { baseWordFamilyMemberAuthenticTargetEligible } from "../lib/adle/curriculum-release-activation";
@@ -115,6 +116,18 @@ assert.equal(next.families.find((entry) => entry.familyId === familyB)?.members.
 assert.equal(parent.families.find((entry) => entry.familyId === familyB)?.members.length, 4, "parent authority stays immutable");
 assert.equal(next.families.find((entry) => entry.familyId === familyB)?.members
   .find((entry) => entry.canonicalWordId === ids[6])?.memberId, reviewedId);
+// A manager's approved regular split must survive the release regularity pass.
+const regularReview = { ...review, morphologyParts: [
+  { id: "prefix", kind: "prefix", sourceText: "sub", surfaceText: "sub" },
+  { id: "base", kind: "base", sourceText: "heading", surfaceText: "heading" },
+], wordSum: "sub + heading → subheading" };
+const reviewedStatus = (transformations: unknown[]) => regularityReviewedRelease(buildReviewedBaseFamilyProjection({
+  parent, microSkillKey: skill, definitions: [], legacyFamilies: [],
+  reviews: [{ ...regularReview, morphologyTransformations: transformations }],
+})).families.flatMap(f => f.members).find(m => m.memberId === reviewedId)?.lessonRegularity?.status;
+assert.equal(reviewedStatus([]), "regular", "approved sub + heading needs no second regularity approval");
+assert.equal(reviewedStatus([{ type: "unknown_change" }]), "needs_review");
+assert.notEqual(reviewedStatus([{ type: "irregular_form" }]), "regular", "grammatical irregular forms stay excluded");
 const withdrawn = buildReviewedBaseFamilyProjection({ parent, microSkillKey: skill, definitions: [], legacyFamilies: [],
   reviews: [{ ...review, withdrawn: true }] });
 assert.equal(withdrawn.families.find((entry) => entry.familyId === familyB)?.members.length, 4);

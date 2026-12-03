@@ -1,3 +1,4 @@
+import { reviewedBaseWordRegularity } from "./base-word-regularity";
 import type {
   BaseWordFamilyAuthorityFamily,
   BaseWordFamilyAuthorityMemberV2,
@@ -98,6 +99,10 @@ export function buildReviewedBaseFamilyProjection(input: {
       structuralRole: review.canonicalWordId === family.baseWordId ? "base" : "family_member",
       authenticTargetEligible: review.canonicalWordId !== family.baseWordId,
       applicableMicroSkillKeys: [microSkillKey], assignmentEligible: true,
+      lessonRegularity: reviewedBaseWordRegularity({
+        relationshipKind: review.canonicalWordId === family.baseWordId ? "free_base" : "derived",
+        transformations: review.morphologyTransformations, parts: review.morphologyParts, reviewed: true,
+      }),
       complexityLevel: review.complexityLevel, wordSum: review.wordSum,
       morphologyParts: review.morphologyParts, morphologyJoins: review.morphologyJoins,
       morphologyTransformations: review.morphologyTransformations,
