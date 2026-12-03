@@ -1,6 +1,6 @@
 import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
-import {rootWorkbookData} from "@/lib/teaching-dictionary-manager/root-bulk-workflow";
+import {rootWorkbookData,loadRootBulkReview} from "@/lib/teaching-dictionary-manager/root-bulk-workflow";
 import {blankRootWorkbookData} from "@/lib/teaching-dictionary-manager/latin-root-bulk-review";
 import {latinRootExportGroup,latinRootExportBatch} from "@/lib/teaching-dictionary-manager/latin-root-review-groups";
 import { isSchwaWorkbookSkill } from "@/lib/teaching-dictionary-manager/weak-vowel-workbook";
@@ -67,8 +67,8 @@ export async function GET(request: Request) {
     return downloadWorkbook(await buildReviewWorkbook({...data,skill}),"greek-root-candidate-choices.xlsx");
   }
   if(isRootReviewSkill(skill)){
+    if(scope==="pool"){const review=await loadRootBulkReview(db,skill);return downloadWorkbook(await buildLessonPoolWorkbook(review.title,review.current),`teaching-dictionary-active-pool-${skill}.xlsx`);}
     const review=await rootWorkbookData(db,skill);
-    if(scope==="pool")return downloadWorkbook(await buildLessonPoolWorkbook(review.title,review.current),`teaching-dictionary-active-pool-${skill}.xlsx`);
     const group=latinRootExportGroup(review.reviewGroups,params.get("status"));
     if(!group)return new Response("Choose a valid root review status.",{status:400});
     const selected=latinRootExportBatch(group,batch);if(!selected.length)return new Response(`No words in ${group.label} for this batch.`,{status:404});
