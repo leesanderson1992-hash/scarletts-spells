@@ -1,4 +1,6 @@
 import "server-only";
+import {loadGreekRootLessonBulkReview} from "./greek-root-lesson-bulk-review";
+import {GREEK_ROOT_REVIEW_SKILL} from "./greek-root-lesson-review";
 import {isRootReviewSkill,latinRootReviewIssues} from "./latin-root-review";
 import {loadReviewedMeaningBundles} from "./multi-sense-export";
 import {loadCanonicalLatinRootFacts} from "@/lib/adle/loaders/latin-root-canonical-loader";
@@ -107,7 +109,11 @@ export async function saveBulkSkillApprovalsAsActor(input: {
   const schwaReapproval = isSchwaWorkbookSkill(input.microSkillKey);
   const rootReview=isRootReviewSkill(input.microSkillKey);
   const snapshotFacts = hasRule || schwaReapproval || rootReview;
-  if(isRootReviewSkill(input.microSkillKey)&&applyWordIds.length){
+  if(input.microSkillKey===GREEK_ROOT_REVIEW_SKILL&&applyWordIds.length){
+    const review=await loadGreekRootLessonBulkReview(db,senseIds);
+    const blocked=applyWordIds.flatMap(id=>{const row=review.rows.find(r=>r.id===id&&r.senseId===senseIds[id]);const issues=row?.spreadsheetFixes??["Choose a reviewed Greek meaning and exact root-family components."];return issues.length?[{id,word:byId.get(id)?.display_word??id,reason:issues.join(" ")}]:[];});
+    if(blocked.length)return failed("Complete the reviewed Greek facts before assigning these words.",blocked);
+  } else if(isRootReviewSkill(input.microSkillKey)&&applyWordIds.length){
     const rootSkill=input.microSkillKey;
     const roots=await db.from("teaching_dictionary_root_skill_families").select("family_key").eq("micro_skill_key",input.microSkillKey);
     if(roots.error)return failed("Could not check root family origins.");

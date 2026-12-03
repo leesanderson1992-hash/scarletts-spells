@@ -2,8 +2,8 @@ import {isRootReviewSkill} from "./root-workflow";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadReviewedMeaningBundles } from "./multi-sense-export";
-import { loadLatinRootBulkReview } from "./latin-root-bulk-review";
-import { latinRootReviewFeedback, LATIN_ROOT_REVIEW_SKILL } from "./latin-root-review";
+import { loadRootBulkReview } from "./root-bulk-workflow";
+import { latinRootReviewFeedback } from "./latin-root-review";
 import { wordLessonProgress } from "./word-lesson-progress";
 import type { WordRouteStatus } from "./word-route-status";
 
@@ -26,7 +26,7 @@ export async function loadWordLessonProgress(input: {
   const keys = [...new Set([...input.assignedSkillKeys, ...roots.data!.map(r => r.micro_skill_key),
     ...pending.map(r => r.micro_skill_key), ...exclusions.data!.map(r => r.micro_skill_key),
     ...decisions.data!.filter(r => r.action === "deassign").map(r => r.micro_skill_key)])];
-  const rootReviews=new Map(await Promise.all(keys.filter(isRootReviewSkill).map(async skill=>[skill,await loadLatinRootBulkReview(db,wordId,skill)] as const)));
+  const rootReviews=new Map(await Promise.all(keys.filter(isRootReviewSkill).map(async skill=>[skill,await loadRootBulkReview(db,skill,wordId)] as const)));
   const bundle = bundles[0];
   return keys.flatMap(skillKey => (bundle?.senseSet.senses ?? [{ id: "" }]).map(sense => {
     const latin=isRootReviewSkill(skillKey)?rootReviews.get(skillKey):undefined;
@@ -35,17 +35,18 @@ export async function loadWordLessonProgress(input: {
     const groupRow=group?.rows.find(r=>r.id===wordId);
     const excluded = exclusions.data!.some(r => r.micro_skill_key === skillKey) ||
       decisions.data!.some(r => r.micro_skill_key === skillKey && r.action === "deassign");
-    const feedback = isRootReviewSkill(skillKey) && latin
+    const feedback = isRootReviewSkill(skillKey) && latin && "facts" in latin
       ? latinRootReviewFeedback(bundle, sense.id, latin.facts.families,skillKey) : null;
     return wordLessonProgress({ skillKey, senseId: sense.id, bundle, excluded,
       assigned: input.assignedSkillKeys.includes(skillKey),
       boundSenseIds: bindings.data!.filter(r => r.micro_skill_key === skillKey).map(r => r.sense_id),
       route: input.routes.find(r => r.microSkillKey === skillKey),
-      latinFamilies: latin?.facts.families,
+      latinFamilies: latin && "facts" in latin ? latin.facts.families : undefined,
+      nativeRootFacts: latinRow?.senseId === sense.id && "partsVerified" in latinRow ? {parts:latinRow.partsVerified,family:latinRow.familiesVerified,label:latinRow.families.map(f=>`${f.root} — ${f.meaning}`).join(" / ")} : undefined,
       latinStatus: latinRow?.senseId === sense.id ? group?.key : undefined,
-      latinIssues: feedback ? [...feedback.spreadsheetFixes, ...feedback.lessonDevelopment] : [],
+      latinIssues: feedback ? [...feedback.spreadsheetFixes, ...feedback.lessonDevelopment] : latinRow?.issues ?? [],
       publicationIssues: isRootReviewSkill(skillKey) ? groupRow?.publicationRequirements : [],
-      activated: latin?.headStatus === "enabled",
+      activated: latin && "headStatus" in latin ? latin.headStatus === "enabled" : Boolean(latin?.current.length),
     });
   }));
 }

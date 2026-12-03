@@ -1,7 +1,7 @@
 import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
-import {isLatinRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
-import {latinRootWorkbookData,blankRootWorkbookData} from "@/lib/teaching-dictionary-manager/latin-root-bulk-review";
+import {rootWorkbookData} from "@/lib/teaching-dictionary-manager/root-bulk-workflow";
+import {blankRootWorkbookData} from "@/lib/teaching-dictionary-manager/latin-root-bulk-review";
 import {latinRootExportGroup,latinRootExportBatch} from "@/lib/teaching-dictionary-manager/latin-root-review-groups";
 import { isSchwaWorkbookSkill } from "@/lib/teaching-dictionary-manager/weak-vowel-workbook";
 import { loadSchwaWorkbookFacts } from "@/lib/teaching-dictionary-manager/schwa-bulk-review";
@@ -67,10 +67,10 @@ export async function GET(request: Request) {
     return downloadWorkbook(await buildReviewWorkbook({...data,skill}),"greek-root-candidate-choices.xlsx");
   }
   if(isRootReviewSkill(skill)){
-    const review=await latinRootWorkbookData(db,skill);
+    const review=await rootWorkbookData(db,skill);
     if(scope==="pool")return downloadWorkbook(await buildLessonPoolWorkbook(review.title,review.current),`teaching-dictionary-active-pool-${skill}.xlsx`);
     const group=latinRootExportGroup(review.reviewGroups,params.get("status"));
-    if(!group)return new Response("Choose a valid Latin root review status.",{status:400});
+    if(!group)return new Response("Choose a valid root review status.",{status:400});
     const selected=latinRootExportBatch(group,batch);if(!selected.length)return new Response(`No words in ${group.label} for this batch.`,{status:404});
     return downloadWorkbook(await buildReviewWorkbook({...review,title:`${review.title} — ${group.label}`,bundles:review.bundles.filter(b=>selected.some(r=>r.id===b.wordId))}),`teaching-dictionary-review-${skill}-${group.key}-${batch}.xlsx`);
   }

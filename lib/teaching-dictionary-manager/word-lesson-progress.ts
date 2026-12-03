@@ -18,6 +18,7 @@ export type WordLessonProgress = {
 export function wordLessonProgress(input: {
   skillKey: string; senseId: string; bundle?: MultiSenseCsvBundle;
   latinFamilies?: readonly CanonicalLatinRootFamily[]; latinStatus?: LatinRootReviewStatus;
+  nativeRootFacts?: { family: boolean; parts: boolean; label: string };
   latinIssues?: string[]; publicationIssues?: string[]; activated?: boolean;
   excluded: boolean; assigned: boolean; boundSenseIds: readonly string[];
   route?: WordRouteStatus;
@@ -29,12 +30,12 @@ export function wordLessonProgress(input: {
   const rootOnly = sense?.partOfSpeech === "root";
   const latin = isRootReviewSkill(skillKey);
   const family = input.latinFamilies?.find(f => f.familyKey === analysis?.familyKey || analysis?.familyLinks?.some(l => l.familyKey === f.familyKey));
-  const hasFamily = latin ? Boolean(family) : Boolean(analysis?.familyKey || analysis?.familyLinks?.length);
+  const hasFamily = input.nativeRootFacts?.family ?? (latin ? Boolean(family) : Boolean(analysis?.familyKey || analysis?.familyLinks?.length));
   const meaning = Boolean(sense?.definition.trim() && sense.partOfSpeech && !rootOnly);
   const spoken = Boolean(pronunciation && sense && bundle && !senseSetErrors({
     senses: [sense], pronunciations: [pronunciation],
   }).length);
-  const parts = Boolean(analysis?.parts.length && analysis.wordSum.trim() &&
+  const parts = input.nativeRootFacts?.parts ?? Boolean(analysis?.parts.length && analysis.wordSum.trim() &&
     (latin ? family && !latinRootMorphologyBlocker({ ...analysis, root: family.root,
       componentPartId: analysis.familyLinks?.find(l => l.familyKey === family.familyKey)?.componentPartId ?? analysis.componentPartId,
       spelling: bundle!.displayWord }) : !canonicalStructureBlockers({ ...emptyMorphology(), analysisStatus: "approved", parts: analysis.parts,
@@ -49,9 +50,17 @@ export function wordLessonProgress(input: {
   add("meaning", "Meaning", meaning, meaning ? sense!.definition : rootOnly ? "Root support entries are teaching ingredients, not spelling targets." : "Approve a clear meaning and part of speech.", "#td-definition");
   add("pronunciation", "British pronunciation and syllables", spoken, spoken ? pronunciation!.ipa : "Review British IPA, spoken syllable count and stress.", "#td-written-syllables");
   add("parts", "Word parts and spelling changes", parts, parts ? analysis!.wordSum : "Review this meaning’s word sum, joins, linking vowels and spelling changes.", "#td-canonical-parts");
-  add("family", latin ? "Root family" : "Word family", hasFamily, hasFamily ? latin ? `${family!.root} — ${family!.meaning}` : "Reviewed family link present." : "Approve the family link for this meaning.", "#td-canonical-parts");
+  add("family", latin ? "Root family" : "Word family", hasFamily, hasFamily ? latin ? input.nativeRootFacts?.label ?? `${family!.root} — ${family!.meaning}` : "Reviewed family link present." : "Approve the family link for this meaning.", "#td-canonical-parts");
   add("sentence", "Dictation sentence and target word", sentence, sentence ? sense!.dictationSentence! : "Approve a full sentence with this word once and its exact target position.", "#td-dictation");
-  if (latin) {
+  if (input.nativeRootFacts) {
+    add("introduction", "Introduction and root meaning", meaning && hasFamily, "Uses the approved Greek root and word meaning.");
+    add("family_tree", "Family tree and word builder", meaning && spoken && parts && hasFamily, "Uses this meaning’s approved root-family component and word parts.");
+    add("root_cut", "Root cutting and meaning match", parts && hasFamily, "Uses the approved root’s visible letters and meaning.");
+    add("forge", "Word forge and meaning choices", meaning && parts && hasFamily, "Uses the approved parts, word sum and meanings.");
+    add("cover_check", "Cover and check", meaning && spoken && parts, "Uses the approved spelling and pronunciation.");
+    add("dictation", "Full-sentence dictation", sentence && spoken && meaning && parts, "Uses the approved sentence and target word.");
+    add("reflection", "ADLE reflection", true, "Provided by the Greek lesson template.");
+  } else if (latin) {
     add("introduction", "Introduction and root meaning", meaning && hasFamily, "Uses the reviewed word meaning and family root meaning.");
     add("family_tree", "Family tree and word builder", meaning && spoken && parts && hasFamily, "Uses the reviewed family, word parts, meanings and pronunciation.");
     add("spell_class", "Spells class", parts && hasFamily, "Uses the reviewed root and its meaning as the spell ingredient.");

@@ -1,4 +1,4 @@
-import { isRootReviewSkill } from "./root-workflow";
+import { isRootReviewSkill, rootWorkflow } from "./root-workflow";
 import { canonicalStructureBlockers, dictationVariantBlockers, dictationVariants, generatedWordSum, targetOccurrences, writtenSyllableBlockers, type DictationVariant, type ReviewedTransformation } from "./authoring";
 import { ADLE_CURRICULUM_ROUTE_REGISTRY } from "@/lib/adle/curriculum-readiness/route-registry";
 import { weakVowelRouteBlockers } from "./weak-vowel-authoring";
@@ -143,7 +143,7 @@ export function normaliseWord(value: string) {
 }
 
 export function routeForSkill(key: string) {
-  if (isRootReviewSkill(key)) return ADLE_CURRICULUM_ROUTE_REGISTRY.find(route => route.routeId === "latin_root_word_lab" && route.supportedMicroSkillKeys.includes(key)) ?? null;
+  if (isRootReviewSkill(key)) return ADLE_CURRICULUM_ROUTE_REGISTRY.find(route => route.routeId === rootWorkflow(key).routeId && route.supportedMicroSkillKeys.includes(key)) ?? null;
   return ADLE_CURRICULUM_ROUTE_REGISTRY.find((route) => route.routeId === "homophone_contextual_choice"
     && route.supportedMicroSkillKeys.includes(key)) ?? ADLE_CURRICULUM_ROUTE_REGISTRY.find((route) => route.routeId !== "generic_composer"
     && route.supportedMicroSkillKeys.includes(key)) ?? null;

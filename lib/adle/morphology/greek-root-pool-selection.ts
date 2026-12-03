@@ -4,7 +4,7 @@ import { prepareCanonicalGreekRootLesson, validateGreekRootDictionaryFacts, type
 import type { GreekDictionaryClosure } from '@/lib/adle/loaders/greek-root-canonical-loader';
 
 /** Demand-led deterministic five-word selection. No invented needs or family links. */
-export function selectGreekRootPoolLesson(input:{closure:GreekDictionaryClosure;childId:string;assignmentKey:string;learningItems:readonly LearningItemFact[]}) {
+export function selectGreekRootPoolLesson(input:{closure:GreekDictionaryClosure;childId:string;assignmentKey:string;learningItems:readonly LearningItemFact[];excludedWordIds?:readonly string[]}) {
  const blocked=(reason:string)=>({status:'blocked' as const,reason});
  const c=input.closure;
  const {dictionaryFingerprint,...body}=c;
@@ -14,9 +14,9 @@ export function selectGreekRootPoolLesson(input:{closure:GreekDictionaryClosure;
  if(demand.length<2)return blocked('greek_requires_two_authentic_targets');
  if(new Set(demand.map(i=>i.canonicalWordId)).size!==demand.length)return blocked('ambiguous_greek_learning_item_lineage');
  if(!c.words.some(w=>w.canonicalWordId===demand[0].canonicalWordId))return blocked('oldest_greek_demand_outside_released_pool');
- if(c.words.length===5&&c.roster.length===5)return prepareCanonicalGreekRootLesson({sourceClass:c.sourceClass,assignmentKey:input.assignmentKey,childId:input.childId,families:c.families,words:c.words,roster:c.roster,learningItems:input.learningItems});
+ if(c.words.length===5&&c.roster.length===5&&!input.excludedWordIds?.length)return prepareCanonicalGreekRootLesson({sourceClass:c.sourceClass,assignmentKey:input.assignmentKey,childId:input.childId,families:c.families,words:c.words,roster:c.roster,learningItems:input.learningItems});
  const paused=new Set(input.learningItems.filter(i=>i.childId===input.childId&&i.rowStatus==='active'&&i.itemStatus==='paused_parent_review').map(i=>i.canonicalWordId));
- const words=c.words.filter(w=>!paused.has(w.canonicalWordId));
+ const words=c.words.filter(w=>!paused.has(w.canonicalWordId)&&!input.excludedWordIds?.includes(w.canonicalWordId));
  const eligible=c.families.filter(f=>new Set(c.roster.filter(r=>r.familyKey===f.familyKey&&words.some(w=>w.canonicalWordId===r.canonicalWordId&&w.senseId===r.senseId)).map(r=>r.canonicalWordId)).size>=1);
  const oldestFamilies=eligible.filter(f=>c.roster.some(r=>r.familyKey===f.familyKey&&r.canonicalWordId===demand[0].canonicalWordId));
  if(!oldestFamilies.length)return blocked('greek_oldest_target_has_no_eligible_exact_root_authority');

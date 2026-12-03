@@ -19,7 +19,14 @@ export async function prepareGreekRootAssignment(input:{client:SupabaseClient;ch
   if(value?.status!=='ready')return blocked(value?.reason??'greek_release_context_invalid');
   try{
     const c=value.closure;
-    const prepared=selectGreekRootPoolLesson({closure:c,assignmentKey:`greek-root:${input.childId}:${input.date}`,childId:input.childId,learningItems:input.learningItems});
+    const [decisions,exclusions]=await Promise.all([
+      input.client.from('teaching_dictionary_pair_latest_decisions').select('canonical_word_id').eq('environment_key',input.environmentKey).eq('micro_skill_key',GREEK_ROOT_SKILL).eq('action','deassign'),
+      input.client.from('teaching_dictionary_bulk_review_exclusions').select('canonical_word_id').eq('environment_key',input.environmentKey).eq('micro_skill_key',GREEK_ROOT_SKILL),
+    ]);
+    if(decisions.error||exclusions.error)return blocked('greek_word_exclusions_unavailable');
+    const excludedWordIds=[...decisions.data,...exclusions.data].map(r=>r.canonical_word_id);
+
+    const prepared=selectGreekRootPoolLesson({closure:c,assignmentKey:`greek-root:${input.childId}:${input.date}`,childId:input.childId,learningItems:input.learningItems,excludedWordIds});
     if(prepared.status!=='ready')return prepared;
     const compiled=compileGreekRootSnapshotV3({lesson:prepared.lesson,assignment:{childId:input.childId,parentUserId:input.parentUserId,date:input.date},release:value.release});
     if(canonicalSnapshotJson(value.teaching)!==canonicalSnapshotJson(greekTeachingAuthority({facts:{families:c.families,words:c.words},roster:c.roster,contentVersion:c.dictionaryFingerprint})))return blocked('greek_frozen_teaching_changed');

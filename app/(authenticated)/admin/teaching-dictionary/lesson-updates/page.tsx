@@ -2,7 +2,7 @@ import { compoundReviewStatusGroups } from "@/lib/teaching-dictionary-manager/co
 import { CompoundPublishPanel } from "./compound-publish-panel";
 import {rootWorkflow} from "@/lib/teaching-dictionary-manager/root-workflow";
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
-import {prepareLatinRootBulkPublication} from "@/lib/teaching-dictionary-manager/latin-root-bulk-review";
+import {prepareRootBulkPublication} from "@/lib/teaching-dictionary-manager/root-bulk-workflow";
 import {publishLatinRootWorkbook} from "./latin-root-actions";
 import {LatinRootReviewGroups,LatinRootReviewExports} from "./latin-root-review-groups";
 import type {LatinRootReviewGroup} from "@/lib/teaching-dictionary-manager/latin-root-review-groups";
@@ -88,7 +88,7 @@ export default async function LessonUpdates({ searchParams }: {
   const readyCompounds = compoundQueue?.filter(row => !row.blockers.length).slice(0, 30) ?? [];
   const latinRoots=isRootReviewSkill(selected);
   const latinGroups=specialist&&"reviewGroups" in specialist&&Array.isArray(specialist.reviewGroups)?specialist.reviewGroups as LatinRootReviewGroup[]:null;
-  const latinPreview=latinRoots&&view==="preview"?await prepareLatinRootBulkPublication(db,selected):null;
+  const latinPreview=latinRoots&&view==="preview"?await prepareRootBulkPublication(db,selected):null;
   const initialRootChildren=latinPreview&&latinPreview.skill==="D4_MOR_ROOTS_COMMON_GREEK_ROOTS"&&!latinPreview.headId&&resolveAdleRouteActivationEnvironment()==="staging"?await db.from("children").select("id,first_name").eq("parent_user_id",actor.id).eq("is_archived",false).order("first_name"):null;
   if(initialRootChildren?.error)throw Error("Could not load staging test children.");
   const schwaSkill = isSchwaWorkbookSkill(selected) ? selected : null;
@@ -227,8 +227,8 @@ export default async function LessonUpdates({ searchParams }: {
         <h2 className="text-xl font-semibold">{latinPreview.title} · Publish preview</h2>
         {params.published&&<p role="status">Published {params.published} reviewed words. New lessons use this reviewed pool.</p>}
         {params.error&&<p role="alert">{params.error}</p>}
-        <p>Each root family needs at least two reviewed words. Lessons use five or six words across one or two families, with one tree page per family. Existing lessons keep their saved content.</p>
-        <table className="w-full text-left text-sm"><thead><tr><th>Root</th><th>Meaning</th><th>Ready words</th><th>Family status</th></tr></thead><tbody>{latinPreview.familySummary.map(f=><tr key={f.familyKey}><td>{f.root}</td><td>{f.meaning}</td><td>{f.ready} of {f.candidates}</td><td>{f.ready>=2?"Ready for combined lessons":"Needs at least two reviewed members"}</td></tr>)}</tbody></table>
+        <p>{selected === "D4_MOR_ROOTS_COMMON_GREEK_ROOTS" ? "Greek lessons use five reviewed words across one or two families, with at least one word per participating family." : "Each Latin root family needs at least two reviewed words. Lessons use five or six words across one or two families."} Existing lessons keep their saved content.</p>
+        <table className="w-full text-left text-sm"><thead><tr><th>Root</th><th>Meaning</th><th>Ready words</th><th>Family status</th></tr></thead><tbody>{latinPreview.familySummary.map(f=><tr key={f.familyKey}><td>{f.root}</td><td>{f.meaning}</td><td>{f.ready} of {f.candidates}</td><td>{f.ready>=(selected === "D4_MOR_ROOTS_COMMON_GREEK_ROOTS"?1:2)?"Ready for combined lessons":"Needs more reviewed members"}</td></tr>)}</tbody></table>
         {latinPreview.publication?latinPreview.currentReleaseKey===latinPreview.publication.pkg.manifest.releaseKey
           ? <p role="status">The published {rootWorkflow(latinPreview.skill).language} root pool is up to date. {latinPreview.publication.wordCount} words are already available in {latinPreview.publication.familyCount} families.</p>
           : <form action={publishLatinRootWorkbook}>{initialRootChildren&&<label className="block">Staging test child<select name="initial_child" required defaultValue="" className="ml-3 rounded border p-2"><option value="" disabled>Choose a test child</option>{initialRootChildren.data!.map(child=><option key={child.id} value={child.id}>{child.first_name}</option>)}</select><span className="block text-sm">The first Greek lesson release is limited to this child in staging.</span></label>}<input type="hidden" name="root_skill" value={latinPreview.skill}/><input type="hidden" name="preview_hash" value={latinPreview.publication.previewHash}/><input type="hidden" name="head_id" value={latinPreview.headId??""}/><p>The updated pool will contain {latinPreview.publication.wordCount} compatible words in {latinPreview.publication.familyCount} families, including words already live.</p><ActionSubmitButton className={button} pendingLabel="Publishing reviewed roots…">Publish reviewed {rootWorkflow(latinPreview.skill).language} root pool</ActionSubmitButton></form>:<p role="status">{latinPreview.publicationError}</p>}

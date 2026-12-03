@@ -36,7 +36,7 @@ export type CurriculumCompatibilityScope =
   | { kind: "generic_composer_fallback" };
 
 export type CurriculumRouteOwnershipScope =
-  | { kind: "declared_micro_skills" }
+  | { kind: "declared_micro_skills"; microSkillKeys?: readonly string[] }
   | { kind: "skill_clusters"; skillClusterKeys: readonly string[] }
   | { kind: "recipe_contract_only" }
   | { kind: "generic_composer_fallback" };
@@ -86,7 +86,7 @@ export interface CurriculumRouteDefinition {
 export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[] = [
   {
     routeId: "greek_root_word_lab", routeVersion: "v1", supportedMicroSkillKeys: ["D4_MOR_ROOTS_COMMON_GREEK_ROOTS"],
-    routeOwnership: { kind: "declared_micro_skills" }, implementationState: "registered", newAssignmentCapable: false,
+    routeOwnership: { kind: "declared_micro_skills" }, implementationState: "registered", newAssignmentCapable: true,
     requiresAuthenticSelectableItem: true, payloadKind: "greek_root_lesson_v1", payloadVersions: [1],
     activationAuthority: "database_route_activation", wordSupportAuthority: "route_content", canonicalContentAuthority: "route_content",
     compatibilityScope: { kind: "declared_micro_skills" }, recipes: [{ recipeKey: "greek_root_word_lab", recipeVersion: "v1" }],
@@ -96,8 +96,9 @@ export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[
     coverageRequirements: ["family_sections", "unique_dictation_sentences"],
   },
   {
-    routeId: "latin_root_word_lab", routeVersion: "v1", supportedMicroSkillKeys: ["D4_MOR_ROOTS_COMMON_LATIN_ROOTS","D4_MOR_ROOTS_COMMON_GREEK_ROOTS"],
-    routeOwnership: { kind: "declared_micro_skills" }, implementationState: "registered", newAssignmentCapable: true,
+    routeId: "latin_root_word_lab", routeVersion: "v1", supportedMicroSkillKeys: ["D4_MOR_ROOTS_COMMON_GREEK_ROOTS","D4_MOR_ROOTS_COMMON_LATIN_ROOTS"],
+    // Retain Greek recipe compatibility for saved shared-engine lessons.
+    routeOwnership: { kind: "declared_micro_skills", microSkillKeys: ["D4_MOR_ROOTS_COMMON_LATIN_ROOTS"] }, implementationState: "registered", newAssignmentCapable: true,
     requiresAuthenticSelectableItem: true, payloadKind: "latin_root_lesson_v1", payloadVersions: [1],
     activationAuthority: "database_route_activation", wordSupportAuthority: "route_content", canonicalContentAuthority: "route_content",
     compatibilityScope: { kind: "declared_micro_skills" }, recipes: [{ recipeKey: "latin_root_word_lab", recipeVersion: "v1" }],
@@ -439,7 +440,9 @@ export function getCurriculumRouteOwnerForTaxonomy(input: {
           route.routeOwnership.skillClusterKeys.includes(input.skillClusterKey),
       );
     }
-    return route.supportedMicroSkillKeys.includes(input.microSkillKey);
+    return (route.routeOwnership.kind === "declared_micro_skills"
+      ? route.routeOwnership.microSkillKeys ?? route.supportedMicroSkillKeys
+      : route.supportedMicroSkillKeys).includes(input.microSkillKey);
   });
   if (matches.length > 1) {
     throw new Error(
@@ -462,6 +465,8 @@ export function getNewAssignmentCurriculumRouteForMicroSkill(
       route.implementationState === "registered" &&
       route.newAssignmentCapable &&
       route.compatibilityScope.kind !== "generic_composer_fallback" &&
+      (route.routeOwnership.kind !== "declared_micro_skills" ||
+        (route.routeOwnership.microSkillKeys ?? route.supportedMicroSkillKeys).includes(microSkillKey)) &&
       route.supportedMicroSkillKeys.includes(microSkillKey),
   );
   if (matches.length > 1) {
