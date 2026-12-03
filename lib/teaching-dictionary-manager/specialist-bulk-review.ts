@@ -77,12 +77,15 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
   let blockedNote = "Review the word and publish the lesson content from its Micro-skills section.";
   if (routeId === "dynamic_prefix_word_lab") {
     const child = "00000000-0000-4000-8000-000000000001";
+    const assignedRead = loadTeachingDictionaryEvidenceAuthorityForSkill(db, environment, skill);
     const [ready, profile, assigned, pending, stagedWords] = await Promise.all([
       loadDynamicPrefixProfiles(db, child, { microSkillKeys: [skill], allowStagingProfiles: environment === "staging" }),
       db.from("canonical_teaching_dictionary_prefix_profiles").select("canonical_teaching_dictionary_prefix_members(canonical_word_id,row_status,assignment_eligible,source_metadata,canonical_teaching_dictionary_words(display_word))")
         .eq("micro_skill_key", skill).eq("row_status", "active").maybeSingle(),
-      loadTeachingDictionaryEvidenceAuthorityForSkill(db, environment, skill),
-      prefixWorkbookEnabled(skill) ? loadPendingPrefixWorkbookQueue(db, skill) : [],
+      assignedRead,
+      prefixWorkbookEnabled(skill) ? assignedRead.then(assigned => loadPendingPrefixWorkbookQueue(db, skill, {
+        assignedWordIds: assigned.map(row => row.canonicalWordId), requests,
+      })) : [],
       canonicalPrefixRevalidationEnabled(skill) ? loadStagedPrefixReviewWords(db, skill) : [],
     ]);
     prefixQueue = pending;
