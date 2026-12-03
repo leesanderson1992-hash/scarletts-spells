@@ -1,3 +1,4 @@
+import { PrefixPublishPanel } from "./prefix-publish-panel";
 import { compoundReviewStatusGroups } from "@/lib/teaching-dictionary-manager/compound-review-status";
 import { CompoundPublishPanel } from "./compound-publish-panel";
 import {rootWorkflow} from "@/lib/teaching-dictionary-manager/root-workflow";
@@ -42,7 +43,7 @@ import { writtenSyllableBlockers } from "@/lib/teaching-dictionary-manager/autho
 import { DICTIONARY_BANDS } from "@/lib/teaching-dictionary-manager/contracts";
 import { NEGATIVE_PREFIX_SKILL, prefixMeaningFromParts, prefixWorkbookChoice, prefixWorkbookEnabled, prefixWorkbookFieldLabel, PREFIX_PUBLISH_BATCH_SIZE } from "@/lib/teaching-dictionary-manager/prefix-workbook";
 import { loadPendingPrefixWorkbookQueue } from "@/lib/teaching-dictionary-manager/prefix-bulk-review";
-import { publishPrefixWorkbookWords, savePrefixWorkbookDetails } from "./prefix-actions";
+import { savePrefixWorkbookDetails } from "./prefix-actions";
 import { canonicalPrefixRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
 import { publishAbleIbleLesson } from "./able-ible-actions";
 import { chooseIngLessonMeaning, generateIngLesson, publishIngLesson } from "./actions";
@@ -96,7 +97,7 @@ export default async function LessonUpdates({ searchParams }: {
   const readySchwa = schwaQueue?.filter(row => !row.blockers.length && !row.published).slice(0, 200) ?? [];
   const blankWorkbookSkill = prefixSkill ?? (latinRoots || suffixPilot || comparativeSkill || compoundSkill || schwaSkill || isHomophoneReviewSkill(selected) ? selected : null);
   const prefixQueue = prefixSkill && view === "preview" && specialist
-    ? await loadPendingPrefixWorkbookQueue(db, prefixSkill) : null;
+    ? "prefixQueue" in specialist ? specialist.prefixQueue : await loadPendingPrefixWorkbookQueue(db, prefixSkill) : null;
   const readyPrefixRows = prefixQueue?.filter(row => !row.blockers.length).slice(0, PREFIX_PUBLISH_BATCH_SIZE) ?? [];
   const draftWordIds = new Set([...(schwaQueue?.map(row => row.wordId) ?? []),...(prefixQueue?.map(row => row.wordId) ?? []), ...(compoundQueue?.map(row => row.wordId) ?? [])]);
   const homophoneRelease = homophoneCanonicalPublishingEnabled(selected) && view === "preview"
@@ -316,14 +317,7 @@ export default async function LessonUpdates({ searchParams }: {
             </div>
           </>}
         </form>)}
-        {readyPrefixRows.length > 0 && <form action={publishPrefixWorkbookWords}>
-          <input type="hidden" name="skill" value={prefixSkill} />
-          {readyPrefixRows.map(row => <div key={row.id} hidden>
-            <input type="hidden" name="word_id" value={row.wordId} />
-            <input type="hidden" name="draft_id" value={row.id} />
-          </div>)}
-          <ActionSubmitButton className={button} pendingLabel="Publishing words…">Publish {readyPrefixRows.length} ready {readyPrefixRows.length === 1 ? "word" : "words"}</ActionSubmitButton>
-        </form>}
+        <PrefixPublishPanel key={prefixSkill} skill={prefixSkill} wordIds={readyPrefixRows.map(row => row.wordId)} draftIds={readyPrefixRows.map(row => row.id)} />
       </>}
       {comparative && <section className="space-y-3">
         <h3 className="text-lg font-semibold">Review complete adjective sets</h3>

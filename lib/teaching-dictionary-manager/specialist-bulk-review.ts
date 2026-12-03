@@ -1,3 +1,4 @@
+import { loadStagedPrefixReviewWords } from "./prefix-staged-review";
 import {canonicalPrefixReviewMessages} from "./prefix-review-status";
 import {loadRootBulkReview} from "./root-bulk-workflow";
 import {isRootReviewSkill} from "./latin-root-review";
@@ -57,7 +58,12 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
     };
   }
   const [[lesson], requests] = await Promise.all([
-    loadLessonReadiness({ routeId, microSkillKey: skill }), loadLessonReviewRequests(db, skill),
+    // Canonical prefix status needs the native pool and editorial queue, not
+    // a complete compiler preflight. The publishing job performs that check.
+    routeId === "dynamic_prefix_word_lab" && prefixWorkbookEnabled(skill) && canonicalPrefixRevalidationEnabled(skill)
+      ? Promise.resolve([{ words: [], title: prefixWorkbooks[skill].title, activationEnabled: false }])
+      : loadLessonReadiness({ routeId, microSkillKey: skill }),
+    loadLessonReviewRequests(db, skill),
   ]);
   if (!lesson) throw new Error("The lesson could not be loaded.");
   const current: PoolWord[] = [];
@@ -66,17 +72,21 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
   const comparativeNotes = new Map<string, string>();
   const pendingPrefixNotes = new Map<string, string>();
   const pendingPrefixBlockers = new Map<string, string[]>();
+  let prefixQueue: Awaited<ReturnType<typeof loadPendingPrefixWorkbookQueue>> | undefined;
   let publishedPrefixPayloads = new Map<string, WordDraftPayload>();
   let blockedNote = "Review the word and publish the lesson content from its Micro-skills section.";
   if (routeId === "dynamic_prefix_word_lab") {
     const child = "00000000-0000-4000-8000-000000000001";
-    const [ready, profile, assigned, pending] = await Promise.all([
+    const [ready, profile, assigned, pending, stagedWords] = await Promise.all([
       loadDynamicPrefixProfiles(db, child, { microSkillKeys: [skill], allowStagingProfiles: environment === "staging" }),
       db.from("canonical_teaching_dictionary_prefix_profiles").select("canonical_teaching_dictionary_prefix_members(canonical_word_id,row_status,assignment_eligible,source_metadata,canonical_teaching_dictionary_words(display_word))")
         .eq("micro_skill_key", skill).eq("row_status", "active").maybeSingle(),
       loadTeachingDictionaryEvidenceAuthorityForSkill(db, environment, skill),
       prefixWorkbookEnabled(skill) ? loadPendingPrefixWorkbookQueue(db, skill) : [],
+      canonicalPrefixRevalidationEnabled(skill) ? loadStagedPrefixReviewWords(db, skill) : [],
     ]);
+    prefixQueue = pending;
+    for (const word of stagedWords) words.set(word.id, word.display_word);
     if (profile.error) throw new Error("Could not load the older prefix members.");
     // Assignment does not require a runtime member yet. Keep those words in
     // review until their canonical facts and lesson publication are complete.
@@ -191,7 +201,7 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
     wordId: row.id, displayWord: row.word, sourceSenseReviewedAt: "", analyses: [],
     senseSet: { pronunciations: [], senses: [{ id: "review", definition: "", partOfSpeech: "", pronunciationId: null }] },
   })) : [];
-  return { current, rows, bundles, title: prefixWorkbookEnabled(skill) ? prefixWorkbooks[skill].title : lesson.title, routeId, skill };
+  return { current, rows, bundles, prefixQueue, title: prefixWorkbookEnabled(skill) ? prefixWorkbooks[skill].title : lesson.title, routeId, skill };
 }
 
 export function prefixReviewIssues(bundle: MultiSenseCsvBundle | undefined,
