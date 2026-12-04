@@ -10,5 +10,6 @@ export function canonicalLessonRevalidationEnabled() {
 export function canonicalPrefixRevalidationEnabled(skill: string) {
   return canonicalLessonRevalidationEnabled() && [
     "D4_MOR_PREFIXES_UN", "D4_MOR_PREFIXES_IN_IM_IL_IR", "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+    "D4_MOR_PREFIXES_RE_PRE",
   ].includes(skill);
 }

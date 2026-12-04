@@ -313,12 +313,12 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
       profile.intro_content = { ...intro, validChoiceAudit: [...previous, audit] };
     }
   }
-  const canonicalWordIds = [...new Set(typedProfileRows.flatMap(
-    (row) => (row.canonical_teaching_dictionary_prefix_members ?? [])
-      .map((member) => member.canonical_word_id),
-  ))];
-  const { data: metadataRows, error: metadataError } = canonicalWordIds.length
-    ? await client.from("canonical_teaching_dictionary_word_metadata").select("canonical_word_id,syllables,phoneme_hint,stress_pattern,has_schwa,morphemes,morphology_notes,row_status,review_status").in("canonical_word_id", canonicalWordIds).eq("row_status", "active").eq("review_status", "approved_for_first_exposure")
+  // Published canonical profiles never need mutable metadata or dictation copies.
+  const legacyFactWordIds = [...new Set(typedProfileRows.filter(row =>
+    options.includeLegacyCompilerWitnesses || !canonicalPrefixRevalidationEnabled(row.micro_skill_key))
+    .flatMap(row => (row.canonical_teaching_dictionary_prefix_members ?? []).map(member => member.canonical_word_id)))];
+  const { data: metadataRows, error: metadataError } = legacyFactWordIds.length
+    ? await client.from("canonical_teaching_dictionary_word_metadata").select("canonical_word_id,syllables,phoneme_hint,stress_pattern,has_schwa,morphemes,morphology_notes,row_status,review_status").in("canonical_word_id", legacyFactWordIds).eq("row_status", "active").eq("review_status", "approved_for_first_exposure")
     : { data: [], error: null };
   if (metadataError) throw new Error(`loadDynamicPrefixProfiles: ${metadataError.message}`);
   const typedMetadataRows = (metadataRows ?? []) as unknown as DictionaryMetadata[];
@@ -328,7 +328,7 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
   for (const candidate of options.candidateMembers ?? []) if (candidate.dictionary) metadataByCanonicalWordId.set(candidate.canonicalWordId, {
     canonical_word_id: candidate.canonicalWordId, ...candidate.dictionary.metadata, row_status: "active", review_status: "approved_for_first_exposure",
   });
-  const pool = await loadDictationPool(client, canonicalWordIds, options.dictationSeed ?? `${childId}:${new Date().toISOString().slice(0,10)}`, options.candidateMembers);
+  const pool = await loadDictationPool(client, legacyFactWordIds, options.dictationSeed ?? `${childId}:${new Date().toISOString().slice(0,10)}`, options.candidateMembers);
   const profiles: DynamicPrefixProfile[] = [];
   for (const source of typedProfileRows) {
     const mapping = getSharedAffixProfileMapping(source.micro_skill_key);
@@ -403,14 +403,19 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
     const unStaging = ingReviewEnvironment() === "staging" && source.micro_skill_key === "D4_MOR_PREFIXES_UN";
     // Re-publishing a word appends its new, validated choice audit to the profile.
     // Use the latest audit for each word still eligible for this lesson.
-    const publishedIntroduction = source.micro_skill_key === "D4_MOR_PREFIXES_UN" && frozen !== null && introduction
+    const publishedIntroduction = ["D4_MOR_PREFIXES_UN", "D4_MOR_PREFIXES_RE_PRE"].includes(source.micro_skill_key) && frozen !== null && introduction
       ? canonicalPrefixExamples(introduction, [...words.values()]) : introduction;
     const currentIntroduction = (unStaging || frozen !== null) && publishedIntroduction?.validChoiceAudit ? { ...publishedIntroduction,
       validChoiceAudit: [...new Map(publishedIntroduction.validChoiceAudit
         .filter(entry => eligibleNames.has(entry.word)).map(entry => [entry.word, entry])).values()] } : publishedIntroduction;
-    const pedagogy = pedagogyFromIntroduction(currentIntroduction, source.micro_skill_key, mapping.forms, source.prefix_choices, wordNamesByForm);
+    // Build-choice feedback can display examples too. Use the same published
+    // words as the lesson cards; other-prefix distractors carry no word example.
+    const publishedChoices = source.micro_skill_key === "D4_MOR_PREFIXES_RE_PRE" && frozen !== null
+      ? canonicalPrefixExamples({ teachingCards: source.prefix_choices }, [...words.values()]).teachingCards
+      : source.prefix_choices;
+    const pedagogy = pedagogyFromIntroduction(currentIntroduction, source.micro_skill_key, mapping.forms, publishedChoices, wordNamesByForm);
     if (pedagogy === null) continue;
-    profiles.push({ microSkillKey: source.micro_skill_key, productionEnabled: source.production_enabled === true || options.allowStagingProfiles === true, prefixLabel: source.prefix_label, prefixText: source.prefix_text, prefixMeaning: source.prefix_meaning, meaningBins: source.meaning_bins, wordsByCanonicalId: words, transferCanonicalWordIds: [...words.keys()], prefixChoices: source.prefix_choices, reflection: { promptKey: source.reflection_prompt_key, promptText: source.reflection_prompt_text }, introduction: currentIntroduction ? { title: currentIntroduction.title, paragraphs: currentIntroduction.paragraphs, examples: currentIntroduction.examples } : undefined, ...(pedagogy ? { pedagogy } : {}), governance: { profileId: source.id, importBatchId: source.import_batch_id, sourceRowHash: source.source_row_hash } });
+    profiles.push({ microSkillKey: source.micro_skill_key, productionEnabled: source.production_enabled === true || options.allowStagingProfiles === true, prefixLabel: source.prefix_label, prefixText: source.prefix_text, prefixMeaning: source.prefix_meaning, meaningBins: source.meaning_bins, wordsByCanonicalId: words, transferCanonicalWordIds: [...words.keys()], prefixChoices: publishedChoices, reflection: { promptKey: source.reflection_prompt_key, promptText: source.reflection_prompt_text }, introduction: currentIntroduction ? { title: currentIntroduction.title, paragraphs: currentIntroduction.paragraphs, examples: currentIntroduction.examples } : undefined, ...(pedagogy ? { pedagogy } : {}), governance: { profileId: source.id, importBatchId: source.import_batch_id, sourceRowHash: source.source_row_hash } });
   }
   const typedItemRows = (itemRows ?? []) as unknown as LearningItemRow[];
   return {
