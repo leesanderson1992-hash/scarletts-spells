@@ -1,3 +1,4 @@
+import { joinedPartSurface } from "./part-surface";
 import { extractAuthoredTargetToken } from "./payload";
 import {
   DYNAMIC_PREFIX_WORD_LAB_CONTENT_VERSION,
@@ -44,7 +45,7 @@ export function compileDynamicPrefixWordLabPayloadLegacy(
       || !word.derivedMeaning
       || word.parts.length < 2
       || word.joins.length !== word.parts.length - 1
-      || word.parts.map((part) => part.text).join("") !== word.displayWord
+      || joinedPartSurface(word.parts, word.joins) !== word.displayWord
       || word.splitPoints.length !== 1
       || !Number.isInteger(word.splitPoints[0])
       || word.splitPoints[0] <= 0

@@ -1,3 +1,4 @@
+import { prefixTeachingBoundary } from "./part-surface";
 import { loadPublishedAffixFacts } from "@/lib/teaching-dictionary-manager/able-ible-published-facts";
 import { ingReviewEnvironment } from "@/lib/teaching-dictionary-manager/ing-staging-scope";
 import { loadDictationPool } from "@/lib/teaching-dictionary-manager/dictation-pool";
@@ -384,12 +385,11 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
         && typeof metadata.has_schwa === "boolean" && metadata.morphemes && metadata.morphology_notes !== null,
       );
       if (!member.assignment_eligible || member.row_status !== "active" || member.review_status !== "approved_for_first_exposure" || word?.row_status !== "active" || word?.review_status !== "approved_for_first_exposure" || !dictation || !dictation.audio_text || dictation.audio_text !== dictation.dictation_sentence || !metadataReady || !member.base_word || !member.base_meaning || !member.child_friendly_meaning || !member.meaning_bin_key || readyParts.length !== (teachingParts?.length ?? -1) || readyJoins.length !== (teachingJoins?.length ?? -1)) { safe = false; break; }
-      const cleaverSplitPoints = readyParts.filter((part) => part.kind === "prefix").map((part) => part.displayRange.end).filter((point) => point > 0 && point < word.display_word.length);
-      if (cleaverSplitPoints.length !== 1 || readyParts.map((part) => part.surfaceText).join("") !== word.display_word) { safe = false; break; }
-      const prefixPart = readyParts.find((part) => part.kind === "prefix");
+      const prefixPart = readyParts[0];
       const prefixText = publishedFacts?.prefixText ?? member.prefix_variant ?? prefixPart?.surfaceText;
-      const teachingBuildText = readyParts.filter((part) => part.kind !== "prefix").map((part) => part.surfaceText).join("");
-      if (!prefixText || !teachingBuildText || `${prefixText}${teachingBuildText}` !== word.display_word) { safe = false; break; }
+      const boundary = prefixTeachingBoundary(readyParts, readyJoins, word.display_word, prefixText ?? "");
+      if (!boundary) { safe = false; break; }
+      const { splitPoints: cleaverSplitPoints, teachingBuildText } = boundary;
       const base = facts ? readyParts.find(part => part.kind === "base" || part.kind === "root") : null;
       const meaningBin = prefixRuntimeMeaningBin(source.micro_skill_key, source.meaning_bins, prefixText, publishedFacts?.meaningBin ?? member.meaning_bin_key);
       words.set(member.canonical_word_id, { canonicalWordId: member.canonical_word_id, displayWord: word.display_word, audioText: dictation.audio_text, baseWord: publishedFacts?.baseWord ?? base?.sourceText ?? member.base_word, teachingBuildText, baseMeaning: publishedFacts?.baseMeaning ?? base?.gloss ?? member.base_meaning, derivedMeaning: facts?.sense.meaning ?? member.child_friendly_meaning, effect: meaningBin, parts: readyParts.map((part) => ({ id: part.id, text: part.surfaceText, sourceText: part.sourceText, role: part.kind as MorphologyPartRole, gloss: part.gloss || undefined, start: part.displayRange.start, end: part.displayRange.end })), joins: readyJoins.map((join) => ({ afterPartId: join.afterPartId, beforePartId: join.beforePartId, joinType: join.joinType })), splitPoints: cleaverSplitPoints, dictationSentence: dictation.dictation_sentence, dictationTargetTokenIndex: dictation.dictation_target_token_index, prefixText, prefixLabel: `${prefixText}-`, prefixMeaning: prefixPart?.gloss || undefined, approvedTransfer: true, governance: { memberId: member.id, memberSourceRowHash: member.source_row_hash, dictionaryWordSourceRowHash: word.source_row_hash, dictationId: dictation.id, dictationSourceRowHash: dictation.source_row_hash } });

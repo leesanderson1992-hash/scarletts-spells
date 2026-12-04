@@ -1,3 +1,4 @@
+import { joinedPartSurface } from "./part-surface";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import { extractAuthoredTargetToken } from "./payload";
 import {
@@ -180,8 +181,8 @@ function validateWord(
     : word.teachingSurfaceText.length;
   if (
     expected !== word.displayWord
-    || word.parts.map((part) => part.text).join("") !== word.displayWord
-    || word.morphology.parts.map((part) => part.text).join("") !== word.displayWord
+    || joinedPartSurface(word.parts, word.joins) !== word.displayWord
+    || joinedPartSurface(word.morphology.parts, word.morphology.joins) !== word.displayWord
     || word.splitPoints.length !== 1
     || word.splitPoints[0] !== expectedSplit
     || expectedSplit <= 0

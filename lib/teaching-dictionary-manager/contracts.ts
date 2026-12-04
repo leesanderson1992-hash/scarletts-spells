@@ -1,3 +1,4 @@
+import { joinedPartSurface } from "@/lib/adle/morphology/part-surface";
 import { isRootReviewSkill, rootWorkflow } from "./root-workflow";
 import { canonicalStructureBlockers, dictationVariantBlockers, dictationVariants, generatedWordSum, targetOccurrences, writtenSyllableBlockers, type DictationVariant, type ReviewedTransformation } from "./authoring";
 import { ADLE_CURRICULUM_ROUTE_REGISTRY } from "@/lib/adle/curriculum-readiness/route-registry";
@@ -472,8 +473,7 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
     }
     if (!route.content.choiceAudit || typeof route.content.choiceAudit !== "object") blockers.push("Add a reviewed prefix-choice audit for this word.");
     if (Array.isArray(route.content.teachingSplitParts) && route.content.teachingSplitParts.length) {
-      const surface = route.content.teachingSplitParts.map((part) => part && typeof part === "object"
-        ? String((part as Record<string, unknown>).surfaceText ?? (part as Record<string, unknown>).text ?? "") : "").join("");
+      const surface = joinedPartSurface(route.content.teachingSplitParts, route.content.teachingSplitJoins);
       if (surface !== payload.displayWord) blockers.push("Teaching parts must spell the word.");
       if (Array.isArray(route.content.teachingSplitJoins)
         && route.content.teachingSplitJoins.length !== route.content.teachingSplitParts.length - 1)
