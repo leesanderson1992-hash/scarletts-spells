@@ -73,9 +73,20 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
       navigate(() => router.push(`?${query}`, { scroll: false }));
     }
   }
+  const skippedReviews = result.workbookSummary?.notImportedWords?.filter(word => word.needsSelection) ?? [];
+  const leftOut = result.workbookSummary?.notImportedWords?.filter(word => !word.needsSelection) ?? [];
   const results = showResult && result.words !== undefined && <div role="status" className="space-y-2">
-    {result.workbookSummary && <p><strong>{result.workbookSummary.fileName}</strong> · {result.workbookSummary.selectedMeanings} Yes selections · {result.workbookSummary.selectedWords} words selected</p>}
+    {result.workbookSummary && <p><strong>{result.workbookSummary.fileName}</strong> · {result.workbookSummary.meaningRows} meaning rows · {result.workbookSummary.selectedMeanings} Yes selections · {result.workbookSummary.selectedWords} words selected</p>}
     <p>{result.words} saved · {result.approved} newly approved · {result.alreadyApproved} already approved</p>
+    {skippedReviews.length > 0 && <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3">
+      <p className="font-semibold">{skippedReviews.length} {skippedReviews.length === 1 ? "word was" : "words were"} not imported</p>
+      <p>These words are still marked Review or blank under Use in lesson. Their facts were not saved from this file.
+        Choose Yes for the meaning you want to import, or No to leave the word out, then upload again.</p>
+      <ul className="mt-2 list-disc pl-5">{skippedReviews.map(word => <li key={word.word}>
+        <strong>{word.word}</strong> · Workbook {word.rows.length === 1 ? "row" : "rows"} {word.rows.join(", ")}
+      </li>)}</ul>
+    </div>}
+    {leftOut.length > 0 && <p>{leftOut.length} {leftOut.length === 1 ? "word marked No was" : "words marked No were"} left unchanged.</p>}
     {Boolean(result.conflicts?.length) && <details className="rounded-lg border border-amber-300 bg-amber-50 p-3" open>
       <summary className="font-semibold">Conflicts resolved using your workbook</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5">{result.conflicts?.map(item => <li key={item.wordId}>
@@ -173,7 +184,7 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
               setFileChanged(true);
             }} className="rounded-lg border border-[var(--border)] p-2" />
           </label>
-          <button disabled={pending || uploaded} className={actionClass}>{pending ? "Checking workbook…" : uploaded ? "Uploaded" : "Check workbook"}</button>
+          <button disabled={pending || uploaded && !skippedReviews.length} className={actionClass}>{pending ? "Checking workbook…" : uploaded && !skippedReviews.length ? "Selected words saved" : uploaded ? "Check workbook again" : "Check workbook"}</button>
         </form>
         {pending && <p role="status">Checking {fileName || "the workbook"} and saving reviewed facts. Please wait for the result.</p>}
         {showResult && result.error && <p role="alert" className="text-rose-800">{result.error} Your file is still selected; correct it or retry.</p>}

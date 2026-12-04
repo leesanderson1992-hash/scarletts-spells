@@ -39,7 +39,7 @@ export async function SavedFamilyReviews({ db, environment, skill }: {
       baseMeaning: row.expected_meaning, senseId: row.sense_id, componentPartId: row.component_part_id, detail: row.detail };
   });
   return <div className="space-y-4">
-    <p>Your reviews are saved. Assign an existing family or create a free-base family here. Approved word-page changes update this queue automatically; publishing remains your decision.</p>
+    <p>The word reviews listed below are saved. Assign an existing family or create a free-base family here. Approved word-page changes update this queue automatically; publishing remains your decision.</p>
     <SavedFamilyReviewRefresh skill={skill} pending={pending.length > 0}
       signature={JSON.stringify(rows.map(({ id, status, detail, updated_at }) => ({ id, status, detail, updated_at })))} />
     <h3 className="font-semibold">Needs family assignment ({pending.length})</h3>

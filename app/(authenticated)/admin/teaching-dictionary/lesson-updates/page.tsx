@@ -105,6 +105,7 @@ export default async function LessonUpdates({ searchParams }: {
   const prefixQueue = prefixSkill && view === "preview" && specialist
     ? "prefixQueue" in specialist ? specialist.prefixQueue : await loadPendingPrefixWorkbookQueue(db, prefixSkill) : null;
   const readyPrefixRows = prefixQueue?.filter(row => !row.blockers.length).slice(0, PREFIX_PUBLISH_BATCH_SIZE) ?? [];
+  const readyPrefixIds = new Set(prefixQueue?.filter(row => !row.blockers.length).map(row => row.wordId) ?? []);
   const draftWordIds = new Set([...(schwaQueue?.map(row => row.wordId) ?? []),...(prefixQueue?.map(row => row.wordId) ?? []), ...(compoundQueue?.map(row => row.wordId) ?? [])]);
   const homophoneRelease = homophoneCanonicalPublishingEnabled(selected) && view === "preview"
     ? await loadCanonicalHomophonePreview(db, selected) : null;
@@ -220,7 +221,7 @@ export default async function LessonUpdates({ searchParams }: {
           </form>}
         </>}
       </div>}
-      {latinGroups ? <LatinRootReviewGroups groups={latinGroups} skill={selected} /> : <p>{new Set([...specialist.current.map(word => word.canonicalWordId), ...specialist.rows.map(word => word.id)]).size} words in this flow · {specialist.current.length} Active in ADLE · {compoundGroups ? `${compoundGroups.ready.length} ready to publish · ${compoundGroups.needsInformation.length} need information` : `${specialist.rows.length} need information`}</p>}
+      {latinGroups ? <LatinRootReviewGroups groups={latinGroups} skill={selected} /> : <p>{new Set([...specialist.current.map(word => word.canonicalWordId), ...specialist.rows.map(word => word.id)]).size} words in this flow · {specialist.current.length} Active in ADLE · {compoundGroups ? `${compoundGroups.ready.length} ready to publish · ${compoundGroups.needsInformation.length} need information` : prefixQueue ? `${readyPrefixIds.size} ready to publish · ${specialist.rows.filter(row => !readyPrefixIds.has(row.id)).length} need information` : `${specialist.rows.length} need information`}</p>}
       {compoundGroups && compoundGroups.needsInformation.length > 0 && <details className="rounded-lg border p-3" open>
         <summary className="cursor-pointer font-semibold">Needs information ({compoundGroups.needsInformation.length})</summary>
         <ul className="divide-y">{compoundGroups.needsInformation.map(row => <li key={row.id} className="py-2">

@@ -48,7 +48,8 @@ type ImportIssue = { word: string; rows: number[]; wordId?: string; reason: stri
 type LessonResult = { word: string; wordId: string; meaning: string; skillKey: string;
   approval: "Approved" | "Already approved" | "Needs review" | "Ready to publish"; release?: string; routeId?: string; draftId?: string };
 export type MultiSenseImportState = {
-  workbookSummary?: { fileName: string; meaningRows: number; selectedMeanings: number; selectedWords: number };
+  workbookSummary?: { fileName: string; meaningRows: number; selectedMeanings: number; selectedWords: number;
+    notImportedWords?: { word: string; rows: number[]; needsSelection: boolean }[] };
   lessons?: LessonResult[];
   familyTasks?: WorkbookFamilyTask[];
   conflicts?: ImportIssue[];
@@ -272,6 +273,7 @@ export async function importReviewedMultiSenseCsv(
             lesson.draftId = await stagePrefixWorkbookDraft(db, actor.id, { ...bundle, wordId }, skillKey, analysis.senseId, prefixMeaning, details);
             const label = prefixWorkbookChoice(skillKey, prefixMeaning)?.label;
             const [row] = await loadPrefixWorkbookQueue(db, skillKey, [wordId]);
+            lesson.approval = row && !row.blockers.length ? "Ready to publish" : "Needs review";
             lesson.release = row && !row.blockers.length ? `Ready to publish · ${label}` : `Complete missing facts in Preview · ${label}`;
           } catch (error) {
             report(error instanceof Error ? error.message : "Could not save the prefix lesson draft.");

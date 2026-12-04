@@ -592,7 +592,10 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   if (hasPrefixChoice) for (const row of requestedRows)
     prefixMeanings.set(Number(row.workbook_row), row[prefixMeaningKey]);
   return { dictionaryDivisions, reviewSummary: { meaningRows: [...groups.values()].reduce((count, rows) => count + rows.length, 0),
-    selectedMeanings: requestedRows.length, selectedWords: selected.length },
+    selectedMeanings: requestedRows.length, selectedWords: selected.length,
+    notImportedWords: [...groups.values()].filter(group => !group.some(row => row.use_in_lesson === "Yes"))
+      .map(group => ({ word: group[0].display_word, rows: group.map(row => Number(row.workbook_row)),
+        needsSelection: group.some(row => row.use_in_lesson !== "No") })) },
     schwaFacts: new Map(requestedRows.map(row => [Number(row.workbook_row), Object.fromEntries([...SCHWA_WORKBOOK_FIELDS, ...SCHWA_SYLLABLE_FIELDS.filter(key => !legacySchwa || row[key] !== undefined)].map(key => [key, row[key] ?? ""])) as SchwaWorkbookFacts])), compoundFacts, prefixMeanings, suffixFacts: new Map(requestedRows.map(row => [Number(row.workbook_row),
     { age_band: row.age_band ?? "", frequency_band: row.frequency_band ?? "", complexity_band: row.complexity_band ?? "", has_schwa: row.has_schwa ?? "" } satisfies SuffixWorkbookFacts])), csv, rowNumbers: records.map(row => Number(row.workbook_row)), pendingFamilies };
 }
