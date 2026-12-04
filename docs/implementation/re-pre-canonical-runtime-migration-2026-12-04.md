@@ -4,7 +4,7 @@ Objective: every word fact used by the re-/pre- ADLE lesson comes from the appro
 
 ## Scope and implementation
 
-Enable D4_MOR_PREFIXES_RE_PRE in the existing canonical prefix revalidation scope. Read meanings, parts/glosses, base/root facts, prefix groups and dictation from loadPublishedPrefixRuntimeFacts. Preserve existing sense-binding, published-version, rollback, association, member-consistency and deassignment checks. Reuse shared typed adapters and importer/publisher.
+Enable D4_MOR_PREFIXES_RE_PRE in the existing canonical prefix revalidation scope. Read meanings, parts/glosses, base/root facts, prefix groups and dictation from loadPublishedPrefixRuntimeFacts. For re-/pre-, parts and base/root facts are extracted directly from the approved canonicalMorphology block; route fields supply only a validated prefix/group decision. Preserve existing sense-binding, published-version, rollback, association, member-consistency and deassignment checks. Reuse shared typed adapters and importer/publisher.
 
 Introductory cards, introductory examples and build-choice feedback examples now resolve against this same published pool. An unrelated distractor affix retains curriculum rules but has no copied word example. Canonical profiles no longer query mutable metadata or dictation heads; legacy compiler witnesses retain their existing preparation path.
 
@@ -26,7 +26,7 @@ The initial Production audit found 32 native members, with 28 linked published c
 ## Verification
 
 - 32 Production words checked as both target and practice: 64 compilations in shared_authoritative mode. All activity facts and examples equal their immutable published canonical payloads.
-- Stale mutable metadata, sentence copies and profile/build examples injected through a read-only test client cannot override published facts.
+- Stale mutable metadata, sentence copies and profile/build examples injected through a read-only test client cannot override published facts. Matching poisoned route/member parts and base meanings also cannot override canonical morphology.
 - Wrong teaching sense, missing publication and explicit deassignment each reject the affected word.
 - Single-skill runtime loading measured at 11 batched requests and approximately 253 KB for 32 words; no mutable metadata or dictation-head query.
 - Staging workbook: existing rewash and genuinely new disposable rewashed/prewashed fixtures imported through the actual shared workbook action. New words linked to the existing approved wash family. Only the selected new fixtures were published; unrelated pending review was preserved.

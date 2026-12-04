@@ -1,3 +1,5 @@
+import {publishedRePreCanonicalProjection} from "../lib/teaching-dictionary-manager/published-prefix-runtime-facts";
+import {emptyMorphology, type WordDraftPayload} from "../lib/teaching-dictionary-manager/contracts";
 import assert from 'node:assert/strict';
 import {canonicalPrefixRevalidationEnabled} from '../lib/teaching-dictionary-manager/lesson-revalidation-scope';
 import {canonicalPrefixExamples} from '../lib/adle/morphology/canonical-prefix-examples';
@@ -17,5 +19,12 @@ const choices=canonicalPrefixExamples({teachingCards:[...intro.teachingCards,{te
 assert.equal(choices[0].example?.meaning,published[0].derivedMeaning);
 assert.equal(choices[1].example?.meaning,published[1].derivedMeaning);
 assert.equal(choices[2].example,undefined,'Distractor feedback cannot leak unrelated copied word facts');
+
+const canonicalParts=[{id:'re',kind:'prefix',sourceText:'re',surfaceText:'re',gloss:'again or back',displayRange:{start:0,end:2}},{id:'build',kind:'base',sourceText:'build',surfaceText:'build',gloss:'Approved published base meaning.',displayRange:{start:2,end:7}}];
+const payload={displayWord:'rebuild',canonicalMorphology:{...emptyMorphology(),analysisStatus:'approved',parts:canonicalParts,joins:[{afterPartId:'re',beforePartId:'build',joinType:'none'}]},routeContents:[{routeId:'dynamic_prefix_word_lab',routeVersion:'v2',microSkillKey:'D4_MOR_PREFIXES_RE_PRE',wordMeaning:'Ignored copied whole-word definition.',wordSum:'re + build → rebuild',content:{prefixVariant:'re',meaningBinKey:'again_back',baseWord:'wrong copy',baseMeaning:'wrong copied base meaning',teachingSplitParts:[],teachingSplitJoins:[]}}]} as WordDraftPayload;
+const projection=publishedRePreCanonicalProjection(payload);assert(projection);
+assert.deepEqual(projection.parts,canonicalParts);assert.equal(projection.baseWord,'build');assert.equal(projection.baseMeaning,'Approved published base meaning.');
+const wrong=structuredClone(payload);wrong.routeContents[0].content.meaningBinKey='before';assert.equal(publishedRePreCanonicalProjection(wrong),null);
+const unreviewed=structuredClone(payload);unreviewed.canonicalMorphology.analysisStatus='unreviewed';assert.equal(publishedRePreCanonicalProjection(unreviewed),null);
 process.env.ADLE_CANONICAL_LESSON_REVALIDATION='disabled';assert(!canonicalPrefixRevalidationEnabled('D4_MOR_PREFIXES_RE_PRE'));
 console.log('PASS: re-/pre- cutover is scoped and gated; introductory cards and examples use only published canonical word facts without mutating curriculum rules.');
