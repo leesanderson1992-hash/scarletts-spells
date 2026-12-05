@@ -1,5 +1,4 @@
 "use server";
-import { saveReviewedSchwaDivisions } from "@/lib/teaching-dictionary-manager/schwa-syllable-authority";
 import { normaliseWordPronunciations } from "@/lib/teaching-dictionary-manager/pronunciation-authority";
 
 import { prefillDictionaryMeanings, singleMeaningSelection } from "@/lib/teaching-dictionary-manager/meaning-prefill";
@@ -591,7 +590,8 @@ async function performWorkspaceSave(form: FormData) {
         sense.dictationSentence?.trim() && !targetOccurrences(sense.dictationSentence, payload.displayWord)
           .includes(sense.dictationTargetTokenIndex ?? -1)))
         throw new Error("TEACHING_LESSON_SENSE_SENTENCE_INVALID");
-      const meaning = await db.rpc("review_teaching_dictionary_meaning_change", {
+      const meaning = await db.rpc(reviewSection === "pronunciation"
+        ? "review_teaching_dictionary_pronunciation_change" : "review_teaching_dictionary_meaning_change", {
         p_draft: result.data.id, p_actor: actor.id,
         p_expected_reviewed_at: value(form, "expected_sense_reviewed_at") || null,
         p_selected_sense_id: value(form, "selected_sense_id"),
@@ -599,7 +599,6 @@ async function performWorkspaceSave(form: FormData) {
       });
       if (meaning.error) throw new Error(meaning.error.message.match(/TEACHING_[A-Z_]+/)?.[0]
         ?? "TEACHING_SENSE_SET_SAVE_FAILED");
-      if (approveWritten) await saveReviewedSchwaDivisions(db, payload.displayWord, wordId, payload.writtenSyllableBreakdown!, actor.id);
       if (reviewSection === "pronunciation") {
         updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
         revalidatePath(`${PATH}/${wordId}`);

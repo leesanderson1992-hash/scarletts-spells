@@ -92,6 +92,18 @@ export async function stageAbleIbleWord(db: Db, actor: string, bundle: MultiSens
   const { semanticJson } = await import("@/lib/adle/inflection/semantic-json");
   let draftId = previous?.data?.id === existing.data?.draft_id &&
     semanticJson(previous?.data?.payload ?? null) === semanticJson(payload) ? existing.data?.draft_id : undefined;
+  if (draftId && existing.data?.id) {
+    const [review, current] = await Promise.all([
+      db.from("teaching_dictionary_route_content_reviews").select("dictionary_fingerprint")
+        .eq("content_version_id", existing.data.id).maybeSingle(),
+      db.rpc("teaching_dictionary_route_dictionary_fingerprint", { p_word: wordId }),
+    ]);
+    if (review.error || current.error || !current.data)
+      throw new Error("Could not verify the pending suffix review against current Dictionary facts.");
+    // A metadata repair can leave the same payload with a stale review receipt.
+    // Rebuild from approved facts instead of retrying an immutable old receipt.
+    if (review.data?.dictionary_fingerprint !== current.data) draftId = undefined;
+  }
   if (!draftId) {
     const draft = await db.from("teaching_dictionary_manager_drafts").insert({
       canonical_word_id: wordId, normalised_word: bundle.displayWord.toLowerCase(), dialect_code: "en-GB", payload,
