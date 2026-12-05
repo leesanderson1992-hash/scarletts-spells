@@ -24,6 +24,9 @@ exports.seed=async function(sql,source,actor){
   await sql.query('insert into teaching_dictionary_manager_publications(draft_id,canonical_word_id,published_by) values($1,$2,$3)',[draft,word.id,actor]);
  }
  for(const ss of source.teaching_dictionary_reviewed_sense_sets)await sql.query('insert into teaching_dictionary_reviewed_sense_sets(canonical_word_id,sense_set,reviewed_by,reviewed_at) values($1,$2,$3,$4) on conflict(canonical_word_id) do update set sense_set=excluded.sense_set,reviewed_by=excluded.reviewed_by,reviewed_at=excluded.reviewed_at',[ss.canonical_word_id,ss.sense_set,actor,ss.reviewed_at]);
+ for(const sentence of source.teaching_dictionary_reviewed_sense_sentences??[])await sql.query(
+  "insert into teaching_dictionary_reviewed_sense_sentences(canonical_word_id,sense_id,sentence,target_token_index,source_row_hash,reviewed_by,reviewed_at) values($1,$2,$3,$4,adle_generic_snapshot_json_sha256_v1(jsonb_build_object('senseId',$2::text,'sentence',$3::text,'targetTokenIndex',$4::int)),$5,$6) on conflict(canonical_word_id,sense_id,source_row_hash) do nothing",
+  [sentence.canonical_word_id,sentence.sense_id,sentence.sentence,sentence.target_token_index,actor,sentence.reviewed_at]);
  const modernIds=new Map();
  for(const m of source.teaching_dictionary_current_sense_morphology){const id=(await sql.query('select approve_teaching_dictionary_word_parts($1,$2,$3,$4,$5,$6,$7,$8) id',[randomUUID(),m.canonical_word_id,m.sense_id,JSON.stringify(m.morphology_parts),JSON.stringify(m.morphology_joins),JSON.stringify(m.morphology_transformations),m.word_sum,actor])).rows[0].id;modernIds.set(m.canonical_word_id+':'+m.sense_id,id);}
  for(const family of source.families){

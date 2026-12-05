@@ -22,13 +22,13 @@ try{
  await require('./helpers/completed-dictionary-staging/approved-facts-fixture.cjs').seed(sql,source,actor);
  const skill='D4_MOR_BASE_WORDS_IDENTIFY_BASE',names=['respectable','understandable','noticeable','possible'];
  const ids=Object.fromEntries(names.map(name=>[name,source.canonical_teaching_dictionary_words.find(w=>w.display_word===name).id]));
- const all=Object.values(ids),release=randomUUID();
+ const all=Object.values(ids),release=randomUUID(),heldId=randomUUID();
  await sql.query("insert into adle_reviewed_word_skill_releases(id,release_key,environment_key,candidate_manifest,reviewed_by,review_note) values($1,$2,'staging','{}',$3,'Disposable bulk Base publication proof')",[release,'disposable-base-bulk-'+release,actor]);
  for(const wordId of all)await sql.query("insert into adle_reviewed_word_skill_pairs(release_id,canonical_word_id,micro_skill_key,relationship_role,source_reference,licence_reference) values($1,$2,$3,'demonstrates','Disposable approved assigned word fixture','internal_authored')",[release,wordId,skill]);
  await sql.query("delete from teaching_dictionary_lesson_sense_bindings where environment_key='staging' and micro_skill_key=$1 and canonical_word_id=any($2)",[skill,all]);
  await sql.query("delete from teaching_dictionary_bulk_review_exclusions where environment_key='staging' and micro_skill_key=$1 and canonical_word_id=any($2)",[skill,all]);
  const load=()=>require('../lib/teaching-dictionary-manager/base-word-review').loadIdentifyBaseReview(db);
- const before=await load();for(const name of names.slice(0,3))assert(before.rows.some(r=>r.id===ids[name]&&r.choices.length===1),name+' must be ready');
+ const before=await load();for(const name of names.slice(0,3))assert(before.rows.some(r=>r.id===ids[name]&&r.choices.length===1),name+' must be ready: '+JSON.stringify(before.rows.find(r=>r.id===ids[name])));
  console.log('Existing approved words are ready before bulk publication');
  const selected=names.slice(0,2).map(name=>({wordId:ids[name],senseId:before.rows.find(r=>r.id===ids[name]).choices[0].id}));
  const signature=async()=>{const result={};for(const t of ['teaching_dictionary_reviewed_sense_sets','teaching_dictionary_sense_morphology_events','teaching_dictionary_sense_family_membership_events'])result[t]=(await sql.query("select md5(coalesce(string_agg(to_jsonb(t)::text,'' order by to_jsonb(t)::text),'')) h from "+t+' t where canonical_word_id=any($1)',[source.canonical_teaching_dictionary_words.map(w=>w.id)])).rows[0].h;return result;};
@@ -39,8 +39,8 @@ try{
  access={status:'forbidden'};assert.equal((await post(request(selected))).status,403);
  access={status:'authorized',user:{id:actor}};
  assert.equal((await post(request(Array.from({length:26},()=>selected[0])))).status,400);
- const response=await post(request([...selected,{wordId:ids.possible,senseId:'not-a-derived-word'}]));assert.equal(response.status,200);
- const published=await response.json();assert.deepEqual(published.publishedWordIds.sort(),selected.map(r=>r.wordId).sort());assert.equal(published.blocked[0].id,ids.possible);
+ const response=await post(request([...selected,{wordId:heldId,senseId:'not-a-ready-word'}]));assert.equal(response.status,200);
+ const published=await response.json();assert.deepEqual(published.publishedWordIds.sort(),selected.map(r=>r.wordId).sort());assert.equal(published.blocked[0].id,heldId);
  assert(invalidations>0);console.log('Bulk publication passed; unready word held');
  const after=await load();for(const row of selected)assert(after.current.some(w=>w.canonicalWordId===row.wordId));
  assert(!after.current.some(w=>w.canonicalWordId===ids.noticeable),'Unselected pending word must remain pending');
