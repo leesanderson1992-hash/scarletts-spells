@@ -7,6 +7,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { TEACHING_DICTIONARY_EVIDENCE_TAG } from "@/lib/teaching-dictionary-manager/evidence-authority";
 import { ABLE_IBLE_ROUTE } from "@/lib/teaching-dictionary-manager/able-ible-workbook";
 import { isSuffixWorkbookPilot } from "@/lib/teaching-dictionary-manager/bulk-review-scope";
+import { suffixPublicationAlreadyCommitted } from "@/lib/teaching-dictionary-manager/suffix-publication-retry";
 import { loadLessonReadiness } from "@/lib/teaching-dictionary-manager/lesson-preflight";
 
 export async function publishAbleIbleLesson(form: FormData) {
@@ -18,9 +19,13 @@ export async function publishAbleIbleLesson(form: FormData) {
   const db = createServiceRoleClient();
   try {
     const [lesson] = await loadLessonReadiness(scope);
-    if (lesson.status !== "ready_to_launch" || !lesson.compilerReady ||
-      lesson.preflightFingerprint !== form.get("fingerprint"))
-      throw new Error("The lesson preview changed. Recheck the latest word list before publishing.");
+    const fresh = lesson.status === "ready_to_launch" && lesson.compilerReady &&
+      lesson.preflightFingerprint === form.get("fingerprint");
+    if (!fresh) {
+      if (!lesson.released || !lesson.compilerReady || lesson.reviewedCandidateIds.length ||
+        !await suffixPublicationAlreadyCommitted(db, actor.id, skill, form.get("fingerprint"), lesson.releaseId))
+        throw new Error("The lesson preview changed. Recheck the latest word list before publishing.");
+    } else {
     const published = await db.rpc("launch_teaching_dictionary_lesson_v2", {
       p_route_id: ABLE_IBLE_ROUTE, p_micro_skill_key: skill,
       p_versions: lesson.reviewedCandidateIds, p_actor: actor.id,
@@ -42,6 +47,7 @@ export async function publishAbleIbleLesson(form: FormData) {
       updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
       throw new Error(rolledBack.error ? "The release failed verification and rollback requires attention."
         : "The new profile failed verification. The previous profile was restored.");
+    }
     }
   } catch (error) {
     redirect(`${path}&error=${encodeURIComponent(error instanceof Error ? error.message : "The lesson update failed.")}`);

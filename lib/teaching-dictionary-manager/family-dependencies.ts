@@ -38,6 +38,10 @@ export function matchingDependencyFamily(dependency: Pick<FamilyDependency, "con
 
 /** A bounded, leased worker. It links and rechecks reviewed facts; it never publishes. */
 export async function recheckWaitingFamilyWords(db: Db, environment: "staging" | "production", base?: string, limit = 10, wordId?: string): Promise<{ checked: number; ready: number; changed: number }> {
+  if (wordId) {
+    const seeded = await db.rpc("enqueue_dictionary_suffix_fact_refresh", { p_environment: environment, p_word: wordId });
+    if (seeded.error) throw new Error("Could not queue the approved Dictionary facts for their assigned suffix lessons.");
+  }
   const claimed = wordId
     ? await db.rpc("claim_dictionary_family_dependencies_for_word", { p_environment: environment, p_limit: limit, p_word: wordId })
     : await db.rpc("claim_dictionary_family_dependencies", { p_environment: environment, p_limit: limit, p_base: base ?? null });

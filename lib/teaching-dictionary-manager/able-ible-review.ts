@@ -43,7 +43,7 @@ export async function stageAbleIbleWord(db: Db, actor: string, bundle: MultiSens
       .order("published_at", { ascending: false }).order("id", { ascending: false }).limit(1).maybeSingle(),
     db.from("canonical_teaching_dictionary_words").select("source_category,source_name,source_url,source_licence,source_use_note,confidence")
       .eq("id", wordId).single(),
-    db.from("canonical_teaching_dictionary_word_metadata").select("grapheme_notes,morphology_notes,irregularity_notes")
+    db.from("canonical_teaching_dictionary_word_metadata").select("grapheme_notes,morphology_notes,irregularity_notes,written_syllable_breakdown")
       .eq("canonical_word_id", wordId).eq("row_status", "active").limit(1).maybeSingle(),
   ]);
   if (profile.error || memberships.error || existing.error || word.error || metadata.error) throw new Error("Could not load the current suffix profile and dictionary facts.");
@@ -62,6 +62,7 @@ export async function stageAbleIbleWord(db: Db, actor: string, bundle: MultiSens
   const parts = inheritFamilyPartMeanings(analysis.parts, memberships.data);
   const payload: WordDraftPayload = {
     displayWord: bundle.displayWord, senseSet: bundle.senseSet, definition: sense.definition,
+    writtenSyllableBreakdown: metadata.data?.written_syllable_breakdown ?? "",
     dictationSentence: sense.dictationSentence, dictationTargetTokenIndex: sense.dictationTargetTokenIndex!,
     ageBand: facts.age_band, frequencyBand: facts.frequency_band, complexityBand: facts.complexity_band,
     metadata: { ...emptyMetadata(), syllables: String(pronunciation.spokenSyllableCount ?? ""),
