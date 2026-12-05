@@ -1,8 +1,10 @@
 import "server-only";
 
+import { dictionaryEditorReadFetch } from "./dictionary-editor-read-fetch";
+
 import { createClient } from "@supabase/supabase-js";
 
-export function createServiceRoleClient() {
+export function createServiceRoleClient(options?: { retryDictionaryEditorReads?: boolean }) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
     || process.env.SB_SERVICE_ROLE_KEY?.trim();
@@ -12,6 +14,7 @@ export function createServiceRoleClient() {
   }
 
   return createClient(url, serviceRoleKey, {
+    global: options?.retryDictionaryEditorReads ? { fetch: dictionaryEditorReadFetch(url) } : undefined,
     auth: {
       autoRefreshToken: false,
       persistSession: false,

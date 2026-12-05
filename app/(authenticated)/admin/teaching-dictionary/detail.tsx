@@ -63,7 +63,7 @@ export async function TeachingDictionaryDetail({
   params: Params;
 }) {
   await requireAdminUser();
-  const db = createServiceRoleClient();
+  const db = createServiceRoleClient({ retryDictionaryEditorReads: true });
   const [
     wordResult,
     draftResult,
