@@ -29,7 +29,7 @@ import { loadLessonReviewRequests } from "@/lib/teaching-dictionary-manager/less
 import { loadSpecialistBulkReview } from "@/lib/teaching-dictionary-manager/specialist-bulk-review";
 import { suffixReviewTitle } from "@/lib/teaching-dictionary-manager/able-ible-workbook";
 import { loadIdentifyBaseReview } from "@/lib/teaching-dictionary-manager/base-word-review";
-import { publishIdentifyBaseWord } from "./base-word-actions";
+import { BaseWordPublishPanel } from "./base-word-publish-panel";
 import Link from "next/link";
 import { requireAdminUser } from "@/lib/admin/access";
 import { buildScopedPath } from "@/lib/children-shared";
@@ -376,7 +376,7 @@ export default async function LessonUpdates({ searchParams }: {
     </details>}
     {base && view === "preview" && <section className={card}>
       <h2 className="text-xl font-semibold">Publish words for Identify the Base</h2>
-      {params.published && <p role="status">The word is Active in Identify the Base.</p>}
+      {params.published && <p role="status">The published words are Active in Identify the Base.</p>}
       <p>{base.current.length} Active · {baseNeedsInformation.length} need information · {baseReady.length} ready to publish</p>
       {baseNeedsInformation.length > 0 && <details className="rounded-lg border p-3" open>
         <summary className="cursor-pointer font-semibold">Needs information ({baseNeedsInformation.length})</summary>
@@ -387,18 +387,7 @@ export default async function LessonUpdates({ searchParams }: {
       </details>}
       {base.rows.length > 0 && !base.rows.some(row => row.choices.length) &&
         <Link className="font-semibold underline" href="/admin/adle-lesson-readiness?route=base_word_lab&skill=D4_MOR_BASE_WORDS_IDENTIFY_BASE">Open lesson readiness</Link>}
-      {base.rows.filter(row => row.choices.length).map(row => <form key={row.id} action={publishIdentifyBaseWord}
-        className="space-y-2 rounded-lg border p-3">
-        <input type="hidden" name="word_id" value={row.id} />
-        <label className="grid gap-1">Teaching meaning for {row.word}
-          <select name="sense_id" required defaultValue={row.choices.length === 1 ? row.choices[0].id : ""}
-            className="rounded border p-2">
-            {row.choices.length > 1 && <option value="" disabled>Choose a meaning</option>}
-            {row.choices.map(choice => <option key={choice.id} value={choice.id}>{choice.definition}</option>)}
-          </select>
-        </label>
-        <ActionSubmitButton className={button} pendingLabel="Publishing…">Publish {row.word}</ActionSubmitButton>
-      </form>)}
+      <BaseWordPublishPanel rows={baseReady.map(({ id, word, choices }) => ({ id, word, choices }))} />
     </section>}
     {suffix && view === "preview" && <section className={card}>
       <h2 className="text-xl font-semibold">Preview the {suffixTitle} lesson update</h2>
