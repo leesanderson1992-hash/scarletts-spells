@@ -174,7 +174,7 @@ export async function loadIdentifyBaseReview(db: Db, includeBundles = false, ski
           : !inPool.has(family.baseWordId) && family.baseWordId !== id
             ? `Review the base “${base}” in the Teaching Dictionary and approve its meaning, pronunciation, dictation and family. The base does not need a separate lesson assignment.`
             : "Check the reviewed meaning, dictation, word parts and link to the released teaching family.";
-    return { id, word: word.displayWord, supportOnly, policyExcluded, status: policyExcluded ? "excluded" as const : supportOnly ? "support" as const : choices.length ? "ready" as const : "needs_information" as const, choices: generationSupported && canonicalEnabled && !supportOnly ? choices : [], note, base, bundle: includeBundles ? bundle ?? {
+    return { id, word: word.displayWord, baseWordId: family.baseWordId, supportOnly, policyExcluded, status: policyExcluded ? "excluded" as const : supportOnly ? "support" as const : choices.length ? "ready" as const : "needs_information" as const, choices: generationSupported && canonicalEnabled && !supportOnly ? choices : [], note, base, bundle: includeBundles ? bundle ?? {
       wordId: id, displayWord: word.displayWord, sourceSenseReviewedAt: "",
       senseSet: { senses: [{ id: "review", definition: member.childFriendlyMeaning, partOfSpeech: "", pronunciationId: null,
         dictationSentence: word.dictationSentence, dictationTargetTokenIndex: word.dictationTargetTokenIndex }], pronunciations: [] },
