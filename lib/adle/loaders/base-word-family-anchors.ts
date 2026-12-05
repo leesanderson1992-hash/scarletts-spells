@@ -1,3 +1,4 @@
+import { reuseApprovedLegacyDictionaryFacts } from "@/lib/teaching-dictionary-manager/reuse-approved-legacy-facts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DictionarySenseSet } from "@/lib/teaching-dictionary-manager/senses";
 import { senseSetErrors } from "@/lib/teaching-dictionary-manager/senses";
@@ -13,7 +14,7 @@ export type BaseWordFamilyAnchor = {
 
 /** A family base is reviewed dictionary support. It does not need a separate
  * demonstrates assignment or a lesson-specific meaning approval. */
-export async function loadBaseWordFamilyAnchors(db: SupabaseClient, wordIds: readonly string[]) {
+export async function loadBaseWordFamilyAnchors(db: SupabaseClient, wordIds: readonly string[], reuseLegacy = false) {
   const result: BaseWordFamilyAnchor[] = [];
   const ids = [...new Set(wordIds)];
   for (let offset = 0; offset < ids.length; offset += 75) {
@@ -65,6 +66,19 @@ export async function loadBaseWordFamilyAnchors(db: SupabaseClient, wordIds: rea
           dictationSentence: sentence.sentence, dictationTargetTokenIndex: sentence.target_token_index,
           dictationAuthorityId: sentence.id, dictationSourceHash: sentence.source_row_hash } });
     }
+  }
+  if(reuseLegacy)for(const wordId of ids.filter(id=>!result.some(a=>a.wordId===id))) {
+    try {
+      const bundle=await reuseApprovedLegacyDictionaryFacts(db,"",wordId,false);
+      if(!bundle||!("legacyDictationId" in bundle))continue;
+      const sense=bundle.senseSet.senses[0],analysis=bundle.analyses[0];
+      const pronunciation=bundle.senseSet.pronunciations.find(p=>p.id===sense.pronunciationId);
+      if(!analysis||analysis.parts.length!==1||analysis.parts[0].kind!=="base"||!pronunciation)continue;
+      result.push({familyKey:analysis.familyKey,wordId,parts:analysis.parts,joins:analysis.joins,wordSum:analysis.wordSum,
+        sense:{status:"current",senseId:sense.id,meaning:sense.definition,pronunciation,
+          dictationSentence:sense.dictationSentence??null,dictationTargetTokenIndex:sense.dictationTargetTokenIndex??null,
+          dictationAuthorityId:String(bundle.legacyDictationId),dictationSourceHash:"approved-legacy:"+bundle.legacyDictationId}});
+    } catch { /* A genuine missing or ambiguous legacy fact stays in review. */ }
   }
   return result;
 }

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import type {SupabaseClient} from '@supabase/supabase-js';
+import {pendingReviewFingerprintWordIds,loadLessonReviewFingerprints} from '../lib/teaching-dictionary-manager/lesson-review-fingerprints';
+const contents=[{id:'published',canonical_word_id:'same-word'},{id:'candidate',canonical_word_id:'same-word'},{id:'weak',canonical_word_id:'weak-word'},{id:'unreviewed',canonical_word_id:'unreviewed-word'}];
+assert.deepEqual(pendingReviewFingerprintWordIds(contents,new Set(['published','candidate','weak']),new Set(['published']),new Set(['weak'])),['same-word']);
+assert.deepEqual(pendingReviewFingerprintWordIds(contents,new Set(['published','weak']),new Set(['published']),new Set(['weak'])),[],'Published snapshots must not trigger mutable fingerprint work');
+let active=0,maxActive=0;const calls:string[][]=[];
+const db={rpc:async(name:string,args:{p_words:string[]})=>{assert.equal(name,'teaching_dictionary_route_dictionary_fingerprints');calls.push(args.p_words);active++;maxActive=Math.max(active,maxActive);await new Promise(resolve=>setTimeout(resolve,2));active--;return{data:args.p_words.map(word_id=>({word_id,fingerprint:word_id==='missing'?null:'hash:'+word_id})),error:null};}} as unknown as SupabaseClient;
+const words=Array.from({length:61},(_,i)=>'word-'+i);words.push(words[0],'missing');const actual=await loadLessonReviewFingerprints(db,words);
+assert.equal(actual.size,62);assert.equal(actual.get('missing'),'');assert.equal(actual.get('word-60'),'hash:word-60');assert.deepEqual(calls.map(c=>c.length),[25,25,12]);assert.equal(maxActive,2);
+const count=calls.length;assert.equal((await loadLessonReviewFingerprints(db,[])).size,0);assert.equal(calls.length,count);
+await assert.rejects(()=>loadLessonReviewFingerprints({rpc:async()=>({data:null,error:{message:'offline'}})} as unknown as SupabaseClient,['word']),/ADLE_LESSON_REVIEW_FINGERPRINT: offline/);
+console.log({passed:true,publishedReadsSkipped:true,pendingSameWordRetained:true,maxWordsPerRequest:25,maxConcurrency:2,missingAndFailureFailClosed:true});

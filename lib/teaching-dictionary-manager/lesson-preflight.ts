@@ -1,3 +1,4 @@
+import { loadLessonReviewFingerprints, pendingReviewFingerprintWordIds } from './lesson-review-fingerprints';
 import "server-only";
 /* eslint-disable @typescript-eslint/no-explicit-any -- new release tables are ahead of generated database types */
 
@@ -569,29 +570,13 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
     const key = `${row.route_id}:${row.micro_skill_key}:${row.canonical_word_id}`;
     if (!latestContent.has(key)) latestContent.set(key, row);
   }
-  const reviewedWords = [
-    ...new Set(
-      [...latestContent.values()]
-        .filter((row) => reviewByContentId.has(row.id) && !weakPublishedVersionIds.has(String(row.id)))
-        .map((row) => String(row.canonical_word_id)),
-    ),
-  ];
+  const reviewedWords = pendingReviewFingerprintWordIds(
+    [...latestContent.values()].map(row=>({id:String(row.id),canonical_word_id:String(row.canonical_word_id)})),
+    new Set(reviewByContentId.keys()),published,weakPublishedVersionIds,
+  );
   const draftBatches = Array.from({ length: Math.ceil(affixWordIds.length / 100) },
     (_, index) => affixWordIds.slice(index * 100, (index + 1) * 100));
-  const readFingerprints = async () => {
-    const batches = Array.from({ length: Math.ceil(reviewedWords.length / 100) },
-      (_, index) => reviewedWords.slice(index * 100, (index + 1) * 100));
-    const results = await Promise.all(batches.map(p_words =>
-      db.rpc("teaching_dictionary_route_dictionary_fingerprints", { p_words })));
-    const fingerprints = new Map<string, string>();
-    for (const { data, error } of results) {
-      if (error) throw new Error(`ADLE_LESSON_REVIEW_FINGERPRINT: ${error.message}`);
-      for (const row of (data ?? []) as Array<{ word_id: string; fingerprint: string | null }>) {
-        fingerprints.set(row.word_id, row.fingerprint ?? "");
-      }
-    }
-    return fingerprints;
-  };
+  const readFingerprints = () => loadLessonReviewFingerprints(db,reviewedWords);
   // Each read below depends only on the discovered scope and content history.
   // Wait for the group together instead of serialising its database rounds.
   const wordFacts = batchBaseWordReads

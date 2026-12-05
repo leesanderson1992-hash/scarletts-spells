@@ -1,3 +1,7 @@
+import { canonicalSuffixRevalidationEnabled } from "./lesson-revalidation-scope";
+import { loadPublishedSuffixRuntimeFacts } from "./published-suffix-runtime-facts";
+import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
+import { draftLessonBundle, lessonFacts } from "./lesson-fact-revalidation";
 import "server-only";
 
 import { getSharedAffixProfileMapping } from "@/lib/adle/morphology/shared-affix-profile-registry";
@@ -25,7 +29,7 @@ export function suffixWorkbookIssues(facts: SuffixWorkbookFacts | undefined) {
   return issues;
 }
 
-export async function stageAbleIbleWord(db: Db, actor: string, bundle: MultiSenseCsvBundle, senseId: string, facts: SuffixWorkbookFacts, skill: string = ABLE_IBLE_SKILL) {
+export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, senseId: string, facts: SuffixWorkbookFacts, skill: string = ABLE_IBLE_SKILL) {
   if (!isSuffixWorkbookPilot(skill)) throw new Error("Suffix Bulk review is unavailable.");
   const wordId = bundle.wordId;
   const sense = bundle.senseSet.senses.find(item => item.id === senseId);
@@ -83,20 +87,45 @@ export async function stageAbleIbleWord(db: Db, actor: string, bundle: MultiSens
   const issues = [...publicationBlockers(payload, bundle.displayWord.toLowerCase()), ...routeBlockers(route, payload)];
   if (issues.length) throw new Error([...new Set(issues)].join(" "));
 
-  const latest = existing.data?.content as RouteContentDraft | null;
-  const rolledBack = existing.data?.id ? await db.from("teaching_dictionary_route_content_rollbacks")
-    .select("content_version_id").eq("content_version_id", existing.data.id).maybeSingle() : null;
+  return { payload, existing: existing.data };
+}
+
+export function sameSuffixLessonFacts(wordId: string, skill: string, incoming: WordDraftPayload, published: WordDraftPayload) {
+  const senseId = incoming.skillSenseIds?.[skill];
+  const route = (p: WordDraftPayload) => p.routeContents.find(r => r.routeId === ABLE_IBLE_ROUTE && r.microSkillKey === skill);
+  return Boolean(senseId && published.skillSenseIds?.[skill] === senseId &&
+    fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, incoming), senseId)) ===
+      fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, published), senseId)) &&
+    route(incoming)?.content.meaningBinKey === route(published)?.content.meaningBinKey &&
+    route(incoming)?.content.suffixVariant === route(published)?.content.suffixVariant);
+}
+
+export async function stageAbleIbleWord(db: Db, actor: string, bundle: MultiSenseCsvBundle, senseId: string, facts: SuffixWorkbookFacts, skill: string = ABLE_IBLE_SKILL) {
+  const wordId = bundle.wordId;
+  const { payload, existing } = await prepareAbleIbleWord(db, bundle, senseId, facts, skill);
+  const membership = await db.from("canonical_teaching_dictionary_suffix_members").select("source_metadata")
+    .eq("suffix_profile_id", payload.routeContents[0].content.expectedProfileId as string)
+    .eq("canonical_word_id", wordId).eq("row_status", "active").eq("assignment_eligible", true).maybeSingle();
+  if (membership.error) throw new Error("Could not check the current suffix publication.");
+  const versionId = (membership.data?.source_metadata as { contentVersionId?: string } | null)?.contentVersionId;
+  if (versionId) {
+    const published = (await loadPublishedSuffixRuntimeFacts(db, skill, [{ wordId, contentVersionId: versionId }])).get(wordId);
+    if (published && sameSuffixLessonFacts(wordId, skill, payload, published.payload)) return;
+  }
+  const latest = existing?.content as RouteContentDraft | null;
+  const rolledBack = existing?.id ? await db.from("teaching_dictionary_route_content_rollbacks")
+    .select("content_version_id").eq("content_version_id", existing.id).maybeSingle() : null;
   if (rolledBack?.error) throw new Error("Could not check whether the suffix draft was rolled back.");
-  const previous = existing.data?.draft_id && latest && !rolledBack?.data ? await db.from("teaching_dictionary_manager_drafts").select("id,payload")
+  const previous = existing?.draft_id && latest && !rolledBack?.data ? await db.from("teaching_dictionary_manager_drafts").select("id,payload")
     .eq("canonical_word_id", wordId).order("created_at", { ascending: false }).limit(1).maybeSingle() : null;
   if (previous?.error) throw new Error("Could not check the latest suffix draft.");
   const { semanticJson } = await import("@/lib/adle/inflection/semantic-json");
-  let draftId = previous?.data?.id === existing.data?.draft_id &&
-    semanticJson(previous?.data?.payload ?? null) === semanticJson(payload) ? existing.data?.draft_id : undefined;
-  if (draftId && existing.data?.id) {
+  let draftId = previous?.data?.id === existing?.draft_id &&
+    semanticJson(previous?.data?.payload ?? null) === semanticJson(payload) ? existing?.draft_id : undefined;
+  if (draftId && existing?.id) {
     const [review, current] = await Promise.all([
       db.from("teaching_dictionary_route_content_reviews").select("dictionary_fingerprint")
-        .eq("content_version_id", existing.data.id).maybeSingle(),
+        .eq("content_version_id", existing.id).maybeSingle(),
       db.rpc("teaching_dictionary_route_dictionary_fingerprint", { p_word: wordId }),
     ]);
     if (review.error || current.error || !current.data)
@@ -168,10 +197,10 @@ export async function loadAbleIbleReview(db: Db, skill: string = ABLE_IBLE_SKILL
     const ready = Boolean(entry?.ready && entry.reviewedDraftId && !familyIssue && !issues.length);
     if (!entry?.reviewedDraftId && pool.dictionaryReadyWordIds.has(id) && !familyIssue && !entry?.blockers.length && !issues.length) return [];
     const blockers = [...new Set([...(entry?.blockers ?? []), ...issues, ...(familyIssue ? [familyIssue] : [])])];
-    if (!ready && !candidate?.overviewCandidate?.evidence.some(fact => fact.includes("linked to a reviewed family")) &&
+    if (!ready && candidate?.overviewCandidate?.status !== "not_match" && !candidate?.overviewCandidate?.evidence.some(fact => fact.includes("linked to a reviewed family")) &&
       !blockers.some(message => message.includes("family"))) blockers.push("Confirm the teaching family for this meaning.");
     if (!ready && !blockers.length) blockers.push("Approve the teaching meaning and publish the word for this micro-skill.");
-    return [{ id, currentlyUsed, status: ready ? "Ready to publish" : "Needs review",
+    return [{ id, currentlyUsed, status: ready ? "Ready to publish" : canonicalSuffixRevalidationEnabled(skill) && candidate?.overviewCandidate?.status === "not_match" ? "Lesson decision needed" : "Needs review",
       note: [currentlyUsed ? "Currently used in ADLE." : "", ready ? "Ready to publish." : blockers.join(" ")].filter(Boolean).join(" "),
       word: candidate?.displayWord ?? entry?.word ?? current.find(word => word.canonicalWordId === id)?.word ?? id }];
   });

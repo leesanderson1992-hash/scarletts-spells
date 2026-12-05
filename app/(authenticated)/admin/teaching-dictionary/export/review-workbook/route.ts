@@ -56,6 +56,9 @@ export async function GET(request: Request) {
     const data=await blankRootWorkbookData(createServiceRoleClient(),skill);
     return downloadWorkbook(await buildReviewWorkbook({...data,bundles:[]}),`teaching-dictionary-blank-${skill}.xlsx`);
   }
+  if (scope === "blank" && isIdentifyBaseReview(skill)) {
+    return downloadWorkbook(await buildReviewWorkbook({skill,title:"Identify the Base",bundles:[],notes:new Map(),families:new Map()}),`teaching-dictionary-blank-${skill}.xlsx`);
+  }
   if (scope !== "review" && scope !== "pool")
     return new Response("This workbook export is unavailable.", { status: 404 });
   if (!Number.isSafeInteger(batch) || batch < 1)

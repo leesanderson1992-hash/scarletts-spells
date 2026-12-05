@@ -13,3 +13,21 @@ export function canonicalPrefixRevalidationEnabled(skill: string) {
     "D4_MOR_PREFIXES_RE_PRE",
   ].includes(skill);
 }
+
+/** Completed suffix lessons only. The separate rollout switch preserves live
+ * legacy pools until their approved snapshots have been reconciled. */
+export const CANONICAL_SUFFIX_SKILLS = [
+  "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_FUL_LESS",
+  "D4_MOR_SUFFIXES_NESS", "D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_AL",
+  "D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_OUS", "D4_MOR_SUFFIXES_LY",
+] as const;
+export function canonicalSuffixRevalidationEnabled(skill: string) {
+  return canonicalLessonRevalidationEnabled() &&
+    process.env.ADLE_CANONICAL_SUFFIX_REVALIDATION === "enabled" &&
+    (CANONICAL_SUFFIX_SKILLS as readonly string[]).includes(skill) &&
+    (!process.env.ADLE_CANONICAL_SUFFIX_REVALIDATION_SKILLS ||
+      process.env.ADLE_CANONICAL_SUFFIX_REVALIDATION_SKILLS.split(",").includes(skill));
+}
+
+/** One canonical approval/publish path for the audited Dictionary workflows. */
+export const canonicalDictionaryWorkflowEnabled = () => canonicalSuffixRevalidationEnabled("D4_MOR_SUFFIXES_ABLE_IBLE");

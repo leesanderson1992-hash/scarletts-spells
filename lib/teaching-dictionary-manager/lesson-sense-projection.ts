@@ -33,7 +33,9 @@ export async function loadCurrentLessonSenses(
     .in("canonical_word_id", ids);
   if (sentenceError) throw new Error("TEACHING_LESSON_SENSE_SENTENCES_READ_FAILED");
   const result = new Map<string, LessonSenseProjection>();
-  for (const binding of bindings ?? []) {
+  const validBindings = (bindings ?? []).filter(binding => byWord.get(String(binding.canonical_word_id))
+    ?.senses.some(sense => sense.id === binding.sense_id));
+  for (const binding of validBindings) {
     const pair = `${binding.canonical_word_id}:${binding.micro_skill_key}`;
     const key = perSense ? `${pair}:${binding.sense_id}` : pair;
     if (result.has(key)) {
@@ -62,6 +64,11 @@ export async function loadCurrentLessonSenses(
       dictationAuthorityId: sentenceVersion?.id ?? null,
       dictationSourceHash: sentenceVersion?.source_row_hash ?? null,
     });
+  }
+  for (const binding of bindings ?? []) {
+    const pair = `${binding.canonical_word_id}:${binding.micro_skill_key}`;
+    const key = perSense ? `${pair}:${binding.sense_id}` : pair;
+    if(!result.has(key))result.set(key,{status:"stale"});
   }
   return result;
 }

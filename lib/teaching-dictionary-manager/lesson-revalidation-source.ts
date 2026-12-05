@@ -35,14 +35,14 @@ export async function loadLessonRevalidationBundles(db: SupabaseClient, ids: str
 /** Read immutable reviewed publication payloads; a legacy runtime row alone is
  * not proof that its copied facts came from the canonical Dictionary. */
 export async function loadPublishedPrefixPayloads(db: SupabaseClient, skill: string,
-  members: readonly { wordId: string; contentVersionId?: string }[]) {
+  members: readonly { wordId: string; contentVersionId?: string }[], route = "dynamic_prefix_word_lab") {
   const versions = [...new Set(members.flatMap(m => m.contentVersionId ? [m.contentVersionId] : []))];
   const result = new Map<string, WordDraftPayload>();
   if (!versions.length) return result;
   const [content, publications, rollbacks] = await Promise.all([
     db.from("teaching_dictionary_route_content_versions")
       .select("id,canonical_word_id,teaching_dictionary_manager_drafts(payload)")
-      .in("id", versions).eq("route_id", "dynamic_prefix_word_lab").eq("micro_skill_key", skill),
+      .in("id", versions).eq("route_id", route).eq("micro_skill_key", skill),
     db.from("teaching_dictionary_route_content_publications").select("content_version_id").in("content_version_id", versions),
     db.from("teaching_dictionary_route_content_rollbacks").select("content_version_id").in("content_version_id", versions),
   ]);

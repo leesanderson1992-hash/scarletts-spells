@@ -18,7 +18,7 @@ import { stageCompoundWorkbookDraft } from "@/lib/teaching-dictionary-manager/co
 
 import { loadReviewedMeaningBundles } from "@/lib/teaching-dictionary-manager/multi-sense-export";
 import { semanticJson } from "@/lib/adle/inflection/semantic-json";
-import { reviewedWorkbookAuthority, matchWorkbookIdentity } from "@/lib/teaching-dictionary-manager/workbook-authority";
+import { reviewedWorkbookAuthority, matchWorkbookIdentity, resumeWorkbookFamilies } from "@/lib/teaching-dictionary-manager/workbook-authority";
 
 import { randomUUID } from "node:crypto";
 import { scheduleFamilyDependencyRecheck } from "@/lib/teaching-dictionary-manager/family-dependency-scheduling";
@@ -192,6 +192,16 @@ export async function importReviewedMultiSenseCsv(
     let replacedFields: string[] = [];
     if (workbook && bundle.wordId) {
       const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
+      const pending=(familyTasks ?? []).filter(task=>rows.includes(task.row));
+      if (pending.length && current) {
+        const keys=[...new Set(current.analyses.filter(analysis=>pending.some(task=>task.senseId===analysis.senseId))
+          .map(analysis=>analysis.familyKey).filter((key):key is string=>Boolean(key)))];
+        const approvedFamilies=await Promise.all(keys.map(key=>approvedWorkbookFamily(db,key,true)));
+        const resumed=resumeWorkbookFamilies(bundle,current,new Set(pending.map(task=>task.senseId).filter((id):id is string=>Boolean(id))),
+          new Set(approvedFamilies.filter(Boolean).map(family=>family!.key)));
+        bundle=resumed.bundle;
+        familyTasks=familyTasks?.filter(task=>!rows.includes(task.row)||!task.senseId||!resumed.resolvedSenseIds.has(task.senseId));
+      }
       const authority = reviewedWorkbookAuthority(bundle, current);
       bundle = authority.bundle;
       replacedFields = authority.replacedFields;
@@ -215,7 +225,7 @@ export async function importReviewedMultiSenseCsv(
     }
     words += 1;
     const wordId = applied.data;
-    if (workbook && (isSchwaWorkbookSkill(skill)||isCompoundWorkbookSkill(skill)||isRootReviewSkill(skill)||prefixWorkbookEnabled(skill))) {
+    if (workbook) {
       const divisions = rows.map(row => dictionaryDivisions.get(row)??schwaFacts.get(row)?.written_syllable_breakdown).filter(Boolean) as string[];
       if (new Set(divisions).size > 1) { issues.push({ word, wordId, rows, reason: "Use the same Dictionary spoken syllable divisions for all meanings of this spelling." }); continue; }
       if (divisions[0]) try { await saveReviewedSchwaDivisions(db, bundle.displayWord, wordId, divisions[0], actor.id); }

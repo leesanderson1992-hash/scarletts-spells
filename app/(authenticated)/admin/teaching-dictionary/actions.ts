@@ -1,4 +1,5 @@
 "use server";
+import { publishApprovedCanonicalDictionaryWord } from "@/lib/teaching-dictionary-manager/canonical-word-workflow";
 import { normaliseWordPronunciations } from "@/lib/teaching-dictionary-manager/pronunciation-authority";
 
 import { prefillDictionaryMeanings, singleMeaningSelection } from "@/lib/teaching-dictionary-manager/meaning-prefill";
@@ -123,6 +124,10 @@ async function publishValidatedDraft(
       .select("replacement_batch_id").eq("original_batch_id", batchId).maybeSingle();
     if (replaced.error) throw new Error("TEACHING_BATCH_REPLACEMENT_READ_FAILED");
     if (replaced.data) throw new Error("TEACHING_BATCH_REPLACED");
+  }
+  if(!reviewedCsvSkills&&source.data.canonical_word_id){
+    const canonical=await publishApprovedCanonicalDictionaryWord(db,actorId,source.data.canonical_word_id,payload);
+    if(canonical.handled)return `${PATH}/${source.data.canonical_word_id}`;
   }
   const activeMorphology = source.data.canonical_word_id
     ? await db.from("canonical_teaching_dictionary_word_morphology")

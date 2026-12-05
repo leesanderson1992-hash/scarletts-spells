@@ -1,3 +1,4 @@
+import { loadPublishedWritingAssociations } from "@/lib/writing-engine/whole-writing/knowledge-repository";
 import { extendAssignedBaseWordMembers } from "@/lib/adle/loaders/base-word-assigned-members";
 import { hasUsefulSpellingConnection } from "@/lib/adle/spelling-family-connection";
 import "server-only";
@@ -29,12 +30,35 @@ export async function loadIdentifyBaseReview(db: Db, includeBundles = false, ski
   if (!environment) throw new Error("Bulk review is unavailable.");
   const generationSupported = skill === IDENTIFY_BASE_SKILL;
   const canonicalEnabled = canonicalBaseWordWorkflowEnabled(environment);
-  const [[publishedRelease], requests] = await Promise.all([
+  const [[publishedRelease], savedRequests] = await Promise.all([
     loadEnabledBaseWordReleaseAuthorities({
       client: db, environmentKey: environment, microSkillKeys: [skill], includePaused: !generationSupported,
     }),
     loadLessonReviewRequests(db, skill),
   ]);
+  const requests = new Map(savedRequests);
+  const assigned: string[]=[];
+  for(let offset=0;;offset+=500){
+    const page=await db.from("adle_reviewed_word_skill_pairs").select("canonical_word_id")
+      .eq("micro_skill_key",skill).eq("relationship_role","demonstrates").order("canonical_word_id").order("id").range(offset,offset+499);
+    if(page.error)throw new Error("Could not read assigned Base Word reviews.");
+    assigned.push(...page.data.map(r=>r.canonical_word_id));if(page.data.length<500)break;
+  }
+  const assignedIds=[...new Set(assigned)];
+  for(let offset=0;offset<assignedIds.length;offset+=75){
+    const batch=assignedIds.slice(offset,offset+75);
+    const [associations,words,vetoes,exclusions]=await Promise.all([
+      loadPublishedWritingAssociations(db,environment,batch),
+      db.from("canonical_teaching_dictionary_words").select("id,display_word").in("id",batch).eq("row_status","active"),
+      loadCurrentPairDeassignments({client:db,environmentKey:environment,pairs:batch.map(canonicalWordId=>({canonicalWordId,microSkillKey:skill}))}),
+      db.from("teaching_dictionary_bulk_review_exclusions").select("canonical_word_id").eq("environment_key",environment).eq("micro_skill_key",skill).in("canonical_word_id",batch),
+    ]);
+    if(words.error||exclusions.error)throw new Error("Could not check assigned Base Word visibility.");
+    const admitted=new Set(associations.filter(a=>a.microSkillKey===skill&&a.relationshipRole==="demonstrates"&&a.rowStatus==="active").map(a=>a.canonicalWordId));
+    for(const word of words.data)if(admitted.has(word.id)&&!vetoes.has(canonicalPairKey(word.id,skill))&&
+      !exclusions.data.some(x=>x.canonical_word_id===word.id)&&!requests.has(word.id))
+      requests.set(word.id,{word_id:word.id,word:word.display_word,sense_id:null});
+  }
   const release = publishedRelease && canonicalEnabled && generationSupported
     ? await extendAssignedBaseWordMembers(db, publishedRelease, requests) : publishedRelease;
   const requestRows = [...requests.values()].map(({ word_id: id, word, sense_id }) => ({
@@ -80,6 +104,12 @@ export async function loadIdentifyBaseReview(db: Db, includeBundles = false, ski
   const byWord = new Map(bundles.map(bundle => [bundle.wordId, bundle]));
   const anchors = canonicalEnabled ? await loadBaseWordFamilyAnchors(db,
     legacy.map(({ family }) => family.baseWordId)) : [];
+  if(canonicalEnabled){
+    const originalFamilies=new Set(publishedRelease?.family.families.map(f=>f.baseFamilyKey));
+    const addedBaseIds=[...new Set(release.family.families.filter(f=>!originalFamilies.has(f.baseFamilyKey)).map(f=>f.baseWordId))]
+      .filter(id=>!anchors.some(a=>a.wordId===id));
+    if(addedBaseIds.length)anchors.push(...await loadBaseWordFamilyAnchors(db,addedBaseIds,true));
+  }
   const rows = ids.map(id => {
     const records = legacy.filter(({ word }) => word.canonicalWordId === id);
     const [{ word, member, family }] = records;

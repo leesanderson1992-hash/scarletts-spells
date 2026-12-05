@@ -30,3 +30,26 @@ export function matchWorkbookIdentity(incoming: MultiSenseCsvBundle, match: {
     throw new Error("The saved word does not match this workbook spelling.");
   return {...incoming, wordId: match.id};
 }
+
+/** Blank family cells in an original partial workbook mean unresolved, rather
+ * than a request to erase a decision already saved in Bulk review. Restore only
+ * an approved link whose meaning and complete morphology are unchanged. */
+export function resumeWorkbookFamilies(incoming: MultiSenseCsvBundle, current: MultiSenseCsvBundle | undefined,
+  pendingSenseIds: ReadonlySet<string>, approvedFamilyKeys: ReadonlySet<string>) {
+  const resolvedSenseIds=new Set<string>();
+  if (!current) return {bundle:incoming,resolvedSenseIds};
+  const analyses=incoming.analyses.map(analysis=>{
+    if (analysis.familyKey || !pendingSenseIds.has(analysis.senseId)) return analysis;
+    const prior=current.analyses.find(item=>item.senseId===analysis.senseId);
+    const sense=incoming.senseSet.senses.find(item=>item.id===analysis.senseId);
+    const priorSense=current.senseSet.senses.find(item=>item.id===analysis.senseId);
+    if (!prior?.familyKey || !approvedFamilyKeys.has(prior.familyKey) || !sense || !priorSense
+      || semanticJson(sense)!==semanticJson(priorSense)
+      || semanticJson({parts:analysis.parts,joins:analysis.joins,transformations:analysis.transformations,wordSum:analysis.wordSum})
+        !==semanticJson({parts:prior.parts,joins:prior.joins,transformations:prior.transformations,wordSum:prior.wordSum})) return analysis;
+    resolvedSenseIds.add(analysis.senseId);
+    return {...analysis,familyKey:prior.familyKey,componentPartId:prior.componentPartId,relationshipKind:prior.relationshipKind,
+      ...(prior.familyLinks?{familyLinks:prior.familyLinks}:{})};
+  });
+  return {bundle:{...incoming,analyses},resolvedSenseIds};
+}

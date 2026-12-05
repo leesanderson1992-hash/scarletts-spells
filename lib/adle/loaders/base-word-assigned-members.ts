@@ -46,12 +46,55 @@ export async function extendAssignedBaseWordMembers(db: SupabaseClient, release:
       loadPublishedWritingAssociations(db, release.environmentKey as "staging" | "production", batch),
     ]);
     if (words.error || bindings.error || exclusions.error) throw new Error("Could not read approved Base Word facts.");
+    // A reviewed lexical family can join the current projection without
+    // rewriting the immutable curriculum release or inventing member facts.
+    const keys = [...new Set(bundles.flatMap(b => b.analyses.flatMap(a =>
+      a.familyLinks?.map(l => l.familyKey) ?? (a.familyKey ? [a.familyKey] : []))))];
+    if (keys.length) {
+      const families = await db.from("teaching_dictionary_families_with_current_meaning")
+        .select("family_key,revision,canonical_base_word_id,base_kind,review_status")
+        .in("family_key", keys).eq("is_current_family", true).eq("review_status", "approved")
+        .eq("base_kind", "free_base").order("revision", { ascending: false });
+      if (families.error) throw new Error("Could not read the approved assigned Base Word families.");
+      const newBases = [...new Set(families.data.flatMap(f => f.canonical_base_word_id ? [f.canonical_base_word_id] : []))];
+      const discovered = await loadBaseWordFamilyAnchors(db, newBases, Boolean(requests));
+      const baseWords = newBases.length ? await db.from("canonical_teaching_dictionary_words")
+        .select("id,word_key,normalised_word,display_word,dialect_code").in("id", newBases)
+        .eq("row_status", "active").eq("review_status", "approved_for_first_exposure") : { data: [], error: null };
+      if (baseWords.error) throw new Error("Could not read the approved family bases.");
+      for (const anchor of discovered) {
+        if (!keys.includes(anchor.familyKey) || result.family.families.some(f => f.baseFamilyKey === anchor.familyKey)) continue;
+        const base = baseWords.data.find(w => w.id === anchor.wordId);
+        if (!base || !anchor.sense.dictationSentence || anchor.sense.dictationTargetTokenIndex === null) continue;
+        anchors.push(anchor);
+        const fingerprint = fingerprintSnapshotValue([anchor.familyKey, anchor.sense.senseId]);
+        const familyId = [fingerprint.slice(0,8),fingerprint.slice(8,12),"4"+fingerprint.slice(13,16),"8"+fingerprint.slice(17,20),fingerprint.slice(20,32)].join("-");
+        const common = { memberId: anchor.wordId, canonicalWordId: anchor.wordId,
+          assignmentEligible: true, complexityLevel: null, wordSum: anchor.wordSum,
+          dictionarySenseId: anchor.sense.senseId, morphologyParts: anchor.parts, morphologyJoins: anchor.joins,
+          morphologyTransformations: [], transformationNotes: "", childFriendlyMeaning: anchor.sense.meaning,
+          lessonRegularity: { status: "regular" as const, source: "canonical_morphology", reason: "reviewed_whole_base" } };
+        result.family.families.push({ familyId, baseFamilyKey: anchor.familyKey, baseWordId: anchor.wordId,
+          baseMeaning: anchor.sense.meaning, etymologyRoute: {}, sourceFingerprint: fingerprint,
+          members: [result.family.schemaVersion === 1 ? { ...common, memberRole: "base" }
+            : { ...common, structuralRole: "base", authenticTargetEligible: false,
+              applicableMicroSkillKeys: [release.microSkillKey], morphologySource: {
+                sourceKind: "approved_manager_review", sourceId: anchor.wordId, sourceFingerprint: fingerprint,
+                sourceAuthorityKey: "teaching_dictionary_current_sense_morphology" } }] });
+        if (!result.dictionaryWords.some(w => w.canonicalWordId === base.id)) result.dictionaryWords.push({
+          canonicalWordId: base.id, wordKey: base.word_key, normalisedWord: base.normalised_word,
+          displayWord: base.display_word, dialectCode: base.dialect_code,
+          dictationSentence: anchor.sense.dictationSentence, dictationTargetTokenIndex: anchor.sense.dictationTargetTokenIndex,
+          audioText: anchor.sense.dictationSentence });
+      }
+    }
     const admitted = new Set(associations.filter(a => a.microSkillKey === release.microSkillKey && a.relationshipRole === "demonstrates" && a.rowStatus === "active").map(a => a.canonicalWordId));
     for (const bundle of bundles) {
       if (!admitted.has(bundle.wordId) && !requests?.has(bundle.wordId)) continue;
       const word = words.data.find(w => w.id === bundle.wordId);
       if (!word || !bundle.sourceSenseReviewedAt || exclusions.data.some(e => e.canonical_word_id === bundle.wordId) || vetoes.has(canonicalPairKey(bundle.wordId, release.microSkillKey))) continue;
-      const bound = [...new Set(bindings.data.filter(b => b.canonical_word_id === bundle.wordId).map(b => b.sense_id))];
+      const bound = [...new Set(bindings.data.filter(b => b.canonical_word_id === bundle.wordId &&
+        bundle.senseSet.senses.some(s=>s.id===b.sense_id)).map(b => b.sense_id))];
       if (bound.length > 1) continue;
       const selected = bound[0] ?? requests?.get(bundle.wordId)?.sense_id;
       // Compilation requires an explicitly published lesson binding. Review can
