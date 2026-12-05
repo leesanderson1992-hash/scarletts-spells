@@ -50,5 +50,8 @@ export async function publishReadyBaseWords(input: unknown, ports: Ports): Promi
     else result.blocked.push({ id: choice.wordId, reason: saved?.blocked.find(row => row.id === choice.wordId)?.reason
       ?? saved?.error ?? saveError ?? "The word is still waiting for the lesson checks. Refresh its review details." });
   }
+  if ((saveError || saved?.ok === false) && ready.some(choice => !verified.has(choice.wordId) &&
+    !saved?.blocked.some(row => row.id === choice.wordId)))
+    result.error = saveError ?? saved?.error ?? "The batch could not be confirmed. Resume to check the remaining selection.";
   return result;
 }

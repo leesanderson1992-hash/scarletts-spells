@@ -46,4 +46,10 @@ await assert.rejects(publishReadyBaseWords([{wordId:a,senseId:"one"}],lostPorts)
 lost=false;
 const resumed=await publishReadyBaseWords([{wordId:a,senseId:"one"}],lostPorts);
 assert.deepEqual(resumed.alreadyActiveWordIds,[a]);assert.equal(nativeCalls,1);
+let attempts=0;active.clear();
+const transientPorts={load:ports.load,save:async()=>{attempts++;if(attempts===1)return{ok:false,error:"Connection interrupted",blocked:[]};active.add(a);return{ok:true,blocked:[]};}};
+const transient=await publishReadyBaseWords([{wordId:a,senseId:"one"}],transientPorts);
+assert(transient.error,"A transient native failure must preserve the client selection for Resume");
+const recovered=await publishReadyBaseWords([{wordId:a,senseId:"one"}],transientPorts);
+assert.deepEqual(recovered.publishedWordIds,[a]);
 console.log("Base bulk publication: bounded selection, ambiguity, changed/unready words, partial failure and lost-response retry passed.");
