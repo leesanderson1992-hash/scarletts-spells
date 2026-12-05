@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadEditorLessonRequests } from "../lib/teaching-dictionary-manager/editor-lesson-requests";
+const requests = [{ micro_skill_key: "D4_MOR_SUFFIXES_ABLE_IBLE", sense_id: "approved-sense" }];
+let reads = 0;
+const db = (reply: unknown, reject = false) => ({ rpc(name: string, args: unknown) {
+  reads++; assert.equal(name, "teaching_dictionary_lesson_review_queue");
+  assert.deepEqual(args, { p_environment: "production", p_skill: null, p_word: "word" });
+  return { abortSignal(signal: AbortSignal) { assert(signal instanceof AbortSignal); return reject ? Promise.reject(new Error("connection failed")) : Promise.resolve(reply); } };
+} }) as unknown as SupabaseClient;
+assert.deepEqual(await loadEditorLessonRequests(db({ data: requests, error: null }), "word", "production"), { requests, unavailable: false });
+assert.deepEqual(await loadEditorLessonRequests(db({ data: null, error: { code: "57014" } }), "word", "production"), { requests: [], unavailable: true });
+assert.deepEqual(await loadEditorLessonRequests(db(null, true), "word", "production"), { requests: [], unavailable: true });
+const stalled = { rpc() { reads++; return { abortSignal(signal: AbortSignal) { return new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))); } }; } } as unknown as SupabaseClient;
+const keepAlive = setTimeout(() => {}, 7000);
+const started = Date.now();
+assert.deepEqual(await loadEditorLessonRequests(stalled, "word", "production"), { requests: [], unavailable: true });
+clearTimeout(keepAlive);assert(Date.now() - started < 6500, "Supplementary lookup must not stall the editor");
+const before = reads;
+assert.deepEqual(await loadEditorLessonRequests(db(null), null, "production"), { requests: [], unavailable: false });
+assert.deepEqual(await loadEditorLessonRequests(db(null), "word", null), { requests: [], unavailable: false });
+assert.equal(reads, before);
+console.log("PASS: exact review links preserved; failures and stalled supplementary reads are reported without blocking Dictionary facts or inventing publication readiness.");

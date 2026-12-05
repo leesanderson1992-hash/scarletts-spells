@@ -1,3 +1,4 @@
+import { loadEditorLessonRequests } from "@/lib/teaching-dictionary-manager/editor-lesson-requests";
 import { loadWordGrammaticalLinks } from "@/lib/teaching-dictionary-manager/grammatical-links";
 import "./word-workspace.css";
 import { createHash } from "node:crypto";
@@ -369,10 +370,8 @@ export async function TeachingDictionaryDetail({
   if (reviewedSenses?.error) throw new Error("TEACHING_SENSE_SET_READ_FAILED");
   if (candidateFamilyLinks?.error) throw new Error("TEACHING_CANDIDATE_FAMILY_READ_FAILED");
   if (senseAnalyses?.error || senseFamilyLinks?.error) throw new Error("TEACHING_SENSE_MORPHOLOGY_READ_FAILED");
-  const lessonRequests = wordId && (environment === "staging" || environment === "production") ? await db
-    .rpc("teaching_dictionary_lesson_review_queue", { p_environment: environment, p_skill: null, p_word: wordId }) : null;
-  if (lessonRequests?.error) throw new Error("TEACHING_LESSON_REVIEW_REQUEST_READ_FAILED");
-  const savedRequests = (lessonRequests?.data ?? []) as { micro_skill_key: string; sense_id: string | null }[];
+  const lessonRequests = await loadEditorLessonRequests(db, wordId, environment);
+  const savedRequests = lessonRequests.requests;
   const familySourceTexts = [...new Set([morphology?.morphology_parts,
     ...(senseAnalyses?.data ?? []).map(row => row.morphology_parts)]
     .flatMap(value => Array.isArray(value) ? value : [])
@@ -591,6 +590,11 @@ export async function TeachingDictionaryDetail({
         {wordId && draft && <>{" "}<Link className="underline" href={draftHref(draft.id, true)}>
           View historical draft
         </Link></>}
+      </div>}
+      {lessonRequests.unavailable && <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm">
+        Additional lesson-review links could not load. You can still review and save this word’s Dictionary facts.{" "}
+        <Link className="underline" href="/admin/teaching-dictionary/lesson-updates" prefetch={false}>Open Bulk review</Link>{" "}
+        to check lesson publishing.
       </div>}
       <WordWorkspace
         key={`${activeDraft?.id ?? wordId}:${fingerprintSnapshotValue(JSON.parse(JSON.stringify(initial)))}`}
