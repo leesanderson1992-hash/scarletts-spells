@@ -34,13 +34,13 @@ function result(type: string, source: string) {
   }
 }
 export function suggestTransformation(source: string, surface: string): TransformationType | null {
-  if (!source || !surface || source === surface) return null;
+  if (typeof source !== "string" || typeof surface !== "string" || !source || !surface || source === surface) return null;
   return TRANSFORMATION_OPTIONS.find(option => result(option.type, source) ===
     (option.type === "contraction" ? straightApostrophe(surface) : surface))?.type ?? null;
 }
-const key = (value: string) => value.trim().toLowerCase().replace(/[\s-]+/g, "_");
+const key = (value: unknown) => typeof value === "string" ? value.trim().toLowerCase().replace(/[\s-]+/g, "_") : "";
 const generic = new Set(["base_spelling_change", "affix_spelling_change", "remove_letter", "replace_final"]);
-export function resolveTransformationType(value: string, source: string, surface: string): TransformationType | null {
+export function resolveTransformationType(value: unknown, source: string, surface: string): TransformationType | null {
   const raw = key(value);
   if (!raw || value === AUTO_TRANSFORMATION || generic.has(raw)) return suggestTransformation(source, surface);
   const option = TRANSFORMATION_OPTIONS.find(option => option.type === raw || key(option.label) === raw);
@@ -57,6 +57,10 @@ export function transformationExplanation(type: string, source: string, surface:
   return type !== "other_reviewed_change" && label ? `${label}: ${source} → ${surface}.` : "";
 }
 export function reviewedTransformation(input: Transformation): Transformation {
+  if (!input || typeof input !== "object" ||
+    [input.type, input.sourcePartId, input.sourceText, input.surfaceText].some(value => typeof value !== "string") ||
+    input.explanation !== undefined && typeof input.explanation !== "string")
+    throw new Error("Review the older spelling note: choose the affected part and its spelling change before approving the parts.");
   if (!input.sourceText || !input.surfaceText || input.sourceText === input.surfaceText)
     throw new Error("A spelling change needs different underlying and visible forms.");
   const type = resolveTransformationType(input.type, input.sourceText, input.surfaceText);
@@ -64,12 +68,13 @@ export function reviewedTransformation(input: Transformation): Transformation {
   if (type !== "other_reviewed_change" && result(type, input.sourceText) !==
     (type === "contraction" ? straightApostrophe(input.surfaceText) : input.surfaceText))
     throw new Error(`${TRANSFORMATION_OPTIONS.find(option => option.type === type)!.label} does not change “${input.sourceText}” to “${input.surfaceText}”.`);
-  const explanation = input.explanation.trim() || transformationExplanation(type, input.sourceText, input.surfaceText);
+  const explanation = (input.explanation ?? "").trim() || transformationExplanation(type, input.sourceText, input.surfaceText);
   if (!explanation) throw new Error("Explain the Other reviewed change before approving it.");
   return { ...input, type, explanation };
 }
 /** Normalise reviewed writes; suggest missing, unambiguous changes only. */
 export function standardiseTransformations(parts: readonly unknown[], changes: readonly Transformation[]): Transformation[] {
+  if (!Array.isArray(changes)) throw new Error("Review the saved spelling changes before approving the parts.");
   const known = parts as { id: string; sourceText: string; surfaceText: string }[];
   const normalised = changes.map(reviewedTransformation);
   for (const part of known) {
@@ -80,8 +85,25 @@ export function standardiseTransformations(parts: readonly unknown[], changes: r
   }
   return normalised;
 }
-/** Display historic generic labels without rewriting an approved record. */
-export function transformationForEditor(change: Transformation): Transformation {
-  const type = resolveTransformationType(change.type, change.sourceText, change.surfaceText);
-  return { ...change, type: type ?? "other_reviewed_change" };
+const storedRecord = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value)
+  ? value as Record<string, unknown> : {};
+const storedText = (value: unknown) => typeof value === "string" ? value : "";
+/** Read-only projection. Missing historical fields remain blank for explicit
+ * review; a whole-word alignment is never promoted to a part-level rule. */
+export function transformationForEditor(change: unknown): Transformation {
+  const row = storedRecord(change);
+  const sourceText = storedText(row.sourceText), surfaceText = storedText(row.surfaceText);
+  const type = resolveTransformationType(row.type, sourceText, surfaceText);
+  return { ...row, type: type ?? "other_reviewed_change", sourcePartId: storedText(row.sourcePartId),
+    sourceText, surfaceText, explanation: storedText(row.explanation) };
+}
+/** Keep older evidence readable without treating it as a reviewed rule. */
+export function legacyTransformationEvidence(change: unknown): string | null {
+  const row = storedRecord(change);
+  if (row.kind !== "editorial_alignment_candidate" &&
+    [row.type, row.sourcePartId, row.sourceText, row.surfaceText].every(value => typeof value === "string")) return null;
+  const source = storedText(row.source) || storedText(row.sourceText);
+  const target = storedText(row.target) || storedText(row.surfaceText);
+  return source && target ? source + " → " + target
+    : storedText(row.explanation) || storedText(change) || "Saved spelling note needs review.";
 }
