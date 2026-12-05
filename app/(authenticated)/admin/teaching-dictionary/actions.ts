@@ -720,7 +720,9 @@ export async function saveWordWorkspace(form: FormData) {
     // The next word read must see confirmed editorial and relationship writes.
     // Cache expiry does not force the whole editor to rerender.
     updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
-    scheduleFamilyDependencyRecheck(undefined, value(form, "word_id") || undefined);
+    // Drafts do not change approved facts or their lesson dependencies.
+    if (value(form, "review_section") !== "draft")
+      scheduleFamilyDependencyRecheck(undefined, value(form, "word_id") || undefined);
   }
   return result;
 }
