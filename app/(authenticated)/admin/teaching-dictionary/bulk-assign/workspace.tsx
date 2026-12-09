@@ -362,19 +362,28 @@ export function BulkAssignWorkspace(props: {
           applyWordIds, excludeWordIds, clearWordIds, deassignWordIds, senseIds, requestId: currentRequestId, queueForReview: true });
         setResult(response);
         if (response.ok) {
-          if (response.readbackRequired) { window.location.reload(); return; }
+          if (response.readbackRequired) {
+            invalidateCandidatePages();
+            setDraft(new Map());
+            setEditingWordId(null);
+            setRequestId(null);
+            return;
+          }
           invalidateCandidatePages();
           setAddedAssignedWords(previous => [...new Map([...previous, ...applyWords]
-            .filter(word => response.assigned.some(pair => pair.id === word.id)).map(word => [word.id, word])).values()]);
+            .filter(word => response.readbackWordIds && !response.readbackWordIds.includes(word.id)
+              || response.assigned.some(pair => pair.id === word.id)).map(word => [word.id, word])).values()]);
           setAssigned((previous) => {
             const next = new Map(previous);
-            for (const key of next.keys()) if (key.startsWith(`${chosenSkillKey}:`)) next.delete(key);
+            for (const key of next.keys()) if (key.startsWith(`${chosenSkillKey}:`)
+              && (!response.readbackWordIds || response.readbackWordIds.includes(key.slice(chosenSkillKey.length + 1)))) next.delete(key);
             for (const pair of response.assigned) next.set(`${chosenSkillKey}:${pair.id}`, pair.removable);
             return next;
           });
           setExcluded((previous) => {
             const next = new Set(previous);
-            for (const key of next) if (key.startsWith(`${chosenSkillKey}:`)) next.delete(key);
+            for (const key of next) if (key.startsWith(`${chosenSkillKey}:`)
+              && (!response.readbackWordIds || response.readbackWordIds.includes(key.slice(chosenSkillKey.length + 1)))) next.delete(key);
             for (const id of response.excluded) next.add(`${chosenSkillKey}:${id}`);
             return next;
           });
@@ -697,6 +706,7 @@ export function BulkAssignWorkspace(props: {
                 {Boolean(result.queuedCount) && `${result.queuedCount} need review. `}
                 <a className="underline" href={`/admin/teaching-dictionary/lesson-updates?skill=${encodeURIComponent(chosenSkillKey)}`}>Open Bulk review</a>
               </p>}
+              {result.ok && result.readbackRequired && <p>Your changes were saved, but the list could not be refreshed. <button type="button" className="underline" onClick={() => window.location.reload()}>Reload saved assignments</button></p>}
               {result.blocked.length > 0 && <ul className="mt-2 list-disc pl-5">{result.blocked.map((item) =>
                 <li key={item.id}>{item.word}: {item.reason}</li>)}</ul>}
             </div>}

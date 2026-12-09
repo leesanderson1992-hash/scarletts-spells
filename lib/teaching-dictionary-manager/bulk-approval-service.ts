@@ -27,7 +27,7 @@ import { evaluateLessonCandidate, hasCandidateRule, IDENTIFY_BASE_SKILL,
   LESSON_CANDIDATE_RULE_REVISION } from "@/lib/teaching-dictionary-manager/lesson-candidate";
 import { candidateFactsForSense, type CandidateAnalysisRow, type CandidateLinkRow } from
   "@/lib/teaching-dictionary-manager/candidate-sense-facts";
-import { loadTeachingDictionaryEvidenceAuthority } from "@/lib/teaching-dictionary-manager/evidence-authority";
+import { loadTeachingDictionaryEvidenceAuthority, loadTeachingDictionaryEvidenceAuthorityForWords } from "@/lib/teaching-dictionary-manager/evidence-authority";
 import type { EnrichmentCandidate } from "@/lib/writing-engine/whole-writing/knowledge";
 
 export type BulkApprovalResult = {
@@ -40,6 +40,8 @@ export type BulkApprovalResult = {
   assigned: { id: string; removable: boolean }[];
   excluded: string[];
   readbackRequired?: boolean;
+  /** Assignment readback contains only these affected words. */
+  readbackWordIds?: string[];
   queuedCount?: number;
   approvedWordIds?: string[];
   blocked: { id: string; word: string; reason: string }[];
@@ -211,7 +213,7 @@ export async function saveBulkSkillApprovalsAsActor(input: {
   try {
     // Imports apply explicit word–skill pairs. The scoped authority still
     // checks their identity, historical sources, withdrawals and deassignments.
-    const scopedIds = input.workbookReadback && (input.sourceKind === "teaching_dictionary_import" || input.sourceKind === "teaching_dictionary_word") ? allIds : undefined;
+    const scopedIds = input.queueForReview || input.workbookReadback && (input.sourceKind === "teaching_dictionary_import" || input.sourceKind === "teaching_dictionary_word") ? allIds : undefined;
     const [existing, decisions] = await Promise.all([
       loadPublishedWritingAssociations(db, environment, scopedIds),
       db.from("teaching_dictionary_pair_latest_decisions")
@@ -314,21 +316,24 @@ export async function saveBulkSkillApprovalsAsActor(input: {
       excludedCount: excludeWordIds.length, clearedCount: clearWordIds.length,
       deassignedCount: deassignIds.length, blocked: queued, queuedCount: queued.length, approvedWordIds: applyWordIds };
     // The workbook returns its affected words' release status separately.
-    if (scopedIds) return { ...summary, assigned: [], excluded: [] };
+    if (scopedIds && !input.queueForReview) return { ...summary, assigned: [], excluded: [] };
     try {
-      const saved = await loadTeachingDictionaryEvidenceAuthority(db, environment);
+      const saved = scopedIds
+        ? await loadTeachingDictionaryEvidenceAuthorityForWords(db, environment, scopedIds)
+        : await loadTeachingDictionaryEvidenceAuthority(db, environment);
       const excluded: string[] = [];
       for (let start = 0; ; start += 500) {
-        const page = await db.from("teaching_dictionary_bulk_review_exclusions")
+        const query = db.from("teaching_dictionary_bulk_review_exclusions")
           .select("canonical_word_id").eq("environment_key", environment).in("micro_skill_key", suffixSkillReadKeys(input.microSkillKey))
           .order("canonical_word_id").range(start, start + 499);
+        const page = await (scopedIds ? query.in("canonical_word_id", scopedIds) : query);
         if (page.error) throw page.error;
         excluded.push(...(page.data ?? []).map((row) => row.canonical_word_id));
         if ((page.data?.length ?? 0) < 500) break;
       }
       const vetoes = await loadCurrentPairDeassignments({ client: db, environmentKey: environment,
         pairs: excluded.map(canonicalWordId => ({ canonicalWordId, microSkillKey: input.microSkillKey })) });
-      return { ...summary,
+      return { ...summary, ...(scopedIds ? { readbackWordIds: scopedIds } : {}),
         assigned: managerAssignedPairs(saved.relationships).filter((pair) => pair.microSkillKey === input.microSkillKey)
           .map((pair) => ({ id: pair.wordId, removable: pair.removable })),
         excluded: [...new Set(excluded)].filter(id => vetoes.has(canonicalPairKey(id, input.microSkillKey))) };
