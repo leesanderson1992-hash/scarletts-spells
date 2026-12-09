@@ -35,3 +35,5 @@ The full candidate page sweep found two saved-lesson-request read failures on th
 ## Stalled read deadline
 
 A delayed Vercel log showed the first final-al Schwa request eventually timed out at 300 seconds after the HTTP harness disconnected at 120 seconds; an isolated retry passed in 37 seconds. Read recovery now applies a 10-second deadline to both response headers and body consumption, retries once, and preserves caller cancellation. It also explicitly covers the readonly Schwa fingerprint RPC used outside the small-batch queue helper. Other POSTs, all writes, approvals and authentication remain outside retries. Focused regressions reproduce both stalled headers and a body that stalls after successful headers.
+
+The read deadline retains its own AbortController and timer until headers and the full body complete, checks cancellation at both boundaries, and clears the timer on every outcome. Repeated stalled-read tests exposed an unsettled-await edge case with an unreferenced timeout signal; the retained timer removes that edge case. Superseded proof attempts remain in their dated output directories.

@@ -62,18 +62,22 @@ try {
 }
 
 // A stalled connection or stalled response body must not occupy a Function for minutes.
-const keepAlive = setTimeout(() => {}, 1_000);
+const keepAlive = setTimeout(() => {}, 5_000);
 try {
   for (const stage of ["headers", "body"] as const) {
     let sends = 0;
+    const heldSignals: AbortSignal[] = [];
     const limited = dictionaryEditorReadFetch(origin, async input => {
       const signal = (input as Request).signal;
+      heldSignals.push(signal);
+      if (signal.aborted) throw signal.reason;
       if (++sends > 1) return Response.json([{ saved: true }]);
       if (stage === "headers") return new Promise<Response>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
       return new Response(new ReadableStream({ start(controller) { signal.addEventListener("abort", () => controller.error(signal.reason), { once: true }); } }));
-    }, 10);
+    }, 50);
     assert.deepEqual(await (await limited(origin + "/rest/v1/words")).json(), [{ saved: true }]);
     assert.equal(sends, 2);
+    assert.equal(heldSignals.length, 2);
   }
   const caller = new AbortController();
   caller.abort();
