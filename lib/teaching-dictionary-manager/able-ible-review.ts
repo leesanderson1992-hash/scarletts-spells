@@ -51,8 +51,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const analysis = bundle.analyses.find(item => item.senseId === senseId);
   if (!sense || !pronunciation || !analysis || !sense.dictationSentence || !Number.isInteger(sense.dictationTargetTokenIndex))
     throw new Error("Review the selected meaning, its pronunciation, word parts and dictation sentence.");
-  if (skill === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(bundle.displayWord) || sense.partOfSpeech !== "adjective"))
-    throw new Error("This lesson teaches adjective-forming -al only. Words ending in -ial or -ual, including connector analyses, belong outside this lesson.");
+  if (skill === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(bundle.displayWord, analysis.parts) || sense.partOfSpeech !== "adjective"))
+    throw new Error("This lesson teaches adjective-forming -al only. An approved -ial/-ual suffix or an i/u connector belongs outside this lesson; an i/u already in the stem is allowed.");
   const [profile, memberships, existing, word, metadata] = await Promise.all([
     db.from("canonical_teaching_dictionary_suffix_profiles").select("id,source_row_hash,meaning_bins").eq("micro_skill_key", skill)
       .eq("row_status", "active").eq("review_status", "approved_for_first_exposure").single(),

@@ -102,9 +102,9 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     senseSet: input.senseSet, senseId: input.senseId });
   if (senseIssue) add("SENSE_FACTS", senseIssue, "td-definition");
   const selectedSense = input.senseSet?.senses.find(sense => sense.id === input.senseId);
-  if (input.skillKey === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(spelling)
+  if (input.skillKey === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(spelling, parts)
     || selectedSense && selectedSense.partOfSpeech !== "adjective")) {
-    add("AL_LESSON_SCOPE", "This lesson teaches adjective-forming -al only; -ial and -ual endings are outside its scope, including connector analyses.", "td-canonical-parts");
+    add("AL_LESSON_SCOPE", "This lesson teaches adjective-forming -al only; -ial/-ual suffixes and i/u connectors are outside its scope; retained stem letters are allowed.", "td-canonical-parts");
     return done("not_match");
   }
   if (ingKeys.has(input.skillKey) && selectedSense && selectedSense.partOfSpeech !== "verb")

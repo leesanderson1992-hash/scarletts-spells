@@ -43,7 +43,7 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
     !Number.isInteger(sense.dictationTargetTokenIndex) || morphology.analysisStatus !== "approved" ||
     auditCanonicalMorphology({ parts: morphology.parts, joins: morphology.joins,
       displayWord: payload.displayWord, linkedToFamily: false }).status !== "canonical") return null;
-  if (skill === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(payload.displayWord) || sense.partOfSpeech !== "adjective")) return null;
+  if (skill === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(payload.displayWord, morphology.parts) || sense.partOfSpeech !== "adjective")) return null;
   const parts = morphology.parts as CanonicalPart[];
   const teachingFamilyPartId = skill === "D4_MOR_SUFFIXES_AL" && typeof route.content.teachingFamilyPartId === "string"
     ? route.content.teachingFamilyPartId : undefined;

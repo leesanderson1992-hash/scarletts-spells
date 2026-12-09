@@ -24,7 +24,7 @@ function fixture(word, components, pos = 'adjective') {
   payload.routeContents = [routeWithSharedFacts({ routeId: 'dynamic_affix_word_lab', routeVersion: 'v3', microSkillKey: skill, wordMeaning: '', wordSum: '', content: { meaningBinKey: 'connected_with', expectedProfileId: 'profile', expectedSourceRowHash: 'hash', teachingFamilyPartId: familyLinks[0].component_part_id } },payload)];
   return { word, parts, senseSet, morphology, familyLinks, payload, input: { wordId: word, displayWord: word, skillKey: skill, senseId: 'selected', senseSet, morphology, familyLinks } };
 }
-const accepted = [fixture('magical',[['base','magic'],['suffix','al']]), fixture('thermal',[['root','therm'],['suffix','al']]), fixture('geothermal',[['root','geo'],['root','therm'],['suffix','al']]), fixture('natural',[['base','nature','natur'],['suffix','al']])];
+const accepted = [fixture('magical',[['base','magic'],['suffix','al']]), fixture('thermal',[['root','therm'],['suffix','al']]), fixture('geothermal',[['root','geo'],['root','therm'],['suffix','al']]), fixture('natural',[['base','nature','natur'],['suffix','al']]), fixture('serial',[['base','series','seri'],['suffix','al']]), fixture('unnatural',[['prefix','un'],['base','nature','natur'],['suffix','al']])];
 const rejected = [fixture('financial',[['base','finance','financ'],['suffix','ial']]), fixture('facial',[['base','face','fac'],['connector','i'],['suffix','al']]), fixture('ritual',[['root','rit'],['connector','u'],['suffix','al']]), fixture('factual',[['base','fact','factu'],['suffix','al']]), fixture('partial',[['base','part','parti'],['suffix','al']]), fixture('proposal',[['base','propose','propos'],['suffix','al']],'noun')];
 const original = process.env.ADLE_SUFFIX_CURRICULUM_V2;
 (async () => {
@@ -33,7 +33,7 @@ const original = process.env.ADLE_SUFFIX_CURRICULUM_V2;
    process.env.ADLE_SUFFIX_CURRICULUM_V2 = flag;
    for (const f of accepted) {
     const before = JSON.stringify(f.input);
-    assert(isAlLessonSpelling(f.word));
+    assert(isAlLessonSpelling(f.word,f.parts));
     assert(suffixTeachingPattern({ skill, word:f.word, partOfSpeech:'adjective', parts:f.parts }));
     assert.equal(evaluateLessonCandidate(f.input).status,'ready',f.word);
     const projected = projectPublishedSuffixFacts(f.payload,skill);
@@ -41,6 +41,10 @@ const original = process.env.ADLE_SUFFIX_CURRICULUM_V2;
     assert.deepEqual(projected.parts,f.parts,'True root/base parts must survive');
     assert.equal(JSON.stringify(f.input),before,'Existing approvals must remain unchanged');
    }
+   const seriRoot = fixture('serial',[['root','seri'],['suffix','al']]);
+   assert(isAlLessonSpelling(seriRoot.word,seriRoot.parts));
+   assert(suffixTeachingPattern({skill,word:seriRoot.word,partOfSpeech:'adjective',parts:seriRoot.parts}));
+   assert(projectPublishedSuffixFacts(seriRoot.payload,skill));
    for (const f of rejected) {
     assert.equal(evaluateLessonCandidate(f.input).status,'not_match',f.word);
     assert.equal(suffixTeachingPattern({ skill,word:f.word,partOfSpeech:f.senseSet.senses[0].partOfSpeech,parts:f.parts }),null,f.word);
@@ -62,15 +66,15 @@ const original = process.env.ADLE_SUFFIX_CURRICULUM_V2;
   assert.equal(projectPublishedSuffixFacts(missingSelection,skill),null,'Do not guess between several roots');
   const wrongSelection = structuredClone(chosen);wrongSelection.routeContents[0].content.teachingFamilyPartId='missing';
   assert.equal(projectPublishedSuffixFacts(wrongSelection,skill),null,'Invalid selected root cannot be used');
-  for (const f of [accepted[1],multi]) {
-   const component = f === multi ? f.parts[1] : f.parts[0];
+  for (const f of [accepted[1],multi,accepted[4],accepted[5]]) {
+   const component = f.parts.find(p=>p.kind==='base'||p.kind==='root'); if(f===multi) assert.equal(component.id,f.parts[0].id); const selectedComponent=f===multi?f.parts[1]:component;
    const provenance = { sourceCategory:'internal_authored',sourceName:'Synthetic reviewed regression',sourceUrl:'',sourceLicence:'',sourceUseNote:'',confidence:'high' };
-   const tables = { canonical_teaching_dictionary_suffix_profiles:{id:'profile',source_row_hash:'hash',meaning_bins:[{id:'connected_with'}]}, teaching_dictionary_current_sense_family_memberships:[{component_part_id:component.id,base_meaning:component.gloss}], teaching_dictionary_route_content_versions:null, canonical_teaching_dictionary_words:{source_category:provenance.sourceCategory,source_name:provenance.sourceName,confidence:'high'}, canonical_teaching_dictionary_word_metadata:{written_syllable_breakdown:f.word.slice(0,-2)+"·al"} };
+   const tables = { canonical_teaching_dictionary_suffix_profiles:{id:'profile',source_row_hash:'hash',meaning_bins:[{id:'connected_with'}]}, teaching_dictionary_current_sense_family_memberships:[{component_part_id:selectedComponent.id,base_meaning:selectedComponent.gloss}], teaching_dictionary_route_content_versions:null, canonical_teaching_dictionary_words:{source_category:provenance.sourceCategory,source_name:provenance.sourceName,confidence:'high'}, canonical_teaching_dictionary_word_metadata:{written_syllable_breakdown:f.word.slice(0,-2)+"·al"} };
    const db = { from(table) { assert(Object.hasOwn(tables,table),'Unexpected read '+table);const result={data:tables[table],error:null};const q={select(){return q},eq(){return q},order(){return q},limit(){return q},single(){return Promise.resolve(result)},maybeSingle(){return Promise.resolve(result)},then(resolve,reject){return Promise.resolve(result).then(resolve,reject)}};return q; } };
    const bundle = {wordId:f.word,displayWord:f.word,senseSet:f.senseSet,analyses:[{senseId:'selected',familyKey:'reviewed-family',...f.morphology}]};
    const prepared = await prepareAbleIbleWord(db,bundle,'selected',{age_band:'upper_primary',frequency_band:'medium',complexity_band:'medium',has_schwa:'Yes'},skill);
-   assert.equal(prepared.payload.routeContents[0].content.teachingFamilyPartId,component.id);
-   assert.equal(projectPublishedSuffixFacts(prepared.payload,skill).route.content.semanticBaseText,component.sourceText);
+   assert.equal(prepared.payload.routeContents[0].content.teachingFamilyPartId,selectedComponent.id);
+   assert.equal(projectPublishedSuffixFacts(prepared.payload,skill).route.content.semanticBaseText,selectedComponent.sourceText);
    assert.deepEqual(prepared.payload.canonicalMorphology.parts,f.parts,'Preparation reuses approved parts');
   }
   const { selectDynamicAffixWordLab, compileDynamicAffixWordLabPayload, validateDynamicAffixWordLabPayload } = require('../lib/adle/morphology/affix-word-lab');
@@ -86,6 +90,6 @@ const original = process.env.ADLE_SUFFIX_CURRICULUM_V2;
   assert.equal(evaluateLessonCandidate({...root.input,familyLinks:[]}).status,'needs_facts','A reviewed root family is still required');
   const supportOnly = structuredClone(root.input);supportOnly.senseSet.senses[0].partOfSpeech='root';
   assert.equal(evaluateLessonCandidate(supportOnly).status,'not_match','Standalone root entries remain support only');
-  console.log('PASS: -al bases/roots accepted; -ial/-ual direct, connector and stem analyses rejected in assignment, preparation and published runtime; approvals preserved; both flag states checked.');
+  console.log('PASS: -al bases/roots accepted; -ial/-ual suffixes, connectors and added connecting letters rejected in assignment, preparation and published runtime; approvals preserved; retained seri + al accepted; un + nature + al preserved; both flag states checked.');
  } finally { if(original === undefined) delete process.env.ADLE_SUFFIX_CURRICULUM_V2; else process.env.ADLE_SUFFIX_CURRICULUM_V2=original; }
 })().catch(e=>{console.error(e.stack);process.exitCode=1;});
