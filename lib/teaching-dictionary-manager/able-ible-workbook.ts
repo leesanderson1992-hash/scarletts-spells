@@ -10,6 +10,8 @@ export type SuffixWorkbookFacts = {
   frequency_band: string;
   complexity_band: string;
   has_schwa: string;
+  /** Optional -ment teaching decision, separate from approved word facts. */
+  parts_meaning_explanation?: string;
 };
 
 export const FUL_LESS_SKILL = "D4_MOR_SUFFIXES_FUL_LESS";

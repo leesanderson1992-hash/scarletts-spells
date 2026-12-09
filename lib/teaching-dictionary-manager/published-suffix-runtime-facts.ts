@@ -73,6 +73,7 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
       derivedMeaning: sense.definition, parts: parts.map(p => ({ role: p.kind, sourceText: p.sourceText, gloss: p.gloss })) })) return null;
   // Rebuild the route's duplicated fields for validation, never for authority.
   const canonicalRoute = { ...route, wordMeaning: sense.definition, wordSum: morphology.wordSum, content: { ...route.content,
+    partsMeaningPresentation: route.content.partsMeaningPresentation, partsMeaningExplanation: route.content.partsMeaningExplanation,
     meaningBinKey: route.content.meaningBinKey, semanticBaseText: sourceBase?.text ?? base.sourceText, semanticBaseKind: sourceBase ? "base" : base.kind, baseMeaning: sourceBase?.meaning ?? base.gloss,
     suffixVariant: pattern?.form ?? suffix.surfaceText, teachingSplitParts: pattern?.parts ?? parts, teachingSplitJoins: pattern?.joins ?? morphology.joins,
     trueMorphologyParts: parts, trueMorphologyJoins: morphology.joins,

@@ -1,4 +1,5 @@
 import { suffixPersonBaseMeaning, suffixPersonBaseFollowup } from "./suffix-person-base-facts";
+import { MENT_SKILL, MENT_PARTS_MEANING, mentExplanation } from "./ment-lesson-facts";
 import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
 import type { SuffixSpellingReference } from "./suffix-spelling-reference-facts";
 import { suffixAdjectiveMeaning, type SuffixAdjectiveSource } from "./suffix-adjective-source-facts";
@@ -521,6 +522,12 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
     }
   }
   if (route.routeId === "dynamic_affix_word_lab") {
+    if (route.microSkillKey === MENT_SKILL && route.content.partsMeaningPresentation !== undefined) {
+      if (route.content.partsMeaningPresentation !== MENT_PARTS_MEANING || route.content.partsMeaningSenseId !== payload.skillSenseIds?.[MENT_SKILL])
+        blockers.push("Recheck the selected -ment meaning.");
+      try { mentExplanation(route.content.partsMeaningExplanation); }
+      catch { blockers.push("Keep the -ment explanation to 600 characters or fewer."); }
+    }
     if (route.microSkillKey === "D4_MOR_SUFFIXES_AL" && !suffixTeachingPattern({
       skill: route.microSkillKey, word: payload.displayWord,
       partOfSpeech: selectedSense?.partOfSpeech ?? payload.canonicalMorphology.rawPartOfSpeech,

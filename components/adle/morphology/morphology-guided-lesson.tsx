@@ -1,5 +1,6 @@
 "use client";
 
+import { ApprovedPartsMeaning } from "./approved-parts-meaning";
 import { cianBuildTransformation, cianSpellingEnding } from "@/lib/adle/morphology/cian-activity-presentation";
 import { ionBuildTransformation, ionSpellingEnding } from "@/lib/adle/morphology/ion-activity-presentation";
 import { agentBuildTransformation } from "@/lib/adle/morphology/agent-activity-presentation";
@@ -426,10 +427,11 @@ export function Discovery(props: {
   )!;
   const cards = activity.discoveryCards!;
   const card = cards[props.index];
+  const mentParts = props.payload.microSkillId === "D4_MOR_SUFFIXES_MENT" && card.partsMeaning?.version === "dictionary_parts_v1" ? card.partsMeaning : undefined;
   const ness = props.payload.microSkillId === "D4_MOR_SUFFIXES_NESS" && Boolean(card.teachingMeaning);
   const ment = props.payload.microSkillId === "D4_MOR_SUFFIXES_MENT" && Boolean(card.teachingMeaning);
   const ably = props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY";
-  const framed = ably || ness || ment || props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" || card.meaningSource === "canonical_suffix";
+  const framed = Boolean(mentParts) || ably || ness || ment || props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" || card.meaningSource === "canonical_suffix";
   const prefix = ably ? "-ly" : card.prefixLabel ?? activity.prefixLabel ?? "un-";
   const legacy = !activity.prefixLabel && !card.prefixLabel;
   const affixTerm = activity.affixTerm ?? "prefix";
@@ -441,7 +443,7 @@ export function Discovery(props: {
   const gloss = separator >= 0 && glossLabel === card.baseWord.trim().toLowerCase().replace(/-$/u, "")
     ? card.baseMeaning.slice(separator + 1).trim() || card.baseMeaning
     : card.baseMeaning;
-  const changedMeaning = card.meaningSource === "canonical_suffix" ? card.teachingMeaning!
+  const changedMeaning = mentParts ? card.derivedMeaning : card.meaningSource === "canonical_suffix" ? card.teachingMeaning!
     : ness ? nessActivityMeaning(gloss) : ment ? mentActivityMeaning(gloss) : card.derivedMeaning;
   const meaningChoices = [
     { key: expectedMeaning, text: changedMeaning, derived: true },
@@ -456,9 +458,9 @@ export function Discovery(props: {
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-3xl border border-amber-200/40 bg-amber-50 p-5 text-amber-950">
           <p className="text-xs font-black uppercase tracking-[.18em]">
-            {ably ? "Adjective" : legacy ? "Before un-" : "Base or root"}
+            {mentParts ? "Parts before -ment" : ably ? "Adjective" : legacy ? "Before un-" : "Base or root"}
           </p>
-          <p className="mt-3 text-3xl font-black">{card.baseWord}</p>
+          <p className="mt-3 text-3xl font-black">{mentParts ? mentParts.components.slice(0, -1).map(part => part.text).join(" + ") : card.baseWord}</p>
           {!(framed && props.addedPrefix) ? <p className="mt-2 text-lg font-bold">{gloss}</p> : null}
         </section>
         <section className="rounded-3xl border border-cyan-200/40 bg-cyan-50 p-5 text-cyan-950">
@@ -475,6 +477,7 @@ export function Discovery(props: {
           </p>
         </section>
       </div>
+      {mentParts ? <ApprovedPartsMeaning value={{ ...mentParts, components: props.addedPrefix ? mentParts.components : mentParts.components.slice(0, -1) }} showExplanation={correct} /> : null}
       {!props.addedPrefix ? (
         <button
           type="button"
@@ -704,6 +707,7 @@ export function morphologyDefinitionBuild(
     ...(endingChoice ? { endingChoice } : {}),
     tiles,
     expectedIds: expectedId ? [expectedId] : [],
+    ...(targetWord.partsMeaning ? { fixedTilesLabel: "Word stem", partsMeaning: targetWord.partsMeaning } : {}),
     fixedTiles: [{ id: `${targetId}:fixed-base`, text: baseWord, role: "base" as const }],
     fixedTilesPosition: suffix ? "before" as const : "after" as const,
     ...(baseTransformation ? { baseTransformation, spellingRule: baseTransformation.explanation }

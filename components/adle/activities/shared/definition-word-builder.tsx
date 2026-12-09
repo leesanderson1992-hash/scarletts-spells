@@ -1,5 +1,7 @@
 "use client";
 
+import { ApprovedPartsMeaning } from "../../morphology/approved-parts-meaning";
+import type { MorphologyPartsMeaning } from "@/lib/adle/morphology/payload";
 import { TeachingSoundButton } from "./teaching-sound-button";
 import type { TeachingSoundKey } from "@/lib/adle/teaching-sounds";
 import { definitionBuildQuestion } from "@/lib/adle/lesson-activity-copy";
@@ -22,6 +24,8 @@ export interface DefinitionWordBuilderProps {
   expectedIds: string[];
   joins?: readonly SnapRailJoinKind[];
   fixedTiles?: RailTile[];
+  fixedTilesLabel?: string;
+  partsMeaning?: MorphologyPartsMeaning;
   fixedTilesPosition?: "before" | "after";
   endingChoice?: { baseLabel?: string; base: string; ending: string; result: string; splitPoint: number; explanation: string };
   baseTransformation?: { base: string; stem: string; ending: string; result: string; explanation: string };
@@ -54,6 +58,7 @@ export function DefinitionWordBuilder(props: DefinitionWordBuilderProps) {
       <p className="mx-auto rounded-2xl bg-amber-100 px-5 py-3 text-2xl font-black text-amber-950">{props.endingChoice.base}</p>
       <p className="font-semibold text-cyan-100">Choose the spelling ending for the new word.</p>
     </div> : null}
+    {props.fixedTilesLabel ? <p className="text-sm font-bold text-cyan-100">{props.fixedTilesLabel}</p> : null}
     <SnapRail
       tiles={props.tiles}
       expectedIds={props.expectedIds}
@@ -94,6 +99,7 @@ export function DefinitionWordBuilder(props: DefinitionWordBuilderProps) {
         <p className="text-xs font-black uppercase tracking-[.16em] text-emerald-200">Meaning</p>
         <p className="mt-1 text-lg font-semibold text-emerald-50">{props.resultingMeaning}</p>
       </div>
+      {props.partsMeaning ? <ApprovedPartsMeaning value={props.partsMeaning} showExplanation /> : null}
       {props.spellingRule || change ? <div><p className="text-xs font-black uppercase tracking-[.16em] text-emerald-200">Spelling rule</p>
         <p className="mt-1 text-lg font-semibold text-emerald-50">{props.spellingRule ?? change?.explanation}{props.spellingRuleSound ? <> <TeachingSoundButton sound={props.spellingRuleSound} /></> : null}</p></div> : null}
       <button type="button" onClick={props.onContinue} className="mt-1 min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">{props.continueLabel}</button>

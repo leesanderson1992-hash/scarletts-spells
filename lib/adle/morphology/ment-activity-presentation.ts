@@ -21,8 +21,9 @@ export function mentActivityMeaning(baseDefinition: string) {
 
 /** Compose only a supported grammatical frame from the frozen canonical part
  * gloss. Never choose an act/process/result category from the word's letters. */
-export function canonicalMentActivityMeaning(word: Pick<MorphologyWordSnapshot, "parts" | "baseMeaning" | "semanticBaseText"> | undefined, legacyGrammar = false): string | null {
+export function canonicalMentActivityMeaning(word: Pick<MorphologyWordSnapshot, "parts" | "baseMeaning" | "semanticBaseText"> & Partial<Pick<MorphologyWordSnapshot, "partsMeaning" | "derivedMeaning">> | undefined, legacyGrammar = false): string | null {
   if (!word) return null;
+  if (word.partsMeaning?.version === "dictionary_parts_v1") return word.derivedMeaning?.trim() || null;
   const suffixes = word.parts.filter(part => part.role === "suffix" && part.sourceText === "ment" && part.text === "ment");
   if (suffixes.length !== 1 || !suffixes[0].gloss?.trim()) return null;
   let frame = suffixes[0].gloss.trim().replace(/[.!]$/u, "");
@@ -58,4 +59,10 @@ export function mentBuildTransformation(word: MorphologyWordSnapshot) {
   const explanation = base.endsWith("e") && stem === base.slice(0, -1) ? "Drop the final e before adding -ment."
     : base.endsWith("y") && stem === `${base.slice(0, -1)}i` ? "Change the final y to i before adding -ment." : null;
   return explanation ? { base, stem, ending: "ment", result: word.displayWord, explanation } : null;
+}
+
+/** Generated only from the frozen approved parts, never from a copied route gloss. */
+export function mentPartsMeaning(parts: readonly { kind: string; sourceText: string; gloss: string }[], explanation: string): import("./payload").MorphologyPartsMeaning {
+  return { version: "dictionary_parts_v1", components: parts.map(part => ({ text: part.sourceText, meaning: part.gloss,
+    role: part.kind as import("./payload").MorphologyPartRole })), ...(explanation ? { explanation } : {}) };
 }

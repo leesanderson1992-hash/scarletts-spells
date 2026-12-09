@@ -1,3 +1,4 @@
+import { MENT_SKILL, mentExplanation } from "./ment-lesson-facts";
 import { normaliseWrittenSyllableBreakdown, parseSyllableBreakdown } from "./authoring";
 import {isGreekRootReviewSkill} from "./greek-root-lesson-review";
 import {addGreekRootChoices, applyGreekRootChoices, greekRootDecisionCatalog} from "./greek-root-decision-choices";
@@ -44,10 +45,11 @@ const workbookPrefixParts = (row: Record<string, string>, allowed: readonly stri
 const latinGuidanceKeys = ["lesson_review_status", "spreadsheet_fixes", "lesson_development", "publication_requirements"];
 const partSummaryKey = "word_parts_summary";
 const workbookKeys = (skill: string) => isRootReviewWorkbook(skill) ? [...reviewKeys.slice(0,4), ...(isGreekRootReviewSkill(skill) ? [partSummaryKey] : []), "root_family_root", "root_family_origin", "root_family_meaning", ...latinGuidanceKeys, ...reviewKeys.slice(4), "written_syllable_breakdown"] : isSchwaWorkbookSkill(skill) ? [...reviewKeys.slice(0, 3), "written_syllable_breakdown", ...reviewKeys.slice(3), ...SCHWA_WORKBOOK_FIELDS, "activity_cut_source"] : isCompoundWorkbookSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, "component_to_whole_relationship"]
-  : isSuffixReviewSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields]
+  : isSuffixReviewSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, ...(skill === MENT_SKILL ? ["parts_meaning_explanation"] : [])]
   : isPrefixWorkbookSkill(skill) ? [...reviewKeys.slice(0, 4), prefixMeaningKey, ...reviewKeys.slice(4).flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields] : reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]);
 const hidden = new Set(["canonical_word_id", "source_sense_reviewed_at", "sense_id", "pronunciation_id"]);
 const label = (key: string) => ({
+  parts_meaning_explanation: "How the parts contribute to the meaning (optional)",
   word_parts_summary: "Word parts and meanings (read only)",
   lesson_review_status:"Review status (read only)", spreadsheet_fixes:"Fix in spreadsheet", lesson_development:"Needs lesson development", publication_requirements:"Other publishing requirements",
   root_family_root:"Associated root",root_family_origin:"Family origin (read only)",root_family_meaning:"Root meaning (read only)",
@@ -65,6 +67,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   notes: ReadonlyMap<string, string>; rootReviewFacts?: ReadonlyMap<string,{root:string;origin:string;meaning:string}>; families: ReadonlyMap<string, string[]>;
   wordPartPrefills?: ReadonlyMap<string, WorkbookPartPrefill>; rootFamilyOptions?: readonly string[];
   dictionaryDivisions?: ReadonlyMap<string, string>;
+  mentExplanations?: ReadonlyMap<string, string>;
   schwaFacts?: ReadonlyMap<string, SchwaWorkbookFacts>; compoundFacts?: ReadonlyMap<string, CompoundWorkbookFacts>; suffixFacts?: ReadonlyMap<string, SuffixWorkbookFacts>; requestedSenses?: ReadonlyMap<string, string | null>;
   rootLessonReview?: ReadonlyMap<string, LatinRootWorkbookReview>;
   affixChoices?: {prefix:Record<string,string[]>;suffix:Record<string,string[]>};
@@ -74,7 +77,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   if(isGreekRootReviewSkill(input.skill))workbook.calcProperties.fullCalcOnLoad=true;
   if(input.greekRootChoices && isGreekRootReviewSkill(input.skill))addGreekRootChoices(workbook);
   const sheet = workbook.addWorksheet(sheetName, { views: [{ state: "frozen", xSplit: 1, ySplit: headerRow }] });
-  sheet.columns = keys.map(key => ({ key, width: key === partSummaryKey ? 54 : ["spreadsheet_fixes", "lesson_development", "publication_requirements"].includes(key) ? 54 : key === "definition" || key === "needs_review" || key === "written_syllable_breakdown" ? 43
+  sheet.columns = keys.map(key => ({ key, width: key === "parts_meaning_explanation" ? 64 : key === partSummaryKey ? 54 : ["spreadsheet_fixes", "lesson_development", "publication_requirements"].includes(key) ? 54 : key === "definition" || key === "needs_review" || key === "written_syllable_breakdown" ? 43
     : key === "family_key" || key === "dictation_sentence" ? 36 : 23, hidden: hidden.has(key) || isRootReviewWorkbook(input.skill) && key === "needs_review" || isHomophoneReviewSkill(input.skill) && ["family_key", "component_part_id", "relationship_kind"].includes(key) }));
   sheet.getCell("A1").value = input.title;
   sheet.getCell("A1").font = { bold: true, size: 15, color: { argb: "FF0F172A" } };
@@ -185,7 +188,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     }
     const rootFacts=input.rootReviewFacts?.get(entry.canonical_word_id);
     const latinReview=(input.rootLessonReview?.get(entry.canonical_word_id)||input.rootLessonReview?.get(entry.display_word.toLowerCase()))||input.latinRootReview?.get(entry.canonical_word_id);
-    const row = sheet.addRow({ ...entry, written_syllable_breakdown: input.dictionaryDivisions?.get(entry.canonical_word_id) ?? "", root_family_root:rootFacts?.root??"",root_family_origin:rootFacts?.origin??"",root_family_meaning:rootFacts?.meaning??"", ...input.schwaFacts?.get(entry.canonical_word_id), ...input.suffixFacts?.get(entry.canonical_word_id), component_to_whole_relationship: input.compoundFacts?.get(entry.canonical_word_id)?.componentToWholeRelationship ?? "", use_in_lesson: latinReview?.status === "Excluded" ? "No" : input.requestedSenses?.get(entry.canonical_word_id) === entry.sense_id ? "Yes" : "Review", needs_review: notes,
+    const row = sheet.addRow({ ...entry, parts_meaning_explanation: input.mentExplanations?.get(`${entry.canonical_word_id}:${entry.sense_id}`) ?? "", written_syllable_breakdown: input.dictionaryDivisions?.get(entry.canonical_word_id) ?? "", root_family_root:rootFacts?.root??"",root_family_origin:rootFacts?.origin??"",root_family_meaning:rootFacts?.meaning??"", ...input.schwaFacts?.get(entry.canonical_word_id), ...input.suffixFacts?.get(entry.canonical_word_id), component_to_whole_relationship: input.compoundFacts?.get(entry.canonical_word_id)?.componentToWholeRelationship ?? "", use_in_lesson: latinReview?.status === "Excluded" ? "No" : input.requestedSenses?.get(entry.canonical_word_id) === entry.sense_id ? "Yes" : "Review", needs_review: notes,
       lesson_review_status:latinReview?.status??"", spreadsheet_fixes:latinReview?.spreadsheetFixes.join("\n")??"",
       lesson_development:latinReview?.lessonDevelopment.join("\n")??"", publication_requirements:latinReview?.publicationRequirements.join("\n")??"" });
     const guidanceLength=latinReview?Math.max(...[latinReview.spreadsheetFixes,latinReview.lessonDevelopment,latinReview.publicationRequirements].map(items=>items.join("\n").length)):notes.length;
@@ -363,6 +366,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Dictionary bands", "Use the dropdowns to choose the word’s age, frequency and complexity bands."],
     ["Has schwa", "Choose Yes or No for the selected British pronunciation."],
   ]);
+  if (input.skill === MENT_SKILL) guide.addRow(["How the parts contribute to the meaning (optional)", "Leave blank to use the approved Dictionary component meanings and whole-word definition. Optionally add a short explanation connecting them for this lesson (maximum 600 characters). This does not replace or reapprove Dictionary facts. Publish applies the explanation to new lessons; existing lesson snapshots stay unchanged. Older workbooks without this column preserve a saved explanation."]);
   guide.getRow(1).font = { bold: true, color: { argb: "FFA7135A" } };
   if(input.greekRootChoices && input.wordContext){
     const context=workbook.addWorksheet("Word context");
@@ -433,7 +437,9 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   const compatibleKeys = !isSchwaWorkbookSkill(skill) && !(sheet?.getRow(headerRow).values as unknown[])?.some(value =>
     value === label("written_syllable_breakdown") || value === "Dictionary written syllable divisions")
     ? prefixKeys.filter(key => key !== "written_syllable_breakdown") : prefixKeys;
-  const currentKeys = compatibleKeys;
+  // Existing -ment workbooks remain uploadable; absence preserves a saved explanation.
+  const currentKeys = compatibleKeys.filter(key => key !== "parts_meaning_explanation"
+    || (sheet?.getRow(headerRow).values as unknown[])?.includes(label(key)));
   const legacySchwa = isSchwaWorkbookSkill(skill) && sheet?.getCell(headerRow, currentKeys.length).value !== workbookLabel(skill, "activity_cut_source");
   const keys = legacySchwa ? currentKeys.filter(key => !(SCHWA_SYLLABLE_FIELDS as readonly string[]).includes(key)) : currentKeys;
   const matchesHeader = (key: string, value: unknown) => value === workbookLabel(skill, key)
@@ -601,5 +607,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
       .map(group => ({ word: group[0].display_word, rows: group.map(row => Number(row.workbook_row)),
         needsSelection: group.some(row => row.use_in_lesson !== "No") })) },
     schwaFacts: new Map(requestedRows.map(row => [Number(row.workbook_row), Object.fromEntries([...SCHWA_WORKBOOK_FIELDS, ...SCHWA_SYLLABLE_FIELDS.filter(key => !legacySchwa || row[key] !== undefined)].map(key => [key, row[key] ?? ""])) as SchwaWorkbookFacts])), compoundFacts, prefixMeanings, suffixFacts: new Map(requestedRows.map(row => [Number(row.workbook_row),
-    { age_band: row.age_band ?? "", frequency_band: row.frequency_band ?? "", complexity_band: row.complexity_band ?? "", has_schwa: row.has_schwa ?? "" } satisfies SuffixWorkbookFacts])), csv, rowNumbers: records.map(row => Number(row.workbook_row)), pendingFamilies };
+    { age_band: row.age_band ?? "", frequency_band: row.frequency_band ?? "", complexity_band: row.complexity_band ?? "", has_schwa: row.has_schwa ?? "",
+      ...(skill === MENT_SKILL && row.parts_meaning_explanation !== undefined
+        ? { parts_meaning_explanation: mentExplanation(row.parts_meaning_explanation) } : {}) } satisfies SuffixWorkbookFacts])), csv, rowNumbers: records.map(row => Number(row.workbook_row)), pendingFamilies };
 }

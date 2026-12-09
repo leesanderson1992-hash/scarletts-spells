@@ -1,3 +1,5 @@
+import { MENT_SKILL, MENT_PARTS_MEANING, mentExplanation } from "./ment-lesson-facts";
+import { loadMentLessonChoices } from "./ment-lesson-choices";
 import { loadReadyLessonPublication } from "./ready-lesson-publication";
 import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
 import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
@@ -119,8 +121,12 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
     payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, parts, analysis.familyKey, bundle.displayWord, "ity");
   if (skill === "D4_MOR_SUFFIXES_ABLY_IBLY")
     payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, parts, analysis.familyKey, bundle.displayWord);
+  const previousMent = existing.data?.content as RouteContentDraft | undefined;
+  const explanation = skill === MENT_SKILL ? mentExplanation(facts.parts_meaning_explanation
+    ?? (previousMent?.content.partsMeaningSenseId === senseId ? previousMent.content.partsMeaningExplanation : "")) : "";
   const route = routeWithSharedFacts({ routeId: ABLE_IBLE_ROUTE, routeVersion: "v3", microSkillKey: skill,
     wordMeaning: "", wordSum: "", content: { meaningBinKey: meaningBin.id, expectedProfileId: profile.data.id,
+      ...(skill === MENT_SKILL ? { partsMeaningPresentation: MENT_PARTS_MEANING, partsMeaningSenseId: senseId, partsMeaningExplanation: explanation } : {}),
       expectedSourceRowHash: profile.data.source_row_hash,
       ...(skill === "D4_MOR_SUFFIXES_AL" ? { teachingFamilyPartId: memberships.data[0].component_part_id } : {}) } }, payload);
   payload.routeContents = [route];
@@ -138,6 +144,8 @@ export function sameSuffixLessonFacts(wordId: string, skill: string, incoming: W
       fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, published), senseId)) &&
     route(incoming)?.content.meaningBinKey === route(published)?.content.meaningBinKey &&
     route(incoming)?.content.suffixVariant === route(published)?.content.suffixVariant &&
+    (skill !== MENT_SKILL || fingerprintSnapshotValue([route(incoming)?.content.partsMeaningPresentation ?? null, route(incoming)?.content.partsMeaningExplanation ?? null]) ===
+      fingerprintSnapshotValue([route(published)?.content.partsMeaningPresentation ?? null, route(published)?.content.partsMeaningExplanation ?? null])) &&
     fingerprintSnapshotValue(suffixAdjectiveLessonFacts(incoming.suffixAdjectiveSource)) ===
       fingerprintSnapshotValue(suffixAdjectiveLessonFacts(published.suffixAdjectiveSource)) &&
     fingerprintSnapshotValue(suffixImmediateBaseLessonFacts(incoming.suffixImmediateBase)) === fingerprintSnapshotValue(suffixImmediateBaseLessonFacts(published.suffixImmediateBase)) &&
@@ -270,8 +278,8 @@ export async function loadAbleIbleReview(db: Db, skill: string = ABLE_IBLE_SKILL
     preparedWordCount: prepared ? summarizeSuffixPool(prepared, skill).current.length : 0 };
 }
 
-export async function loadAbleIbleWorkbook(db: Db, ids: string[]) {
-  if (!ids.length) return { bundles: [], suffixFacts: new Map<string, SuffixWorkbookFacts>() };
+export async function loadAbleIbleWorkbook(db: Db, ids: string[], skill?: string) {
+  if (!ids.length) return { bundles: [], suffixFacts: new Map<string, SuffixWorkbookFacts>(), mentExplanations: new Map<string, string>() };
   const [reviewed, words, metadata] = await Promise.all([
     loadReviewedMeaningBundles(db, ids),
     db.from("canonical_teaching_dictionary_words").select("id,display_word,age_band,frequency_band,complexity_band").in("id", ids),
@@ -291,5 +299,8 @@ export async function loadAbleIbleWorkbook(db: Db, ids: string[]) {
     return [word.id, { age_band: word.age_band ?? "", frequency_band: word.frequency_band ?? "",
       complexity_band: word.complexity_band ?? "", has_schwa: value == null ? "" : value ? "Yes" : "No" }];
   }));
-  return { bundles, suffixFacts };
+  const mentChoices = skill === MENT_SKILL ? await loadMentLessonChoices(db, ids) : new Map();
+  const mentExplanations = new Map<string, string>();
+  for (const [wordId, choice] of mentChoices) if (choice.senseId) mentExplanations.set(`${wordId}:${choice.senseId}`, choice.explanation);
+  return { bundles, suffixFacts, mentExplanations };
 }

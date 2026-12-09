@@ -27,6 +27,7 @@ export function suffixTeachingPattern(input: {
   const pos = input.partOfSpeech;
   const key = input.skill;
   const compatible = key === "D4_MOR_SUFFIXES_AL" ? source === "al" && pos === "adjective" && isAlLessonSpelling(input.word, input.parts)
+    : key === "D4_MOR_SUFFIXES_MENT" ? source === "ment" && pos === "noun"
     : key === "D4_MOR_SUFFIXES_ION_NOUNS" ? source === "ion" && pos === "noun" && !input.word.endsWith("ation")
     : key === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? ["ian", "ician"].includes(source) && pos === "noun"
     : key === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ["ous", "ious", "eous"].includes(source) && pos === "adjective"

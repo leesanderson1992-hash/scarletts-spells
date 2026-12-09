@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 3,
+  "experience": "D4_MOR_GUIDED",
+  "contentVersion": "d4_mor_affix_word_lab_v3",
+  "microSkillId": "D4_MOR_SUFFIXES_MENT",
+  "experienceProfile": "affix_word_lab_v3",
+  "affix": {
+    "position": "after",
+    "text": "ment",
+    "label": "-ment",
+    "meaning": "the name of an action or result"
+  },
+  "authenticCanonicalWordIds": [
+    "2b43ffa9-d020-47b8-bff3-fe6d55f8c71c"
+  ],
+  "words": {
+    "lesson": [
+      {
+        "canonicalWordId": "2b43ffa9-d020-47b8-bff3-fe6d55f8c71c",
+        "displayWord": "supplement",
+        "audioText": "We discussed supplement today.",
+        "baseMeaning": "Fill",
+        "derivedMeaning": "Something extra that is added to make something better or more complete.",
+        "effect": "action_thing_process_result",
+        "parts": [
+          {
+            "id": "teaching-base",
+            "role": "root",
+            "sourceText": "ple",
+            "text": "supple",
+            "gloss": "Fill",
+            "start": 0,
+            "end": 6
+          },
+          {
+            "id": "teaching-ending",
+            "role": "suffix",
+            "sourceText": "ment",
+            "text": "ment",
+            "gloss": "result or means",
+            "start": 6,
+            "end": 10
+          }
+        ],
+        "joins": [
+          {
+            "afterPartId": "teaching-base",
+            "beforePartId": "teaching-ending",
+            "joinType": "none"
+          }
+        ],
+        "splitPoints": [
+          6
+        ],
+        "semanticBaseText": "ple",
+        "semanticBaseKind": "root",
+        "partsMeaning": {
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "text": "sup",
+              "meaning": "up from below",
+              "role": "prefix"
+            },
+            {
+              "text": "ple",
+              "meaning": "Fill",
+              "role": "root"
+            },
+            {
+              "text": "ment",
+              "meaning": "result or means",
+              "role": "suffix"
+            }
+          ],
+          "explanation": "The parts help explain how something makes a whole more complete."
+        },
+        "teachingBaseText": "supple",
+        "canonicalWordSum": "sup + ple + ment → supplement",
+        "affixText": "ment",
+        "affixLabel": "-ment",
+        "source": "authentic"
+      },
+      {
+        "canonicalWordId": "agreement",
+        "displayWord": "agreement",
+        "audioText": "We made an agreement to share the computer fairly.",
+        "baseMeaning": "to share an opinion or decision",
+        "derivedMeaning": "a result reached by agreeing",
+        "effect": "action_thing_process_result",
+        "parts": [
+          {
+            "id": "base",
+            "role": "base",
+            "text": "agree",
+            "sourceText": "agree",
+            "start": 0,
+            "end": 5
+          },
+          {
+            "id": "suffix",
+            "role": "suffix",
+            "text": "ment",
+            "sourceText": "ment",
+            "gloss": "the name of an action or result",
+            "start": 5,
+            "end": 9
+          }
+        ],
+        "joins": [
+          {
+            "afterPartId": "base",
+            "beforePartId": "suffix",
+            "joinType": "none"
+          }
+        ],
+        "splitPoints": [
+          5
+        ],
+        "semanticBaseText": "agree",
+        "semanticBaseKind": "base",
+        "teachingBaseText": "agree",
+        "canonicalWordSum": "agree + ment → agreement",
+        "affixText": "ment",
+        "affixLabel": "-ment",
+        "source": "transfer"
+      },
+      {
+        "canonicalWordId": "movement",
+        "displayWord": "movement",
+        "audioText": "The camera detected movement.",
+        "baseMeaning": "to change position",
+        "derivedMeaning": "the action or process of moving",
+        "effect": "action_thing_process_result",
+        "parts": [
+          {
+            "id": "base",
+            "role": "base",
+            "text": "move",
+            "sourceText": "move",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "id": "suffix",
+            "role": "suffix",
+            "text": "ment",
+            "sourceText": "ment",
+            "gloss": "the name of an action or result",
+            "start": 4,
+            "end": 8
+          }
+        ],
+        "joins": [
+          {
+            "afterPartId": "base",
+            "beforePartId": "suffix",
+            "joinType": "none"
+          }
+        ],
+        "splitPoints": [
+          4
+        ],
+        "semanticBaseText": "move",
+        "semanticBaseKind": "base",
+        "teachingBaseText": "move",
+        "canonicalWordSum": "move + ment → movement",
+        "affixText": "ment",
+        "affixLabel": "-ment",
+        "source": "transfer"
+      },
+      {
+        "canonicalWordId": "1595407d-8a5c-5dfd-b159-0d910bb2e382",
+        "displayWord": "complement",
+        "audioText": "We discussed complement today.",
+        "baseMeaning": "Fill",
+        "derivedMeaning": "A thing that goes well with something else and helps improve or complete it.",
+        "effect": "action_thing_process_result",
+        "parts": [
+          {
+            "id": "teaching-base",
+            "role": "root",
+            "sourceText": "ple",
+            "text": "comple",
+            "gloss": "Fill",
+            "start": 0,
+            "end": 6
+          },
+          {
+            "id": "teaching-ending",
+            "role": "suffix",
+            "sourceText": "ment",
+            "text": "ment",
+            "gloss": "result or means",
+            "start": 6,
+            "end": 10
+          }
+        ],
+        "joins": [
+          {
+            "afterPartId": "teaching-base",
+            "beforePartId": "teaching-ending",
+            "joinType": "none"
+          }
+        ],
+        "splitPoints": [
+          6
+        ],
+        "semanticBaseText": "ple",
+        "semanticBaseKind": "root",
+        "partsMeaning": {
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "text": "com",
+              "meaning": "completely",
+              "role": "prefix"
+            },
+            {
+              "text": "ple",
+              "meaning": "Fill",
+              "role": "root"
+            },
+            {
+              "text": "ment",
+              "meaning": "result or means",
+              "role": "suffix"
+            }
+          ]
+        },
+        "teachingBaseText": "comple",
+        "canonicalWordSum": "com + ple + ment → complement",
+        "affixText": "ment",
+        "affixLabel": "-ment",
+        "source": "transfer"
+      }
+    ]
+  },
+  "activities": {
+    "introduction": {
+      "title": "What is the suffix -ment?",
+      "paragraphs": [
+        "A suffix is added to the end of a base or root.",
+        "The suffix -ment is a noun maker. We can take a verb like enjoy and, when we add -ment to the end, it turns it into a noun."
+      ],
+      "spellingRules": [
+        "Spell the suffix m-e-n-t, even when its vowel is difficult to hear.",
+        "In these lesson words, keep the whole base before adding -ment.",
+        "Keep the final e in agree + ment → agreement and move + ment → movement."
+      ],
+      "examples": [
+        {
+          "affix": "ment",
+          "base": "enjoy",
+          "word": "enjoyment",
+          "meaning": "the feeling or process of enjoying"
+        },
+        {
+          "affix": "ment",
+          "base": "move",
+          "word": "movement",
+          "meaning": "the action or process of moving"
+        }
+      ],
+      "discoveryMeaningFocus": "ment_canonical_suffix",
+      "curriculumVersion": "suffix-curriculum-v2-20261205",
+      "meaningStatement": "-ment turns something you do into the name of the action or result."
+    },
+    "discovery": [
+      {
+        "canonicalWordId": "2b43ffa9-d020-47b8-bff3-fe6d55f8c71c",
+        "word": "supplement",
+        "partsMeaning": {
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "text": "sup",
+              "meaning": "up from below",
+              "role": "prefix"
+            },
+            {
+              "text": "ple",
+              "meaning": "Fill",
+              "role": "root"
+            },
+            {
+              "text": "ment",
+              "meaning": "result or means",
+              "role": "suffix"
+            }
+          ],
+          "explanation": "The parts help explain how something makes a whole more complete."
+        },
+        "baseWord": "ple",
+        "baseMeaning": "Fill",
+        "derivedMeaning": "Something extra that is added to make something better or more complete.",
+        "distractorMeaning": "Fill",
+        "affixLabel": "-ment",
+        "teachingMeaning": "Something extra that is added to make something better or more complete."
+      },
+      {
+        "canonicalWordId": "agreement",
+        "word": "agreement",
+        "baseWord": "agree",
+        "baseMeaning": "to share an opinion or decision",
+        "derivedMeaning": "a result reached by agreeing",
+        "distractorMeaning": "to share an opinion or decision",
+        "affixLabel": "-ment",
+        "teachingMeaning": "The name of an action or result of sharing an opinion or decision"
+      },
+      {
+        "canonicalWordId": "movement",
+        "word": "movement",
+        "baseWord": "move",
+        "baseMeaning": "to change position",
+        "derivedMeaning": "the action or process of moving",
+        "distractorMeaning": "to change position",
+        "affixLabel": "-ment",
+        "teachingMeaning": "The name of an action or result of changing position"
+      },
+      {
+        "canonicalWordId": "1595407d-8a5c-5dfd-b159-0d910bb2e382",
+        "word": "complement",
+        "partsMeaning": {
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "text": "com",
+              "meaning": "completely",
+              "role": "prefix"
+            },
+            {
+              "text": "ple",
+              "meaning": "Fill",
+              "role": "root"
+            },
+            {
+              "text": "ment",
+              "meaning": "result or means",
+              "role": "suffix"
+            }
+          ]
+        },
+        "baseWord": "ple",
+        "baseMeaning": "Fill",
+        "derivedMeaning": "A thing that goes well with something else and helps improve or complete it.",
+        "distractorMeaning": "Fill",
+        "affixLabel": "-ment",
+        "teachingMeaning": "A thing that goes well with something else and helps improve or complete it."
+      }
+    ],
+    "meaningBins": [
+      {
+        "id": "action_thing_process_result",
+        "label": "ACTION OR RESULT",
+        "description": "the name of an action or result"
+      }
+    ],
+    "guided": {
+      "splitCanonicalWordIds": [
+        "agreement",
+        "2b43ffa9-d020-47b8-bff3-fe6d55f8c71c"
+      ],
+      "builds": [
+        {
+          "canonicalWordId": "2b43ffa9-d020-47b8-bff3-fe6d55f8c71c",
+          "baseWord": "supple",
+          "targetMeaning": "Something extra that is added to make something better or more complete.",
+          "choices": [
+            {
+              "text": "mant",
+              "label": "-mant",
+              "outcome": null,
+              "meaning": null,
+              "status": "unsupported"
+            },
+            {
+              "text": "mint",
+              "label": "-mint",
+              "outcome": null,
+              "meaning": null,
+              "status": "unsupported"
+            },
+            {
+              "text": "ment",
+              "label": "-ment",
+              "outcome": null,
+              "meaning": "the name of an action or result",
+              "status": "target"
+            }
+          ]
+        },
+        {
+          "canonicalWordId": "agreement",
+          "baseWord": "agree",
+          "targetMeaning": "a result reached by agreeing",
+          "choices": [
+            {
+              "text": "mant",
+              "label": "-mant",
+              "outcome": null,
+              "meaning": null,
+              "status": "unsupported"
+            },
+            {
+              "text": "mint",
+              "label": "-mint",
+              "outcome": null,
+              "meaning": null,
+              "status": "unsupported"
+            },
+            {
+              "text": "ment",
+              "label": "-ment",
+              "outcome": null,
+              "meaning": "the name of an action or result",
+              "status": "target"
+            }
+          ]
+        },
+        {
+          "canonicalWordId": "movement",
+          "baseWord": "move",
+          "targetMeaning": "the action or process of moving",
+          "choices": [
+            {
+              "text": "mant",
+              "label": "-mant",
+              "outcome": null,
+              "meaning": null,
+              "status": "unsupported"
+            },
+            {
+              "text": "mint",
+              "label": "-mint",
+              "outcome": null,
+              "meaning": null,
+              "status": "unsupported"
+            },
+            {
+              "text": "ment",
+              "label": "-ment",
+              "outcome": null,
+              "meaning": "the name of an action or result",
+              "status": "target"
+            }
+          ]
+        },
+        {
+          "canonicalWordId": "1595407d-8a5c-5dfd-b159-0d910bb2e382",
+          "baseWord": "comple",
+          "targetMeaning": "A thing that goes well with something else and helps improve or complete it.",
+          "choices": [
+            {
+              "text": "ment",
+              "label": "-ment",
+              "outcome": null,
+              "meaning": "the name of an action or result",
+              "status": "target"
+            },
+            {
+              "text": "mant",
+              "label": "-mant",
+              "outcome": null,
+              "meaning": null,
+              "status": "unsupported"
+            },
+            {
+              "text": "mint",
+              "label": "-mint",
+              "outcome": null,
+              "meaning": null,
+              "status": "unsupported"
+            }
+          ]
+        }
+      ],
+      "includeMeaningSort": false
+    },
+    "dictation": [
+      {
+        "canonicalWordId": "2b43ffa9-d020-47b8-bff3-fe6d55f8c71c",
+        "targetWord": "supplement",
+        "sentence": "We discussed supplement today.",
+        "targetTokenIndex": 2
+      },
+      {
+        "canonicalWordId": "agreement",
+        "targetWord": "agreement",
+        "sentence": "We made an agreement to share the computer fairly.",
+        "targetTokenIndex": 3
+      },
+      {
+        "canonicalWordId": "movement",
+        "targetWord": "movement",
+        "sentence": "The camera detected movement.",
+        "targetTokenIndex": 3
+      },
+      {
+        "canonicalWordId": "1595407d-8a5c-5dfd-b159-0d910bb2e382",
+        "targetWord": "complement",
+        "sentence": "We discussed complement today.",
+        "targetTokenIndex": 2
+      }
+    ],
+    "reflection": {
+      "promptKey": "ment-base-preservation-v1",
+      "promptText": "How did keeping the whole base and adding -ment help you spell and understand the new word?"
+    }
+  }
+}

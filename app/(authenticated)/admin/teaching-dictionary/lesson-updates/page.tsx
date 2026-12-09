@@ -49,6 +49,9 @@ import { NEGATIVE_PREFIX_SKILL, prefixMeaningFromParts, prefixWorkbookChoice, pr
 import { loadPendingPrefixWorkbookQueue } from "@/lib/teaching-dictionary-manager/prefix-bulk-review";
 import { savePrefixWorkbookDetails } from "./prefix-actions";
 import { canonicalPrefixRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
+import { MentExplanationPanel } from "./ment-explanation-panel";
+import { MENT_SKILL } from "@/lib/teaching-dictionary-manager/ment-lesson-facts";
+import { loadMentExplanationRows } from "@/lib/teaching-dictionary-manager/ment-lesson-choices";
 import { publishAbleIbleLesson } from "./able-ible-actions";
 import { chooseIngLessonMeaning, generateIngLesson, publishIngLesson } from "./actions";
 
@@ -56,7 +59,7 @@ const button = "rounded-lg bg-[var(--scarlett)] px-4 py-2 font-semibold text-whi
 const card = "space-y-3 rounded-xl border border-[var(--border)] bg-white p-5";
 
 export default async function LessonUpdates({ searchParams }: {
-  searchParams: Promise<{ error?: string; published?: string; skill?: string; cluster?: string; family?: string; view?: string }>;
+  searchParams: Promise<{ error?: string; published?: string; ment_explanation_saved?: string; skill?: string; cluster?: string; family?: string; view?: string }>;
 }) {
   const actor = await requireAdminUser();
   const params = await searchParams;
@@ -85,6 +88,9 @@ export default async function LessonUpdates({ searchParams }: {
   if (familyRows.error || clusterRows.error || skillRows.error) throw new Error("Could not load the lesson filters.");
   const suffixTitle = suffixReviewTitle(params.skill ?? "");
   const selected = params.skill ?? "";
+  const mentExplanationRows = selected === MENT_SKILL && suffix ? await loadMentExplanationRows(db,
+    [...new Map([...suffix.current.map(row => ({ id: row.canonicalWordId, word: row.word })), ...suffix.rows]
+      .map(row => [row.id, { id: row.id, word: row.word }])).values()]) : [];
   const prefixSkill = prefixWorkbookEnabled(selected) ? selected : null;
   const comparativeSkill = isComparativeReviewSkill(selected) ? selected : null;
   const comparative = comparativeSkill && view === "preview" ? await loadComparativeReview(db, comparativeSkill) : null;
@@ -410,6 +416,10 @@ export default async function LessonUpdates({ searchParams }: {
         <Link className="font-semibold underline" href="/admin/adle-lesson-readiness?route=base_word_lab&skill=D4_MOR_BASE_WORDS_IDENTIFY_BASE">Open lesson readiness</Link>}
       <BaseWordPublishPanel rows={baseReady.map(({ id, word, choices }) => ({ id, word, choices }))} />
     </section>}
+    {mentExplanationRows.length > 0 && <>
+      {params.ment_explanation_saved && <p role="status">Lesson explanation saved. Dictionary approvals are unchanged; Publish applies the update to new lessons.</p>}
+      <MentExplanationPanel rows={mentExplanationRows} />
+    </>}
     {suffix && view === "preview" && <section className={card}>
       <h2 className="text-xl font-semibold">Preview the {suffixTitle} lesson update</h2>
       {params.error && <p role="alert">{params.error}</p>}

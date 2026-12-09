@@ -107,6 +107,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     add("AL_LESSON_SCOPE", "This lesson teaches adjective-forming -al only; -ial/-ual suffixes and i/u connectors are outside its scope; retained stem letters are allowed.", "td-canonical-parts");
     return done("not_match");
   }
+  if (input.skillKey === "D4_MOR_SUFFIXES_MENT" && selectedSense && selectedSense.partOfSpeech !== "noun") return done("not_match");
   if (ingKeys.has(input.skillKey) && selectedSense && selectedSense.partOfSpeech !== "verb")
     return done("not_match");
   const morphologyAudit = input.morphology ? auditCanonicalMorphology({ parts: input.morphology.parts,
@@ -216,7 +217,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   } else evidence.push(`${suffixSource}: ${String(suffix.gloss)}`);
   // A complete derived word can retain its reviewed bound-root family.
   const allowsRoot = input.skillKey === ABLE_IBLE_SKILL
-    || ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE"].includes(input.skillKey) || Boolean(acceptedPrefixes);
+    || ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE"].includes(input.skillKey) || Boolean(acceptedPrefixes);
   const bases = parts.filter(part => part.kind === "base" || (allowsRoot && part.kind === "root"));
   const links = input.familyLinks.filter(row => row.sense_id === input.senseId);
   const expectedRelationship = ingKeys.has(input.skillKey) ? "regular_inflection" : "derived";

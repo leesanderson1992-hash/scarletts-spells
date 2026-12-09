@@ -13,6 +13,8 @@ import { ingReviewEnvironment } from "@/lib/teaching-dictionary-manager/ing-stag
 import { loadDictationPool } from "@/lib/teaching-dictionary-manager/dictation-pool";
 import type { WordDraftPayload } from "@/lib/teaching-dictionary-manager/contracts";
 import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
+import { mentPartsMeaning } from "./ment-activity-presentation";
+import { MENT_SKILL, MENT_PARTS_MEANING, mentExplanation } from "@/lib/teaching-dictionary-manager/ment-lesson-facts";
 import { auditCanonicalMorphology, canonicalWordSum, exactLegacyPartAliases } from "@/lib/teaching-dictionary-manager/canonical-morphology";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -651,6 +653,8 @@ async function loadDynamicSuffixProfilesCore(
         semanticBaseKind: semanticBaseKind as "base" | "root",
         ...(profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && frozen && frozen.parts.length > 2 && !suffixPersonBaseMeaning(frozen.payload.suffixPersonBase)
           ? { componentMeaningFallback: true } : {}),
+        ...(profileKey === MENT_SKILL && frozen?.route.content.partsMeaningPresentation === MENT_PARTS_MEANING
+          ? { partsMeaning: mentPartsMeaning(frozen.parts, mentExplanation(frozen.route.content.partsMeaningExplanation)) } : {}),
         teachingBaseText: teachingBase,
         baseMeaning: baseMeaning!,
         derivedMeaning: derivedMeaning!,

@@ -307,6 +307,7 @@ export function normaliseDynamicAffixSelection(
       semanticBaseText: word.semanticBaseText,
       semanticBaseKind: word.semanticBaseKind,
       ...(word.componentMeaningFallback ? { componentMeaningFallback: true } : {}),
+      ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}),
       teachingSurfaceText: word.teachingBaseText,
       baseMeaning: word.baseMeaning,
       derivedMeaning: word.derivedMeaning,
@@ -478,6 +479,7 @@ export function adaptSharedAffixLessonToDynamicAffixV3(
           semanticBaseText: word.semanticBaseText,
           semanticBaseKind: word.semanticBaseKind,
           ...(word.componentMeaningFallback ? { componentMeaningFallback: true } : {}),
+          ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}),
           teachingBaseText: word.teachingSurfaceText,
           ...("curriculumVersion" in lesson.introduction && lesson.introduction.curriculumVersion ? { canonicalWordSum: word.morphology.parts.map(part => part.sourceText).join(" + ") + " → " + word.displayWord } : {}),
           affixText: word.affixForm,
@@ -506,6 +508,7 @@ export function adaptSharedAffixLessonToDynamicAffixV3(
         discovery: lesson.words.map((word) => ({
           canonicalWordId: word.canonicalWordId,
           word: word.displayWord,
+          ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}),
           baseWord: word.semanticBaseText,
           baseMeaning: word.baseMeaning,
           derivedMeaning: word.derivedMeaning,

@@ -92,12 +92,12 @@ export async function GET(request: Request) {
     const review = await includeActiveWorkbookReview(db, skill, current, rows.map(row => ({ ...row, href: "" })));
     const batchRows = review.slice((batch - 1) * ING_REVIEW_BATCH_SIZE, batch * ING_REVIEW_BATCH_SIZE);
     if (!batchRows.length && batch !== 1) return new Response("No words need review in this batch.", { status: 404 });
-    const data = await loadAbleIbleWorkbook(db, batchRows.map(row => row.id));
+    const data = await loadAbleIbleWorkbook(db, batchRows.map(row => row.id), skill);
     const notes = new Map(batchRows.map(row => [row.id, row.note]));
     const bundles = await prefillReviewWorkbookMeanings(db, data.bundles, notes);
     const facts = await prefillReviewWorkbookFacts(db, bundles, skill);
     const bytes = await buildReviewWorkbook({ skill, title: suffixReviewTitle(skill), ...facts,
-      suffixFacts: data.suffixFacts, notes, requestedSenses,
+      suffixFacts: data.suffixFacts, mentExplanations: data.mentExplanations, notes, requestedSenses,
       affixChoices: await loadWorkbookAffixChoices(db) });
     return downloadWorkbook(bytes, `teaching-dictionary-review-${skill}-${batch}.xlsx`);
   }

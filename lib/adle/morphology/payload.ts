@@ -38,7 +38,15 @@ export interface GuideBeatV1 {
   onComplete: string;
 }
 
+export type MorphologyPartsMeaning = {
+  version: "dictionary_parts_v1";
+  components: Array<{ text: string; meaning: string; role: MorphologyPartRole }>;
+  explanation?: string;
+};
+
 export interface MorphologyWordSnapshot {
+  /** Frozen component meanings and an optional reviewed lesson explanation. */
+  partsMeaning?: MorphologyPartsMeaning;
   canonicalWordId: string;
   displayWord: string;
   audioText: string;
@@ -157,6 +165,7 @@ export interface MorphologyIntroductionScreenV1 {
 }
 
 export interface MorphologyDiscoveryCardV1 {
+  partsMeaning?: MorphologyPartsMeaning;
   meaningSource?: "canonical_suffix";
   /** Frozen lesson framing; canonical word definitions remain separate. */
   teachingMeaning?: string;
