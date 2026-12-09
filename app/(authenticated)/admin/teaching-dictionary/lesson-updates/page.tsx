@@ -60,7 +60,7 @@ export default async function LessonUpdates({ searchParams }: {
 }) {
   const actor = await requireAdminUser();
   const params = await searchParams;
-  const db = createServiceRoleClient();
+  const db = createServiceRoleClient({ retryDictionaryEditorReads: true });
   const view = params.published || params.error || params.view === "preview" ? "preview"
     : params.view === "families" ? "families" : params.view === "workbook" ? "workbook" : "export";
   const skill = isStagingIngSkill(params.skill) ? params.skill : null;

@@ -27,3 +27,7 @@ Evidence and private helpers: outputs/ready-publish-20261209 and .tmp/ready-publ
 ## Schwa read recovery follow-up
 
 The authenticated Production coverage sweep found a streamed error while reading 64 saved final-al Schwa reviews. The same readonly fingerprint RPC succeeded on retry; the original server log did not include a database error code, so a timeout is not proven. Fingerprint reads now use batches of 20, split failing reads, retry individual reads once, and stop at 32 requests or 15 seconds (5 seconds per request). An unchecked word remains blocked with a retry message rather than a false request to reapprove facts. Successfully checked words remain independently publishable. No source approval is written by this recovery. The regression covers transient recovery, one unreadable word and a persistent outage; an injected failed first RPC against the real Production readonly queue recovered all 64 reviews.
+
+## Shared Bulk review read recovery
+
+The full candidate page sweep found two saved-lesson-request read failures on the -able/-ible and -ably/-ibly pages. Bulk review used the default service client, bypassing the existing Dictionary editor read-recovery boundary. The page now opts into the same bounded two-attempt recovery for REST GETs and the explicitly read-only lesson-review-queue RPC. Writes, approvals, other RPCs and authentication are not replayed. The actual Supabase service-client regression injects a 503 and verifies recovery of the original saved sense identity.

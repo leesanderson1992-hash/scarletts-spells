@@ -33,3 +33,30 @@ console.log("PASS: editor table and named queue reads recover once with identica
 const mutation = new Request(origin + "/rest/v1/rpc/approve_word", { method: "POST", body: "original write body" });
 const mutationFetch = dictionaryEditorReadFetch(origin, async input => { assert.equal(await (input as Request).text(), "original write body"); return new Response("ok"); });
 await mutationFetch(mutation);
+
+// Exercise the real configured service client used by Bulk review.
+const { createServiceRoleClient } = await import("../lib/supabase/service-role");
+const originalFetch = globalThis.fetch;
+const originalUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const originalKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+try {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = origin;
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "disposable-test-key";
+  let reads = 0;
+  globalThis.fetch = async (input, init) => {
+    const request = new Request(input, init);
+    assert.equal(new URL(request.url).pathname, "/rest/v1/rpc/teaching_dictionary_lesson_review_queue");
+    reads++;
+    return reads === 1 ? new Response("temporary failure", { status: 503 }) : Response.json([{ word_id: "saved-word", word: "word", sense_id: "approved-sense" }]);
+  };
+  const client = createServiceRoleClient({ retryDictionaryEditorReads: true });
+  const recovered = await client.rpc("teaching_dictionary_lesson_review_queue", { p_environment: "production", p_skill: "D4_MOR_SUFFIXES_ABLY_IBLY" });
+  assert.equal(recovered.error, null);
+  assert.equal(recovered.data[0].sense_id, "approved-sense");
+  assert.equal(reads, 2);
+  console.log("PASS: configured Bulk review service client recovers a failed queue read without changing saved meaning identity.");
+} finally {
+  globalThis.fetch = originalFetch;
+  if (originalUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL; else process.env.NEXT_PUBLIC_SUPABASE_URL = originalUrl;
+  if (originalKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = originalKey;
+}
