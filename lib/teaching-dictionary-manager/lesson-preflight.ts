@@ -295,7 +295,7 @@ export async function loadLessonReadiness(scope: ReadinessScope = {}): Promise<L
     if (!scope.wordId || scope.routeId || scope.microSkillKey) return loadLessonReadinessUnmeasured(scope);
 
     const environment = resolveAdleRouteActivationEnvironment();
-    const db = createServiceRoleClient();
+    const db = createServiceRoleClient({ retryDictionaryEditorReads: true });
     const { data, error } = await db.rpc("teaching_dictionary_word_preflight_scopes" as never, {
       p_word_id: scope.wordId, p_environment: environment,
     } as never);
@@ -322,7 +322,7 @@ export async function loadLessonReadiness(scope: ReadinessScope = {}): Promise<L
 }
 
 async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promise<LessonReadinessRow[]> {
-  const db = createServiceRoleClient();
+  const db = createServiceRoleClient({ retryDictionaryEditorReads: true });
   const environment = resolveAdleRouteActivationEnvironment();
   const batchBaseWordReads = Boolean(scope.wordId && scope.routeId === "base_word_lab" && scope.microSkillKey);
   const editorialRead = batchBaseWordReads

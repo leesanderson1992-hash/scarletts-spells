@@ -165,7 +165,7 @@ async function loadRouteWordStatusesUnmeasured(input: {
   wordIds?: readonly string[];
   purpose?: "ing_review_export";
 }): Promise<{ words: Candidate[]; counts: RouteWordCounts }> {
-  const client = createServiceRoleClient();
+  const client = createServiceRoleClient({ retryDictionaryEditorReads: true });
   const [lesson, discovered, requests] = await Promise.all([
     input.lesson ?? loadLessonReadiness({
       routeId: input.routeId, microSkillKey: input.microSkillKey, purpose: input.purpose,

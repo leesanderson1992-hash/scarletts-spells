@@ -41,3 +41,7 @@ The read deadline retains its own AbortController and timer until headers and th
 The wrapper also retains the outbound Request through full body consumption, so its cancellation link remains live. The regression forces garbage collection while headers and bodies are stalled and passes repeatedly; it retains the mocked signal without retaining the mocked Request, exercising the wrapper’s own lifetime guarantee.
 
 The same deadline covers terminal error bodies as well as successful bodies. Denied reads remain non-retryable even if their error body stalls. Forced-GC regressions cover this and the maximum of two attempts.
+
+## Complete shared readiness read recovery
+
+A candidate Greek-root page failed on its dedicated canonical-closure RPC, which was not in the initial read-only allowlist. A direct unchanged-data audit succeeded twice (89 roster components, about 1.7–1.9 seconds per closure). Recovery now explicitly covers all eight verified stable/immutable RPC contracts used by shared readiness and canonical closure checks, including Greek closure and ready-version freshness. The two readiness clients and route-status read client also opt in. Production pg_proc metadata confirms all eight contracts are stable/immutable. Publication, review, stage and assignment RPCs remain excluded from retries.

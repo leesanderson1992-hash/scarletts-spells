@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { dictionaryEditorReadFetch } from "../lib/supabase/dictionary-editor-read-fetch";
 const origin = "https://dictionary.example";
-for (const [path, method] of [["/rest/v1/teaching_dictionary_root_language_assignments?canonical_word_id=eq.word", "GET"], ["/rest/v1/rpc/teaching_dictionary_lesson_review_queue", "POST"], ["/rest/v1/rpc/teaching_dictionary_schwa_fingerprints", "POST"]]) {
+for (const [path, method] of [["/rest/v1/teaching_dictionary_root_language_assignments?canonical_word_id=eq.word", "GET"], ...["teaching_dictionary_lesson_review_queue","teaching_dictionary_schwa_fingerprints","adle_greek_dictionary_v1","teaching_dictionary_readiness_editorial_snapshot","teaching_dictionary_readiness_word_facts","teaching_dictionary_word_preflight_scopes","adle_route_activation_revision_is_current_v2","ready_teaching_dictionary_lesson_versions"].map(name => ["/rest/v1/rpc/" + name, "POST"])]) {
   const requests: { url: string; method: string; body: string; auth: string | null }[] = [];
   const payload = method === "POST" ? JSON.stringify({ p_word: "word", p_environment: "staging" }) : undefined;
   const fetcher = dictionaryEditorReadFetch(origin, async (input, init) => {
@@ -15,6 +15,8 @@ for (const [path, method] of [["/rest/v1/teaching_dictionary_root_language_assig
   assert.deepEqual(requests[0], requests[1], "Retry must retain the exact word filter/body and authentication");
 }
 for (const [path, method, status, expected] of [
+  ["/rest/v1/rpc/publish_adle_greek_bulk_review_v1", "POST", 503, 1],
+  ["/rest/v1/rpc/publish_teaching_dictionary_lesson", "POST", 503, 1],
   ["/rest/v1/words", "POST", 503, 1], ["/rest/v1/rpc/approve_word", "POST", 503, 1],
   ["/rest/v1/words?id=eq.word", "PATCH", 503, 1], ["/auth/v1/user", "GET", 503, 1],
   ["/rest/v1/words", "GET", 403, 1], ["/rest/v1/words", "GET", 503, 2],

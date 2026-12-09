@@ -1,3 +1,5 @@
+const READ_ONLY_RPCS = new Set(["teaching_dictionary_lesson_review_queue","teaching_dictionary_schwa_fingerprints","adle_greek_dictionary_v1","teaching_dictionary_readiness_editorial_snapshot","teaching_dictionary_readiness_word_facts","teaching_dictionary_word_preflight_scopes","adle_route_activation_revision_is_current_v2","ready_teaching_dictionary_lesson_versions"].map(name => "/rest/v1/rpc/" + name));
+
 /** Bounded recovery for Dictionary reads. Writes are never replayed. */
 export function dictionaryEditorReadFetch(origin: string, send: typeof fetch = fetch, timeoutMs = 10_000): typeof fetch {
   return async (input, init) => {
@@ -5,7 +7,7 @@ export function dictionaryEditorReadFetch(origin: string, send: typeof fetch = f
     const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
     const read = url.origin === new URL(origin).origin &&
       (method === "GET" && url.pathname.startsWith("/rest/v1/") ||
-       method === "POST" && ["/rest/v1/rpc/teaching_dictionary_lesson_review_queue", "/rest/v1/rpc/teaching_dictionary_schwa_fingerprints"].includes(url.pathname));
+       method === "POST" && READ_ONLY_RPCS.has(url.pathname));
     if (!read) return send(input, init);
     const request = new Request(input, init);
     for (let attempt = 0; attempt < 2; attempt++) {
