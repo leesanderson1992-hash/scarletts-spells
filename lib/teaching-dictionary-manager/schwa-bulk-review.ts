@@ -1,3 +1,4 @@
+import { schwaReviewFamilyState } from "./schwa-review-family-state";
 import { loadSchwaReviewFingerprints } from "./schwa-review-fingerprints";
 import { schwaDraftPronunciationMatches } from "./schwa-connection-decisions";
 import { loadLessonDeassignments, loadPendingSyllableReviewResets } from "./lesson-deassignments";
@@ -232,10 +233,12 @@ export async function loadSchwaWorkbookQueue(db: Db, skill: string, wordIds?: st
     // Family exploration is optional; missing membership/choice cannot hold up core publishing.
     // Optional enrichment is checked live, independently of the core publication.
     // Retain the reviewed intent so family growth needs no workbook or republish.
-    const familyState = includeFamilyState && facts.familyDecision === "approve" && facts.familyAuthorityId?.startsWith("dictionary:")
-      ? await loadSchwaDictionaryFamily(db, draft.canonical_word_id, facts.canonicalSenseId!, facts.familyAuthorityId.slice("dictionary:".length))
-        ? "ready" as const : "waiting" as const
-      : fields.family_exploration === "Use approved family" ? "waiting" as const : "not_used" as const;
+    const familyState = await schwaReviewFamilyState({
+      useFamily: facts.familyDecision === "approve" || fields.family_exploration === "Use approved family",
+      includeFamilyState,
+      approvedDictionaryFamily: facts.familyDecision === "approve" && Boolean(facts.familyAuthorityId?.startsWith("dictionary:")),
+      readApprovedFamily: async () => Boolean(await loadSchwaDictionaryFamily(db, draft.canonical_word_id, facts.canonicalSenseId!, facts.familyAuthorityId!.slice("dictionary:".length))),
+    });
     const publication = publications.data?.find(row => versions.data.some(version => version.draft_id === draft.id && version.id === row.content_version_id));
     return { id: draft.id, wordId: draft.canonical_word_id, payload, fields, familyState, blockers: [...new Set(blockers)], published: Boolean(publication && !blockers.length && !authority.pending) };
   }));
@@ -286,7 +289,7 @@ export async function loadSchwaBulkReview(db: Db, skill: string, includeBundles 
   const [requests, publications, queue, pool, syllableReviews, deassigned] = await Promise.all([
     loadLessonReviewRequests(db, skill),
     db.from("adle_weak_vowel_content_publications").select("canonical_word_id").eq("micro_skill_key", skill),
-    loadSchwaWorkbookQueue(db, skill), loadWeakVowelSelectionPool({ client: db, environmentKey: environment }, skill),
+    loadSchwaWorkbookQueue(db, skill, undefined, false), loadWeakVowelSelectionPool({ client: db, environmentKey: environment }, skill),
     db.from("teaching_dictionary_schwa_syllable_reviews").select("canonical_word_id").eq("environment_key", environment).eq("micro_skill_key", skill).is("resolved_at", null),
     loadLessonDeassignments(db, environment, skill, { forReview: true }),
   ]);

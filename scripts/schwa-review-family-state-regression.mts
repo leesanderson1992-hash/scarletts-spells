@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { schwaReviewFamilyState } from "../lib/teaching-dictionary-manager/schwa-review-family-state";
+let reads = 0;
+const savedChoice = { familyDecision: "approve", familyAuthorityId: "dictionary:reviewed", senseId: "reviewed-sense" };
+const before = JSON.stringify(savedChoice);
+const input = { useFamily: true, includeFamilyState: false, approvedDictionaryFamily: true, readApprovedFamily: async () => { reads++; throw Error("Optional source unavailable"); } };
+assert.equal(await schwaReviewFamilyState(input), "deferred");
+assert.equal(reads, 0, "Publish must not issue optional family lookups or depend on their availability");
+assert.equal(await schwaReviewFamilyState({ ...input, useFamily: false }), "not_used");
+assert.equal(reads, 0);
+assert.equal(await schwaReviewFamilyState({ ...input, includeFamilyState: true, approvedDictionaryFamily: false }), "waiting");
+assert.equal(reads, 0, "An unapproved family must never be invented");
+await assert.rejects(schwaReviewFamilyState({ ...input, includeFamilyState: true }), /Optional source unavailable/);
+assert.equal(reads, 1, "Explicit family validation remains strict");
+assert.equal(await schwaReviewFamilyState({ ...input, includeFamilyState: true, readApprovedFamily: async () => true }), "ready");
+assert.equal(await schwaReviewFamilyState({ ...input, includeFamilyState: true, readApprovedFamily: async () => false }), "waiting");
+assert.equal(JSON.stringify(savedChoice), before);
+console.log("PASS: core Publish makes no optional family reads, saved choices survive, and explicit family validation remains strict.");

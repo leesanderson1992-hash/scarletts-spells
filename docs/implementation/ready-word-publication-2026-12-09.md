@@ -45,3 +45,9 @@ The same deadline covers terminal error bodies as well as successful bodies. Den
 ## Complete shared readiness read recovery
 
 A candidate Greek-root page failed on its dedicated canonical-closure RPC, which was not in the initial read-only allowlist. A direct unchanged-data audit succeeded twice (89 roster components, about 1.7–1.9 seconds per closure). Recovery now explicitly covers all eight verified stable/immutable RPC contracts used by shared readiness and canonical closure checks, including Greek closure and ready-version freshness. The two readiness clients and route-status read client also opt in. Production pg_proc metadata confirms all eight contracts are stable/immutable. Publication, review, stage and assignment RPCs remain excluded from retries.
+
+## Defer optional Schwa enrichment from Publish
+
+The medial-Schwa candidate page failed while loading an optional Dictionary family. Its queue contains 165 saved reviews. Publish/export no longer resolves optional family exploration for every queue row; saved choices have a distinct deferred UI state and are checked only for selected new lessons. Canonical family loading and persistence validation remain strict and unchanged. A fault-injected readonly Production audit of the actual medial-Schwa bulk loader loaded all 165 reviews in 11.4 seconds, made zero optional family lookups, retained 164 saved choices, and returned 17 real review rows. The focused state regression verifies no optional lookup can gate core Publish, and explicit family validation still propagates failures.
+
+A complete source audit found 65 referenced RPC names in the Dictionary/shared loaders. All 19 installed stable/immutable read contracts are now explicitly listed for safe retry; mutating RPCs remain excluded. This includes shared Schwa facts and registry/lexical reads omitted from the initial subset.

@@ -102,7 +102,7 @@ export default async function LessonUpdates({ searchParams }: {
   const initialRootChildren=latinPreview&&latinPreview.skill==="D4_MOR_ROOTS_COMMON_GREEK_ROOTS"&&!latinPreview.headId&&resolveAdleRouteActivationEnvironment()==="staging"?await db.from("children").select("id,first_name").eq("parent_user_id",actor.id).eq("is_archived",false).order("first_name"):null;
   if(initialRootChildren?.error)throw Error("Could not load staging test children.");
   const schwaSkill = isSchwaWorkbookSkill(selected) ? selected : null;
-  const schwaQueue = schwaSkill && view === "preview" ? specialist && "queue" in specialist ? specialist.queue : await loadSchwaWorkbookQueue(db, schwaSkill) : null;
+  const schwaQueue = schwaSkill && view === "preview" ? specialist && "queue" in specialist ? specialist.queue : await loadSchwaWorkbookQueue(db, schwaSkill, undefined, false) : null;
   const readySchwa = schwaQueue?.filter(row => !row.blockers.length && !row.published).slice(0, 200) ?? [];
   const blankWorkbookSkill = prefixSkill ?? (latinRoots || suffixPilot || comparativeSkill || compoundSkill || schwaSkill || isHomophoneReviewSkill(selected) ? selected : null);
   const prefixQueue = prefixSkill && view === "preview" && specialist
@@ -277,7 +277,7 @@ export default async function LessonUpdates({ searchParams }: {
         {schwaQueue.filter(row => !row.published || row.blockers.length).map(row => <form action={saveSchwaWorkbookDetails} key={row.id} className="space-y-3 rounded-lg border p-4">
           <input type="hidden" name="skill" value={schwaSkill} /><input type="hidden" name="word_id" value={row.wordId} /><input type="hidden" name="draft_id" value={row.id} />
           <h3 className="font-semibold">{row.payload.displayWord} · {row.blockers.length ? "Needs facts" : "Ready to publish"}</h3>
-          <p className="text-sm text-slate-600">Family exploration: {row.familyState === "waiting" ? "Waiting for the approved base/root and at least two approved family members. You can publish the core lesson now." : row.familyState === "ready" ? "Ready — included automatically in new lessons." : "Not used."}</p>
+          <p className="text-sm text-slate-600">Family exploration: {row.familyState === "deferred" ? "Checked automatically when a new lesson is generated; your saved choice is retained." : row.familyState === "waiting" ? "Waiting for the approved base/root and at least two approved family members. You can publish the core lesson now." : row.familyState === "ready" ? "Ready — included automatically in new lessons." : "Not used."}</p>
           <p>{row.payload.definition}</p><ul className="list-disc pl-5 text-sm">{row.blockers.map(issue => <li key={issue}>{issue}</li>)}</ul>
           <div className="grid gap-3 md:grid-cols-2">
             <label className="grid gap-1 text-sm"><span>Target letter or ending<FormatHint label="weak vowel target" format="One target span containing one written vowel." example="a for about; ar for collar." /></span><input name="weak_vowel_target" defaultValue={row.fields.weak_vowel_target} className="rounded border p-2" maxLength={20} /></label>
@@ -294,7 +294,7 @@ export default async function LessonUpdates({ searchParams }: {
         {schwaQueue.some(row => row.published && !row.blockers.length) && <details className="rounded-lg border p-4">
           <summary className="cursor-pointer font-semibold">Active words · Family exploration status</summary>
           <ul className="mt-3 space-y-2 text-sm">{schwaQueue.filter(row => row.published && !row.blockers.length).map(row => <li key={row.id}>
-            <Link className="font-semibold underline" href={`/admin/teaching-dictionary/${row.wordId}#td-base-family`}>{row.payload.displayWord}</Link> · Active · Family exploration: {row.familyState === "waiting" ? "Waiting for enough approved family members. It will be included automatically in new lessons when ready." : row.familyState === "ready" ? "Ready — included in new lessons." : "Not used."}
+            <Link className="font-semibold underline" href={`/admin/teaching-dictionary/${row.wordId}#td-base-family`}>{row.payload.displayWord}</Link> · Active · Family exploration: {row.familyState === "deferred" ? "Checked automatically when a new lesson is generated; your saved choice is retained." : row.familyState === "waiting" ? "Waiting for enough approved family members. It will be included automatically in new lessons when ready." : row.familyState === "ready" ? "Ready — included in new lessons." : "Not used."}
           </li>)}</ul>
         </details>}
         {resolveAdleRouteActivationEnvironment() === "staging" && specialist.current.length >= 4 && <form action={generateSchwaWorkbookLesson} className="grid gap-3 rounded-lg border p-4">
