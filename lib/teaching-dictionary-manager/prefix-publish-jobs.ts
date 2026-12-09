@@ -154,6 +154,11 @@ export async function processPrefixPublishJob(db: Db, scope: PrefixPublishScope,
       await patch({ phase: "completed", error: null });
     }
   } catch (cause) {
+    // A confirmed per-word validation failure is different from a transport
+    // interruption. Keep the rejected review and continue the other words.
+    if (!(cause instanceof PrefixReviewChanged) && (job.phase === "checking" || job.phase === "assigning") &&
+      cause instanceof Error && /\b(?:TEACHING_|SENSE_|DICTIONARY_)[A-Z_]+/.test(cause.message))
+      cause = new PrefixReviewChanged(cause.message, [job.draft_ids[job.phase === "checking" ? job.checked_count : job.assigned_count]]);
     console.error("Prefix publishing step interrupted", { jobId: id, phase: job.phase, durationMs: Date.now() - started,
       error: cause instanceof Error ? cause.message : "Unknown error" });
     const saved = await readPrefixPublishJob(db, scope, id);

@@ -143,6 +143,11 @@ export async function processCompoundPublishJob(db: Db, scope: CompoundPublishSc
       await patch({ phase: "completed", error: null });
     }
   } catch (cause) {
+    // A confirmed per-word validation failure is different from a transport
+    // interruption. Keep the rejected review and continue the other words.
+    if (!(cause instanceof CompoundReviewChanged) && (job.phase === "checking" || job.phase === "assigning") &&
+      cause instanceof Error && /\b(?:TEACHING_|SENSE_|DICTIONARY_)[A-Z_]+/.test(cause.message))
+      cause = new CompoundReviewChanged(cause.message, [job.draft_ids[job.phase === "checking" ? job.checked_count : job.assigned_count]]);
     await patch(cause instanceof CompoundReviewChanged
       ? retainPassingJobReviews(job, cause.draftIds, cause.message)
       : { error: (cause instanceof Error ? cause.message : "Publishing interrupted. Resume to retry.").slice(0,2000) });
