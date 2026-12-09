@@ -1,9 +1,10 @@
 "use client";
 
-import { startTransition, useActionState, useOptimistic, useState, useTransition, type ReactNode } from "react";
+import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { importReviewedMultiSenseCsv, type MultiSenseImportState } from "../multi-sense-actions";
+import { type MultiSenseImportState } from "../multi-sense-actions";
+import { WorkbookUpload } from "./workbook-upload";
 
 
 type Option = { key: string; label: string };
@@ -42,28 +43,23 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
   const selectedCluster = clusters.find(cluster => cluster.key === (selectedSkill?.cluster ?? initialCluster));
   const [family, setFamily] = useOptimistic(selectedSkill?.family ?? selectedCluster?.family ?? initialFamily);
   const [cluster, setCluster] = useOptimistic(selectedSkill?.cluster ?? initialCluster);
-  const [uploadedSkill, setUploadedSkill] = useState<string | null>(null);
-  const [fileName, setFileName] = useState("");
   const [fileChanged, setFileChanged] = useState(false);
   const [resultSkill, setResultSkill] = useState<string | null>(null);
-  const uploaded = uploadedSkill === selected;
   const [workbookStep, setWorkbookStep] = useState(1);
   const [navigating, navigate] = useTransition();
   const [visibleSkill, setVisibleSkill] = useOptimistic(selected);
   const switchingLesson = visibleSkill !== selected;
   const nextLesson = skills.find(skill => skill.key === visibleSkill);
   const step = view === "export" ? 0 : view === "preview" ? 3 : view === "families" ? 2 : workbookStep;
-  const [result, upload, pending] = useActionState(async (previous: MultiSenseImportState, form: FormData) => {
-    const response = await importReviewedMultiSenseCsv(previous, form);
-    setFileChanged(false);
-    setResultSkill(selected);
-    setUploadedSkill(response.uploadComplete ? selected : null);
-    if (response.familyTasks?.length) {
+  const [result, setResult] = useState<MultiSenseImportState>({});
+  const [pending, setPending] = useState(false);
+  function uploadedResult(response: MultiSenseImportState, finished: boolean) {
+    setResult(response); setFileChanged(false); setResultSkill(selected);
+    if (finished && response.familyTasks?.length) {
       setWorkbookStep(2);
       navigate(() => router.push(`?${new URLSearchParams({ family, cluster, skill: selected, view: "families" })}`, { scroll: false }));
-    } else if (response.words) router.refresh();
-    return response;
-  }, {});
+    } else if (finished && response.words) router.refresh();
+  }
   const showResult = !pending && !fileChanged && resultSkill === selected;
   function openStep(index: number) {
     const nextView = index === 0 ? "export" : index === 3 ? "preview" : index === 2 ? "families" : "workbook";
@@ -103,7 +99,7 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
   return <>
     <section aria-label="Lesson filters" className="grid gap-4 rounded-2xl border border-[var(--border)] bg-white p-5 sm:grid-cols-3">
       <SearchMenu label="Micro-skill family" value={family} options={families} disabled={navigating || pending} onChange={key => {
-        setUploadedSkill(null);
+
         setWorkbookStep(1);
         navigate(() => {
           setFamily(key);
@@ -115,7 +111,7 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
       <SearchMenu key={`cluster-${family}`} label="Cluster" value={cluster}
         options={clusters.filter(cluster => cluster.family === family)} disabled={!family || navigating || pending}
         emptyLabel={!family ? "Choose a family first" : undefined} onChange={key => {
-          setUploadedSkill(null);
+
           setWorkbookStep(1);
           navigate(() => {
             setCluster(key);
@@ -126,7 +122,7 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
       <SearchMenu key={`skill-${family}:${cluster}`} label="Micro-skill" value={visibleSkill} disabled={!family || !cluster || navigating || pending}
         emptyLabel={!cluster ? "Choose a cluster first" : undefined}
         options={skills.filter(skill => skill.family === family && skill.cluster === cluster)} onChange={key => {
-          setUploadedSkill(null);
+
           setWorkbookStep(1);
           navigate(() => {
             setVisibleSkill(key);
@@ -171,22 +167,8 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
       {step === 1 && <section className="space-y-3 rounded-2xl border border-[var(--border)] bg-white p-5">
         <h2 className="text-xl font-semibold">Edit and upload the workbook</h2>
         <p>Choose Yes on the meaning you want to teach and fix the flagged fields. {familyRequired ? "Leave any family you need to look up blank." : "Existing meanings and approved lesson examples are prefilled for review."}</p>
-        <form onSubmit={event => {
-          event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          startTransition(() => upload(form));
-        }} className="flex flex-wrap items-end gap-3">
-          <input type="hidden" name="workbook_skill" value={selected} />
-          <label className="grid gap-1 font-medium">Corrected workbook
-            <input type="file" name="review_workbook" accept=".xlsx" required disabled={pending} onChange={event => {
-              setUploadedSkill(null);
-              setFileName(event.target.files?.[0]?.name ?? "");
-              setFileChanged(true);
-            }} className="rounded-lg border border-[var(--border)] p-2" />
-          </label>
-          <button disabled={pending || uploaded && !skippedReviews.length} className={actionClass}>{pending ? "Checking workbook…" : uploaded && !skippedReviews.length ? "Selected words saved" : uploaded ? "Check workbook again" : "Check workbook"}</button>
-        </form>
-        {pending && <p role="status">Checking {fileName || "the workbook"} and saving reviewed facts. Please wait for the result.</p>}
+        <WorkbookUpload key={selected} skill={selected} onPending={setPending} onResult={uploadedResult}
+          onFileChange={() => { setFileChanged(true);  }} />
         {showResult && result.error && <p role="alert" className="text-rose-800">{result.error} Your file is still selected; correct it or retry.</p>}
         {results}
         {showResult && Boolean(result.issues?.length) && <ul className="list-disc space-y-1 pl-5 text-rose-900">

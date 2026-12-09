@@ -41,7 +41,9 @@ export async function publishAbleIbleLesson(form: FormData) {
         p_preflight_fingerprint: lesson.preflightFingerprint, p_compiler_witnesses: canonical?.witnesses ?? lesson.compilerWitnesses,
       });
       if (published.error || !published.data)
-        throw new Error(published.error?.message ?? "Could not publish the lesson profile.");
+        throw new Error(published.error?.message?.includes("TEACHING_LESSON_DRAFT_STALE")
+          ? "A newer draft exists for this lesson. Refresh Preview to use its latest saved review; your Dictionary approvals are retained."
+          : published.error?.message ?? "Could not publish the lesson profile.");
       updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
       let verified = false;
       try {

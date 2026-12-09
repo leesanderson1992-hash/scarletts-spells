@@ -403,6 +403,7 @@ export async function buildLessonPoolWorkbook(title: string, words: readonly Pic
 
 export async function readReviewWorkbook(file: ArrayBuffer, skill: string, options?: {
   targetRow?: number;
+  batch?: { offset: number; size: number };
   decisions: WorkbookFamilyDecision[];
   resolve: (base: string, decision: WorkbookFamilyDecision) => Promise<WorkbookFamily | null>;
 }) {
@@ -471,13 +472,14 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   const pendingFamilies: WorkbookFamilyTask[] = [];
   const records: Record<string, string>[] = [];
   const decisions = new Map(options?.decisions.map(decision => [decision.row, decision]));
-  const selected = [...groups.values()].filter(group => group.some(row => row.use_in_lesson === "Yes"
+  const allSelected = [...groups.values()].filter(group => group.some(row => row.use_in_lesson === "Yes"
     && (!options?.targetRow || Number(row.workbook_row) === options.targetRow)));
   if (!groups.size) throw new Error("No word rows were found below the workbook headings. Keep the Words to review sheet and its rows.");
-  if (!selected.length) {
+  if (!allSelected.length) {
     if (options?.targetRow) throw new Error(`Workbook row ${options.targetRow} is not marked Yes. Choose a meaning marked Yes to resolve its family.`);
     throw new Error("Choose Yes under Use in lesson for at least one meaning. No Yes selections were found in the uploaded file.");
   }
+  const selected = options?.batch ? allSelected.slice(options.batch.offset, options.batch.offset + options.batch.size) : allSelected;
   for (const group of selected) {
     if ((isSchwaWorkbookSkill(skill)||isRootReviewWorkbook(skill)) && group.filter(row => row.use_in_lesson === "Yes").length > 1)
       throw new Error(`Choose one teaching meaning under Use in lesson for ${group[0].display_word}. Other meanings stay in the Dictionary.`);
@@ -594,7 +596,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   if (hasPrefixChoice) for (const row of requestedRows)
     prefixMeanings.set(Number(row.workbook_row), row[prefixMeaningKey]);
   return { dictionaryDivisions, reviewSummary: { meaningRows: [...groups.values()].reduce((count, rows) => count + rows.length, 0),
-    selectedMeanings: requestedRows.length, selectedWords: selected.length,
+    selectedMeanings: allSelected.flat().filter(row => row.use_in_lesson === "Yes").length, selectedWords: allSelected.length,
     notImportedWords: [...groups.values()].filter(group => !group.some(row => row.use_in_lesson === "Yes"))
       .map(group => ({ word: group[0].display_word, rows: group.map(row => Number(row.workbook_row)),
         needsSelection: group.some(row => row.use_in_lesson !== "No") })) },
