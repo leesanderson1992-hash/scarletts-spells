@@ -2,11 +2,13 @@
 import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
 import {greekRootApprovedWorkbookFamily} from "@/lib/teaching-dictionary-manager/greek-root-lesson-bulk-review";
 
+import { AuthCheckUnavailableError } from "@/lib/supabase/auth-check";
 import { requireAdminUser } from "@/lib/admin/access";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { resolveAdleRouteActivationEnvironment } from "@/lib/adle/route-activation-environment";
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath, updateTag, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { scheduleFamilyDependencyRecheck } from "@/lib/teaching-dictionary-manager/family-dependency-scheduling";
 import { recheckWaitingFamilyWords, familyMeaningKey } from "@/lib/teaching-dictionary-manager/family-dependencies";
 import { TEACHING_DICTIONARY_EVIDENCE_TAG } from "@/lib/teaching-dictionary-manager/evidence-authority";
 import { isUuid } from "@/lib/writing-engine/whole-writing/knowledge-review";
@@ -14,7 +16,11 @@ import { approvedWorkbookFamily, createWorkbookFamily } from "@/lib/teaching-dic
 import { getWorkbookFamilyChoices } from "../multi-sense-actions";
 
 export async function assignSavedReviewFamily(input: { id: string; expectedUpdatedAt: string; familyKey?: string; createSenseId?: string }) {
-  const actor = await requireAdminUser();
+  const actor = await requireAdminUser().catch(error => {
+    if (error instanceof AuthCheckUnavailableError) return null;
+    throw error;
+  });
+  if (!actor) return { ok: false, error: "The sign-in check is temporarily unavailable. Your review is retained; retry shortly." };
   const environment = resolveAdleRouteActivationEnvironment();
   if (!isUuid(input.id) || (environment !== "staging" && environment !== "production")) return { ok: false, error: "Choose a saved family review." };
   const db = createServiceRoleClient();
@@ -31,13 +37,13 @@ export async function assignSavedReviewFamily(input: { id: string; expectedUpdat
     if (!family || family.base !== row.data.base_form || family.kind !== row.data.base_kind)
       return { ok: false, error: "Choose an approved family matching this base or root." };
     const saved = await db.from("teaching_dictionary_family_dependencies").update({ confirmed_family_key: family.key,
-      status: "waiting", lease_until: null, checked_at: null, updated_at: new Date().toISOString() })
+      status: "waiting", detail: "Family choice saved. Checking the approved lesson facts.", lease_until: null, checked_at: null, updated_at: new Date().toISOString() })
       .eq("id", input.id).eq("updated_at", input.expectedUpdatedAt).select("id");
     if (saved.error || saved.data.length !== 1) return { ok: false, error: "The word changed while you were choosing. Review the refreshed facts." };
-    await recheckWaitingFamilyWords(db, environment, undefined, 20, row.data.canonical_word_id);
-    updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
-    revalidatePath("/admin/teaching-dictionary/lesson-updates");
-    revalidatePath(`/admin/teaching-dictionary/${row.data.canonical_word_id}`);
+    // The durable choice is the acknowledgement. Link and stage after the
+    // response; the leased cron worker resumes it if background work fails.
+    scheduleFamilyDependencyRecheck(undefined, row.data.canonical_word_id);
+    revalidateTag(TEACHING_DICTIONARY_EVIDENCE_TAG, "max");
     return { ok: true };
   } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Could not save the family choice." }; }
 }

@@ -5,7 +5,7 @@ import { saveBulkSkillApprovalsAsActor } from "@/lib/teaching-dictionary-manager
 import { revalidateTag } from "next/cache";
 import { TEACHING_DICTIONARY_EVIDENCE_TAG } from "@/lib/teaching-dictionary-manager/evidence-authority";
 export type { BulkApprovalResult } from "@/lib/teaching-dictionary-manager/bulk-approval-service";
-export async function saveBulkSkillApprovals(input: Parameters<typeof saveBulkSkillApprovalsAsActor>[0]) {
+export async function saveBulkSkillApprovals(input: Parameters<typeof saveBulkSkillApprovalsAsActor>[0]): ReturnType<typeof saveBulkSkillApprovalsAsActor> {
   const actor = await requireAdminUser().catch(error => {
     if (error instanceof AuthCheckUnavailableError) return null;
     throw error;
