@@ -372,7 +372,9 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
     }
     if (route.microSkillKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE") {
       const personBase = suffixPersonBaseMeaning(payload.suffixPersonBase);
-      content.personBaseFollowup = suffixPersonBaseFollowup(parts, payload.suffixPersonBase);
+      const followup = suffixPersonBaseFollowup(parts, payload.suffixPersonBase);
+      if (followup) content.personBaseFollowup = followup;
+      else delete content.personBaseFollowup;
       if (personBase) { content.semanticBaseText = personBase.text; content.semanticBaseKind = "base"; content.baseMeaning = personBase.meaning; }
     }
     if (payload.canonicalMorphology.analysisStatus === "approved"
