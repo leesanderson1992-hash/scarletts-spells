@@ -79,6 +79,23 @@ try {
     assert.equal(sends, 2);
     assert.equal(heldSignals.length, 2);
   }
+  let failedReads = 0;
+  const failed = dictionaryEditorReadFetch(origin, async input => {
+    failedReads++;
+    const request = input as Request;
+    if (failedReads === 1) return new Response("retry", { status: 503 });
+    return new Response(new ReadableStream({ start(controller) { request.signal.addEventListener("abort", () => controller.error(request.signal.reason), { once: true }); queueMicrotask(() => (globalThis as { gc?: () => void }).gc?.()); } }), { status: 500 });
+  }, 50);
+  await assert.rejects(failed(origin + "/rest/v1/words"));
+  assert.equal(failedReads, 2, "The terminal error body also has a deadline and cannot start a third read");
+  let deniedReads = 0;
+  const denied = dictionaryEditorReadFetch(origin, async input => {
+    deniedReads++;
+    const request = input as Request;
+    return new Response(new ReadableStream({ start(controller) { request.signal.addEventListener("abort", () => controller.error(request.signal.reason), { once: true }); } }), { status: 403 });
+  }, 50);
+  await assert.rejects(denied(origin + "/rest/v1/words"));
+  assert.equal(deniedReads, 1, "A denied read must not be replayed even if its error body stalls");
   const caller = new AbortController();
   caller.abort();
   let sends = 0;

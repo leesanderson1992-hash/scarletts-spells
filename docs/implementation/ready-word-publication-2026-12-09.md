@@ -39,3 +39,5 @@ A delayed Vercel log showed the first final-al Schwa request eventually timed ou
 The read deadline retains its own AbortController and timer until headers and the full body complete, checks cancellation at both boundaries, and clears the timer on every outcome. Repeated stalled-read tests exposed an unsettled-await edge case with an unreferenced timeout signal; the retained timer removes that edge case. Superseded proof attempts remain in their dated output directories.
 
 The wrapper also retains the outbound Request through full body consumption, so its cancellation link remains live. The regression forces garbage collection while headers and bodies are stalled and passes repeatedly; it retains the mocked signal without retaining the mocked Request, exercising the wrapper’s own lifetime guarantee.
+
+The same deadline covers terminal error bodies as well as successful bodies. Denied reads remain non-retryable even if their error body stalls. Forced-GC regressions cover this and the maximum of two attempts.
