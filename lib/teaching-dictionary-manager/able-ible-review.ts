@@ -6,7 +6,6 @@ import { suffixPersonBaseLessonFacts, suffixPersonBasePreviewFollowup } from "./
 import { canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
 import { suffixImmediateBaseLessonFacts } from "./suffix-immediate-base-facts";
 import { loadSuffixImmediateBase } from "./suffix-immediate-base";
-import { loadAntEntTeachingReferences, loadOusSpellingReferences } from "./suffix-spelling-references";
 import { suffixAdjectiveLessonFacts } from "./suffix-adjective-source-facts";
 import { loadSuffixAdjectiveSource } from "./suffix-adjective-source";
 import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
@@ -95,15 +94,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
       sourceUseNote: word.data.source_use_note ?? "", confidence: word.data.confidence as WordDraftPayload["provenance"]["confidence"] },
     skillKeys: [skill], skillSenseIds: { [skill]: senseId }, routeContents: [],
   };
-  if (skill === "D4_MOR_SUFFIXES_ANT_ENT" && suffixCurriculumEnabled()) {
-    payload.suffixSpellingReferences = await loadAntEntTeachingReferences(db);
-    const clue = payload.suffixSpellingReferences.find(ref => ref.baseText === parts.find(part => part.kind === "base")?.sourceText);
-    if (clue && clue.familyKey !== analysis.familyKey) throw new Error("The teaching clue and target must share the reviewed family.");
-  }
-  if (skill === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS")
-    payload.suffixSpellingReferences = await loadOusSpellingReferences(db);
-  if (skill === "D4_MOR_SUFFIXES_ABLE_IBLE" && suffixCurriculumEnabled())
-    payload.suffixSpellingReferences = await loadOusSpellingReferences(db, ["flexible"]);
+  // Named spelling reminders belong to the approved teaching pages, not to
+  // the publication requirements of each independently reviewed exercise word.
   if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled())
     payload.suffixImmediateBase = await loadSuffixImmediateBase(db, parts, analysis.familyKey, skill === "D4_MOR_SUFFIXES_ION_NOUNS");
   if (skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled())
@@ -143,8 +135,7 @@ export function sameSuffixLessonFacts(wordId: string, skill: string, incoming: W
     fingerprintSnapshotValue(suffixAdjectiveLessonFacts(incoming.suffixAdjectiveSource)) ===
       fingerprintSnapshotValue(suffixAdjectiveLessonFacts(published.suffixAdjectiveSource)) &&
     fingerprintSnapshotValue(suffixImmediateBaseLessonFacts(incoming.suffixImmediateBase)) === fingerprintSnapshotValue(suffixImmediateBaseLessonFacts(published.suffixImmediateBase)) &&
-    fingerprintSnapshotValue(suffixPersonBaseLessonFacts(incoming.suffixPersonBase)) === fingerprintSnapshotValue(suffixPersonBaseLessonFacts(published.suffixPersonBase)) &&
-    fingerprintSnapshotValue(incoming.suffixSpellingReferences ?? null) === fingerprintSnapshotValue(published.suffixSpellingReferences ?? null));
+    fingerprintSnapshotValue(suffixPersonBaseLessonFacts(incoming.suffixPersonBase)) === fingerprintSnapshotValue(suffixPersonBaseLessonFacts(published.suffixPersonBase)));
 }
 
 export async function stageAbleIbleWord(db: Db, actor: string, bundle: MultiSenseCsvBundle, senseId: string, facts: SuffixWorkbookFacts, skill: string = ABLE_IBLE_SKILL, reviewedWorkbook = false) {

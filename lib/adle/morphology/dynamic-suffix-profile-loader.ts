@@ -1,11 +1,8 @@
-import { ABLY_TEACHING_EXAMPLES } from "./ably-teaching-examples";
+import { buildSuffixCurriculumIntroduction } from "./suffix-introduction-builder";
 import { suffixPersonBaseMeaning } from "@/lib/teaching-dictionary-manager/suffix-person-base-facts";
-import { CIAN_TEACHING_EXAMPLES } from "./cian-teaching-examples";
 import { loadLegacySuffixRuntimePins } from "./legacy-suffix-runtime-pins";
 import { loadCurrentPairDeassignments } from "../word-skill-relationships/pair-decision-veto";
 import { canonicalPairKey } from "../word-skill-relationships/pair-key";
-import { canonicalAtionActivityMeaning } from "./ation-activity-presentation";
-import type { SuffixSpellingReference } from "@/lib/teaching-dictionary-manager/suffix-spelling-reference-facts";
 import { suffixCurriculumDefinition, suffixCurriculumEnabled, suffixCurriculumRuntimeEnabled, suffixReviewFirstEnabled, SUFFIX_CURRICULUM, suffixSkillForNewWork, suffixSkillReadKeys, SUFFIX_CURRICULUM_VERSION, SUFFIX_SKILL_SUCCESSORS } from "./suffix-curriculum";
 import { canonicalSuffixIntroduction } from "./canonical-suffix-examples";
 import { canonicalSuffixRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
@@ -507,8 +504,6 @@ async function loadDynamicSuffixProfilesCore(
     const canonicalRuntime = canonicalRuntimeEnabled(profileKey);
     const strict = canonicalRuntime || readsPublishedDictionary(profileKey) && suffixDictionaryOnly(profileKey) && !options.allowLegacyAbleIble;
     const words = new Map<string, DynamicAffixWord>();
-    const wordClasses = new Map<string, string>();
-    const spellingReferenceSets = new Map<string, readonly SuffixSpellingReference[]>();
     for (const [memberIndex, storedMember] of members.entries()) {
       let member = storedMember;
       const canonicalWordId = text(member.canonical_word_id);
@@ -648,9 +643,6 @@ async function loadDynamicSuffixProfilesCore(
         continue;
       }
       if (dictionary) dictionaryReadyWordIds.add(canonicalWordId);
-      if (frozen?.payload.suffixSpellingReferences)
-        spellingReferenceSets.set(fingerprintSnapshotValue(frozen.payload.suffixSpellingReferences), frozen.payload.suffixSpellingReferences);
-      if (frozen) wordClasses.set(displayWord, frozen.payload.senseSet?.senses.find(sense => sense.id === frozen.sense.senseId)?.partOfSpeech ?? "");
       words.set(canonicalWordId, {
         canonicalWordId,
         displayWord,
@@ -710,74 +702,7 @@ async function loadDynamicSuffixProfilesCore(
       ? [...lessonChoices, ...curriculum.distractors.filter(form => !lessonChoices.some(choice => choice.text === form))
         .map(form => ({ text: form, label: `-${form}`, status: "unsupported" as const, outcome: null, meaning: null }))]
       : lessonChoices;
-    const canonicalExample = (word: DynamicAffixWord) => ({ source: "published_dictionary" as const, affix: word.affixVariant, base: word.semanticBaseText,
-      word: word.displayWord, meaning: word.derivedMeaning,
-      ...(profileKey === "D4_MOR_SUFFIXES_ATION" ? { teachingNote: canonicalAtionActivityMeaning(word)?.replace(/^The action of /u, "The act of ") } : {}),
-      ...(profileKey === "D4_MOR_SUFFIXES_ABLY_IBLY" ? { adjective: word.semanticBaseText,
-        base: word.trueMorphology.parts.slice(0, -2).map(part => part.sourceText).join("") } : {}),
-      wordSum: (profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? [word.semanticBaseText, word.trueMorphology.parts.at(-1)?.sourceText ?? "ian"] : profileKey === "D4_MOR_SUFFIXES_ION_NOUNS" ? [word.semanticBaseText, "ion"] : profileKey === "D4_MOR_SUFFIXES_LY_ALLY" ? [word.semanticBaseText, word.affixVariant] : word.trueMorphology.parts.map(part => part.sourceText)).join(" + ") + " → " + word.displayWord });
-    const namedExamples = (names: readonly string[]) => names.flatMap(name => {
-      const word = [...words.values()].find(word => word.displayWord === name);
-      const note = curriculum && "exampleTeachingNotes" in curriculum
-        ? (curriculum.exampleTeachingNotes as Record<string, string>)[name] : undefined;
-      const ablyParts = word?.trueMorphology.parts;
-      const completeAblyChain = ablyParts && ablyParts.length >= 3 && ablyParts.at(-1)?.role === "suffix"
-        && ablyParts.at(-1)?.sourceText === "ly" && ablyParts.at(-2)?.role === "suffix"
-        && ["able", "ible"].includes(ablyParts.at(-2)?.sourceText ?? "")
-        && word!.semanticBaseText.endsWith(ablyParts.at(-2)!.sourceText)
-        && word!.displayWord === word!.semanticBaseText.slice(0, -1) + "y";
-      const poolExample = word && (profileKey !== "D4_MOR_SUFFIXES_ABLY_IBLY" || completeAblyChain) ? canonicalExample(word) : undefined;
-      const teachingExamples = profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? CIAN_TEACHING_EXAMPLES
-        : profileKey === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ABLY_TEACHING_EXAMPLES : [];
-      const example = poolExample ?? teachingExamples.find(example => example.word === name);
-      return example ? [{ ...example, ...(note ? { teachingNote: profileKey === "D4_MOR_SUFFIXES_ANT_ENT" ? `${wordClasses.get(name) === "noun" ? "Noun" : "Adjective"}: ${note}` : note } : {}) }] : [];
-    });
-    if (["D4_MOR_SUFFIXES_ANT_ENT", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(profileKey) && curriculum && spellingReferenceSets.size !== 1) {
-      diagnostics.push({ profileKey, blockerCode: "profile_validation_failed" });
-      continue;
-    }
-    const spellingReferences = [...spellingReferenceSets.values()][0];
-    const antEntClue = (word: string) => {
-      const target = [...words.values()].find(target => target.displayWord === word);
-      return spellingReferences?.find(ref => ref.baseText === target?.semanticBaseText);
-    };
-    const referenceWords = spellingReferences?.map(reference => reference.displayWord).join(" and ");
-    if (["D4_MOR_SUFFIXES_ANT_ENT", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(profileKey) && curriculum && "introductionExampleWords" in curriculum
-      && [...curriculum.introductionExampleWords, ...curriculum.ruleExampleWords].some(name => ![...words.values()].some(word => word.displayWord === name))) {
-      diagnostics.push({ profileKey, blockerCode: "profile_validation_failed" });
-      continue;
-    }
-    if (profileKey === "D4_MOR_SUFFIXES_ABLE_IBLE" && curriculum && "introductionExampleWords" in curriculum
-      && [...curriculum.introductionExampleWords, ...curriculum.ruleExampleWords.filter(name => name !== "flexible")]
-        .some(name => ![...words.values()].some(word => word.displayWord === name))) {
-      diagnostics.push({ profileKey, blockerCode: "profile_validation_failed" });
-      continue;
-    }
-    if (profileKey === "D4_MOR_SUFFIXES_ANT_ENT" && curriculum && "introductionWordClasses" in curriculum
-      && Object.entries(curriculum.introductionWordClasses).some(([word, pos]) => wordClasses.get(word) !== pos)) {
-      diagnostics.push({ profileKey, blockerCode: "profile_validation_failed" });
-      continue;
-    }
-    const curriculumIntro = curriculum ? {
-      ...(spellingReferences ? { spellingReferences } : {}),
-      title: curriculum.goal, paragraphs: [curriculum.goal, ...("introductionParagraphs" in curriculum ? curriculum.introductionParagraphs : [])], spellingRules: [...curriculum.rules],
-      curriculumVersion: SUFFIX_CURRICULUM_VERSION, meaningStatement: curriculum.goal,
-      ...("discoveryTitle" in curriculum ? { discoveryTitle: curriculum.discoveryTitle, discoveryClosing: [...curriculum.discoveryClosing] } : {}),
-      ...("discoveryMeaningFocus" in curriculum ? { discoveryMeaningFocus: curriculum.discoveryMeaningFocus } : {}),
-      ...("ruleGroups" in curriculum ? { ruleGroups: curriculum.ruleGroups.map(group => ({ heading: group.heading,
-        paragraphs: [...group.paragraphs], examples: profileKey === "D4_MOR_SUFFIXES_ANT_ENT" && group.heading.startsWith("Rule 3:")
-          ? (spellingReferences ?? []).filter(ref => ["innocent", "intelligent", "frequent"].includes(ref.displayWord)).map(ref => ({ affix: "ent", base: ref.displayWord.slice(0, -3), word: ref.displayWord, meaning: ref.definition }))
-          : profileKey === "D4_MOR_SUFFIXES_ANT_ENT" && /Rule [12]:/.test(group.heading)
-            ? namedExamples(group.words).flatMap(example => { const clue = antEntClue(example.word); return clue ? [{ ...example, base: clue.displayWord }] : []; })
-            : namedExamples(group.words), afterParagraphs: group.afterParagraphs.map(paragraph => paragraph.replace("{spellingReferences}", referenceWords ?? "")) })),
-        ruleClosing: [...curriculum.ruleClosing] } : {}),
-      ...("ruleExampleWords" in curriculum ? { ruleExamples: namedExamples(curriculum.ruleExampleWords) } : {}),
-      examples: "introductionExampleWords" in curriculum ? namedExamples(curriculum.introductionExampleWords) : [...new Set([...words.values()].map(word => word.affixVariant))].map(form => {
-        const word = [...words.values()].find(word => word.affixVariant === form)!;
-        return { affix: form, base: word.semanticBaseText, word: word.displayWord, meaning: word.derivedMeaning,
-          wordSum: (profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? [word.semanticBaseText, word.trueMorphology.parts.at(-1)?.sourceText ?? "ian"] : profileKey === "D4_MOR_SUFFIXES_ION_NOUNS" ? [word.semanticBaseText, "ion"] : profileKey === "D4_MOR_SUFFIXES_LY_ALLY" ? [word.semanticBaseText, word.affixVariant] : word.trueMorphology.parts.map(part => part.sourceText)).join(" + ") + " → " + word.displayWord };
-      }),
-    } : undefined;
+    const curriculumIntro = curriculum ? buildSuffixCurriculumIntroduction(profileKey, words) : undefined;
     profiles.push({
       microSkillKey: profileKey,
       position: "after",

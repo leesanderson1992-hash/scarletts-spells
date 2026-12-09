@@ -1,8 +1,6 @@
 import { suffixPersonBaseMeaning } from "./suffix-person-base-facts";
-import { antEntReferencesValid } from "./suffix-spelling-reference-facts";
 import { canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
 import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
-import { ableSpellingReferencesValid, ousSpellingReferencesValid } from "./suffix-spelling-reference-facts";
 import { suffixAdjectiveMeaning } from "./suffix-adjective-source-facts";
 import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
 import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
@@ -44,9 +42,6 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
     !Number.isInteger(sense.dictationTargetTokenIndex) || morphology.analysisStatus !== "approved" ||
     auditCanonicalMorphology({ parts: morphology.parts, joins: morphology.joins,
       displayWord: payload.displayWord, linkedToFamily: false }).status !== "canonical") return null;
-  if (skill === "D4_MOR_SUFFIXES_ANT_ENT" && suffixCurriculumEnabled() && !antEntReferencesValid(payload.suffixSpellingReferences)) return null;
-  if (skill === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && suffixCurriculumEnabled() && !ousSpellingReferencesValid(payload.suffixSpellingReferences)) return null;
-  if (skill === "D4_MOR_SUFFIXES_ABLE_IBLE" && suffixCurriculumEnabled() && !ableSpellingReferencesValid(payload.suffixSpellingReferences)) return null;
   const parts = morphology.parts as CanonicalPart[];
   const suffix = parts.at(-1), base = parts.find(p => p.kind === "base" || p.kind === "root");
   const mapping = getSharedAffixProfileMapping(skill);
