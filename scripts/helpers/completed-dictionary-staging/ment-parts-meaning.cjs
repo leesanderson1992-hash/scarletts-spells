@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- rollback-only authenticated staging proof. */
 const assert=require('node:assert/strict'),{randomUUID,createHash}=require('node:crypto');
 exports.prove=async({sql,db,actor,practiceIds})=>{
+ // Match the real Server Action's separate service-role client after a learner Finish.
+ await sql.query("select set_config('request.jwt.claim.sub','',true),set_config('request.jwt.claim.role','service_role',true),set_config('request.jwt.claims',$1,true)",[JSON.stringify({role:'service_role'})]);
  const skill='D4_MOR_SUFFIXES_MENT',ids=['1595407d-8a5c-5dfd-b159-0d910bb2e382','6baeb8c9-fd29-4ced-b10d-8bc79f61b349'];
  const snapshot=async(ignoreReviewTimestamp=false)=>{const rows=[];for(const table of ['teaching_dictionary_reviewed_sense_sets','teaching_dictionary_current_sense_morphology','teaching_dictionary_current_sense_family_memberships'])rows.push((await sql.query('select to_jsonb(t) row from '+table+' t where canonical_word_id=any($1) order by to_jsonb(t)::text',[ids])).rows);require('node:fs').mkdirSync('outputs/ment-parts-meaning-20261209/approval-comparison',{recursive:true});require('node:fs').writeFileSync('outputs/ment-parts-meaning-20261209/approval-comparison/'+String(snapshot.sequence=(snapshot.sequence??0)+1)+'.json',JSON.stringify(rows,null,2));if(ignoreReviewTimestamp)for(const r of rows[0])delete r.row.reviewed_at;return createHash('sha256').update(JSON.stringify(rows)).digest('hex')};const before=await snapshot(),factsBefore=await snapshot(true);
  const {loadReviewedMeaningBundles}=require('../../../lib/teaching-dictionary-manager/multi-sense-export');const bundles=await loadReviewedMeaningBundles(db,ids);assert.equal(bundles.length,2);
