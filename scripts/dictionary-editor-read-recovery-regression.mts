@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { dictionaryEditorReadFetch } from "../lib/supabase/dictionary-editor-read-fetch";
 const origin = "https://dictionary.example";
-for (const [path, method] of [["/rest/v1/teaching_dictionary_root_language_assignments?canonical_word_id=eq.word", "GET"], ["/rest/v1/rpc/teaching_dictionary_lesson_review_queue", "POST"]]) {
+for (const [path, method] of [["/rest/v1/teaching_dictionary_root_language_assignments?canonical_word_id=eq.word", "GET"], ["/rest/v1/rpc/teaching_dictionary_lesson_review_queue", "POST"], ["/rest/v1/rpc/teaching_dictionary_schwa_fingerprints", "POST"]]) {
   const requests: { url: string; method: string; body: string; auth: string | null }[] = [];
   const payload = method === "POST" ? JSON.stringify({ p_word: "word", p_environment: "staging" }) : undefined;
   const fetcher = dictionaryEditorReadFetch(origin, async (input, init) => {
@@ -60,3 +60,26 @@ try {
   if (originalUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL; else process.env.NEXT_PUBLIC_SUPABASE_URL = originalUrl;
   if (originalKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = originalKey;
 }
+
+// A stalled connection or stalled response body must not occupy a Function for minutes.
+const keepAlive = setTimeout(() => {}, 1_000);
+try {
+  for (const stage of ["headers", "body"] as const) {
+    let sends = 0;
+    const limited = dictionaryEditorReadFetch(origin, async input => {
+      const signal = (input as Request).signal;
+      if (++sends > 1) return Response.json([{ saved: true }]);
+      if (stage === "headers") return new Promise<Response>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
+      return new Response(new ReadableStream({ start(controller) { signal.addEventListener("abort", () => controller.error(signal.reason), { once: true }); } }));
+    }, 10);
+    assert.deepEqual(await (await limited(origin + "/rest/v1/words")).json(), [{ saved: true }]);
+    assert.equal(sends, 2);
+  }
+  const caller = new AbortController();
+  caller.abort();
+  let sends = 0;
+  const cancelled = dictionaryEditorReadFetch(origin, async input => { sends++; throw (input as Request).signal.reason; }, 10);
+  await assert.rejects(cancelled(origin + "/rest/v1/words", { signal: caller.signal }));
+  assert.equal(sends, 1, "Caller cancellation must not restart a read");
+  console.log("PASS: stalled headers and response bodies time out and recover; caller cancellation is retained.");
+} finally { clearTimeout(keepAlive); }

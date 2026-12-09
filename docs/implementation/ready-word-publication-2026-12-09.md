@@ -31,3 +31,7 @@ The authenticated Production coverage sweep found a streamed error while reading
 ## Shared Bulk review read recovery
 
 The full candidate page sweep found two saved-lesson-request read failures on the -able/-ible and -ably/-ibly pages. Bulk review used the default service client, bypassing the existing Dictionary editor read-recovery boundary. The page now opts into the same bounded two-attempt recovery for REST GETs and the explicitly read-only lesson-review-queue RPC. Writes, approvals, other RPCs and authentication are not replayed. The actual Supabase service-client regression injects a 503 and verifies recovery of the original saved sense identity.
+
+## Stalled read deadline
+
+A delayed Vercel log showed the first final-al Schwa request eventually timed out at 300 seconds after the HTTP harness disconnected at 120 seconds; an isolated retry passed in 37 seconds. Read recovery now applies a 10-second deadline to both response headers and body consumption, retries once, and preserves caller cancellation. It also explicitly covers the readonly Schwa fingerprint RPC used outside the small-batch queue helper. Other POSTs, all writes, approvals and authentication remain outside retries. Focused regressions reproduce both stalled headers and a body that stalls after successful headers.
