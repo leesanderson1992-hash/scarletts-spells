@@ -304,7 +304,10 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
   const parts = payload.canonicalMorphology.parts;
   const joins = payload.canonicalMorphology.joins;
   const content = { ...route.content };
-  const base = canonicalBaseFact(parts);
+  const selectedAlPart = route.microSkillKey === "D4_MOR_SUFFIXES_AL" && typeof content.teachingFamilyPartId === "string"
+    ? parts.filter(part => Boolean(part) && typeof part === "object" && !Array.isArray(part)
+      && (part as Record<string, unknown>).id === content.teachingFamilyPartId) : null;
+  const base = canonicalBaseFact(selectedAlPart ?? parts);
   const approvedParts = payload.canonicalMorphology.analysisStatus === "approved" && parts.length > 0;
   if (route.routeId === "dynamic_prefix_word_lab") {
     if (!Array.isArray(content.teachingSplitParts) || content.teachingSplitParts.length === 0) content.teachingSplitParts = parts;
@@ -352,7 +355,9 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
     if (approvedParts && suffixCurriculumEnabled() && suffixCurriculumDefinition(route.microSkillKey)) {
       const pattern = suffixTeachingPattern({ skill: route.microSkillKey, word: payload.displayWord,
         partOfSpeech: payload.canonicalMorphology.rawPartOfSpeech, parts: parts as import("./canonical-morphology").CanonicalPart[],
-        adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource) });
+        adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource),
+        ...(route.microSkillKey === "D4_MOR_SUFFIXES_AL" && typeof content.teachingFamilyPartId === "string"
+          ? { teachingFamilyPartId: content.teachingFamilyPartId } : {}) });
       content.suffixVariant = pattern?.form ?? "";
       content.teachingSplitParts = pattern?.parts ?? [];
       content.teachingSplitJoins = pattern?.joins ?? [];
@@ -516,6 +521,12 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
     }
   }
   if (route.routeId === "dynamic_affix_word_lab") {
+    if (route.microSkillKey === "D4_MOR_SUFFIXES_AL" && !suffixTeachingPattern({
+      skill: route.microSkillKey, word: payload.displayWord,
+      partOfSpeech: selectedSense?.partOfSpeech ?? payload.canonicalMorphology.rawPartOfSpeech,
+      parts: payload.canonicalMorphology.parts as import("./canonical-morphology").CanonicalPart[],
+      ...(typeof route.content.teachingFamilyPartId === "string" ? { teachingFamilyPartId: route.content.teachingFamilyPartId } : {}),
+    })) blockers.push("This lesson teaches adjective-forming -al only; -ial and -ual endings are outside its scope, including connector analyses.");
     if ((route.content.trueMorphologyProvenance as { status?: unknown } | null)?.status !== "reviewed") {
       blockers.push("Review true morphology provenance.");
     }

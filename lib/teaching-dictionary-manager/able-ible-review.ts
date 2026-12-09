@@ -8,6 +8,7 @@ import { suffixImmediateBaseLessonFacts } from "./suffix-immediate-base-facts";
 import { loadSuffixImmediateBase } from "./suffix-immediate-base";
 import { suffixAdjectiveLessonFacts } from "./suffix-adjective-source-facts";
 import { loadSuffixAdjectiveSource } from "./suffix-adjective-source";
+import { isAlLessonSpelling } from "@/lib/adle/morphology/al-lesson-scope";
 import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
 import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { canonicalSuffixRevalidationEnabled } from "./lesson-revalidation-scope";
@@ -49,6 +50,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const analysis = bundle.analyses.find(item => item.senseId === senseId);
   if (!sense || !pronunciation || !analysis || !sense.dictationSentence || !Number.isInteger(sense.dictationTargetTokenIndex))
     throw new Error("Review the selected meaning, its pronunciation, word parts and dictation sentence.");
+  if (skill === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(bundle.displayWord) || sense.partOfSpeech !== "adjective"))
+    throw new Error("This lesson teaches adjective-forming -al only. Words ending in -ial or -ual, including connector analyses, belong outside this lesson.");
   const [profile, memberships, existing, word, metadata] = await Promise.all([
     db.from("canonical_teaching_dictionary_suffix_profiles").select("id,source_row_hash,meaning_bins").eq("micro_skill_key", skill)
       .eq("row_status", "active").eq("review_status", "approved_for_first_exposure").single(),
@@ -70,7 +73,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const mapping = getSharedAffixProfileMapping(skill);
   const sionWithIon = skill === "D4_MOR_SUFFIXES_SION" && suffix === "ion" && bundle.displayWord.endsWith("sion");
   const pattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(skill)
-    ? suffixTeachingPattern({ skill, word: bundle.displayWord, partOfSpeech: sense.partOfSpeech, parts: analysis.parts }) : undefined;
+    ? suffixTeachingPattern({ skill, word: bundle.displayWord, partOfSpeech: sense.partOfSpeech, parts: analysis.parts,
+      ...(skill === "D4_MOR_SUFFIXES_AL" ? { teachingFamilyPartId: memberships.data[0].component_part_id } : {}) }) : undefined;
   if (pattern === null || suffixPart?.kind !== "suffix" || !suffix || (!pattern && !mapping?.forms.includes(suffix) && !sionWithIon))
     throw new Error("Check that the final word part matches the suffix taught in this lesson.");
   const meaningBin = skill === FUL_LESS_SKILL
@@ -116,7 +120,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
     payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, parts, analysis.familyKey, bundle.displayWord);
   const route = routeWithSharedFacts({ routeId: ABLE_IBLE_ROUTE, routeVersion: "v3", microSkillKey: skill,
     wordMeaning: "", wordSum: "", content: { meaningBinKey: meaningBin.id, expectedProfileId: profile.data.id,
-      expectedSourceRowHash: profile.data.source_row_hash } }, payload);
+      expectedSourceRowHash: profile.data.source_row_hash,
+      ...(skill === "D4_MOR_SUFFIXES_AL" ? { teachingFamilyPartId: memberships.data[0].component_part_id } : {}) } }, payload);
   payload.routeContents = [route];
   const issues = [...publicationBlockers(payload, bundle.displayWord.toLowerCase()), ...routeBlockers(route, payload)];
   if (issues.length) throw new Error([...new Set(issues)].join(" "));

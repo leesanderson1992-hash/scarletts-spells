@@ -2,6 +2,7 @@ import { suffixPersonBaseMeaning } from "./suffix-person-base-facts";
 import { canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
 import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
 import { suffixAdjectiveMeaning } from "./suffix-adjective-source-facts";
+import { isAlLessonSpelling } from "@/lib/adle/morphology/al-lesson-scope";
 import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
 import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { canonicalStructureBlockers } from "./authoring";
@@ -42,11 +43,17 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
     !Number.isInteger(sense.dictationTargetTokenIndex) || morphology.analysisStatus !== "approved" ||
     auditCanonicalMorphology({ parts: morphology.parts, joins: morphology.joins,
       displayWord: payload.displayWord, linkedToFamily: false }).status !== "canonical") return null;
+  if (skill === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(payload.displayWord) || sense.partOfSpeech !== "adjective")) return null;
   const parts = morphology.parts as CanonicalPart[];
-  const suffix = parts.at(-1), base = parts.find(p => p.kind === "base" || p.kind === "root");
+  const teachingFamilyPartId = skill === "D4_MOR_SUFFIXES_AL" && typeof route.content.teachingFamilyPartId === "string"
+    ? route.content.teachingFamilyPartId : undefined;
+  const anchors = parts.filter(p => p.kind === "base" || p.kind === "root");
+  const suffix = parts.at(-1), base = skill === "D4_MOR_SUFFIXES_AL"
+    ? teachingFamilyPartId ? anchors.find(p => p.id === teachingFamilyPartId) : anchors.length === 1 ? anchors[0] : undefined
+    : anchors[0];
   const mapping = getSharedAffixProfileMapping(skill);
   const pattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(skill)
-    ? suffixTeachingPattern({ skill, word: payload.displayWord, partOfSpeech: sense.partOfSpeech, parts, adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource) }) : undefined;
+    ? suffixTeachingPattern({ skill, word: payload.displayWord, partOfSpeech: sense.partOfSpeech, parts, adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource), teachingFamilyPartId }) : undefined;
   if (pattern === null) return null;
   if (!base || suffix?.kind !== "suffix" || (!pattern && !mapping?.forms.includes(suffix.sourceText.toLowerCase())) ||
     route.content.suffixVariant !== (pattern?.form ?? suffix.surfaceText) || typeof route.content.meaningBinKey !== "string") return null;

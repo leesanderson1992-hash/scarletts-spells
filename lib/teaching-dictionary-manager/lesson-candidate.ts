@@ -1,4 +1,5 @@
 import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
+import { isAlLessonSpelling } from "@/lib/adle/morphology/al-lesson-scope";
 import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
 import type { CanonicalPart } from "./canonical-morphology";
 import { hasUsefulSpellingConnection } from "@/lib/adle/spelling-family-connection";
@@ -101,6 +102,11 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     senseSet: input.senseSet, senseId: input.senseId });
   if (senseIssue) add("SENSE_FACTS", senseIssue, "td-definition");
   const selectedSense = input.senseSet?.senses.find(sense => sense.id === input.senseId);
+  if (input.skillKey === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(spelling)
+    || selectedSense && selectedSense.partOfSpeech !== "adjective")) {
+    add("AL_LESSON_SCOPE", "This lesson teaches adjective-forming -al only; -ial and -ual endings are outside its scope, including connector analyses.", "td-canonical-parts");
+    return done("not_match");
+  }
   if (ingKeys.has(input.skillKey) && selectedSense && selectedSense.partOfSpeech !== "verb")
     return done("not_match");
   const morphologyAudit = input.morphology ? auditCanonicalMorphology({ parts: input.morphology.parts,
@@ -210,7 +216,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   } else evidence.push(`${suffixSource}: ${String(suffix.gloss)}`);
   // A complete derived word can retain its reviewed bound-root family.
   const allowsRoot = input.skillKey === ABLE_IBLE_SKILL
-    || ["D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE"].includes(input.skillKey) || Boolean(acceptedPrefixes);
+    || ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE"].includes(input.skillKey) || Boolean(acceptedPrefixes);
   const bases = parts.filter(part => part.kind === "base" || (allowsRoot && part.kind === "root"));
   const links = input.familyLinks.filter(row => row.sense_id === input.senseId);
   const expectedRelationship = ingKeys.has(input.skillKey) ? "regular_inflection" : "derived";

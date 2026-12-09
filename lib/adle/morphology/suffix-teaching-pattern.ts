@@ -1,3 +1,4 @@
+import { isAlLessonSpelling } from "./al-lesson-scope";
 import type { CanonicalPart, CanonicalJoin } from "@/lib/teaching-dictionary-manager/canonical-morphology";
 import { suffixCurriculumDefinition } from "./suffix-curriculum";
 
@@ -8,10 +9,12 @@ const AGENT_GLOSSES = new Set(["a person who", "a person or thing that performs 
 export function suffixTeachingPattern(input: {
   skill: string; word: string; partOfSpeech: string; parts: readonly CanonicalPart[];
   adjectiveBase?: { text: string; meaning: string };
+  teachingFamilyPartId?: string;
 }): { form: string; parts: CanonicalPart[]; joins: CanonicalJoin[] } | null {
   const definition = suffixCurriculumDefinition(input.skill);
   const last = input.parts.at(-1);
-  const anchor = input.parts.find(part => part.kind === "base" || part.kind === "root");
+  const anchor = input.parts.find(part => (part.kind === "base" || part.kind === "root")
+    && (!input.teachingFamilyPartId || part.id === input.teachingFamilyPartId));
   if (!definition || !last || last.kind !== "suffix" || !anchor) return null;
   const source = last.sourceText.toLowerCase();
   const adjective = input.adjectiveBase?.text ?? (input.parts.length === 2 ? anchor.sourceText : undefined);
@@ -23,7 +26,8 @@ export function suffixTeachingPattern(input: {
   if (!form || input.word.length <= form.length) return null;
   const pos = input.partOfSpeech;
   const key = input.skill;
-  const compatible = key === "D4_MOR_SUFFIXES_ION_NOUNS" ? source === "ion" && pos === "noun" && !input.word.endsWith("ation")
+  const compatible = key === "D4_MOR_SUFFIXES_AL" ? source === "al" && pos === "adjective" && isAlLessonSpelling(input.word)
+    : key === "D4_MOR_SUFFIXES_ION_NOUNS" ? source === "ion" && pos === "noun" && !input.word.endsWith("ation")
     : key === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? ["ian", "ician"].includes(source) && pos === "noun"
     : key === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ["ous", "ious", "eous"].includes(source) && pos === "adjective"
     : key === "D4_MOR_SUFFIXES_LY_ALLY" ? ["ly", "ally"].includes(source) && pos === "adverb"
