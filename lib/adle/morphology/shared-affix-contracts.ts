@@ -1,9 +1,11 @@
+import type { SuffixSpellingReference } from "@/lib/teaching-dictionary-manager/suffix-spelling-reference-facts";
 import type {
   LessonRecipeReference,
   VersionedLessonRouteReference,
 } from "../composable-lesson/contracts";
 import type { MorphologyEffect, MorphologyWordSnapshot } from "./payload";
 import { TRANSFORMATION_OPTIONS } from "../../teaching-dictionary-manager/transformations";
+import type { SuffixIntroductionExample, SuffixRuleGroup } from "./suffix-introduction";
 
 export const SHARED_AFFIX_COMPILER_VERSION = 1 as const;
 export const SHARED_AFFIX_PROFILE_VERSION = 1 as const;
@@ -175,11 +177,20 @@ export type SharedAffixIntroductionV1 =
       title: string;
       paragraphs: string[];
       spellingRules: string[];
-      examples: Array<{ affix: string; base: string; word: string; meaning: string }>;
+      examples: SuffixIntroductionExample[];
+      ruleExamples?: SuffixIntroductionExample[];
+    spellingReferences?: readonly SuffixSpellingReference[];
+      discoveryTitle?: string;
+      discoveryMeaningFocus?: "ness_state_quality" | "ment_action_process_result" | "ment_canonical_suffix" | "ful_less_canonical_suffix" | "al_canonical_suffix" | "ity_canonical_suffix" | "ly_canonical_suffix" | "ous_canonical_suffix" | "ation_canonical_suffix" | "agent_canonical_suffix" | "ion_canonical_suffix" | "cian_canonical_suffix";
+      discoveryClosing?: string[];
+      ruleGroups?: SuffixRuleGroup[];
+      ruleClosing?: string[];
+    curriculumVersion?: string;
       meaningStatement?: string;
     };
 
 export interface NormalisedAffixTeachingProfileV1 {
+  preservedLegacyRuntime?: boolean;
   profileVersion: typeof SHARED_AFFIX_PROFILE_VERSION;
   profileKey: string;
   position: SharedAffixPosition;

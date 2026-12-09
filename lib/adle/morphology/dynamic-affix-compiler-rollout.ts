@@ -1,3 +1,4 @@
+import { DYNAMIC_SUFFIX_PROFILE_KEYS } from "./dynamic-suffix-profile-keys";
 import {
   DYNAMIC_AFFIX_WORD_LAB_PROFILE,
   type DynamicAffixLessonPayloadV3,
@@ -23,18 +24,7 @@ import {
   fingerprintSharedAffixInput,
 } from "./shared-affix-compiler";
 
-export const DYNAMIC_AFFIX_MIGRATED_PROFILE_KEYS = [
-  "D4_MOR_SUFFIXES_NESS",
-  "D4_MOR_SUFFIXES_ABLE_IBLE",
-  "D4_MOR_SUFFIXES_MENT",
-  "D4_MOR_SUFFIXES_FUL_LESS",
-  "D4_MOR_SUFFIXES_AL",
-  "D4_MOR_SUFFIXES_ITY",
-  "D4_MOR_SUFFIXES_OUS",
-  "D4_MOR_SUFFIXES_LY",
-  "D4_MOR_SUFFIXES_TION",
-  "D4_MOR_SUFFIXES_SION",
-] as const;
+export const DYNAMIC_AFFIX_MIGRATED_PROFILE_KEYS = DYNAMIC_SUFFIX_PROFILE_KEYS;
 
 export const DYNAMIC_AFFIX_COMPILER_AUTHORITIES =
   DYNAMIC_AFFIX_MIGRATED_PROFILE_KEYS.map((microSkillKey) => ({

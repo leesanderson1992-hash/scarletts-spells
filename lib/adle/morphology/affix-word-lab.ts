@@ -1,3 +1,13 @@
+import { canonicalAtionActivityMeaning } from "./ation-activity-presentation";
+import { canonicalOusActivityMeaning } from "./ous-activity-presentation";
+import type { SuffixSpellingReference } from "@/lib/teaching-dictionary-manager/suffix-spelling-reference-facts";
+import { canonicalLyActivityMeaning } from "./ly-activity-presentation";
+import { canonicalItyActivityMeaning } from "./ity-activity-presentation";
+import { canonicalAlActivityMeaning } from "./al-activity-presentation";
+import { suffixCurriculumDefinition, suffixCurriculumEnabled } from "./suffix-curriculum";
+import { canonicalFulLessActivityMeaning } from "./ful-less-activity-presentation";
+import { canonicalMentActivityMeaning } from "./ment-activity-presentation";
+import type { SuffixIntroductionExample, SuffixRuleGroup } from "./suffix-introduction";
 import { compareOldestItemFirst, selectableLearningItems, type LearningItemFact } from "../learning-items";
 import type { MorphologyEffect, MorphologyWordSnapshot } from "./payload";
 import {
@@ -56,6 +66,8 @@ export interface DynamicAffixWord {
 }
 
 export interface DynamicAffixProfile {
+  /** Preserve the released compiler policy until this revision is activated. */
+  preservedLegacyRuntime?: boolean;
   microSkillKey: string;
   position: AffixPosition;
   productionEnabled: boolean;
@@ -71,7 +83,15 @@ export interface DynamicAffixProfile {
     title: string;
     paragraphs: string[];
     spellingRules: string[];
-    examples: Array<{ affix: string; base: string; word: string; meaning: string }>;
+    examples: SuffixIntroductionExample[];
+    ruleExamples?: SuffixIntroductionExample[];
+    spellingReferences?: readonly SuffixSpellingReference[];
+    discoveryTitle?: string;
+    discoveryMeaningFocus?: "ness_state_quality" | "ment_action_process_result" | "ment_canonical_suffix" | "ful_less_canonical_suffix" | "al_canonical_suffix" | "ity_canonical_suffix" | "ly_canonical_suffix" | "ous_canonical_suffix" | "ation_canonical_suffix" | "agent_canonical_suffix" | "ion_canonical_suffix" | "cian_canonical_suffix";
+    discoveryClosing?: string[];
+    ruleGroups?: SuffixRuleGroup[];
+    ruleClosing?: string[];
+    curriculumVersion?: string;
     /** Optional reviewed sentence used verbatim as the prominent meaning callout. */
     meaningStatement?: string;
   };
@@ -96,7 +116,7 @@ export interface DynamicAffixLessonPayloadV3 {
   words: { lesson: Array<MorphologyWordSnapshot & { source: "authentic" | "transfer"; semanticBaseText: string; semanticBaseKind: "base" | "root"; teachingBaseText: string; affixText: string; affixLabel: string }> };
   activities: {
     introduction: DynamicAffixProfile["introduction"];
-    discovery: Array<{ canonicalWordId: string; word: string; baseWord: string; baseMeaning: string; derivedMeaning: string; distractorMeaning: string; affixLabel: string }>;
+    discovery: Array<{ canonicalWordId: string; word: string; baseWord: string; baseMeaning: string; derivedMeaning: string; distractorMeaning: string; affixLabel: string; teachingMeaning?: string }>;
     meaningBins: DynamicAffixProfile["meaningBins"];
     guided: { splitCanonicalWordIds: string[]; builds: Array<{ canonicalWordId: string; baseWord: string; targetMeaning: string; choices: AffixChoice[] }>; includeMeaningSort: boolean };
     dictation: Array<{ canonicalWordId: string; targetWord: string; sentence: string; targetTokenIndex: number }>;
@@ -149,7 +169,7 @@ export function compileDynamicAffixWordLabPayload(selection: DynamicAffixSelecti
   const words = selected.map((entry) => {
     const word = profile.wordsByCanonicalId.get(entry.id);
     if (!word || !isDynamicAffixWordLessonReady(profile, word)) return null;
-    return { canonicalWordId: word.canonicalWordId, displayWord: word.displayWord, audioText: word.audioText, baseMeaning: word.baseMeaning, derivedMeaning: word.derivedMeaning, effect: word.effect, parts: word.parts, joins: word.joins, splitPoints: word.splitPoints, semanticBaseText: word.semanticBaseText, semanticBaseKind: word.semanticBaseKind, teachingBaseText: word.teachingBaseText, affixText: word.affixVariant, affixLabel: `-${word.affixVariant}`, source: entry.source };
+    return { ...(profile.introduction.curriculumVersion ? { canonicalWordSum: word.trueMorphology.parts.map(part => part.sourceText).join(" + ") + " → " + word.displayWord } : {}), canonicalWordId: word.canonicalWordId, displayWord: word.displayWord, audioText: word.audioText, baseMeaning: word.baseMeaning, derivedMeaning: word.derivedMeaning, effect: word.effect, parts: word.parts, joins: word.joins, splitPoints: word.splitPoints, semanticBaseText: word.semanticBaseText, semanticBaseKind: word.semanticBaseKind, teachingBaseText: word.teachingBaseText, affixText: word.affixVariant, affixLabel: `-${word.affixVariant}`, source: entry.source };
   });
   if (words.some((word) => word === null)) return null;
   const lesson = words as DynamicAffixLessonPayloadV3["words"]["lesson"];
@@ -161,7 +181,7 @@ export function compileDynamicAffixWordLabPayload(selection: DynamicAffixSelecti
   const suffixForms = [...new Set(lesson.map((word) => word.affixText))];
   const formCleavers = suffixForms.map((form) => lesson.find((word) => word.affixText === form)).filter((word): word is typeof lesson[number] => Boolean(word));
   const splitCanonicalWordIds = suffixForms.length > 1
-    ? formCleavers.map((word) => word.canonicalWordId)
+    ? formCleavers.slice(0, 2).map((word) => word.canonicalWordId)
     : [direct.canonicalWordId, changed.canonicalWordId];
   if (splitCanonicalWordIds.length !== 2 || new Set(splitCanonicalWordIds).size !== 2) return null;
   const splitIds = new Set(splitCanonicalWordIds);
@@ -178,7 +198,8 @@ export function compileDynamicAffixWordLabPayload(selection: DynamicAffixSelecti
   const buildFor = (word: typeof lesson[number], buildIndex: number) => {
     const choices = profile.choices.map((choice) => choice.text === word.affixText
       ? { ...choice, status: "target" as const }
-      : profile.microSkillKey === "D4_MOR_SUFFIXES_TION" && ["tion", "ion"].includes(choice.text)
+      : ((!profile.preservedLegacyRuntime && suffixCurriculumEnabled() && suffixCurriculumDefinition(profile.microSkillKey) && profile.microSkillKey !== "D4_MOR_SUFFIXES_FUL_LESS")
+        || profile.microSkillKey === "D4_MOR_SUFFIXES_TION" && ["tion", "ion"].includes(choice.text))
         ? { ...choice, status: "unsupported" as const }
         : choice.status === "target" ? { ...choice, status: "valid_alternative" as const } : choice);
     if (choices.filter((choice) => choice.status === "target").length !== 1) return null;
@@ -192,7 +213,7 @@ export function compileDynamicAffixWordLabPayload(selection: DynamicAffixSelecti
   };
   const builds = buildWords.map(buildFor);
   if (builds.some((build) => build === null)) return null;
-  return { schemaVersion: 3, experience: "D4_MOR_GUIDED", contentVersion: DYNAMIC_AFFIX_WORD_LAB_CONTENT_VERSION, microSkillId: profile.microSkillKey, experienceProfile: DYNAMIC_AFFIX_WORD_LAB_PROFILE, affix: { position: profile.position, text: profile.affixText, label: profile.affixLabel, meaning: profile.affixMeaning }, authenticCanonicalWordIds: selection.authenticTargets.map((item) => item.canonicalWordId), words: { lesson }, activities: { introduction: profile.introduction, discovery: lesson.map((word) => ({ canonicalWordId: word.canonicalWordId, word: word.displayWord, baseWord: word.semanticBaseText, baseMeaning: word.baseMeaning, derivedMeaning: word.derivedMeaning, distractorMeaning: word.baseMeaning, affixLabel: word.affixLabel })), meaningBins: profile.meaningBins, guided: { splitCanonicalWordIds, builds: builds as NonNullable<typeof builds[number]>[], includeMeaningSort: profile.includeMeaningSort }, dictation: lesson.map((word) => { const source = profile.wordsByCanonicalId.get(word.canonicalWordId)!; return { canonicalWordId: word.canonicalWordId, targetWord: word.displayWord, sentence: source.dictationSentence, targetTokenIndex: source.dictationTargetTokenIndex }; }), reflection: profile.reflection } };
+  return { schemaVersion: 3, experience: "D4_MOR_GUIDED", contentVersion: DYNAMIC_AFFIX_WORD_LAB_CONTENT_VERSION, microSkillId: profile.microSkillKey, experienceProfile: DYNAMIC_AFFIX_WORD_LAB_PROFILE, affix: { position: profile.position, text: profile.affixText, label: profile.affixLabel, meaning: profile.affixMeaning }, authenticCanonicalWordIds: selection.authenticTargets.map((item) => item.canonicalWordId), words: { lesson }, activities: { introduction: profile.introduction, discovery: lesson.map((word) => ({ canonicalWordId: word.canonicalWordId, word: word.displayWord, baseWord: word.semanticBaseText, baseMeaning: word.baseMeaning, derivedMeaning: word.derivedMeaning, distractorMeaning: word.baseMeaning, affixLabel: word.affixLabel, ...(profile.microSkillKey === "D4_MOR_SUFFIXES_ATION" && profile.introduction.discoveryMeaningFocus === "ation_canonical_suffix" ? { teachingMeaning: canonicalAtionActivityMeaning(word) ?? word.derivedMeaning } : profile.microSkillKey === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && profile.introduction.discoveryMeaningFocus === "ous_canonical_suffix" ? { teachingMeaning: canonicalOusActivityMeaning(word) ?? word.derivedMeaning } : profile.microSkillKey === "D4_MOR_SUFFIXES_LY_ALLY" && profile.introduction.discoveryMeaningFocus === "ly_canonical_suffix" ? { teachingMeaning: canonicalLyActivityMeaning(word) ?? word.derivedMeaning } : profile.microSkillKey === "D4_MOR_SUFFIXES_ITY" && profile.introduction.discoveryMeaningFocus === "ity_canonical_suffix" ? { teachingMeaning: canonicalItyActivityMeaning(word) ?? word.derivedMeaning } : profile.microSkillKey === "D4_MOR_SUFFIXES_AL" && profile.introduction.discoveryMeaningFocus === "al_canonical_suffix" ? { teachingMeaning: canonicalAlActivityMeaning(word) ?? word.derivedMeaning } : profile.microSkillKey === "D4_MOR_SUFFIXES_MENT" && profile.introduction.discoveryMeaningFocus === "ment_canonical_suffix" ? { teachingMeaning: canonicalMentActivityMeaning(word) ?? word.derivedMeaning } : profile.microSkillKey === "D4_MOR_SUFFIXES_FUL_LESS" && profile.introduction.discoveryMeaningFocus === "ful_less_canonical_suffix" ? { teachingMeaning: canonicalFulLessActivityMeaning(word) ?? word.derivedMeaning } : {}) })), meaningBins: profile.meaningBins, guided: { splitCanonicalWordIds, builds: builds as NonNullable<typeof builds[number]>[], includeMeaningSort: profile.includeMeaningSort }, dictation: lesson.map((word) => { const source = profile.wordsByCanonicalId.get(word.canonicalWordId)!; return { canonicalWordId: word.canonicalWordId, targetWord: word.displayWord, sentence: source.dictationSentence, targetTokenIndex: source.dictationTargetTokenIndex }; }), reflection: profile.reflection } };
 }
 
 export function validateDynamicAffixWordLabPayload(value: unknown): value is DynamicAffixLessonPayloadV3 {

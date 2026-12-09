@@ -1,5 +1,7 @@
 "use server";
 
+import { morphologyCheckpointReplayVersion } from "@/lib/adle/morphology/checkpoint-replay";
+
 import { isLatinRootSnapshotV3, validateLatinRootSnapshotV3 } from "@/lib/adle/morphology/latin-root-snapshot";
 import { latinRootProgressTransitionValid } from "@/lib/adle/morphology/latin-root-progress";
 
@@ -367,6 +369,22 @@ export async function persistAdleSpecialistCheckpointR6Action(request: {
     p_expected_state_version: request.expectedStateVersion,
     p_mark_completed: false,
     });
+  if (request.adapterKey === "dynamic_affix_v3"
+    && result.error?.message.includes("adle_specialist_checkpoint_state_conflict")) {
+    // The RPC already checked ownership, session authority and the frozen
+    // lesson. Recover a lost acknowledgement only for an identical payload.
+    const previous = await serviceClient.from("adle_specialist_stage_checkpoints")
+      .select("checkpoint_payload,state_version,adapter_key,checkpoint_schema_version,lesson_snapshot_fingerprint,completed_at")
+      .eq("daily_assignment_id", request.assignmentId).maybeSingle();
+    if (!previous.error && previous.data?.completed_at === null
+      && previous.data.adapter_key === request.adapterKey
+      && previous.data.checkpoint_schema_version === request.checkpointSchemaVersion
+      && previous.data.lesson_snapshot_fingerprint === request.lessonSnapshotFingerprint) {
+      const replayVersion = morphologyCheckpointReplayVersion(previous.data.checkpoint_payload,
+        request.checkpointPayload, previous.data.state_version, request.expectedStateVersion);
+      if (replayVersion !== null) return { stateVersion: replayVersion };
+    }
+  }
   if (result.error) throw new Error(`persistAdleSpecialistCheckpointR6: ${result.error.message}`);
   const stateVersion = (result.data as { stateVersion?: number } | null)?.stateVersion;
   if (!Number.isInteger(stateVersion)) throw new Error("adle_specialist_checkpoint_response_invalid");

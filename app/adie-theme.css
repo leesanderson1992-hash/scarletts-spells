@@ -101,8 +101,8 @@
 .adie-guide-actions button:hover { border-color: var(--adie-pink); }
 .adie-guide-actions button:disabled { opacity: .45; }
 /* Activity status text already has its own live region; decorate that one region rather than announcing it twice. */
-.word-lab-workspace :is([role="status"], [aria-live="polite"]):not(input):not(textarea):not(.sr-only):not(:empty):not(.review-timer *):not([data-adie-inline="off"]) { position: relative; max-width: 100%; min-height: 3rem; margin-top: .75rem; padding: .75rem 1rem .75rem 3.75rem; border: 1px solid var(--adie-line); border-radius: 1rem; background: var(--adie-surface); color: var(--adie-ink); text-align: left; box-shadow: var(--adie-glow); }
-.word-lab-workspace :is([role="status"], [aria-live="polite"]):not(input):not(textarea):not(.sr-only):not(:empty):not(.review-timer *):not([data-adie-inline="off"])::before { content: ""; position: absolute; left: .35rem; top: 50%; width: 2.9rem; height: 2.9rem; border-radius: 50%; background: url('/adie/adie-head.png') center / contain no-repeat; transform: translateY(-50%); }
+.word-lab-workspace :is([role="status"], [aria-live="polite"]):not(input):not(textarea):not(.sr-only):not(:empty):not(.review-timer *):not([data-adie-inline="off"]):not([data-inline-adie="off"] *) { position: relative; max-width: 100%; min-height: 3rem; margin-top: .75rem; padding: .75rem 1rem .75rem 3.75rem; border: 1px solid var(--adie-line); border-radius: 1rem; background: var(--adie-surface); color: var(--adie-ink); text-align: left; box-shadow: var(--adie-glow); }
+.word-lab-workspace :is([role="status"], [aria-live="polite"]):not(input):not(textarea):not(.sr-only):not(:empty):not(.review-timer *):not([data-adie-inline="off"]):not([data-inline-adie="off"] *)::before { content: ""; position: absolute; left: .35rem; top: 50%; width: 2.9rem; height: 2.9rem; border-radius: 50%; background: url('/adie/adie-head.png') center / contain no-repeat; transform: translateY(-50%); }
 :root[data-theme="dark"] .word-lab-workspace .bg-cyan-300, :root[data-theme="dark"] .word-lab-workspace .bg-amber-200, :root[data-theme="dark"] .word-lab-workspace .bg-emerald-200 { background-color: #67e8f9 !important; color: #10212a !important; }
 :root[data-theme="dark"] .word-lab-workspace .bg-cyan-100, :root[data-theme="dark"] .word-lab-workspace .bg-amber-100, :root[data-theme="dark"] .word-lab-workspace .bg-emerald-100 { background-color: #4b2e54 !important; color: #fff2f9 !important; }
 :root[data-theme="light"] .word-lab-workspace :is(.text-white, .text-cyan-50, .text-cyan-100, .text-cyan-200, .text-emerald-200) { color: var(--adie-ink) !important; }
@@ -132,8 +132,7 @@
 :root[data-theme="dark"] .word-lab-workspace .bg-emerald-200 { background: #70e5ba !important; color: #0d2b25 !important; }
 .word-lab-workspace :is(.text-emerald-50, .text-emerald-200) { color: var(--adie-ink) !important; }
 :root[data-theme="dark"] .word-lab-workspace :is(.text-emerald-50, .text-emerald-200) { color: #b9f4d7 !important; }
-.word-lab-workspace section[aria-label="Completed word and meaning"] { position: relative; padding-left: 5rem; background: var(--adie-surface); border: 2px solid var(--adie-pink); color: var(--adie-ink); box-shadow: var(--adie-glow); }
-.word-lab-workspace section[aria-label="Completed word and meaning"]::before { content: ""; position: absolute; left: .7rem; top: 1rem; width: 3.5rem; height: 3.5rem; background: url('/adie/adie-head.png') center / contain no-repeat; }
+.word-lab-workspace section[aria-label="Completed word and meaning"] { position: relative; background: var(--adie-surface); border: 2px solid var(--adie-pink); color: var(--adie-ink); box-shadow: var(--adie-glow); }
 .word-lab-workspace section[aria-label="Completed word and meaning"] :is(.text-white, .text-emerald-50) { color: var(--adie-ink) !important; }
 .generic-word-lab .brand-card { background: var(--adie-surface); border-color: var(--adie-line); box-shadow: var(--adie-glow); }
 .generic-word-lab .bg-cyan-50 { background: #e7faff !important; }
@@ -146,7 +145,7 @@
 .adie-inline-bubble { position: relative; padding: .75rem 1rem; border: 2px solid var(--adie-pink); border-radius: 1rem; background: var(--adie-surface-soft); color: var(--adie-ink); line-height: 1.35; }
 .adie-inline-bubble::before { content: ""; position: absolute; left: -10px; top: calc(50% - 8px); width: 16px; height: 16px; border-left: 2px solid var(--adie-pink); border-bottom: 2px solid var(--adie-pink); background: var(--adie-surface-soft); transform: rotate(45deg); }
 .adie-inline-bubble strong { display: block; margin-bottom: .2rem; color: var(--adie-pink-strong); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
-@media(max-width:640px) { .word-lab-workspace section[aria-label="Completed word and meaning"] { padding-left: 1rem; padding-top: 5rem; } .word-lab-workspace section[aria-label="Completed word and meaning"]::before { top: .8rem; } .adie-inline { flex-direction: column; align-items: center; } .adie-inline-bubble::before { left: calc(50% - 8px); top: -10px; border-left: 2px solid var(--adie-pink); border-bottom: 0; border-top: 2px solid var(--adie-pink); } }
+@media(max-width:640px) { .adie-inline { flex-direction: column; align-items: center; } .adie-inline-bubble::before { left: calc(50% - 8px); top: -10px; border-left: 2px solid var(--adie-pink); border-bottom: 0; border-top: 2px solid var(--adie-pink); } }
 /* Bright, solid word pieces retain their identity on the dark command deck. */
 :root[data-theme="dark"] .word-lab-workspace .bg-cyan-100 { background: #a3f2ff !important; color: #082b38 !important; }
 :root[data-theme="dark"] .word-lab-workspace .bg-amber-100 { background: #ffe08a !important; color: #352107 !important; }
@@ -762,3 +761,157 @@
 :root[data-theme="dark"] .weak-vowel-reflection-layout .reflection-review-success { background: #40345e !important; color: #fff3fc !important; }
 :root[data-theme="dark"] .weak-vowel-reflection-layout .reflection-sentence-card { background: #213c58 !important; color: #f0f9ff; }
 :root[data-theme="dark"] .weak-vowel-reflection-layout .reflection-guided-item { background: #3c305b !important; color: #f5edff; }
+
+/* Shared owner-approved suffix teaching-page presentation. */
+.word-lab-workspace [data-suffix-teaching] { color: var(--adie-ink); }
+.word-lab-workspace [data-suffix-teaching="discovery"] > div:first-of-type {
+  width: 100%; max-width: none; padding: 1.5rem; text-align: left;
+  border-radius: 1.5rem; background: var(--adie-surface-soft); border: 1px solid var(--adie-line);
+}
+.word-lab-workspace .suffix-example-card { background: var(--adie-surface); border: 1px solid var(--adie-line); }
+.word-lab-workspace .suffix-example-card p { color: var(--adie-ink); }
+.word-lab-workspace .suffix-base-tile { background: #fff2cc; color: #49350d; }
+.word-lab-workspace .suffix-affix-tile { background: #e2f6f6; color: #17434b; }
+.word-lab-workspace [data-suffix-rule] { padding: 1.375rem; border-width: 2px; color: var(--adie-ink); }
+.word-lab-workspace :is([data-suffix-rule="1"], [data-suffix-rule="4"]) { background: #fff4fa; border-color: #d49cbd; }
+.word-lab-workspace :is([data-suffix-rule="2"], [data-suffix-rule="5"]) { background: #f3e8fb; border-color: #b977cd; }
+.word-lab-workspace [data-suffix-rule] :is(h2, p, th, td) { color: var(--adie-ink); }
+.word-lab-workspace [data-suffix-rule] th { border-bottom: 2px solid var(--adie-line); }
+.word-lab-workspace [data-suffix-rule] td { border-bottom: 1px solid var(--adie-line); }
+.word-lab-workspace [data-suffix-rule] strong { color: var(--adie-pink-strong); }
+.word-lab-workspace [data-suffix-teaching] > section:not([data-suffix-rule]) {
+  background: var(--adie-surface-soft); border-color: var(--adie-line); color: var(--adie-ink);
+}
+:root[data-theme="dark"] .word-lab-workspace :is([data-suffix-rule="1"], [data-suffix-rule="4"]) { background: #272037; border-color: #805273; }
+:root[data-theme="dark"] .word-lab-workspace :is([data-suffix-rule="2"], [data-suffix-rule="5"]) { background: #30243e; border-color: #9c6db0; }
+
+.word-lab-workspace [data-suffix-rule="3"] { background: #e7faff; border-color: #51b7cb; }
+:root[data-theme="dark"] .word-lab-workspace [data-suffix-rule="3"] { background: #203b48; border-color: #5a9daa; }
+
+.word-lab-workspace [data-suffix-centered="true"] { text-align: center; }
+.word-lab-workspace [data-suffix-centered="true"] > div:first-of-type { text-align: center; }
+.word-lab-workspace [data-suffix-centered="true"] :is(th, td) { text-align: center; }
+
+/* Compact -ment pages are enabled only by their frozen four-example,
+   three-rule lesson structure. Other issued suffix pages retain their layout. */
+.word-lab-workspace [data-suffix-compact="discovery"] { gap: .6rem; }
+.word-lab-workspace [data-suffix-compact="discovery"] h1 { font-size: 1.6rem; margin-top: .2rem; }
+.word-lab-workspace [data-suffix-compact="discovery"] > div:first-of-type {
+  padding: .65rem 1rem; gap: .3rem; font-size: 1rem; line-height: 1.4;
+}
+.word-lab-workspace [data-suffix-compact="discovery"] .suffix-discovery-examples { gap: .5rem; }
+.word-lab-workspace [data-suffix-compact="discovery"] .suffix-example-cards { gap: .5rem; }
+.word-lab-workspace [data-suffix-compact="discovery"] .suffix-example-card { padding: .65rem .8rem; gap: .35rem; }
+.word-lab-workspace [data-suffix-compact="discovery"] .suffix-example-card > p:first-child {
+  justify-content: center; gap: .4rem; font-size: 1rem; line-height: 1.4;
+}
+.word-lab-workspace [data-suffix-compact="discovery"] :is(.suffix-base-tile, .suffix-affix-tile) { padding: .25rem .5rem; }
+.word-lab-workspace [data-suffix-compact="discovery"] .suffix-example-card > p:last-child { font-size: .9rem; line-height: 1.4; }
+.word-lab-workspace [data-suffix-compact="discovery"] > section { padding: .5rem 1rem; }
+@media (min-width: 640px) {
+  .word-lab-workspace [data-suffix-compact="discovery"] .suffix-example-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.word-lab-workspace [data-suffix-compact="discovery"] .suffix-paired-examples .suffix-example-cards { grid-template-columns: minmax(0, 1fr); }
+.word-lab-workspace [data-suffix-compact="discovery"] .suffix-paired-examples .suffix-example-card { padding: .45rem .65rem; gap: .2rem; }
+@media (min-width: 1024px) {
+  .word-lab-workspace [data-suffix-compact="rules"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .word-lab-workspace [data-suffix-compact="rules"] > :not([data-suffix-rule="1"]):not([data-suffix-rule="2"]) { grid-column: 1 / -1; }
+}
+
+/* Stacked rule cards use their own content height rather than stretching a
+   short rule beside a longer neighbour. Enabled for the current ABLE lesson. */
+.word-lab-workspace [data-suffix-compact="rules"][data-suffix-stacked-rules] {
+  grid-template-columns: minmax(0, 1fr); align-items: start;
+}
+.word-lab-workspace [data-suffix-compact="rules"][data-suffix-stacked-rules] > section {
+  grid-column: 1 / -1; align-content: start;
+}
+
+/* Four-example -y discovery keeps its explanation visible at desktop height. */
+@media (min-width: 1024px) {
+  .word-lab-workspace [data-suffix-fit-above-fold] .suffix-example-card { padding: .45rem .65rem; gap: .25rem; }
+  .word-lab-workspace [data-suffix-fit-above-fold] > section { gap: .25rem; }
+  .word-lab-workspace [data-suffix-fit-above-fold] > section p { font-size: .9rem; line-height: 1.35; }
+}
+
+/* Longer discovery introductions keep four examples and their reminder together. */
+@media (min-width: 1024px) {
+  .word-lab-workspace [data-suffix-fit-above-fold]:is([data-suffix-intro-paragraphs="3"], [data-suffix-dense-intro]) { gap: .3rem; }
+  .word-lab-workspace [data-suffix-fit-above-fold]:is([data-suffix-intro-paragraphs="3"], [data-suffix-dense-intro]) > div:first-of-type {
+    padding: .35rem .8rem; gap: .15rem; font-size: .9rem; line-height: 1.25;
+  }
+  .word-lab-workspace [data-suffix-fit-above-fold]:is([data-suffix-intro-paragraphs="3"], [data-suffix-dense-intro]) .suffix-discovery-examples { gap: .3rem; }
+  .word-lab-workspace [data-suffix-fit-above-fold]:is([data-suffix-intro-paragraphs="3"], [data-suffix-dense-intro]) .suffix-example-card { padding-block: .25rem; gap: .15rem; }
+  .word-lab-workspace [data-suffix-fit-above-fold]:is([data-suffix-intro-paragraphs="3"], [data-suffix-dense-intro]) > section { padding-block: .3rem; }
+}
+
+
+/* Longer -ly word sums fit the same four-card desktop grid without wrapping. */
+@media (min-width: 1024px) {
+  .word-lab-workspace [data-suffix-dense-intro] h1 { font-size: 1.4rem; }
+  .word-lab-workspace [data-suffix-dense-intro] > div:first-of-type { font-size: .85rem; }
+  .word-lab-workspace [data-suffix-dense-intro] .suffix-example-card > p:first-child { font-size: .875rem; gap: .2rem; }
+  .word-lab-workspace [data-suffix-dense-intro] :is(.suffix-base-tile, .suffix-affix-tile) { padding: .15rem .3rem; }
+  .word-lab-workspace [data-suffix-dense-intro] .suffix-example-card > p:last-child { font-size: .8125rem; line-height: 1.2; }
+}
+
+
+/* A three-paragraph discovery needs compact paragraph leading as well as
+   compact panel spacing; explicit leading classes otherwise override it. */
+@media (min-width: 1024px) {
+  .word-lab-workspace [data-suffix-dense-intro]:is([data-suffix-intro-paragraphs="2"], [data-suffix-intro-paragraphs="3"]) { padding: .5rem; }
+  .word-lab-workspace [data-suffix-dense-intro]:is([data-suffix-intro-paragraphs="2"], [data-suffix-intro-paragraphs="3"]) > header h1 { font-size: 1.4rem; line-height: 1.15; margin-top: .1rem; }
+  .word-lab-workspace [data-suffix-dense-intro]:is([data-suffix-intro-paragraphs="2"], [data-suffix-intro-paragraphs="3"]) > div:first-of-type { font-size: .85rem; }
+  .word-lab-workspace [data-suffix-dense-intro]:is([data-suffix-intro-paragraphs="2"], [data-suffix-intro-paragraphs="3"]) > div:first-of-type :is(p, h2) { font-size: .85rem; line-height: 1.2; }
+  .word-lab-workspace [data-suffix-dense-intro]:is([data-suffix-intro-paragraphs="2"], [data-suffix-intro-paragraphs="3"]) .suffix-discovery-examples > h2 { font-size: 1rem; line-height: 1.15; }
+  .word-lab-workspace [data-suffix-dense-intro]:is([data-suffix-intro-paragraphs="2"], [data-suffix-intro-paragraphs="3"]) .suffix-example-cards { gap: .25rem; }
+  .word-lab-workspace [data-suffix-dense-intro]:is([data-suffix-intro-paragraphs="2"], [data-suffix-intro-paragraphs="3"]) .suffix-example-card > p:first-child { line-height: 1.2; }
+}
+
+.word-lab-workspace [data-spelling-change] .spelling-change-caption {
+  border: 1px solid var(--adie-line); border-radius: 1rem; padding: .75rem 1rem;
+  background: var(--adie-surface); color: var(--adie-ink); text-align: left; box-shadow: var(--adie-glow);
+}
+
+/* Deliberate phoneme playback in the existing pink lesson theme. */
+.teaching-title-with-sound, .teaching-heading-with-sound { display: flex; align-items: center; gap: .5rem; }
+.teaching-title-with-sound { justify-content: center; }
+.teaching-sound-control { display: inline-flex; align-items: center; gap: .4rem; vertical-align: middle; }
+.word-lab-workspace .teaching-sound-button { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2rem; height: 2rem; min-height: 2rem; padding: 0; border: 1px solid var(--adie-pink-strong); border-radius: 50%; background: var(--adie-pink-strong); color: #fff; cursor: pointer; }
+.word-lab-workspace .teaching-sound-button:hover { filter: brightness(1.1); }
+.word-lab-workspace .teaching-sound-button:focus-visible { outline: 3px solid var(--adie-pink-strong); outline-offset: 3px; }
+.teaching-sound-error { font-size: .8rem; font-weight: 600; }
+@media (min-width: 1024px) {
+  .word-lab-workspace [data-suffix-dense-intro][data-suffix-intro-paragraphs="3"] .teaching-title-with-sound h1 { margin: 0; }
+}
+
+.word-lab-workspace .teaching-sound-credits { color: var(--adie-pink-strong); font-size: .85rem; line-height: 1; text-decoration: none; }
+.word-lab-workspace .teaching-sound-credits:focus-visible { outline: 3px solid var(--adie-pink-strong); outline-offset: 3px; }
+
+/* Agent rules and their closing reminder keep the ADLE palette at any length. */
+.word-lab-workspace [data-suffix-coloured-rules] > section:nth-of-type(3n + 1) { background: #fff4fa; border-color: #d49cbd; }
+.word-lab-workspace [data-suffix-coloured-rules] > section:nth-of-type(3n + 2) { background: #f3e8fb; border-color: #b977cd; }
+.word-lab-workspace [data-suffix-coloured-rules] > section:nth-of-type(3n) { background: #e7faff; border-color: #51b7cb; }
+:root[data-theme="dark"] .word-lab-workspace [data-suffix-coloured-rules] > section:nth-of-type(3n + 1) { background: #272037; border-color: #805273; }
+:root[data-theme="dark"] .word-lab-workspace [data-suffix-coloured-rules] > section:nth-of-type(3n + 2) { background: #30243e; border-color: #9c6db0; }
+:root[data-theme="dark"] .word-lab-workspace [data-suffix-coloured-rules] > section:nth-of-type(3n) { background: #203b48; border-color: #5a9daa; }
+
+/* Rule 1: canonical before/after pairs, grouped into the three ending choices. */
+.word-lab-workspace .suffix-choice-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: .875rem; }
+.word-lab-workspace .suffix-choice-card { min-width: 0; border-radius: 1.25rem; padding: 1.25rem .875rem; text-align: center; }
+.word-lab-workspace .suffix-choice-card[data-suffix-ending="er"] { background: #fff4fa; }
+.word-lab-workspace .suffix-choice-card[data-suffix-ending="or"] { background: #f3e8fb; }
+.word-lab-workspace .suffix-choice-card[data-suffix-ending="ar"] { background: #e7faff; }
+.word-lab-workspace .suffix-choice-label { min-height: 2rem; display: flex; align-items: center; justify-content: center; font-size: .875rem; font-weight: 800; }
+.word-lab-workspace .suffix-choice-card h3 { margin: .625rem 0; font-size: 1.625rem; line-height: 1.25; font-weight: 900; color: var(--adie-ink); }
+.word-lab-workspace .suffix-popular-badge { border-radius: 2rem; padding: .3rem .65rem; background: var(--adie-pink-strong); color: #fff; }
+.word-lab-workspace .suffix-choice-explanation { min-height: 3rem; font-size: .95rem; line-height: 1.5; }
+.word-lab-workspace .suffix-choice-transformations { display: grid; gap: .625rem; margin-top: 1rem; }
+.word-lab-workspace .suffix-choice-transformation { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; border-radius: .75rem; padding: .75rem .375rem; background: #fff; font-size: 1rem; line-height: 1.4; font-weight: 800; overflow-wrap: anywhere; }
+:root[data-theme="dark"] .word-lab-workspace .suffix-choice-card[data-suffix-ending="er"] { background: #272037; }
+:root[data-theme="dark"] .word-lab-workspace .suffix-choice-card[data-suffix-ending="or"] { background: #30243e; }
+:root[data-theme="dark"] .word-lab-workspace .suffix-choice-card[data-suffix-ending="ar"] { background: #203b48; }
+:root[data-theme="dark"] .word-lab-workspace .suffix-choice-transformation { background: #211d30; }
+@media (min-width: 768px) {
+  .word-lab-workspace .suffix-choice-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

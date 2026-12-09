@@ -1,3 +1,4 @@
+import { DYNAMIC_SUFFIX_PROFILE_KEYS } from "@/lib/adle/morphology/dynamic-suffix-profile-keys";
 import type {
   LessonActivityKind,
   LessonPayloadKind,
@@ -267,18 +268,7 @@ export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[
   {
     routeId: "dynamic_affix_word_lab",
     routeVersion: "v3",
-    supportedMicroSkillKeys: [
-      "D4_MOR_SUFFIXES_ABLE_IBLE",
-      "D4_MOR_SUFFIXES_AL",
-      "D4_MOR_SUFFIXES_FUL_LESS",
-      "D4_MOR_SUFFIXES_ITY",
-      "D4_MOR_SUFFIXES_LY",
-      "D4_MOR_SUFFIXES_MENT",
-      "D4_MOR_SUFFIXES_NESS",
-      "D4_MOR_SUFFIXES_OUS",
-      "D4_MOR_SUFFIXES_SION",
-      "D4_MOR_SUFFIXES_TION",
-    ],
+    supportedMicroSkillKeys: DYNAMIC_SUFFIX_PROFILE_KEYS,
     routeOwnership: { kind: "declared_micro_skills" },
     implementationState: "registered",
     newAssignmentCapable: true,

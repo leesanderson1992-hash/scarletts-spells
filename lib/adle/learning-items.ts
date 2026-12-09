@@ -1,3 +1,4 @@
+import { suffixRuntimeSkillForNewWork } from "./morphology/suffix-curriculum";
 /**
  * ADLE Slice 3 (3C): reformed word-level learning items — pure, fact-fed
  * derivations and intake transitions over adle_learning_items facts.
@@ -127,6 +128,7 @@ export interface ProbeMissIntakeParams {
 
 /** Cold probe misses become learning items (blueprint probe rules). */
 export function learningItemFromProbeMiss(params: ProbeMissIntakeParams): LearningItemFact {
+  params = { ...params, microSkillKey: suffixRuntimeSkillForNewWork(params.microSkillKey) };
   return {
     learningItemId: deterministicItemId("probe_miss", params.probeSourceRef, params.canonicalWordId, params.microSkillKey),
     childId: params.childId,
@@ -158,6 +160,7 @@ export interface EjectionIntakeParams {
  * lives on the Slice 2 schedule word at re-entry (onLessonCompleted passes
  * the incremented count to createReviewBundle). */
 export function learningItemFromEjection(params: EjectionIntakeParams): LearningItemFact {
+  params = { ...params, microSkillKey: suffixRuntimeSkillForNewWork(params.microSkillKey) };
   return {
     learningItemId: deterministicItemId("review_ejection", params.ejectionSourceRef, params.canonicalWordId, params.microSkillKey),
     childId: params.childId,
@@ -188,6 +191,7 @@ export interface SlippageIntakeParams {
  * limit 2). The composer's existing reteach-demand tier consumes this
  * unchanged; ejectedOn carries the slip date so reteach ordering works. */
 export function learningItemFromSlippage(params: SlippageIntakeParams): LearningItemFact {
+  params = { ...params, microSkillKey: suffixRuntimeSkillForNewWork(params.microSkillKey) };
   return {
     learningItemId: deterministicItemId("slippage_reentry", params.slipSourceRef, params.canonicalWordId, params.microSkillKey),
     childId: params.childId,
@@ -216,6 +220,7 @@ export interface StretchIntakeParams {
  * assignment item traces to an active learning item (composer contract: no
  * word-map row creates assignment content by itself). */
 export function learningItemFromStretchSelection(params: StretchIntakeParams): LearningItemFact {
+  params = { ...params, microSkillKey: suffixRuntimeSkillForNewWork(params.microSkillKey) };
   return {
     learningItemId: deterministicItemId("stretch_selection", params.stretchSourceRef, params.canonicalWordId, params.microSkillKey),
     childId: params.childId,
@@ -352,7 +357,7 @@ export function verifiedMisspellingIntakeBridge(
   const intakes: LearningItemFact[] = [];
   const unresolved: VerifiedMisspellingCandidateFact[] = [];
   const seen = new Set<string>();
-  const sorted = [...candidates].sort((a, b) =>
+  const sorted = candidates.map(candidate => ({ ...candidate, microSkillKey: suffixRuntimeSkillForNewWork(candidate.microSkillKey) })).sort((a, b) =>
     a.candidateMappingId < b.candidateMappingId ? -1 : a.candidateMappingId > b.candidateMappingId ? 1 : 0,
   );
   for (const candidate of sorted) {

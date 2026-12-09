@@ -1,3 +1,4 @@
+import { suffixSkillReadKeys } from "@/lib/adle/morphology/suffix-curriculum";
 import "server-only";
 
 import { loadLessonReviewRequests, type LessonReviewRequest } from "./lesson-review-requests";
@@ -69,7 +70,7 @@ async function loadOverviewCandidateFacts(client: SupabaseClient, ids: readonly 
     readByIds(client, "teaching_dictionary_effective_lesson_sense_bindings",
       "canonical_word_id,micro_skill_key,environment_key,sense_id,reviewed_by",
       "canonical_word_id", ids, "canonical_word_id",
-      query => query.eq("environment_key", environment).eq("micro_skill_key", skillKey)),
+      query => query.eq("environment_key", environment).in("micro_skill_key", suffixSkillReadKeys(skillKey))),
     readByIds(client, "canonical_teaching_dictionary_word_morphology",
       "id,canonical_word_id,row_status,created_at,morphology_parts,morphology_joins,morphology_transformations,analysis_status,review_status,word_sum",
       "canonical_word_id", ids, "canonical_word_id", query => query.eq("row_status", "active")),
@@ -85,7 +86,7 @@ async function loadOverviewCandidateFacts(client: SupabaseClient, ids: readonly 
     purpose === "suffix_review" ? Promise.resolve([]) : readByIds(client, "teaching_dictionary_current_candidate_decisions",
       "canonical_word_id,micro_skill_key,environment_key,sense_id,action,pronunciation_id,rule_revision,fact_snapshot,event_sequence",
       "canonical_word_id", ids, "event_sequence",
-      query => query.eq("environment_key", environment).eq("micro_skill_key", skillKey)),
+      query => query.eq("environment_key", environment).in("micro_skill_key", suffixSkillReadKeys(skillKey))),
     stagingIng ? readByIds(client, "teaching_dictionary_staging_ing_meaning_choices",
       "canonical_word_id,micro_skill_key,sense_id", "canonical_word_id", ids, "canonical_word_id",
       query => query.eq("micro_skill_key", skillKey))
@@ -127,11 +128,11 @@ async function loadOverviewCandidateFacts(client: SupabaseClient, ids: readonly 
  * source row as approval. The governed interpreter makes that decision. */
 async function discoverWordIds(client: SupabaseClient, skill: string): Promise<string[]> {
   const [reviewed, support, mappings, prefixProfiles, suffixProfiles] = await Promise.all([
-    readPages(client, "adle_reviewed_word_skill_pairs", "id,canonical_word_id", (query) => query.eq("micro_skill_key", skill)),
-    readPages(client, "canonical_teaching_dictionary_word_support", "id,canonical_word_id", (query) => query.eq("micro_skill_key", skill)),
-    readPages(client, "spelling_canonical_mappings", "id,correct_spelling_normalized", (query) => query.eq("micro_skill_key", skill).eq("mapping_status", "active").eq("resolver_visibility_status", "visible")),
-    readPages(client, "canonical_teaching_dictionary_prefix_profiles", "id", (query) => query.eq("micro_skill_key", skill)),
-    readPages(client, "canonical_teaching_dictionary_suffix_profiles", "id", (query) => query.eq("micro_skill_key", skill)),
+    readPages(client, "adle_reviewed_word_skill_pairs", "id,canonical_word_id", (query) => query.in("micro_skill_key", suffixSkillReadKeys(skill))),
+    readPages(client, "canonical_teaching_dictionary_word_support", "id,canonical_word_id", (query) => query.in("micro_skill_key", suffixSkillReadKeys(skill))),
+    readPages(client, "spelling_canonical_mappings", "id,correct_spelling_normalized", (query) => query.in("micro_skill_key", suffixSkillReadKeys(skill)).eq("mapping_status", "active").eq("resolver_visibility_status", "visible")),
+    readPages(client, "canonical_teaching_dictionary_prefix_profiles", "id", (query) => query.in("micro_skill_key", suffixSkillReadKeys(skill))),
+    readPages(client, "canonical_teaching_dictionary_suffix_profiles", "id", (query) => query.in("micro_skill_key", suffixSkillReadKeys(skill))),
   ]);
   const [mappedWords, prefixMembers, suffixMembers] = await Promise.all([
     readByIds(client, "canonical_teaching_dictionary_words", "id", "normalised_word", mappings.map((row) => row.correct_spelling_normalized)),

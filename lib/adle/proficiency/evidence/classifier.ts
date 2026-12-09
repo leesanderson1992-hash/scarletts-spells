@@ -1,3 +1,4 @@
+import { mergedSuffixCausalSkills } from "../../morphology/suffix-curriculum";
 import type { CanonicalWordSkillRelationshipReadResult } from "../../word-skill-relationships/contracts";
 import { fingerprint } from "./canonical";
 import {
@@ -37,9 +38,11 @@ export function readLearnerEvidenceProjection(input: {
   blockedRelationshipCanonicalWordIds?: ReadonlySet<string>;
 }): LearnerEvidenceProjectionResult {
   const deduplicated = deduplicateLearnerEvidenceCandidates(input.candidates);
-  const projectionEvents = process.env.ADLE_BASE_WORD_MERGE_ENABLED === "true"
+  const baseEvents = process.env.ADLE_BASE_WORD_MERGE_ENABLED === "true"
     ? deduplicated.events.map((event) => ({ ...event, causalMicroSkillKeys: mergedBaseWordCausalSkills(event.causalMicroSkillKeys) }))
     : deduplicated.events;
+  const projectionEvents = baseEvents.map(event => ({ ...event,
+    causalMicroSkillKeys: mergedSuffixCausalSkills(event.causalMicroSkillKeys) }));
   const projections = projectLearnerEvidenceToSkills({
     events: projectionEvents,
     relationships: input.relationshipAuthority.relationships,

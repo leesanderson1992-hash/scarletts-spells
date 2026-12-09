@@ -1,3 +1,4 @@
+import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { ingReviewEnvironment } from "./ing-staging-scope";
 
 /** Deploy readers first; cut over each environment only after its proof. */
@@ -24,7 +25,8 @@ export const CANONICAL_SUFFIX_SKILLS = [
 export function canonicalSuffixRevalidationEnabled(skill: string) {
   return canonicalLessonRevalidationEnabled() &&
     process.env.ADLE_CANONICAL_SUFFIX_REVALIDATION === "enabled" &&
-    (CANONICAL_SUFFIX_SKILLS as readonly string[]).includes(skill) &&
+    ((CANONICAL_SUFFIX_SKILLS as readonly string[]).includes(skill) ||
+      suffixCurriculumEnabled() && Boolean(suffixCurriculumDefinition(skill))) &&
     (!process.env.ADLE_CANONICAL_SUFFIX_REVALIDATION_SKILLS ||
       process.env.ADLE_CANONICAL_SUFFIX_REVALIDATION_SKILLS.split(",").includes(skill));
 }

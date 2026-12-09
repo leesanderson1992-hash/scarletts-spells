@@ -1,3 +1,4 @@
+import { suffixRuntimeSkillForNewWork } from "../morphology/suffix-curriculum";
 import "server-only";
 /* eslint-disable @typescript-eslint/no-explicit-any -- additive tables are intentionally ahead of generated Supabase types */
 
@@ -738,10 +739,10 @@ async function intakeApprovedParentVerifiedCorrections(params: {
   }
   for (const candidate of handoffEligibleCandidateRows as any[]) {
     const receipt = receiptBySource.get(candidate.id) as any;
-    if (!receipt) continue;
+    if (!receipt) { candidate.micro_skill_key = suffixRuntimeSkillForNewWork(candidate.micro_skill_key); continue; }
     if (!receipt.resolver_change && receipt.old_micro_skill_key !== candidate.micro_skill_key)
       throw new Error("Canonical intake reclassification does not match its parent source");
-    candidate.micro_skill_key = receipt.new_micro_skill_key;
+    candidate.micro_skill_key = suffixRuntimeSkillForNewWork(receipt.new_micro_skill_key);
   }
 
   const corrections = [

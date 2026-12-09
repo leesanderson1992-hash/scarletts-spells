@@ -1,0 +1,37 @@
+{
+  "environmentAuthority": "staging only",
+  "recordings": [
+    {
+      "key": "ous",
+      "file": "ous-southern-england.wav",
+      "sha256": "2bee835244604e4d4c6bd451e7032a77de4abb89e6dddae75f07263001e433a5",
+      "duration": 0.9679583333333334,
+      "speaker": "Vealhurl",
+      "accentEvidence": "Wiktionary -ous labels this speaker Southern England: https://en.wiktionary.org/wiki/-ous",
+      "source": "https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Vealhurl--ous.wav",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Unmodified original recording.",
+      "approval": "owner-approved",
+      "verification": "Primary source identity and accent label; non-silent PCM. No claim that an agent audibly compared with Cambridge.",
+      "src": "/audio/teaching-sounds/ous-2bee835244604e4d.wav",
+      "approvalEvidence": "Owner message 7 December 2026: These are approved. Add both sounds to the -ous lesson in staging so I can review them in the lesson."
+    },
+    {
+      "key": "soft_g",
+      "file": "soft-g-southern-england.wav",
+      "sha256": "d9e7365e43b45b9e5fab09e7e70ab5e2e8d45e432c66f40bc970012f5f2d3c04",
+      "duration": 0.315,
+      "speaker": "Vealhurl",
+      "accentEvidence": "Wiktionary -ous labels this speaker Southern England: https://en.wiktionary.org/wiki/-ous",
+      "source": "https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Vealhurl-judge.wav",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Excerpt 0.290\u20130.435 seconds from initial consonant; gain 3; 2 ms edge fades; 50 ms leading and 120 ms trailing silence.",
+      "approval": "owner-approved",
+      "verification": "Primary source identity and accent label; non-silent PCM. No claim that an agent audibly compared with Cambridge.",
+      "src": "/audio/teaching-sounds/soft-g-d9e7365e43b45b9e.wav",
+      "approvalEvidence": "Owner message 7 December 2026: These are approved. Add both sounds to the -ous lesson in staging so I can review them in the lesson."
+    }
+  ]
+}

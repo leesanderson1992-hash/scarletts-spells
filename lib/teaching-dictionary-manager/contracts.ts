@@ -1,3 +1,9 @@
+import { suffixPersonBaseMeaning } from "./suffix-person-base-facts";
+import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
+import type { SuffixSpellingReference } from "./suffix-spelling-reference-facts";
+import { suffixAdjectiveMeaning, type SuffixAdjectiveSource } from "./suffix-adjective-source-facts";
+import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
+import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { joinedPartSurface } from "@/lib/adle/morphology/part-surface";
 import { isRootReviewSkill, rootWorkflow } from "./root-workflow";
 import { canonicalStructureBlockers, dictationVariantBlockers, dictationVariants, generatedWordSum, targetOccurrences, writtenSyllableBlockers, type DictationVariant, type ReviewedTransformation } from "./authoring";
@@ -85,6 +91,12 @@ export type WordDraftPayload = {
   requestedSkillKeys?: string[];
   /** The reviewed meaning selected for each micro-skill lesson. */
   skillSenseIds?: Record<string, string>;
+  /** Immutable approved shared adjective facts used by -ably/-ibly transfer. */
+  suffixAdjectiveSource?: SuffixAdjectiveSource;
+  suffixImmediateBase?: SuffixAdjectiveSource;
+  suffixPersonBase?: SuffixAdjectiveSource;
+  /** Approved whole-word reminders, frozen separately from suffix targets. */
+  suffixSpellingReferences?: SuffixSpellingReference[];
   rootFamilyReview?: {
     familyKey: string;
     rootDefinition: string;
@@ -337,11 +349,31 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
         content.teachingSplitJoins = joins;
       }
     }
+    if (approvedParts && suffixCurriculumEnabled() && suffixCurriculumDefinition(route.microSkillKey)) {
+      const pattern = suffixTeachingPattern({ skill: route.microSkillKey, word: payload.displayWord,
+        partOfSpeech: payload.canonicalMorphology.rawPartOfSpeech, parts: parts as import("./canonical-morphology").CanonicalPart[],
+        adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource) });
+      content.suffixVariant = pattern?.form ?? "";
+      content.teachingSplitParts = pattern?.parts ?? [];
+      content.teachingSplitJoins = pattern?.joins ?? [];
+    }
     if (base?.text || approvedParts) {
       content.semanticBaseText = base?.text ?? "";
       content.semanticBaseKind = base?.kind ?? "";
     }
     if (base?.meaning || approvedParts) content.baseMeaning = base?.meaning ?? "";
+    if (["D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(route.microSkillKey)) {
+      const adjective = suffixAdjectiveMeaning(payload.suffixAdjectiveSource);
+      if (adjective) { content.semanticBaseText = adjective.text; content.semanticBaseKind = "base"; content.baseMeaning = adjective.meaning; }
+    }
+    if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(route.microSkillKey)) {
+      const immediate = suffixImmediateBaseMeaning(payload.suffixImmediateBase);
+      if (immediate) { content.semanticBaseText = immediate.text; content.semanticBaseKind = "base"; content.baseMeaning = immediate.meaning; }
+    }
+    if (route.microSkillKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE") {
+      const personBase = suffixPersonBaseMeaning(payload.suffixPersonBase);
+      if (personBase) { content.semanticBaseText = personBase.text; content.semanticBaseKind = "base"; content.baseMeaning = personBase.meaning; }
+    }
     if (payload.canonicalMorphology.analysisStatus === "approved"
       && auditCanonicalMorphology({ parts, joins, displayWord: payload.displayWord,
         linkedToFamily: false }).status === "canonical"

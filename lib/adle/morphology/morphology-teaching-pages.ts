@@ -1,4 +1,4 @@
-import type { MorphologyLessonPayloadV1 } from "./payload";
+import type { MorphologyLessonPayloadV1, MorphologyIntroductionScreenV1 } from "./payload";
 
 export type ResolvedMorphologyTeachingPages = {
   pages: Array<{
@@ -10,6 +10,7 @@ export type ResolvedMorphologyTeachingPages = {
     callout?: string;
     model?: { first: string; second: string; result: string };
     examples: Array<{ text: string; explanation: string }>;
+    sections?: MorphologyIntroductionScreenV1["sections"];
     prefixShapeShifters?: boolean;
   }>;
   meetWords: {
@@ -32,6 +33,7 @@ export function resolveMorphologyTeachingPages(
       ...(payload.microSkillId === "D4_MOR_PREFIXES_IN_IM_IL_IR" && ["teaching-cards", "profile"].includes(screen.id)
         ? { prefixShapeShifters: true, title: "The prefix shape-shifters" } : {}),
       paragraphs: screen.paragraphs,
+      ...(screen.sections ? { sections: screen.sections } : {}),
       ...(screen.meaningCallout ? { callout: screen.meaningCallout } : {}),
       ...(screen.model ? { model: { first: screen.model.prefix, second: screen.model.base, result: screen.model.result } } : {}),
       examples: [

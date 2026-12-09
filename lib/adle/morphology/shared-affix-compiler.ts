@@ -1,3 +1,4 @@
+import { suffixCurriculumDefinition, suffixCurriculumEnabled } from "./suffix-curriculum";
 import { joinedPartSurface } from "./part-surface";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import { extractAuthoredTargetToken } from "./payload";
@@ -346,7 +347,7 @@ function selectSplitWords(
       return words.slice(0, input.policy.split.guidedSlotCount - formBuildCount);
     case "one_per_form_else_direct_and_changed": {
       const forms = wordsByDistinctForm(words);
-      if (forms.length > 1) return forms;
+      if (forms.length > 1) return forms.slice(0, input.policy.split.count);
       const direct = words.find((word) => word.teachingSurfaceText === word.semanticBaseText) ?? words[0]!;
       const changed = words.find((word) =>
         word.teachingSurfaceText !== word.semanticBaseText
@@ -367,7 +368,8 @@ function targetChoices(
     choice.text === word.affixForm
       ? { ...choice, status: "target" as const,
         ...(input.taxonomy.microSkillKey === "D4_MOR_PREFIXES_IN_IM_IL_IR" ? { meaning: word.affixMeaning } : {}) }
-      : input.profile.profileKey === "D4_MOR_SUFFIXES_TION" && ["tion", "ion"].includes(choice.text)
+      : ((!input.profile.preservedLegacyRuntime && suffixCurriculumEnabled() && suffixCurriculumDefinition(input.profile.profileKey) && input.profile.profileKey !== "D4_MOR_SUFFIXES_FUL_LESS")
+        || input.profile.profileKey === "D4_MOR_SUFFIXES_TION" && ["tion", "ion"].includes(choice.text))
         ? { ...choice, status: "unsupported" as const }
       : choice.status === "target"
         ? { ...choice, status: "valid_alternative" as const }

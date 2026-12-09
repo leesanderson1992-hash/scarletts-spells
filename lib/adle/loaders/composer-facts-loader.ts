@@ -1,3 +1,5 @@
+import { suffixRuntimeSkillForNewWork } from "../morphology/suffix-curriculum";
+import { mergeSuffixLevelInputs } from "../morphology/suffix-skill-levels";
 /**
  * ADLE Slice 6: the composer-facts loader — the DB boundary that assembles
  * one atomic DailyPlanFacts value for (child, day). lib/adle stays pure; all
@@ -543,7 +545,8 @@ async function loadDailyPlanFactsUnmeasured(
   const words = wordRows.map(row => ({ ...dictionaryWordFromRow(row),
     ordinaryTargetEligible: !rootOnlyIds.has(row.id) }));
   let supports = excludeWithdrawnTeachingSupports(
-    supportRows.filter((row) => row.row_status === "active").map(wordSupportFromRow), deassignedPairs);
+    supportRows.filter((row) => row.row_status === "active").map(row => ({ ...wordSupportFromRow(row),
+      microSkillKey: suffixRuntimeSkillForNewWork(row.micro_skill_key) })), deassignedPairs);
   if (authenticControl.data?.mode === "enabled" && authenticControl.data.proficiency_enabled) {
     const environmentKey = relationshipEnvironment;
     if (!environmentKey) throw new Error("loadDailyPlanFacts: relationship environment unavailable");
@@ -567,7 +570,10 @@ async function loadDailyPlanFactsUnmeasured(
   const bandings = bandingRows.map(wordBandingFromRow);
   const overrides = overrideRows.map(bandingOverrideFromRow);
   const activeBandingVersion = bandingVersionFromRow(bandingVersionRows[0]);
-  const allocations = allocationRows.map(skillLevelAllocationFromRow);
+  const suffixLevels = mergeSuffixLevelInputs({ words, supports, bandings, overrides, version: activeBandingVersion,
+    allocations: allocationRows.map(skillLevelAllocationFromRow) });
+  supports = suffixLevels.supports;
+  const allocations = suffixLevels.allocations;
   const taughtHistory = taughtHistoryRows.map(taughtHistoryFromRow);
   const outcomeEvents = outcomeEventRows.map(outcomeEventFromRow);
   const outcomeDateById = new Map(outcomeEventRows.map((row) => [row.id, row.occurred_on as IsoDate]));

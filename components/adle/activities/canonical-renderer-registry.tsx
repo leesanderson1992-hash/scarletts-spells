@@ -149,6 +149,13 @@ function validateDefinitionBuilder(props: unknown): boolean {
     && nonEmptyString(props.wordSum)
     && nonEmptyString(props.resultingMeaning)
     && nonEmptyString(props.continueLabel)
+    && (props.baseTransformation === undefined || isRecord(props.baseTransformation)
+      && [props.baseTransformation.base, props.baseTransformation.stem,
+        props.baseTransformation.result, props.baseTransformation.explanation].every(nonEmptyString)
+      // A whole-word replacement (comfortable → comfortably) has no appended
+      // letters after the transformed stem. The exact result must still match.
+      && typeof props.baseTransformation.ending === "string"
+      && props.baseTransformation.result === `${props.baseTransformation.stem}${props.baseTransformation.ending}`)
     && functionValue(props.onContinue);
 }
 

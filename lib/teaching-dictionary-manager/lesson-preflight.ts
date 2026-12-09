@@ -1,3 +1,6 @@
+import { suffixReviewFirstEnabled } from "@/lib/adle/morphology/suffix-curriculum";
+import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
+import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 import { loadLessonReviewFingerprints, pendingReviewFingerprintWordIds } from './lesson-review-fingerprints';
 import "server-only";
 /* eslint-disable @typescript-eslint/no-explicit-any -- new release tables are ahead of generated database types */
@@ -514,6 +517,21 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
   prefixRows.splice(0, prefixRows.length, ...prefixRows.filter(row => prefixKeys.includes(row.micro_skill_key)));
   suffixRows.splice(0, suffixRows.length, ...suffixRows.filter(row => suffixKeys.includes(row.micro_skill_key)));
   contentRows.splice(0, contentRows.length, ...contentRows.filter(row => relevant.has(`${row.route_id}:${row.micro_skill_key}`)));
+  // The current assigner decision applies to both native members and pending
+  // publication drafts. Historical content remains stored for a later restore.
+  const suffixAssignmentPairs = suffixMembers.flatMap(member => {
+    const profile = suffixRows.find(profile => profile.id === member.suffix_profile_id);
+    return profile ? [{ canonicalWordId: String(member.canonical_word_id), microSkillKey: String(profile.micro_skill_key) }] : [];
+  }).concat(contentRows.filter(row => row.route_id === "dynamic_affix_word_lab" && suffixKeys.includes(String(row.micro_skill_key)))
+    .map(row => ({ canonicalWordId: String(row.canonical_word_id), microSkillKey: String(row.micro_skill_key) })));
+  const removedSuffixPairs = environment ? await loadCurrentPairDeassignments({ client: db,
+    environmentKey: environment, pairs: suffixAssignmentPairs }) : new Set<string>();
+  suffixMembers.splice(0, suffixMembers.length, ...suffixMembers.filter(member => {
+    const profile = suffixRows.find(profile => profile.id === member.suffix_profile_id);
+    return !profile || !removedSuffixPairs.has(canonicalPairKey(String(member.canonical_word_id), String(profile.micro_skill_key)));
+  }));
+  contentRows.splice(0, contentRows.length, ...contentRows.filter(row => row.route_id !== "dynamic_affix_word_lab"
+    || !removedSuffixPairs.has(canonicalPairKey(String(row.canonical_word_id), String(row.micro_skill_key)))));
   const scopedWordIds = new Set<string>(contentRows.map(row => String(row.canonical_word_id)));
   for (const publication of weakPublicationRows) scopedWordIds.add(String(publication.canonical_word_id));
   for (const row of prefixMembers) if (prefixRows.some(profile => profile.id === row.prefix_profile_id)) scopedWordIds.add(String(row.canonical_word_id));
@@ -697,12 +715,12 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
             candidateMembers: prefixCandidateMembers,
           })
         : Promise.resolve(null),
-      suffixCandidateMembers.length
+      (suffixCandidateMembers.length || suffixReviewFirstEnabled())
         ? loadDynamicSuffixProfiles(db, ZERO_CHILD, {
             microSkillKeys: suffixKeys,
             allowLegacyAbleIble: true,
             allowStagingProfiles: true,
-            candidateMembers: suffixCandidateMembers,
+            candidateMembers: suffixCandidateMembers, curriculumPreview: true,
           })
         : Promise.resolve(null),
     ]);

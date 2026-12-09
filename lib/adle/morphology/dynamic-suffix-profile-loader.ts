@@ -1,3 +1,9 @@
+import { loadLegacySuffixRuntimePins } from "./legacy-suffix-runtime-pins";
+import { loadCurrentPairDeassignments } from "../word-skill-relationships/pair-decision-veto";
+import { canonicalPairKey } from "../word-skill-relationships/pair-key";
+import { canonicalAtionActivityMeaning } from "./ation-activity-presentation";
+import type { SuffixSpellingReference } from "@/lib/teaching-dictionary-manager/suffix-spelling-reference-facts";
+import { suffixCurriculumDefinition, suffixCurriculumEnabled, suffixCurriculumRuntimeEnabled, suffixReviewFirstEnabled, SUFFIX_CURRICULUM, suffixSkillForNewWork, suffixSkillReadKeys, SUFFIX_CURRICULUM_VERSION, SUFFIX_SKILL_SUCCESSORS } from "./suffix-curriculum";
 import { canonicalSuffixIntroduction } from "./canonical-suffix-examples";
 import { canonicalSuffixRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
 import { loadPublishedSuffixRuntimeFacts, projectPublishedSuffixFacts } from "@/lib/teaching-dictionary-manager/published-suffix-runtime-facts";
@@ -13,7 +19,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LearningItemFact } from "../learning-items";
 import type { MorphologyPartRole, MorphologyWordSnapshot } from "./payload";
 import type { DynamicAffixProfile, DynamicAffixWord } from "./affix-word-lab";
-import { DYNAMIC_SUFFIX_PROFILE_KEYS } from "./dynamic-suffix-profile-keys";
+import { DYNAMIC_SUFFIX_PROFILE_KEYS, LEGACY_SUFFIX_PROFILE_KEYS } from "./dynamic-suffix-profile-keys";
 import { auditDerivedItyCandidates } from "./derived-suffix-candidate-loader";
 
 export { DYNAMIC_SUFFIX_PROFILE_KEYS } from "./dynamic-suffix-profile-keys";
@@ -271,12 +277,33 @@ function introduction(value: unknown): DynamicAffixProfile["introduction"] | nul
   };
 }
 
-/** Service-role-only dictionary read; all incomplete suffix facts reject the profile. */
+/** The review-first release keeps the previous released pool until that
+ * micro-skill's revised lesson is deliberately activated. Preflight always
+ * checks the proposed canonical curriculum instead of this fallback. */
 export async function loadDynamicSuffixProfiles(
+  client: SupabaseClient, childId: string, options: Parameters<typeof loadDynamicSuffixProfilesCore>[2] = {},
+): ReturnType<typeof loadDynamicSuffixProfilesCore> {
+  if (!suffixReviewFirstEnabled() || options.curriculumPreview || options.candidateMembers?.length)
+    return loadDynamicSuffixProfilesCore(client, childId, options);
+  const legacyKeys = LEGACY_SUFFIX_PROFILE_KEYS.filter(key => !suffixCurriculumRuntimeEnabled(suffixSkillForNewWork(key))
+    && (!options.microSkillKeys || options.microSkillKeys.includes(key)));
+  const activeKeys = SUFFIX_CURRICULUM.filter(skill => suffixCurriculumRuntimeEnabled(skill.key)
+    && (!options.microSkillKeys || options.microSkillKeys.some(key => suffixSkillForNewWork(key) === skill.key))).map(skill => skill.key);
+  const [legacy, active] = await Promise.all([
+    loadLegacySuffixRuntimePins(client, childId, legacyKeys),
+    activeKeys.length ? loadDynamicSuffixProfilesCore(client, childId, { ...options, microSkillKeys: activeKeys })
+      : Promise.resolve({ profiles: [], learningItems: [], diagnostics: [], dictionaryReadyWordIds: new Set<string>() }),
+  ]);
+  return { profiles: [...legacy.profiles, ...active.profiles], learningItems: [...legacy.learningItems, ...active.learningItems],
+    diagnostics: active.diagnostics, dictionaryReadyWordIds: new Set([...legacy.dictionaryReadyWordIds, ...active.dictionaryReadyWordIds]) };
+}
+
+/** Service-role-only dictionary read; all incomplete suffix facts reject the profile. */
+async function loadDynamicSuffixProfilesCore(
   client: SupabaseClient,
   childId: string,
   options: { allowStagingProfiles?: boolean; microSkillKeys?: readonly string[]; dictationSeed?: string; includeDerivedItyCandidates?: boolean;
-    allowLegacyAbleIble?: boolean;
+    allowLegacyAbleIble?: boolean; curriculumPreview?: boolean;
     candidateMembers?: readonly { microSkillKey: string; canonicalWordId: string; content: Record<string, unknown>; wordMeaning: string; dictionary?: WordDraftPayload }[] } = {},
 ): Promise<{
   profiles: DynamicAffixProfile[];
@@ -285,7 +312,9 @@ export async function loadDynamicSuffixProfiles(
   dictionaryReadyWordIds: Set<string>;
 }> {
   const canonicalRuntimeEnabled = (skill: string) => canonicalSuffixRevalidationEnabled(skill);
-  const profileKeys = DYNAMIC_SUFFIX_PROFILE_KEYS.filter(key => !options.microSkillKeys || options.microSkillKeys.includes(key));
+  const profileKeys = DYNAMIC_SUFFIX_PROFILE_KEYS.filter(key =>
+    (suffixCurriculumEnabled() ? !SUFFIX_SKILL_SUCCESSORS[key] : (LEGACY_SUFFIX_PROFILE_KEYS as readonly string[]).includes(key))
+    && (!options.microSkillKeys || options.microSkillKeys.some(requested => suffixSkillForNewWork(requested) === key)));
   if (!profileKeys.length) return { profiles: [], learningItems: [], diagnostics: [], dictionaryReadyWordIds: new Set() };
   const [
     { data: rawProfiles, error: profileError },
@@ -293,7 +322,7 @@ export async function loadDynamicSuffixProfiles(
     { data: rawSkills, error: skillError },
   ] = await Promise.all([
       client.from("canonical_teaching_dictionary_suffix_profiles").select("id,import_batch_id,source_row_hash,micro_skill_key,suffix_label,suffix_text,suffix_meaning,meaning_bins,include_meaning_sort,suffix_choices,intro_content,reflection_prompt_key,reflection_prompt_text,production_enabled,row_status,review_status,canonical_teaching_dictionary_suffix_members(id,source_row_hash,source_metadata,canonical_word_id,member_role,suffix_variant,semantic_base_text,semantic_base_kind,base_meaning,new_word_meaning,meaning_bin_key,teaching_split_parts,teaching_split_joins,true_morphology_parts,true_morphology_joins,true_morphology_transformations,transformation_notes,true_morphology_provenance,assignment_eligible,row_status,review_status)").in("micro_skill_key", profileKeys).eq("row_status", "active").eq("review_status", "approved_for_first_exposure"),
-    client.from("adle_learning_items").select("id,child_id,canonical_word_id,micro_skill_key,item_status,source_kind,source_ref,source_attempt_text,reteach_priority,ejected_on,intake_on,row_status").eq("child_id", childId).in("micro_skill_key", profileKeys).eq("row_status", "active"),
+    client.from("adle_learning_items").select("id,child_id,canonical_word_id,micro_skill_key,item_status,source_kind,source_ref,source_attempt_text,reteach_priority,ejected_on,intake_on,row_status").eq("child_id", childId).in("micro_skill_key", [...new Set(profileKeys.flatMap(suffixSkillReadKeys))]).eq("row_status", "active"),
     client.from("micro_skill_catalog").select("micro_skill_key,mastery_domain_key,is_active,is_assignable").in("micro_skill_key", profileKeys),
   ]);
   if (profileError || itemError || skillError) throw new Error(`loadDynamicSuffixProfiles: ${profileError?.message ?? itemError?.message ?? skillError?.message}`);
@@ -330,7 +359,20 @@ export async function loadDynamicSuffixProfiles(
       ...members.filter((row) => row.canonical_word_id !== candidate.canonicalWordId), member,
     ];
   }
-  const itemRows = records<LearningItemRow>(rawItems);
+  const dictionaryEnvironment = ingReviewEnvironment();
+  const deassignedPairs = dictionaryEnvironment ? await loadCurrentPairDeassignments({
+    client, environmentKey: dictionaryEnvironment,
+    pairs: profileRows.flatMap(profile => records<MemberRow>(profile.canonical_teaching_dictionary_suffix_members)
+      .flatMap(member => typeof member.canonical_word_id === "string" && typeof profile.micro_skill_key === "string"
+        ? [{ canonicalWordId: member.canonical_word_id, microSkillKey: profile.micro_skill_key }] : [])),
+  }) : new Set<string>();
+  for (const profile of profileRows) {
+    profile.canonical_teaching_dictionary_suffix_members = records<MemberRow>(profile.canonical_teaching_dictionary_suffix_members)
+      .filter(member => !deassignedPairs.has(canonicalPairKey(String(member.canonical_word_id), String(profile.micro_skill_key))));
+  }
+  const itemRows = records<LearningItemRow>(rawItems).map(row => ({ ...row,
+    micro_skill_key: typeof row.micro_skill_key === "string" ? suffixSkillForNewWork(row.micro_skill_key) : row.micro_skill_key,
+  })).filter(row => !deassignedPairs.has(canonicalPairKey(String(row.canonical_word_id), String(row.micro_skill_key))));
   const routeReadySkillKeys = new Set(
     records<MicroSkillRow>(rawSkills)
       .filter((row) => row.mastery_domain_key === "D4" && row.is_active === true && row.is_assignable === true)
@@ -342,7 +384,6 @@ export async function loadDynamicSuffixProfiles(
       .map((member) => text(member.canonical_word_id))
       .filter((id): id is string => id !== null),
   ))];
-  const dictionaryEnvironment = ingReviewEnvironment();
   const readsPublishedDictionary = (skill: unknown) => isSuffixReviewSkill(skill)
     && (dictionaryEnvironment === "staging" || (dictionaryEnvironment === "production" && skill !== ABLE_IBLE_SKILL));
   const loadPublishedDictionary = async () => {
@@ -463,6 +504,8 @@ export async function loadDynamicSuffixProfiles(
     const canonicalRuntime = canonicalRuntimeEnabled(profileKey);
     const strict = canonicalRuntime || readsPublishedDictionary(profileKey) && suffixDictionaryOnly(profileKey) && !options.allowLegacyAbleIble;
     const words = new Map<string, DynamicAffixWord>();
+    const wordClasses = new Map<string, string>();
+    const spellingReferenceSets = new Map<string, readonly SuffixSpellingReference[]>();
     for (const [memberIndex, storedMember] of members.entries()) {
       let member = storedMember;
       const canonicalWordId = text(member.canonical_word_id);
@@ -477,7 +520,7 @@ export async function loadDynamicSuffixProfiles(
         const c = frozen.route.content;
         member = { ...member, suffix_variant: c.suffixVariant, meaning_bin_key: c.meaningBinKey,
           semantic_base_text: c.semanticBaseText, semantic_base_kind: c.semanticBaseKind, base_meaning: c.baseMeaning,
-          new_word_meaning: frozen.sense.meaning, teaching_split_parts: frozen.parts, teaching_split_joins: frozen.joins,
+          new_word_meaning: frozen.sense.meaning, teaching_split_parts: frozen.teachingParts, teaching_split_joins: frozen.teachingJoins,
           true_morphology_parts: frozen.parts, true_morphology_joins: frozen.joins,
           true_morphology_transformations: frozen.transformations, transformation_notes: frozen.payload.metadata.morphology_notes,
           true_morphology_provenance: { source: "published canonical Dictionary snapshot", status: "reviewed" } };
@@ -528,11 +571,11 @@ export async function loadDynamicSuffixProfiles(
       const canonicalBase = reviewedCanonical && Array.isArray(canonicalParts)
         ? canonicalParts.find((part) => isRecord(part) && (part.kind === "base" || part.kind === "root"))
         : null;
-      const semanticBaseText = canonicalBase && isRecord(canonicalBase)
+      const semanticBaseText = frozen ? text(frozen.route.content.semanticBaseText) : ["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE"].includes(profileKey) && candidateContent ? text(candidateContent.semanticBaseText) : canonicalBase && isRecord(canonicalBase)
         ? text(canonicalBase.sourceText) : text(member.semantic_base_text);
-      const semanticBaseKind = canonicalBase && isRecord(canonicalBase)
+      const semanticBaseKind = frozen ? frozen.route.content.semanticBaseKind : profileKey === "D4_MOR_SUFFIXES_ABLY_IBLY" && candidateContent ? candidateContent.semanticBaseKind : canonicalBase && isRecord(canonicalBase)
         ? canonicalBase.kind : member.semantic_base_kind;
-      const baseMeaning = canonicalBase && isRecord(canonicalBase)
+      const baseMeaning = frozen ? text(frozen.route.content.baseMeaning) : ["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE"].includes(profileKey) && candidateContent ? text(candidateContent.baseMeaning) : canonicalBase && isRecord(canonicalBase)
         ? text(canonicalBase.gloss) : text(member.base_meaning);
       const derivedMeaning = dictionary?.sense.meaning ?? (!candidateContent && reviewedCanonical ? definitionByWordId.get(canonicalWordId!) : text(member.new_word_meaning));
       const trueParts = parts(reviewedCanonical ? canonicalParts : member.true_morphology_parts);
@@ -602,6 +645,9 @@ export async function loadDynamicSuffixProfiles(
         continue;
       }
       if (dictionary) dictionaryReadyWordIds.add(canonicalWordId);
+      if (frozen?.payload.suffixSpellingReferences)
+        spellingReferenceSets.set(fingerprintSnapshotValue(frozen.payload.suffixSpellingReferences), frozen.payload.suffixSpellingReferences);
+      if (frozen) wordClasses.set(displayWord, frozen.payload.senseSet?.senses.find(sense => sense.id === frozen.sense.senseId)?.partOfSpeech ?? "");
       words.set(canonicalWordId, {
         canonicalWordId,
         displayWord,
@@ -654,22 +700,98 @@ export async function loadDynamicSuffixProfiles(
       ? { ...intro, spellingRules: [...intro.spellingRules,
           "When a base ends in t, keep that t in the base and add -ion: act + ion → action."] }
       : intro;
+    const curriculum = suffixCurriculumEnabled() ? suffixCurriculumDefinition(profileKey) : undefined;
+    const curriculumChoices = curriculum && "distractors" in curriculum
+      ? [...lessonChoices, ...curriculum.distractors.filter(form => !lessonChoices.some(choice => choice.text === form))
+        .map(form => ({ text: form, label: `-${form}`, status: "unsupported" as const, outcome: null, meaning: null }))]
+      : lessonChoices;
+    const canonicalExample = (word: DynamicAffixWord) => ({ affix: word.affixVariant, base: word.semanticBaseText,
+      word: word.displayWord, meaning: word.derivedMeaning,
+      ...(profileKey === "D4_MOR_SUFFIXES_ATION" ? { teachingNote: canonicalAtionActivityMeaning(word)?.replace(/^The action of /u, "The act of ") } : {}),
+      ...(profileKey === "D4_MOR_SUFFIXES_ABLY_IBLY" ? { adjective: word.semanticBaseText,
+        base: word.trueMorphology.parts.slice(0, -2).map(part => part.sourceText).join("") } : {}),
+      wordSum: (profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? [word.semanticBaseText, word.trueMorphology.parts.at(-1)?.sourceText ?? "ian"] : profileKey === "D4_MOR_SUFFIXES_ION_NOUNS" ? [word.semanticBaseText, "ion"] : profileKey === "D4_MOR_SUFFIXES_LY_ALLY" ? [word.semanticBaseText, word.affixVariant] : word.trueMorphology.parts.map(part => part.sourceText)).join(" + ") + " → " + word.displayWord });
+    const namedExamples = (names: readonly string[]) => names.flatMap(name => {
+      const word = [...words.values()].find(word => word.displayWord === name);
+      const note = curriculum && "exampleTeachingNotes" in curriculum
+        ? (curriculum.exampleTeachingNotes as Record<string, string>)[name] : undefined;
+      return word ? [{ ...canonicalExample(word), ...(note ? { teachingNote: profileKey === "D4_MOR_SUFFIXES_ANT_ENT" ? `${wordClasses.get(name) === "noun" ? "Noun" : "Adjective"}: ${note}` : note } : {}) }] : [];
+    });
+    if (["D4_MOR_SUFFIXES_ANT_ENT", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(profileKey) && curriculum && spellingReferenceSets.size !== 1) {
+      diagnostics.push({ profileKey, blockerCode: "profile_validation_failed" });
+      continue;
+    }
+    const spellingReferences = [...spellingReferenceSets.values()][0];
+    const antEntClue = (word: string) => {
+      const target = [...words.values()].find(target => target.displayWord === word);
+      return spellingReferences?.find(ref => ref.baseText === target?.semanticBaseText);
+    };
+    const referenceWords = spellingReferences?.map(reference => reference.displayWord).join(" and ");
+    if (["D4_MOR_SUFFIXES_ANT_ENT", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE"].includes(profileKey) && curriculum && "introductionExampleWords" in curriculum
+      && [...curriculum.introductionExampleWords, ...curriculum.ruleExampleWords].some(name => ![...words.values()].some(word => word.displayWord === name))) {
+      diagnostics.push({ profileKey, blockerCode: "profile_validation_failed" });
+      continue;
+    }
+    if (profileKey === "D4_MOR_SUFFIXES_ABLE_IBLE" && curriculum && "introductionExampleWords" in curriculum
+      && [...curriculum.introductionExampleWords, ...curriculum.ruleExampleWords.filter(name => name !== "flexible")]
+        .some(name => ![...words.values()].some(word => word.displayWord === name))) {
+      diagnostics.push({ profileKey, blockerCode: "profile_validation_failed" });
+      continue;
+    }
+    if (profileKey === "D4_MOR_SUFFIXES_ABLY_IBLY" && curriculum && "introductionExampleWords" in curriculum
+      && [...curriculum.introductionExampleWords, ...curriculum.ruleExampleWords].some(name => {
+        const word = [...words.values()].find(word => word.displayWord === name);
+        const parts = word?.trueMorphology.parts;
+        return !word || !parts || parts.length < 3 || parts.at(-1)?.role !== "suffix" || parts.at(-1)?.sourceText !== "ly"
+          || parts.at(-2)?.role !== "suffix" || !["able", "ible"].includes(parts.at(-2)?.sourceText ?? "")
+          || !word.semanticBaseText.endsWith(parts.at(-2)!.sourceText)
+          || word.displayWord !== `${word.semanticBaseText.slice(0, -1)}y`;
+      })) {
+      diagnostics.push({ profileKey, blockerCode: "profile_validation_failed" });
+      continue;
+    }
+    if (profileKey === "D4_MOR_SUFFIXES_ANT_ENT" && curriculum && "introductionWordClasses" in curriculum
+      && Object.entries(curriculum.introductionWordClasses).some(([word, pos]) => wordClasses.get(word) !== pos)) {
+      diagnostics.push({ profileKey, blockerCode: "profile_validation_failed" });
+      continue;
+    }
+    const curriculumIntro = curriculum ? {
+      ...(spellingReferences ? { spellingReferences } : {}),
+      title: curriculum.goal, paragraphs: [curriculum.goal, ...("introductionParagraphs" in curriculum ? curriculum.introductionParagraphs : [])], spellingRules: [...curriculum.rules],
+      curriculumVersion: SUFFIX_CURRICULUM_VERSION, meaningStatement: curriculum.goal,
+      ...("discoveryTitle" in curriculum ? { discoveryTitle: curriculum.discoveryTitle, discoveryClosing: [...curriculum.discoveryClosing] } : {}),
+      ...("discoveryMeaningFocus" in curriculum ? { discoveryMeaningFocus: curriculum.discoveryMeaningFocus } : {}),
+      ...("ruleGroups" in curriculum ? { ruleGroups: curriculum.ruleGroups.map(group => ({ heading: group.heading,
+        paragraphs: [...group.paragraphs], examples: profileKey === "D4_MOR_SUFFIXES_ANT_ENT" && group.heading.startsWith("Rule 3:")
+          ? (spellingReferences ?? []).filter(ref => ["innocent", "intelligent", "frequent"].includes(ref.displayWord)).map(ref => ({ affix: "ent", base: ref.displayWord.slice(0, -3), word: ref.displayWord, meaning: ref.definition }))
+          : profileKey === "D4_MOR_SUFFIXES_ANT_ENT" && /Rule [12]:/.test(group.heading)
+            ? namedExamples(group.words).flatMap(example => { const clue = antEntClue(example.word); return clue ? [{ ...example, base: clue.displayWord }] : []; })
+            : namedExamples(group.words), afterParagraphs: group.afterParagraphs.map(paragraph => paragraph.replace("{spellingReferences}", referenceWords ?? "")) })),
+        ruleClosing: [...curriculum.ruleClosing] } : {}),
+      ...("ruleExampleWords" in curriculum ? { ruleExamples: namedExamples(curriculum.ruleExampleWords) } : {}),
+      examples: "introductionExampleWords" in curriculum ? namedExamples(curriculum.introductionExampleWords) : [...new Set([...words.values()].map(word => word.affixVariant))].map(form => {
+        const word = [...words.values()].find(word => word.affixVariant === form)!;
+        return { affix: form, base: word.semanticBaseText, word: word.displayWord, meaning: word.derivedMeaning,
+          wordSum: (profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? [word.semanticBaseText, word.trueMorphology.parts.at(-1)?.sourceText ?? "ian"] : profileKey === "D4_MOR_SUFFIXES_ION_NOUNS" ? [word.semanticBaseText, "ion"] : profileKey === "D4_MOR_SUFFIXES_LY_ALLY" ? [word.semanticBaseText, word.affixVariant] : word.trueMorphology.parts.map(part => part.sourceText)).join(" + ") + " → " + word.displayWord };
+      }),
+    } : undefined;
     profiles.push({
       microSkillKey: profileKey,
       position: "after",
       productionEnabled: row.production_enabled === true || options.allowStagingProfiles === true,
       affixLabel: row.suffix_label as string,
       affixText: row.suffix_text as string,
-      affixMeaning: row.suffix_meaning as string,
+      affixMeaning: curriculum?.goal ?? row.suffix_meaning as string,
       meaningBins: bins,
       includeMeaningSort: row.include_meaning_sort,
       wordsByCanonicalId: words,
-      choices: lessonChoices,
+      choices: curriculumChoices,
       reflection: {
-        promptKey: row.reflection_prompt_key as string,
-        promptText: row.reflection_prompt_text as string,
+        promptKey: curriculum ? `${SUFFIX_CURRICULUM_VERSION}:${profileKey}` : row.reflection_prompt_key as string,
+        promptText: curriculum && "reflectionPrompt" in curriculum ? curriculum.reflectionPrompt
+          : curriculum ? "How did the word parts and related words help you spell and understand these words?" : row.reflection_prompt_text as string,
       },
-      introduction: canonicalRuntime ? canonicalSuffixIntroduction(lessonIntro,[...words.values()]) : lessonIntro,
+      introduction: curriculumIntro ?? (canonicalRuntime ? canonicalSuffixIntroduction(lessonIntro,[...words.values()]) : lessonIntro),
       governance: {
         profileId: row.id as string,
         importBatchId: row.import_batch_id as string,
@@ -682,9 +804,12 @@ export async function loadDynamicSuffixProfiles(
     if (index >= 0) {
       const profile = profiles[index]!;
       const audit = await auditDerivedItyCandidates(client, profile);
+      const derivedVetoes = dictionaryEnvironment ? await loadCurrentPairDeassignments({ client, environmentKey: dictionaryEnvironment,
+        pairs: audit.newlyEligible.map(word => ({ canonicalWordId: word.canonicalWordId, microSkillKey: profile.microSkillKey })) }) : new Set<string>();
       profiles[index] = { ...profile, wordsByCanonicalId: new Map([
         ...profile.wordsByCanonicalId,
-        ...audit.newlyEligible.map((word) => [word.canonicalWordId, word] as const),
+        ...audit.newlyEligible.filter(word => !derivedVetoes.has(canonicalPairKey(word.canonicalWordId, profile.microSkillKey)))
+          .map((word) => [word.canonicalWordId, word] as const),
       ]) };
     }
   }

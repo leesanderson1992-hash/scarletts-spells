@@ -1,3 +1,6 @@
+import { suffixReviewFirstEnabled, suffixCurriculumRuntimeEnabled, SUFFIX_SKILL_SUCCESSORS } from "@/lib/adle/morphology/suffix-curriculum";
+import { AtionMeaningPicker } from "./ation-meaning-picker";
+import { loadReviewedMeaningBundles as loadAtionMeaningBundles } from "@/lib/teaching-dictionary-manager/multi-sense-export";
 import { ApprovedConnectionButton } from "./approved-connection-button";
 import { PrefixPublishPanel } from "./prefix-publish-panel";
 import { compoundReviewStatusGroups } from "@/lib/teaching-dictionary-manager/compound-review-status";
@@ -138,6 +141,9 @@ export default async function LessonUpdates({ searchParams }: {
   const activeWords = specialist?.current ?? base?.current ?? suffix?.current ?? update?.current ?? [];
   const wordsToReview = view === "export" && !latinGroups ? await includeActiveWorkbookReview(db, selected, activeWords, initialReview,
     specialistRoute !== "weak_vowel_word_lab") : initialReview;
+  const ationMeaningIds = selected === "D4_MOR_SUFFIXES_ATION"
+    ? [...new Set([...initialReview.map(row => row.id), ...activeWords.map(row => row.canonicalWordId)])] : [];
+  const ationMeaningBundles = await loadAtionMeaningBundles(db, ationMeaningIds.slice(0, 100));
   const baseReady = base?.rows.filter(row => row.choices.length) ?? [];
   const baseNeedsInformation = base?.rows.filter(row => !row.choices.length) ?? [];
   const reviewIds = new Set(wordsToReview.map(row => row.id));
@@ -153,7 +159,22 @@ export default async function LessonUpdates({ searchParams }: {
   const pageError = result.error || (!update ? params.error : undefined) || (children?.error ? "Could not load staging learners." : undefined);
   return <main className="mx-auto max-w-4xl space-y-5 p-6">
     <Link href="/admin/teaching-dictionary" className="text-sm underline">Teaching Dictionary</Link>
+    {selected === "D4_MOR_SUFFIXES_ATION" && ationMeaningBundles.length > 0 && <section className={card}>
+      <h2 className="text-lg font-semibold">Choose each word’s suffix meaning</h2>
+      <p className="text-sm">These are shared Dictionary word-part meanings. The lesson combines your choice with the base verb’s -ing form. Publish once after completing your review.</p>
+      {ationMeaningIds.length > 100 && <p className="text-sm">Showing the first 100 words here. The prefilled workbook includes the full lesson pool.</p>}
+      <div className="mt-3 grid gap-3">{ationMeaningBundles.flatMap(bundle => bundle.analyses.filter(analysis =>
+        bundle.senseSet.senses.some(sense => sense.id === analysis.senseId && sense.partOfSpeech === "noun")
+        && analysis.parts.at(-1)?.kind === "suffix" && ["ation", "ion"].includes(analysis.parts.at(-1)?.sourceText ?? ""))
+        .map(analysis => <AtionMeaningPicker key={`${bundle.wordId}:${analysis.senseId}`} wordId={bundle.wordId} word={bundle.displayWord}
+          senseId={analysis.senseId} reviewedAt={bundle.sourceSenseReviewedAt} meaning={analysis.parts.at(-1)?.gloss ?? ""} />))}</div>
+    </section>}
+
     <h1 className="text-3xl font-semibold">Bulk review</h1>
+    {suffixPilot && suffixReviewFirstEnabled() && !suffixCurriculumRuntimeEnabled(selected) && <section className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm" aria-label="Revised lesson activation">
+      <p>Current live lessons stay available while you review. Publish prepares this revised lesson for its first activation. Once activated, later word updates use the normal Publish flow.</p>
+      {Object.entries(SUFFIX_SKILL_SUCCESSORS).filter(([, target]) => target === selected).map(([legacy]) => <p key={legacy}><Link className="underline" href={`/admin/teaching-dictionary/export/review-workbook?skill=${legacy}&scope=pool`}>Download the current -{legacy.slice("D4_MOR_SUFFIXES_".length).toLowerCase()} lesson pool</Link></p>)}
+    </section>}
     {pageError && <p role="alert" className="rounded-lg bg-rose-50 p-3">{pageError}</p>}
     {Boolean(otherRequests?.size) && <section className={card}>
       <h2 className="text-xl font-semibold">Saved lesson requests</h2>

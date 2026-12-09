@@ -41,10 +41,11 @@ export function SpellingTransformationReveal(props: SourceRevealProps | ForwardT
 
 /** Shared letter-level presentation; all spellings come from the reviewed family. */
 export function AnimatedSpellingChange(props: {
-  transformation: RestoreDegreeProps["transformation"];
+  transformation: { base: string; stem: string; ending: string; result: string; explanation: string };
   direction: "build" | "restore";
   onComplete?: () => void;
   completedContent?: ReactNode;
+  transformationOnly?: boolean;
 }) {
   const reducedMotion = useReducedMotion();
   const [phase, setPhase] = useState<"separating" | "changing" | "joining" | "complete">("separating");
@@ -83,9 +84,9 @@ export function AnimatedSpellingChange(props: {
       </span>
       <span className={`rounded-2xl py-4 pr-5 ${joining ? "bg-cyan-100 text-cyan-950" : "bg-white text-slate-950"}`} style={{ paddingLeft: joining ? 0 : "1.25rem", marginLeft: props.direction === "restore" ? changed ? ".5rem" : 0 : changed ? 0 : ".5rem", transition: reducedMotion ? "none" : "margin-left 250ms ease-out, padding-left 250ms ease-out, background-color 250ms ease-out" }}>{t.ending}</span>
     </div>
-    <p role="status" className="font-semibold text-cyan-100">{phase === "complete" ? caption : props.direction === "restore" ? "Watch the ending move aside and the base return." : "Watch the base spelling change before the ending joins."}</p>
+    {!props.transformationOnly ? <p role="status" data-adie-inline="off" className="spelling-change-caption font-semibold text-cyan-100">{phase === "complete" ? caption : props.direction === "restore" ? "Watch the ending move aside and the base return." : "Watch the base spelling change before the ending joins."}</p> : null}
     <p className="sr-only">{phase === "complete" ? `${to} plus ${t.ending}${props.direction === "build" ? ` makes ${t.result}` : `; ${t.base} is the base word`}.` : `${from} plus ${t.ending}.`}</p>
-    {phase === "complete" && props.direction === "build" ? <p className="text-2xl font-black text-white">{t.result}</p> : null}
+    {!props.transformationOnly && phase === "complete" && props.direction === "build" ? <p className="text-2xl font-black text-white">{t.result}</p> : null}
     </>}
   </div>;
 }

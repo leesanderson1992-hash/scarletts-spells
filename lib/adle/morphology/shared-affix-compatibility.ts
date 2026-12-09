@@ -1,8 +1,15 @@
+import { canonicalAtionActivityMeaning } from "./ation-activity-presentation";
+import { canonicalOusActivityMeaning } from "./ous-activity-presentation";
+import { canonicalLyActivityMeaning } from "./ly-activity-presentation";
+import { canonicalItyActivityMeaning } from "./ity-activity-presentation";
+import { canonicalAlActivityMeaning } from "./al-activity-presentation";
 import {
   canonicalSnapshotJson,
   fingerprintSnapshotValue,
 } from "../composable-lesson/canonical-fingerprint";
 import { createHash } from "node:crypto";
+import { canonicalFulLessActivityMeaning } from "./ful-less-activity-presentation";
+import { canonicalMentActivityMeaning } from "./ment-activity-presentation";
 import type { LearningItemFact } from "../learning-items";
 import {
   DYNAMIC_AFFIX_WORD_LAB_CONTENT_VERSION,
@@ -329,6 +336,7 @@ export function normaliseDynamicAffixSelection(
       profile: {
         profileVersion: SHARED_AFFIX_PROFILE_VERSION,
         profileKey: selection.profile.microSkillKey,
+        ...(selection.profile.preservedLegacyRuntime ? {preservedLegacyRuntime:true} : {}),
         position: mapping.position,
         forms: mapping.forms,
         header: {
@@ -469,6 +477,7 @@ export function adaptSharedAffixLessonToDynamicAffixV3(
           semanticBaseText: word.semanticBaseText,
           semanticBaseKind: word.semanticBaseKind,
           teachingBaseText: word.teachingSurfaceText,
+          ...("curriculumVersion" in lesson.introduction && lesson.introduction.curriculumVersion ? { canonicalWordSum: word.morphology.parts.map(part => part.sourceText).join(" + ") + " → " + word.displayWord } : {}),
           affixText: word.affixForm,
           affixLabel: word.affixLabel,
           source: word.role === "authentic_target" ? "authentic" : "transfer",
@@ -480,6 +489,16 @@ export function adaptSharedAffixLessonToDynamicAffixV3(
           paragraphs: [...lesson.introduction.paragraphs],
           spellingRules: [...lesson.introduction.spellingRules],
           examples: lesson.introduction.examples.map((example) => ({ ...example })),
+          ...(lesson.introduction.spellingReferences ? { spellingReferences: lesson.introduction.spellingReferences.map(reference => ({ ...reference })) } : {}),
+          ...(lesson.introduction.ruleExamples ? { ruleExamples: lesson.introduction.ruleExamples.map(example => ({ ...example })) } : {}),
+          ...(lesson.introduction.discoveryTitle ? { discoveryTitle: lesson.introduction.discoveryTitle } : {}),
+          ...(lesson.introduction.discoveryMeaningFocus ? { discoveryMeaningFocus: lesson.introduction.discoveryMeaningFocus } : {}),
+          ...(lesson.introduction.discoveryClosing ? { discoveryClosing: [...lesson.introduction.discoveryClosing] } : {}),
+          ...(lesson.introduction.ruleGroups ? { ruleGroups: lesson.introduction.ruleGroups.map(group => ({ ...group,
+            paragraphs: [...group.paragraphs], examples: group.examples.map(example => ({ ...example })),
+            ...(group.afterParagraphs ? { afterParagraphs: [...group.afterParagraphs] } : {}) })) } : {}),
+          ...(lesson.introduction.ruleClosing ? { ruleClosing: [...lesson.introduction.ruleClosing] } : {}),
+          ...(lesson.introduction.curriculumVersion ? { curriculumVersion: lesson.introduction.curriculumVersion } : {}),
           ...(lesson.introduction.meaningStatement ? { meaningStatement: lesson.introduction.meaningStatement } : {}),
         },
         discovery: lesson.words.map((word) => ({
@@ -490,6 +509,19 @@ export function adaptSharedAffixLessonToDynamicAffixV3(
           derivedMeaning: word.derivedMeaning,
           distractorMeaning: word.baseMeaning,
           affixLabel: word.affixLabel,
+          ...(lesson.taxonomy.microSkillKey === "D4_MOR_SUFFIXES_ATION" && lesson.introduction.kind === "affix_v3" && lesson.introduction.discoveryMeaningFocus === "ation_canonical_suffix" ? { teachingMeaning: canonicalAtionActivityMeaning(word) ?? word.derivedMeaning } : lesson.taxonomy.microSkillKey === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && lesson.introduction.kind === "affix_v3" && lesson.introduction.discoveryMeaningFocus === "ous_canonical_suffix"
+            ? { teachingMeaning: canonicalOusActivityMeaning(word) ?? word.derivedMeaning }
+            : lesson.taxonomy.microSkillKey === "D4_MOR_SUFFIXES_LY_ALLY" && lesson.introduction.kind === "affix_v3" && lesson.introduction.discoveryMeaningFocus === "ly_canonical_suffix"
+            ? { teachingMeaning: canonicalLyActivityMeaning(word) ?? word.derivedMeaning }
+            : lesson.taxonomy.microSkillKey === "D4_MOR_SUFFIXES_ITY" && lesson.introduction.kind === "affix_v3" && lesson.introduction.discoveryMeaningFocus === "ity_canonical_suffix"
+            ? { teachingMeaning: canonicalItyActivityMeaning(word) ?? word.derivedMeaning }
+            : lesson.taxonomy.microSkillKey === "D4_MOR_SUFFIXES_AL" && lesson.introduction.kind === "affix_v3" && lesson.introduction.discoveryMeaningFocus === "al_canonical_suffix"
+            ? { teachingMeaning: canonicalAlActivityMeaning(word) ?? word.derivedMeaning }
+            : lesson.taxonomy.microSkillKey === "D4_MOR_SUFFIXES_MENT" && lesson.introduction.kind === "affix_v3"
+            && lesson.introduction.discoveryMeaningFocus === "ment_canonical_suffix"
+            ? { teachingMeaning: canonicalMentActivityMeaning(word) ?? word.derivedMeaning }
+            : lesson.taxonomy.microSkillKey === "D4_MOR_SUFFIXES_FUL_LESS" && lesson.introduction.kind === "affix_v3" && lesson.introduction.discoveryMeaningFocus === "ful_less_canonical_suffix"
+              ? { teachingMeaning: canonicalFulLessActivityMeaning(word) ?? word.derivedMeaning } : {}),
         })),
         meaningBins: lesson.meaningGroups.map((group) => ({ ...group })),
         guided: {

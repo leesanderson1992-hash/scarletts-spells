@@ -1,0 +1,11 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- disposable approved source facts for the real staging importer. */
+const assert=require('node:assert/strict');
+exports.prepare=async({skill,family,importReviewedMultiSenseCsv})=>{
+ const adjective=['D4_MOR_SUFFIXES_LY_ALLY','D4_MOR_SUFFIXES_ITY'].includes(skill),person=skill==='D4_MOR_SUFFIXES_CIAN_PEOPLE';
+ const base='wash', surfaceBase=base;
+ const bundles=[['re','re'],['pre','re'],['un','re'],['mis','re']].map(prefixes=>{
+  let start=0;const parts=prefixes.map((text,i)=>{const p={id:'prefix'+i,kind:'prefix',sourceText:text,surfaceText:text,gloss:({re:'again or back',pre:'before',un:'not',mis:'wrongly or badly'})[text],displayRange:{start,end:start+text.length}};start+=text.length;return p;});parts.push({id:'base',kind:'base',sourceText:base,surfaceText:surfaceBase,gloss:'To clean something with water.',displayRange:{start,end:start+surfaceBase.length}});const word=prefixes.join('')+surfaceBase;
+  return {wordId:'',displayWord:word,sourceSenseReviewedAt:'',senseSet:{senses:[{id:'fixture-base',definition:adjective?'Suitable for this disposable synthetic fixture.':person?'A disposable synthetic field of study.':'To perform this disposable synthetic fixture action.',partOfSpeech:adjective?'adjective':person?'noun':'verb',pronunciationId:'uk',dictationSentence:'We tested '+word+' today.',dictationTargetTokenIndex:2}],pronunciations:[{id:'uk',ipa:'/test/',spokenSyllableCount:3,stressPattern:'unstressed-unstressed-primary'}]},analyses:[{senseId:'fixture-base',parts,joins:parts.slice(1).map((p,i)=>({afterPartId:parts[i].id,beforePartId:p.id,joinType:'none'})),transformations:[],wordSum:parts.map(p=>p.sourceText).join(' + ')+' → '+word,familyKey:family,componentPartId:'base',relationshipKind:'derived',requestedSkillKeys:[]}]};
+ });
+ const csv=require('../../../lib/teaching-dictionary-manager/multi-sense-csv').renderMultiSenseCsvBundles(bundles);const form=new FormData();form.set('multi_sense_csv',new File([csv],'disposable-source-facts.csv'));const result=await importReviewedMultiSenseCsv({},form);assert(!result.error&&!result.issues?.length,JSON.stringify(result));assert.equal(result.words,4);return bundles;
+};

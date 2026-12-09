@@ -14,7 +14,7 @@ export const TEACHING_DICTIONARY_EVIDENCE_TAG = "teaching-dictionary-evidence";
 /** The manager must display and reuse the same reviewed releases as the writing engine. */
 export async function loadTeachingDictionaryEvidenceAuthority(client: SupabaseClient, environment: AdleRouteActivationEnvironment) {
   const explicitReviewedAssociations = loadPublishedWritingAssociations(client, environment);
-  return loadCanonicalWordSkillRelationshipAuthority({ client, environmentKey: environment, explicitReviewedAssociations });
+  return loadCanonicalWordSkillRelationshipAuthority({ client, environmentKey: environment, suffixProjection: "authoring", explicitReviewedAssociations });
 }
 
 /** Bulk assignment still uses the governed interpreter for the chosen skill. */
@@ -23,7 +23,7 @@ export async function loadTeachingDictionaryEvidenceAuthorityForSkill(
 ) {
   const explicitReviewedAssociations = loadPublishedWritingAssociations(client, environment);
   const authority = await loadCanonicalWordSkillRelationshipAuthority({
-    client, environmentKey: environment, explicitReviewedAssociations, microSkillKey,
+    client, environmentKey: environment, suffixProjection: "authoring", explicitReviewedAssociations, microSkillKey,
   });
   return authority.relationships.filter(row => row.microSkillKey === microSkillKey);
 }
@@ -32,7 +32,7 @@ export async function loadTeachingDictionaryEvidenceAuthorityForSkill(
  * transferring the complete relationship and review history on each visit. */
 export async function loadTeachingDictionaryEvidenceAuthorityForWord(client: SupabaseClient, environment: AdleRouteActivationEnvironment, canonicalWordId: string) {
   const explicitReviewedAssociations = loadPublishedWritingAssociations(client, environment, canonicalWordId);
-  return loadCanonicalWordSkillRelationshipAuthority({ client, environmentKey: environment, explicitReviewedAssociations, canonicalWordId });
+  return loadCanonicalWordSkillRelationshipAuthority({ client, environmentKey: environment, suffixProjection: "authoring", explicitReviewedAssociations, canonicalWordId });
 }
 
 /** Route/skill admin read: resolve a bounded set of identities in one governed
@@ -42,7 +42,7 @@ export async function loadTeachingDictionaryEvidenceAuthorityForWords(
   microSkillKey?: string,
 ) {
   const explicitReviewedAssociations = loadPublishedWritingAssociations(client, environment, canonicalWordIds);
-  return loadCanonicalWordSkillRelationshipAuthority({ client, environmentKey: environment, explicitReviewedAssociations, canonicalWordIds, microSkillKey });
+  return loadCanonicalWordSkillRelationshipAuthority({ client, environmentKey: environment, suffixProjection: "authoring", explicitReviewedAssociations, canonicalWordIds, microSkillKey });
 }
 
 /** Share a word's governed read between the detail render and its readiness

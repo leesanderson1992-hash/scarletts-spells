@@ -1,3 +1,4 @@
+import { suffixRuntimeSkillForNewWork } from "./suffix-curriculum";
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -123,14 +124,15 @@ async function existingProfileKey(
 export async function previewDynamicAffixAssignment(
   params: PreviewParams,
 ): Promise<DynamicAffixAssignmentPreview> {
+  const requiredProfileKey = params.requiredProfileKey ? suffixRuntimeSkillForNewWork(params.requiredProfileKey) : undefined;
   const loaded = await loadDynamicSuffixProfiles(params.serviceClient, params.childId, {
     dictationSeed: `${params.childId}:${params.planDate ?? new Date().toISOString().slice(0,10)}`,
     allowStagingProfiles: params.allowStagingProfiles,
-    microSkillKeys: params.requiredProfileKey ? [params.requiredProfileKey] : undefined,
+    microSkillKeys: requiredProfileKey ? [requiredProfileKey] : undefined,
     includeDerivedItyCandidates: process.env.ADLE_ITY_DERIVED_SELECTION_MODE === "enabled",
   });
   if (process.env.ADLE_ITY_DERIVED_SELECTION_MODE === "shadow"
-    && (!params.requiredProfileKey || params.requiredProfileKey === "D4_MOR_SUFFIXES_ITY")) {
+    && (!requiredProfileKey || requiredProfileKey === "D4_MOR_SUFFIXES_ITY")) {
     const profile = loaded.profiles.find((entry) => entry.microSkillKey === "D4_MOR_SUFFIXES_ITY");
     if (profile) {
       const audit = await auditDerivedItyCandidates(params.serviceClient, profile);
@@ -150,14 +152,14 @@ export async function previewDynamicAffixAssignment(
     }
   }
   emitCandidateReadinessDiagnostics(loaded.diagnostics, params.purpose);
-  const selectable = params.requiredProfileKey
+  const selectable = requiredProfileKey
     ? {
-        profiles: loaded.profiles.filter((profile) => profile.microSkillKey === params.requiredProfileKey),
-        learningItems: loaded.learningItems.filter((item) => item.microSkillKey === params.requiredProfileKey),
+        profiles: loaded.profiles.filter((profile) => profile.microSkillKey === requiredProfileKey),
+        learningItems: loaded.learningItems.filter((item) => item.microSkillKey === requiredProfileKey),
       }
     : loaded;
   const selection = selectDynamicAffixWordLab(selectable);
-  const fallbackProfileKey = params.requiredProfileKey ?? "dynamic_selector";
+  const fallbackProfileKey = requiredProfileKey ?? "dynamic_selector";
   if (!selection) {
     return {
       status: "not_ready",
@@ -189,7 +191,7 @@ export async function previewDynamicAffixAssignment(
 export async function prepareDynamicAffixAssignment(
   params: WriterParams,
 ): Promise<PreparedDynamicAffixAssignment> {
-  const profileKey = params.requiredProfileKey ?? "dynamic_selector";
+  const profileKey = params.requiredProfileKey ? suffixRuntimeSkillForNewWork(params.requiredProfileKey) : "dynamic_selector";
   if (!ISO_DATE_ONLY.test(params.planDate)) {
     return {
       status: "not_ready",
@@ -210,7 +212,7 @@ export async function prepareDynamicAffixAssignment(
   if (existingId && existingId !== params.r6AppendAssignmentId) {
     const existingProfile = await existingProfileKey(params.serviceClient, existingId);
     return {
-      status: !params.requiredProfileKey || existingProfile === params.requiredProfileKey
+      status: !params.requiredProfileKey || existingProfile !== null && suffixRuntimeSkillForNewWork(existingProfile) === profileKey
         ? "existing"
         : "conflict",
       profileKey,
@@ -218,7 +220,7 @@ export async function prepareDynamicAffixAssignment(
       assignmentId: existingId,
       existingProfileKey: existingProfile,
       itemCount: null,
-      reason: !params.requiredProfileKey || existingProfile === params.requiredProfileKey
+      reason: !params.requiredProfileKey || existingProfile !== null && suffixRuntimeSkillForNewWork(existingProfile) === profileKey
         ? null
         : "date_has_another_adle_assignment",
     };

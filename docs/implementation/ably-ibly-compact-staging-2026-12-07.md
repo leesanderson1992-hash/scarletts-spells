@@ -1,0 +1,70 @@
+# ABLY/IBLY compact staging review
+
+Owner authorised this lesson after the stacked ABLE/IBLE refinement and will approve both in the actual lessons. Staging only; Production bulk word review and deployment remain separate.
+
+Page 2 uses four compact base → adjective → adverb cards: comfort, predict, access, sense. Page 3 has two stacked rule boxes, with enjoy/rely and access/reverse chains. The ordinary “What is a suffix?” page stays intact. The prerequisite remains ABLE_IBLE; no key rename or learner-record migration is needed for this existing skill. Existing skill levelling remains unchanged.
+
+Meaning choices use the exact selected canonical word definition, following the owner's latest instruction. Meet words and Build start from the full adjective and show adjective + ly → adverb with e changing to y. Build offers -ably/-ibly spelling endings; Cleaver and Cover share that ending split. The original true parts and family remain in the frozen snapshot. Little ADIE is removed from these activities.
+
+Scoped staging/Production read-only audit found no active native ABLY words and no modern reviewed analyses for the seven supplied adverbs. The preparation creates staging review proposals for them and reverse/reversible, copies the existing approved predict/predictable source facts with staging ID reconciliation, and retains the other five reviewed adjectives exactly. Adverb analysis retains the adjective's original root/base family and original internal parts, adding canonical ly; suffix surface changes reproduce spelling. A bounded candidate fix admits ABLY transfers through an existing bound-root family while retaining root-support exclusion and required family links. Predictably is the regression case; its dict family is preserved.
+
+Focused ABLY/ABLE/OUS real-adapter regressions, typecheck and lint passed. A real staging SQL transaction with mocked Next/admin hooks accepted all seven workbook rows, resolved families, published through the existing publisher and loaded exactly seven native IDs with all four discovery and four rule examples. The first proof rolled back. The following applied run and browser proof will be recorded below. This is not browser upload/Publish evidence, nor a claim that the workbook creates raw new words (the fixture creates them first).
+
+Primary teaching reference: [DfE English Appendix 1, printed page 19](https://assets.publishing.service.gov.uk/media/5a7ccc06ed915d63cc65ce61/English_Appendix_1_-_Spelling.pdf). Pronunciation proposals checked against British dictionary sources, with the careful four-syllable comfortably variant supported by [Collins](https://www.collinsdictionary.com/dictionary/english/comfortably). No new sound recordings requested.
+
+Private scoped helpers/evidence: .tmp/ably-compact-20261207/ and outputs/ably-compact-20261207/. These contain staging fixture details and must not be blindly rerun against Production.
+
+## Applied staging evidence and access interruption
+
+Source **b06610123896c7b2c846f88794e18eb2ace97add**, READY Preview **dpl_C3fGDcwuSF5xaWu4BnfKLVg22aa1**, https://scarletts-spells-o5h5lrhoh-leesanderson1992-hashs-projects.vercel.app . Next ID **b06610123896c7b2c846f88794e0a890**, staging qkp, shared_authoritative compiler, AI hold enabled. Build passed; no Production alias/environment changes.
+
+The applied seven-word workbook/Publish run committed successfully. A subsequent unchanged import returned seven already-approved, zero issues/family tasks, and released status; its native pool remained all seven IDs. That second transaction rolled back. The initial unchanged-proof helper expected ready_to_launch instead of released and failed its assertion; correcting that test expectation produced the passing receipt without any application change.
+
+Authenticated HTTP blank/prefilled workbook, Active export and lesson preview returned 200. Active export exactly equals all seven native selectable IDs. The approved OUS audio bytes and credits still match. Every published word was run through shared_authoritative compilation and actual Build/Cleaver/Cover adapters, preserving canonical meanings, full adjective source and immutable facts.
+
+A separate disposable SQL-transaction fixture exercised the authenticated real Finish server action, retry and completed reload with mocked Next/admin hooks: 16 events, no duplicate events and unchanged snapshot; rolled back. **This is server-function proof, not browser Finish evidence.**
+
+Fresh browser-QA child **2455d0bb-6db1-40a9-9079-419e941c3685**, assignment **288d251e-f3cf-4d13-8ded-f232952f197b**; owner child **c8c538da-cdb3-4067-8054-c5fa94553e26**, assignment **b8dec853-6f05-479a-845e-237ae48f3eea**; both dated 2026-12-07. Owner words: comfortably/accessibly/predictably/sensibly. QA: accessibly/comfortably/reversibly/reliably. Synthetic session orchestration was inserted only for each owned fixture; no rollout settings changed. Nine captured prior/new snapshot hashes and all attempt counts remain unchanged, including the existing in-progress ABLE owner assignment.
+
+Browser access interrupted before ABLY sign-in: existing Chrome tab handles return Debugger unattached; native Chrome returns cgWindowNotFound. A fresh tab **548539588** successfully renders the new Preview's Parent login, proving the deployment is reachable, but cannot access the existing signed-in tabs or native credential-entry workflow. It is marked Handoff. The owner was asked to wake/unlock the Mac and leave Chrome open. No auth/guard weakening or hidden browser-state injection was attempted. Existing owner tabs/progress were preserved.
+
+Resume the same QA assignment after browser access returns, sign in through the ordinary staging login, inspect page 2 above-fold/three-step cards and both stacked rules, complete all activities and the named Finish, reload/reopen and run the verifier. Then open the separate unanswered owner ABLY assignment and retain the existing ABLE assignment. Both actual-lesson approvals remain pending. The runtime error/fatal scan for this deployment 23:26:00–23:28:44 UTC returned no logs; that window covers HTTP checks, not a browser learner journey.
+
+Owner ABLY review route: https://scarletts-spells-o5h5lrhoh-leesanderson1992-hashs-projects.vercel.app/learn/week/adle?child=c8c538da-cdb3-4067-8054-c5fa94553e26&mode=child&adleDate=2026-12-07 . This route has **not** been left signed in yet.
+
+| Skill | Workbook / Publish | Canonical readers | Finish / retry | Remaining |
+| --- | --- | --- | --- | --- |
+| ABLE_IBLE | 24 active; unchanged by ABLY work | Existing verified target/practice/example facts | Stacked-layout Chrome proof complete; late-save observation documented separately | Joint owner review |
+| ABLY_IBLY | 7 accepted/published; unchanged reimport; exact export/native equality | Seven actual words; four intro and four rule examples; adjective source/true morphology retained | Authenticated transactional action/retry/reload passed; browser proof pending | Restore required browser access, named Finish/reload/verifier, signed-in owner review |
+
+Production bulk vocabulary review, genuinely new workbook-word creation flow and broader admin partial-save/resume/family-resolution coverage remain tracked in the original rollout matrix. This lesson-specific slice does not claim those complete or authorise Production deployment.
+
+## Browser validation repair — 8 December
+
+Browser access returned and normal staging sign-in succeeded. The actual learner entry exposed ADLE_ACTIVITY_INVALID_PAYLOAD before page 1. The canonical activity host validates the whole sequence; its DefinitionWordBuilder validator required a nonempty appended ending even for a valid whole-word spelling replacement. ABLY deliberately models comfortable → comfortably as a transformed full word with no appended tail. The guard now permits an empty string for that tail while still requiring nonempty source/stem/result/explanation and exact result = stem + ending. A real binding regression accepts the valid transformation and rejects an inconsistent result. ABLE/OUS adapter regressions pass. This is one bounded rendering-contract defect; the existing immutable lesson facts and assignments are retained. Resume the same disposable QA from page 1 on the repaired exact-SHA Preview and complete named Finish/reload/verifier before reporting review ready.
+
+The first repaired browser run completed all activities, named Finish and completed reflection reload/reopen. It recorded exactly 6 guided + 4 production + 4 correct dictation events, immutable hashes and no duplicate attempts. However, log inspection found repeated checkpoint state conflicts after the Build-word-2 reload; the server checkpoint remained at Build 2 while final Finish still saved the complete result. This is not a clean durable-save proof. The checkpoint version race has a separate bounded fix: when the existing authority-checking RPC rejects a stale dynamic_affix_v3 version, acknowledge only an identical currently stored payload with matching adapter/schema/fingerprint and no completed timestamp. Changed stale progress still fails; no newer state is overwritten. A real staging SQL rollback proof exercised the authenticated action: initial save, identical stale replay, rejected changed stale save, accepted subsequent save with the acknowledged version, and rejected completed-assignment save. Pure replay regression, typecheck and lint passed. Repeat the fresh full browser proof on the next exact-SHA Preview, including a post-reload server-checkpoint check.
+
+## Final verified review — 8 December 2026
+
+Final tested source **4a64ea330d7a6c974b3a9198e194800e4d991975**, READY staging Preview **dpl_9S1SVLGAr6w5hWNVp3YnGaTjseby**, https://scarletts-spells-bwyargroz-leesanderson1992-hashs-projects.vercel.app . Next ID **4a64ea330d7a6c974b3a9198e19ef166**; qkp staging, shared_authoritative mode, AI hold enabled. The preceding rendering-contract build was 81780e53/dpl_HcC5EVe4173pU491tFDp2Zn6KEne; its incomplete background-save proof is superseded here.
+
+Fresh synthetic QA child **a0e1bf38-38a4-453d-ad50-95febff62c4c**, assignment **1fcf7037-3f5b-43d9-9762-bb6c51a1f9a5**, dated 2026-12-08, immutable snapshot hash **a5e4e1930dac5c0c183a97711fa1b238**. Actual Chrome completed every meaning choice, both Cleaver boundaries, all four full-adjective Build words, all four Cover recalls, all four known synthetic dictation sentences, reflection and the named Finish. Reload at Build word 2 restored the correct step. A scoped server query then confirmed the checkpoint advanced to controlled/Cover at version 22, and to reflection at version 38 before Finish; thus this proof covers server persistence after reload, not only local browser storage. Finish completed at **08:08:50.376 UTC**. Reload and original dated-route reopen preserved the completed reflection.
+
+Verifier: exactly **6 guided + 4 production + 4 dictation events**, all four dictation targets correct, completed status, no duplicates, checkpoint version 38, all ten captured snapshot hashes unchanged. No audible assessment or real-learner proof is claimed. Authenticated HTTP blank/prefilled workbook, lesson preview and pool export pass on the final deployment, with exactly seven exported/native selectable IDs. Approved OUS audio hashes and credits remain unchanged. Typecheck, lint, ABLY/ABLE/OUS and replay regressions passed; both exact-SHA Preview builds passed.
+
+Visual check at a 1418×572 browser viewport showed all four chain cards above the fold (bottom 463px); page 3 retains the themed stacked rule boxes. Meet words uses full adjective + ly. The existing ordinary suffix introduction stays intact. No shared approved source adjective facts, assignments or learner history were rewritten by either defect repair.
+
+The final deployment had **no error/fatal entries during the QA window through Finish at 08:08:50 UTC**. One state-conflict log at 08:09:18 occurred after the QA assignment was completed, while opening the separate owner review alongside its existing in-progress tab. The QA checkpoint’s completed-authority guard cannot produce a state-conflict at that point. The duplicate newly opened owner tab was closed; the pre-existing owner review tab **548539607** was preserved/marked Deliverable. Its entered work was not altered. Do not claim the entire broader log window is error-free or bypass multi-tab concurrency guards.
+
+The owner’s ABLY assignment **b8dec853-6f05-479a-845e-237ae48f3eea** is now actively being reviewed (dictation when observed), so it is no longer an untouched review fixture. Its snapshot is still **a328ef7c552961ae905aeef07cd6a9f0**. Do not reset it or expose its input. Existing ABLE owner progress is also preserved. Temporary QA tabs and private native sign-in documents/files were closed/removed. Checkout left clean after this evidence commit.
+
+Use the final verified review URL when continuing on the repaired build:
+https://scarletts-spells-bwyargroz-leesanderson1992-hashs-projects.vercel.app/learn/week/adle?child=c8c538da-cdb3-4067-8054-c5fa94553e26&mode=child&adleDate=2026-12-07
+
+| Skill | Canonical coverage | Workbook / Publish | Browser Finish / resume | Remaining |
+| --- | --- | --- | --- | --- |
+| ABLE_IBLE | 24 native words, approved examples | Previously verified; preserved | Stacked lesson proof previously complete | Owner actual-lesson approval |
+| ABLY_IBLY | 7 native words; 4 discovery + 4 rule examples; frozen full adjective meanings/true parts/families | Applied Publish, unchanged import, exact Active/native equality | Final Chrome Finish/reload/reopen + post-reload server checkpoints + DB verifier complete | Owner actual-lesson approval |
+
+Private evidence: outputs/ably-compact-20261208/ and the prior 20261207 directory. Preparation, publication, replay SQL and server-function receipts use real staging DB/functions under mocked Next/admin hooks; actual Chrome evidence is separately described above. Production release, bulk Production word review and the remaining unreviewed curriculum skills remain outstanding.

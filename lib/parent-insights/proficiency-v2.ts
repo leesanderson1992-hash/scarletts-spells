@@ -1,3 +1,4 @@
+import { suffixSkillForNewWork, suffixCurriculumEnabled, SUFFIX_SKILL_SUCCESSORS } from "@/lib/adle/morphology/suffix-curriculum";
 import "server-only";
 /* eslint-disable @typescript-eslint/no-explicit-any -- governed tables precede generated types */
 
@@ -121,7 +122,8 @@ export async function loadParentV2Dashboard(childId: string, asOf: string): Prom
   const baseWordMergeEnabled = process.env.ADLE_BASE_WORD_MERGE_ENABLED === "true";
   const groupAuthority = deriveV2WordGroups({ words: activeWords.map((word) => ({ id: word.id, normalisedWord: word.normalised_word })),
     canonicalFamilies, canonicalMembers,
-    legacyFamilies: baseWordMergeEnabled ? legacyFamilies.map((row) => ({ ...row, micro_skill_key: baseWordSkillForNewWork(row.micro_skill_key) })) : legacyFamilies,
+    legacyFamilies: legacyFamilies.map(row => ({ ...row,
+      micro_skill_key: suffixSkillForNewWork(baseWordMergeEnabled ? baseWordSkillForNewWork(row.micro_skill_key) : row.micro_skill_key) })),
     compoundFacts, morphology });
   const wordById = new Map(activeWords.map((word) => [word.id as string, word]));
   const eventById = new Map(projection.events.map((event) => [event.eventId, event]));
@@ -148,6 +150,7 @@ export async function loadParentV2Dashboard(childId: string, asOf: string): Prom
     projectionsBySkill.set(item.microSkillKey, [...(projectionsBySkill.get(item.microSkillKey) ?? []), item]);
   }
   const skills: ParentV2Skill[] = catalog.filter((row) => row.is_active &&
+    (!suffixCurriculumEnabled() || !SUFFIX_SKILL_SUCCESSORS[row.micro_skill_key]) &&
     (!baseWordMergeEnabled || !RETIRING_BASE_WORD_SKILLS.some((key) => key === row.micro_skill_key))).map((row) => {
     const key = String(row.micro_skill_key);
     const familyKey = String(row.skill_family_key ?? "other");

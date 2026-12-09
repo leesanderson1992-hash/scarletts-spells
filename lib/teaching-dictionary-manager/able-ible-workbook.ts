@@ -1,3 +1,4 @@
+import { suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { DYNAMIC_SUFFIX_PROFILE_KEYS } from "@/lib/adle/morphology/dynamic-suffix-profile-keys";
 import { ingReviewEnvironment } from "./ing-staging-scope";
 
@@ -22,6 +23,8 @@ export function suffixReviewTitle(skill: string) {
   if (!isSuffixReviewSkill(skill)) return "";
   if (skill === ABLE_IBLE_SKILL) return "-able/-ible";
   if (skill === FUL_LESS_SKILL) return "-ful/-less";
+  const definition = suffixCurriculumDefinition(skill);
+  if (definition) return definition.label;
   return `-${skill.slice("D4_MOR_SUFFIXES_".length).toLowerCase()}`;
 }
 

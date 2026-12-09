@@ -1,3 +1,7 @@
+import { mergeSuffixAuthorityInputs } from "@/lib/adle/word-skill-relationships/suffix-skill-merge";
+import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
+import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
+import { suffixSkillForNewWork, suffixSkillReadKeys } from "@/lib/adle/morphology/suffix-curriculum";
 import "server-only";
 import {loadGreekRootLessonBulkReview} from "./greek-root-lesson-bulk-review";
 import {GREEK_ROOT_REVIEW_SKILL} from "./greek-root-lesson-review";
@@ -71,6 +75,7 @@ export async function saveBulkSkillApprovalsAsActor(input: {
     || !Array.isArray(input.clearWordIds) || !Array.isArray(input.deassignWordIds)) {
     return failed("Select between 1 and 100 distinct words.");
   }
+  input = { ...input, microSkillKey: suffixSkillForNewWork(input.microSkillKey) };
   let { applyWordIds, senseIds } = input;
   const { excludeWordIds, clearWordIds, deassignWordIds } = input;
   const queued: BulkApprovalResult["blocked"] = [];
@@ -210,21 +215,23 @@ export async function saveBulkSkillApprovalsAsActor(input: {
     const [existing, decisions] = await Promise.all([
       loadPublishedWritingAssociations(db, environment, scopedIds),
       db.from("teaching_dictionary_pair_latest_decisions")
-        .select("canonical_word_id,action").eq("environment_key", environment)
-        .eq("micro_skill_key", input.microSkillKey).in("canonical_word_id", allIds),
+        .select("id,canonical_word_id,micro_skill_key,action,sequence_number").eq("environment_key", environment)
+        .in("micro_skill_key", suffixSkillReadKeys(input.microSkillKey)).in("canonical_word_id", allIds),
     ]);
     const effective = new Set<string>();
     if (deassignWordIds.length || excludeWordIds.length) {
       const current = await loadCanonicalWordSkillRelationshipAuthority({
-        client: db, environmentKey: environment, explicitReviewedAssociations: existing, canonicalWordIds: scopedIds,
+        client: db, environmentKey: environment, suffixProjection: "authoring", explicitReviewedAssociations: existing, canonicalWordIds: scopedIds,
       });
       for (const row of current.relationships)
         if (row.microSkillKey === input.microSkillKey) effective.add(row.canonicalWordId);
     }
     if (deassignWordIds.some(id => !effective.has(id))) return failed("A selected word is no longer assigned. Reload and retry.");
     if (decisions.error) return failed("Could not check saved de-assignments. Please retry.");
-    const suppressed = new Set((decisions.data ?? []).filter((row) => row.action === "deassign")
-      .map((row) => row.canonical_word_id));
+    const suppressed = new Set(mergeSuffixAuthorityInputs([], (decisions.data ?? []).map(row => ({
+      id: row.id, canonicalWordId: row.canonical_word_id, microSkillKey: row.micro_skill_key,
+      action: row.action as "deassign" | "restore", sequenceNumber: row.sequence_number,
+    }))).decisions.filter(row => row.action === "deassign").map(row => row.canonicalWordId));
     if (input.allowReassignment === false && applyWordIds.some(id => suppressed.has(id)))
       return failed("This word was de-assigned from this lesson. Explicitly assign it again before publishing.");
     let restoreIds = input.allowReassignment === false ? [] : applyWordIds.filter((id) => suppressed.has(id));
@@ -258,7 +265,7 @@ export async function saveBulkSkillApprovalsAsActor(input: {
       });
       if (previewAssociations.length !== newIds.length) return failed("Could not verify the approval batch. No words were approved.");
       const previewFor = (associations: typeof previewAssociations) => loadCanonicalWordSkillRelationshipAuthority({
-        client: db, environmentKey: environment,
+        client: db, environmentKey: environment, suffixProjection: "authoring",
         explicitReviewedAssociations: [...existing, ...associations], canonicalWordIds: scopedIds,
         ignorePairDecisionsFor: restoreIds.map((id) => ({ canonicalWordId: id, microSkillKey: input.microSkillKey })),
       });
@@ -313,16 +320,18 @@ export async function saveBulkSkillApprovalsAsActor(input: {
       const excluded: string[] = [];
       for (let start = 0; ; start += 500) {
         const page = await db.from("teaching_dictionary_bulk_review_exclusions")
-          .select("canonical_word_id").eq("environment_key", environment).eq("micro_skill_key", input.microSkillKey)
+          .select("canonical_word_id").eq("environment_key", environment).in("micro_skill_key", suffixSkillReadKeys(input.microSkillKey))
           .order("canonical_word_id").range(start, start + 499);
         if (page.error) throw page.error;
         excluded.push(...(page.data ?? []).map((row) => row.canonical_word_id));
         if ((page.data?.length ?? 0) < 500) break;
       }
+      const vetoes = await loadCurrentPairDeassignments({ client: db, environmentKey: environment,
+        pairs: excluded.map(canonicalWordId => ({ canonicalWordId, microSkillKey: input.microSkillKey })) });
       return { ...summary,
         assigned: managerAssignedPairs(saved.relationships).filter((pair) => pair.microSkillKey === input.microSkillKey)
           .map((pair) => ({ id: pair.wordId, removable: pair.removable })),
-        excluded };
+        excluded: [...new Set(excluded)].filter(id => vetoes.has(canonicalPairKey(id, input.microSkillKey))) };
     } catch {
       return { ...summary, assigned: [], excluded: [], readbackRequired: true };
     }

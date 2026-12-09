@@ -1,6 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { TeachingSoundButton } from "@/components/adle/activities/shared/teaching-sound-button";
+import type { TeachingSoundKey } from "@/lib/adle/teaching-sounds";
+import type { SuffixChoiceCard } from "@/lib/adle/morphology/suffix-choice-cards";
 import { PrefixShapeShifters } from "@/components/adle/morphology/prefix-shape-shifters";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HomophoneCheatPage, HomophoneConceptPage, HomophoneMeetWordsPage, HomophonePairPage, HomophoneStandardIntroPage,
@@ -16,6 +19,8 @@ export interface TeachingPageSection {
   tone?: "standard" | "gold";
   paragraphs: readonly string[];
   examples?: readonly TeachingPageExample[];
+  comparison?: { columns: readonly string[]; rows: readonly (readonly string[])[] };
+  afterParagraphs?: readonly string[];
 }
 
 export type WeakVowelSecretTipBlock =
@@ -30,6 +35,22 @@ export interface WeakVowelSecretTip {
 }
 
 export interface TeachingPageConfig {
+  titleSound?: TeachingSoundKey;
+  sectionSounds?: Readonly<Record<string, TeachingSoundKey>>;
+  suffixTeachingLayout?: "discovery" | "rules";
+  centered?: boolean;
+  comparisonSuffix?: string;
+  comparisonSuffixes?: readonly string[];
+  comparisonClueEndings?: readonly string[];
+  suffixCompact?: "discovery" | "rules";
+  suffixExplanationEmphasis?: readonly string[];
+  suffixFitAboveFold?: boolean;
+  suffixDenseIntro?: boolean;
+  suffixRulesStacked?: boolean;
+  suffixColouredRules?: boolean;
+  suffixChoiceCards?: readonly SuffixChoiceCard[];
+  suffixMeaningHeading?: string;
+  suffixExampleGroups?: Array<{ heading: string; meaning: string; examples: readonly TeachingPageExample[] }>;
   prefixShapeShifters?: boolean;
   id: string;
   type: "teaching";
@@ -122,6 +143,7 @@ export function TeachingPages(props: {
 
   useEffect(() => {
     if (previousPageIndex.current !== pageIndex) {
+      focusRef.current?.scrollTo({ top: 0 });
       focusRef.current?.closest(".word-lab-workspace")?.scrollTo({ top: 0 });
       previousPageIndex.current = pageIndex;
     }
@@ -184,17 +206,19 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
   if (page.homophoneConcept) return <HomophoneConceptPage concept={page.homophoneConcept} pageNumber={props.pageNumber} pageCount={props.pageCount} />;
   const feature = page.weakVowelFeature;
   return (
-    <article className={`grid gap-5 text-left ${feature ? "weak-vowel-teaching-page" : ""} ${page.id === "base-word-intro-v1" ? "base-word-intro-page" : ""}`} data-teaching-page-type="reading" aria-labelledby={`teaching-page-${page.id}`}>
+    <article className={`grid gap-5 text-left ${feature ? "weak-vowel-teaching-page" : ""} ${page.id === "base-word-intro-v1" ? "base-word-intro-page" : ""}`} data-teaching-page-type="reading" data-suffix-teaching={page.suffixTeachingLayout} data-suffix-centered={page.centered || undefined} data-suffix-compact={page.suffixCompact} data-suffix-fit-above-fold={page.suffixFitAboveFold || undefined} data-suffix-intro-paragraphs={page.suffixFitAboveFold ? page.paragraphs.length : undefined} data-suffix-dense-intro={page.suffixDenseIntro || undefined} data-suffix-stacked-rules={page.suffixRulesStacked || undefined} data-suffix-coloured-rules={page.suffixColouredRules || undefined} aria-labelledby={`teaching-page-${page.id}`}>
       <header className="text-center">
         <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">
           {page.eyebrow ?? "Learn"} · Page {props.pageNumber} of {props.pageCount}
         </p>
-        <h1 id={`teaching-page-${page.id}`} className="mt-2 text-3xl font-black text-white md:text-4xl">{page.title}</h1>
+        {page.titleSound ? <div className="teaching-title-with-sound"><h1 id={`teaching-page-${page.id}`} className="mt-2 text-3xl font-black text-white md:text-4xl">{page.title}</h1><TeachingSoundButton sound={page.titleSound} /></div>
+          : <h1 id={`teaching-page-${page.id}`} className="mt-2 text-3xl font-black text-white md:text-4xl">{page.title}</h1>}
         {page.subtitle ? <p className="weak-vowel-secret-subtitle mt-1 text-lg font-bold">{page.subtitle}</p> : null}
       </header>
       {page.paragraphs.length > 0 ? (
         <div className={`mx-auto grid max-w-3xl gap-3 text-center text-lg leading-8 text-cyan-50 ${page.id === "base-word-intro-v1" ? "base-word-intro-copy rounded-3xl border-2 border-pink-200 bg-fuchsia-950/70 p-5 sm:p-7" : ""}`}>
-          {page.paragraphs.map((paragraph, index) => <p key={paragraph}>{page.highlightFocusWords?.length && index === page.paragraphs.length - 1 ? <HighlightedFocusWords text={paragraph} words={page.highlightFocusWords} /> : paragraph}</p>)}
+          {page.suffixCompact === "discovery" ? <h2 className="font-bold">{page.suffixMeaningHeading ?? "What does -ment mean?"}</h2> : null}
+          {page.paragraphs.map((paragraph, index) => <p key={paragraph}>{page.highlightFocusWords?.length && index === page.paragraphs.length - 1 ? <HighlightedFocusWords text={paragraph} words={page.highlightFocusWords} /> : <ExplanationCopy text={paragraph} emphasis={page.suffixExplanationEmphasis} />}</p>)}
         </div>
       ) : null}
       {feature?.kind === "sound_contrast" ? <div className="grid gap-3">
@@ -267,18 +291,64 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
           <span className="rounded-2xl bg-emerald-100 px-4 py-3 text-xl font-black text-emerald-950">{page.model.result}</span>
         </div>
       ) : null}
-      {page.examples?.length ? <ExampleGrid examples={page.examples} /> : null}
+      {page.suffixExampleGroups ? <div className="suffix-paired-examples grid gap-3 sm:grid-cols-2">
+        {page.suffixExampleGroups.map(group => <section key={group.heading} className="grid content-start gap-2" aria-label={`${group.heading}: ${group.meaning}`}>
+          <h2 className="text-center text-xl font-black">{group.heading}</h2><p className="text-center font-semibold">{group.meaning}</p>
+          <SuffixExampleCards examples={group.examples} label={`${group.heading} examples`} />
+        </section>)}
+      </div> : null}
+      {page.examples?.length ? page.suffixTeachingLayout === "discovery" ? <div className="suffix-discovery-examples grid gap-3">
+        {page.suffixCompact === "discovery" ? <h2 className="text-center font-bold">Watch the word and meaning change</h2> : null}
+        <SuffixExampleCards examples={page.examples} emphasis={page.suffixExplanationEmphasis} />
+      </div> : <ExampleGrid examples={page.examples} /> : null}
       {page.baseWordFeature?.kind === "maths_table" ? <BaseWordMathsTable columns={page.baseWordFeature.columns} rows={page.baseWordFeature.rows} label={page.baseWordFeature.label} /> : null}
       {page.baseWordFeature?.kind === "long_word_tiles" ? <BaseWordLongWordTiles word={page.baseWordFeature.word} parts={page.baseWordFeature.parts} /> : null}
       {page.sections?.map((section, index) => (
-        <section key={section.heading ?? index} className={section.tone === "gold" ? "teaching-gold-clue grid gap-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-200 p-5 text-amber-950 shadow-[0_8px_0_rgba(180,83,9,.42)]" : "grid gap-3 rounded-3xl border border-cyan-300/30 bg-slate-950/35 p-5"}>
-          {section.heading ? <h2 className={section.tone === "gold" ? "text-xl font-black text-amber-950" : "text-xl font-black text-white"}>{section.heading}</h2> : null}
-          {section.paragraphs.map((paragraph) => <p key={paragraph} className={section.tone === "gold" ? "leading-relaxed text-amber-950" : "leading-relaxed text-cyan-50"}>{paragraph}</p>)}
+        <section key={section.heading ?? index} data-suffix-rule={page.suffixTeachingLayout === "rules" && section.heading?.startsWith("Rule ") ? index + 1 : undefined} className={section.tone === "gold" ? "teaching-gold-clue grid gap-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-200 p-5 text-amber-950 shadow-[0_8px_0_rgba(180,83,9,.42)]" : "grid gap-3 rounded-3xl border border-cyan-300/30 bg-slate-950/35 p-5"}>
+          {section.heading ? page.sectionSounds?.[section.heading]
+            ? <div className="teaching-heading-with-sound"><h2 className="text-xl font-black">{section.heading}</h2><TeachingSoundButton sound={page.sectionSounds[section.heading]} /></div>
+            : <h2 className={section.tone === "gold" ? "text-xl font-black text-amber-950" : "text-xl font-black text-white"}>{section.heading}</h2> : null}
+          {index === 0 && page.suffixChoiceCards ? <SuffixChoiceCards cards={page.suffixChoiceCards} /> : <>
+          {section.paragraphs.map((paragraph) => <p key={paragraph} className={section.tone === "gold" ? "leading-relaxed text-amber-950" : "leading-relaxed text-cyan-50"}><ExplanationCopy text={paragraph} emphasis={page.suffixExplanationEmphasis} /></p>)}
           {section.examples?.length ? <ExampleGrid examples={section.examples} /> : null}
+          {section.comparison ? <table className="w-full text-left" aria-label={section.heading}>
+            <thead><tr>{section.comparison.columns.map(column => <th key={column} scope="col" className="p-2">{column}</th>)}</tr></thead>
+            <tbody>{section.comparison.rows.map(([base, word, detail]) => {
+              let common = 0;
+              while (common < base.length && base[common] === word[common]) common++;
+              const suffix = page.comparisonSuffix ?? page.comparisonSuffixes?.find(suffix => word.endsWith(suffix));
+              if (suffix && word.endsWith(suffix)) common = word.length - suffix.length;
+              const clueEnding = section.comparison?.columns[0] === "Word family clue"
+                ? page.comparisonClueEndings?.find(ending => base.endsWith(ending)) : undefined;
+              const clueIndex = clueEnding ? base.length - clueEnding.length : -1;
+              const detailSuffix = section.comparison?.columns[2] === "-less" && page.comparisonSuffixes?.find(suffix => detail?.endsWith(suffix));
+              return <tr key={word}><td className="p-2">{clueIndex >= 0 ? <>{base.slice(0, clueIndex)}<strong>{base[clueIndex]}</strong>{base.slice(clueIndex + 1)}</> : base}</td><td className="p-2">{word.slice(0, common)}<strong>{word.slice(common)}</strong></td>{detail !== undefined ? <td className="p-2">{detailSuffix ? <>{detail.slice(0, -detailSuffix.length)}<strong>{detailSuffix}</strong></> : detail}</td> : null}</tr>;
+            })}</tbody>
+          </table> : null}
+          </>}
+          {section.afterParagraphs?.map(paragraph => <p key={paragraph}><ExplanationCopy text={paragraph} emphasis={page.suffixExplanationEmphasis} /></p>)}
         </section>
       ))}
     </article>
   );
+}
+
+function SuffixChoiceCards({ cards }: { cards: readonly SuffixChoiceCard[] }) {
+  return <div className="suffix-choice-cards" aria-label="Choose an agent suffix">
+    {cards.map(card => <div key={card.ending} className="suffix-choice-card" data-suffix-ending={card.ending}>
+      <div className="suffix-choice-label">{card.ending === "er"
+        ? <span className="suffix-popular-badge"><span aria-hidden="true">★ </span>{card.label}</span>
+        : card.label}</div>
+      <h3>{card.title}</h3>
+      <p className="suffix-choice-explanation">{card.explanation}</p>
+      <div className="suffix-choice-transformations">
+        {card.examples.map(({ base, word }) => <p key={word} className="suffix-choice-transformation">
+          <span>{base}</span><span aria-label="becomes">→</span>
+          <span>{word.slice(0, -card.ending.length)}<strong>{card.ending}</strong></span>
+        </p>)}
+      </div>
+    </div>)}
+  </div>;
 }
 
 function BaseWordMathsTable(props: { columns: readonly string[]; rows: readonly (readonly string[])[]; label?: string }) {
@@ -302,6 +372,14 @@ function BaseWordLongWordTiles(props: { word: string; parts: readonly { text: st
     </div>)}</div>
     <p className="text-sm font-bold text-cyan-100">anti- + dis- + establish + -ment + -arian + -ism</p>
   </section>;
+}
+
+function ExplanationCopy({ text, emphasis }: { text: string; emphasis?: readonly string[] }) {
+  if (!emphasis?.length) return <>{text}</>;
+  const escape = String.fromCharCode(92);
+  const phrases = emphasis.map(phrase => [...phrase].map(character => character === escape || "^$.*+?()[]{}|".includes(character) ? escape + character : character).join(""));
+  return <>{text.split(new RegExp(`(${phrases.join("|")})`, "giu")).map((part, index) =>
+    emphasis.some(phrase => phrase.toLowerCase() === part.toLowerCase()) ? <strong key={index}>{part}</strong> : <span key={index}>{part}</span>)}</>;
 }
 
 function RichCopy(props: { text: string }) {
@@ -336,6 +414,24 @@ function HighlightedFocusWords(props: { text: string; words: readonly string[] }
   }
   if (from < props.text.length) parts.push(props.text.slice(from));
   return <>{parts}</>;
+}
+
+function SuffixExampleCards(props: { examples: readonly TeachingPageExample[]; label?: string; emphasis?: readonly string[] }) {
+  return <ul className="suffix-example-cards grid gap-3" aria-label={props.label ?? "Examples"}>{props.examples.map(example => {
+    const sum = example.text.match(/^(.*?) \+ (.*?) → (.*?)$/);
+    const chain = example.text.match(/^(.*?) → (.*?) → (.*?)$/);
+    return <li key={example.text} className="suffix-example-card grid gap-3 rounded-2xl p-5">
+      <p className="flex flex-wrap items-center gap-3 text-xl font-black">{sum ? <>
+        <span className="suffix-base-tile rounded-xl px-3 py-2">{sum[1]}</span><span>+</span>
+        <span className="suffix-affix-tile rounded-xl px-3 py-2">{sum[2]}</span><span aria-hidden="true">→</span><span>{sum[3]}</span>
+      </> : chain ? chain.slice(1).map((word, index) => <span key={index} className="contents">
+        {index > 0 ? <span aria-hidden="true">→</span> : null}
+        <span className="grid gap-1 text-center"><span className="text-[.65rem] font-bold uppercase tracking-wide">{["Base word", "Adjective", "Adverb"][index]}</span>
+          <span className={index === 0 ? "suffix-base-tile rounded-xl px-2 py-1" : index === 1 ? "suffix-affix-tile rounded-xl px-2 py-1" : "px-1 py-1"}>{word}</span></span>
+      </span>) : example.text}</p>
+      {example.explanation ? <p><ExplanationCopy text={example.explanation} emphasis={props.emphasis} /></p> : null}
+    </li>;
+  })}</ul>;
 }
 
 function ExampleGrid(props: { examples: readonly TeachingPageExample[] }) {

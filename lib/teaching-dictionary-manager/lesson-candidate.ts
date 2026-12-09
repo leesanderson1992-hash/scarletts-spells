@@ -1,3 +1,6 @@
+import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
+import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
+import type { CanonicalPart } from "./canonical-morphology";
 import { hasUsefulSpellingConnection } from "@/lib/adle/spelling-family-connection";
 import { isHomophoneReviewSkill, homophoneReviewWords } from "./homophone-review-contract";
 import { isCompoundWorkbookSkill } from "./compound-workbook";
@@ -169,6 +172,9 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   }
   const suffix = acceptedPrefixes ? undefined : parts.at(-1);
   const suffixSource = String(suffix?.sourceText ?? "").toLocaleLowerCase("en-GB");
+  const curriculumPattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(input.skillKey)
+    ? suffixTeachingPattern({ skill: input.skillKey, word: input.displayWord, partOfSpeech: input.senseSet?.senses.find(sense => sense.id === input.senseId)?.partOfSpeech ?? "",
+      parts: parts as CanonicalPart[] }) : undefined;
   const reviewedSion = input.skillKey === "D4_MOR_SUFFIXES_SION" && suffixSource === "ion"
     && suffix?.surfaceText === "ion" && parts.length === 2 && String(parts[0].surfaceText ?? "").endsWith("s");
   if (acceptedPrefixes) {
@@ -196,13 +202,15 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
       } else if (visiblePrefix !== prefixSource) return done("not_match");
     }
   } else if (suffix?.kind !== "suffix" || (ingKeys.has(input.skillKey) ? suffixSource !== "ing"
-    : !acceptedSuffixes?.includes(suffixSource) && !reviewedSion)) {
+    : curriculumPattern !== undefined ? !curriculumPattern : !acceptedSuffixes?.includes(suffixSource) && !reviewedSion)) {
     const label = ingKeys.has(input.skillKey) ? "-ing" : acceptedSuffixes?.map(form => `-${form}`).join("/");
     add("SUFFIX_PART", `Review the ${label} suffix part.`, "td-canonical-parts");
   } else if (!String(suffix.gloss ?? "").trim()) {
     add("SUFFIX_MEANING", "Choose the reviewed meaning of this suffix.", "td-canonical-parts");
   } else evidence.push(`${suffixSource}: ${String(suffix.gloss)}`);
-  const allowsRoot = input.skillKey === ABLE_IBLE_SKILL || Boolean(acceptedPrefixes);
+  // A complete derived word can retain its reviewed bound-root family.
+  const allowsRoot = input.skillKey === ABLE_IBLE_SKILL
+    || ["D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE"].includes(input.skillKey) || Boolean(acceptedPrefixes);
   const bases = parts.filter(part => part.kind === "base" || (allowsRoot && part.kind === "root"));
   const links = input.familyLinks.filter(row => row.sense_id === input.senseId);
   const expectedRelationship = ingKeys.has(input.skillKey) ? "regular_inflection" : "derived";
@@ -230,7 +238,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     }
     evidence.push(`${String(base.sourceText)} + ing → ${spelling}`);
   }
-  if (acceptedSuffixes && suffix && suffixSource !== spelling.slice(-suffixSource.length))
+  if (acceptedSuffixes && suffix && curriculumPattern === undefined && suffixSource !== spelling.slice(-suffixSource.length))
     return done("not_match");
   return done(issues.length ? "needs_facts" : "ready");
 }

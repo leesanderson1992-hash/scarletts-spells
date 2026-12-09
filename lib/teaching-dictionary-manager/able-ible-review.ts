@@ -1,3 +1,16 @@
+import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
+import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
+import { ingReviewEnvironment } from "./ing-staging-scope";
+import { loadSuffixPersonBase } from "./suffix-person-base";
+import { suffixPersonBaseLessonFacts } from "./suffix-person-base-facts";
+import { canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
+import { suffixImmediateBaseLessonFacts } from "./suffix-immediate-base-facts";
+import { loadSuffixImmediateBase } from "./suffix-immediate-base";
+import { loadAntEntTeachingReferences, loadOusSpellingReferences } from "./suffix-spelling-references";
+import { suffixAdjectiveLessonFacts } from "./suffix-adjective-source-facts";
+import { loadSuffixAdjectiveSource } from "./suffix-adjective-source";
+import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
+import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { canonicalSuffixRevalidationEnabled } from "./lesson-revalidation-scope";
 import { loadPublishedSuffixRuntimeFacts } from "./published-suffix-runtime-facts";
 import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
@@ -57,7 +70,9 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const suffix = suffixPart?.sourceText.toLowerCase();
   const mapping = getSharedAffixProfileMapping(skill);
   const sionWithIon = skill === "D4_MOR_SUFFIXES_SION" && suffix === "ion" && bundle.displayWord.endsWith("sion");
-  if (suffixPart?.kind !== "suffix" || !suffix || (!mapping?.forms.includes(suffix) && !sionWithIon))
+  const pattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(skill)
+    ? suffixTeachingPattern({ skill, word: bundle.displayWord, partOfSpeech: sense.partOfSpeech, parts: analysis.parts }) : undefined;
+  if (pattern === null || suffixPart?.kind !== "suffix" || !suffix || (!pattern && !mapping?.forms.includes(suffix) && !sionWithIon))
     throw new Error("Check that the final word part matches the suffix taught in this lesson.");
   const meaningBin = skill === FUL_LESS_SKILL
     ? bins.find(bin => bin.id === (suffix === "ful" ? "full_of" : suffix === "less" ? "without" : null))
@@ -80,6 +95,33 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
       sourceUseNote: word.data.source_use_note ?? "", confidence: word.data.confidence as WordDraftPayload["provenance"]["confidence"] },
     skillKeys: [skill], skillSenseIds: { [skill]: senseId }, routeContents: [],
   };
+  if (skill === "D4_MOR_SUFFIXES_ANT_ENT" && suffixCurriculumEnabled()) {
+    payload.suffixSpellingReferences = await loadAntEntTeachingReferences(db);
+    const clue = payload.suffixSpellingReferences.find(ref => ref.baseText === parts.find(part => part.kind === "base")?.sourceText);
+    if (clue && clue.familyKey !== analysis.familyKey) throw new Error("The teaching clue and target must share the reviewed family.");
+  }
+  if (skill === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS")
+    payload.suffixSpellingReferences = await loadOusSpellingReferences(db);
+  if (skill === "D4_MOR_SUFFIXES_ABLE_IBLE" && suffixCurriculumEnabled())
+    payload.suffixSpellingReferences = await loadOusSpellingReferences(db, ["flexible"]);
+  if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled())
+    payload.suffixImmediateBase = await loadSuffixImmediateBase(db, parts, analysis.familyKey, skill === "D4_MOR_SUFFIXES_ION_NOUNS");
+  if (skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled())
+    payload.suffixPersonBase = await loadSuffixPersonBase(db, parts, analysis.familyKey);
+  if (skill === "D4_MOR_SUFFIXES_ATION") {
+    const anchor = parts.find(part => part.kind === "base" || part.kind === "root");
+    if (!anchor || anchor.kind === "root" && !payload.suffixImmediateBase)
+      throw new Error("Review the complete base verb before publishing this -ation word.");
+    if (!canonicalAtionActivityMeaning({ semanticBaseText: payload.suffixImmediateBase?.displayWord ?? anchor.sourceText,
+      derivedMeaning: sense.definition, parts: parts.map(part => ({ role: part.kind, sourceText: part.sourceText, gloss: part.gloss })) }))
+      throw new Error("Choose The action of, The process of or The result of for the suffix. If the base verb has an ambiguous -ing spelling, include its reviewed -ing form in the word's literal definition.");
+  }
+  if (skill === "D4_MOR_SUFFIXES_LY_ALLY")
+    payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, parts, analysis.familyKey, bundle.displayWord, "ly");
+  if (skill === "D4_MOR_SUFFIXES_ITY")
+    payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, parts, analysis.familyKey, bundle.displayWord, "ity");
+  if (skill === "D4_MOR_SUFFIXES_ABLY_IBLY")
+    payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, parts, analysis.familyKey, bundle.displayWord);
   const route = routeWithSharedFacts({ routeId: ABLE_IBLE_ROUTE, routeVersion: "v3", microSkillKey: skill,
     wordMeaning: "", wordSum: "", content: { meaningBinKey: meaningBin.id, expectedProfileId: profile.data.id,
       expectedSourceRowHash: profile.data.source_row_hash } }, payload);
@@ -97,10 +139,16 @@ export function sameSuffixLessonFacts(wordId: string, skill: string, incoming: W
     fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, incoming), senseId)) ===
       fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, published), senseId)) &&
     route(incoming)?.content.meaningBinKey === route(published)?.content.meaningBinKey &&
-    route(incoming)?.content.suffixVariant === route(published)?.content.suffixVariant);
+    route(incoming)?.content.suffixVariant === route(published)?.content.suffixVariant &&
+    fingerprintSnapshotValue(suffixAdjectiveLessonFacts(incoming.suffixAdjectiveSource)) ===
+      fingerprintSnapshotValue(suffixAdjectiveLessonFacts(published.suffixAdjectiveSource)) &&
+    fingerprintSnapshotValue(suffixImmediateBaseLessonFacts(incoming.suffixImmediateBase)) === fingerprintSnapshotValue(suffixImmediateBaseLessonFacts(published.suffixImmediateBase)) &&
+    fingerprintSnapshotValue(suffixPersonBaseLessonFacts(incoming.suffixPersonBase)) === fingerprintSnapshotValue(suffixPersonBaseLessonFacts(published.suffixPersonBase)) &&
+    fingerprintSnapshotValue(incoming.suffixSpellingReferences ?? null) === fingerprintSnapshotValue(published.suffixSpellingReferences ?? null));
 }
 
-export async function stageAbleIbleWord(db: Db, actor: string, bundle: MultiSenseCsvBundle, senseId: string, facts: SuffixWorkbookFacts, skill: string = ABLE_IBLE_SKILL) {
+export async function stageAbleIbleWord(db: Db, actor: string, bundle: MultiSenseCsvBundle, senseId: string, facts: SuffixWorkbookFacts, skill: string = ABLE_IBLE_SKILL, reviewedWorkbook = false) {
+  const sourceReference = reviewedWorkbook ? "Reviewed suffix Bulk review" : "Approved suffix dictionary review";
   const wordId = bundle.wordId;
   const { payload, existing } = await prepareAbleIbleWord(db, bundle, senseId, facts, skill);
   const membership = await db.from("canonical_teaching_dictionary_suffix_members").select("source_metadata")
@@ -116,11 +164,11 @@ export async function stageAbleIbleWord(db: Db, actor: string, bundle: MultiSens
   const rolledBack = existing?.id ? await db.from("teaching_dictionary_route_content_rollbacks")
     .select("content_version_id").eq("content_version_id", existing.id).maybeSingle() : null;
   if (rolledBack?.error) throw new Error("Could not check whether the suffix draft was rolled back.");
-  const previous = existing?.draft_id && latest && !rolledBack?.data ? await db.from("teaching_dictionary_manager_drafts").select("id,payload")
+  const previous = existing?.draft_id && latest && !rolledBack?.data ? await db.from("teaching_dictionary_manager_drafts").select("id,payload,source_reference")
     .eq("canonical_word_id", wordId).order("created_at", { ascending: false }).limit(1).maybeSingle() : null;
   if (previous?.error) throw new Error("Could not check the latest suffix draft.");
   const { semanticJson } = await import("@/lib/adle/inflection/semantic-json");
-  let draftId = previous?.data?.id === existing?.draft_id &&
+  let draftId = previous?.data?.id === existing?.draft_id && (!reviewedWorkbook || previous?.data?.source_reference === sourceReference) &&
     semanticJson(previous?.data?.payload ?? null) === semanticJson(payload) ? existing?.draft_id : undefined;
   if (draftId && existing?.id) {
     const [review, current] = await Promise.all([
@@ -137,7 +185,7 @@ export async function stageAbleIbleWord(db: Db, actor: string, bundle: MultiSens
   if (!draftId) {
     const draft = await db.from("teaching_dictionary_manager_drafts").insert({
       canonical_word_id: wordId, normalised_word: bundle.displayWord.toLowerCase(), dialect_code: "en-GB", payload,
-      source_kind: "manual", source_reference: "Approved suffix dictionary review", created_by: actor,
+      source_kind: "manual", source_reference: sourceReference, created_by: actor,
     }).select("id").single();
     if (draft.error) throw new Error("Could not save the reviewed suffix draft.");
     draftId = draft.data.id;
@@ -159,7 +207,7 @@ export async function loadAbleIbleActivePool(db: Db, skill: string) {
 function summarizeSuffixPool(pool: Awaited<ReturnType<typeof loadDynamicSuffixProfiles>>, skill: string) {
   const profile = pool.profiles.find(profile => profile.productionEnabled);
   const current = [...(profile?.wordsByCanonicalId.values() ?? [])]
-    .filter(word => !suffixDictionaryOnly(skill) || pool.dictionaryReadyWordIds.has(word.canonicalWordId))
+    .filter(word => profile?.preservedLegacyRuntime || !suffixDictionaryOnly(skill) || pool.dictionaryReadyWordIds.has(word.canonicalWordId))
     .map(word => ({
       canonicalWordId: word.canonicalWordId, word: word.displayWord, base: word.semanticBaseText,
       meaning: word.derivedMeaning, dictationSentence: word.dictationSentence,
@@ -186,7 +234,11 @@ export async function loadAbleIbleReview(db: Db, skill: string = ABLE_IBLE_SKILL
   const entries = new Map(lesson.words.map(word => [word.id, word]));
   const ids = new Set([...inPool, ...entries.keys(), ...candidates.filter(word =>
     word.relationshipApproved || word.familyMeaningReview || word.reviewRequested).map(word => word.wordId)]);
+  const environment = ingReviewEnvironment();
+  const deassigned = environment ? await loadCurrentPairDeassignments({ client: db, environmentKey: environment,
+    pairs: [...ids].map(canonicalWordId => ({ canonicalWordId, microSkillKey: skill })) }) : new Set<string>();
   const rows = [...ids].flatMap(id => {
+    if (deassigned.has(canonicalPairKey(id, skill))) return [];
     const entry = entries.get(id);
     const candidate = candidatesById.get(id);
     const currentlyUsed = inPool.has(id);

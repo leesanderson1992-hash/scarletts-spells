@@ -83,15 +83,15 @@ export function LessonReflection(props: LessonReflectionProps) {
                   <h3 className="text-xl font-black">{mistake.correctSpelling}</h3>
                   <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div className="reflection-review-attempt rounded-xl bg-white/80 p-3">
-                      <dt className="text-xs font-black uppercase tracking-wide text-amber-900">You wrote</dt>
-                      <dd className="mt-1 break-words text-lg font-bold">{mistake.attempt || "nothing yet"}</dd>
+                      <dt className="text-xs font-black uppercase tracking-wide text-amber-900">{mistake.kind === "omission" ? "Missing word" : "You wrote"}</dt>
+                      <dd className="mt-1 break-words text-lg font-bold">{mistake.kind === "omission" ? "Not included in your sentence" : mistake.attempt || "nothing yet"}</dd>
                     </div>
                     <div className="reflection-review-answer rounded-xl bg-emerald-100 p-3">
-                      <dt className="text-xs font-black uppercase tracking-wide text-emerald-900">Correct spelling</dt>
+                      <dt className="text-xs font-black uppercase tracking-wide text-emerald-900">{mistake.kind === "omission" ? "Word to include" : "Correct spelling"}</dt>
                       <dd className="mt-1 break-words text-lg font-black text-emerald-950">{mistake.correctSpelling}</dd>
                     </div>
                   </dl>
-                  {props.highlightDifferences ? <div className="mt-3"><DiffReveal attempt={mistake.attempt} expected={mistake.correctSpelling} /></div> : null}
+                  {props.highlightDifferences && mistake.kind !== "omission" ? <div className="mt-3"><DiffReveal attempt={mistake.attempt} expected={mistake.correctSpelling} /></div> : null}
                   {mistake.sentenceComparison ? (
                     <div className="mt-3 rounded-xl border border-amber-200 bg-white/70 p-3 text-sm">
                       <p><span className="font-black">You wrote the sentence:</span> “{mistake.sentenceComparison.attempt || "nothing yet"}”</p>

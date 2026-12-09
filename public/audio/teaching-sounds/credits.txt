@@ -1,0 +1,21 @@
+Sound recordings by Vealhurl, via Lingua Libre / Wikimedia Commons.
+
+Licence: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+
+-ous /əs/
+Source: https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Vealhurl--ous.wav
+Changes: Unmodified original recording.
+
+Soft g /dʒ/
+Source: https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Vealhurl-judge.wav
+Changes: Excerpt 0.290–0.435 seconds from initial consonant; gain 3; 2 ms edge fades; 50 ms leading and 120 ms trailing silence.
+
+Both recordings and the soft-g adaptation are provided under CC BY-SA 4.0.
+No endorsement by the speaker, Lingua Libre or Wikimedia is implied.
+
+Shun /ʃən/
+Source: https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Vealhurl--tion.wav
+Changes: Unmodified original recording.
+Speaker: Vealhurl (Southern England), Lingua Libre. CC BY-SA 4.0, as above.
+Owner approved this recording in Codex on 8 December 2026.

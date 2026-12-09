@@ -1,6 +1,21 @@
 "use client";
 
+import { cianBuildTransformation, cianSpellingEnding } from "@/lib/adle/morphology/cian-activity-presentation";
+import { ionBuildTransformation, ionSpellingEnding } from "@/lib/adle/morphology/ion-activity-presentation";
+import { agentBuildTransformation } from "@/lib/adle/morphology/agent-activity-presentation";
+import { antEntBuildTransformation } from "@/lib/adle/morphology/ant-ent-activity-presentation";
+import { ationBuildTransformation, canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
+
+import { ablyBuildTransformation, ablySpellingEnding } from "@/lib/adle/morphology/ably-activity-presentation";
+
+import { ableIbleBuildTransformation, ableIbleSpellingRule } from "@/lib/adle/morphology/able-ible-activity-presentation";
+import { ousBuildTransformation, ousSpellingRule, ousSpellingEnding, morphologyActivitySplitPoints } from "@/lib/adle/morphology/ous-activity-presentation";
+import { lyBuildTransformation, lySpellingRule } from "@/lib/adle/morphology/ly-activity-presentation";
+
+import { ityBuildTransformation } from "@/lib/adle/morphology/ity-activity-presentation";
+
 import { LESSON_ACTIVITY_COPY } from "@/lib/adle/lesson-activity-copy";
+import { nessBuildTransformation } from "@/lib/adle/morphology/ness-activity-presentation";
 
 import { cloneElement, useEffect, useMemo, useState, type ReactElement } from "react";
 import { completeAdleLessonPartAction } from "@/app/learn/week/adle/actions";
@@ -14,6 +29,7 @@ import {
 } from "@/components/adle/first-impression/first-impression-lesson";
 import { SplitHandle } from "@/components/adle/activities/shared/split-handle";
 import type { SplitHandleProps } from "@/components/adle/activities/shared/split-handle";
+import type { RailTile } from "@/components/adle/activities/shared/snap-rail";
 import { deterministicOrderedBuildOrder } from "@/components/adle/activities/shared/ordered-build-engine";
 import { playInteractionSound } from "@/components/adle/activities/shared/sound";
 import type { AdleSessionItem } from "@/lib/adle/loaders/daily-plan-surface";
@@ -32,6 +48,12 @@ import {
   type PrefixCleaverFeedbackPolicyV1,
 } from "@/lib/adle/morphology/payload";
 import { resolveMorphologyTeachingPages } from "@/lib/adle/morphology/morphology-teaching-pages";
+import { suffixTeachingPresentation } from "@/lib/adle/morphology/suffix-teaching-presentation";
+import { nessActivityMeaning } from "@/lib/adle/morphology/ness-activity-presentation";
+import { mentActivityMeaning, mentBuildTransformation } from "@/lib/adle/morphology/ment-activity-presentation";
+import { alBuildTransformation } from "@/lib/adle/morphology/al-activity-presentation";
+import { yBuildTransformation } from "@/lib/adle/morphology/y-activity-presentation";
+import { fulLessBuildTransformation } from "@/lib/adle/morphology/ful-less-activity-presentation";
 import { morphologyMeaningSortItems } from "@/lib/adle/morphology/meaning-sort-items";
 import {
   analyseDictationSentence,
@@ -242,6 +264,7 @@ export function MorphologyGuidedLesson(props: {
         id: "split", label: "Split", concept: "CLEAVER", mode: "find_boundaries", contractVersion: 1,
         renderKey: String(state.splitIndex),
         createProps: ({ complete }) => morphologySplitHandleProps({
+          microSkillId: props.payload.microSkillId,
           word: props.payload.words.lesson.find((word) => word.canonicalWordId === (props.payload.activities.find((activity) => activity.type === "strip_build")?.wordIds?.[state.splitIndex] ?? props.payload.words.anchor.canonicalWordId)) ?? props.payload.words.anchor,
           misses: state.splitMisses,
           correct: state.splitCorrect,
@@ -291,7 +314,9 @@ export function MorphologyGuidedLesson(props: {
         createProps: ({ complete }) => ({
           ...definitionBuild,
           muted: state.muted,
-          renderIncorrectFeedback: (ids: string[], misses: number) => morphologyDefinitionIncorrectFeedback(buildActivity, beat, definitionBuild.choiceById.get(ids[0]), definitionBuild.targetChoice, definitionBuild.baseWord, misses),
+          renderIncorrectFeedback: (ids: string[], misses: number) => definitionBuild.endingChoice
+            ? misses >= 2 ? `The finished word ends in -${definitionBuild.endingChoice.ending}. Choose that spelling ending.` : "Check the ending spelling. Use the base word and the lesson’s spelling rules to help you."
+            : morphologyDefinitionIncorrectFeedback(buildActivity, beat, definitionBuild.choiceById.get(ids[0]), definitionBuild.targetChoice, definitionBuild.baseWord, misses),
           onBuilt: () => completeBinding(buildActivity.assignmentBindings[state.buildIndex] ?? ""),
           onContinue: () => { const buildCount = buildActivity.assignmentBindings.length || 1; if (state.buildIndex + 1 < buildCount) update({ buildIndex: state.buildIndex + 1, helpLevel: 0 }); else complete(); },
         }),
@@ -306,7 +331,7 @@ export function MorphologyGuidedLesson(props: {
     createProps: ({ complete }) => ({
       stepLabel: `Word to remember ${state.controlledIndex + 1} of ${props.payload.words.lesson.length}`,
       word: props.payload.words.lesson[state.controlledIndex].displayWord,
-      splitPoints: props.payload.words.lesson[state.controlledIndex].splitPoints,
+      splitPoints: morphologyActivitySplitPoints(props.payload.microSkillId, props.payload.words.lesson[state.controlledIndex]),
       initialAttempt: state.controlledAttempts[props.payload.words.lesson[state.controlledIndex].canonicalWordId] ?? "",
       initialState: state.controlledChecked[props.payload.words.lesson[state.controlledIndex].canonicalWordId] === true ? "check" : state.controlledAttempts[props.payload.words.lesson[state.controlledIndex].canonicalWordId] ? "write" : "look",
       muted: state.muted,
@@ -348,18 +373,20 @@ export function MorphologyGuidedLesson(props: {
     wrap: (activity) => <MorphologyReflectionAdapter state={state} childId={props.childId} assignmentId={props.assignmentId} items={props.items} onPreviewComplete={props.onPreviewComplete}>{activity as ReactElement<Record<string, unknown>>}</MorphologyReflectionAdapter>,
   });
   return (
-    <FirstImpressionLesson
-      teaching={resolveMorphologyTeachingPages(props.payload)}
-      activities={activities}
-      initialStageId={morphologyShellStage(state.stage)}
-      initialTeachingPageIndex={state.introIndex}
-      onTeachingPageChange={(introIndex) => update({ introIndex })}
-      onStageChange={(stageId) => update({ stage: morphologyResumeStage(stageId), ...(stageId === "cover" ? { controlledIndex: 0 } : {}), ...(stageId === "dictation" ? { dictationIndex: 0, checkedSentence: false } : {}), helpLevel: 0 })}
-      scene={{ beat, muted: state.muted, onMutedChange: (muted) => update({ muted }), silent: state.stage === "dictation" || state.stage === "controlled", help, onHelp: () => update({ helpLevel: Math.min(2, state.helpLevel + 1) }), guideName: props.payload.guide.displayName }}
-      coverActivity={coverActivity}
-      dictationActivity={dictationBinding}
-      reflectionActivity={reflectionBinding}
-    />
+    <div className="contents" data-inline-adie={["D4_MOR_SUFFIXES_AGENT_ER_OR_AR", "D4_MOR_SUFFIXES_ANT_ENT", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(props.payload.microSkillId) ? "off" : undefined}>
+      <FirstImpressionLesson
+        teaching={suffixTeachingPresentation(props.payload.microSkillId, resolveMorphologyTeachingPages(props.payload), props.payload.words.lesson)}
+        activities={activities}
+        initialStageId={morphologyShellStage(state.stage)}
+        initialTeachingPageIndex={state.introIndex}
+        onTeachingPageChange={(introIndex) => update({ introIndex })}
+        onStageChange={(stageId) => update({ stage: morphologyResumeStage(stageId), ...(stageId === "cover" ? { controlledIndex: 0 } : {}), ...(stageId === "dictation" ? { dictationIndex: 0, checkedSentence: false } : {}), helpLevel: 0 })}
+        scene={{ beat, muted: state.muted, onMutedChange: (muted) => update({ muted }), silent: state.stage === "dictation" || state.stage === "controlled", help, onHelp: () => update({ helpLevel: Math.min(2, state.helpLevel + 1) }), guideName: props.payload.guide.displayName }}
+        coverActivity={coverActivity}
+        dictationActivity={dictationBinding}
+        reflectionActivity={reflectionBinding}
+      />
+    </div>
   );
 }
 
@@ -399,16 +426,28 @@ export function Discovery(props: {
   )!;
   const cards = activity.discoveryCards!;
   const card = cards[props.index];
-  const prefix = card.prefixLabel ?? activity.prefixLabel ?? "un-";
+  const ness = props.payload.microSkillId === "D4_MOR_SUFFIXES_NESS" && Boolean(card.teachingMeaning);
+  const ment = props.payload.microSkillId === "D4_MOR_SUFFIXES_MENT" && Boolean(card.teachingMeaning);
+  const ably = props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY";
+  const framed = ably || ness || ment || props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" || card.meaningSource === "canonical_suffix";
+  const prefix = ably ? "-ly" : card.prefixLabel ?? activity.prefixLabel ?? "un-";
   const legacy = !activity.prefixLabel && !card.prefixLabel;
   const affixTerm = activity.affixTerm ?? "prefix";
   const [selected, setSelected] = useState<string | null>(null);
-  const correct = selected === card.derivedMeaning;
+  const expectedMeaning = framed ? `${card.word}:derived` : card.derivedMeaning;
+  const correct = selected === expectedMeaning;
   const separator = card.baseMeaning.indexOf(":");
   const glossLabel = card.baseMeaning.slice(0, separator).trim().toLowerCase().replace(/-$/u, "");
   const gloss = separator >= 0 && glossLabel === card.baseWord.trim().toLowerCase().replace(/-$/u, "")
     ? card.baseMeaning.slice(separator + 1).trim() || card.baseMeaning
     : card.baseMeaning;
+  const changedMeaning = card.meaningSource === "canonical_suffix" ? card.teachingMeaning!
+    : ness ? nessActivityMeaning(gloss) : ment ? mentActivityMeaning(gloss) : card.derivedMeaning;
+  const meaningChoices = [
+    { key: expectedMeaning, text: changedMeaning, derived: true },
+    { key: framed ? `${card.word}:base` : card.distractorMeaning, text: framed ? gloss : card.distractorMeaning, derived: false },
+  ];
+  if (props.index % 2 !== 0) meaningChoices.reverse();
   return (
     <div className="grid gap-5 text-center">
       <p className="text-sm font-bold uppercase tracking-[.2em] text-cyan-200">
@@ -417,14 +456,14 @@ export function Discovery(props: {
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-3xl border border-amber-200/40 bg-amber-50 p-5 text-amber-950">
           <p className="text-xs font-black uppercase tracking-[.18em]">
-            {legacy ? "Before un-" : "Base or root"}
+            {ably ? "Adjective" : legacy ? "Before un-" : "Base or root"}
           </p>
           <p className="mt-3 text-3xl font-black">{card.baseWord}</p>
-          <p className="mt-2 text-lg font-bold">{gloss}</p>
+          {!(framed && props.addedPrefix) ? <p className="mt-2 text-lg font-bold">{gloss}</p> : null}
         </section>
         <section className="rounded-3xl border border-cyan-200/40 bg-cyan-50 p-5 text-cyan-950">
           <p className="text-xs font-black uppercase tracking-[.18em]">
-            {legacy ? "After un-" : "New word"}
+            {ably ? "Adverb" : legacy ? "After un-" : "New word"}
           </p>
           <p className="mt-3 text-3xl font-black">
             {props.addedPrefix ? card.word : "?"}
@@ -455,24 +494,21 @@ export function Discovery(props: {
             aria-label={`Choose the meaning of ${card.word}`}
             className="grid gap-3 sm:grid-cols-2"
           >
-            {(props.index % 2 === 0
-              ? [card.derivedMeaning, card.distractorMeaning]
-              : [card.distractorMeaning, card.derivedMeaning]
-            ).map((meaning) => (
+            {meaningChoices.map((choice) => (
               <button
                 type="button"
-                key={meaning}
-                aria-pressed={selected === meaning}
+                key={choice.key}
+                aria-pressed={selected === choice.key}
                 onClick={() => {
                   playInteractionSound(
-                    meaning === card.derivedMeaning ? "snap" : "resist",
+                    choice.key === expectedMeaning ? "snap" : "resist",
                     props.muted,
                   );
-                  setSelected(meaning);
+                  setSelected(choice.key);
                 }}
-                className={`min-h-20 rounded-2xl border p-4 text-lg font-black focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300/40 ${selected === meaning ? (meaning === card.derivedMeaning ? "border-emerald-300 bg-emerald-100 text-emerald-950" : "border-red-300 bg-red-100 text-red-950") : "border-cyan-300/40 bg-white/10 text-white"}`}
+                className={`min-h-20 rounded-2xl border p-4 text-lg font-black focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300/40 ${selected === choice.key ? (choice.key === expectedMeaning ? "border-emerald-300 bg-emerald-100 text-emerald-950" : "border-red-300 bg-red-100 text-red-950") : "border-cyan-300/40 bg-white/10 text-white"}`}
               >
-                {meaning}
+                {choice.text}
               </button>
             ))}
           </div>
@@ -480,7 +516,7 @@ export function Discovery(props: {
             {selected === null
               ? `Choose the meaning that ${prefix} makes.`
               : correct
-                ? `Yes — ${card.word} means ${card.derivedMeaning}.`
+                ? framed ? `Yes — ${prefix} makes ${["D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ABLY_IBLY"].includes(props.payload.microSkillId) ? "an adverb" : ["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_FUL_LESS", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ADJECTIVE_Y", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(props.payload.microSkillId) ? "a describing word" : "a naming word"}: ${changedMeaning}` : `Yes — ${card.word} means ${card.derivedMeaning}.`
                 : `Try again. Think about what ${prefix} changes.`}
           </p>
           {correct ? (
@@ -503,6 +539,7 @@ export function Discovery(props: {
   );
 }
 export interface MorphologySplitAdapterProps {
+  microSkillId?: string;
   word: MorphologyWordSnapshot;
   misses: number;
   correct: boolean;
@@ -517,6 +554,10 @@ export interface MorphologySplitAdapterProps {
 }
 
 export function morphologySplitHandleProps(props: MorphologySplitAdapterProps): SplitHandleProps {
+  const ending = props.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ousSpellingEnding(props.word)
+    : props.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? cianSpellingEnding(props.word)
+    : props.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? ionSpellingEnding(props.word)
+    : props.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ablySpellingEnding(props.word) : null;
   const suffix = props.word.affixPosition === "after" || props.word.parts.some((part) => part.role === "suffix");
   const affix = props.word.affixText ?? props.word.parts.find((part) => part.role === (suffix ? "suffix" : "prefix"))?.text;
   const baseOrRoot = props.word.parts.filter((part) => part.role !== (suffix ? "suffix" : "prefix")).map((part) => part.text).join("");
@@ -526,7 +567,7 @@ export function morphologySplitHandleProps(props: MorphologySplitAdapterProps): 
   );
   const correctExplanation = affix && baseOrRoot
     ? visibleSplitDiffersFromSemanticBase
-      ? `The visible ending -${affix} begins after ${baseOrRoot}. The base word is ${semanticBaseOrRoot}, so this split finds the ending in the finished word; it is not a letter-for-letter building rule.`
+      ? `The visible ending -${affix} begins after ${baseOrRoot}. The ${props.word.semanticBaseKind === "root" ? "root" : "base word"} is ${semanticBaseOrRoot}, so this split finds the ending in the finished word; it is not a letter-for-letter building rule.`
       : suffix
         ? `${baseOrRoot} + ${affix} makes ${props.word.displayWord}.`
         : `${affix} + ${baseOrRoot} makes ${props.word.displayWord}.`
@@ -535,17 +576,19 @@ export function morphologySplitHandleProps(props: MorphologySplitAdapterProps): 
   const policyText = (lines: readonly string[]) => lines.join("\n\n");
   return {
     word: props.word.displayWord,
-    splitPoints: props.word.splitPoints,
+    splitPoints: morphologyActivitySplitPoints(props.microSkillId, props.word),
     misses: props.misses,
     correct: props.correct,
     muted: props.muted,
     missMessage: prefixFeedback ? policyText(prefixFeedback.firstMiss) : props.missMessage,
     repeatedMissMessage: prefixFeedback ? policyText(prefixFeedback.repeatedMiss) : props.repeatedMissMessage,
-    correctHeading: affix ? `Yes — ${suffix ? `-${affix} is at the end` : `${affix}- is at the front`} of the word.` : undefined,
-    correctExplanation,
-    prompt: suffix ? LESSON_ACTIVITY_COPY.suffixCleaver : undefined,
-    missPrompt: suffix ? "Not there yet. Look for the suffix at the end of the word." : undefined,
-    repeatedMissPrompt: suffix && affix ? `The suffix -${affix} is at the end. Chop just before it.` : undefined,
+    correctHeading: ending ? `Yes — -${ending.ending} is the spelling ending.` : affix ? `Yes — ${suffix ? `-${affix} is at the end` : `${affix}- is at the front`} of the word.` : undefined,
+    correctExplanation: ending ? props.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ending.explanation : `${ending.explanation} The base word is ${ending.base}.` : correctExplanation,
+    prompt: ending ? props.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? "Find the -cian spelling ending that names a person."
+      : props.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? "Find the -tion, -sion or -ssion spelling ending in the finished word."
+      : props.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? "Find the -ably or -ibly spelling ending in the finished word." : "Find the -ous, -ious or -eous ending in the finished word." : props.word.teachingPattern ? "Find the ending spelling in the finished word." : suffix ? LESSON_ACTIVITY_COPY.suffixCleaver : undefined,
+    missPrompt: suffix ? `Not there yet. Look for the ${props.word.teachingPattern ? "ending spelling" : "suffix"} at the end of the word.` : undefined,
+    repeatedMissPrompt: ending ? `The spelling ending is -${ending.ending}. Chop just before it.` : suffix && affix ? `The ${props.word.teachingPattern ? "ending spelling" : "suffix"} -${affix} is at the end. Chop just before it.` : undefined,
     revealCorrectBoundaryAfterMisses: prefixFeedback?.revealCorrectBoundaryAfterMisses,
     continueLabel: props.continueLabel,
     onMiss: props.onMiss,
@@ -595,7 +638,7 @@ function meaningOverviewCopy(payload: MorphologyLessonPayloadV1) {
 }
 type PrefixChoice = NonNullable<MorphologyLessonPayloadV1["activities"][number]["prefixChoices"]>[number];
 
-function morphologyDefinitionBuild(
+export function morphologyDefinitionBuild(
   payload: MorphologyLessonPayloadV1,
   activity: MorphologyLessonPayloadV1["activities"][number],
   buildIndex: number,
@@ -604,41 +647,76 @@ function morphologyDefinitionBuild(
   const choices = build?.prefixChoices ?? activity.prefixChoices ?? [];
   const targetChoiceIndex = choices.findIndex((choice) => choice.status === "target");
   const target = choices[targetChoiceIndex];
-  const baseWord = build?.baseWord ?? activity.baseWord ?? "base word";
+  const teachingBase = build?.baseWord ?? activity.baseWord ?? "base word";
   const targetWord = payload.words.lesson.find((word) =>
     word.canonicalWordId === build?.canonicalWordId
     || word.displayWord === target?.outcome)
     ?? payload.words.lesson[buildIndex]
     ?? payload.words.anchor;
-  const targetMeaning = build?.targetMeaning
+  const baseTransformation = payload.microSkillId === "D4_MOR_SUFFIXES_NESS" ? nessBuildTransformation(targetWord)
+    : payload.microSkillId === "D4_MOR_SUFFIXES_MENT" && payload.activities.some(activity => activity.discoveryCards?.some(card => card.teachingMeaning))
+      ? mentBuildTransformation(targetWord)
+      : payload.microSkillId === "D4_MOR_SUFFIXES_FUL_LESS" && payload.activities.some(activity => activity.discoveryCards?.some(card => card.meaningSource === "canonical_suffix"))
+        ? fulLessBuildTransformation(targetWord)
+        : payload.microSkillId === "D4_MOR_SUFFIXES_ADJECTIVE_Y" ? yBuildTransformation(targetWord)
+          : payload.microSkillId === "D4_MOR_SUFFIXES_AL" ? alBuildTransformation(targetWord)
+            : payload.microSkillId === "D4_MOR_SUFFIXES_ITY" ? ityBuildTransformation(targetWord)
+              : payload.microSkillId === "D4_MOR_SUFFIXES_LY_ALLY" ? lyBuildTransformation(targetWord)
+                : payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ousBuildTransformation(targetWord)
+                  : payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" ? ableIbleBuildTransformation(targetWord)
+                    : payload.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ablyBuildTransformation(targetWord)
+                      : payload.microSkillId === "D4_MOR_SUFFIXES_ATION" ? ationBuildTransformation(targetWord)
+                        : payload.microSkillId === "D4_MOR_SUFFIXES_ANT_ENT" ? antEntBuildTransformation(targetWord)
+                          : payload.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? cianBuildTransformation(targetWord)
+                          : payload.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? ionBuildTransformation(targetWord)
+                          : payload.microSkillId === "D4_MOR_SUFFIXES_AGENT_ER_OR_AR" ? agentBuildTransformation(targetWord) : null;
+  const endingChoice = payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ousSpellingEnding(targetWord)
+    : payload.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? cianSpellingEnding(targetWord)
+    : payload.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? ionSpellingEnding(targetWord)
+    : payload.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ablySpellingEnding(targetWord) : null;
+  const baseWord = endingChoice?.base ?? baseTransformation?.base ?? teachingBase;
+  const targetMeaning = (payload.microSkillId === "D4_MOR_SUFFIXES_ATION" ? canonicalAtionActivityMeaning(targetWord) : null) ?? build?.targetMeaning
     ?? activity.targetMeaning
     ?? target?.meaning
     ?? targetWord.derivedMeaning;
   const suffix = activity.affixPosition === "after";
   const targetId = build?.canonicalWordId ?? targetWord.canonicalWordId;
-  const sourceTiles = choices.map((choice, index) => ({
+  const sourceTiles: RailTile[] = endingChoice ? (payload.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? ["cian", "tion", "sion", "ssion"] : payload.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? ["tion", "sion", "ssion"] : payload.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ["ably", "ibly"] : ["ous", "ious", "eous"]).map(ending => ({
+    id: `${targetId}:ending:${ending}`, text: `-${ending}`, role: "suffix" as const,
+  })) : choices.map((choice, index) => ({
     id: `${targetId}:choice:${index}`,
     text: choice.label,
     role: suffix ? "suffix" as const : "prefix" as const,
     gloss: choice.meaning ?? undefined,
   }));
   const tiles = deterministicOrderedBuildOrder(sourceTiles, `${targetId}:definition-word-builder`);
-  const expectedId = sourceTiles[targetChoiceIndex]?.id;
+  const expectedId = endingChoice ? sourceTiles.find(tile => tile.text === `-${endingChoice.ending}`)?.id : sourceTiles[targetChoiceIndex]?.id;
   const wordSumParts = suffix ? [baseWord, target?.text] : [target?.text, baseWord];
-  const wordSum = `${wordSumParts.filter(Boolean).join(" + ")} → ${targetWord.displayWord}`;
+  const wordSum = ["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ABLY_IBLY"].includes(payload.microSkillId) ? `${baseWord} + ${payload.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? "ly" : target?.text ?? targetWord.affixText} → ${targetWord.displayWord}` : targetWord.canonicalWordSum ?? (targetWord.teachingPattern
+    ? targetWord.displayWord
+    : `${wordSumParts.filter(Boolean).join(" + ")} → ${targetWord.displayWord}`);
   return {
     targetId,
     stepLabel: activity.assignmentBindings.length > 1
       ? `Build a word ${buildIndex + 1} of ${activity.assignmentBindings.length}`
       : undefined,
     definition: targetMeaning,
+    ...(endingChoice ? { endingChoice } : {}),
     tiles,
     expectedIds: expectedId ? [expectedId] : [],
     fixedTiles: [{ id: `${targetId}:fixed-base`, text: baseWord, role: "base" as const }],
     fixedTilesPosition: suffix ? "before" as const : "after" as const,
+    ...(baseTransformation ? { baseTransformation, spellingRule: baseTransformation.explanation }
+      : payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" ? { spellingRule: ableIbleSpellingRule(targetWord) }
+      : payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? { spellingRule: ousSpellingRule(targetWord) }
+      : payload.microSkillId === "D4_MOR_SUFFIXES_LY_ALLY" ? { spellingRule: lySpellingRule(targetWord) }
+      : ["D4_MOR_SUFFIXES_ANT_ENT", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR"].includes(payload.microSkillId) ? { spellingRule: `Just add -${target?.text ?? targetWord.affixText} without changing ${baseWord}.` }
+      : ["D4_MOR_SUFFIXES_ADJECTIVE_Y", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_ATION"].includes(payload.microSkillId) ? { spellingRule: `Just add -${payload.microSkillId === "D4_MOR_SUFFIXES_AL" ? "al" : payload.microSkillId === "D4_MOR_SUFFIXES_ITY" ? "ity" : payload.microSkillId === "D4_MOR_SUFFIXES_ATION" ? "ation" : "y"} without changing ${baseWord}.` } : {}),
     label: `Build the word that means ${targetMeaning}`,
     wordSum,
     resultingMeaning: targetMeaning,
+    ...(payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && ousSpellingRule(targetWord)?.includes("soft g")
+      ? { spellingRuleSound: "soft_g" as const } : {}),
     continueLabel: buildIndex + 1 < activity.assignmentBindings.length ? "Build the next word" : "Remember the lesson words",
     choiceById: new Map(sourceTiles.map((tile, index) => [tile.id, choices[index]])),
     targetChoice: target,
@@ -697,11 +775,11 @@ export function morphologyLessonReflectionModel(
       correct: sentence.sentence,
     });
     if (comparison) sentenceComparisons.push(comparison);
-    const analysis = dictation.dictationContextPolicyVersion === "dictation_target_context_v1"
+    const analysis = dictation.dictationContextPolicyVersion === "dictation_target_context_v1" || payload.microSkillId.startsWith("D4_MOR_SUFFIXES_")
       ? analyseDictationSentence(sentence.sentence, sentenceAttempt, sentence.targetTokenIndex)
       : null;
-    const targetAttempt = analysis?.targetAttemptedToken
-      ?? extractAuthoredTargetToken(sentenceAttempt, sentence.targetTokenIndex);
+    const targetAttempt = analysis ? analysis.targetAttemptedToken ?? ""
+      : extractAuthoredTargetToken(sentenceAttempt, sentence.targetTokenIndex);
     const targetCorrect = analysis?.targetCorrect
       ?? normaliseSessionWord(targetAttempt) === normaliseSessionWord(sentence.targetWord);
     if (!targetCorrect) {
@@ -709,6 +787,7 @@ export function morphologyLessonReflectionModel(
         id: sentence.canonicalWordId,
         attempt: targetAttempt,
         correctSpelling: sentence.targetWord,
+        ...(analysis?.targetEdit?.kind === "omission" ? { kind: "omission" as const } : {}),
       });
     }
     for (const [index, slip] of (analysis?.contextSlips ?? []).entries()) {

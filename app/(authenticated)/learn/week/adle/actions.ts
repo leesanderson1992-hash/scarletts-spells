@@ -740,7 +740,7 @@ export async function completeAdleLessonPartAction(formData: FormData) {
     const derived = new Map<string, string>();
     for (const sentence of sentenceActivity?.sentences ?? []) {
       const rawAttempt = dictationSentenceAttempts.get(sentence.canonicalWordId) ?? "";
-      const targetAttempt = dynamicPrefix !== null
+      const targetAttempt = dynamicPrefix !== null || wordLabPayload.microSkillId.startsWith("D4_MOR_SUFFIXES_")
         ? analyseDictationSentence(
             sentence.sentence,
             rawAttempt,

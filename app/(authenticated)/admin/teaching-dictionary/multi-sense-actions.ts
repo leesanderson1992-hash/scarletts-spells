@@ -1,4 +1,6 @@
 "use server";
+
+import { suffixSkillForNewWork } from "@/lib/adle/morphology/suffix-curriculum";
 import {loadActivePrefixImportPayloads,prefixImportAlreadyActive} from "@/lib/teaching-dictionary-manager/prefix-import-continuity";
 import {loadLessonRevalidationBundles} from "@/lib/teaching-dictionary-manager/lesson-revalidation-source";
 import {canonicalPrefixRevalidationEnabled} from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
@@ -84,7 +86,8 @@ export async function importReviewedMultiSenseCsv(
 ): Promise<MultiSenseImportState> {
   const actor = await requireAdminUser();
   const workbook = form.get("review_workbook");
-  const skill = form.get("workbook_skill");
+  const originalSkill = form.get("workbook_skill");
+  const skill = typeof originalSkill === "string" ? suffixSkillForNewWork(originalSkill) : originalSkill;
   if (workbook && !supportsReviewWorkbook(skill))
     return { error: "Workbook review is unavailable for this lesson." };
   const file = workbook ?? form.get("multi_sense_csv");
@@ -139,6 +142,9 @@ export async function importReviewedMultiSenseCsv(
     } else entries = prepareReviewedCsv(await file.text());
   }
   catch (error) { return { error: error instanceof Error ? error.message : "The sheet format is invalid." }; }
+  entries = entries.map(entry => entry.bundle ? { ...entry, bundle: { ...entry.bundle,
+    analyses: entry.bundle.analyses.map(analysis => ({ ...analysis,
+      requestedSkillKeys: [...new Set(analysis.requestedSkillKeys.map(suffixSkillForNewWork))] })) } } : entry);
   const issues: ImportIssue[] = [];
   const conflicts: ImportIssue[] = [];
   const lessons: LessonResult[] = [];
@@ -315,10 +321,11 @@ export async function importReviewedMultiSenseCsv(
           const result = await saveBulkSkillApprovals({ microSkillKey: skillKey,
             applyWordIds: [wordId], excludeWordIds: [], clearWordIds: [], deassignWordIds: [],
             senseIds: { [wordId]: analysis.senseId }, requestId: randomUUID(),
-            sourceKind: "teaching_dictionary_import", workbookReadback: Boolean(workbook) });
+            sourceKind: "teaching_dictionary_import", workbookReadback: Boolean(workbook),
+            allowReassignment: isSuffixWorkbookPilot(skillKey) ? false : undefined });
           if (result.ok) {
             if (workbook && isSuffixWorkbookPilot(skillKey)) {
-              await stageAbleIbleWord(db, actor.id, { ...bundle, wordId }, analysis.senseId, suffixFacts.get(rows[index])!, skillKey);
+              await stageAbleIbleWord(db, actor.id, { ...bundle, wordId }, analysis.senseId, suffixFacts.get(rows[index])!, skillKey, true);
               lesson.release = "Ready for publish preview";
             }
             if (isHomophoneReviewSkill(skillKey)) lesson.release = "Dictionary facts approved. Check contrast-set alignment in Bulk review.";

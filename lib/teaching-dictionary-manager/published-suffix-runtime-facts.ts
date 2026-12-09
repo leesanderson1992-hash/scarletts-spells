@@ -1,3 +1,11 @@
+import { suffixPersonBaseMeaning } from "./suffix-person-base-facts";
+import { antEntReferencesValid } from "./suffix-spelling-reference-facts";
+import { canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
+import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
+import { ableSpellingReferencesValid, ousSpellingReferencesValid } from "./suffix-spelling-reference-facts";
+import { suffixAdjectiveMeaning } from "./suffix-adjective-source-facts";
+import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
+import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { canonicalStructureBlockers } from "./authoring";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -11,6 +19,15 @@ import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationship
 import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
 import { getSharedAffixProfileMapping } from "@/lib/adle/morphology/shared-affix-profile-registry";
+
+/** A published lesson selects one sense; other approved Dictionary meanings
+ * for the same spelling remain valid without becoming competing selections. */
+export function hasPublishedSuffixSenseBinding(payload: Pick<WordDraftPayload, "skillSenseIds" | "senseSet">,
+  skill: string, bindings: readonly { sense_id: string }[]) {
+  const selected = payload.skillSenseIds?.[skill];
+  return Boolean(selected && payload.senseSet?.senses.some(sense => sense.id === selected)
+    && bindings.filter(binding => binding.sense_id === selected).length === 1);
+}
 
 /** Word facts come only from the reviewed snapshot. Routes select the lesson
  * meaning group; their copied parts, definitions and base glosses are ignored. */
@@ -27,21 +44,39 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
     !Number.isInteger(sense.dictationTargetTokenIndex) || morphology.analysisStatus !== "approved" ||
     auditCanonicalMorphology({ parts: morphology.parts, joins: morphology.joins,
       displayWord: payload.displayWord, linkedToFamily: false }).status !== "canonical") return null;
+  if (skill === "D4_MOR_SUFFIXES_ANT_ENT" && suffixCurriculumEnabled() && !antEntReferencesValid(payload.suffixSpellingReferences)) return null;
+  if (skill === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && suffixCurriculumEnabled() && !ousSpellingReferencesValid(payload.suffixSpellingReferences)) return null;
+  if (skill === "D4_MOR_SUFFIXES_ABLE_IBLE" && suffixCurriculumEnabled() && !ableSpellingReferencesValid(payload.suffixSpellingReferences)) return null;
   const parts = morphology.parts as CanonicalPart[];
   const suffix = parts.at(-1), base = parts.find(p => p.kind === "base" || p.kind === "root");
   const mapping = getSharedAffixProfileMapping(skill);
-  if (!base || suffix?.kind !== "suffix" || !mapping?.forms.includes(suffix.sourceText.toLowerCase()) ||
-    route.content.suffixVariant !== suffix.surfaceText || typeof route.content.meaningBinKey !== "string") return null;
+  const pattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(skill)
+    ? suffixTeachingPattern({ skill, word: payload.displayWord, partOfSpeech: sense.partOfSpeech, parts, adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource) }) : undefined;
+  if (pattern === null) return null;
+  if (!base || suffix?.kind !== "suffix" || (!pattern && !mapping?.forms.includes(suffix.sourceText.toLowerCase())) ||
+    route.content.suffixVariant !== (pattern?.form ?? suffix.surfaceText) || typeof route.content.meaningBinKey !== "string") return null;
   if (skill === "D4_MOR_SUFFIXES_FUL_LESS" && route.content.meaningBinKey !==
     (suffix.sourceText === "ful" ? "full_of" : "without")) return null;
+  const adjective = ["D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(skill) ? suffixAdjectiveMeaning(payload.suffixAdjectiveSource) : undefined;
+  if (skill === "D4_MOR_SUFFIXES_ABLY_IBLY" && !(parts.length === 2 && /(?:able|ible)$/.test(base.sourceText)) && !adjective) return null;
+  if (["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(skill) && parts.length > 2 && !adjective) return null;
+  const immediateBase = ["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() ? suffixImmediateBaseMeaning(payload.suffixImmediateBase) : undefined;
+  if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() && parts.length > 2 && !immediateBase) return null;
+  if (skill === "D4_MOR_SUFFIXES_ATION" && base.kind === "root" && !immediateBase) return null;
+  const personBase = skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled() ? suffixPersonBaseMeaning(payload.suffixPersonBase) : undefined;
+  if (skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled() && parts.length > 2 && !personBase) return null;
+  const sourceBase = personBase ?? immediateBase ?? adjective;
+  if (skill === "D4_MOR_SUFFIXES_ATION" && suffixCurriculumEnabled()
+    && !canonicalAtionActivityMeaning({ semanticBaseText: sourceBase?.text ?? base.sourceText,
+      derivedMeaning: sense.definition, parts: parts.map(p => ({ role: p.kind, sourceText: p.sourceText, gloss: p.gloss })) })) return null;
   // Rebuild the route's duplicated fields for validation, never for authority.
   const canonicalRoute = { ...route, wordMeaning: sense.definition, wordSum: morphology.wordSum, content: { ...route.content,
-    meaningBinKey: route.content.meaningBinKey, semanticBaseText: base.sourceText, semanticBaseKind: base.kind, baseMeaning: base.gloss,
-    suffixVariant: suffix.surfaceText, teachingSplitParts: parts, teachingSplitJoins: morphology.joins,
+    meaningBinKey: route.content.meaningBinKey, semanticBaseText: sourceBase?.text ?? base.sourceText, semanticBaseKind: sourceBase ? "base" : base.kind, baseMeaning: sourceBase?.meaning ?? base.gloss,
+    suffixVariant: pattern?.form ?? suffix.surfaceText, teachingSplitParts: pattern?.parts ?? parts, teachingSplitJoins: pattern?.joins ?? morphology.joins,
     trueMorphologyParts: parts, trueMorphologyJoins: morphology.joins,
     trueMorphologyTransformations: morphology.transformations } };
   if (routeBlockers(canonicalRoute, payload).length) return null;
-  return { payload, parts, joins: morphology.joins, transformations: morphology.transformations,
+  return { payload, teachingParts: pattern?.parts ?? parts, teachingJoins: pattern?.joins ?? morphology.joins, parts, joins: morphology.joins, transformations: morphology.transformations,
     wordSum: morphology.wordSum, route: canonicalRoute,
     sense: { status: "current" as const, senseId: senseId!, meaning: sense.definition, pronunciation,
       dictationSentence: sense.dictationSentence, dictationTargetTokenIndex: sense.dictationTargetTokenIndex!,
@@ -68,9 +103,8 @@ export async function loadPublishedSuffixRuntimeFacts(db: SupabaseClient, skill:
     a.relationshipRole === "demonstrates" && a.rowStatus === "active").map(a => a.canonicalWordId));
   for (const [id, payload] of payloads) {
     if (!approved.has(id) || vetoes.has(canonicalPairKey(id, skill))) continue;
-    const choices = bindings.data.filter(b => b.canonical_word_id === id &&
-      payload.senseSet?.senses.some(sense => sense.id === b.sense_id));
-    if (choices.length !== 1 || choices[0].sense_id !== payload.skillSenseIds?.[skill]) continue;
+    if (!hasPublishedSuffixSenseBinding(payload, skill,
+      bindings.data.filter(binding => binding.canonical_word_id === id))) continue;
     const facts = projectPublishedSuffixFacts(payload, skill, members.find(m => m.wordId === id)?.contentVersionId);
     if (facts) result.set(id, facts);
   }

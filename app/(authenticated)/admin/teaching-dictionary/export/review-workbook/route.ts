@@ -29,6 +29,7 @@ import { includeActiveWorkbookReview } from "@/lib/teaching-dictionary-manager/a
 import { prefixWorkbookEnabled, prefixWorkbooks } from "@/lib/teaching-dictionary-manager/prefix-workbook";
 import { buildLessonPoolWorkbook, buildReviewWorkbook } from "@/lib/teaching-dictionary-manager/review-workbook";
 import {loadGreekRootDecisionWorkbookData} from "@/lib/teaching-dictionary-manager/greek-root-decision-workbook";
+import { loadWorkbookAffixChoices } from "@/lib/teaching-dictionary-manager/workbook-affix-choices";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +50,8 @@ export async function GET(request: Request) {
   }
   if (scope === "blank" && prefixWorkbookEnabled(skill)) return blankPrefixWorkbook(skill);
   if (scope === "blank" && isSuffixWorkbookPilot(skill)) {
-    const bytes = await buildReviewWorkbook({ skill, title: suffixReviewTitle(skill), bundles: [], notes: new Map(), families: new Map() });
+    const affixChoices = await loadWorkbookAffixChoices(createServiceRoleClient());
+    const bytes = await buildReviewWorkbook({ skill, title: suffixReviewTitle(skill), bundles: [], notes: new Map(), families: new Map(), affixChoices });
     return downloadWorkbook(bytes, `teaching-dictionary-blank-${skill}.xlsx`);
   }
   if(scope==="blank"&&isRootReviewSkill(skill)) {
@@ -95,7 +97,8 @@ export async function GET(request: Request) {
     const bundles = await prefillReviewWorkbookMeanings(db, data.bundles, notes);
     const facts = await prefillReviewWorkbookFacts(db, bundles, skill);
     const bytes = await buildReviewWorkbook({ skill, title: suffixReviewTitle(skill), ...facts,
-      suffixFacts: data.suffixFacts, notes, requestedSenses });
+      suffixFacts: data.suffixFacts, notes, requestedSenses,
+      affixChoices: await loadWorkbookAffixChoices(db) });
     return downloadWorkbook(bytes, `teaching-dictionary-review-${skill}-${batch}.xlsx`);
   }
   if (isIdentifyBaseReview(skill)) {

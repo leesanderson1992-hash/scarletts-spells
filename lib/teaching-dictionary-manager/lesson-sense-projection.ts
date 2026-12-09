@@ -1,3 +1,4 @@
+import { suffixSkillReadKeys, suffixRuntimeSkillForNewWork } from "@/lib/adle/morphology/suffix-curriculum";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
 import { resolveAdleRouteActivationEnvironment } from "@/lib/adle/route-activation-environment";
@@ -20,7 +21,7 @@ export async function loadCurrentLessonSenses(
   const { data: bindings, error } = await db.from("teaching_dictionary_effective_lesson_sense_bindings")
     .select("canonical_word_id,micro_skill_key,sense_id,sense_snapshot,pronunciation_snapshot")
     .eq("environment_key", environment).in("canonical_word_id", [...new Set(wordIds)])
-    .in("micro_skill_key", [...new Set(skillKeys)]);
+    .in("micro_skill_key", [...new Set(skillKeys.flatMap(suffixSkillReadKeys))]);
   if (error) throw new Error("TEACHING_LESSON_SENSE_BINDINGS_READ_FAILED");
   const ids = [...new Set((bindings ?? []).map(row => String(row.canonical_word_id)))];
   if (!ids.length) return new Map();
@@ -36,8 +37,10 @@ export async function loadCurrentLessonSenses(
   const validBindings = (bindings ?? []).filter(binding => byWord.get(String(binding.canonical_word_id))
     ?.senses.some(sense => sense.id === binding.sense_id));
   for (const binding of validBindings) {
-    const pair = `${binding.canonical_word_id}:${binding.micro_skill_key}`;
+    const pair = `${binding.canonical_word_id}:${suffixRuntimeSkillForNewWork(binding.micro_skill_key)}`;
     const key = perSense ? `${pair}:${binding.sense_id}` : pair;
+    const previous = result.get(key);
+    if (previous?.status === "current" && previous.senseId === binding.sense_id) continue;
     if (result.has(key)) {
       // Word-level legacy routes cannot choose between two approved meanings.
       // Their compiler must carry an explicit sense before it can use either.
@@ -66,7 +69,7 @@ export async function loadCurrentLessonSenses(
     });
   }
   for (const binding of bindings ?? []) {
-    const pair = `${binding.canonical_word_id}:${binding.micro_skill_key}`;
+    const pair = `${binding.canonical_word_id}:${suffixRuntimeSkillForNewWork(binding.micro_skill_key)}`;
     const key = perSense ? `${pair}:${binding.sense_id}` : pair;
     if(!result.has(key))result.set(key,{status:"stale"});
   }

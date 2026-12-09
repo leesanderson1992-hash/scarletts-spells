@@ -1,3 +1,4 @@
+import { DYNAMIC_SUFFIX_PROFILE_KEYS } from "@/lib/adle/morphology/dynamic-suffix-profile-keys";
 /**
  * Canonical architectural inventory of child-facing ADLE activities.
  *
@@ -97,12 +98,7 @@ const PREFIX_SKILLS = [
   "D4_MOR_PREFIXES_RE_PRE",
   "D4_MOR_PREFIXES_SUB_INTER_SUPER",
 ] as const;
-const AFFIX_SKILLS = [
-  "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_FUL_LESS",
-  "D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY", "D4_MOR_SUFFIXES_MENT",
-  "D4_MOR_SUFFIXES_NESS", "D4_MOR_SUFFIXES_OUS", "D4_MOR_SUFFIXES_SION",
-  "D4_MOR_SUFFIXES_TION",
-] as const;
+const AFFIX_SKILLS = DYNAMIC_SUFFIX_PROFILE_KEYS;
 const BASE_SKILLS = [
   "D4_MOR_BASE_WORDS_IDENTIFY_BASE",
 ] as const;

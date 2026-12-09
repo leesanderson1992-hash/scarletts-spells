@@ -1,3 +1,8 @@
+import { loadLegacySuffixPinnedAuthority } from "../morphology/legacy-suffix-runtime-pins";
+import { LEGACY_SUFFIX_PROFILE_KEYS } from "../morphology/dynamic-suffix-profile-keys";
+import { suffixReviewFirstEnabled, suffixCurriculumRuntimeEnabled } from "../morphology/suffix-curriculum";
+import { mergeSuffixAuthorityInputs } from "./suffix-skill-merge";
+import { suffixSkillForNewWork, suffixRuntimeSkillForNewWork } from "../morphology/suffix-curriculum";
 import "server-only";
 /* eslint-disable @typescript-eslint/no-explicit-any -- governed tables intentionally lead generated database types */
 
@@ -104,7 +109,7 @@ async function loadScopedSourceRows(client: SupabaseClient, environmentKey: "loc
     readByIds<any>(client, "canonical_teaching_dictionary_word_support", "id,import_batch_id,canonical_word_id,micro_skill_key,support_role,row_status,review_status,source_row_hash", "canonical_word_id", canonicalWordIds),
     prefixSource,
     suffixSource,
-    (async () => { const rows: any[] = []; for (let start = 0; start < canonicalWordIds.length; start += 100) rows.push(...await readAll<any>(client, "teaching_dictionary_pair_latest_decisions", "id,canonical_word_id,micro_skill_key,action", (query) => query.eq("environment_key", environmentKey).in("canonical_word_id", canonicalWordIds.slice(start, start + 100)))); return rows; })(),
+    (async () => { const rows: any[] = []; for (let start = 0; start < canonicalWordIds.length; start += 100) rows.push(...await readAll<any>(client, "teaching_dictionary_pair_latest_decisions", "id,canonical_word_id,micro_skill_key,action,sequence_number", (query) => query.eq("environment_key", environmentKey).in("canonical_word_id", canonicalWordIds.slice(start, start + 100)))); return rows; })(),
     mappingSource.then(rows => readByIds<any>(client, "spelling_canonical_mapping_events", "id,mapping_id,event_type,new_resolver_visibility_status", "mapping_id", rows.map(row => row.id))),
     prefixSource.then(rows => readByIds<any>(client, "canonical_teaching_dictionary_prefix_profiles", "id,import_batch_id,micro_skill_key,production_enabled,row_status,review_status,source_row_hash", "id", rows.map(row => row.prefix_profile_id))),
     suffixSource.then(rows => readByIds<any>(client, "canonical_teaching_dictionary_suffix_profiles", "id,import_batch_id,micro_skill_key,production_enabled,row_status,review_status,source_row_hash", "id", rows.map(row => row.suffix_profile_id))),
@@ -201,6 +206,7 @@ export async function loadCanonicalWordSkillRelationshipAuthority(params: {
   canonicalWordId?: string;
   canonicalWordIds?: readonly string[];
   microSkillKey?: string;
+  suffixProjection?: "authoring" | "runtime";
   genericSupportSourceRows?: readonly GenericSupportSourceRow[];
 }): Promise<CanonicalWordSkillRelationshipReadResult> {
   return withAdleReadMetrics("word_skill_relationship_authority", () =>
@@ -215,6 +221,7 @@ async function loadCanonicalWordSkillRelationshipAuthorityUnmeasured(params: {
   canonicalWordId?: string;
   canonicalWordIds?: readonly string[];
   microSkillKey?: string;
+  suffixProjection?: "authoring" | "runtime";
   genericSupportSourceRows?: readonly GenericSupportSourceRow[];
 }): Promise<CanonicalWordSkillRelationshipReadResult> {
   const client = params.client;
@@ -223,7 +230,7 @@ async function loadCanonicalWordSkillRelationshipAuthorityUnmeasured(params: {
   // Historical Base Word skills can merge at interpretation time. Keep their
   // complete authority and apply the requested skill after that merge.
   const skill = params.microSkillKey && !isHistoricalBaseWordSkill(params.microSkillKey)
-    ? params.microSkillKey : undefined;
+    ? (params.suffixProjection === "authoring" ? suffixSkillForNewWork : suffixRuntimeSkillForNewWork)(params.microSkillKey) : undefined;
   const prefixScope = !skill || DYNAMIC_PREFIX_PROFILE_KEYS.some(key => key === skill);
   const suffixScope = !skill || DYNAMIC_SUFFIX_PROFILE_KEYS.some(key => key === skill);
 
@@ -243,7 +250,7 @@ async function loadCanonicalWordSkillRelationshipAuthorityUnmeasured(params: {
     prefixScope ? readAll<any>(client, "canonical_teaching_dictionary_prefix_members", "id,import_batch_id,prefix_profile_id,canonical_word_id,member_role,assignment_eligible,row_status,review_status,source_row_hash") : [],
     suffixScope ? readAll<any>(client, "canonical_teaching_dictionary_suffix_profiles", "id,import_batch_id,micro_skill_key,production_enabled,row_status,review_status,source_row_hash", (query) => query.in("micro_skill_key", [...DYNAMIC_SUFFIX_PROFILE_KEYS])) : [],
     suffixScope ? readAll<any>(client, "canonical_teaching_dictionary_suffix_members", "id,import_batch_id,suffix_profile_id,canonical_word_id,member_role,assignment_eligible,row_status,review_status,source_row_hash") : [],
-    readAll<any>(client, "teaching_dictionary_pair_latest_decisions", "id,canonical_word_id,micro_skill_key,action", (query) => query.eq("environment_key", params.environmentKey)),
+    readAll<any>(client, "teaching_dictionary_pair_latest_decisions", "id,canonical_word_id,micro_skill_key,action,sequence_number", (query) => query.eq("environment_key", params.environmentKey)),
   ]);
   const [[wordRows, skillRows, mappingRows, mappingEventRows, supportRows, batchRows,
     prefixProfiles, prefixMembers, suffixProfiles, suffixMembers, pairDecisions],
@@ -373,13 +380,17 @@ async function loadCanonicalWordSkillRelationshipAuthorityUnmeasured(params: {
   const specialistFacts = adaptSpecialistMemberships([...profileRows, ...baseRows, ...compoundRows, ...inflectionRows]);
   const explicitFacts = adaptExplicitReviewedAssociations(explicitAssociations ?? []);
   const ignored = new Set((params.ignorePairDecisionsFor ?? []).map((pair) => `${pair.canonicalWordId}\u0000${pair.microSkillKey}`));
-  const ordinaryFacts = [...resolverFacts, ...specialistFacts, ...genericFacts, ...explicitFacts];
+  const pinSkills = suffixReviewFirstEnabled() && params.suffixProjection !== "authoring"
+    ? LEGACY_SUFFIX_PROFILE_KEYS.filter(key => !suffixCurriculumRuntimeEnabled(suffixSkillForNewWork(key)) && (!skill || skill === key)) : [];
+  const pinFacts = await loadLegacySuffixPinnedAuthority(client, params.environmentKey, pinSkills, scopedIds);
+  const ordinaryFacts = [...resolverFacts, ...specialistFacts, ...genericFacts, ...explicitFacts, ...pinFacts];
   const ordinaryDecisions = pairDecisions.filter((row) => !ignored.has(`${row.canonical_word_id}\u0000${row.micro_skill_key}`))
     .map((row) => ({ id: row.id, canonicalWordId: row.canonical_word_id,
-      microSkillKey: row.micro_skill_key, action: row.action as "deassign" | "restore" }));
-  const inputs = process.env.ADLE_BASE_WORD_MERGE_ENABLED === "true"
+      microSkillKey: row.micro_skill_key, sequenceNumber: row.sequence_number, action: row.action as "deassign" | "restore" }));
+  const baseInputs = process.env.ADLE_BASE_WORD_MERGE_ENABLED === "true"
     ? mergeBaseWordAuthorityInputs(ordinaryFacts, ordinaryDecisions)
     : { facts: ordinaryFacts, decisions: ordinaryDecisions };
+  const inputs = mergeSuffixAuthorityInputs(baseInputs.facts, baseInputs.decisions, params.suffixProjection ?? "runtime");
   const result = readCanonicalWordSkillRelationships({
     words,
     microSkills,

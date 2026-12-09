@@ -21,7 +21,7 @@ export async function prepareCanonicalSuffixPublication(db: SupabaseClient, skil
       content: route.content, wordMeaning: payload.definition, dictionary: payload };
   });
   const loaded = await loadDynamicSuffixProfiles(db, "00000000-0000-4000-8000-000000000001", {
-    microSkillKeys: [skill], candidateMembers: candidates,
+    microSkillKeys: [skill], candidateMembers: candidates, curriculumPreview: true,
   });
   const profile = loaded.profiles.find(p => p.microSkillKey === skill && p.productionEnabled);
   if (!profile || candidates.some(c => !profile.wordsByCanonicalId.has(c.canonicalWordId)))

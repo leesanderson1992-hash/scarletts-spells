@@ -1,3 +1,4 @@
+import { suffixRuntimeSkillForNewWork } from "@/lib/adle/morphology/suffix-curriculum";
 import "server-only";
 
 import { createServiceRoleClient } from "../../supabase/service-role";
@@ -99,7 +100,8 @@ export async function findCurrentDeassignedMicroSkillKeysForWord(input: {
   if (error) throw new Error(error.message || "Failed to read current teaching pair withdrawals.");
   return new Set(((data ?? []) as Array<{ micro_skill_key?: unknown }>)
     .map((row) => row.micro_skill_key)
-    .filter((key): key is string => typeof key === "string"));
+    .filter((key): key is string => typeof key === "string")
+    .flatMap(key => [key, suffixRuntimeSkillForNewWork(key)]));
 }
 
 export type CreateSpellingCanonicalMappingInput = {
@@ -216,7 +218,7 @@ function normaliseResolverVisibleCanonicalMappingRow(
     id: candidate.id,
     misspelling_normalized: candidate.misspelling_normalized,
     correct_spelling_normalized: candidate.correct_spelling_normalized,
-    micro_skill_key: candidate.micro_skill_key,
+    micro_skill_key: suffixRuntimeSkillForNewWork(candidate.micro_skill_key),
     mapping_status: candidate.mapping_status,
     dialect_code: candidate.dialect_code,
     normalization_version: candidate.normalization_version,
@@ -256,7 +258,7 @@ function normaliseRecommendationCanonicalExactPairMappingRow(
     id: candidate.id,
     misspelling_normalized: candidate.misspelling_normalized,
     correct_spelling_normalized: candidate.correct_spelling_normalized,
-    micro_skill_key: candidate.micro_skill_key,
+    micro_skill_key: suffixRuntimeSkillForNewWork(candidate.micro_skill_key),
     mapping_status: candidate.mapping_status,
     resolver_visibility_status: candidate.resolver_visibility_status,
   };
@@ -851,9 +853,9 @@ export async function findResolverVisibleTokenSafeCanonicalMappings(input: {
         mappingId: row.mapping_id,
         misspellingNormalized: row.misspelling_normalized,
         correctSpellingNormalized: row.correct_spelling_normalized,
-        microSkillKey: row.micro_skill_key,
+        microSkillKey: suffixRuntimeSkillForNewWork(row.micro_skill_key),
         teachingMicroSkillKey: environment && typeof row.teaching_micro_skill_key === "string"
-          ? row.teaching_micro_skill_key : null,
+          ? suffixRuntimeSkillForNewWork(row.teaching_micro_skill_key) : null,
         dialectCode: row.dialect_code,
         normalizationVersion: row.normalization_version,
         authorityReference: row.authority_reference,

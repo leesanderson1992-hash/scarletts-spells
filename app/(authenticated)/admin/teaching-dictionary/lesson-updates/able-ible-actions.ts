@@ -46,7 +46,7 @@ export async function publishAbleIbleLesson(form: FormData) {
         const [after] = await loadLessonReadiness(scope);
         verified = after.released && after.compilerReady && after.reviewedCandidateIds.length === 0 && after.releaseId !== lesson.releaseId;
         if (verified && canonicalSuffixRevalidationEnabled(skill)) {
-          const native = await loadDynamicSuffixProfiles(db, "00000000-0000-4000-8000-000000000001", { microSkillKeys: [skill] });
+          const native = await loadDynamicSuffixProfiles(db, "00000000-0000-4000-8000-000000000001", { microSkillKeys: [skill], curriculumPreview: true });
           const profile = native.profiles.find(p => p.microSkillKey === skill && p.productionEnabled);
           const ids = canonical!.ids;
           verified = Boolean(profile && profile.wordsByCanonicalId.size === ids.length && ids.length && ids.every(id => {

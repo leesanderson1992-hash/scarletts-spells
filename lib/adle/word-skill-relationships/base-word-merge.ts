@@ -6,6 +6,7 @@ export interface PairDecisionForMerge {
   canonicalWordId: string;
   microSkillKey: string;
   action: "deassign" | "restore";
+  sequenceNumber?: number;
 }
 
 /** Preserve source identity while interpreting the four approved base-word
