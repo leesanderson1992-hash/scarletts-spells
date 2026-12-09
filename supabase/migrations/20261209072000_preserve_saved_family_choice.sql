@@ -51,6 +51,10 @@ begin
     (d.base_form,d.base_kind,d.expected_meaning,d.expected_morphology_id,d.expected_reviewed_at)
     is not distinct from
     (excluded.base_form,excluded.base_kind,excluded.expected_meaning,excluded.expected_morphology_id,excluded.expected_reviewed_at)
+    and not exists(select 1 from teaching_dictionary_sense_family_membership_events removed
+      where removed.canonical_word_id=d.canonical_word_id and removed.sense_id=d.sense_id
+       and removed.sense_morphology_id=d.expected_morphology_id and removed.component_part_id=d.component_part_id
+       and removed.action='withdraw' and removed.reviewed_at>=d.updated_at)
     then d.confirmed_family_key end),reviewed_by=excluded.reviewed_by,
   status='waiting',checked_at=null,lease_until=null,updated_at=clock_timestamp()
  where (d.base_form,d.base_kind,d.expected_meaning,d.expected_morphology_id,d.expected_reviewed_at,d.confirmed_family_key,d.context)
@@ -58,6 +62,10 @@ begin
     (d.base_form,d.base_kind,d.expected_meaning,d.expected_morphology_id,d.expected_reviewed_at)
     is not distinct from
     (excluded.base_form,excluded.base_kind,excluded.expected_meaning,excluded.expected_morphology_id,excluded.expected_reviewed_at)
+    and not exists(select 1 from teaching_dictionary_sense_family_membership_events removed
+      where removed.canonical_word_id=d.canonical_word_id and removed.sense_id=d.sense_id
+       and removed.sense_morphology_id=d.expected_morphology_id and removed.component_part_id=d.component_part_id
+       and removed.action='withdraw' and removed.reviewed_at>=d.updated_at)
     then d.confirmed_family_key end),d.context||jsonb_build_object('suffixFacts',coalesce(d.context->'suffixFacts','{}'::jsonb)||(excluded.context->'suffixFacts')));
  get diagnostics n=row_count; return n;
 end $$;
