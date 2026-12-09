@@ -1,3 +1,4 @@
+import { loadReadyLessonPublication } from "./ready-lesson-publication";
 import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
 import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 import { ingReviewEnvironment } from "./ing-staging-scope";
@@ -10,7 +11,7 @@ import { suffixAdjectiveLessonFacts } from "./suffix-adjective-source-facts";
 import { loadSuffixAdjectiveSource } from "./suffix-adjective-source";
 import { isAlLessonSpelling } from "@/lib/adle/morphology/al-lesson-scope";
 import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
-import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
+import { suffixReviewFirstEnabled, suffixCurriculumRuntimeEnabled, suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { canonicalSuffixRevalidationEnabled } from "./lesson-revalidation-scope";
 import { loadPublishedSuffixRuntimeFacts } from "./published-suffix-runtime-facts";
 import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
@@ -217,14 +218,17 @@ export async function loadAbleIbleReview(db: Db, skill: string = ABLE_IBLE_SKILL
   const lessonPromise = loadLessonReadiness({
     routeId: ABLE_IBLE_ROUTE, microSkillKey: skill, liveSuffixPool: { skill, result: liveSuffixPool },
   }).then(([lesson]) => lesson);
-  const [live, lesson, candidates] = await Promise.all([
+  const heldForActivation = suffixReviewFirstEnabled() && !suffixCurriculumRuntimeEnabled(skill);
+  const [live, lesson, candidates, prepared] = await Promise.all([
     liveSuffixPool,
     lessonPromise,
     loadSuffixReviewCandidates(db, ABLE_IBLE_ROUTE, skill, lessonPromise),
+    heldForActivation ? loadDynamicSuffixProfiles(db, zeroChild, { microSkillKeys: [skill], curriculumPreview: true, allowLegacyAbleIble: true }) : Promise.resolve(null),
   ]);
   if (!lesson) throw new Error("Suffix Bulk review requires a registered lesson.");
   const pool = summarizeSuffixPool(live, skill);
   const { current } = pool;
+  if (prepared) for (const id of prepared.dictionaryReadyWordIds) pool.dictionaryReadyWordIds.add(id);
   const inPool = new Set(current.map(word => word.canonicalWordId));
   const candidatesById = new Map(candidates.map(word => [word.wordId, word]));
   const entries = new Map(lesson.words.map(word => [word.id, word]));
@@ -258,7 +262,12 @@ export async function loadAbleIbleReview(db: Db, skill: string = ABLE_IBLE_SKILL
     const note = suffixPersonBasePreviewFollowup(word.contentPreview);
     return note ? [{ id: word.id, word: word.word, note }] : [];
   }) : [];
-  return { lesson, current, rows, followups };
+  const publication = await loadReadyLessonPublication(db, { routeId: ABLE_IBLE_ROUTE, microSkillKey: skill }, lesson);
+  return { lesson: { ...publication.lesson, words: publication.review.words }, current,
+    rows: rows.map(row => publication.heldWordIds.includes(row.id) && row.status === "Ready to publish"
+      ? { ...row, status: "Needs review", note: "A newer lesson draft is waiting for review. Saved Dictionary approvals are retained." } : row), followups,
+    heldReviewCount: publication.heldVersionIds.length, heldForActivation,
+    preparedWordCount: prepared ? summarizeSuffixPool(prepared, skill).current.length : 0 };
 }
 
 export async function loadAbleIbleWorkbook(db: Db, ids: string[]) {

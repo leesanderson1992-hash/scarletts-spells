@@ -1,4 +1,5 @@
 "use server";
+import { publishIndependentReviews } from "@/lib/teaching-dictionary-manager/independent-publication";
 import { generateSchwaTestLesson } from "@/lib/teaching-dictionary-manager/schwa-test-lesson";
 import { buildScopedPath } from "@/lib/children-shared";
 import { revalidatePath, updateTag } from "next/cache";
@@ -33,7 +34,9 @@ export async function publishSchwaWorkbookWords(form: FormData) {
   try {
     const db = createServiceRoleClient(); const ids = [...new Set(form.getAll("draft_id").map(String))];
     if (!ids.length || ids.length > 20) throw new Error("Publish up to 20 ready words at a time.");
-    for (const id of ids) { await publishSchwaWorkbookWord(db, actor.id, skill, id); count++; }
+    const outcomes = await publishIndependentReviews(ids, async id => { await publishSchwaWorkbookWord(db, actor.id, skill, id); });
+    count = outcomes.published.length;
+    error = outcomes.blocked.map(row => row.reason).join(" ");
   } catch (cause) { error = cause instanceof Error ? cause.message : "Could not publish the Schwa words."; }
   updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG); revalidatePath(base); revalidatePath("/admin/teaching-dictionary");
   redirect(error ? `${href}&error=${encodeURIComponent(`${count ? `${count} words published. ` : ""}${error}`)}` : `${href}&published=${count}`);

@@ -1,3 +1,5 @@
+import { BlockedPublicationReviews, retainPassingJobReviews, type BlockedReview } from "./independent-publication";
+import { loadReadyLessonPublication } from "./ready-lesson-publication";
 import "server-only";
 import { createHash } from "node:crypto";
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
@@ -5,7 +7,6 @@ import type { CompoundWordMicroSkillKey } from "@/lib/adle/morphology/compound-w
 import { semanticJson } from "@/lib/adle/inflection/semantic-json";
 import { loadPendingCompoundWorkbookQueue } from "./compound-workbook-draft";
 import { loadReviewedMeaningBundles } from "./multi-sense-export";
-import { loadLessonReadiness } from "./lesson-preflight";
 import { compoundReviewSource } from "./compound-review";
 import { saveBulkSkillApprovalsAsActor } from "./bulk-approval-service";
 import type { WordDraftPayload } from "./contracts";
@@ -14,9 +15,10 @@ type Db = ReturnType<typeof createServiceRoleClient>;
 export type CompoundPublishScope = { environment: "staging" | "production"; actor: string; skill: CompoundWordMicroSkillKey };
 export type CompoundPublishJob = { id: string; draft_ids: string[]; checked_count: number; assigned_count: number;
   phase: "checking" | "assigning" | "publishing" | "verifying" | "completed" | "blocked";
+  blocked_reviews?: BlockedReview[];
   launch_id: string | null; error: string | null; lease_until: string | null };
-class CompoundReviewChanged extends Error {}
-const columns = "id,draft_ids,checked_count,assigned_count,phase,launch_id,error,lease_until";
+class CompoundReviewChanged extends BlockedPublicationReviews {}
+const columns = "id,draft_ids,checked_count,assigned_count,phase,launch_id,error,lease_until,blocked_reviews";
 async function checked<T>(query: PromiseLike<{ data: T; error: { message: string } | null }>) {
   const result = await query; if (result.error) throw new Error(result.error.message); return result.data;
 }
@@ -33,9 +35,12 @@ export async function startCompoundPublishJob(db: Db, scope: CompoundPublishScop
   if (existing) return existing;
   if (!drafts.length || drafts.length > 30 || new Set(drafts).size !== drafts.length) throw new Error("Choose up to 30 distinct reviewed compounds.");
   const pending = await loadPendingCompoundWorkbookQueue(db, scope.skill);
-  if (drafts.some(id => !pending.some(row => row.id === id && !row.blockers.length))) throw new Error("Some reviews changed. Refresh the compound preview.");
+  const blocked_reviews = drafts.filter(id => !pending.some(row => row.id === id && !row.blockers.length))
+    .map(draftId => ({ draftId, reason: "This word needs its current lesson checks resolved." }));
+  drafts = drafts.filter(id => !blocked_reviews.some(row => row.draftId === id));
+  if (!drafts.length) throw new Error("No selected compounds are ready. Their saved reviews remain in Bulk review.");
   const saved = await checked(db.from("teaching_dictionary_compound_publish_jobs").upsert({ environment_key: scope.environment,
-    micro_skill_key: scope.skill, created_by: scope.actor, request_id: requestId, draft_ids: drafts },
+    micro_skill_key: scope.skill, created_by: scope.actor, request_id: requestId, draft_ids: drafts, blocked_reviews },
     { onConflict: "environment_key,created_by,request_id", ignoreDuplicates: true }).select("id"));
   if (saved?.[0]) return readCompoundPublishJob(db, scope, saved[0].id);
   const retry = await checked(owned(db, scope).eq("request_id", requestId).single());
@@ -58,11 +63,11 @@ export async function processCompoundPublishJob(db: Db, scope: CompoundPublishSc
     if (changed?.length !== 1) throw new Error("Publishing is continuing in another request. Refresh its saved progress.");
   };
   try {
-    const activeDraftIds = job.phase === "checking" ? job.draft_ids.slice(job.checked_count, job.checked_count + 3)
-      : job.phase === "assigning" ? job.draft_ids.slice(job.assigned_count, job.assigned_count + 3) : job.draft_ids;
+    const activeDraftIds = job.phase === "checking" ? job.draft_ids.slice(job.checked_count, job.checked_count + 1)
+      : job.phase === "assigning" ? job.draft_ids.slice(job.assigned_count, job.assigned_count + 1) : job.draft_ids;
     const drafts = await checked(db.from("teaching_dictionary_manager_drafts").select("id,canonical_word_id,payload").in("id", activeDraftIds));
     const rows = activeDraftIds.map(draftId => drafts?.find(row => row.id === draftId));
-    if (rows.some(row => !row?.canonical_word_id)) throw new CompoundReviewChanged("A saved compound review is missing. Refresh the preview.");
+    if (rows.some(row => !row?.canonical_word_id)) throw new CompoundReviewChanged("A saved compound review is missing. Refresh the preview.", activeDraftIds);
     const complete = rows.map(row => ({ id: row!.id, wordId: row!.canonical_word_id!, payload: row!.payload as WordDraftPayload }));
     // Recheck the exact reviewed revision on every resumed request.
     if (job.phase !== "verifying") {
@@ -70,12 +75,12 @@ export async function processCompoundPublishJob(db: Db, scope: CompoundPublishSc
       for (const row of complete) {
         const route = row.payload.routeContents.find(route => route.microSkillKey === scope.skill && route.routeId === "compound_word_lab");
         if (!route || route.content.workbookSenseRevision !== bundles.find(bundle => bundle.wordId === row.wordId)?.sourceSenseReviewedAt)
-          throw new CompoundReviewChanged("Approved Dictionary facts changed. Upload the refreshed compound workbook before publishing.");
+          throw new CompoundReviewChanged("Approved Dictionary facts changed. Recheck this word in Bulk review.", [row.id]);
       }
     }
     const versions = await checked(db.from("teaching_dictionary_route_content_versions").select("id,draft_id")
       .in("draft_id", activeDraftIds).eq("route_id", "compound_word_lab").eq("micro_skill_key", scope.skill));
-    if (!versions || versions.length !== complete.length) throw new CompoundReviewChanged("The compound lesson drafts changed. Refresh the preview.");
+    if (!versions || versions.length !== complete.length) throw new CompoundReviewChanged("The compound lesson drafts changed. Refresh the preview.", complete.filter(row => !versions?.some(v => v.draft_id === row.id)).map(row => row.id));
     if (job.phase === "checking") {
       const batch = complete;
       for (const row of batch) {
@@ -90,14 +95,20 @@ export async function processCompoundPublishJob(db: Db, scope: CompoundPublishSc
         senseIds: Object.fromEntries(batch.map(row => [row.wordId, row.payload.skillSenseIds![scope.skill]])),
         excludeWordIds: [], clearWordIds: [], deassignWordIds: [], allowReassignment: false,
         requestId: approvalRequest(job.id, job.assigned_count), sourceKind: "teaching_dictionary_import", workbookReadback: true }, scope.actor);
-      if (!approvals.ok) throw new Error(approvals.blocked[0]?.reason ?? approvals.error ?? "Could not approve the compound lesson facts.");
+      if (!approvals.ok) {
+        const message = approvals.blocked[0]?.reason ?? approvals.error ?? "Could not approve the compound lesson facts.";
+        if (approvals.blocked.length) throw new CompoundReviewChanged(message, activeDraftIds);
+        throw new Error(message);
+      }
       const count = job.assigned_count + batch.length;
       await patch({ assigned_count: count, phase: count === job.draft_ids.length ? "publishing" : "assigning", error: null });
     } else if (job.phase === "publishing") {
       const pending = await loadPendingCompoundWorkbookQueue(db, scope.skill);
-      if (complete.some(row => !pending.some(current => current.id === row.id && !current.blockers.length)))
-        throw new CompoundReviewChanged("Some compound facts changed. Refresh the preview before publishing.");
-      const [current] = await loadLessonReadiness({ routeId: "compound_word_lab", microSkillKey: scope.skill });
+      const changed = complete.filter(row => !pending.some(current => current.id === row.id && !current.blockers.length));
+      if (changed.length) throw new CompoundReviewChanged("Some compound facts changed. Their saved reviews remain in Bulk review.", changed.map(row => row.id));
+      const { lesson: current } = await loadReadyLessonPublication(db, { routeId: "compound_word_lab", microSkillKey: scope.skill, candidateVersionIds: versions.map(row => row.id) });
+      const held = versions.filter(version => !current.reviewedCandidateIds.includes(version.id)).map(version => version.draft_id);
+      if (held.length) throw new CompoundReviewChanged("This word no longer passes the current lesson checks.", held);
       const selected = new Set(versions.map(row => row.id));
       if (!current?.compilerReady || current.status !== "ready_to_launch" || !current.releasePackage
         || current.reviewedCandidateIds.length !== selected.size || current.reviewedCandidateIds.some(version => !selected.has(version)))
@@ -132,7 +143,9 @@ export async function processCompoundPublishJob(db: Db, scope: CompoundPublishSc
       await patch({ phase: "completed", error: null });
     }
   } catch (cause) {
-    await patch({ ...(cause instanceof CompoundReviewChanged ? { phase: "blocked" } : {}), error: (cause instanceof Error ? cause.message : "Publishing interrupted. Resume to retry.").slice(0,2000) });
+    await patch(cause instanceof CompoundReviewChanged
+      ? retainPassingJobReviews(job, cause.draftIds, cause.message)
+      : { error: (cause instanceof Error ? cause.message : "Publishing interrupted. Resume to retry.").slice(0,2000) });
   }
   return readCompoundPublishJob(db, scope, id);
 }

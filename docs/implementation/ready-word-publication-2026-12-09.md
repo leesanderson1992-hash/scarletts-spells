@@ -1,0 +1,25 @@
+# Publish passing words and retain blocked reviews — 9 December 2026
+
+Owner authority: implement across micro-skills, release and verify in Production, without asking for repeated fact approval. Includes the previously tested resumable workbook upload and lesson-scoped draft freshness fix (1c8ba2bb) on Production base 4fde7505ef10116b4bedd457573a6e2b6a9856bb.
+
+## Behaviour
+
+Bulk suffix review and the general lesson release screen compute a publication plan from individually passing, current reviewed snapshots. Only that subset overlays the complete prospective native lesson. Blocked reviews remain visible with their saved facts. Full compiler coverage, selected meanings, assignment/deassignment decisions, canonical fingerprints, approvals, minimum word counts, source profile/head hashes and atomic release gates remain required. A read-only SQL helper excludes snapshots superseded by a newer draft for the same lesson. Different lessons do not supersede each other's drafts.
+
+Suffix publication uses the canonical publisher and publishes the ready subset atomically. Its verification and lost-response acknowledgement operate on the selected release. It does not approve canonical facts. Before a replacement lesson's separate activation, its published words leave the review queue and are identified as prepared for activation; the existing live lesson and its Active export retain their current pool.
+
+Prefix and compound durable jobs retain per-review rejection details and continue checking/assigning the remaining snapshots. Position counters are recomputed over retained indices to avoid skipped/repeated words after reload. Their final preflight is scoped to the saved job's reviews, so an unrelated pending update cannot block or be silently included. One compound is checked/assigned per request. Transient errors remain resumable; confirmed publication mismatches retain rollback behaviour.
+
+Identify the Base retains efficient native batches. When a batch reports a specific blocked word, publication retries its passing subset; unknown transport failures preserve Resume. Comparative/superlative actions continue with other complete adjective sets after a set fails. The fallback Schwa Server Action continues per word; its existing leased-item publisher already isolates failed/blocked words. Homophones already publish complete passing contrast sets; Latin/Greek roots and -ing already build from passing canonical words. These existing group and minimum-pool rules remain requirements, rather than being removed to force a release.
+
+## Coverage and verification
+
+The source audit enumerates every supported workbook skill/route through the curriculum registry (coverage-matrix.json in ignored local evidence). It includes 11 publishing routes, successors and legacy keys. This is publishing-path coverage, not a claim of new learner end-to-end evidence for every registered key.
+
+Focused tests exercise independent rejection, filtered preflight, unchanged approvals, minimum/compiler gates, prefix/compound 30-word jobs with a changed word, lost preparation/launch replies, verification retries and rollback, base publication, canonical suffix target/practice coverage and homophone canonical sets. The real rollback-only staging proof imports existing/new root-based words, publishes three with one held, verifies the held word's Bulk visibility/native exclusion and unchanged fact approval records, retries the publication, then completes the normal lesson Finish/retry/reload proof without duplicate attempts. Post-Preview proof must be restarted against the exact committed source; authenticated HTTP checks run after fixture rollback because its temporary ALTER TABLE fixtures hold transaction locks.
+
+## Release procedure
+
+Apply the two prior upload/freshness migrations and 20261209190000_ready_word_publication.sql in the intended environment. The latter adds only a read-only selection function and blocked-review columns on existing jobs. No lesson activation, curriculum rename, exclusion override or unapproved word fact is part of this release. Preserve the three active replacement suffix flags (NESS, CIAN_PEOPLE, ABLY_IBLY), project AI release hold, disabled main auto deployment and existing AI control settings. Follow exact-SHA Production candidate/public HEAD, provider approval, policy/scheduler, monitor, natural delivery and ledger gates in AGENTS.md.
+
+Evidence and private helpers: outputs/ready-publish-20261209 and .tmp/ready-publish-20261209 in the main checkout. Production results are recorded there after the exact tested candidate is promoted; they must not be inferred from staging.

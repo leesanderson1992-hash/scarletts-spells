@@ -40,18 +40,28 @@ export async function publishReadyBaseWords(input: unknown, ports: Ports): Promi
     } else ready.push({ wordId: choice.wordId, senseId });
   }
   if (!ready.length) return result;
-  let saved: Awaited<ReturnType<Ports["save"]>> | undefined, saveError: string | undefined;
-  try { saved = await ports.save(ready); }
-  catch { saveError = "Publishing was interrupted. Retry to check which words became Active."; }
+  let pending = ready;
+  const failures = new Map<string, string>();
+  let interrupted: string | undefined;
+  while (pending.length) {
+    let saved: Awaited<ReturnType<Ports["save"]>>;
+    try { saved = await ports.save(pending); }
+    catch { interrupted = "Publishing was interrupted. Resume to check the remaining words."; break; }
+    if (saved.ok) break;
+    const rejected = saved.blocked.filter(row => pending.some(choice => choice.wordId === row.id));
+    if (!rejected.length) { interrupted = saved.error ?? "The batch could not be confirmed. Resume to retry."; break; }
+    for (const row of rejected) failures.set(row.id, row.reason);
+    // A changed word must not hold up unrelated current choices. If the
+    // previous call committed partially, the native publisher reuses its receipt.
+    pending = pending.filter(choice => !failures.has(choice.wordId));
+  }
   // Even an unsuccessful response may follow a committed publication.
   const after = await ports.load(), verified = new Set(after.current.map(word => word.canonicalWordId));
   for (const choice of ready) {
     if (verified.has(choice.wordId)) result.publishedWordIds.push(choice.wordId);
-    else result.blocked.push({ id: choice.wordId, reason: saved?.blocked.find(row => row.id === choice.wordId)?.reason
-      ?? saved?.error ?? saveError ?? "The word is still waiting for the lesson checks. Refresh its review details." });
+    else result.blocked.push({ id: choice.wordId, reason: failures.get(choice.wordId) ?? interrupted
+      ?? "The word is still waiting for the lesson checks. Refresh its review details." });
   }
-  if ((saveError || saved?.ok === false) && ready.some(choice => !verified.has(choice.wordId) &&
-    !saved?.blocked.some(row => row.id === choice.wordId)))
-    result.error = saveError ?? saved?.error ?? "The batch could not be confirmed. Resume to check the remaining selection.";
+  if (interrupted && ready.some(choice => !verified.has(choice.wordId) && !failures.has(choice.wordId))) result.error = interrupted;
   return result;
 }

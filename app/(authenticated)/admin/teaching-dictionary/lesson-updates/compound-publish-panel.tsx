@@ -46,6 +46,7 @@ export function CompoundPublishPanel({ skill, draftIds }: { skill: string; draft
     {error && <p role="alert" className="text-rose-900">{error}</p>}
     {job && <div role="status" aria-live="polite">
       <p className="font-semibold">{labels[job.phase]}{job.phase === "completed" ? ` · ${total} words` : ""}</p>
+      {Boolean(job.blocked_reviews?.length) && <p role="status">{job.blocked_reviews!.length} words stayed in Bulk review. Their saved facts are retained.</p>}
       <p className="text-sm">{job.checked_count} of {total} checked · {job.assigned_count} of {total} approved for the lesson</p>
       <progress className="w-full" aria-label="Compound publishing progress" value={done} max={total * 2 + 2} />
     </div>}

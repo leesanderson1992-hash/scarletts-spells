@@ -13,7 +13,7 @@ import { ingReviewEnvironment } from "@/lib/teaching-dictionary-manager/ing-stag
 import { canonicalSuffixRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
 import { loadDynamicSuffixProfiles } from "@/lib/adle/morphology/dynamic-suffix-profile-loader";
 import { selectDynamicAffixWordLab, compileDynamicAffixWordLabPayload } from "@/lib/adle/morphology/affix-word-lab";
-import { loadLessonReadiness } from "@/lib/teaching-dictionary-manager/lesson-preflight";
+import { loadReadyLessonPublication } from "@/lib/teaching-dictionary-manager/ready-lesson-publication";
 
 export async function publishAbleIbleLesson(form: FormData) {
   const actor = await requireAdminUser();
@@ -24,7 +24,7 @@ export async function publishAbleIbleLesson(form: FormData) {
   const db = createServiceRoleClient();
   const heldForActivation = suffixReviewFirstEnabled() && !suffixCurriculumRuntimeEnabled(skill);
   try {
-    const [lesson] = await loadLessonReadiness(scope);
+    const { lesson } = await loadReadyLessonPublication(db, scope);
     const fresh = lesson.status === "ready_to_launch" && lesson.compilerReady &&
       lesson.preflightFingerprint === form.get("fingerprint");
     if (!fresh) {
@@ -47,7 +47,7 @@ export async function publishAbleIbleLesson(form: FormData) {
       updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
       let verified = false;
       try {
-        const [after] = await loadLessonReadiness(scope);
+        const { lesson: after } = await loadReadyLessonPublication(db, scope);
         verified = (after.released || heldForActivation) && after.compilerReady && after.reviewedCandidateIds.length === 0 && after.releaseId !== lesson.releaseId;
         if (verified && canonicalSuffixRevalidationEnabled(skill)) {
           const native = await loadDynamicSuffixProfiles(db, "00000000-0000-4000-8000-000000000001", { microSkillKeys: [skill], curriculumPreview: true });

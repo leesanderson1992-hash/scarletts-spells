@@ -1,5 +1,7 @@
 "use server";
 
+import { canonicalSuffixRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
+import { prepareCanonicalSuffixPublication } from "@/lib/teaching-dictionary-manager/canonical-suffix-publication";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdminUser } from "@/lib/admin/access";
@@ -38,10 +40,12 @@ export async function launchReviewedAdleLesson(form: FormData) {
     const versions = current.reviewedCandidateIds;
     const affix = ["dynamic_prefix_word_lab", "dynamic_affix_word_lab"].includes(routeId);
     if (!affix && !current.releasePackage) throw new Error("ADLE_LESSON_NATIVE_PACKAGE_REQUIRED");
-    const published = affix ? await db.rpc("launch_teaching_dictionary_lesson_v2", {
-      p_route_id: routeId, p_micro_skill_key: microSkillKey, p_versions: versions, p_actor: actor.id,
+    const canonical = routeId === "dynamic_affix_word_lab" && canonicalSuffixRevalidationEnabled(microSkillKey)
+      ? await prepareCanonicalSuffixPublication(db, microSkillKey, versions) : null;
+    const published = affix ? await db.rpc(canonical ? "launch_teaching_dictionary_canonical_suffix_v1" : "launch_teaching_dictionary_lesson_v2", {
+      ...(canonical ? { p_environment: resolveAdleRouteActivationEnvironment() } : { p_route_id: routeId }), p_micro_skill_key: microSkillKey, p_versions: versions, p_actor: actor.id,
       p_expected_profile: current.releaseId, p_expected_profile_hash: current.profileSourceHash,
-      p_preflight_fingerprint: current.preflightFingerprint, p_compiler_witnesses: current.compilerWitnesses,
+      p_preflight_fingerprint: current.preflightFingerprint, p_compiler_witnesses: canonical?.witnesses ?? current.compilerWitnesses,
     }) : await db.rpc("launch_teaching_dictionary_governed_package_v1", {
       p_route_id: routeId, p_micro_skill_key: microSkillKey, p_versions: versions, p_actor: actor.id,
       p_package: current.releasePackage, p_package_sha256: current.releasePackage!.packageSha256,
@@ -53,7 +57,7 @@ export async function launchReviewedAdleLesson(form: FormData) {
     let verified = false;
     try {
       const after = (await loadLessonReadiness({routeId,microSkillKey})).find((row) => row.routeId === routeId && row.microSkillKey === microSkillKey);
-      verified = Boolean(after?.released && after?.compilerReady && after?.reviewedCandidateIds.length === 0);
+      verified = Boolean(after?.released && after?.compilerReady && versions.every(id => !after?.reviewedCandidateIds.includes(id)));
     } catch { verified = false; }
     if (!verified) {
       const rollback = await db.rpc("rollback_teaching_dictionary_launch_v2", {

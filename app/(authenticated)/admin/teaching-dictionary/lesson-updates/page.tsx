@@ -413,8 +413,9 @@ export default async function LessonUpdates({ searchParams }: {
     {suffix && view === "preview" && <section className={card}>
       <h2 className="text-xl font-semibold">Preview the {suffixTitle} lesson update</h2>
       {params.error && <p role="alert">{params.error}</p>}
-      {params.published && <p role="status">The updated {suffixTitle} pool is active.</p>}
-      <p>{suffix.current.length} active words · {suffix.lesson.reviewedCandidateIds.length} reviewed updates</p>
+      {params.published && <p role="status">{suffix.heldForActivation ? "Ready words published. The revised lesson is prepared for activation." : "Ready words are Active in ADLE. Blocked words remain in Bulk review."}</p>}
+      {suffix.heldForActivation && suffix.preparedWordCount > 0 && <p>{suffix.preparedWordCount} published words prepared for the revised lesson’s activation.</p>}
+      <p>{suffix.current.length} active words · {suffix.lesson.reviewedCandidateIds.length} ready updates · {suffix.rows.filter(row => row.status !== "Ready to publish").length} words still need information</p>
       <ul className="list-disc pl-5">{suffix.lesson.words.filter(word => word.reviewedDraftId).map(word =>
         <li key={word.id}><Link className="underline" href={word.editHref}>{word.word}</Link>
           {word.blockers.length ? ` · ${word.blockers.join(" ")}` : ""}</li>)}</ul>
@@ -422,6 +423,8 @@ export default async function LessonUpdates({ searchParams }: {
         <h3 className="font-semibold">Teaching base follow-ups · does not block Publish</h3>
         <ul>{suffix.followups.map(word => <li key={word.id}><Link className="underline" href={`/admin/teaching-dictionary/${word.id}`}>{word.word}</Link> · {word.note}</li>)}</ul>
       </aside>}
+      <p>Publish saves the ready words. Words with missing facts stay in Bulk review with their saved approvals.</p>
+      {suffix.rows.filter(row => row.status !== "Ready to publish").map(row => <p key={row.id}><Link className="underline" href={`/admin/teaching-dictionary/${row.id}`}>{row.word}</Link> · {row.note}</p>)}
       {suffix.lesson.blockers.map(blocker => <p key={blocker}>{blocker}</p>)}
       {suffix.lesson.status === "ready_to_launch" && <form action={publishAbleIbleLesson}>
         <input type="hidden" name="skill" value={selected} />

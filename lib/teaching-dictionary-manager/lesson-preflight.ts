@@ -1,3 +1,4 @@
+import { canonicalSuffixRevalidationEnabled } from "./lesson-revalidation-scope";
 import { suffixReviewFirstEnabled } from "@/lib/adle/morphology/suffix-curriculum";
 import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
 import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
@@ -253,7 +254,9 @@ export function profileCompilerReady(input: {
       input.proposedMemberIds.every((id) => input.validatedMemberIds.has(id)));
 }
 
-type ReadinessScope = {
+export type ReadinessScope = {
+  /** Explicit reviewed versions for this publication; other reviews stay pending. */
+  candidateVersionIds?: readonly string[];
   wordId?: string;
   routeId?: string;
   microSkillKey?: string;
@@ -669,7 +672,8 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
   );
   const reviewedCandidates = [...latestContent.values()].filter(
     (row) =>
-      reviews.has(row.id) && !published.has(row.id) && !rolledBack.has(row.id),
+      reviews.has(row.id) && !published.has(row.id) && !rolledBack.has(row.id) &&
+      (!scope.candidateVersionIds || scope.candidateVersionIds.includes(row.id)),
   );
   const candidateMembers = reviewedCandidates
     .filter((row) =>
@@ -756,6 +760,7 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
             row.micro_skill_key === skill,
         );
         const profile = prefix ?? suffix;
+        const scopedCanonicalSuffix = Boolean(suffix && scope.candidateVersionIds && canonicalSuffixRevalidationEnabled(skill));
         const members = prefix
           ? prefixMembers.filter(
               (row) =>
@@ -777,6 +782,7 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
             row.micro_skill_key === skill &&
             route.routeId !== "weak_vowel_word_lab" &&
             reviews.has(row.id) &&
+            (!scope.candidateVersionIds || scope.candidateVersionIds.includes(row.id)) &&
             !published.has(row.id) &&
             !rolledBack.has(row.id) &&
             !weakPublishedVersionIds.has(String(row.id)),
@@ -1012,6 +1018,7 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
             (row) =>
               row.route_id === route.routeId &&
               row.micro_skill_key === skill &&
+              (!scope.candidateVersionIds || scope.candidateVersionIds.includes(row.id)) &&
               !published.has(row.id) &&
               !(route.routeId === "weak_vowel_word_lab" && weakPublishedVersionIds.has(String(row.id))),
           )) {
@@ -1211,7 +1218,7 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
             `Need at least ${route.wordCounts.lesson[0]} lesson words; found ${entries.length}`,
           );
         if (profile ? profileWordErrorsBlockRoute({
-          productionEnabled: profile.production_enabled === true,
+          productionEnabled: profile.production_enabled === true || scopedCanonicalSuffix,
           validatedMemberCount: validIds.size,
           minimumLessonWords: route.wordCounts.lesson[0],
           unreadyExistingMembers: entries.filter((entry) =>
@@ -1225,6 +1232,11 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
             "The runtime loader rejects this profile or its word coverage",
           );
         for (const candidate of candidates) {
+          const candidateBlocker = (message: string) => {
+            const entry = entries.find(word => word.id === candidate.canonical_word_id && word.reviewedDraftId === candidate.draft_id);
+            if (entry) { entry.ready = false; entry.blockers.push(message); }
+            blockers.push(message);
+          };
           if (
             !managerPublications.some(
               (pub) => pub.draft_id === candidate.draft_id,
@@ -1259,7 +1271,7 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
                 }),
             ];
             for (const dependency of new Set(dependencies))
-              blockers.push(
+              candidateBlocker(
                 `Protected shared changes also require the active ${dependency} profile to be released together`,
               );
           }
@@ -1287,7 +1299,7 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
                   (pub) => pub.draft_id === candidate.draft_id,
                 ))
             )
-              blockers.push(
+              candidateBlocker(
                 "Overview approval is missing or stale; save and approve Overview first",
               );
           }
@@ -1301,7 +1313,7 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
               expectedId !== profile.id ||
               expectedHash !== profile.source_row_hash)
           )
-            blockers.push(
+            candidateBlocker(
               "Profile changed since this draft; restage and review current facts",
             );
         }
@@ -1379,10 +1391,12 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
                 !compilerCoverage(ids, route.wordCounts.lesson[0], (set) =>
                   compile(proposedProfile, set),
                 ).complete
-              )
-                blockers.push(
-                  `Dictation variant ${variant.id} for ${words.get(candidate.canonical_word_id)?.display_word ?? candidate.canonical_word_id} fails the lesson compiler`,
-                );
+              ) {
+                const message = `Dictation variant ${variant.id} for ${words.get(candidate.canonical_word_id)?.display_word ?? candidate.canonical_word_id} fails the lesson compiler`;
+                const entry = entries.find(word => word.id === candidate.canonical_word_id && word.reviewedDraftId === candidate.draft_id);
+                if (entry) { entry.ready = false; entry.blockers.push(message); }
+                blockers.push(message);
+              }
             }
           }
           compilerWitnesses = coverage.witnesses;
@@ -1392,7 +1406,7 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
           // addition still must validate before its release can proceed.
           compilerReady = profileCompilerReady({
             coverageComplete: coverage.complete,
-            productionEnabled: profile?.production_enabled === true,
+            productionEnabled: profile?.production_enabled === true || scopedCanonicalSuffix,
             validatedMemberIds: validIds,
             proposedMemberIds: proposedMembers.map((member) => member.canonical_word_id),
             reviewedCandidateIds: candidates.map((candidate) => candidate.canonical_word_id),

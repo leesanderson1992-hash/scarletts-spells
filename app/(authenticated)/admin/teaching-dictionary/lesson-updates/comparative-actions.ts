@@ -1,5 +1,6 @@
 "use server";
 
+import { publishIndependentReviews } from "@/lib/teaching-dictionary-manager/independent-publication";
 import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
@@ -15,36 +16,31 @@ export async function publishComparativeSets(form: FormData) {
   const skill = form.get("skill");
   if (!isComparativeReviewSkill(skill)) redirect("/admin/teaching-dictionary/lesson-updates");
   const path = `/admin/teaching-dictionary/lesson-updates?skill=${skill}&view=preview`;
-  let count = 0;
+  let count = 0, message = "";
   try {
     const db = createServiceRoleClient();
     const preview = await loadComparativeReview(db, skill);
     const selected = [...new Set(form.getAll("family_key").map(String))];
     if (!selected.length || preview.fingerprint !== form.get("fingerprint"))
       throw new Error("The preview changed. Review the refreshed adjective sets before publishing.");
-    for (const key of selected) {
+    const outcomes = await publishIndependentReviews(selected, async key => {
       const row = preview.families.find(item => item.family.familyKey === key);
       if (!row || row.blockers.length) throw new Error(row?.blockers[0] ?? "Choose a complete reviewed adjective set.");
-    }
-    // Each three-form set is one governed atomic approval. A retry can
-    // complete any remaining sets after an interrupted batch.
-    for (const key of selected) {
-      const row = preview.families.find(item => item.family.familyKey === key)!;
       const result = await saveBulkSkillApprovals({
         microSkillKey: skill, applyWordIds: row.family.words.map(word => word.canonicalWordId),
         senseIds: row.senses, excludeWordIds: [], clearWordIds: [], deassignWordIds: [],
         requestId: randomUUID(), sourceKind: "teaching_dictionary_import", workbookReadback: true,
       });
       if (!result.ok) throw new Error(result.blocked[0]?.reason ?? result.error ?? "The adjective set could not publish.");
-      count++;
-    }
-    await verifyComparativePublication(db, skill, selected);
+      await verifyComparativePublication(db, skill, [key]);
+    });
+    count = outcomes.published.length;
+    message = outcomes.blocked.map(row => `${row.item}: ${row.reason}`).join(" ");
     updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
   } catch (error) {
-    revalidatePath("/admin/teaching-dictionary/lesson-updates");
-    redirect(`${path}&error=${encodeURIComponent(error instanceof Error ? error.message : "Could not publish the adjective sets.")}`);
+    message = error instanceof Error ? error.message : "Could not publish the adjective sets.";
   }
   revalidatePath("/admin/teaching-dictionary");
   revalidatePath("/admin/teaching-dictionary/lesson-updates");
-  redirect(`${path}&published=${count}`);
+  redirect(`${path}&published=${count}${message ? `&error=${encodeURIComponent(message)}` : ""}`);
 }
