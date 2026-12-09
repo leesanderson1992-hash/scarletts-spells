@@ -25,6 +25,9 @@ exports.prove=async({sql,db,skill,actor,word})=>{
  const retry=await save(input);assert(!retry.ok&&/newer saved facts/.test(retry.error),'Stale retry cannot overwrite a newer choice');
  const result=await require('../../../lib/teaching-dictionary-manager/family-dependencies').recheckWaitingFamilyWords(db,'staging',undefined,20,word);
  current=await task();assert(current.family_resolved,JSON.stringify({result,current}));assert.equal(current.status,'ready',current.detail);
+ // Keep the reviewed workbook fact (No) canonical while making only the
+ // dependency copy stale. This tests refresh without changing lesson facts.
+ await sql.query("update canonical_teaching_dictionary_word_metadata set has_schwa=false where canonical_word_id=$1 and row_status='active'",[word]);
  // A later withdrawal must defeat the old choice, even if metadata refreshes too.
  await sql.query("update teaching_dictionary_family_dependencies set context=jsonb_set(context,'{suffixFacts,has_schwa}','\"Yes\"'::jsonb) where id=$1",[current.id]);
  await sql.query("select review_teaching_dictionary_sense_family_membership($1,$2,$3,$4,$5,$6,$7,'withdraw',$8,'Disposable later-withdrawal fixture')",[randomUUID(),word,link.sense_id,link.sense_morphology_id,link.family_key,link.component_part_id,link.relationship_kind,actor]);
