@@ -29,7 +29,7 @@ export async function publishComparativeSets(form: FormData) {
       const result = await saveBulkSkillApprovals({
         microSkillKey: skill, applyWordIds: row.family.words.map(word => word.canonicalWordId),
         senseIds: row.senses, excludeWordIds: [], clearWordIds: [], deassignWordIds: [],
-        requestId: randomUUID(), sourceKind: "teaching_dictionary_import", workbookReadback: true,
+        requestId: randomUUID(), sourceKind: "teaching_dictionary_import", workbookReadback: true, allowReassignment: false,
       });
       if (!result.ok) throw new Error(result.blocked[0]?.reason ?? result.error ?? "The adjective set could not publish.");
       await verifyComparativePublication(db, skill, [key]);
