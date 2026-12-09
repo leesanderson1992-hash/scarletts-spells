@@ -25,3 +25,13 @@ Evidence directory: `outputs/ment-parts-meaning-20261209/`. Exact candidate iden
 The broad shared-affix regression fails at the existing prefix fixture `D4_MOR_PREFIXES_IN_IM_IL_IR:illegal_en_gb`; the same failure was reproduced on unchanged Production source c8233402f45d60899bd6b52b64a861d2793bd834. The focused -ment and legacy -ment regressions pass independently.
 
 The explanation action and assigner preserve the exact shared approval records. The normal workbook importer refreshes reviewed_at even for these unchanged facts; the proof reports this separately and verifies that approved values, status, morphology and families remain identical. No manual fact approval is requested.
+
+## Owner clarification: noun-forming lesson and live workbook review
+
+The owner then requested removing complement and supplement from this micro-skill, making noun formation explicit in its admin/workbook help, and clearly separating the child’s base/root meaning, suffix meaning and resulting noun definition. Their Dictionary analyses and other lesson assignments must remain intact; there is no global word ban. Both removals were saved through the live assigner and the review queue reduced from eleven words to nine.
+
+The supplied nine-word native workbook was uploaded through the actual Production browser form in one-word batches. It was paused after the first saved word and resumed to nine of nine saved. The resulting page showed nine ready updates and zero words missing information. No Production word Publish or lesson activation was invoked by that upload test.
+
+The teaching pages now use “base word” for the word that receives -ment and explain what a root is. New Watch and Build snapshots label the base/root meaning separately from the approved suffix meaning and whole-word noun definition. A complete same-family approved verb can be frozen as the teaching base without flattening deeper parts: enjoyment uses the approved enjoy meaning while retaining en + joy + ment. Missing or ambiguous optional complete-base records never cause an invented meaning; the approved inner component and stem remain explicitly distinguished. Existing strict source-base requirements for other suffix lessons are unchanged.
+
+Additional focused regression: `scripts/ment-noun-base-regression.cjs`. The full -ment staging proof also creates reviewed complete source verbs and checks their canonical meanings survive Publish and runtime generation.

@@ -1,4 +1,4 @@
-import { MENT_SKILL, mentExplanation } from "./ment-lesson-facts";
+import { MENT_SKILL, MENT_REVIEW_HELP, mentExplanation } from "./ment-lesson-facts";
 import { normaliseWrittenSyllableBreakdown, parseSyllableBreakdown } from "./authoring";
 import {isGreekRootReviewSkill} from "./greek-root-lesson-review";
 import {addGreekRootChoices, applyGreekRootChoices, greekRootDecisionCatalog} from "./greek-root-decision-choices";
@@ -366,6 +366,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Dictionary bands", "Use the dropdowns to choose the word’s age, frequency and complexity bands."],
     ["Has schwa", "Choose Yes or No for the selected British pronunciation."],
   ]);
+  if (input.skill === MENT_SKILL) guide.addRow(["Noun-forming -ment", MENT_REVIEW_HELP]);
   if (input.skill === MENT_SKILL) guide.addRow(["How the parts contribute to the meaning (optional)", "Leave blank to use the approved Dictionary component meanings and whole-word definition. Optionally add a short explanation connecting them for this lesson (maximum 600 characters). This does not replace or reapprove Dictionary facts. Publish applies the explanation to new lessons; existing lesson snapshots stay unchanged. Older workbooks without this column preserve a saved explanation."]);
   guide.getRow(1).font = { bold: true, color: { argb: "FFA7135A" } };
   if(input.greekRootChoices && input.wordContext){

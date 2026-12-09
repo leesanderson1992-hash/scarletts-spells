@@ -62,7 +62,7 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
   const adjective = ["D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(skill) ? suffixAdjectiveMeaning(payload.suffixAdjectiveSource) : undefined;
   if (skill === "D4_MOR_SUFFIXES_ABLY_IBLY" && !(parts.length === 2 && /(?:able|ible)$/.test(base.sourceText)) && !adjective) return null;
   if (["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(skill) && parts.length > 2 && !adjective) return null;
-  const immediateBase = ["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() ? suffixImmediateBaseMeaning(payload.suffixImmediateBase) : undefined;
+  const immediateBase = ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() ? suffixImmediateBaseMeaning(payload.suffixImmediateBase) : undefined;
   if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() && parts.length > 2 && !immediateBase) return null;
   if (skill === "D4_MOR_SUFFIXES_ATION" && base.kind === "root" && !immediateBase) return null;
   const personBase = skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled() ? suffixPersonBaseMeaning(payload.suffixPersonBase) : undefined;

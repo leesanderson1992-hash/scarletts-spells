@@ -1,5 +1,7 @@
 "use client";
 
+import { MENT_SKILL, MENT_REVIEW_HELP } from "@/lib/teaching-dictionary-manager/ment-lesson-facts";
+
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { defaultBulkFilters, nextAssignedBulkDraft, nextBulkReviewDraft, type BulkDraftChoice, type BulkFilters, type BulkWord } from "@/lib/teaching-dictionary-manager/bulk-skill-assignment";
@@ -566,6 +568,7 @@ export function BulkAssignWorkspace(props: {
 
     {stage === 2 && <section className="rounded-2xl border border-[var(--border)] bg-white p-5">
       <h2 className="text-xl font-semibold">2. Assign words to {chosenSkill?.label}</h2>
+      {chosenSkillKey === MENT_SKILL ? <p className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm">{MENT_REVIEW_HELP}</p> : null}
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <label className="grid min-w-0 gap-1 text-sm font-medium">Letters anywhere in word
           <input className={fieldClass} type="search" value={filters.search} maxLength={256} placeholder="Search words"

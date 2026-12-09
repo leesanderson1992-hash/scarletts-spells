@@ -654,7 +654,7 @@ async function loadDynamicSuffixProfilesCore(
         ...(profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && frozen && frozen.parts.length > 2 && !suffixPersonBaseMeaning(frozen.payload.suffixPersonBase)
           ? { componentMeaningFallback: true } : {}),
         ...(profileKey === MENT_SKILL && frozen?.route.content.partsMeaningPresentation === MENT_PARTS_MEANING
-          ? { partsMeaning: mentPartsMeaning(frozen.parts, mentExplanation(frozen.route.content.partsMeaningExplanation)) } : {}),
+          ? { partsMeaning: mentPartsMeaning(frozen.parts, mentExplanation(frozen.route.content.partsMeaningExplanation), { text: semanticBaseText!, meaning: baseMeaning!, kind: semanticBaseKind as "base" | "root" }) } : {}),
         teachingBaseText: teachingBase,
         baseMeaning: baseMeaning!,
         derivedMeaning: derivedMeaning!,

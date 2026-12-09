@@ -62,7 +62,7 @@ export function mentBuildTransformation(word: MorphologyWordSnapshot) {
 }
 
 /** Generated only from the frozen approved parts, never from a copied route gloss. */
-export function mentPartsMeaning(parts: readonly { kind: string; sourceText: string; gloss: string }[], explanation: string): import("./payload").MorphologyPartsMeaning {
-  return { version: "dictionary_parts_v1", components: parts.map(part => ({ text: part.sourceText, meaning: part.gloss,
+export function mentPartsMeaning(parts: readonly { kind: string; sourceText: string; gloss: string }[], explanation: string, base?: { text: string; meaning: string; kind: "base" | "root" }): import("./payload").MorphologyPartsMeaning {
+  return { version: "dictionary_parts_v1", ...(base ? { base } : {}), components: parts.map(part => ({ text: part.sourceText, meaning: part.gloss,
     role: part.kind as import("./payload").MorphologyPartRole })), ...(explanation ? { explanation } : {}) };
 }

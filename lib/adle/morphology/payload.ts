@@ -39,6 +39,7 @@ export interface GuideBeatV1 {
 }
 
 export type MorphologyPartsMeaning = {
+  base?: { text: string; meaning: string; kind: "base" | "root" };
   version: "dictionary_parts_v1";
   components: Array<{ text: string; meaning: string; role: MorphologyPartRole }>;
   explanation?: string;

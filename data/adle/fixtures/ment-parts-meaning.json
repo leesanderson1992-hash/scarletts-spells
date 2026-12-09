@@ -56,6 +56,11 @@
         "semanticBaseKind": "root",
         "partsMeaning": {
           "version": "dictionary_parts_v1",
+          "base": {
+            "text": "ple",
+            "meaning": "Fill",
+            "kind": "root"
+          },
           "components": [
             {
               "text": "sup",
@@ -82,18 +87,18 @@
         "source": "authentic"
       },
       {
-        "canonicalWordId": "agreement",
-        "displayWord": "agreement",
-        "audioText": "We made an agreement to share the computer fairly.",
-        "baseMeaning": "to share an opinion or decision",
-        "derivedMeaning": "a result reached by agreeing",
+        "canonicalWordId": "enjoyment",
+        "displayWord": "enjoyment",
+        "audioText": "Her smile showed her enjoyment of the game.",
+        "baseMeaning": "To have fun or feel happiness from something.",
+        "derivedMeaning": "the feeling or process of enjoying",
         "effect": "action_thing_process_result",
         "parts": [
           {
             "id": "base",
             "role": "base",
-            "text": "agree",
-            "sourceText": "agree",
+            "text": "enjoy",
+            "sourceText": "enjoy",
             "start": 0,
             "end": 5
           },
@@ -117,29 +122,54 @@
         "splitPoints": [
           5
         ],
-        "semanticBaseText": "agree",
+        "semanticBaseText": "enjoy",
         "semanticBaseKind": "base",
-        "teachingBaseText": "agree",
-        "canonicalWordSum": "agree + ment → agreement",
+        "partsMeaning": {
+          "version": "dictionary_parts_v1",
+          "base": {
+            "text": "enjoy",
+            "meaning": "To have fun or feel happiness from something.",
+            "kind": "base"
+          },
+          "components": [
+            {
+              "text": "en",
+              "meaning": "To cause to be in or put into",
+              "role": "prefix"
+            },
+            {
+              "text": "joy",
+              "meaning": "A feeling of great happiness",
+              "role": "base"
+            },
+            {
+              "text": "ment",
+              "meaning": "The act or result of",
+              "role": "suffix"
+            }
+          ]
+        },
+        "teachingBaseText": "enjoy",
+        "canonicalWordSum": "en + joy + ment → enjoyment",
         "affixText": "ment",
         "affixLabel": "-ment",
         "source": "transfer"
       },
       {
-        "canonicalWordId": "movement",
-        "displayWord": "movement",
-        "audioText": "The camera detected movement.",
-        "baseMeaning": "to change position",
-        "derivedMeaning": "the action or process of moving",
+        "canonicalWordId": "payment",
+        "displayWord": "payment",
+        "audioText": "Dad made a payment for the new bicycle.",
+        "baseMeaning": "to give money for something",
+        "derivedMeaning": "money given, or the act of paying",
         "effect": "action_thing_process_result",
         "parts": [
           {
             "id": "base",
             "role": "base",
-            "text": "move",
-            "sourceText": "move",
+            "text": "pay",
+            "sourceText": "pay",
             "start": 0,
-            "end": 4
+            "end": 3
           },
           {
             "id": "suffix",
@@ -147,8 +177,8 @@
             "text": "ment",
             "sourceText": "ment",
             "gloss": "the name of an action or result",
-            "start": 4,
-            "end": 8
+            "start": 3,
+            "end": 7
           }
         ],
         "joins": [
@@ -159,12 +189,12 @@
           }
         ],
         "splitPoints": [
-          4
+          3
         ],
-        "semanticBaseText": "move",
+        "semanticBaseText": "pay",
         "semanticBaseKind": "base",
-        "teachingBaseText": "move",
-        "canonicalWordSum": "move + ment → movement",
+        "teachingBaseText": "pay",
+        "canonicalWordSum": "pay + ment → payment",
         "affixText": "ment",
         "affixLabel": "-ment",
         "source": "transfer"
@@ -210,6 +240,11 @@
         "semanticBaseKind": "root",
         "partsMeaning": {
           "version": "dictionary_parts_v1",
+          "base": {
+            "text": "ple",
+            "meaning": "Fill",
+            "kind": "root"
+          },
           "components": [
             {
               "text": "com",
@@ -272,6 +307,11 @@
         "word": "supplement",
         "partsMeaning": {
           "version": "dictionary_parts_v1",
+          "base": {
+            "text": "ple",
+            "meaning": "Fill",
+            "kind": "root"
+          },
           "components": [
             {
               "text": "sup",
@@ -299,30 +339,60 @@
         "teachingMeaning": "Something extra that is added to make something better or more complete."
       },
       {
-        "canonicalWordId": "agreement",
-        "word": "agreement",
-        "baseWord": "agree",
-        "baseMeaning": "to share an opinion or decision",
-        "derivedMeaning": "a result reached by agreeing",
-        "distractorMeaning": "to share an opinion or decision",
+        "canonicalWordId": "enjoyment",
+        "word": "enjoyment",
+        "partsMeaning": {
+          "version": "dictionary_parts_v1",
+          "base": {
+            "text": "enjoy",
+            "meaning": "To have fun or feel happiness from something.",
+            "kind": "base"
+          },
+          "components": [
+            {
+              "text": "en",
+              "meaning": "To cause to be in or put into",
+              "role": "prefix"
+            },
+            {
+              "text": "joy",
+              "meaning": "A feeling of great happiness",
+              "role": "base"
+            },
+            {
+              "text": "ment",
+              "meaning": "The act or result of",
+              "role": "suffix"
+            }
+          ]
+        },
+        "baseWord": "enjoy",
+        "baseMeaning": "To have fun or feel happiness from something.",
+        "derivedMeaning": "the feeling or process of enjoying",
+        "distractorMeaning": "To have fun or feel happiness from something.",
         "affixLabel": "-ment",
-        "teachingMeaning": "The name of an action or result of sharing an opinion or decision"
+        "teachingMeaning": "the feeling or process of enjoying"
       },
       {
-        "canonicalWordId": "movement",
-        "word": "movement",
-        "baseWord": "move",
-        "baseMeaning": "to change position",
-        "derivedMeaning": "the action or process of moving",
-        "distractorMeaning": "to change position",
+        "canonicalWordId": "payment",
+        "word": "payment",
+        "baseWord": "pay",
+        "baseMeaning": "to give money for something",
+        "derivedMeaning": "money given, or the act of paying",
+        "distractorMeaning": "to give money for something",
         "affixLabel": "-ment",
-        "teachingMeaning": "The name of an action or result of changing position"
+        "teachingMeaning": "The name of an action or result of giving money for something"
       },
       {
         "canonicalWordId": "1595407d-8a5c-5dfd-b159-0d910bb2e382",
         "word": "complement",
         "partsMeaning": {
           "version": "dictionary_parts_v1",
+          "base": {
+            "text": "ple",
+            "meaning": "Fill",
+            "kind": "root"
+          },
           "components": [
             {
               "text": "com",
@@ -358,7 +428,7 @@
     ],
     "guided": {
       "splitCanonicalWordIds": [
-        "agreement",
+        "enjoyment",
         "2b43ffa9-d020-47b8-bff3-fe6d55f8c71c"
       ],
       "builds": [
@@ -391,9 +461,9 @@
           ]
         },
         {
-          "canonicalWordId": "agreement",
-          "baseWord": "agree",
-          "targetMeaning": "a result reached by agreeing",
+          "canonicalWordId": "enjoyment",
+          "baseWord": "enjoy",
+          "targetMeaning": "the feeling or process of enjoying",
           "choices": [
             {
               "text": "mant",
@@ -419,10 +489,17 @@
           ]
         },
         {
-          "canonicalWordId": "movement",
-          "baseWord": "move",
-          "targetMeaning": "the action or process of moving",
+          "canonicalWordId": "payment",
+          "baseWord": "pay",
+          "targetMeaning": "money given, or the act of paying",
           "choices": [
+            {
+              "text": "ment",
+              "label": "-ment",
+              "outcome": null,
+              "meaning": "the name of an action or result",
+              "status": "target"
+            },
             {
               "text": "mant",
               "label": "-mant",
@@ -436,13 +513,6 @@
               "outcome": null,
               "meaning": null,
               "status": "unsupported"
-            },
-            {
-              "text": "ment",
-              "label": "-ment",
-              "outcome": null,
-              "meaning": "the name of an action or result",
-              "status": "target"
             }
           ]
         },
@@ -485,15 +555,15 @@
         "targetTokenIndex": 2
       },
       {
-        "canonicalWordId": "agreement",
-        "targetWord": "agreement",
-        "sentence": "We made an agreement to share the computer fairly.",
-        "targetTokenIndex": 3
+        "canonicalWordId": "enjoyment",
+        "targetWord": "enjoyment",
+        "sentence": "Her smile showed her enjoyment of the game.",
+        "targetTokenIndex": 4
       },
       {
-        "canonicalWordId": "movement",
-        "targetWord": "movement",
-        "sentence": "The camera detected movement.",
+        "canonicalWordId": "payment",
+        "targetWord": "payment",
+        "sentence": "Dad made a payment for the new bicycle.",
         "targetTokenIndex": 3
       },
       {

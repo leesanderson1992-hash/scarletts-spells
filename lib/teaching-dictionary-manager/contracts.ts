@@ -372,7 +372,7 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
       const adjective = suffixAdjectiveMeaning(payload.suffixAdjectiveSource);
       if (adjective) { content.semanticBaseText = adjective.text; content.semanticBaseKind = "base"; content.baseMeaning = adjective.meaning; }
     }
-    if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(route.microSkillKey)) {
+    if (["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(route.microSkillKey)) {
       const immediate = suffixImmediateBaseMeaning(payload.suffixImmediateBase);
       if (immediate) { content.semanticBaseText = immediate.text; content.semanticBaseKind = "base"; content.baseMeaning = immediate.meaning; }
     }

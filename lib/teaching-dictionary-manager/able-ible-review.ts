@@ -105,6 +105,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   // the publication requirements of each independently reviewed exercise word.
   if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled())
     payload.suffixImmediateBase = await loadSuffixImmediateBase(db, parts, analysis.familyKey, skill === "D4_MOR_SUFFIXES_ION_NOUNS");
+  if (skill === MENT_SKILL && parts.some(part => part.kind === "base") && suffixCurriculumEnabled())
+    payload.suffixImmediateBase = await loadSuffixImmediateBase(db, parts, analysis.familyKey, false, true);
   if (skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled())
     payload.suffixPersonBase = await loadSuffixPersonBase(db, parts, analysis.familyKey);
   if (skill === "D4_MOR_SUFFIXES_ATION") {

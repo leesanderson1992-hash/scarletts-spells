@@ -50,7 +50,7 @@ import { loadPendingPrefixWorkbookQueue } from "@/lib/teaching-dictionary-manage
 import { savePrefixWorkbookDetails } from "./prefix-actions";
 import { canonicalPrefixRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
 import { MentExplanationPanel } from "./ment-explanation-panel";
-import { MENT_SKILL } from "@/lib/teaching-dictionary-manager/ment-lesson-facts";
+import { MENT_SKILL, MENT_REVIEW_HELP } from "@/lib/teaching-dictionary-manager/ment-lesson-facts";
 import { loadMentExplanationRows } from "@/lib/teaching-dictionary-manager/ment-lesson-choices";
 import { publishAbleIbleLesson } from "./able-ible-actions";
 import { chooseIngLessonMeaning, generateIngLesson, publishIngLesson } from "./actions";
@@ -188,6 +188,7 @@ export default async function LessonUpdates({ searchParams }: {
       <ul className="list-disc pl-5">{[...otherRequests!.values()].sort((a, b) => a.word.localeCompare(b.word)).map(row =>
         <li key={row.word_id}><Link className="underline" href={`/admin/teaching-dictionary/${row.word_id}`}>{row.word}</Link></li>)}</ul>
     </section>}
+    {selected === MENT_SKILL ? <section className={card} aria-label="Noun-forming -ment guidance"><h2 className="text-xl font-semibold">Noun-forming -ment</h2><p>{MENT_REVIEW_HELP}</p></section> : null}
     <BulkReviewFlow key={selected} families={families} clusters={clusters} skills={skills} selected={selected}
       exportHeading={latinRoots?`Export ${rootWorkflow(selected).language} root review workbook`:undefined}
       exportControls={latinGroups ? <LatinRootReviewExports groups={latinGroups} skill={selected} /> : undefined}
