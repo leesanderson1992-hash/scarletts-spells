@@ -1,3 +1,4 @@
+import { loadSchwaReviewFingerprints } from "./schwa-review-fingerprints";
 import { schwaDraftPronunciationMatches } from "./schwa-connection-decisions";
 import { loadLessonDeassignments, loadPendingSyllableReviewResets } from "./lesson-deassignments";
 import { loadSchwaSyllableAuthority, saveReviewedSchwaDivisions } from "./schwa-syllable-authority";
@@ -202,14 +203,9 @@ export async function loadSchwaWorkbookQueue(db: Db, skill: string, wordIds?: st
     seen.add(draft.canonical_word_id); return true;
   });
   if (!latest.length) return [];
-  const fingerprints = new Map<string, { dictionary_fingerprint: string; sense_fingerprint: string | null }>();
-  for (let at = 0; at < latest.length; at += 100) {
-    const batch = latest.slice(at, at + 100);
-    const senses = Object.fromEntries(batch.map(draft => [draft.canonical_word_id, (draft.payload as unknown as WordDraftPayload).skillSenseIds![skill]]));
-    const result = await db.rpc("teaching_dictionary_schwa_fingerprints", { p_words: batch.map(draft => draft.canonical_word_id), p_senses: senses });
-    if (result.error || !Array.isArray(result.data)) throw new Error("Could not check reviewed Schwa facts.");
-    for (const row of result.data as { word_id: string; dictionary_fingerprint: string; sense_fingerprint: string | null }[]) fingerprints.set(row.word_id, row);
-  }
+  const { fingerprints, unavailable } = await loadSchwaReviewFingerprints(db, latest.map(draft => ({
+    wordId: draft.canonical_word_id, senseId: (draft.payload as unknown as WordDraftPayload).skillSenseIds![skill],
+  })));
   const versions = await db.from("teaching_dictionary_route_content_versions").select("id,draft_id").in("draft_id", latest.map(draft => draft.id)).eq("micro_skill_key", skill);
   if (versions.error) throw new Error("Could not check the Schwa publication.");
   const publications = versions.data.length ? await db.from("adle_weak_vowel_content_publications").select("content_version_id,dictionary_fingerprint").in("content_version_id", versions.data.map(row => row.id)) : { data: [], error: null };
@@ -231,7 +227,8 @@ export async function loadSchwaWorkbookQueue(db: Db, skill: string, wordIds?: st
     if (payload.metadata.has_schwa === null) blockers.push("Choose whether the selected pronunciation has a schwa.");
     if (!payload.metadata.phoneme_hint.trim()) blockers.push("Approve British IPA for this meaning.");
     if (!payload.metadata.stress_pattern.trim()) blockers.push("Approve the stress pattern for this pronunciation.");
-    if (fingerprint?.sense_fingerprint !== facts.canonicalSenseFingerprint) blockers.push("Dictionary facts changed. Recheck the lesson against the current approved facts; a changed pronunciation may need its weak-vowel activity decisions reviewed.");
+    if (unavailable.has(draft.canonical_word_id)) blockers.push("Could not check these saved facts yet. Retry this review; your approvals are retained.");
+    else if (fingerprint?.sense_fingerprint !== facts.canonicalSenseFingerprint) blockers.push("Dictionary facts changed. Recheck the lesson against the current approved facts; a changed pronunciation may need its weak-vowel activity decisions reviewed.");
     // Family exploration is optional; missing membership/choice cannot hold up core publishing.
     // Optional enrichment is checked live, independently of the core publication.
     // Retain the reviewed intent so family growth needs no workbook or republish.
