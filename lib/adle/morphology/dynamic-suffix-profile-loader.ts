@@ -1,3 +1,4 @@
+import { ABLY_TEACHING_EXAMPLES } from "./ably-teaching-examples";
 import { suffixPersonBaseMeaning } from "@/lib/teaching-dictionary-manager/suffix-person-base-facts";
 import { CIAN_TEACHING_EXAMPLES } from "./cian-teaching-examples";
 import { loadLegacySuffixRuntimePins } from "./legacy-suffix-runtime-pins";
@@ -719,7 +720,16 @@ async function loadDynamicSuffixProfilesCore(
       const word = [...words.values()].find(word => word.displayWord === name);
       const note = curriculum && "exampleTeachingNotes" in curriculum
         ? (curriculum.exampleTeachingNotes as Record<string, string>)[name] : undefined;
-      const example = word ? canonicalExample(word) : profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? CIAN_TEACHING_EXAMPLES.find(example => example.word === name) : undefined;
+      const ablyParts = word?.trueMorphology.parts;
+      const completeAblyChain = ablyParts && ablyParts.length >= 3 && ablyParts.at(-1)?.role === "suffix"
+        && ablyParts.at(-1)?.sourceText === "ly" && ablyParts.at(-2)?.role === "suffix"
+        && ["able", "ible"].includes(ablyParts.at(-2)?.sourceText ?? "")
+        && word!.semanticBaseText.endsWith(ablyParts.at(-2)!.sourceText)
+        && word!.displayWord === word!.semanticBaseText.slice(0, -1) + "y";
+      const poolExample = word && (profileKey !== "D4_MOR_SUFFIXES_ABLY_IBLY" || completeAblyChain) ? canonicalExample(word) : undefined;
+      const teachingExamples = profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? CIAN_TEACHING_EXAMPLES
+        : profileKey === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ABLY_TEACHING_EXAMPLES : [];
+      const example = poolExample ?? teachingExamples.find(example => example.word === name);
       return example ? [{ ...example, ...(note ? { teachingNote: profileKey === "D4_MOR_SUFFIXES_ANT_ENT" ? `${wordClasses.get(name) === "noun" ? "Noun" : "Adjective"}: ${note}` : note } : {}) }] : [];
     });
     if (["D4_MOR_SUFFIXES_ANT_ENT", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(profileKey) && curriculum && spellingReferenceSets.size !== 1) {
@@ -740,18 +750,6 @@ async function loadDynamicSuffixProfilesCore(
     if (profileKey === "D4_MOR_SUFFIXES_ABLE_IBLE" && curriculum && "introductionExampleWords" in curriculum
       && [...curriculum.introductionExampleWords, ...curriculum.ruleExampleWords.filter(name => name !== "flexible")]
         .some(name => ![...words.values()].some(word => word.displayWord === name))) {
-      diagnostics.push({ profileKey, blockerCode: "profile_validation_failed" });
-      continue;
-    }
-    if (profileKey === "D4_MOR_SUFFIXES_ABLY_IBLY" && curriculum && "introductionExampleWords" in curriculum
-      && [...curriculum.introductionExampleWords, ...curriculum.ruleExampleWords].some(name => {
-        const word = [...words.values()].find(word => word.displayWord === name);
-        const parts = word?.trueMorphology.parts;
-        return !word || !parts || parts.length < 3 || parts.at(-1)?.role !== "suffix" || parts.at(-1)?.sourceText !== "ly"
-          || parts.at(-2)?.role !== "suffix" || !["able", "ible"].includes(parts.at(-2)?.sourceText ?? "")
-          || !word.semanticBaseText.endsWith(parts.at(-2)!.sourceText)
-          || word.displayWord !== `${word.semanticBaseText.slice(0, -1)}y`;
-      })) {
       diagnostics.push({ profileKey, blockerCode: "profile_validation_failed" });
       continue;
     }

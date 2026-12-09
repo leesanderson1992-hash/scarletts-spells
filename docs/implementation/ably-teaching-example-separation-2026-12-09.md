@@ -1,0 +1,11 @@
+# -ably/-ibly teaching examples and exercise-pool separation — 9 December 2026
+
+Production diagnosis: seven reviewed snapshots pass canonical projection, but the loader rejects the entire ABLY profile because named introductory/rule examples must exist as exercise members with a particular deep analysis. The saved words are comfortably, considerably, incredibly, possibly, probably, reasonably and terribly. Remarkably separately lacks reviewed meaning/parts/family facts; it is not approved by this fix.
+
+Apply the owner's decision that approved teaching-page examples can remain separate from selectable exercise words. Preserve the owner-approved 8 December teaching chains from the reviewed staging curriculum: comfort → comfortable → comfortably; predict → predictable → predictably; access → accessible → accessibly; sense → sensible → sensibly; enjoy → enjoyable → enjoyably; rely → reliable → reliably; reverse → reversible → reversibly.
+
+The loader prefers a published canonical teaching chain when a selected pool word supplies it; otherwise the teaching-page content is explicitly marked approved_lesson_example. It creates no Dictionary entries, assignments, word approvals or exercise eligibility. Valid whole-adjective + ly Dictionary analyses remain intact. Target/practice facts, selected-sense binding, family approval, canonical transformations, publication and rollback gates are unchanged. The revised lesson is not activated by this code change.
+
+Focused checks: ably-review-requirements-regression.cjs uses four reviewed exercise words without the six extra teaching-page words, validates both compilers, preserves whole-adjective parts and rejects invalid parts, wrong senses and rolled-back snapshots. ably-compact-regression.cjs and cian-review-requirements-regression.cjs pass. Typecheck passes. A read-only prospective Production proof compiled each of the seven saved targets under shared_authoritative with the teaching-only examples excluded from the selectable pool. No Production data was mutated.
+
+Evidence: outputs/ably-runtime-review-20261209/. Full staging verification and release status are recorded there. Latest learner-flow proofs use real staging functions/database/authentication with adapted Next/admin hooks, not browser learner interaction or audible playback tests.
