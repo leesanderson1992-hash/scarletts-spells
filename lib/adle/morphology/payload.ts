@@ -77,6 +77,7 @@ export interface MorphologyWordSnapshot {
    */
   semanticBaseText?: string;
   semanticBaseKind?: "base" | "root";
+  componentMeaningFallback?: boolean;
   teachingBaseText?: string;
 }
 

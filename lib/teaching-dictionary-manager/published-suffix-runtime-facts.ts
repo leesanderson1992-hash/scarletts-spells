@@ -64,7 +64,7 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
   if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() && parts.length > 2 && !immediateBase) return null;
   if (skill === "D4_MOR_SUFFIXES_ATION" && base.kind === "root" && !immediateBase) return null;
   const personBase = skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled() ? suffixPersonBaseMeaning(payload.suffixPersonBase) : undefined;
-  if (skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled() && parts.length > 2 && !personBase) return null;
+  // Missing complete person bases retain the approved component meanings.
   const sourceBase = personBase ?? immediateBase ?? adjective;
   if (skill === "D4_MOR_SUFFIXES_ATION" && suffixCurriculumEnabled()
     && !canonicalAtionActivityMeaning({ semanticBaseText: sourceBase?.text ?? base.sourceText,

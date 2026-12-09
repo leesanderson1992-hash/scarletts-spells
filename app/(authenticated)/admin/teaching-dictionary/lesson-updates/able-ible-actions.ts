@@ -1,5 +1,6 @@
 "use server";
 
+import { suffixReviewFirstEnabled, suffixCurriculumRuntimeEnabled } from "@/lib/adle/morphology/suffix-curriculum";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdminUser } from "@/lib/admin/access";
@@ -21,12 +22,13 @@ export async function publishAbleIbleLesson(form: FormData) {
   const path = `/admin/teaching-dictionary/lesson-updates?skill=${skill}&view=preview`;
   const scope = { routeId: ABLE_IBLE_ROUTE, microSkillKey: skill };
   const db = createServiceRoleClient();
+  const heldForActivation = suffixReviewFirstEnabled() && !suffixCurriculumRuntimeEnabled(skill);
   try {
     const [lesson] = await loadLessonReadiness(scope);
     const fresh = lesson.status === "ready_to_launch" && lesson.compilerReady &&
       lesson.preflightFingerprint === form.get("fingerprint");
     if (!fresh) {
-      if (!lesson.released || !lesson.compilerReady || lesson.reviewedCandidateIds.length ||
+      if ((!lesson.released && !heldForActivation) || !lesson.compilerReady || lesson.reviewedCandidateIds.length ||
         !await suffixPublicationAlreadyCommitted(db, actor.id, skill, form.get("fingerprint"), lesson.releaseId))
         throw new Error("The lesson preview changed. Recheck the latest word list before publishing.");
     } else {
@@ -44,7 +46,7 @@ export async function publishAbleIbleLesson(form: FormData) {
       let verified = false;
       try {
         const [after] = await loadLessonReadiness(scope);
-        verified = after.released && after.compilerReady && after.reviewedCandidateIds.length === 0 && after.releaseId !== lesson.releaseId;
+        verified = (after.released || heldForActivation) && after.compilerReady && after.reviewedCandidateIds.length === 0 && after.releaseId !== lesson.releaseId;
         if (verified && canonicalSuffixRevalidationEnabled(skill)) {
           const native = await loadDynamicSuffixProfiles(db, "00000000-0000-4000-8000-000000000001", { microSkillKeys: [skill], curriculumPreview: true });
           const profile = native.profiles.find(p => p.microSkillKey === skill && p.productionEnabled);

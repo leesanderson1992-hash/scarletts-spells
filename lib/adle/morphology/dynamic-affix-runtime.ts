@@ -1,3 +1,4 @@
+import { canonicalCianActivityMeaning } from "./cian-activity-presentation";
 import { canonicalAtionActivityMeaning } from "./ation-activity-presentation";
 import { canonicalOusActivityMeaning } from "./ous-activity-presentation";
 import { canonicalLyActivityMeaning } from "./ly-activity-presentation";
@@ -111,7 +112,9 @@ function compileDynamicAffixRuntime(payload: unknown): MorphologyLessonPayloadV1
   return { schemaVersion: 1, experience: "D4_MOR_GUIDED", contentVersion: snapshot.contentVersion, microSkillId: snapshot.microSkillId, experienceProfile: "word_lab_v1", guide: { persona: "prefix_scout", displayName: snapshot.affix.position === "after" ? "Suffix Scout" : "Prefix Scout", narrationEnabled: true, beats }, words: { anchor: first, lesson: words, stretch: [] }, activities: [
     { id: "introduction", type: "introduction", assignmentBindings: ["intro-root", "intro-words"], answerVisibility: "teaching", evidenceMode: "none", introScreens },
     { id: "discover", type: "discovery", assignmentBindings: [], answerVisibility: "teaching", evidenceMode: "none", prefixLabel: snapshot.affix.label, affixTerm: term, affixPosition: snapshot.affix.position, discoveryCards: snapshot.activities.discovery.map((card) => ({ ...card, prefixLabel: card.affixLabel,
-      ...(snapshot.microSkillId === "D4_MOR_SUFFIXES_ATION" && snapshot.activities.introduction.discoveryMeaningFocus === "ation_canonical_suffix"
+      ...(snapshot.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && snapshot.activities.introduction.discoveryMeaningFocus === "cian_canonical_suffix"
+        ? { meaningSource: "canonical_suffix" as const, teachingMeaning: card.teachingMeaning ?? canonicalCianActivityMeaning(words.find(word => word.canonicalWordId === card.canonicalWordId)) ?? card.derivedMeaning }
+        : snapshot.microSkillId === "D4_MOR_SUFFIXES_ATION" && snapshot.activities.introduction.discoveryMeaningFocus === "ation_canonical_suffix"
         ? { meaningSource: "canonical_suffix" as const, teachingMeaning: card.teachingMeaning ?? canonicalAtionActivityMeaning(words.find(word => word.canonicalWordId === card.canonicalWordId)) ?? card.derivedMeaning }
         : snapshot.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && snapshot.activities.introduction.discoveryMeaningFocus === "ous_canonical_suffix"
         ? { meaningSource: "canonical_suffix" as const, teachingMeaning: card.teachingMeaning ?? canonicalOusActivityMeaning(words.find(word => word.canonicalWordId === card.canonicalWordId)) ?? card.derivedMeaning }

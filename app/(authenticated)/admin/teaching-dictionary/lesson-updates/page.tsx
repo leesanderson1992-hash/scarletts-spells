@@ -418,6 +418,10 @@ export default async function LessonUpdates({ searchParams }: {
       <ul className="list-disc pl-5">{suffix.lesson.words.filter(word => word.reviewedDraftId).map(word =>
         <li key={word.id}><Link className="underline" href={word.editHref}>{word.word}</Link>
           {word.blockers.length ? ` · ${word.blockers.join(" ")}` : ""}</li>)}</ul>
+      {suffix.followups.length > 0 && <aside className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+        <h3 className="font-semibold">Teaching base follow-ups · does not block Publish</h3>
+        <ul>{suffix.followups.map(word => <li key={word.id}><Link className="underline" href={`/admin/teaching-dictionary/${word.id}`}>{word.word}</Link> · {word.note}</li>)}</ul>
+      </aside>}
       {suffix.lesson.blockers.map(blocker => <p key={blocker}>{blocker}</p>)}
       {suffix.lesson.status === "ready_to_launch" && <form action={publishAbleIbleLesson}>
         <input type="hidden" name="skill" value={selected} />

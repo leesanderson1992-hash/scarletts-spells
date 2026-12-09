@@ -96,6 +96,7 @@ export interface SharedAffixWordInputV1 {
   audioText: string;
   semanticBaseText: string;
   semanticBaseKind: "base" | "root";
+  componentMeaningFallback?: boolean;
   teachingSurfaceText: string;
   baseMeaning: string;
   derivedMeaning: string;

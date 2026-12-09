@@ -2,7 +2,7 @@ import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationship
 import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 import { ingReviewEnvironment } from "./ing-staging-scope";
 import { loadSuffixPersonBase } from "./suffix-person-base";
-import { suffixPersonBaseLessonFacts } from "./suffix-person-base-facts";
+import { suffixPersonBaseLessonFacts, suffixPersonBasePreviewFollowup } from "./suffix-person-base-facts";
 import { canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
 import { suffixImmediateBaseLessonFacts } from "./suffix-immediate-base-facts";
 import { loadSuffixImmediateBase } from "./suffix-immediate-base";
@@ -257,7 +257,12 @@ export async function loadAbleIbleReview(db: Db, skill: string = ABLE_IBLE_SKILL
       word: candidate?.displayWord ?? entry?.word ?? current.find(word => word.canonicalWordId === id)?.word ?? id }];
   });
   rows.sort((a, b) => a.word.localeCompare(b.word, "en-GB") || a.id.localeCompare(b.id));
-  return { lesson, current, rows };
+  const followups = skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? lesson.words.flatMap(word => {
+    if (deassigned.has(canonicalPairKey(word.id, skill))) return [];
+    const note = suffixPersonBasePreviewFollowup(word.contentPreview);
+    return note ? [{ id: word.id, word: word.word, note }] : [];
+  }) : [];
+  return { lesson, current, rows, followups };
 }
 
 export async function loadAbleIbleWorkbook(db: Db, ids: string[]) {

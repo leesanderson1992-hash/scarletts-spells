@@ -1,4 +1,4 @@
-import { suffixPersonBaseMeaning } from "./suffix-person-base-facts";
+import { suffixPersonBaseMeaning, suffixPersonBaseFollowup } from "./suffix-person-base-facts";
 import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
 import type { SuffixSpellingReference } from "./suffix-spelling-reference-facts";
 import { suffixAdjectiveMeaning, type SuffixAdjectiveSource } from "./suffix-adjective-source-facts";
@@ -372,6 +372,7 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
     }
     if (route.microSkillKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE") {
       const personBase = suffixPersonBaseMeaning(payload.suffixPersonBase);
+      content.personBaseFollowup = suffixPersonBaseFollowup(parts, payload.suffixPersonBase);
       if (personBase) { content.semanticBaseText = personBase.text; content.semanticBaseKind = "base"; content.baseMeaning = personBase.meaning; }
     }
     if (payload.canonicalMorphology.analysisStatus === "approved"

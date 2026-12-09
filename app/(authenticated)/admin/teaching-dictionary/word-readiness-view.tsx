@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { suffixPersonBaseFollowup } from "@/lib/teaching-dictionary-manager/suffix-person-base-facts";
 import type { LessonActivityKind } from "@/lib/adle/composable-lesson/contracts";
 import type { CanonicalWordSkillRelationship } from "@/lib/adle/word-skill-relationships/contracts";
 import { assessWordActivities, type WordActivityAssessment } from "@/lib/teaching-dictionary-manager/activity-assessment";
@@ -48,6 +49,8 @@ export function WordReadinessView(props: {
     ...payload.routeContents.map((content) => content.microSkillKey),
     ...suggestedKeys,
   ])];
+  const personBaseFollowup = skillKeys.includes("D4_MOR_SUFFIXES_CIAN_PEOPLE") && payload.canonicalMorphology.analysisStatus === "approved"
+    ? suffixPersonBaseFollowup(parts, payload.suffixPersonBase) : undefined;
   const baseWordSum = props.members.find((member) => member.kind === "base" && member.released && member.wordSum)?.wordSum ?? "";
   const definitionChanged = props.draftSelected && payload.definition !== publishedPayload.definition;
   const dictationChanged = props.draftSelected && (payload.dictationSentence !== publishedPayload.dictationSentence
@@ -160,6 +163,10 @@ export function WordReadinessView(props: {
   return <section className="grid gap-4" aria-labelledby="word-readiness-title">
     <div><h2 id="word-readiness-title" className="text-xl font-semibold">Resolve this word</h2><p className="mt-1 text-sm text-[color:var(--mid)]">Work through one clear next action. Published facts stay visible and existing lesson snapshots remain pinned.</p></div>
 
+    {personBaseFollowup && <aside className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+      <p className="font-semibold">-cian teaching base follow-up</p><p>{personBaseFollowup}</p>
+      <a className="underline" href="#td-canonical-parts">Open word parts and family</a>
+    </aside>}
     <div className="grid gap-3 md:grid-cols-3">
       <div className={statusCard}><span className={`grid size-7 place-items-center rounded-lg ${sharedFactsReady ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>{sharedFactsReady ? "✓" : "!"}</span><div><p className="text-xs text-[color:var(--mid)]">Dictionary facts</p><p className="font-semibold">{sharedFactsReady ? "Published" : "Review needed"}</p></div></div>
       <div className={statusCard}><span className={`grid size-7 place-items-center rounded-lg ${approvedEvidence ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>{approvedEvidence ? "✓" : "!"}</span><div><p className="text-xs text-[color:var(--mid)]">Evidence approval</p><p className="font-semibold">{approvedEvidence ? `${approvedEvidence} skill${approvedEvidence === 1 ? "" : "s"} approved` : "Not approved"}</p></div></div>

@@ -21,7 +21,9 @@ export async function loadSuffixPersonBase(db: SupabaseClient, parts: readonly C
   }) : []);
   const fields = candidates.filter(c => c.bundle.displayWord === `${spelling}s` && c.sense.partOfSpeech === "noun");
   const selected = fields.length ? fields : candidates.filter(c => c.bundle.displayWord === spelling);
-  if (selected.length !== 1) throw new Error("Resolve one approved same-family noun or adjective for this -cian base.");
+  // Missing or ambiguous complete bases use approved component meanings.
+  // Keep the follow-up visible without selecting an arbitrary sense.
+  if (selected.length !== 1) return undefined;
   const { bundle, sense, analysis } = selected[0];
   return { wordId: bundle.wordId, displayWord: bundle.displayWord, senseId: sense.id,
     senseSet: { senses: [sense], pronunciations: bundle.senseSet.pronunciations.filter(p => p.id === sense.pronunciationId) },
