@@ -72,8 +72,8 @@ try {
       heldSignals.push(signal);
       if (signal.aborted) throw signal.reason;
       if (++sends > 1) return Response.json([{ saved: true }]);
-      if (stage === "headers") return new Promise<Response>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
-      return new Response(new ReadableStream({ start(controller) { signal.addEventListener("abort", () => controller.error(signal.reason), { once: true }); } }));
+      if (stage === "headers") return new Promise<Response>((_, reject) => { signal.addEventListener("abort", () => reject(signal.reason), { once: true }); queueMicrotask(() => (globalThis as { gc?: () => void }).gc?.()); });
+      return new Response(new ReadableStream({ start(controller) { signal.addEventListener("abort", () => controller.error(signal.reason), { once: true }); queueMicrotask(() => (globalThis as { gc?: () => void }).gc?.()); } }));
     }, 50);
     assert.deepEqual(await (await limited(origin + "/rest/v1/words")).json(), [{ saved: true }]);
     assert.equal(sends, 2);

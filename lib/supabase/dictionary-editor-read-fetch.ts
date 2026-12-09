@@ -10,23 +10,26 @@ export function dictionaryEditorReadFetch(origin: string, send: typeof fetch = f
     const request = new Request(input, init);
     for (let attempt = 0; attempt < 2; attempt++) {
       const deadline = new AbortController();
+      const cancel = () => deadline.abort(request.signal.reason);
+      if (request.signal.aborted) cancel(); else request.signal.addEventListener("abort", cancel, { once: true });
       const timer = setTimeout(() => deadline.abort(new DOMException("Dictionary read timed out", "TimeoutError")), timeoutMs);
       try {
-        const signal = AbortSignal.any([request.signal, deadline.signal]);
-        const response = await send(new Request(request.clone(), { signal }));
-        signal.throwIfAborted();
+        const signal = deadline.signal;
+        const outbound = new Request(request.clone(), { signal });
+        const response = await send(outbound);
+        outbound.signal.throwIfAborted();
         if (response.ok) {
           // Keep the deadline through body consumption: headers alone do not
           // establish that a saved-facts read has finished.
           const body = response.status === 204 || response.status === 205 ? null : await response.arrayBuffer();
-          signal.throwIfAborted();
+          outbound.signal.throwIfAborted();
           return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
         }
         if (attempt || [401, 403, 404, 422].includes(response.status)) return response;
         await response.body?.cancel();
       } catch (error) {
         if (attempt || request.signal.aborted) throw error;
-      } finally { clearTimeout(timer); }
+      } finally { clearTimeout(timer); request.signal.removeEventListener("abort", cancel); }
     }
     throw new Error("Dictionary read recovery exhausted");
   };
