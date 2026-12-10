@@ -45,7 +45,7 @@ function terminalSuffixTeachingPattern(input: {
   // No transformation is added to the Dictionary. These two pieces are only
   // the learner's visible cut; true parts and transformations travel alongside.
   const parts: CanonicalPart[] = [
-    { ...anchor, ...(["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(key) && input.adjectiveBase ? { sourceText: input.adjectiveBase.text, gloss: input.adjectiveBase.meaning } : {}), id: "teaching-base", surfaceText: input.word.slice(0, cut), displayRange: { start: 0, end: cut } },
+    { ...anchor, ...(["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(key) && input.adjectiveBase ? { kind: "base", sourceText: input.adjectiveBase.text, gloss: input.adjectiveBase.meaning } : {}), id: "teaching-base", surfaceText: input.word.slice(0, cut), displayRange: { start: 0, end: cut } },
     { ...last, id: "teaching-ending", surfaceText: form, displayRange: { start: cut, end: input.word.length } },
   ];
   return { form, parts, joins: [{ afterPartId: parts[0].id, beforePartId: parts[1].id, joinType: "none" }] };
