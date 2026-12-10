@@ -1,4 +1,6 @@
 import "server-only";
+import { connectReviewedSuffixLessonSenses } from "./suffix-lesson-sense-connection";
+import type { WordDraftPayload } from "./contracts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadReadyLessonPublication } from "./ready-lesson-publication";
 import { ABLE_IBLE_ROUTE } from "./able-ible-workbook";
@@ -167,6 +169,17 @@ export async function commitSuffixPublication(
     throw new Error(
       "The lesson preview changed. Refresh Preview; your saved approvals are retained.",
     );
+  if (canonicalSuffixRevalidationEnabled(scope.skill)) {
+    const selected = await db.from("teaching_dictionary_route_content_versions")
+      .select("canonical_word_id,teaching_dictionary_manager_drafts(payload)")
+      .in("id", lesson.reviewedCandidateIds).eq("route_id", ABLE_IBLE_ROUTE).eq("micro_skill_key", scope.skill);
+    if (selected.error || selected.data.length !== lesson.reviewedCandidateIds.length)
+      throw new Error("Could not read the saved word reviews. Refresh Preview; your approvals are retained.");
+    await connectReviewedSuffixLessonSenses(db, scope, selected.data.map(row => ({
+      wordId: row.canonical_word_id,
+      payload: (row.teaching_dictionary_manager_drafts as unknown as { payload: WordDraftPayload }).payload,
+    })));
+  }
   const canonical = canonicalSuffixRevalidationEnabled(scope.skill)
     ? await prepareCanonicalSuffixPublication(
         db,
