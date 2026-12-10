@@ -416,6 +416,14 @@ function activityId(stage: Stage): string {
               ? "reflection"
               : stage;
 }
+/** Later suffixes can change the whole word's grammatical role. */
+export function interiorSuffixMeaningFeedback(word: MorphologyWordSnapshot | undefined, selected: string | null, correct: boolean) {
+  if (!word || !suffixTargetParts(word)) return null;
+  return selected === null ? "Choose the meaning of the whole word."
+    : correct ? "Yes — " + word.displayWord + " means " + word.derivedMeaning + "."
+      : "Try again. Think about all the word parts, including the later suffixes.";
+}
+
 export function Discovery(props: {
   payload: MorphologyLessonPayloadV1;
   index: number;
@@ -523,11 +531,11 @@ export function Discovery(props: {
             ))}
           </div>
           <LessonGuideFeedback className="min-h-6 font-semibold text-cyan-50">
-            {selected === null
+            {interiorSuffixMeaningFeedback(interior, selected, correct) ?? (selected === null
               ? `Choose the meaning that ${prefix} makes.`
               : correct
                 ? framed ? `Yes — ${prefix} makes ${["D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ABLY_IBLY"].includes(props.payload.microSkillId) ? "an adverb" : ["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_FUL_LESS", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ADJECTIVE_Y", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(props.payload.microSkillId) ? "a describing word" : "a naming word"}: ${changedMeaning}` : `Yes — ${card.word} means ${card.derivedMeaning}.`
-                : `Try again. Think about what ${prefix} changes.`}
+                : `Try again. Think about what ${prefix} changes.`)}
           </LessonGuideFeedback>
           {correct ? (
             <button

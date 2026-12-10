@@ -23,3 +23,7 @@ The older shared-affix parity regression has an unrelated in-/im-/il-/ir- Prefix
 ## Release boundary
 
 Database migration 20261210160000_suffix_resolver_target_snapshots.sql applied to staging only. Production deployment and migration require the owner's release authority. No activation or Production word facts changed for this feature.
+
+## Browser follow-up
+
+The successfully example exposed inherited -ful feedback that called the whole adverb a describing word. Interior targets now receive feedback about the whole published word meaning, accounting for later suffixes. Existing terminal-suffix feedback stays unchanged. The focused activity regression covers waiting, correct and incorrect feedback for successfully, remarkably and usefulnesses.
