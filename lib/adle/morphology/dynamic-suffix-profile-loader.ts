@@ -1,3 +1,5 @@
+import { suffixTargetParts } from "./suffix-target";
+import { loadSuffixResolverTargets } from "./suffix-resolver-targets";
 import { buildSuffixCurriculumIntroduction } from "./suffix-introduction-builder";
 import { suffixPersonBaseMeaning } from "@/lib/teaching-dictionary-manager/suffix-person-base-facts";
 import { loadLegacySuffixRuntimePins } from "./legacy-suffix-runtime-pins";
@@ -30,6 +32,7 @@ type DynamicSuffixProfileLoadDiagnostic = {
   profileKey: string;
   blockerCode:
     | "dictionary_approval_required"
+    | "resolver_mapping_required"
     | "profile_validation_failed"
     | "member_validation_failed"
     | "micro_skill_not_route_ready"
@@ -472,6 +475,16 @@ async function loadDynamicSuffixProfilesCore(
     if (id && definition && !definitionByWordId.has(id)) definitionByWordId.set(id, definition);
   }
 
+  const interiorTargets = profileRows.flatMap(profile => records<MemberRow>(profile.canonical_teaching_dictionary_suffix_members).flatMap(member => {
+    const id = text(member.canonical_word_id), skill = String(profile.micro_skill_key);
+    const frozen = id ? frozenFactsBySkill.get(skill)?.get(id) : undefined;
+    const candidate = options.candidateMembers?.find(c=>c.canonicalWordId===id && c.microSkillKey===skill);
+    const projected = candidate?.dictionary ? projectPublishedSuffixFacts(candidate.dictionary,skill) : frozen;
+    const spelling = id ? text(wordsById.get(id)?.display_word) : null;
+    return projected?.targetSuffix && id && spelling ? [{id,spelling}] : [];
+  }));
+  const resolverTargets = interiorTargets.length ? await loadSuffixResolverTargets(client,interiorTargets,profileKeys) : new Map();
+
   for (const candidate of options.candidateMembers ?? []) if (candidate.dictionary) {
     metadataByWordId.set(candidate.canonicalWordId, [{ canonical_word_id: candidate.canonicalWordId,
       ...candidate.dictionary.metadata, row_status: "active", review_status: "approved_for_first_exposure" }]);
@@ -581,9 +594,13 @@ async function loadDynamicSuffixProfilesCore(
       const trueParts = parts(reviewedCanonical ? canonicalParts : member.true_morphology_parts);
       const teachingJoins = joins(member.teaching_split_joins);
       const trueJoins = joins(candidateContent?.trueMorphologyJoins ?? dictionary?.joins ?? (reviewedCanonical ? canonical?.morphology_joins : member.true_morphology_joins));
+      const targetSuffix = frozen?.targetSuffix;
       const suffixPart = teachingParts?.find((part) => part.role === "suffix");
-      const teachingBase = teachingParts?.filter((part) => part.role !== "suffix").map((part) => part.text).join("") ?? "";
-      const split = teachingParts?.filter((part) => part.role === "suffix").map((part) => part.start) ?? [];
+      const targetView = targetSuffix && teachingParts && displayWord ? suffixTargetParts({targetSuffix,parts:teachingParts,displayWord}) : null;
+      const teachingBase = targetView?.before ?? teachingParts?.filter((part) => part.role !== "suffix").map((part) => part.text).join("") ?? "";
+      const split = targetView?.cuts ?? teachingParts?.filter((part) => part.role === "suffix").map((part) => part.start) ?? [];
+      const resolverMapped = canonicalWordId ? resolverTargets.has(canonicalPairKey(canonicalWordId,profileKey)) : false;
+      if (targetSuffix && !resolverMapped) { diagnostics.push({profileKey,blockerCode:"resolver_mapping_required",memberIndex}); continue; }
       const dictationSentence = text(dictation?.dictation_sentence);
       const audioText = text(dictation?.audio_text);
       const provenance = reviewedCanonical
@@ -621,7 +638,7 @@ async function loadDynamicSuffixProfilesCore(
         && trueParts
         && teachingJoins
         && trueJoins
-        && split.length === 1
+        && (targetSuffix ? Boolean(targetView && resolverMapped) : split.length === 1)
         && displayWord
         && split[0]! > 0
         && split[0]! < displayWord.length
@@ -633,8 +650,8 @@ async function loadDynamicSuffixProfilesCore(
         && Object.keys(provenance).length > 0
         && provenance.status !== "draft_requires_editorial_review"
         && typeof member.transformation_notes === "string"
-        && suffixPart?.text === member.suffix_variant
-        && `${teachingBase}${member.suffix_variant}` === displayWord
+        && (targetView ? suffixPart?.sourceText === targetView.target.sourceText : suffixPart?.text === member.suffix_variant)
+        && (targetView ? `${teachingBase}${targetView.target.text}${targetView.after}` : `${teachingBase}${member.suffix_variant}`) === displayWord
         && (profileKey !== "D4_MOR_SUFFIXES_TION" || member.suffix_variant !== "ion"
           || (teachingBase.endsWith("t") && trueParts.length === 2
             && trueParts[0]?.text === teachingBase && trueParts[1]?.text === "ion"
@@ -653,7 +670,8 @@ async function loadDynamicSuffixProfilesCore(
         semanticBaseKind: semanticBaseKind as "base" | "root",
         ...(profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && frozen && frozen.parts.length > 2 && !suffixPersonBaseMeaning(frozen.payload.suffixPersonBase)
           ? { componentMeaningFallback: true } : {}),
-        ...(profileKey === MENT_SKILL && frozen?.route.content.partsMeaningPresentation === MENT_PARTS_MEANING
+        ...(targetView ? { partsMeaning: { version: "dictionary_parts_v1" as const, base: {text:semanticBaseText!,meaning:baseMeaning!,kind:semanticBaseKind as "base"|"root"}, components:trueParts.map(p=>({text:p.text,meaning:p.gloss??"",role:p.role})) } } : {}),
+        ...(profileKey === MENT_SKILL && !targetView && frozen?.route.content.partsMeaningPresentation === MENT_PARTS_MEANING
           ? { partsMeaning: mentPartsMeaning(frozen.parts, mentExplanation(frozen.route.content.partsMeaningExplanation), { text: semanticBaseText!, meaning: baseMeaning!, kind: semanticBaseKind as "base" | "root" }) } : {}),
         teachingBaseText: teachingBase,
         baseMeaning: baseMeaning!,
@@ -675,8 +693,10 @@ async function loadDynamicSuffixProfilesCore(
           notes: typeof member.transformation_notes === "string" ? member.transformation_notes : "",
           provenance,
         },
-        approvedTransfer: true, // Every validated, reviewed member may fill a lesson slot.
+        ...(targetSuffix ? { targetSuffix, resolverMapped } : {}),
+        approvedTransfer: !targetSuffix, // A later suffix makes this a resolver-only target.
         governance: {
+          ...(targetSuffix ? {resolver:resolverTargets.get(canonicalPairKey(canonicalWordId,profileKey))} : {}),
           memberId: member.id as string,
           memberSourceRowHash: member.source_row_hash as string,
           dictionaryWordSourceRowHash: word!.source_row_hash as string,

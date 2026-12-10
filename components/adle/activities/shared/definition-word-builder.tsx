@@ -26,6 +26,7 @@ export interface DefinitionWordBuilderProps {
   expectedIds: string[];
   joins?: readonly SnapRailJoinKind[];
   fixedTiles?: RailTile[];
+  followingTiles?: RailTile[];
   fixedTilesLabel?: string;
   partsMeaning?: MorphologyPartsMeaning;
   fixedTilesPosition?: "before" | "after";
@@ -67,6 +68,7 @@ export function DefinitionWordBuilder(props: DefinitionWordBuilderProps) {
       joins={props.joins}
       fixedTiles={props.endingChoice ? undefined : fixedTiles}
       fixedTilesPosition={props.fixedTilesPosition}
+      followingTiles={props.followingTiles}
       checkMode="manual"
       label={props.endingChoice ? `Choose the spelling ending for the word made from ${props.endingChoice.base}` : props.label}
       successAnnouncement={props.endingChoice ? `The ending -${props.endingChoice.ending} is correct.` : undefined}

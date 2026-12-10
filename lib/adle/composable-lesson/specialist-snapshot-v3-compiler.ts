@@ -271,6 +271,11 @@ function dynamicAuthorities(
   for (const word of input.payload.sourcePayload.words.lesson) {
     const governed = profile.wordsByCanonicalId.get(word.canonicalWordId)?.governance;
     if (!governed) throw new Error(`compileDynamicAffixSpecialistSnapshotV3:missing_word_governance:${word.canonicalWordId}`);
+    if (word.targetSuffix) {
+      const resolver=governed.resolver;
+      if (!resolver?.mappingIds.length || !resolver.visibilityEventIds.length) throw new Error("compileDynamicAffixSpecialistSnapshotV3:missing_resolver_authority");
+      authorities.push({ authorityType: "suffix_resolver_mapping", authorityId: word.canonicalWordId + ":resolver:" + resolver.mappingIds[0], version: "suffix-resolver-target-v1", sourceHash: requireSha(resolver.sourceHash, "resolver") });
+    }
     authorities.push(
       {
         authorityType: governed.sourceKind ?? "affix_member_content",

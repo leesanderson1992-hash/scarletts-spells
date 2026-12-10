@@ -2,7 +2,6 @@ import { suffixPersonBaseMeaning } from "./suffix-person-base-facts";
 import { canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
 import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
 import { suffixAdjectiveMeaning } from "./suffix-adjective-source-facts";
-import { isAlLessonSpelling } from "@/lib/adle/morphology/al-lesson-scope";
 import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
 import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { canonicalStructureBlockers } from "./authoring";
@@ -43,43 +42,47 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
     !Number.isInteger(sense.dictationTargetTokenIndex) || morphology.analysisStatus !== "approved" ||
     auditCanonicalMorphology({ parts: morphology.parts, joins: morphology.joins,
       displayWord: payload.displayWord, linkedToFamily: false }).status !== "canonical") return null;
-  if (skill === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(payload.displayWord, morphology.parts) || sense.partOfSpeech !== "adjective")) return null;
+
   const parts = morphology.parts as CanonicalPart[];
   const teachingFamilyPartId = skill === "D4_MOR_SUFFIXES_AL" && typeof route.content.teachingFamilyPartId === "string"
     ? route.content.teachingFamilyPartId : undefined;
   const anchors = parts.filter(p => p.kind === "base" || p.kind === "root");
-  const suffix = parts.at(-1), base = skill === "D4_MOR_SUFFIXES_AL"
+  let suffix = parts.at(-1);
+  const base = skill === "D4_MOR_SUFFIXES_AL"
     ? teachingFamilyPartId ? anchors.find(p => p.id === teachingFamilyPartId) : anchors.length === 1 ? anchors[0] : undefined
     : anchors[0];
   const mapping = getSharedAffixProfileMapping(skill);
   const pattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(skill)
     ? suffixTeachingPattern({ skill, word: payload.displayWord, partOfSpeech: sense.partOfSpeech, parts, adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource), teachingFamilyPartId }) : undefined;
   if (pattern === null) return null;
+  if (pattern?.targetSuffix) suffix = parts.find(p => p.id === pattern.targetSuffix!.partId);
   if (!base || suffix?.kind !== "suffix" || (!pattern && !mapping?.forms.includes(suffix.sourceText.toLowerCase())) ||
     route.content.suffixVariant !== (pattern?.form ?? suffix.surfaceText) || typeof route.content.meaningBinKey !== "string") return null;
   if (skill === "D4_MOR_SUFFIXES_FUL_LESS" && route.content.meaningBinKey !==
     (suffix.sourceText === "ful" ? "full_of" : "without")) return null;
+  const targetParts = pattern?.targetSuffix ? parts.slice(0,parts.findIndex(p=>p.id===pattern.targetSuffix!.partId)+1) : parts;
   const adjective = ["D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(skill) ? suffixAdjectiveMeaning(payload.suffixAdjectiveSource) : undefined;
-  if (skill === "D4_MOR_SUFFIXES_ABLY_IBLY" && !(parts.length === 2 && /(?:able|ible)$/.test(base.sourceText)) && !adjective) return null;
-  if (["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(skill) && parts.length > 2 && !adjective) return null;
+  if (skill === "D4_MOR_SUFFIXES_ABLY_IBLY" && !(targetParts.length === 2 && /(?:able|ible)$/.test(base.sourceText)) && !adjective) return null;
+  if (["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(skill) && targetParts.length > 2 && !adjective) return null;
   const immediateBase = ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() ? suffixImmediateBaseMeaning(payload.suffixImmediateBase) : undefined;
-  if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() && parts.length > 2 && !immediateBase) return null;
+  if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() && targetParts.length > 2 && !immediateBase) return null;
   if (skill === "D4_MOR_SUFFIXES_ATION" && base.kind === "root" && !immediateBase) return null;
   const personBase = skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled() ? suffixPersonBaseMeaning(payload.suffixPersonBase) : undefined;
   // Missing complete person bases retain the approved component meanings.
   const sourceBase = personBase ?? immediateBase ?? adjective;
-  if (skill === "D4_MOR_SUFFIXES_ATION" && suffixCurriculumEnabled()
+  if (skill === "D4_MOR_SUFFIXES_ATION" && suffixCurriculumEnabled() && !pattern?.targetSuffix
     && !canonicalAtionActivityMeaning({ semanticBaseText: sourceBase?.text ?? base.sourceText,
       derivedMeaning: sense.definition, parts: parts.map(p => ({ role: p.kind, sourceText: p.sourceText, gloss: p.gloss })) })) return null;
   // Rebuild the route's duplicated fields for validation, never for authority.
   const canonicalRoute = { ...route, wordMeaning: sense.definition, wordSum: morphology.wordSum, content: { ...route.content,
     partsMeaningPresentation: route.content.partsMeaningPresentation, partsMeaningExplanation: route.content.partsMeaningExplanation,
     meaningBinKey: route.content.meaningBinKey, semanticBaseText: sourceBase?.text ?? base.sourceText, semanticBaseKind: sourceBase ? "base" : base.kind, baseMeaning: sourceBase?.meaning ?? base.gloss,
+    ...(pattern?.targetSuffix ? { targetSuffix: pattern.targetSuffix } : {}),
     suffixVariant: pattern?.form ?? suffix.surfaceText, teachingSplitParts: pattern?.parts ?? parts, teachingSplitJoins: pattern?.joins ?? morphology.joins,
     trueMorphologyParts: parts, trueMorphologyJoins: morphology.joins,
     trueMorphologyTransformations: morphology.transformations } };
   if (routeBlockers(canonicalRoute, payload).length) return null;
-  return { payload, teachingParts: pattern?.parts ?? parts, teachingJoins: pattern?.joins ?? morphology.joins, parts, joins: morphology.joins, transformations: morphology.transformations,
+  return { payload, ...(pattern?.targetSuffix ? { targetSuffix: pattern.targetSuffix } : {}), teachingParts: pattern?.parts ?? parts, teachingJoins: pattern?.joins ?? morphology.joins, parts, joins: morphology.joins, transformations: morphology.transformations,
     wordSum: morphology.wordSum, route: canonicalRoute,
     sense: { status: "current" as const, senseId: senseId!, meaning: sense.definition, pronunciation,
       dictationSentence: sense.dictationSentence, dictationTargetTokenIndex: sense.dictationTargetTokenIndex!,

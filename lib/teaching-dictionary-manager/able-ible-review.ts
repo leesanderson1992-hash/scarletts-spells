@@ -2,8 +2,9 @@ import { MENT_SKILL, MENT_PARTS_MEANING, mentExplanation } from "./ment-lesson-f
 import { loadMentLessonChoices } from "./ment-lesson-choices";
 import { loadReadyLessonPublication } from "./ready-lesson-publication";
 import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
-import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 import { ingReviewEnvironment } from "./ing-staging-scope";
+import { loadSuffixResolverTargets } from "@/lib/adle/morphology/suffix-resolver-targets";
+import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 import { loadSuffixPersonBase } from "./suffix-person-base";
 import { suffixPersonBaseLessonFacts, suffixPersonBasePreviewFollowup } from "./suffix-person-base-facts";
 import { canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
@@ -11,7 +12,6 @@ import { suffixImmediateBaseLessonFacts } from "./suffix-immediate-base-facts";
 import { loadSuffixImmediateBase } from "./suffix-immediate-base";
 import { suffixAdjectiveLessonFacts } from "./suffix-adjective-source-facts";
 import { loadSuffixAdjectiveSource } from "./suffix-adjective-source";
-import { isAlLessonSpelling } from "@/lib/adle/morphology/al-lesson-scope";
 import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
 import { suffixReviewFirstEnabled, suffixCurriculumRuntimeEnabled, suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { canonicalSuffixRevalidationEnabled } from "./lesson-revalidation-scope";
@@ -53,8 +53,7 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const analysis = bundle.analyses.find(item => item.senseId === senseId);
   if (!sense || !pronunciation || !analysis || !sense.dictationSentence || !Number.isInteger(sense.dictationTargetTokenIndex))
     throw new Error("Review the selected meaning, its pronunciation, word parts and dictation sentence.");
-  if (skill === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(bundle.displayWord, analysis.parts) || sense.partOfSpeech !== "adjective"))
-    throw new Error("This lesson teaches adjective-forming -al only. An approved -ial/-ual suffix or an i/u connector belongs outside this lesson; an i/u already in the stem is allowed.");
+
   const [profile, memberships, existing, word, metadata] = await Promise.all([
     db.from("canonical_teaching_dictionary_suffix_profiles").select("id,source_row_hash,meaning_bins").eq("micro_skill_key", skill)
       .eq("row_status", "active").eq("review_status", "approved_for_first_exposure").single(),
@@ -71,15 +70,18 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   if (profile.error || memberships.error || existing.error || word.error || metadata.error) throw new Error("Could not load the current suffix profile and dictionary facts.");
   if (memberships.data.length !== 1) throw new Error("Review the teaching family for this meaning.");
   const bins = profile.data.meaning_bins as { id: string }[];
-  const suffixPart = analysis.parts.at(-1);
-  const suffix = suffixPart?.sourceText.toLowerCase();
+  let suffixPart = analysis.parts.at(-1);
+  let suffix = suffixPart?.sourceText.toLowerCase();
   const mapping = getSharedAffixProfileMapping(skill);
   const sionWithIon = skill === "D4_MOR_SUFFIXES_SION" && suffix === "ion" && bundle.displayWord.endsWith("sion");
   const pattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(skill)
     ? suffixTeachingPattern({ skill, word: bundle.displayWord, partOfSpeech: sense.partOfSpeech, parts: analysis.parts,
       ...(skill === "D4_MOR_SUFFIXES_AL" ? { teachingFamilyPartId: memberships.data[0].component_part_id } : {}) }) : undefined;
+  if (pattern?.targetSuffix && !(await loadSuffixResolverTargets(db,[{id:wordId,spelling:bundle.displayWord}],[skill])).has(canonicalPairKey(wordId,skill)))
+    throw new Error("Approve an exact resolver mapping for this word and micro-skill. Its later suffix makes it target-only; it cannot be a filler.");
+  if (pattern?.targetSuffix) { suffixPart = analysis.parts.find(p => p.id === pattern.targetSuffix!.partId); suffix = suffixPart?.sourceText.toLowerCase(); }
   if (pattern === null || suffixPart?.kind !== "suffix" || !suffix || (!pattern && !mapping?.forms.includes(suffix) && !sionWithIon))
-    throw new Error("Check that the final word part matches the suffix taught in this lesson.");
+    throw new Error("Check the approved part for the suffix taught in this lesson. Words with a later suffix require an approved resolver mapping and cannot be fillers.");
   const meaningBin = skill === FUL_LESS_SKILL
     ? bins.find(bin => bin.id === (suffix === "ful" ? "full_of" : suffix === "less" ? "without" : null))
     : bins.length === 1 ? bins[0] : undefined;
@@ -101,15 +103,17 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
       sourceUseNote: word.data.source_use_note ?? "", confidence: word.data.confidence as WordDraftPayload["provenance"]["confidence"] },
     skillKeys: [skill], skillSenseIds: { [skill]: senseId }, routeContents: [],
   };
+  const targetParts = pattern?.targetSuffix ? parts.slice(0, parts.findIndex(p => p.id === pattern.targetSuffix!.partId) + 1) : parts;
+  const targetWord = pattern?.targetSuffix ? bundle.displayWord.slice(0, pattern.targetSuffix.end) : bundle.displayWord;
   // Named spelling reminders belong to the approved teaching pages, not to
   // the publication requirements of each independently reviewed exercise word.
   if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled())
-    payload.suffixImmediateBase = await loadSuffixImmediateBase(db, parts, analysis.familyKey, skill === "D4_MOR_SUFFIXES_ION_NOUNS");
+    payload.suffixImmediateBase = await loadSuffixImmediateBase(db, targetParts, analysis.familyKey, skill === "D4_MOR_SUFFIXES_ION_NOUNS");
   if (skill === MENT_SKILL && parts.some(part => part.kind === "base") && suffixCurriculumEnabled())
-    payload.suffixImmediateBase = await loadSuffixImmediateBase(db, parts, analysis.familyKey, false, true);
+    payload.suffixImmediateBase = await loadSuffixImmediateBase(db, targetParts, analysis.familyKey, false, true);
   if (skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled())
-    payload.suffixPersonBase = await loadSuffixPersonBase(db, parts, analysis.familyKey);
-  if (skill === "D4_MOR_SUFFIXES_ATION") {
+    payload.suffixPersonBase = await loadSuffixPersonBase(db, targetParts, analysis.familyKey);
+  if (skill === "D4_MOR_SUFFIXES_ATION" && !pattern?.targetSuffix) {
     const anchor = parts.find(part => part.kind === "base" || part.kind === "root");
     if (!anchor || anchor.kind === "root" && !payload.suffixImmediateBase)
       throw new Error("Review the complete base verb before publishing this -ation word.");
@@ -118,11 +122,11 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
       throw new Error("Choose The action of, The process of or The result of for the suffix. If the base verb has an ambiguous -ing spelling, include its reviewed -ing form in the word's literal definition.");
   }
   if (skill === "D4_MOR_SUFFIXES_LY_ALLY")
-    payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, parts, analysis.familyKey, bundle.displayWord, "ly");
+    payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, targetParts, analysis.familyKey, targetWord, "ly");
   if (skill === "D4_MOR_SUFFIXES_ITY")
-    payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, parts, analysis.familyKey, bundle.displayWord, "ity");
+    payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, targetParts, analysis.familyKey, targetWord, "ity");
   if (skill === "D4_MOR_SUFFIXES_ABLY_IBLY")
-    payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, parts, analysis.familyKey, bundle.displayWord);
+    payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, targetParts, analysis.familyKey, targetWord);
   const previousMent = existing.data?.content as RouteContentDraft | undefined;
   const explanation = skill === MENT_SKILL ? mentExplanation(facts.parts_meaning_explanation
     ?? (previousMent?.content.partsMeaningSenseId === senseId ? previousMent.content.partsMeaningExplanation : "")) : "";

@@ -327,7 +327,11 @@ function validateDynamicAffixSpecialistSnapshotV3(
     || new Set(snapshot.words.map((word) => word.wordSnapshotId)).size !== 4) blockers.push(blocker("specialist_payload_mismatch"));
   const authorityCounts = new Map<string, number>();
   for (const authority of snapshot.contentVersions) authorityCounts.set(authority.authorityType, (authorityCounts.get(authority.authorityType) ?? 0) + 1);
-  if (snapshot.contentVersions.length !== 17
+  const resolverTargets = sourceWords.filter(word => word.targetSuffix);
+  const resolverAuthorities = snapshot.contentVersions.filter(entry => entry.authorityType === "suffix_resolver_mapping");
+  if (snapshot.contentVersions.length !== 17 + resolverTargets.length
+    || resolverAuthorities.length !== resolverTargets.length
+    || resolverTargets.some(word => word.source !== "authentic" || resolverAuthorities.filter(entry => entry.authorityId.startsWith(word.canonicalWordId + ":resolver:") && entry.version === "suffix-resolver-target-v1").length !== 1)
     || ["affix_profile_content", "shared_affix_source", "shared_affix_lesson", "public_payload", "recipe_content"].some((kind) => authorityCounts.get(kind) !== 1)
     || (authorityCounts.get("affix_member_content") ?? 0) + (authorityCounts.get("reviewed_morphology") ?? 0) !== 4
     || ["teaching_dictionary_word", "dictation_content"].some((kind) => authorityCounts.get(kind) !== 4)

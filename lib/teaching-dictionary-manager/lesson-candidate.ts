@@ -96,18 +96,21 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   if (ingKeys.has(input.skillKey) && !spelling.endsWith("ing")) return done("not_match");
   const acceptedSuffixes = suffixForms[input.skillKey];
   const acceptedPrefixes = prefixForms[input.skillKey];
-  if (acceptedSuffixes && !acceptedSuffixes.some(form => spelling.endsWith(form))) return done("not_match");
+  const typedParts = parts.every(p=>typeof p.sourceText === "string" && typeof p.surfaceText === "string" && typeof p.gloss === "string" && p.displayRange);
+  const curriculumPattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(input.skillKey) && typedParts
+    ? suffixTeachingPattern({ skill: input.skillKey, word: input.displayWord, partOfSpeech: input.senseSet?.senses.find(sense=>sense.id===input.senseId)?.partOfSpeech ?? "", parts:parts as CanonicalPart[] }) : undefined;
+  if (acceptedSuffixes && !acceptedSuffixes.some(form => spelling.endsWith(form)) && !curriculumPattern?.targetSuffix) return done("not_match");
   if (acceptedPrefixes && !acceptedPrefixes.some(form => spelling.startsWith(form))) return done("not_match");
   const senseIssue = bulkSenseChoiceError({ wordId: input.wordId, displayWord: input.displayWord,
     senseSet: input.senseSet, senseId: input.senseId });
   if (senseIssue) add("SENSE_FACTS", senseIssue, "td-definition");
   const selectedSense = input.senseSet?.senses.find(sense => sense.id === input.senseId);
-  if (input.skillKey === "D4_MOR_SUFFIXES_AL" && (!isAlLessonSpelling(spelling, parts)
+  if (input.skillKey === "D4_MOR_SUFFIXES_AL" && !curriculumPattern?.targetSuffix && (!isAlLessonSpelling(spelling, parts)
     || selectedSense && selectedSense.partOfSpeech !== "adjective")) {
     add("AL_LESSON_SCOPE", "This lesson teaches adjective-forming -al only; -ial/-ual suffixes and i/u connectors are outside its scope; retained stem letters are allowed.", "td-canonical-parts");
     return done("not_match");
   }
-  if (input.skillKey === "D4_MOR_SUFFIXES_MENT" && selectedSense && selectedSense.partOfSpeech !== "noun") return done("not_match");
+  if (input.skillKey === "D4_MOR_SUFFIXES_MENT" && !curriculumPattern?.targetSuffix && selectedSense && selectedSense.partOfSpeech !== "noun") return done("not_match");
   if (ingKeys.has(input.skillKey) && selectedSense && selectedSense.partOfSpeech !== "verb")
     return done("not_match");
   const morphologyAudit = input.morphology ? auditCanonicalMorphology({ parts: input.morphology.parts,
@@ -177,11 +180,9 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     }
     return done(issues.length ? "needs_facts" : "ready");
   }
-  const suffix = acceptedPrefixes ? undefined : parts.at(-1);
+
+  const suffix = acceptedPrefixes ? undefined : curriculumPattern?.targetSuffix ? parts.find(p => p.id === curriculumPattern.targetSuffix!.partId) : parts.at(-1);
   const suffixSource = String(suffix?.sourceText ?? "").toLocaleLowerCase("en-GB");
-  const curriculumPattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(input.skillKey)
-    ? suffixTeachingPattern({ skill: input.skillKey, word: input.displayWord, partOfSpeech: input.senseSet?.senses.find(sense => sense.id === input.senseId)?.partOfSpeech ?? "",
-      parts: parts as CanonicalPart[] }) : undefined;
   const reviewedSion = input.skillKey === "D4_MOR_SUFFIXES_SION" && suffixSource === "ion"
     && suffix?.surfaceText === "ion" && parts.length === 2 && String(parts[0].surfaceText ?? "").endsWith("s");
   if (acceptedPrefixes) {

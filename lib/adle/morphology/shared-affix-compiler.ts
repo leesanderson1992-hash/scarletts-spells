@@ -1,3 +1,4 @@
+import { suffixTargetParts } from "./suffix-target";
 import { suffixCurriculumDefinition, suffixCurriculumEnabled } from "./suffix-curriculum";
 import { joinedPartSurface } from "./part-surface";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
@@ -174,9 +175,10 @@ function validateWord(
     || word.morphology.joins.length !== word.morphology.parts.length - 1
   ) blockers.push(blocker("missing_decomposition", detail));
 
+  const target = word.targetSuffix ? suffixTargetParts(word) : null;
   const expected = input.profile.position === "before"
     ? `${word.affixForm}${word.teachingSurfaceText}`
-    : `${word.teachingSurfaceText}${word.affixForm}`;
+    : target ? `${target.before}${target.target.text}${target.after}` : `${word.teachingSurfaceText}${word.affixForm}`;
   const expectedSplit = input.profile.position === "before"
     ? word.affixForm.length
     : word.teachingSurfaceText.length;
@@ -184,8 +186,9 @@ function validateWord(
     expected !== word.displayWord
     || joinedPartSurface(word.parts, word.joins) !== word.displayWord
     || joinedPartSurface(word.morphology.parts, word.morphology.joins) !== word.displayWord
-    || word.splitPoints.length !== 1
-    || word.splitPoints[0] !== expectedSplit
+    || (word.targetSuffix ? input.profile.position !== "after" || !target || !word.resolverMapped
+      || word.splitPoints.length !== 2 || word.splitPoints[0] !== target.cuts[0] || word.splitPoints[1] !== target.cuts[1]
+      : word.splitPoints.length !== 1 || word.splitPoints[0] !== expectedSplit)
     || expectedSplit <= 0
     || expectedSplit >= word.displayWord.length
   ) blockers.push(blocker("reconstruction_mismatch", detail));
@@ -272,6 +275,7 @@ function selectedWords(
       continue;
     }
     blockers.push(...validateWord(word, input));
+    if (word.targetSuffix && (!authentic.has(id) || transfer.has(id))) blockers.push(blocker("selected_word_not_in_profile",id+":resolver_target_cannot_be_transfer"));
     if (input.profile.prefixPresentation) {
       const audit = input.profile.prefixPresentation.validChoiceAudit.find(
         (entry) => entry.word === word.displayWord,

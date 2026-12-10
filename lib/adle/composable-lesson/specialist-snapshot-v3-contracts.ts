@@ -58,6 +58,7 @@ export type SpecialistSnapshotAuthorityV3 = {
     | "reviewed_morphology"
     | "teaching_dictionary_word"
     | "dictation_content"
+    | "suffix_resolver_mapping"
     | "shared_affix_source"
     | "shared_affix_lesson"
     | "public_payload"

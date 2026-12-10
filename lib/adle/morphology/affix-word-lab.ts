@@ -34,6 +34,9 @@ export interface AffixChoice {
 }
 
 export interface DynamicAffixWord {
+  targetSuffix?: import("./suffix-target").SuffixTarget;
+  /** Live audited resolver authority; never a workbook boolean. */
+  resolverMapped?: boolean;
   canonicalWordId: string;
   displayWord: string;
   audioText: string;
@@ -60,6 +63,7 @@ export interface DynamicAffixWord {
   governance?: {
     /** A reviewed morphology version can supply a lesson without a route member. */
     sourceKind?: "affix_member_content" | "reviewed_morphology";
+    resolver?: import("./suffix-resolver-targets").SuffixResolverAuthority;
     memberId: string;
     memberSourceRowHash: string;
     dictionaryWordSourceRowHash: string;
@@ -140,6 +144,7 @@ function authenticFor(profile: DynamicAffixProfile, items: readonly LearningItem
   const seen = new Set<string>();
   return selectableLearningItems(items)
     .filter((item) => item.microSkillKey === profile.microSkillKey && item.sourceKind === "verified_misspelling" && profile.wordsByCanonicalId.has(item.canonicalWordId))
+    .filter((item) => { const word=profile.wordsByCanonicalId.get(item.canonicalWordId)!; return !word.targetSuffix || word.resolverMapped === true; })
     .filter((item) => !seen.has(item.canonicalWordId) && (seen.add(item.canonicalWordId), true));
 }
 
@@ -172,7 +177,7 @@ export function compileDynamicAffixWordLabPayload(selection: DynamicAffixSelecti
   const words = selected.map((entry) => {
     const word = profile.wordsByCanonicalId.get(entry.id);
     if (!word || !isDynamicAffixWordLessonReady(profile, word)) return null;
-    return { ...(profile.introduction.curriculumVersion ? { canonicalWordSum: word.trueMorphology.parts.map(part => part.sourceText).join(" + ") + " → " + word.displayWord } : {}), ...(word.componentMeaningFallback ? { componentMeaningFallback: true } : {}), ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}), canonicalWordId: word.canonicalWordId, displayWord: word.displayWord, audioText: word.audioText, baseMeaning: word.baseMeaning, derivedMeaning: word.derivedMeaning, effect: word.effect, parts: word.parts, joins: word.joins, splitPoints: word.splitPoints, semanticBaseText: word.semanticBaseText, semanticBaseKind: word.semanticBaseKind, teachingBaseText: word.teachingBaseText, affixText: word.affixVariant, affixLabel: `-${word.affixVariant}`, source: entry.source };
+    return { ...(word.targetSuffix ? {targetSuffix:word.targetSuffix} : {}), ...(profile.introduction.curriculumVersion ? { canonicalWordSum: word.trueMorphology.parts.map(part => part.sourceText).join(" + ") + " → " + word.displayWord } : {}), ...(word.componentMeaningFallback ? { componentMeaningFallback: true } : {}), ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}), canonicalWordId: word.canonicalWordId, displayWord: word.displayWord, audioText: word.audioText, baseMeaning: word.baseMeaning, derivedMeaning: word.derivedMeaning, effect: word.effect, parts: word.parts, joins: word.joins, splitPoints: word.splitPoints, semanticBaseText: word.semanticBaseText, semanticBaseKind: word.semanticBaseKind, teachingBaseText: word.teachingBaseText, affixText: word.affixVariant, affixLabel: `-${word.affixVariant}`, source: entry.source };
   });
   if (words.some((word) => word === null)) return null;
   const lesson = words as DynamicAffixLessonPayloadV3["words"]["lesson"];
@@ -239,7 +244,7 @@ export function validateDynamicAffixWordLabPayload(value: unknown): value is Dyn
   return validMeaningShape
     && dynamicAffixExpectedItemCount(payload) === (hasMeaningSort ? 18 : 16)
     && payload.words.lesson.every((word) =>
-      word.splitPoints.length === 1
+      (word.targetSuffix ? word.splitPoints.length === 2 : word.splitPoints.length === 1)
       && word.parts.map((part) => part.text).join("") === word.displayWord
       && payload.activities.meaningBins.some((bin) => bin.id === word.effect),
     );

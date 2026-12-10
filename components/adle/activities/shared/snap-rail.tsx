@@ -45,6 +45,7 @@ export function SnapRail(props: {
   expectedIds: string[];
   joins?: readonly SnapRailJoinKind[];
   fixedTiles?: RailTile[];
+  followingTiles?: RailTile[];
   fixedTilesPosition?: "before" | "after";
   label: string;
   recallNeutral?: boolean;
@@ -90,7 +91,7 @@ export function SnapRail(props: {
     const placedText = ids.map((id) => props.tiles.find((tile) => tile.id === id)?.text ?? "");
     const fixedText = (props.fixedTiles ?? []).map((tile) => tile.text);
     return assembleSnapRailWord(
-      props.fixedTilesPosition === "before" ? [...fixedText, ...placedText] : [...placedText, ...fixedText],
+      [...(props.fixedTilesPosition === "before" ? [...fixedText, ...placedText] : [...placedText, ...fixedText]), ...(props.followingTiles ?? []).map(tile=>tile.text)],
       props.joins,
     );
   }
@@ -151,6 +152,7 @@ export function SnapRail(props: {
   const bank = <div className="snap-rail-bank flex flex-wrap justify-center gap-3">{available.map((tile) => <DraggableTile key={tile.id} {...tile} showGloss={props.showPartMeanings} selected={engine.selectedPieceId === tile.id} recallNeutral={props.recallNeutral} muted={props.muted} onSelect={(id) => { playInteractionSound("select", props.muted); engine.selectPiece(id); }} onDrop={pointerDrop} />)}</div>;
   const rail = <div aria-label={props.label} className="snap-rail-slots flex flex-wrap items-center justify-center gap-2 rounded-3xl border border-cyan-300/60 bg-slate-950/40 p-4 text-white">
     {props.fixedTilesPosition === "before" ? <>{fixedTiles}{placedTiles}</> : <>{placedTiles}{fixedTiles}</>}
+    {(props.followingTiles ?? []).map(tile=><span key={tile.id} className="rounded-xl bg-amber-100 px-4 py-3 font-black text-amber-950">{tile.text}</span>)}
   </div>;
   const checkControl = manual && props.showCheckControl !== false && full && !completed ? props.renderCheckControl ? props.renderCheckControl(() => { check(placed as string[]); }) : <button type="button" onClick={() => check(placed as string[])} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Check my word</button> : null;
   return <div className={props.layout === "forge" ? "snap-rail-forge" : "grid gap-4"}>

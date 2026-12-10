@@ -1,5 +1,7 @@
 "use client";
 
+import { suffixTargetParts } from "@/lib/adle/morphology/suffix-target";
+
 import { LessonGuideFeedback } from "./lesson-guide-feedback";
 import { cianBuildTransformation, cianSpellingEnding } from "@/lib/adle/morphology/cian-activity-presentation";
 import { ionBuildTransformation, ionSpellingEnding } from "@/lib/adle/morphology/ion-activity-presentation";
@@ -427,7 +429,9 @@ export function Discovery(props: {
   )!;
   const cards = activity.discoveryCards!;
   const card = cards[props.index];
-  const mentParts = props.payload.microSkillId === "D4_MOR_SUFFIXES_MENT" && card.partsMeaning?.version === "dictionary_parts_v1" ? card.partsMeaning : undefined;
+  const interior = props.payload.words.lesson.find(w=>w.displayWord===card.word);
+  const target = interior ? suffixTargetParts(interior) : null;
+  const mentParts = (target || props.payload.microSkillId === "D4_MOR_SUFFIXES_MENT") && card.partsMeaning?.version === "dictionary_parts_v1" ? card.partsMeaning : undefined;
   const mentBase = mentParts?.base;
   const mentStem = mentParts?.components.slice(0, -1).map(part => part.text).join("");
   const ness = props.payload.microSkillId === "D4_MOR_SUFFIXES_NESS" && Boolean(card.teachingMeaning);
@@ -460,16 +464,16 @@ export function Discovery(props: {
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-3xl border border-amber-200/40 bg-amber-50 p-5 text-amber-950">
           <p className="text-xs font-black uppercase tracking-[.18em]">
-            {mentBase ? mentBase.kind === "root" ? "Root inside the word" : mentBase.text === mentStem ? "Base word (before -ment)" : "Base inside the word" : mentParts ? "Parts before -ment" : ably ? "Adjective" : legacy ? "Before un-" : "Base or root"}
+            {target ? "Base or root" : mentBase ? mentBase.kind === "root" ? "Root inside the word" : mentBase.text === mentStem ? "Base word (before -ment)" : "Base inside the word" : mentParts ? "Parts before -ment" : ably ? "Adjective" : legacy ? "Before un-" : "Base or root"}
           </p>
           <p className="mt-3 text-3xl font-black">{mentBase?.text ?? (mentParts ? mentParts.components.slice(0, -1).map(part => part.text).join(" + ") : card.baseWord)}</p>
           {mentParts || !(framed && props.addedPrefix) ? <p className="mt-2 text-lg font-bold">{mentBase?.meaning ?? gloss}</p> : null}
           {mentBase?.kind === "root" ? <p className="mt-2 text-sm">A root is a meaningful part inside a word.</p> : null}
-          {mentBase && mentBase.text !== mentStem ? <p className="mt-2 text-sm">The word stem before -ment is <strong>{mentStem}</strong>.</p> : null}
+          {!target && mentBase && mentBase.text !== mentStem ? <p className="mt-2 text-sm">The word stem before -ment is <strong>{mentStem}</strong>.</p> : null}
         </section>
         <section className="rounded-3xl border border-cyan-200/40 bg-cyan-50 p-5 text-cyan-950">
           <p className="text-xs font-black uppercase tracking-[.18em]">
-            {mentParts ? "New noun (naming word)" : ably ? "Adverb" : legacy ? "After un-" : "New word"}
+            {target ? "New word" : mentParts ? "New noun (naming word)" : ably ? "Adverb" : legacy ? "After un-" : "New word"}
           </p>
           <p className="mt-3 text-3xl font-black">
             {props.addedPrefix ? card.word : "?"}
@@ -490,7 +494,7 @@ export function Discovery(props: {
           }}
           className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950"
         >
-          {legacy ? "Add un-" : `Add ${prefix}`}
+          {target ? `Find ${prefix}; keep ${target.after}` : legacy ? "Add un-" : `Add ${prefix}`}
         </button>
       ) : (
         <div className="grid gap-3">
@@ -560,6 +564,16 @@ export interface MorphologySplitAdapterProps {
 }
 
 export function morphologySplitHandleProps(props: MorphologySplitAdapterProps): SplitHandleProps {
+  const target = suffixTargetParts(props.word);
+  if (target) return { word:props.word.displayWord, components:[target.before,target.target.text,target.after],
+    componentMeanings:[props.word.baseMeaning,target.target.gloss??"",target.later.map(p=>p.gloss).filter(Boolean).join("; ")],
+    isolatedComponentIndex:1,splitPoints:target.cuts,misses:props.misses,correct:props.correct,muted:props.muted,
+    prompt: `Find and cut out the target suffix -${props.word.affixText}. Keep the later suffixes separate.`,
+    correctHeading:`Yes — you isolated -${props.word.affixText}.`,
+    correctExplanation:`${target.before} | ${target.target.text} | ${target.after}. The later suffixes stay in the word.`,
+    missMessage:props.missMessage,repeatedMissMessage:props.repeatedMissMessage,
+    missPrompt:"Look for both edges of the target suffix.",repeatedMissPrompt:`Cut before and after ${target.target.text}.`,
+    continueLabel:props.continueLabel,onMiss:props.onMiss,onCorrect:props.onCorrect,onContinue:props.onComplete };
   const ending = props.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ousSpellingEnding(props.word)
     : props.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? cianSpellingEnding(props.word)
     : props.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? ionSpellingEnding(props.word)
@@ -659,7 +673,8 @@ export function morphologyDefinitionBuild(
     || word.displayWord === target?.outcome)
     ?? payload.words.lesson[buildIndex]
     ?? payload.words.anchor;
-  const baseTransformation = payload.microSkillId === "D4_MOR_SUFFIXES_NESS" ? nessBuildTransformation(targetWord)
+  const interior = suffixTargetParts(targetWord);
+  const baseTransformation = interior ? null : payload.microSkillId === "D4_MOR_SUFFIXES_NESS" ? nessBuildTransformation(targetWord)
     : payload.microSkillId === "D4_MOR_SUFFIXES_MENT" && payload.activities.some(activity => activity.discoveryCards?.some(card => card.teachingMeaning))
       ? mentBuildTransformation(targetWord)
       : payload.microSkillId === "D4_MOR_SUFFIXES_FUL_LESS" && payload.activities.some(activity => activity.discoveryCards?.some(card => card.meaningSource === "canonical_suffix"))
@@ -676,11 +691,11 @@ export function morphologyDefinitionBuild(
                           : payload.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? cianBuildTransformation(targetWord)
                           : payload.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? ionBuildTransformation(targetWord)
                           : payload.microSkillId === "D4_MOR_SUFFIXES_AGENT_ER_OR_AR" ? agentBuildTransformation(targetWord) : null;
-  const endingChoice = payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ousSpellingEnding(targetWord)
+  const endingChoice = interior ? null : payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ousSpellingEnding(targetWord)
     : payload.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? cianSpellingEnding(targetWord)
     : payload.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? ionSpellingEnding(targetWord)
     : payload.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ablySpellingEnding(targetWord) : null;
-  const baseWord = endingChoice?.base ?? baseTransformation?.base ?? teachingBase;
+  const baseWord = interior?.before ?? endingChoice?.base ?? baseTransformation?.base ?? teachingBase;
   const targetMeaning = (payload.microSkillId === "D4_MOR_SUFFIXES_ATION" ? canonicalAtionActivityMeaning(targetWord) : null) ?? build?.targetMeaning
     ?? activity.targetMeaning
     ?? target?.meaning
@@ -691,7 +706,7 @@ export function morphologyDefinitionBuild(
     id: `${targetId}:ending:${ending}`, text: `-${ending}`, role: "suffix" as const,
   })) : choices.map((choice, index) => ({
     id: `${targetId}:choice:${index}`,
-    text: choice.label,
+    text: interior && choice.status === "target" ? interior.target.text : choice.label,
     role: suffix ? "suffix" as const : "prefix" as const,
     gloss: choice.meaning ?? undefined,
   }));
@@ -712,8 +727,11 @@ export function morphologyDefinitionBuild(
     expectedIds: expectedId ? [expectedId] : [],
     ...(targetWord.partsMeaning ? { fixedTilesLabel: targetWord.partsMeaning.base?.kind === "base" && targetWord.semanticBaseText === targetWord.partsMeaning.components.slice(0, -1).map(part => part.text).join("") ? "Base word" : "Word stem", partsMeaning: targetWord.partsMeaning } : {}),
     fixedTiles: [{ id: `${targetId}:fixed-base`, text: baseWord, role: "base" as const }],
+    ...(interior ? { followingTiles:interior.later.map(p=>({id:targetId+":fixed:"+p.id,text:p.text,role:p.role,gloss:p.gloss})) } : {}),
     fixedTilesPosition: suffix ? "before" as const : "after" as const,
-    ...(baseTransformation ? { baseTransformation, spellingRule: baseTransformation.explanation }
+    ...(interior ? { spellingRule: interior.target.text !== targetWord.affixText
+      ? `The suffix -${targetWord.affixText} is written ${interior.target.text} before ${interior.after} in this word.`
+      : `Find -${targetWord.affixText} inside the word. Keep ${interior.after} after it.` } : baseTransformation ? { baseTransformation, spellingRule: baseTransformation.explanation }
       : payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" ? { spellingRule: ableIbleSpellingRule(targetWord) }
       : payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? { spellingRule: ousSpellingRule(targetWord) }
       : payload.microSkillId === "D4_MOR_SUFFIXES_LY_ALLY" ? { spellingRule: lySpellingRule(targetWord) }

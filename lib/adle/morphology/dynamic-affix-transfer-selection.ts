@@ -1,3 +1,4 @@
+import { suffixTargetParts } from "./suffix-target";
 import { extractAuthoredTargetToken } from "./payload";
 import { getSharedAffixProfileMapping } from "./shared-affix-profile-registry";
 import type {
@@ -48,9 +49,10 @@ export function isDynamicAffixWordLessonReady(
   word: DynamicAffixWord,
 ): boolean {
   const mapping = getSharedAffixProfileMapping(profile.microSkillKey);
+  const target = word.targetSuffix ? suffixTargetParts(word) : null;
   const expected = profile.position === "before"
     ? `${word.affixVariant}${word.teachingBaseText}`
-    : `${word.teachingBaseText}${word.affixVariant}`;
+    : target ? `${target.before}${target.target.text}${target.after}` : `${word.teachingBaseText}${word.affixVariant}`;
   const splitPoint = profile.position === "before"
     ? word.affixVariant.length
     : word.teachingBaseText.length;
@@ -68,8 +70,9 @@ export function isDynamicAffixWordLessonReady(
     && word.parts.length >= 2
     && word.joins.length === word.parts.length - 1
     && word.parts.map((part) => part.text).join("") === word.displayWord
-    && word.splitPoints.length === 1
-    && word.splitPoints[0] === splitPoint
+    && (word.targetSuffix ? profile.position === "after" && Boolean(target) && word.resolverMapped === true
+      && word.splitPoints.length === 2 && word.splitPoints[0] === target?.cuts[0] && word.splitPoints[1] === target?.cuts[1]
+      : word.splitPoints.length === 1 && word.splitPoints[0] === splitPoint)
     && splitPoint > 0
     && splitPoint < word.displayWord.length
     && word.audioText === word.dictationSentence
@@ -138,7 +141,7 @@ export function eligibleDynamicAffixTransferCandidates(
   }> = [];
   for (const word of profile.wordsByCanonicalId.values()) {
     if (usedCanonicalWordIds.has(word.canonicalWordId)) continue;
-    const blockerCode = !word.approvedTransfer
+    const blockerCode = word.targetSuffix || !word.approvedTransfer
       ? "candidate_not_transfer_eligible" as const
       : !mapping.forms.includes(word.affixVariant)
         ? "candidate_form_not_declared" as const

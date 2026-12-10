@@ -362,6 +362,7 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
       content.suffixVariant = pattern?.form ?? "";
       content.teachingSplitParts = pattern?.parts ?? [];
       content.teachingSplitJoins = pattern?.joins ?? [];
+      if (pattern?.targetSuffix) content.targetSuffix = pattern.targetSuffix; else delete content.targetSuffix;
     }
     if (base?.text || approvedParts) {
       content.semanticBaseText = base?.text ?? "";
@@ -554,7 +555,14 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
     if (Array.isArray(teaching) && teaching.length) {
       const suffixes = teaching.filter((part) => part && typeof part === "object"
         && (part as Record<string, unknown>).kind === "suffix") as Record<string, unknown>[];
-      if (suffixes.length !== 1 || suffixes[0]?.surfaceText !== route.content.suffixVariant)
+      const targetPattern = suffixTeachingPattern({ skill: route.microSkillKey, word: payload.displayWord,
+        partOfSpeech: selectedSense?.partOfSpeech ?? payload.canonicalMorphology.rawPartOfSpeech,
+        parts: payload.canonicalMorphology.parts as import("./canonical-morphology").CanonicalPart[],
+        adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource),
+        ...(typeof route.content.teachingFamilyPartId === "string" ? { teachingFamilyPartId: route.content.teachingFamilyPartId } : {}) });
+      if (route.content.targetSuffix ? !targetPattern?.targetSuffix || JSON.stringify(route.content.targetSuffix) !== JSON.stringify(targetPattern.targetSuffix)
+        || JSON.stringify(teaching) !== JSON.stringify(targetPattern.parts)
+        : suffixes.length !== 1 || suffixes[0]?.surfaceText !== route.content.suffixVariant)
         blockers.push("The learner suffix must match the selected suffix form.");
       if (route.microSkillKey === "D4_MOR_SUFFIXES_TION" && route.content.suffixVariant === "ion") {
         const base = teaching.filter((part) => part && typeof part === "object"

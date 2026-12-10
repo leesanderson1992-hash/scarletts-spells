@@ -91,6 +91,8 @@ export type SharedAffixMorphologyReviewV1 =
     };
 
 export interface SharedAffixWordInputV1 {
+  targetSuffix?: import("./suffix-target").SuffixTarget;
+  resolverMapped?: boolean;
   canonicalWordId: string;
   displayWord: string;
   audioText: string;
