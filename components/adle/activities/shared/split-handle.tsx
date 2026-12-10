@@ -1,5 +1,7 @@
 "use client";
 
+import { LessonGuideFeedback } from "../../morphology/lesson-guide-feedback";
+
 import { LESSON_ACTIVITY_COPY } from "@/lib/adle/lesson-activity-copy";
 
 import { useEffect, useRef, useState } from "react";
@@ -302,7 +304,7 @@ function BoundarySplitHandle(props: SplitHandleProps) {
           );
         })}
       </div>
-      {feedback || (!baseCleaverInstruction && props.tool !== "javelin") ? <div role="status" aria-live="polite" data-adie-inline={props.hideInlineGuide ? "off" : undefined} className={`mx-auto mt-4 min-h-16 max-w-xl whitespace-pre-line rounded-2xl p-3 text-sm font-bold ${feedback ? repeatedMiss ? "bg-cyan-100 text-cyan-950" : "bg-red-100 text-red-950" : "bg-transparent text-cyan-100"}`}>{feedback || props.prompt || LESSON_ACTIVITY_COPY.boundaryCleaver}</div> : null}
+      {feedback || (!baseCleaverInstruction && props.tool !== "javelin") ? <LessonGuideFeedback className={`mx-auto mt-4 min-h-16 max-w-xl whitespace-pre-line rounded-2xl p-3 text-sm font-bold ${feedback ? repeatedMiss ? "bg-cyan-100 text-cyan-950" : "bg-red-100 text-red-950" : "bg-transparent text-cyan-100"}`}>{feedback || props.prompt || LESSON_ACTIVITY_COPY.boundaryCleaver}</LessonGuideFeedback> : null}
     </div>
   );
 }

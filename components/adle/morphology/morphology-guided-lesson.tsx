@@ -1,6 +1,6 @@
 "use client";
 
-import { ApprovedPartsMeaning } from "./approved-parts-meaning";
+import { LessonGuideFeedback } from "./lesson-guide-feedback";
 import { cianBuildTransformation, cianSpellingEnding } from "@/lib/adle/morphology/cian-activity-presentation";
 import { ionBuildTransformation, ionSpellingEnding } from "@/lib/adle/morphology/ion-activity-presentation";
 import { agentBuildTransformation } from "@/lib/adle/morphology/agent-activity-presentation";
@@ -374,7 +374,7 @@ export function MorphologyGuidedLesson(props: {
     wrap: (activity) => <MorphologyReflectionAdapter state={state} childId={props.childId} assignmentId={props.assignmentId} items={props.items} onPreviewComplete={props.onPreviewComplete}>{activity as ReactElement<Record<string, unknown>>}</MorphologyReflectionAdapter>,
   });
   return (
-    <div className="contents" data-inline-adie={["D4_MOR_SUFFIXES_AGENT_ER_OR_AR", "D4_MOR_SUFFIXES_ANT_ENT", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(props.payload.microSkillId) ? "off" : undefined}>
+    <div className="contents">
       <FirstImpressionLesson
         teaching={suffixTeachingPresentation(props.payload.microSkillId, resolveMorphologyTeachingPages(props.payload), props.payload.words.lesson)}
         activities={activities}
@@ -430,7 +430,6 @@ export function Discovery(props: {
   const mentParts = props.payload.microSkillId === "D4_MOR_SUFFIXES_MENT" && card.partsMeaning?.version === "dictionary_parts_v1" ? card.partsMeaning : undefined;
   const mentBase = mentParts?.base;
   const mentStem = mentParts?.components.slice(0, -1).map(part => part.text).join("");
-  const mentSuffix = mentParts?.components.at(-1);
   const ness = props.payload.microSkillId === "D4_MOR_SUFFIXES_NESS" && Boolean(card.teachingMeaning);
   const ment = props.payload.microSkillId === "D4_MOR_SUFFIXES_MENT" && Boolean(card.teachingMeaning);
   const ably = props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY";
@@ -482,8 +481,6 @@ export function Discovery(props: {
           </p>
         </section>
       </div>
-      {mentSuffix ? <section className="rounded-2xl border border-cyan-200/40 bg-cyan-50 p-4 text-cyan-950" aria-label="Suffix -ment meaning"><p className="text-sm font-black uppercase tracking-wide">Suffix -ment · noun-forming</p><p className="mt-2 text-lg font-bold">{mentSuffix.meaning}</p><p className="mt-1 text-sm">A suffix is added at the end of a word. Here, -ment helps form a noun.</p></section> : null}
-      {mentParts ? <ApprovedPartsMeaning value={{ ...mentParts, components: props.addedPrefix ? mentParts.components : mentParts.components.slice(0, -1) }} showExplanation={correct} /> : null}
       {!props.addedPrefix ? (
         <button
           type="button"
@@ -521,13 +518,13 @@ export function Discovery(props: {
               </button>
             ))}
           </div>
-          <p aria-live="polite" className="min-h-6 font-semibold text-cyan-50">
+          <LessonGuideFeedback className="min-h-6 font-semibold text-cyan-50">
             {selected === null
               ? `Choose the meaning that ${prefix} makes.`
               : correct
                 ? framed ? `Yes — ${prefix} makes ${["D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ABLY_IBLY"].includes(props.payload.microSkillId) ? "an adverb" : ["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_FUL_LESS", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ADJECTIVE_Y", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(props.payload.microSkillId) ? "a describing word" : "a naming word"}: ${changedMeaning}` : `Yes — ${card.word} means ${card.derivedMeaning}.`
                 : `Try again. Think about what ${prefix} changes.`}
-          </p>
+          </LessonGuideFeedback>
           {correct ? (
             <button
               type="button"

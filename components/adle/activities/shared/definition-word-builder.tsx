@@ -1,5 +1,7 @@
 "use client";
 
+import { LessonGuideFeedback } from "../../morphology/lesson-guide-feedback";
+
 import { ApprovedPartsMeaning } from "../../morphology/approved-parts-meaning";
 import type { MorphologyPartsMeaning } from "@/lib/adle/morphology/payload";
 import { TeachingSoundButton } from "./teaching-sound-button";
@@ -84,7 +86,7 @@ export function DefinitionWordBuilder(props: DefinitionWordBuilderProps) {
       }}
     />
     {completedWord && props.baseTransformation ? <AnimatedSpellingChange transformation={props.baseTransformation} direction="build" transformationOnly /> : null}
-    <div aria-live="polite" className="min-h-6 text-center font-semibold text-cyan-100">{feedback}</div>
+    <LessonGuideFeedback className="min-h-6 text-center font-semibold text-cyan-100">{feedback}</LessonGuideFeedback>
     {completedWord ? <section className="grid gap-3 rounded-3xl border border-emerald-300/40 bg-emerald-100/10 p-5 text-left" aria-label="Completed word and meaning">
       <div>
         <p className="text-xs font-black uppercase tracking-[.16em] text-emerald-200">Completed word sum</p>
