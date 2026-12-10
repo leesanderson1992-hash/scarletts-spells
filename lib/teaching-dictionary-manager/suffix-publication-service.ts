@@ -40,10 +40,12 @@ async function currentReceipt(
   db: SupabaseClient,
   scope: Scope,
   fingerprint?: string,
+  launchId?: string,
 ): Promise<Receipt | null> {
   const query = fingerprint
     ? receipts(db, scope).eq("preflight_fingerprint", fingerprint)
     : receipts(db, scope);
+  if (launchId) query.eq("id", launchId);
   const found = await query
     .order("published_at", { ascending: false })
     .limit(1)
@@ -90,7 +92,7 @@ async function progress(
     .eq("created_by", scope.actor)
     .eq("micro_skill_key", scope.skill)
     .maybeSingle();
-  if (saved.error)
+  if (saved.error || !saved.data)
     throw new Error(
       "The publication is saved. Resume its verification shortly.",
     );
@@ -100,8 +102,46 @@ async function progress(
     launchId: receipt.id,
   };
 }
+async function trackPendingPublication(
+  db: SupabaseClient,
+  scope: Scope,
+  id: string,
+) {
+  const saved = await db
+    .from("teaching_dictionary_publish_jobs")
+    .upsert(
+      {
+        id,
+        request_id: id,
+        environment_key: scope.environment,
+        micro_skill_key: scope.skill,
+        created_by: scope.actor,
+        status: "active",
+      },
+      { onConflict: "request_id", ignoreDuplicates: true },
+    );
+  if (saved.error)
+    throw new Error(
+      "Publication saved. Resume to recover its verification progress.",
+    );
+}
 export async function readSuffixPublication(db: SupabaseClient, scope: Scope) {
-  const receipt = await currentReceipt(db, scope);
+  // Historical releases were already verified by their original publisher.
+  // Only a tracked unfinished publication should offer Resume verification.
+  const job = await db
+    .from("teaching_dictionary_publish_jobs")
+    .select("id")
+    .eq("environment_key", scope.environment)
+    .eq("created_by", scope.actor)
+    .eq("micro_skill_key", scope.skill)
+    .in("status", ["active", "paused"])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (job.error)
+    throw new Error("Could not read saved publishing progress. Retry shortly.");
+  if (!job.data) return null;
+  const receipt = await currentReceipt(db, scope, undefined, job.data.id);
   return receipt ? progress(db, scope, receipt) : null;
 }
 /** The atomic launch row is the durable receipt, even if the HTTP response is lost. */
@@ -111,7 +151,10 @@ export async function commitSuffixPublication(
   fingerprint: string,
 ) {
   const prior = await currentReceipt(db, scope, fingerprint);
-  if (prior) return progress(db, scope, prior);
+  if (prior) {
+    await trackPendingPublication(db, scope, prior.id);
+    return progress(db, scope, prior);
+  }
   const { lesson } = await loadReadyLessonPublication(db, {
     routeId: ABLE_IBLE_ROUTE,
     microSkillKey: scope.skill,
@@ -153,6 +196,7 @@ export async function commitSuffixPublication(
       saved.error?.message ??
         "Could not confirm publication. Resume to check its saved receipt.",
     );
+  await trackPendingPublication(db, scope, String(saved.data));
   // Verification deliberately occurs in the next HTTP request. No full review
   // page or mutable Dictionary revalidation is needed to acknowledge this save.
   return {
@@ -230,18 +274,15 @@ export async function verifySuffixPublication(
         : "The published profile failed verification. The previous profile was restored; saved approvals are retained.",
     );
   }
-  const saved = await db.from("teaching_dictionary_publish_jobs").upsert(
-    {
-      id: receipt.id,
-      request_id: receipt.id,
-      environment_key: scope.environment,
-      micro_skill_key: scope.skill,
-      created_by: scope.actor,
-      status: "completed",
-    },
-    { onConflict: "request_id", ignoreDuplicates: true },
-  );
-  if (saved.error)
+  const saved = await db
+    .from("teaching_dictionary_publish_jobs")
+    .update({ status: "completed", updated_at: new Date().toISOString() })
+    .eq("id", receipt.id)
+    .eq("environment_key", scope.environment)
+    .eq("created_by", scope.actor)
+    .eq("micro_skill_key", scope.skill)
+    .select("id");
+  if (saved.error || saved.data?.length !== 1)
     throw new Error(
       "The published words passed verification. Resume to save the acknowledgement.",
     );

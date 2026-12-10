@@ -40,3 +40,5 @@ Evidence is retained under outputs/dictionary-upload-reliability-20261210/ (igno
 A read-only benchmark on the owner’s 25-word workbook compared ten complete source parses with ten cache-enabled reads: 1,616.2 ms versus 169.5 ms CPU, with identical importer CSV output and zero database writes. These numbers describe parsing only, not end-to-end network latency.
 
 The pre-existing broad Greek workflow regression stops at its unchanged global inventory-order assertion (route_skills_not_strictly_sorted:dynamic_affix_word_lab\0v3), before reaching workbook checks. Its registry and test files were unchanged by this slice. The remaining Greek workbook/route checks were therefore also run as a separately labelled focused proof; this does not claim the original inventory assertion passed.
+
+Recovery tracking offers only unfinished publications recorded by the staged publisher. Historical verified releases are not rediscovered as pending work; completed acknowledgements update the owner/environment/lesson-scoped job and do not create another release. The staging interruption proof checks all three cases.
