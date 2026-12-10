@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { importReviewedMultiSenseCsv, type MultiSenseImportState } from "../multi-sense-actions";
+import { type MultiSenseImportState } from "../multi-sense-actions";
 
 type Checkpoint = { file: File; offset: number; result: MultiSenseImportState };
 const actionClass = "inline-flex rounded-lg bg-[color:var(--scarlett)] px-4 py-2 font-semibold text-[color:var(--ink)] disabled:opacity-50";
@@ -54,7 +54,8 @@ export function WorkbookUpload({ skill, onResult, onPending, onFileChange }: {
         const form = new FormData();
         form.set("workbook_skill", skill); form.set("review_workbook", current.file);
         form.set("workbook_batch_size", String(size)); form.set("workbook_batch_offset", String(current.offset));
-        const response = await importReviewedMultiSenseCsv({}, form);
+        const request = await fetch("/api/admin/teaching-dictionary/workbook-upload", { method: "POST", body: form });
+        const response: MultiSenseImportState = await request.json();
         if (response.error || !response.progress) { onResult({ ...current.result, error: response.error ?? "The batch could not finish. Retry to resume safely." }, false); break; }
         const result = mergeResult(current.result, response);
         const finished = response.progress.nextOffset >= response.progress.total;

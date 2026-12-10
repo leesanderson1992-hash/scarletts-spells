@@ -91,7 +91,7 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
     </details>}
     {result.lessons?.map(row => <p key={`${row.wordId}:${row.meaning}`}>
       <strong>{row.word}</strong> · {row.meaning} · {row.approval} · {row.release}
-      {row.draftId && <> · <Link className="font-semibold underline"
+      {row.draftId && <> · <Link prefetch={false} className="font-semibold underline"
         href={`/admin/teaching-dictionary/${row.wordId}?draft=${row.draftId}#td-route-${row.skillKey}`}>Open lesson draft</Link></>}
     </p>)}
   </div>;

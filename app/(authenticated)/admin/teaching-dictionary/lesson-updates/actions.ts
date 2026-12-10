@@ -1,4 +1,5 @@
 "use server";
+import { finishDictionaryPublication } from "@/lib/teaching-dictionary-manager/publication-action-response";
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -45,19 +46,31 @@ export async function publishIngLesson(form: FormData) {
     if (typeof fingerprint !== "string" || !/^[0-9a-f]{64}$/.test(fingerprint))
       throw new Error("Open the latest lesson preview before publishing.");
     if (fingerprint === update.fingerprint) {
-      if (!update.changes.length && !update.retired.length) throw new Error("The lesson pool is already current.");
+      if (!update.changes.length && !update.retired.length)
+        throw new Error("The lesson pool is already current.");
       await publishStagingIngUpdate(db, actor.id, update);
     } else {
       const prior = await findPreparedStagingIngRelease(db, skill, fingerprint);
       if (prior?.id !== update.revision.release_manifest_id)
-        throw new Error("The lesson preview changed. Review the latest list before publishing.");
+        throw new Error(
+          "The lesson preview changed. Review the latest list before publishing.",
+        );
     }
   } catch (error) {
-    redirect(`${lessonPath}&error=${encodeURIComponent(error instanceof Error ? error.message : "The lesson update failed.")}`);
+    return finishDictionaryPublication(
+      form,
+      {
+        href: lessonPath,
+        error:
+          error instanceof Error ? error.message : "The lesson update failed.",
+      },
+      [],
+    );
   }
-  revalidatePath(path);
-  revalidatePath("/admin/adle-lesson-readiness");
-  redirect(`${lessonPath}&published=1`);
+  return finishDictionaryPublication(form, { href: lessonPath, published: 1 }, [
+    path,
+    "/admin/adle-lesson-readiness",
+  ]);
 }
 
 export async function generateIngLesson(form: FormData) {

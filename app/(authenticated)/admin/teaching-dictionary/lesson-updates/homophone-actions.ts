@@ -1,4 +1,5 @@
 "use server";
+import { finishDictionaryPublication } from "@/lib/teaching-dictionary-manager/publication-action-response";
 
 import { ingReviewEnvironment } from "@/lib/teaching-dictionary-manager/ing-staging-scope";
 import { randomUUID } from "node:crypto";
@@ -25,19 +26,35 @@ export async function publishHomophoneDictionaryLesson(form: FormData) {
     const db = createServiceRoleClient();
     const preview = await loadCanonicalHomophonePreview(db, skill);
     if (!preview.content || preview.fingerprint !== form.get("fingerprint"))
-      throw new Error(preview.blockers.join(" ") || "The Dictionary facts changed. Refresh the preview.");
+      throw new Error(
+        preview.blockers.join(" ") ||
+          "The Dictionary facts changed. Refresh the preview.",
+      );
     const published = await db.rpc("publish_homophone_dictionary_v3", {
       p_environment: ingReviewEnvironment(),
-      p_content: preview.content, p_expected_head: preview.currentRevisionId, p_actor: actor.id,
+      p_content: preview.content,
+      p_expected_head: preview.currentRevisionId,
+      p_actor: actor.id,
     });
-    if (published.error || !published.data) throw new Error(published.error?.message ?? "Could not publish the Dictionary lesson.");
+    if (published.error || !published.data)
+      throw new Error(
+        published.error?.message ?? "Could not publish the Dictionary lesson.",
+      );
     publishedWords = preview.content.dictionaryFacts!.length;
     const active = await loadActiveCanonicalHomophoneContent(db, skill);
-    if (!active) throw new Error("Could not verify the published Dictionary facts. Refresh and retry.");
-  } catch (cause) { error = cause instanceof Error ? cause.message : "Could not publish the lesson."; }
-  revalidatePath(base);
-  revalidatePath("/admin/adle-lesson-readiness");
-  redirect(error ? `${path}&error=${encodeURIComponent(error)}` : `${path}&published=${publishedWords}`);
+    if (!active)
+      throw new Error(
+        "Could not verify the published Dictionary facts. Refresh and retry.",
+      );
+  } catch (cause) {
+    error =
+      cause instanceof Error ? cause.message : "Could not publish the lesson.";
+  }
+  return finishDictionaryPublication(
+    form,
+    { href: path, error: error || undefined, published: publishedWords },
+    [base, "/admin/adle-lesson-readiness"],
+  );
 }
 
 async function ensureHomophoneSession(db: ReturnType<typeof createServiceRoleClient>, assignmentId: string, childId: string, actor: string, date: string) {

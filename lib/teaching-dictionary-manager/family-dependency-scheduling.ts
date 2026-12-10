@@ -15,7 +15,7 @@ export function scheduleFamilyDependencyRecheck(baseWordId?: string, editedWordI
       const db = createServiceRoleClient();
       const edited = editedWordId ? await recheckWaitingFamilyWords(db, environment, undefined, 20, editedWordId) : null;
       const word = baseWordId ? await db.from("canonical_teaching_dictionary_words").select("normalised_word").eq("id", baseWordId).maybeSingle() : null;
-      const result = baseWordId || !editedWordId ? await recheckWaitingFamilyWords(db, environment, word?.data?.normalised_word, 10) : null;
+      const result = (baseWordId ? Boolean(word?.data?.normalised_word) : !editedWordId) ? await recheckWaitingFamilyWords(db, environment, word?.data?.normalised_word, 10) : null;
       if (edited?.changed || edited?.ready || result?.changed || result?.ready) revalidateTag(TEACHING_DICTIONARY_EVIDENCE_TAG, { expire: 0 });
     });
   } catch {

@@ -1,452 +1,76 @@
 "use server";
 
-import { suffixSkillForNewWork } from "@/lib/adle/morphology/suffix-curriculum";
-import {loadActivePrefixImportPayloads,prefixImportAlreadyActive} from "@/lib/teaching-dictionary-manager/prefix-import-continuity";
-import {loadLessonRevalidationBundles} from "@/lib/teaching-dictionary-manager/lesson-revalidation-source";
-import {canonicalPrefixRevalidationEnabled} from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
-import {greekRootReferenceImportIssue} from "@/lib/teaching-dictionary-manager/greek-root-content-prefill";
-import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
-
-import {rootOriginMatches} from "@/lib/teaching-dictionary-manager/root-workflow";
-import {loadCanonicalLatinRootFacts} from "@/lib/adle/loaders/latin-root-canonical-loader";
-import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
-import { saveReviewedSchwaDivisions } from "@/lib/teaching-dictionary-manager/schwa-syllable-authority";
-import { isSchwaWorkbookSkill, type SchwaWorkbookFacts } from "@/lib/teaching-dictionary-manager/weak-vowel-workbook";
-import { stageSchwaWorkbookDraft, loadSchwaWorkbookQueue } from "@/lib/teaching-dictionary-manager/schwa-bulk-review";
-
-import { isHomophoneReviewSkill } from "@/lib/teaching-dictionary-manager/homophone-review-contract";
-import { isCompoundWorkbookSkill, type CompoundWorkbookFacts } from "@/lib/teaching-dictionary-manager/compound-workbook";
-import { stageCompoundWorkbookDraft } from "@/lib/teaching-dictionary-manager/compound-workbook-draft";
-
-import { loadReviewedMeaningBundles } from "@/lib/teaching-dictionary-manager/multi-sense-export";
-import { semanticJson } from "@/lib/adle/inflection/semantic-json";
-import { reviewedWorkbookAuthority, matchWorkbookIdentity, resumeWorkbookFamilies } from "@/lib/teaching-dictionary-manager/workbook-authority";
-
-import { createHash, randomUUID } from "node:crypto";
-import { workbookCheckpointId, workbookUploadBatch } from "@/lib/teaching-dictionary-manager/workbook-upload-checkpoint";
-import { scheduleFamilyDependencyRecheck } from "@/lib/teaching-dictionary-manager/family-dependency-scheduling";
-import { resolveAdleRouteActivationEnvironment } from "@/lib/adle/route-activation-environment";
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { requireAdminUser } from "@/lib/admin/access";
+import { AuthCheckUnavailableError } from "@/lib/supabase/auth-check";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
-import { MAX_DICTIONARY_CSV_BYTES } from "@/lib/teaching-dictionary-manager/csv";
-import { approvedWorkbookFamily, createWorkbookFamily, loadWorkbookFamilyChoices } from "@/lib/teaching-dictionary-manager/workbook-family-resolution";
-import { readReviewWorkbook, type WorkbookFamilyTask, type WorkbookFamilyDecision } from "@/lib/teaching-dictionary-manager/review-workbook";
-import { prepareReviewedCsv } from "@/lib/teaching-dictionary-manager/multi-sense-csv";
+import {
+  importReviewedMultiSenseAsActor,
+  workbookBasePartOfSpeech,
+  type MultiSenseImportState,
+} from "@/lib/teaching-dictionary-manager/multi-sense-import-service";
 import { TEACHING_DICTIONARY_EVIDENCE_TAG } from "@/lib/teaching-dictionary-manager/evidence-authority";
-import { hasCandidateRule, isComparativeReviewSkill } from "@/lib/teaching-dictionary-manager/lesson-candidate";
-import { routeForSkill, normaliseWord } from "@/lib/teaching-dictionary-manager/contracts";
-import { loadLessonReadiness } from "@/lib/teaching-dictionary-manager/lesson-preflight";
-import { canUpdateIngLesson, isStagingIngSkill, loadStagingIngWordReleaseStatuses } from "@/lib/teaching-dictionary-manager/ing-staging-release";
-import { type SuffixWorkbookFacts } from "@/lib/teaching-dictionary-manager/able-ible-workbook";
-import { isSuffixWorkbookPilot, isIdentifyBaseReview, specialistWorkbookRoute, supportsReviewWorkbook } from "@/lib/teaching-dictionary-manager/bulk-review-scope";
-import { stageAbleIbleWord, suffixWorkbookIssues } from "@/lib/teaching-dictionary-manager/able-ible-review";
-import { NEGATIVE_PREFIX_SKILL, prefixWorkbookChoice, prefixWorkbookEnabled, prefixWorkbookFieldLabel,
-  SUB_INTER_SUPER_PREFIX_SKILL } from "@/lib/teaching-dictionary-manager/prefix-workbook";
-import { loadPrefixWorkbookQueue } from "@/lib/teaching-dictionary-manager/prefix-bulk-review";
-import { prefixWorkbookDetails, stagePrefixWorkbookDraft } from "@/lib/teaching-dictionary-manager/prefix-workbook-draft";
-import { saveBulkSkillApprovals } from "./bulk-assign/actions";
-
-type ImportIssue = { word: string; rows: number[]; wordId?: string; reason: string };
-type LessonResult = { word: string; wordId: string; meaning: string; skillKey: string;
-  approval: "Approved" | "Already approved" | "Needs review" | "Ready to publish"; release?: string; routeId?: string; draftId?: string };
-export type MultiSenseImportState = {
-  progress?: { offset: number; nextOffset: number; total: number };
-  workbookSummary?: { fileName: string; meaningRows: number; selectedMeanings: number; selectedWords: number;
-    notImportedWords?: { word: string; rows: number[]; needsSelection: boolean }[] };
-  lessons?: LessonResult[];
-  familyTasks?: WorkbookFamilyTask[];
-  conflicts?: ImportIssue[];
-  uploadComplete?: boolean; words?: number; approved?: number; alreadyApproved?: number; issues?: ImportIssue[]; error?: string;
-};
-
-function importIssue(message: string) {
-  if (message.includes("MULTI_SENSE_CSV_SOURCE_CHANGED"))
-    return "The dictionary changed during this upload. Upload the workbook again to apply your reviewed facts.";
-  if (message.includes("REVIEWED_CSV_WORD_EXISTS") || message.includes("23505"))
-    return "This spelling already exists. Use its dictionary word ID and current export to update it.";
-  if (message.includes("REVIEWED_CSV_IDENTITY_MISMATCH"))
-    return "The dictionary word ID does not match this spelling. Use the ID from the word's export.";
-  if (message.includes("MULTI_SENSE_CSV_EXISTING_SENSE_MISSING"))
-    return "Keep every existing meaning ID. Download a fresh export to see the full list.";
-  if (message.includes("MULTI_SENSE_CSV_APPROVED_WORD_REQUIRED"))
-    return "Use an active, approved dictionary entry for this update.";
-  if (message.includes("SENSE_FAMILY_"))
-    return "Check that the family key, base or root part, and relationship match the approved family.";
-  if (message.includes("SENSE_MORPHOLOGY_"))
-    return "Check the word parts, joins and spelling changes against the spelling.";
-  return "The word could not be saved. Check the sheet and retry.";
-}
-
-function workbookBasePartOfSpeech(skill: string) {
-  if (isRootReviewSkill(skill) || isIdentifyBaseReview(skill) || isSchwaWorkbookSkill(skill) || isCompoundWorkbookSkill(skill) || isSuffixWorkbookPilot(skill) || isComparativeReviewSkill(skill) || skill === SUB_INTER_SUPER_PREFIX_SKILL) return null;
-  return skill === NEGATIVE_PREFIX_SKILL ? "adjective" : "verb";
-}
+import { supportsReviewWorkbook } from "@/lib/teaching-dictionary-manager/bulk-review-scope";
+import { isRootReviewSkill } from "@/lib/teaching-dictionary-manager/latin-root-review";
+import { loadCanonicalLatinRootFacts } from "@/lib/adle/loaders/latin-root-canonical-loader";
+import { loadWorkbookFamilyChoices } from "@/lib/teaching-dictionary-manager/workbook-family-resolution";
+export type { MultiSenseImportState } from "@/lib/teaching-dictionary-manager/multi-sense-import-service";
 
 export async function importReviewedMultiSenseCsv(
-  _previous: MultiSenseImportState, form: FormData,
+  _previous: MultiSenseImportState,
+  form: FormData,
 ): Promise<MultiSenseImportState> {
-  const actor = await requireAdminUser();
-  const workbook = form.get("review_workbook");
-  const originalSkill = form.get("workbook_skill");
-  const skill = typeof originalSkill === "string" ? suffixSkillForNewWork(originalSkill) : originalSkill;
-  if (workbook && !supportsReviewWorkbook(skill))
-    return { error: "Workbook review is unavailable for this lesson." };
-  const file = workbook ?? form.get("multi_sense_csv");
-  if (!(file instanceof File) || !file.size || file.size > MAX_DICTIONARY_CSV_BYTES)
-    return { error: workbook ? "Choose a workbook smaller than 4 MB." : "Choose a CSV smaller than 4 MB." };
-  const db = createServiceRoleClient();
-  let batch: ReturnType<typeof workbookUploadBatch>;
-  let fileHash: string | undefined;
-  let familyTasks: WorkbookFamilyTask[] | undefined;
-  let dictionaryDivisions = new Map<number,string>();
-  let schwaFacts = new Map<number, SchwaWorkbookFacts>();
-  let compoundFacts = new Map<number, CompoundWorkbookFacts>();
-  let prefixMeanings = new Map<number, string>();
-  let suffixFacts = new Map<number, SuffixWorkbookFacts>();
-  let entries: ReturnType<typeof prepareReviewedCsv>;
-  let workbookSummary: MultiSenseImportState["workbookSummary"];
+  let actor;
   try {
-    if (workbook && supportsReviewWorkbook(skill)) {
-      batch = workbookUploadBatch(form);
-      const bytes = await file.arrayBuffer();
-      fileHash = batch ? createHash("sha256").update(new Uint8Array(bytes)).digest("hex") : undefined;
-      const rawTarget = form.get("family_target_row");
-      const targetRow = typeof rawTarget === "string" ? Number(rawTarget) : undefined;
-      const rawDecisions = form.get("family_decisions");
-      const decisions = typeof rawDecisions === "string" ? JSON.parse(rawDecisions) as WorkbookFamilyDecision[] : [];
-      if (targetRow !== undefined && (!Number.isSafeInteger(targetRow) || targetRow < 4)
-        || !Array.isArray(decisions) || decisions.length > 20 || decisions.some(item =>
-          !item || !Number.isSafeInteger(item.row) || item.row < 4 ||
-          (typeof item.familyKey === "string") === (typeof item.createSenseId === "string") ||
-          (item.familyKey?.length ?? 0) > 200 || (item.createSenseId?.length ?? 0) > 200))
-        throw new Error("Choose a valid family decision.");
-      const { csv, rowNumbers, pendingFamilies, reviewSummary, dictionaryDivisions: workbookDivisions, schwaFacts: workbookSchwaFacts, compoundFacts: workbookCompoundFacts, suffixFacts: workbookSuffixFacts, prefixMeanings: workbookPrefixMeanings } = await readReviewWorkbook(bytes, skill, {
-        targetRow, decisions, batch,
-        resolve: async (base, decision) => { if(isRootReviewSkill(skill)){
-          if(decision.createSenseId)throw new Error("Choose an existing approved root family.");
-          const facts=await loadCanonicalLatinRootFacts(db,[decision.familyKey??""],skill);
-          const family=facts.families.find(f=>f.root===base&&f.reviewStatus==="approved"&&rootOriginMatches(f.origin,skill));
-          return family?{key:family.familyKey,base:family.root,meaning:family.meaning,partOfSpeech:"root",kind:"bound_root" as const}:null;
-        }return decision.createSenseId
-          ? createWorkbookFamily(db, actor.id, base, decision.createSenseId, workbookBasePartOfSpeech(skill))
-          : approvedWorkbookFamily(db, decision.familyKey ?? "", true); },
-      });
-      dictionaryDivisions=workbookDivisions;
-      workbookSummary = { fileName: file.name.slice(0, 120), ...reviewSummary };
-      dictionaryDivisions = workbookDivisions;
-      schwaFacts = workbookSchwaFacts;
-      compoundFacts = workbookCompoundFacts;
-      suffixFacts = workbookSuffixFacts;
-      prefixMeanings = workbookPrefixMeanings;
-      familyTasks = pendingFamilies;
-      entries = !rowNumbers.length ? [] : prepareReviewedCsv(csv).map(entry => {
-        const rows = entry.rows.map(row => rowNumbers[row - 2]);
-        if (entry.bundle) return { ...entry, rows };
-        return { ...entry, rows,
-          error: entry.error.replace(/^Row (\d+):/u, (_, row) => `Row ${rowNumbers[Number(row) - 2]}:`) };
-      });
-    } else entries = prepareReviewedCsv(await file.text());
+    actor = await requireAdminUser();
+  } catch (cause) {
+    if (cause instanceof AuthCheckUnavailableError)
+      return {
+        error:
+          "The sign-in check is temporarily unavailable. Your file and saved facts are retained; resume shortly.",
+      };
+    throw cause;
   }
-  catch (error) { return { error: error instanceof Error ? error.message : "The sheet format is invalid." }; }
-  entries = entries.map(entry => entry.bundle ? { ...entry, bundle: { ...entry.bundle,
-    analyses: entry.bundle.analyses.map(analysis => ({ ...analysis,
-      requestedSkillKeys: [...new Set(analysis.requestedSkillKeys.map(suffixSkillForNewWork))] })) } } : entry);
-  const issues: ImportIssue[] = [];
-  const conflicts: ImportIssue[] = [];
-  const lessons: LessonResult[] = [];
-  let words = 0;
-  let completedWords = 0;
-  let approved = 0;
-  let alreadyApproved = 0;
-  const batchStarted = Date.now();
-  let attemptedWords = 0;
-  const attemptedRows = new Set<number>();
-  const activePrefixImports=new Map<string,ReturnType<typeof loadActivePrefixImportPayloads>>();
-  for (const entry of entries) {
-    if (batch && attemptedWords && Date.now() - batchStarted > 20_000) break;
-    attemptedWords += 1;
-    const { word, rows, error } = entry;
-    for (const row of rows) attemptedRows.add(row);
-    try {
-    const referenceIssue=workbook&&isGreekRootReviewSkill(skill)?greekRootReferenceImportIssue(word):null;
-    if(referenceIssue){issues.push({word,rows,reason:referenceIssue});continue;}
-    let bundle = entry.bundle;
-    if (!bundle) {
-      issues.push({ word, rows, reason: error ?? "Check the word facts." });
-      continue;
-    }
-    const checkpointId = batch && fileHash && typeof skill === "string" ? workbookCheckpointId(actor.id, fileHash, skill, normaliseWord(word)) : undefined;
-    const checkpoint = checkpointId ? await db.from("teaching_dictionary_workbook_checkpoints")
-      .select("canonical_word_id,completed_result,created_at").eq("request_id", checkpointId).eq("reviewed_by", actor.id).maybeSingle() : null;
-    if (checkpoint?.error) throw new Error("Could not read the upload checkpoint. Saved facts are retained; retry this batch.");
-    if (checkpoint?.data?.completed_result) {
-      const saved = checkpoint.data.completed_result as MultiSenseImportState;
-      words += saved.words ?? 0; approved += saved.approved ?? 0; alreadyApproved += saved.alreadyApproved ?? 0;
-      lessons.push(...saved.lessons ?? []); issues.push(...saved.issues ?? []); conflicts.push(...saved.conflicts ?? []);
-      familyTasks = familyTasks?.filter(task => !rows.includes(task.row));
-      completedWords += 1;
-      continue;
-    }
-    const lessonStart = lessons.length, issueStart = issues.length, conflictStart = conflicts.length;
-    const approvedStart = approved, alreadyApprovedStart = alreadyApproved;
-    if (checkpoint?.data) {
-      // Facts already committed, possibly before a lost response. Resume only
-      // lesson preparation from CURRENT facts, never replay the older workbook.
-      const [current] = await loadReviewedMeaningBundles(db, [checkpoint.data.canonical_word_id]);
-      if (!current) throw new Error("The saved Dictionary review is unavailable. Retry from Bulk review.");
-      const requested = new Map(bundle.analyses.map(analysis => [analysis.senseId, analysis.requestedSkillKeys]));
-      bundle = { ...current, analyses: current.analyses.map(analysis => ({ ...analysis,
-        requestedSkillKeys: requested.get(analysis.senseId) ?? [] })) };
-      if (isSuffixWorkbookPilot(skill)) {
-        const [word, metadata] = await Promise.all([
-          db.from("canonical_teaching_dictionary_words").select("age_band,frequency_band,complexity_band").eq("id", bundle.wordId).single(),
-          db.from("canonical_teaching_dictionary_word_metadata").select("has_schwa,created_at").eq("canonical_word_id", bundle.wordId)
-            .eq("row_status", "active").order("created_at", { ascending: false }).limit(1).maybeSingle(),
-        ]);
-        if (word.error || metadata.error) throw new Error("Could not load the saved word facts. Retry to resume.");
-        // Workbook bands remain the reviewed input until publication. A later
-        // approved metadata revision takes precedence over this interrupted file.
-        if (metadata.data && new Date(metadata.data.created_at) > new Date(checkpoint.data.created_at) &&
-          word.data.age_band && word.data.frequency_band && word.data.complexity_band)
-          for (const row of rows) suffixFacts.set(row, { ...word.data, has_schwa: metadata.data.has_schwa ? "Yes" : "No" });
-      }
-    }
-    if (workbook && !bundle.wordId) {
-      const match = await db.from("canonical_teaching_dictionary_words")
-        .select("id,normalised_word,dialect_code,row_status")
-        .eq("normalised_word", normaliseWord(bundle.displayWord)).eq("dialect_code", "en-GB")
-        .eq("row_status", "active").maybeSingle();
-      if (match.error) { issues.push({word,rows,reason:"Could not match this spelling to its saved review. Retry the upload."}); continue; }
-      bundle = matchWorkbookIdentity(bundle, match.data);
-    }
-    if (workbook && isSuffixWorkbookPilot(skill)) {
-      const blockers = bundle.analyses.flatMap((analysis, index) => analysis.requestedSkillKeys.length
-        ? suffixWorkbookIssues(suffixFacts.get(rows[index])) : []);
-      if (blockers.length) {
-        issues.push({ word, rows, reason: [...new Set(blockers)].join(" ") });
-        continue;
-      }
-    }
-    if (workbook && (isCompoundWorkbookSkill(skill) || isRootReviewSkill(skill)) && bundle.wordId) {
-      const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
-      const links = await db.from("teaching_dictionary_current_sense_family_memberships")
-        .select("sense_id,component_part_id").eq("canonical_word_id", bundle.wordId);
-      if (links.error) { issues.push({ word, rows, reason: "Could not verify existing component family links." }); continue; }
-      const changedMultipleFamilies = bundle.analyses.some(analysis => {
-        const prior=current?.analyses.find(row=>row.senseId===analysis.senseId);
-        const count=links.data.filter(link=>link.sense_id===analysis.senseId).length;
-        if(count<2&&!(isRootReviewSkill(skill)&&count>0&&prior?.parts.some(part=>part.kind==="base")))return false;
-
-        return !prior || semanticJson(prior.parts) !== semanticJson(analysis.parts) || semanticJson(prior.joins) !== semanticJson(analysis.joins)
-          || semanticJson(prior.transformations) !== semanticJson(analysis.transformations);
-      });
-      if (changedMultipleFamilies) { issues.push({ word, rows, reason: "This meaning already has reviewed family links. Review changed parts on its word page first so those links are preserved." }); continue; }
-    }
-    // The admin-reviewed workbook is the new authority. Rebase onto the current
-    // revision, then let the transaction validate facts and catch concurrent edits.
-    let replacedFields: string[] = [];
-    if (workbook && bundle.wordId) {
-      const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
-      const pending=(familyTasks ?? []).filter(task=>rows.includes(task.row));
-      if (pending.length && current) {
-        const keys=[...new Set(current.analyses.filter(analysis=>pending.some(task=>task.senseId===analysis.senseId))
-          .map(analysis=>analysis.familyKey).filter((key):key is string=>Boolean(key)))];
-        const approvedFamilies=await Promise.all(keys.map(key=>approvedWorkbookFamily(db,key,true)));
-        const resumed=resumeWorkbookFamilies(bundle,current,new Set(pending.map(task=>task.senseId).filter((id):id is string=>Boolean(id))),
-          new Set(approvedFamilies.filter(Boolean).map(family=>family!.key)));
-        bundle=resumed.bundle;
-        familyTasks=familyTasks?.filter(task=>!rows.includes(task.row)||!task.senseId||!resumed.resolvedSenseIds.has(task.senseId));
-      }
-      if (!checkpoint?.data) {
-        const authority = reviewedWorkbookAuthority(bundle, current);
-        bundle = authority.bundle;
-        replacedFields = authority.replacedFields;
-      }
-    }
-    const waiting = (familyTasks ?? []).filter(task => rows.includes(task.row));
-    const importFacts = {
-      p_request_id: checkpointId ?? randomUUID(), p_word_id: bundle.wordId || null, p_display_word: bundle.displayWord,
-      p_expected_reviewed_at: bundle.sourceSenseReviewedAt, p_sense_set: bundle.senseSet,
-      p_analyses: bundle.analyses, p_actor: actor.id,
-      p_source_reference: `Admin reviewed ${workbook ? "workbook" : "CSV"}: ${file.name.slice(0, 120)}${replacedFields.length
-        ? `; workbook superseded ${replacedFields.join(", ")}` : ""}`,
-    };
-    const divisions = rows.map(row => dictionaryDivisions.get(row) ?? schwaFacts.get(row)?.written_syllable_breakdown).filter(Boolean) as string[];
-    if (new Set(divisions).size > 1) { issues.push({ word, rows, reason: "Use the same Dictionary spoken syllable divisions for all meanings of this spelling." }); continue; }
-    const applied = checkpoint?.data ? { data: checkpoint.data.canonical_word_id, error: null }
-      : workbook ? await db.rpc(checkpointId ? "save_teaching_dictionary_workbook_checkpoint" : "import_teaching_dictionary_partial_review", {
-      ...importFacts, ...(checkpointId ? { p_file_hash: fileHash, p_word_key: normaliseWord(word), p_divisions: divisions[0] ?? "" } : {}), p_environment: resolveAdleRouteActivationEnvironment(), p_skill: skill,
-      p_dependencies: waiting.map(task => ({ senseId: task.senseId, componentPartId: task.componentPartId,
-        context: { prefixMeaning: prefixMeanings.get(task.row), suffixFacts: suffixFacts.get(task.row), compoundFacts: compoundFacts.get(task.row), schwaFacts: schwaFacts.get(task.row) } })),
-    }) : await db.rpc("import_reviewed_teaching_dictionary_word", importFacts);
-    if (applied.error || typeof applied.data !== "string") {
-      issues.push({ word, rows, reason: importIssue(applied.error?.code === "23505" ? "23505" : applied.error?.message ?? "") });
-      continue;
-    }
-    words += 1;
-    const wordId = applied.data;
-    if (workbook && !checkpointId) {
-      if (new Set(divisions).size > 1) { issues.push({ word, wordId, rows, reason: "Use the same Dictionary spoken syllable divisions for all meanings of this spelling." }); continue; }
-      if (divisions[0]) try { await saveReviewedSchwaDivisions(db, bundle.displayWord, wordId, divisions[0], actor.id); }
-      catch (error) { issues.push({ word, wordId, rows, reason: error instanceof Error ? error.message : "Could not save spoken syllable divisions." }); continue; }
-    }
-    completedWords += 1;
-    if (workbook && waiting.length) {
-      const synced = await db.rpc("sync_dictionary_family_components", { p_environment: resolveAdleRouteActivationEnvironment(), p_word: wordId, p_skill: skill });
-      if (synced.error) issues.push({ word, wordId, rows, reason: "Reviewed facts are saved. Refresh Family assignment to recheck the remaining components." });
-      if (waiting.length > 1) scheduleFamilyDependencyRecheck(undefined, wordId);
-    }
-    if (replacedFields.length) conflicts.push({ word, rows, wordId,
-      reason: `Workbook accepted as the new authority for ${replacedFields.join(", ")}.` });
-    for (const [index, analysis] of bundle.analyses.entries()) {
-      for (const skillKey of analysis.requestedSkillKeys) {
-        const lesson: LessonResult = { word, wordId, skillKey, meaning: bundle.senseSet.senses[index].definition,
-          approval: "Needs review", routeId: routeForSkill(skillKey)?.routeId };
-        lessons.push(lesson);
-        if (!isSchwaWorkbookSkill(skillKey) && waiting.some(task => task.senseId === analysis.senseId)) {
-          lesson.release = "Reviewed facts saved. Waiting for the family; this review can be resumed after leaving the page.";
-          continue;
-        }
-        const prefix = `${skillKey} · ${bundle.senseSet.senses[index].definition}`;
-        const report = (reason: string) => issues.push({
-          word, wordId, rows: [rows[index]], reason: `${prefix}: ${reason}`,
-        });
-        if (workbook && isSchwaWorkbookSkill(skillKey)) {
-          try {
-            lesson.draftId = await stageSchwaWorkbookDraft(db, actor.id, { ...bundle, wordId }, skillKey, analysis.senseId, schwaFacts.get(rows[index])!, { reviewWrittenDivisions: !checkpoint?.data });
-            const [review] = await loadSchwaWorkbookQueue(db, skillKey, [wordId]);
-            lesson.approval = review && !review.blockers.length ? "Ready to publish" : "Needs review";
-            lesson.release = review?.blockers.join(" ") || "Reviewed Dictionary facts saved. Publish from Preview.";
-          } catch (error) { report(error instanceof Error ? error.message : "Could not save the Schwa review."); }
-          continue;
-        }
-        if (workbook && isIdentifyBaseReview(skillKey)) {
-          lesson.release = "Check and publish from the preview step";
-          continue;
-        }
-        const prefixMeaning = prefixMeanings.get(rows[index]);
-        if (prefixMeaning && prefixWorkbookEnabled(skillKey)) {
-          try {
-            const details=prefixWorkbookDetails(suffixFacts.get(rows[index]));
-            if(canonicalPrefixRevalidationEnabled(skillKey)){
-              if(!activePrefixImports.has(skillKey))activePrefixImports.set(skillKey,loadActivePrefixImportPayloads(db,skillKey));
-              const active=await activePrefixImports.get(skillKey)!;
-              const published=active.get(wordId);
-              if(published){
-                const [current]=await loadLessonRevalidationBundles(db,[wordId]);
-                if(prefixImportAlreadyActive(current,skillKey,analysis.senseId,published,details)){
-                  lesson.approval="Already approved";lesson.release="Active";alreadyApproved+=1;continue;
-                }
-              }
-            }
-            lesson.draftId = await stagePrefixWorkbookDraft(db, actor.id, { ...bundle, wordId }, skillKey, analysis.senseId, prefixMeaning, details);
-            const label = prefixWorkbookChoice(skillKey, prefixMeaning)?.label;
-            const [row] = await loadPrefixWorkbookQueue(db, skillKey, [wordId]);
-            lesson.approval = row && !row.blockers.length ? "Ready to publish" : "Needs review";
-            lesson.release = row && !row.blockers.length ? `Ready to publish · ${label}` : `Complete missing facts in Preview · ${label}`;
-          } catch (error) {
-            report(error instanceof Error ? error.message : "Could not save the prefix lesson draft.");
-            lesson.release = `${prefixWorkbookFieldLabel(skillKey)} needs review`;
-          }
-          continue;
-        }
-        if (workbook && isCompoundWorkbookSkill(skillKey)) {
-          try {
-            lesson.draftId = await stageCompoundWorkbookDraft(db, actor.id, { ...bundle, wordId }, skillKey, analysis.senseId,
-              compoundFacts.get(rows[index]) ?? { componentToWholeRelationship: "" }, suffixFacts.get(rows[index]));
-            lesson.release = "Saved Dictionary facts. Check and publish the compound from Preview.";
-          } catch (error) { report(error instanceof Error ? error.message : "Could not save the compound lesson draft."); }
-          continue;
-        }
-        if (workbook && isComparativeReviewSkill(skillKey)) {
-          lesson.release = "Saved Dictionary facts. Publish the complete adjective set from Preview.";
-          continue;
-        }
-        if (workbook && specialistWorkbookRoute(skillKey) && !hasCandidateRule(skillKey) && !isRootReviewSkill(skillKey)) {
-          lesson.release = "Review the lesson’s publication requirements in Preview";
-          continue;
-        }
-        if (!hasCandidateRule(skillKey) && !isRootReviewSkill(skillKey)) {
-          report("This lesson does not have automatic approval checks yet. Review it in the bulk assigner.");
-          continue;
-        }
-        try {
-          const result = await saveBulkSkillApprovals({ microSkillKey: skillKey,
-            applyWordIds: [wordId], excludeWordIds: [], clearWordIds: [], deassignWordIds: [],
-            senseIds: { [wordId]: analysis.senseId }, requestId: randomUUID(),
-            sourceKind: "teaching_dictionary_import", workbookReadback: Boolean(workbook),
-            allowReassignment: isSuffixWorkbookPilot(skillKey) ? false : undefined });
-          if (result.ok) {
-            if (workbook && isSuffixWorkbookPilot(skillKey)) {
-              await stageAbleIbleWord(db, actor.id, { ...bundle, wordId }, analysis.senseId, suffixFacts.get(rows[index])!, skillKey, true);
-              lesson.release = "Ready for publish preview";
-            }
-            if (isHomophoneReviewSkill(skillKey)) lesson.release = "Dictionary facts approved. Check contrast-set alignment in Bulk review.";
-            lesson.approval = result.approvedCount ? "Approved" : "Already approved";
-            if(isRootReviewSkill(skillKey)){lesson.approval="Ready to publish";lesson.release="Reviewed root facts saved. Preview family readiness and publish the update.";}
-            approved += result.approvedCount;
-            alreadyApproved += result.alreadyAssignedCount;
-          } else report(result.blocked[0]?.reason ?? result.error ?? "Recheck this lesson request.");
-        } catch (error) { report(workbook && isSuffixWorkbookPilot(skillKey) && error instanceof Error
-          ? error.message : "The lesson check could not finish. Recheck the saved request."); }
-      }
-    }
-    if (checkpointId && !waiting.length && issues.length === issueStart) {
-      const saved: MultiSenseImportState = { words: 1, approved: approved - approvedStart,
-        alreadyApproved: alreadyApproved - alreadyApprovedStart, lessons: lessons.slice(lessonStart),
-        conflicts: conflicts.slice(conflictStart), issues: [] };
-      const done = await db.from("teaching_dictionary_workbook_checkpoints").update({ completed_result: saved, completed_at: new Date().toISOString() })
-        .eq("request_id", checkpointId).eq("reviewed_by", actor.id);
-      if (done.error) throw new Error("Facts saved; could not acknowledge this batch. Retry to resume safely.");
-    }
-    revalidatePath(`/admin/teaching-dictionary/${wordId}`);
-    } catch (error) {
-      issues.push({ word, rows, reason: error instanceof Error ? error.message : "The batch was interrupted. Saved facts are retained; retry to resume." });
-    }
-  }
-  if (batch) familyTasks = familyTasks?.filter(task => attemptedRows.has(task.row));
-  if (words) {
-    if (workbook) scheduleFamilyDependencyRecheck();
-    updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
-    revalidatePath("/admin/teaching-dictionary");
-    revalidatePath("/admin/teaching-dictionary/import");
-    revalidatePath("/admin/teaching-dictionary/lesson-updates");
-  }
-  await Promise.all([...new Set(lessons.map(lesson => lesson.skillKey))].map(async skillKey => {
-    const results = lessons.filter(lesson => lesson.skillKey === skillKey);
-    try {
-      if (isStagingIngSkill(skillKey) && canUpdateIngLesson()) {
-        const statuses = await loadStagingIngWordReleaseStatuses(db, skillKey,
-          results.filter(row => row.approval !== "Needs review").map(row => row.wordId));
-        for (const row of results) row.release = row.approval === "Needs review" ? "Release review needed"
-          : statuses.get(row.wordId) ?? "Release review needed";
-        return;
-      }
-      if (workbook && (isSuffixWorkbookPilot(skillKey) || isIdentifyBaseReview(skillKey) || specialistWorkbookRoute(skillKey))) return;
-      const routeId = results[0].routeId;
-      const [lesson] = routeId ? await loadLessonReadiness({ routeId, microSkillKey: skillKey }) : [];
-      for (const row of results) row.release = !lesson ? "No lesson release status"
-        : !lesson.released ? "Lesson awaiting release" : !lesson.activationEnabled ? "Lesson released · awaiting activation"
-          : "Lesson active · check word inclusion";
-    } catch {
-      for (const row of results) row.release = "Check current lesson readiness";
-    }
-  }));
-  return { words, approved, alreadyApproved, issues, lessons, familyTasks, conflicts, workbookSummary,
-    progress: batch ? { offset: batch.offset, nextOffset: Math.min(batch.offset + attemptedWords, workbookSummary?.selectedWords ?? 0), total: workbookSummary?.selectedWords ?? 0 } : undefined,
-    uploadComplete: entries.length > 0 && completedWords === entries.length && !issues.length };
+  const result = await importReviewedMultiSenseAsActor(actor.id, form);
+  // Acknowledge the durable save without rebuilding the page in this response.
+  if (result.words) revalidateTag(TEACHING_DICTIONARY_EVIDENCE_TAG, "max");
+  return result;
 }
-
 
 export async function getWorkbookFamilyChoices(skill: string, base: string) {
   await requireAdminUser();
   if (!supportsReviewWorkbook(skill) || !/^[a-z][a-z'-]{0,119}$/u.test(base))
     throw new Error("Choose a workbook row with a base spelling.");
-  if(isRootReviewSkill(skill)){
-    const db=createServiceRoleClient();const keys=await db.from("teaching_dictionary_root_skill_families").select("family_key").eq("root_text",base).eq("micro_skill_key",skill);if(keys.error)throw Error("Could not read root family choices.");const facts=await loadCanonicalLatinRootFacts(db,keys.data.map(r=>r.family_key),skill);
-    return {families:facts.families.map(f=>({key:f.familyKey,base:f.root,meaning:f.meaning,partOfSpeech:"root",kind:"bound_root" as const})),bases:[],baseWordId:facts.families[0]?.rootWordId??null,basePartOfSpeech:null};
+  if (isRootReviewSkill(skill)) {
+    const db = createServiceRoleClient();
+    const keys = await db
+      .from("teaching_dictionary_root_skill_families")
+      .select("family_key")
+      .eq("root_text", base)
+      .eq("micro_skill_key", skill);
+    if (keys.error) throw Error("Could not read root family choices.");
+    const facts = await loadCanonicalLatinRootFacts(
+      db,
+      keys.data.map((r) => r.family_key),
+      skill,
+    );
+    return {
+      families: facts.families.map((f) => ({
+        key: f.familyKey,
+        base: f.root,
+        meaning: f.meaning,
+        partOfSpeech: "root",
+        kind: "bound_root" as const,
+      })),
+      bases: [],
+      baseWordId: facts.families[0]?.rootWordId ?? null,
+      basePartOfSpeech: null,
+    };
   }
-  return loadWorkbookFamilyChoices(createServiceRoleClient(), base, true,
-    workbookBasePartOfSpeech(skill));
+  return loadWorkbookFamilyChoices(
+    createServiceRoleClient(),
+    base,
+    true,
+    workbookBasePartOfSpeech(skill),
+  );
 }

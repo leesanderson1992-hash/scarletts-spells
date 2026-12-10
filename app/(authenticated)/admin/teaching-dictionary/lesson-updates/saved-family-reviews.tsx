@@ -62,12 +62,12 @@ export async function SavedFamilyReviews({ db, environment, skill }: {
     <details className="rounded-xl border bg-white p-4">
       <summary className="cursor-pointer font-semibold">Family resolved ({resolved.length})</summary>
       <ul className="mt-3 divide-y">{resolved.map(row => <li key={row.id} className="py-2">
-        <Link className="font-semibold underline" href={`/admin/teaching-dictionary/${row.canonical_word_id}`}>
+        <Link prefetch={false} className="font-semibold underline" href={`/admin/teaching-dictionary/${row.canonical_word_id}`}>
           {bundles.find(bundle => bundle.wordId === row.canonical_word_id)?.displayWord ?? row.base_form} · {familyNames.get(row.confirmed_family_key ?? "") ?? familyDisplayName({ base: row.base_form, meaning: row.expected_meaning, kind: row.base_kind })}</Link>
         <p className="text-sm">{row.detail}</p>
       </li>)}</ul>
     </details>
-    <Link className="font-semibold underline" href={`?skill=${encodeURIComponent(skill)}&view=preview`}>Open current lesson checks and publish preview</Link>
+    <Link prefetch={false} className="font-semibold underline" href={`?skill=${encodeURIComponent(skill)}&view=preview`}>Open current lesson checks and publish preview</Link>
     {rows.length === 100 && <p className="text-sm">Showing the latest 100 saved reviews for this lesson.</p>}
   </div>;
 }

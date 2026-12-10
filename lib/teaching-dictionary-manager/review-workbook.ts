@@ -1,3 +1,4 @@
+import { workbookSourceCache } from "./workbook-source-cache";
 import { MENT_SKILL, MENT_REVIEW_HELP, mentExplanation } from "./ment-lesson-facts";
 import { normaliseWrittenSyllableBreakdown, parseSyllableBreakdown } from "./authoring";
 import {isGreekRootReviewSkill} from "./greek-root-lesson-review";
@@ -406,12 +407,7 @@ export async function buildLessonPoolWorkbook(title: string, words: readonly Pic
   return Buffer.from(await workbook.xlsx.writeBuffer());
 }
 
-export async function readReviewWorkbook(file: ArrayBuffer, skill: string, options?: {
-  targetRow?: number;
-  batch?: { offset: number; size: number };
-  decisions: WorkbookFamilyDecision[];
-  resolve: (base: string, decision: WorkbookFamilyDecision) => Promise<WorkbookFamily | null>;
-}) {
+async function readWorkbookSource(file:ArrayBuffer,skill:string){
   let expanded = 0;
   unzipSync(new Uint8Array(file), { filter: entry => {
     expanded += entry.originalSize;
@@ -473,9 +469,24 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     group.push(entry);
     groups.set(groupKey, group);
   }
+  if(isGreekRootReviewSkill(skill))applyGreekRootChoices(workbook,groups);
+  return {groups,hasPrefixChoice:Boolean(hasPrefixChoice),legacyPrefixForm,legacySchwa};
+}
+
+export async function readReviewWorkbook(file: ArrayBuffer, skill: string, options?: {
+  targetRow?: number;
+  /** Authenticated actor/environment namespace; caches only immutable file rows. */
+  sourceCacheKey?: string;
+  batch?: { offset: number; size: number };
+  decisions: WorkbookFamilyDecision[];
+  resolve: (base: string, decision: WorkbookFamilyDecision) => Promise<WorkbookFamily | null>;
+}) {
+  const {groups,hasPrefixChoice,legacyPrefixForm,legacySchwa} = options?.sourceCacheKey
+    ? await workbookSourceCache.read(options.sourceCacheKey,file,skill,()=>readWorkbookSource(file,skill))
+    : await readWorkbookSource(file,skill);
+  const prefixWorkbook = isPrefixWorkbookSkill(skill) ? prefixWorkbooks[skill] : null;
   const dictionaryDivisions = new Map<number, string>();
   const compoundFacts = new Map<number, CompoundWorkbookFacts>();
-  if(isGreekRootReviewSkill(skill))applyGreekRootChoices(workbook,groups);
   const pendingFamilies: WorkbookFamilyTask[] = [];
   const records: Record<string, string>[] = [];
   const decisions = new Map(options?.decisions.map(decision => [decision.row, decision]));
@@ -500,7 +511,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     }
     if(!isSchwaWorkbookSkill(skill)&&new Set(group.map(row=>dictionaryDivisions.get(Number(row.workbook_row))).filter(Boolean)).size>1)throw new Error(`Use the same spoken syllable divisions for every meaning of ${group[0].display_word}.`);
     const tasks: WorkbookFamilyTask[] = [];
-    if (hasPrefixChoice) {
+    if (hasPrefixChoice && prefixWorkbook) {
       const lessonRows = group.filter(row => row.use_in_lesson === "Yes");
       if (lessonRows.length > 1)
         throw new Error(`Choose one teaching meaning under Use in lesson for ${group[0].display_word}.`);
