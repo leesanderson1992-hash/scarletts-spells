@@ -1,4 +1,5 @@
 import { workbookSourceCache } from "./workbook-source-cache";
+import { SUPPORTING_SHEET, SUPPORTING_ROW_OFFSET, workbookRowLabel } from "./workbook-row-reference";
 import { MENT_SKILL, MENT_REVIEW_HELP, mentExplanation } from "./ment-lesson-facts";
 import { normaliseWrittenSyllableBreakdown, parseSyllableBreakdown } from "./authoring";
 import {isGreekRootReviewSkill} from "./greek-root-lesson-review";
@@ -386,6 +387,19 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     guide.eachRow(row=>{row.alignment={wrapText:true,vertical:"middle"};row.height=Math.max(28,Math.ceil(String(row.getCell(2).value??"").length/100)*15+10);});
     workbook.eachSheet(worksheet=>worksheet.eachRow(row=>row.eachCell(cell=>{if(cell.value==="")cell.value=null;})));
   }
+  const support = workbook.addWorksheet(SUPPORTING_SHEET, { views: [{ state: "frozen", xSplit: 1, ySplit: headerRow }] });
+  support.columns = sheet.columns.map(column => ({ key: column.key, width: column.width, hidden: column.hidden }));
+  support.getCell("A1").value = "Supporting Dictionary entries — all rows save facts only; no lesson assignment";
+  support.getCell("A1").font = sheet.getCell("A1").font;
+  support.getCell("A2").value = input.skill;
+  support.getRow(2).hidden = true;
+  support.getRow(headerRow).values = keys.map(key => workbookLabel(input.skill, key));
+  support.getRow(headerRow).height = sheet.getRow(headerRow).height;
+  support.getRow(headerRow).eachCell((cell, column) => { cell.style = sheet.getCell(headerRow, column).style; });
+  support.autoFilter = { from: { row: headerRow, column: 1 }, to: { row: headerRow, column: keys.length } };
+  const supportGuide = guide.addRow(["Supporting bases", "Add all meanings of a supporting entry here using the same columns. Every nonblank word row is reviewed and saved to the canonical Dictionary, before the lesson words. Use in lesson is ignored here: supporting entries are never assigned to this lesson. Keep existing meaning IDs and approvals. Remove a supporting word’s rows if you do not want to import it. Families for lesson words can then use these saved meanings in the same review flow."]);
+  supportGuide.alignment = { wrapText: true, vertical: "middle" };
+  supportGuide.height = 112;
   return Buffer.from(await workbook.xlsx.writeBuffer());
 }
 
@@ -444,32 +458,49 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
     || key === "activity_syllables" && value === "Activity syllables";
   if (!sheet || sheet.getCell("A2").value !== skill || keys.some((key, i) => !matchesHeader(key, sheet.getCell(headerRow, i + 1).value) && !(legacyPrefixForm && key === prefixMeaningKey && sheet.getCell(headerRow, i + 1).value === "Prefix form")))
     throw new Error("Use the review workbook for this micro-skill and keep its column headings.");
-  if (sheet.rowCount > 2000 + headerRow) throw new Error("Upload at most 2,000 meaning rows.");
+  const support = workbook.getWorksheet(SUPPORTING_SHEET);
   const groups = new Map<string, Record<string, string>[]>();
-  for (let index = headerRow + 1; index <= sheet.rowCount; index++) {
-    const row = sheet.getRow(index);
-    if (!row.hasValues) continue;
-    const entry = Object.fromEntries(keys.map((key, column) => {
-      if (key===partSummaryKey || isRootReviewWorkbook(skill) && latinGuidanceKeys.includes(key)) return [key, ""];
-      const value = row.getCell(column + 1).value;
-      if (value !== null && typeof value !== "string" && typeof value !== "number")
-        throw new Error(`Workbook row ${index} must contain plain text or numbers.`);
-      return [key, String(value ?? "").trim()];
-    }));
-    if (!["", "Review", "Yes", "No"].includes(entry.use_in_lesson))
-      throw new Error(`Workbook row ${index}: choose Review, Yes or No under Use in lesson.`);
-    entry.workbook_row = String(index);
-    if (entry.display_word && !entry.canonical_word_id && !entry.source_sense_reviewed_at) {
-      entry.sense_id ||= `meaning-${index}`;
-      if (entry.part_of_speech !== "root") entry.pronunciation_id ||= `pronunciation-${index}`;
+  // Supporting entries save canonical facts only. Their Use in lesson value
+  // never creates a lesson assignment. Save them before dependent lesson rows.
+  for (const source of [support, sheet]) {
+    if (!source) continue;
+    const dictionaryOnly = source === support;
+    if (source.rowCount > 2000 + headerRow) throw new Error("Upload at most 2,000 meaning rows per sheet.");
+    if (dictionaryOnly && !Array.from({ length: Math.max(0, source.rowCount - headerRow) }, (_, i) =>
+      source.getRow(i + headerRow + 1)).some(row => row.hasValues)) continue;
+    const sourceKeys = dictionaryOnly ? [keys, workbookKeys(skill)].find(layout => layout.every((key, i) =>
+      matchesHeader(key, source.getCell(headerRow, i + 1).value))) : keys;
+    if (!sourceKeys || dictionaryOnly && source.getCell("A2").value !== null && source.getCell("A2").value !== skill)
+      throw new Error("Keep the Supporting bases column headings and micro-skill identity.");
+    for (let index = headerRow + 1; index <= source.rowCount; index++) {
+      const row = source.getRow(index);
+      if (!row.hasValues) continue;
+      const address = index + (dictionaryOnly ? SUPPORTING_ROW_OFFSET : 0);
+      const entry = Object.fromEntries(sourceKeys.map((key, column) => {
+        if (key === partSummaryKey || isRootReviewWorkbook(skill) && latinGuidanceKeys.includes(key)) return [key, ""];
+        const value = row.getCell(column + 1).value;
+        if (value !== null && typeof value !== "string" && typeof value !== "number")
+          throw new Error(`${workbookRowLabel(address)} must contain plain text or numbers.`);
+        return [key, String(value ?? "").trim()];
+      }));
+      if (!["", "Review", "Yes", "No"].includes(entry.use_in_lesson))
+        throw new Error(`${workbookRowLabel(address)}: choose Review, Yes or No under Use in lesson.`);
+      entry.workbook_row = String(address);
+      entry.dictionary_only = dictionaryOnly ? "Yes" : "No";
+      if (entry.display_word && !entry.canonical_word_id && !entry.source_sense_reviewed_at) {
+        entry.sense_id ||= `meaning-${address}`;
+        if (entry.part_of_speech !== "root") entry.pronunciation_id ||= `pronunciation-${address}`;
+      }
+      if (!entry.display_word) throw new Error(`${workbookRowLabel(address)} needs a word.`);
+      const groupKey = entry.display_word.toLocaleLowerCase("en-GB");
+      const group = groups.get(groupKey) ?? [];
+      if (group.length && group[0].dictionary_only !== entry.dictionary_only)
+        throw new Error(`${entry.display_word} appears on both word sheets. Keep all its meanings together on Words to review.`);
+      group.push(entry);
+      groups.set(groupKey, group);
     }
-    if (!entry.display_word) throw new Error(`Workbook row ${index} needs a word.`);
-    const groupKey = entry.display_word.toLocaleLowerCase("en-GB");
-    const group = groups.get(groupKey) ?? [];
-    group.push(entry);
-    groups.set(groupKey, group);
   }
-  if(isGreekRootReviewSkill(skill))applyGreekRootChoices(workbook,groups);
+  if(isGreekRootReviewSkill(skill))applyGreekRootChoices(workbook,new Map([...groups].filter(([,group])=>group[0].dictionary_only!=="Yes")));
   return {groups,hasPrefixChoice:Boolean(hasPrefixChoice),legacyPrefixForm,legacySchwa};
 }
 
@@ -490,7 +521,8 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   const pendingFamilies: WorkbookFamilyTask[] = [];
   const records: Record<string, string>[] = [];
   const decisions = new Map(options?.decisions.map(decision => [decision.row, decision]));
-  const allSelected = [...groups.values()].filter(group => group.some(row => row.use_in_lesson === "Yes"
+  const selectedForSave = (row: Record<string, string>) => row.dictionary_only === "Yes" || row.use_in_lesson === "Yes";
+  const allSelected = [...groups.values()].filter(group => group.some(row => selectedForSave(row)
     && (!options?.targetRow || Number(row.workbook_row) === options.targetRow)));
   if (!groups.size) throw new Error("No word rows were found below the workbook headings. Keep the Words to review sheet and its rows.");
   if (!allSelected.length) {
@@ -499,19 +531,20 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   }
   const selected = options?.batch ? allSelected.slice(options.batch.offset, options.batch.offset + options.batch.size) : allSelected;
   for (const group of selected) {
-    if ((isSchwaWorkbookSkill(skill)||isRootReviewWorkbook(skill)) && group.filter(row => row.use_in_lesson === "Yes").length > 1)
+    const dictionaryOnly = group[0].dictionary_only === "Yes";
+    if (!dictionaryOnly && (isSchwaWorkbookSkill(skill)||isRootReviewWorkbook(skill)) && group.filter(row => row.use_in_lesson === "Yes").length > 1)
       throw new Error(`Choose one teaching meaning under Use in lesson for ${group[0].display_word}. Other meanings stay in the Dictionary.`);
-    if (isCompoundWorkbookSkill(skill)) for (const row of group) compoundFacts.set(Number(row.workbook_row), { componentToWholeRelationship: row.component_to_whole_relationship ?? "" });
-    if(!isSchwaWorkbookSkill(skill)) for(const row of group) if(row.written_syllable_breakdown?.trim()) {
+    if (!dictionaryOnly && isCompoundWorkbookSkill(skill)) for (const row of group) compoundFacts.set(Number(row.workbook_row), { componentToWholeRelationship: row.component_to_whole_relationship ?? "" });
+    if(dictionaryOnly || !isSchwaWorkbookSkill(skill)) for(const row of group) if(row.written_syllable_breakdown?.trim()) {
       const divisions=normaliseWrittenSyllableBreakdown(row.written_syllable_breakdown,row.display_word);
       const parsed=parseSyllableBreakdown(row.display_word,divisions);
-      if(!parsed)throw new Error(`Workbook row ${row.workbook_row}: spoken syllable divisions must reproduce the spelling.`);
-      if(row.use_in_lesson==="Yes"&&row.part_of_speech!=="root"&&parsed.length!==Number(row.spoken_syllable_count))throw new Error(`Workbook row ${row.workbook_row}: spoken syllable divisions must match the spoken syllable count.`);
+      if(!parsed)throw new Error(`${workbookRowLabel(Number(row.workbook_row))}: spoken syllable divisions must reproduce the spelling.`);
+      if(selectedForSave(row)&&row.part_of_speech!=="root"&&parsed.length!==Number(row.spoken_syllable_count))throw new Error(`${workbookRowLabel(Number(row.workbook_row))}: spoken syllable divisions must match the spoken syllable count.`);
       dictionaryDivisions.set(Number(row.workbook_row),divisions);
     }
-    if(!isSchwaWorkbookSkill(skill)&&new Set(group.map(row=>dictionaryDivisions.get(Number(row.workbook_row))).filter(Boolean)).size>1)throw new Error(`Use the same spoken syllable divisions for every meaning of ${group[0].display_word}.`);
+    if((dictionaryOnly || !isSchwaWorkbookSkill(skill))&&new Set(group.map(row=>dictionaryDivisions.get(Number(row.workbook_row))).filter(Boolean)).size>1)throw new Error(`Use the same spoken syllable divisions for every meaning of ${group[0].display_word}.`);
     const tasks: WorkbookFamilyTask[] = [];
-    if (hasPrefixChoice && prefixWorkbook) {
+    if (hasPrefixChoice && prefixWorkbook && !dictionaryOnly) {
       const lessonRows = group.filter(row => row.use_in_lesson === "Yes");
       if (lessonRows.length > 1)
         throw new Error(`Choose one teaching meaning under Use in lesson for ${group[0].display_word}.`);
@@ -520,21 +553,21 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
       const forms = prefixWorkbookForms(skill as keyof typeof prefixWorkbooks);
       const parts = workbookPrefixParts(row, forms);
       if (parts.length !== 1)
-        throw new Error(`Workbook row ${row.workbook_row}: add one ${[...new Set(choices.map(choice => choice.prefix + "-"))].join(" or ")} prefix part for the teaching meaning.`);
+        throw new Error(`${workbookRowLabel(Number(row.workbook_row))}: add one ${[...new Set(choices.map(choice => choice.prefix + "-"))].join(" or ")} prefix part for the teaching meaning.`);
       const prefix = row[`part_${parts[0]}_underlying_form`].toLowerCase();
       const entered = row[prefixMeaningKey].toLowerCase();
       const available = skill === NEGATIVE_PREFIX_SKILL ? choices : choices.filter(choice => choice.prefix === prefix);
       const reviewedGloss = row[`part_${parts[0]}_meaning`];
       if (legacyPrefixForm && entered && entered !== `${prefix}-`)
-        throw new Error(`Workbook row ${row.workbook_row}: the old Prefix form must match ${prefix}-.`);
+        throw new Error(`${workbookRowLabel(Number(row.workbook_row))}: the old Prefix form must match ${prefix}-.`);
       const choice = skill === NEGATIVE_PREFIX_SKILL
         ? inPrefixMeaning(legacyPrefixForm || !entered ? reviewedGloss : entered)
         : !entered && available.length === 1 ? available[0] : available.find(choice => choice.label.toLowerCase() === entered);
-      if (!choice) throw new Error(`Workbook row ${row.workbook_row}: choose ${available.map(option => option.label).join(" or ")} under ${prefixWorkbookFieldLabel(skill)}.`);
+      if (!choice) throw new Error(`${workbookRowLabel(Number(row.workbook_row))}: choose ${available.map(option => option.label).join(" or ")} under ${prefixWorkbookFieldLabel(skill)}.`);
       if (skill === NEGATIVE_PREFIX_SKILL && choice.id === "not") {
         const following = row.display_word.slice(prefix.length);
         const expected = negativePrefixForBase(following);
-        if (prefix !== expected) throw new Error(`Workbook row ${row.workbook_row}: use ${expected}- before ${following[0]?.toLowerCase()}.`);
+        if (prefix !== expected) throw new Error(`${workbookRowLabel(Number(row.workbook_row))}: use ${expected}- before ${following[0]?.toLowerCase()}.`);
       }
       row[`part_${parts[0]}_meaning`] = choice.gloss;
       row[prefixMeaningKey] = choice.id;
@@ -543,7 +576,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
       const rowNumber = Number(row.workbook_row);
       row.family_key = row.family_key.split(" | ").at(-1) ?? "";
       if (row.family_key === "Needs family review") row.family_key = "";
-      if (row.use_in_lesson !== "Yes") continue;
+      if (dictionaryOnly || row.use_in_lesson !== "Yes") continue;
       if (isHomophoneReviewSkill(skill) || isSchwaWorkbookSkill(skill) && row.family_exploration !== "Use approved family") {
         if (!row.family_key) { row.component_part_id = ""; row.relationship_kind = ""; }
         continue;
@@ -607,15 +640,16 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
       row.relationship_kind = "";
     }
     return MULTI_SENSE_CSV_COLUMNS.map(key => key === "requested_micro_skills"
-      ? row.use_in_lesson === "Yes" ? skill : "" : row[key] ?? "");
+      ? row.dictionary_only !== "Yes" && row.use_in_lesson === "Yes" ? skill : "" : row[key] ?? "");
   })].map(row => row.map(value => `"${value.replaceAll('"', '""')}"`).join(",")).join("\r\n");
-  const requestedRows = records.filter(row => row.use_in_lesson === "Yes");
+  const requestedRows = records.filter(row => row.dictionary_only !== "Yes" && row.use_in_lesson === "Yes");
   const prefixMeanings = new Map<number, string>();
   if (hasPrefixChoice) for (const row of requestedRows)
     prefixMeanings.set(Number(row.workbook_row), row[prefixMeaningKey]);
   return { dictionaryDivisions, reviewSummary: { meaningRows: [...groups.values()].reduce((count, rows) => count + rows.length, 0),
-    selectedMeanings: allSelected.flat().filter(row => row.use_in_lesson === "Yes").length, selectedWords: allSelected.length,
-    notImportedWords: [...groups.values()].filter(group => !group.some(row => row.use_in_lesson === "Yes"))
+    selectedMeanings: allSelected.flat().filter(row => row.dictionary_only !== "Yes" && row.use_in_lesson === "Yes").length, selectedWords: allSelected.length,
+    supportingWords: allSelected.filter(group => group[0].dictionary_only === "Yes").length,
+    notImportedWords: [...groups.values()].filter(group => !group.some(selectedForSave))
       .map(group => ({ word: group[0].display_word, rows: group.map(row => Number(row.workbook_row)),
         needsSelection: group.some(row => row.use_in_lesson !== "No") })) },
     schwaFacts: new Map(requestedRows.map(row => [Number(row.workbook_row), Object.fromEntries([...SCHWA_WORKBOOK_FIELDS, ...SCHWA_SYLLABLE_FIELDS.filter(key => !legacySchwa || row[key] !== undefined)].map(key => [key, row[key] ?? ""])) as SchwaWorkbookFacts])), compoundFacts, prefixMeanings, suffixFacts: new Map(requestedRows.map(row => [Number(row.workbook_row),

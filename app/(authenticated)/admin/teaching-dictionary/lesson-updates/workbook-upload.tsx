@@ -80,6 +80,7 @@ export function WorkbookUpload({ skill, onResult, onPending, onFileChange }: {
   }
   const progress = saved?.result.progress;
   return <div className="space-y-3">
+    <p className="text-sm">One upload saves reviewed facts from Words to review and Supporting bases. Supporting entries are saved to the Dictionary first and are not assigned to this lesson. Existing approvals are reused; publish the ready lesson words from Preview.</p>
     <form onSubmit={event => {
       event.preventDefault();
       const file = new FormData(event.currentTarget).get("review_workbook");
@@ -100,7 +101,7 @@ export function WorkbookUpload({ skill, onResult, onPending, onFileChange }: {
     {saved && <p>Workbook: <strong>{saved.file.name}</strong></p>}
     {progress && <div role="status" aria-live="polite">
       <progress aria-label="Workbook words checked" max={progress.total} value={saved.offset} className="w-full" />
-      <p>{saved.offset} of {progress.total} words checked · {saved.result.words ?? 0} saved</p>
+      <p>{saved.offset} of {progress.total} entries checked · {saved.result.words ?? 0} saved</p>
     </div>}
     {running && <p role="status">{progress ? "Saving the next batch and preparing its lesson connections…" : "Checking workbook and saving the first batch…"} Each completed word is saved separately.</p>}
     {message && <p role="status">{message}</p>}

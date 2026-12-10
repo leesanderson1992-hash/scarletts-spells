@@ -1,3 +1,4 @@
+import { SUPPORTING_ROW_OFFSET, workbookRowLabel } from "./workbook-row-reference";
 import "server-only";
 
 import { suffixSkillForNewWork } from "@/lib/adle/morphology/suffix-curriculum";
@@ -123,6 +124,7 @@ export type MultiSenseImportState = {
     meaningRows: number;
     selectedMeanings: number;
     selectedWords: number;
+    supportingWords?: number;
     notImportedWords?: {
       word: string;
       rows: number[];
@@ -308,7 +310,7 @@ export async function importReviewedMultiSenseAsActor(
               rows,
               error: entry.error.replace(
                 /^Row (\d+):/u,
-                (_, row) => `Row ${rowNumbers[Number(row) - 2]}:`,
+                (_, row) => `${workbookRowLabel(rowNumbers[Number(row) - 2])}:`,
               ),
             };
           });
@@ -358,8 +360,9 @@ export async function importReviewedMultiSenseAsActor(
     const { word, rows, error } = entry;
     for (const row of rows) attemptedRows.add(row);
     try {
+      const dictionaryOnly = Boolean(workbook && rows.every(row => row > SUPPORTING_ROW_OFFSET));
       const referenceIssue =
-        workbook && isGreekRootReviewSkill(skill)
+        workbook && !dictionaryOnly && isGreekRootReviewSkill(skill)
           ? greekRootReferenceImportIssue(word)
           : null;
       if (referenceIssue) {
@@ -495,7 +498,7 @@ export async function importReviewedMultiSenseAsActor(
         }
       }
       if (
-        workbook &&
+        workbook && !dictionaryOnly &&
         (isCompoundWorkbookSkill(skill) || isRootReviewSkill(skill)) &&
         bundle.wordId
       ) {

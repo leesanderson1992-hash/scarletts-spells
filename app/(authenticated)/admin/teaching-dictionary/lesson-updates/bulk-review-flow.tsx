@@ -4,6 +4,7 @@ import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MultiSenseImportState } from "../multi-sense-actions";
+import { workbookRowLabel } from "@/lib/teaching-dictionary-manager/workbook-row-reference";
 import { WorkbookUpload } from "./workbook-upload";
 
 
@@ -72,7 +73,7 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
   const skippedReviews = result.workbookSummary?.notImportedWords?.filter(word => word.needsSelection) ?? [];
   const leftOut = result.workbookSummary?.notImportedWords?.filter(word => !word.needsSelection) ?? [];
   const results = showResult && result.words !== undefined && <div role="status" className="space-y-2">
-    {result.workbookSummary && <p><strong>{result.workbookSummary.fileName}</strong> · {result.workbookSummary.meaningRows} meaning rows · {result.workbookSummary.selectedMeanings} Yes selections · {result.workbookSummary.selectedWords} words selected</p>}
+    {result.workbookSummary && <p><strong>{result.workbookSummary.fileName}</strong> · {result.workbookSummary.meaningRows} meaning rows · {result.workbookSummary.selectedMeanings} Yes selections · {result.workbookSummary.selectedWords - (result.workbookSummary.supportingWords ?? 0)} lesson words · {result.workbookSummary.supportingWords ?? 0} supporting Dictionary entries</p>}
     <p>{result.words} saved · {result.approved} newly approved · {result.alreadyApproved} already approved</p>
     {skippedReviews.length > 0 && <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3">
       <p className="font-semibold">{skippedReviews.length} {skippedReviews.length === 1 ? "word was" : "words were"} not imported</p>
@@ -86,7 +87,7 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
     {Boolean(result.conflicts?.length) && <details className="rounded-lg border border-amber-300 bg-amber-50 p-3" open>
       <summary className="font-semibold">Conflicts resolved using your workbook</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5">{result.conflicts?.map(item => <li key={item.wordId}>
-        <strong>{item.word}</strong> · Rows {item.rows.join(", ")} · {item.reason}
+        <strong>{item.word}</strong> · {item.rows.map(workbookRowLabel).join(", ")} · {item.reason}
       </li>)}</ul>
     </details>}
     {result.lessons?.map(row => <p key={`${row.wordId}:${row.meaning}`}>
