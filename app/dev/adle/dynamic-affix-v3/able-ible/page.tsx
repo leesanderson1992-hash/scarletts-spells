@@ -6,7 +6,7 @@ import { DynamicAffixV3InteractionFixture } from "../fixture";
 
 export const dynamic = "force-dynamic";
 
-/** Immutable word facts captured from the rollback-only Publish/Finish proof. */
+/** Frozen published Dictionary facts captured by the read-only compiler proof. */
 export default function AbleIbleMeaningPreview() {
   if (!canOpenAdleDesignPreview()) notFound();
   const payload = dynamicAffixRuntime(fixture);

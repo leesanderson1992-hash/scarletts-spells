@@ -581,6 +581,7 @@ export function MeaningChangePartsReveal({ parts, word, meaning, selected, corre
       </li>)}
     </ul>
     {correct ? <p>Together, these parts make <strong>{word}</strong>: {meaning}</p> : null}
+    {correct && word.toLowerCase() === "sensible" ? <p role="note" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">The suffix -ible often means “able to”, but some whole-word meanings are less literal. Here, sensible describes good judgement or something practical and suitable. It does not mean “able to be sensed”.</p> : null}
   </section>;
 }
 

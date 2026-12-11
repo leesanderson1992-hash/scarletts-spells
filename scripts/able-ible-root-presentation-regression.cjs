@@ -7,3 +7,7 @@ for(const added of [false,true]){const html=render(added);assert(html.includes('
 const reveal=(selected,correct)=>renderToStaticMarkup(React.createElement(MeaningChangePartsReveal,{parts:card.partsMeaning,word:card.word,meaning:card.derivedMeaning,selected,correct}));assert.equal(reveal(false,false),'');
 for(const correct of [false,true]){const html=reveal(true,correct);for(const s of ['Each part has a meaning','im','not','poss','be able','ible','able to','bg-rose-100','bg-amber-100','bg-cyan-100'])assert(html.includes(s),s);assert.equal((html.match(/data-word-part-role=/g)||[]).length,3);assert(html.indexOf('be able')>html.indexOf('>poss</strong>'),'Meaning belongs below its own part');assert.equal(html.includes('Together, these parts make'),correct);}
 console.log('PASS: coloured prefix/root/suffix meanings appear only after selection, with whole-word feedback after the correct answer.');
+
+const sensibleMeaning="Showing good judgement; practical and suitable for the situation.";
+for(const [selected,correct] of [[false,false],[true,false],[true,true]]){const html=renderToStaticMarkup(React.createElement(MeaningChangePartsReveal,{parts:card.partsMeaning,word:"sensible",meaning:sensibleMeaning,selected,correct}));assert.equal(html.includes('role="note"'),selected&&correct);if(correct){assert(html.includes(sensibleMeaning));assert(html.includes("less literal"));assert(html.includes("able to be sensed"));}}
+console.log("PASS: sensible retains its captured definition and gets a separate explanation after the correct answer.");
