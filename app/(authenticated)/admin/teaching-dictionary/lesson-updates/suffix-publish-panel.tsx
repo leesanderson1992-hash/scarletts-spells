@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { recoverSuffixPublication } from "@/lib/teaching-dictionary-manager/suffix-publication-recovery";
 import type { SuffixPublicationProgress } from "@/lib/teaching-dictionary-manager/suffix-publication-service";
 const endpoint = "/api/admin/teaching-dictionary/suffix-publish";
@@ -9,15 +10,18 @@ type Saved = {
   phase: "publishing" | "verifying" | "completed";
   completedWords?: number;
   totalWords?: number;
+  versionIds?: string[];
 };
 export function SuffixPublishPanel({
   skill,
   fingerprint,
+  versionIds,
   ready,
   held,
 }: {
   skill: string;
   fingerprint: string;
+  versionIds: string[];
   ready: boolean;
   held: boolean;
 }) {
@@ -25,6 +29,7 @@ export function SuffixPublishPanel({
     [running, setRunning] = useState(false),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
+  const router = useRouter();
   const generation = useRef(0);
   const busy = useRef(false),
     mounted = useRef(true);
@@ -99,7 +104,7 @@ export function SuffixPublishPanel({
     let current =
       saved && saved.phase !== "completed"
         ? saved
-        : { fingerprint, phase: "publishing" as const };
+        : { fingerprint, versionIds, phase: "publishing" as const };
     retain(current);
     try {
       while (current.phase !== "completed" && mounted.current) {
@@ -111,9 +116,29 @@ export function SuffixPublishPanel({
             skill,
             fingerprint: current.fingerprint,
             action,
+            versionIds: current.versionIds ?? versionIds,
           }),
         });
         const data = await response.json();
+        if (response.status === 409 && data.code === "SUFFIX_PREVIEW_CHANGED") {
+          // Reconcile first: another tab or a lost response may have saved a plan.
+          // Only a successful server read with no receipt can clear this intent.
+          const recovery = await fetch(endpoint + "?" + new URLSearchParams({ skill }), { cache: "no-store" });
+          const recovered = await recovery.json();
+          if (!recovery.ok) throw Error(recovered.error || "Could not check saved progress. Resume shortly.");
+          if (recovered.progress) {
+            current = recovered.progress;
+            if (mounted.current) retain(current);
+            continue;
+          }
+          if (mounted.current) {
+            setSaved(null);
+            try { localStorage.removeItem(key); } catch {}
+            setError(data.error);
+            router.refresh();
+          }
+          return;
+        }
         if (!response.ok || !data.progress)
           throw Error(
             data.error ||
@@ -121,7 +146,7 @@ export function SuffixPublishPanel({
           );
         current = data.progress;
         if (mounted.current) retain(current);
-        if (current.phase === "completed") break;
+        if (current.phase === "completed") { router.refresh(); break; }
       }
     } catch (cause) {
       if (mounted.current)
@@ -162,7 +187,7 @@ export function SuffixPublishPanel({
       )}
       {error && (
         <p role="alert" className="text-rose-900">
-          {error} Your saved reviews are retained.
+          {error}
         </p>
       )}
       {(ready || pending) &&

@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { SuffixPreviewConflict } from "./suffix-preview-conflict";
 import { loadLessonReadiness } from "./lesson-preflight";
 import { loadReadyLessonPublication } from "./ready-lesson-publication";
 import { ABLE_IBLE_ROUTE } from "./able-ible-workbook";
@@ -41,7 +42,7 @@ async function updatePlan(db: SupabaseClient, scope: SuffixPublicationScope, pla
   if (!current) throw new Error("Could not recover saved publishing progress. Retry shortly.");
   return current;
 }
-async function preparePlan(db: SupabaseClient, scope: SuffixPublicationScope, fingerprint: string) {
+async function preparePlan(db: SupabaseClient, scope: SuffixPublicationScope, fingerprint: string, previewVersionIds?: string[]) {
   const prior = await findPlan(db, scope, fingerprint);
   if (prior?.status === "cancelled") throw new Error("Open a refreshed preview before publishing again.");
   if (prior?.status === "completed") {
@@ -52,10 +53,18 @@ async function preparePlan(db: SupabaseClient, scope: SuffixPublicationScope, fi
   // A second preview must never silently replace an interrupted selection.
   const active = await findPlan(db, scope);
   if (active) throw new Error("Resume the existing publication before publishing another preview.");
-  const { lesson } = await loadReadyLessonPublication(db, { routeId: ABLE_IBLE_ROUTE, microSkillKey: scope.skill });
-  if (lesson.status !== "ready_to_launch" || !lesson.compilerReady || lesson.preflightFingerprint !== fingerprint
-    || !lesson.reviewedCandidateIds.length)
-    throw new Error("The lesson preview changed. Refresh Preview; saved approvals are retained.");
+  // A whole-preview hash also includes the surrounding pool and compiler witnesses.
+  // Freeze the immutable reviewed versions actually shown, rechecking all facts,
+  // assignments and lesson gates now. Newly ready reviews must not join this click.
+  const { lesson } = await loadReadyLessonPublication(db, { routeId: ABLE_IBLE_ROUTE, microSkillKey: scope.skill,
+    ...(previewVersionIds ? { candidateVersionIds: previewVersionIds } : {}) });
+  if (lesson.status !== "ready_to_launch" || !lesson.compilerReady || (!previewVersionIds && lesson.preflightFingerprint !== fingerprint)
+    || !lesson.reviewedCandidateIds.length
+    || (previewVersionIds && lesson.reviewedCandidateIds.some(id => !previewVersionIds.includes(id))))
+    throw new SuffixPreviewConflict(fingerprint, lesson.preflightFingerprint, lesson.reviewedCandidateIds.length, lesson.status);
+  if (previewVersionIds && lesson.preflightFingerprint !== fingerprint)
+    console.info("dictionary_suffix_preview_revalidated", { skill: scope.skill, submittedFingerprint: fingerprint,
+      currentFingerprint: lesson.preflightFingerprint, requestedWords: previewVersionIds.length, readyWords: lesson.reviewedCandidateIds.length });
   const created = await db.from(table).insert({ environment_key: scope.environment, micro_skill_key: scope.skill,
     created_by: scope.actor, fingerprint, origin_profile_id: lesson.releaseId, origin_profile_hash: lesson.profileSourceHash, current_profile_id: lesson.releaseId, current_profile_hash: lesson.profileSourceHash, version_ids: lesson.reviewedCandidateIds }).select(columns);
   if (!created.error && created.data?.length === 1) return created.data[0] as Plan;
@@ -68,8 +77,8 @@ export async function readSuffixPublication(db: SupabaseClient, scope: SuffixPub
   const plan = await findPlan(db, scope);
   return plan ? progress(plan) : readLegacySuffixPublication(db, scope);
 }
-export async function commitSuffixPublication(db: SupabaseClient, scope: SuffixPublicationScope, fingerprint: string): Promise<SuffixPublicationProgress> {
-  let plan = await preparePlan(db, scope, fingerprint);
+export async function commitSuffixPublication(db: SupabaseClient, scope: SuffixPublicationScope, fingerprint: string, previewVersionIds?: string[]): Promise<SuffixPublicationProgress> {
+  let plan = await preparePlan(db, scope, fingerprint, previewVersionIds);
   if (plan.status === "completed") return progress(plan);
   const start = plan.next_index;
   const ids = plan.version_ids.slice(start, start + SUFFIX_PUBLICATION_BATCH_SIZE);

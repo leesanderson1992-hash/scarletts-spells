@@ -1,3 +1,4 @@
+import { SuffixPreviewConflict } from "@/lib/teaching-dictionary-manager/suffix-preview-conflict";
 import { getAdminUser } from "@/lib/admin/access";
 import { AuthCheckUnavailableError } from "@/lib/supabase/auth-check";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
@@ -54,6 +55,10 @@ async function handle(request: Request, write: boolean) {
       !["publish", "verify", "cancel"].includes(body.action)
     )
       return json({ error: "Open a current publication preview." }, 400);
+    if (body.versionIds !== undefined && (!Array.isArray(body.versionIds) || !body.versionIds.length || body.versionIds.length > 1000
+      || body.versionIds.some((id: unknown) => typeof id !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))
+      || new Set(body.versionIds).size !== body.versionIds.length))
+      return json({ error: "Open a current ready word selection." }, 400);
     phase = body.action;
     if (body.action === "cancel") {
       await cancelSuffixPublication(db, scope, body.fingerprint);
@@ -61,7 +66,7 @@ async function handle(request: Request, write: boolean) {
     }
     const progress =
       body.action === "publish"
-        ? await commitSuffixPublication(db, scope, body.fingerprint)
+        ? await commitSuffixPublication(db, scope, body.fingerprint, body.versionIds)
         : await verifySuffixPublication(db, scope, body.fingerprint);
     revalidateTag(TEACHING_DICTIONARY_EVIDENCE_TAG, { expire: 0 });
     console.info("dictionary_suffix_publication_step", {
@@ -70,6 +75,11 @@ async function handle(request: Request, write: boolean) {
     });
     return json({ progress });
   } catch (cause) {
+    if (cause instanceof SuffixPreviewConflict) {
+      console.warn("dictionary_suffix_preview_changed", { phase, submittedFingerprint: cause.submittedFingerprint,
+        currentFingerprint: cause.currentFingerprint, readyWords: cause.readyWords, status: cause.status });
+      return json({ code: cause.code, error: cause.message }, 409);
+    }
     console.error("dictionary_suffix_publication_interrupted", {
       phase,
       durationMs: Date.now() - started,

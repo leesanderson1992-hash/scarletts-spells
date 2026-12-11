@@ -438,7 +438,7 @@ export default async function LessonUpdates({ searchParams }: {
       <p>Publish saves the ready words. Words with missing facts stay in Bulk review with their saved approvals.</p>
       {suffix.rows.filter(row => row.status !== "Ready to publish").map(row => <p key={row.id}><Link prefetch={false} className="underline" href={`/admin/teaching-dictionary/${row.id}`}>{row.word}</Link> · {row.note}</p>)}
       {suffix.lesson.blockers.map(blocker => <p key={blocker}>{blocker}</p>)}
-      <SuffixPublishPanel key={selected} skill={selected} fingerprint={suffix.lesson.preflightFingerprint}
+      <SuffixPublishPanel key={selected} skill={selected} fingerprint={suffix.lesson.preflightFingerprint} versionIds={suffix.lesson.reviewedCandidateIds}
         ready={suffix.lesson.status === "ready_to_launch"} held={suffix.heldForActivation} />
     </section>}
     {update && view === "preview" && <>
