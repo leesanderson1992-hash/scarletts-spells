@@ -1,3 +1,4 @@
+import { suffixLessonMorphology, nestedSuffixPartId, type NestedSuffixBase } from "./nested-suffix-base-facts";
 import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { isAlLessonSpelling } from "@/lib/adle/morphology/al-lesson-scope";
 import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
@@ -43,6 +44,7 @@ export type CandidateInput = {
   senseSet: DictionarySenseSet | null;
   morphology: CandidateMorphology | null;
   familyLinks: readonly CandidateFamilyLink[];
+  suffixNestedBase?: NestedSuffixBase;
 };
 
 const ingKeys = new Set(Object.keys(ING_RULE_FOR_SKILL));
@@ -72,7 +74,13 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   const evidence: string[] = [];
   const add = (code: string, message: string, fragment: string) =>
     issues.push({ code, message, href: `${href}#${fragment}` });
-  const rawParts = Array.isArray(input.morphology?.parts) ? input.morphology.parts : [];
+  const nested = input.skillKey === ABLE_IBLE_SKILL ? input.suffixNestedBase : undefined;
+  let morphology = input.morphology;
+  if (nested && morphology && Array.isArray(morphology.parts) && Array.isArray(morphology.joins)) {
+    try { morphology = suffixLessonMorphology(input.displayWord, { ...morphology, parts: morphology.parts, joins: morphology.joins, transformations: morphology.transformations as import("./authoring").ReviewedTransformation[] }, nested, input.skillKey); }
+    catch { add("NESTED_BASE", "Refresh the lesson from the published complete-base facts.", "td-canonical-parts"); }
+  }
+  const rawParts = Array.isArray(morphology?.parts) ? morphology.parts : [];
   const parts = rawParts.filter((part): part is Record<string, unknown> =>
     Boolean(part && typeof part === "object" && !Array.isArray(part)));
   let doublingPattern: IngDoublingPattern | undefined;
@@ -113,13 +121,13 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   if (input.skillKey === "D4_MOR_SUFFIXES_MENT" && !curriculumPattern?.targetSuffix && selectedSense && selectedSense.partOfSpeech !== "noun") return done("not_match");
   if (ingKeys.has(input.skillKey) && selectedSense && selectedSense.partOfSpeech !== "verb")
     return done("not_match");
-  const morphologyAudit = input.morphology ? auditCanonicalMorphology({ parts: input.morphology.parts,
-    joins: input.morphology.joins, displayWord: input.displayWord,
+  const morphologyAudit = morphology ? auditCanonicalMorphology({ parts: morphology.parts,
+    joins: morphology.joins, displayWord: input.displayWord,
     linkedToFamily: input.familyLinks.length > 0 }) : null;
-  if (!input.morphology || input.morphology.analysisStatus !== "approved"
-    || input.morphology.reviewStatus !== "approved_for_first_exposure"
+  if (!morphology || morphology.analysisStatus !== "approved"
+    || morphology.reviewStatus !== "approved_for_first_exposure"
     || morphologyAudit?.status !== "canonical"
-    || input.morphology.wordSum?.trim() !== generatedWordSum(parts, input.displayWord)) {
+    || morphology.wordSum?.trim() !== generatedWordSum(parts, input.displayWord)) {
     const affix = acceptedPrefixes ? parts[0] : parts.at(-1);
     if (morphologyAudit?.reason === "unreviewed_part_fact" && affix?.kind === (acceptedPrefixes ? "prefix" : "suffix")
       && !String(affix.gloss ?? "").trim())
@@ -135,7 +143,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     return done(issues.length ? "needs_facts" : "ready");
   }
   if (isCompoundWorkbookSkill(input.skillKey)) {
-    const projected = compoundLessonParts(parts, Array.isArray(input.morphology?.joins) ? input.morphology.joins : [], selectedSense?.partOfSpeech ?? "");
+    const projected = compoundLessonParts(parts, Array.isArray(morphology?.joins) ? morphology.joins : [], selectedSense?.partOfSpeech ?? "");
     if (!projected) return done("not_match");
     const separated = projected.joins.some(join => join === "space" || join === "hyphen");
     if (input.skillKey.endsWith("CLOSED_COMPOUNDS") === separated) return done("not_match");
@@ -174,7 +182,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
       ["free_base", "regular_inflection", "derived", "irregular_inflection"].includes(link.relationship_kind)));
     if (!base) add("FAMILY_LINK", "Link the base part to its reviewed free-base family.", "td-base-family");
     else if (input.familyLinks.some(link => link.sense_id === input.senseId && link.component_part_id === base.id
-      && link.relationship_kind === "irregular_inflection") && !hasUsefulSpellingConnection(parts, input.morphology?.transformations ?? [])) {
+      && link.relationship_kind === "irregular_inflection") && !hasUsefulSpellingConnection(parts, morphology?.transformations ?? [])) {
       add("IRREGULAR_FORM", "This grammatical relationship does not yet have a reviewed spelling connection for Identify the Base.", "td-canonical-parts");
       return done("not_match");
     }
@@ -225,7 +233,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   const bases = parts.filter(part => part.kind === "base" || (allowsRoot && part.kind === "root"));
   const links = input.familyLinks.filter(row => row.sense_id === input.senseId);
   const expectedRelationship = ingKeys.has(input.skillKey) ? "regular_inflection" : "derived";
-  const base = bases.find(part => links.some(link => link.component_part_id === part.id
+  const base = bases.find(part => links.some(link => (nested ? part.id === nestedSuffixPartId(nested) && link.component_part_id === nested.parentPartId && link.family_key === nested.parentFamilyKey : link.component_part_id === part.id)
     && link.relationship_kind === expectedRelationship));
   if ((acceptedSuffixes || acceptedPrefixes) && !bases.length && parts.some(part => part.kind === "root"))
     return done("not_match");

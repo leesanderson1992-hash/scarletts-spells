@@ -1,3 +1,4 @@
+import { suffixPayloadMorphology } from "./nested-suffix-base-facts";
 import { suffixPersonBaseMeaning, suffixPersonBaseFollowup } from "./suffix-person-base-facts";
 import { MENT_SKILL, MENT_PARTS_MEANING, mentExplanation } from "./ment-lesson-facts";
 import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
@@ -95,6 +96,7 @@ export type WordDraftPayload = {
   /** Immutable approved shared adjective facts used by -ably/-ibly transfer. */
   suffixAdjectiveSource?: SuffixAdjectiveSource;
   suffixImmediateBase?: SuffixAdjectiveSource;
+  suffixNestedBase?: import("./nested-suffix-base-facts").NestedSuffixBase;
   suffixPersonBase?: SuffixAdjectiveSource;
   /** Approved whole-word reminders, frozen separately from suffix targets. */
   suffixSpellingReferences?: SuffixSpellingReference[];
@@ -302,8 +304,9 @@ export function sharedRouteContentKeys(routeId: string, payload: WordDraftPayloa
 export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraftPayload): RouteContentDraft {
   const senseId = payload.skillSenseIds?.[route.microSkillKey];
   const sense = senseId ? payload.senseSet?.senses.find(item => item.id === senseId) : undefined;
-  const parts = payload.canonicalMorphology.parts;
-  const joins = payload.canonicalMorphology.joins;
+  const morphology = route.routeId === "dynamic_affix_word_lab" ? suffixPayloadMorphology(payload, route.microSkillKey) : payload.canonicalMorphology;
+  const parts = morphology.parts;
+  const joins = morphology.joins;
   const content = { ...route.content };
   const selectedFamilyPart = ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(route.microSkillKey) && typeof content.teachingFamilyPartId === "string"
     ? parts.filter(part => Boolean(part) && typeof part === "object" && !Array.isArray(part)
@@ -330,7 +333,7 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
     if (!Array.isArray(content.teachingSplitJoins)) content.teachingSplitJoins = joins;
     content.trueMorphologyParts = parts;
     content.trueMorphologyJoins = joins;
-    content.trueMorphologyTransformations = payload.canonicalMorphology.transformations ?? [];
+    content.trueMorphologyTransformations = morphology.transformations ?? [];
     const suffixes = parts.filter((part): part is Record<string, unknown> => Boolean(part) && typeof part === "object" && !Array.isArray(part))
       .filter((part) => String(part.kind ?? part.role ?? part.type ?? part.partType ?? "") === "suffix");
     if (suffixes.length === 1 || approvedParts) content.suffixVariant = suffixes.length === 1
@@ -387,7 +390,7 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
     if (payload.canonicalMorphology.analysisStatus === "approved"
       && auditCanonicalMorphology({ parts, joins, displayWord: payload.displayWord,
         linkedToFamily: false }).status === "canonical"
-      && payload.canonicalMorphology.wordSum.trim() === generatedWordSum(parts, payload.displayWord)) {
+      && morphology.wordSum.trim() === generatedWordSum(parts, payload.displayWord)) {
       content.trueMorphologyProvenance = {
         source: "approved Teaching Dictionary Overview",
         status: "reviewed",
@@ -418,7 +421,7 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
   return {
     ...route,
     wordMeaning: (sense?.definition ?? payload.definition).trim(),
-    wordSum: payload.canonicalMorphology.wordSum.trim(),
+    wordSum: morphology.wordSum.trim(),
     content,
   };
 }
@@ -532,7 +535,7 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
     if (route.microSkillKey === "D4_MOR_SUFFIXES_AL" && !suffixTeachingPattern({
       skill: route.microSkillKey, word: payload.displayWord,
       partOfSpeech: selectedSense?.partOfSpeech ?? payload.canonicalMorphology.rawPartOfSpeech,
-      parts: payload.canonicalMorphology.parts as import("./canonical-morphology").CanonicalPart[],
+      parts: suffixPayloadMorphology(payload, route.microSkillKey).parts as import("./canonical-morphology").CanonicalPart[],
       ...(typeof route.content.teachingFamilyPartId === "string" ? { teachingFamilyPartId: route.content.teachingFamilyPartId } : {}),
     })) blockers.push("This lesson teaches adjective-forming -al only; -ial and -ual endings are outside its scope, including connector analyses.");
     if ((route.content.trueMorphologyProvenance as { status?: unknown } | null)?.status !== "reviewed") {
@@ -557,7 +560,7 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
         && (part as Record<string, unknown>).kind === "suffix") as Record<string, unknown>[];
       const targetPattern = suffixTeachingPattern({ skill: route.microSkillKey, word: payload.displayWord,
         partOfSpeech: selectedSense?.partOfSpeech ?? payload.canonicalMorphology.rawPartOfSpeech,
-        parts: payload.canonicalMorphology.parts as import("./canonical-morphology").CanonicalPart[],
+        parts: suffixPayloadMorphology(payload, route.microSkillKey).parts as import("./canonical-morphology").CanonicalPart[],
         adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource),
         ...(typeof route.content.teachingFamilyPartId === "string" ? { teachingFamilyPartId: route.content.teachingFamilyPartId } : {}) });
       if (route.content.targetSuffix ? !targetPattern?.targetSuffix || JSON.stringify(route.content.targetSuffix) !== JSON.stringify(targetPattern.targetSuffix)

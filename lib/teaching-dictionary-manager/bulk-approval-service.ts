@@ -1,3 +1,4 @@
+import { loadNestedSuffixBases, nestedSuffixKey } from "./nested-suffix-base";
 import { mergeSuffixAuthorityInputs } from "@/lib/adle/word-skill-relationships/suffix-skill-merge";
 import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
 import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
@@ -167,6 +168,9 @@ export async function saveBulkSkillApprovalsAsActor(input: {
       })), { ignoreDuplicates: true, onConflict: "environment_key,micro_skill_key,canonical_word_id,request_id" });
       if (saved.error) return failed("Could not save the lesson selection. Please retry.");
     }
+    const nested = await loadNestedSuffixBases(db, input.microSkillKey, (senseAnalyses.data ?? []).flatMap(a =>
+      (senseFamilyLinks.data ?? []).filter(l => l.canonical_word_id === a.canonical_word_id && l.sense_id === a.sense_id && l.sense_morphology_id === a.id && l.relationship_kind === "derived").map(l => ({
+        wordId: a.canonical_word_id, displayWord: byId.get(a.canonical_word_id)!.display_word, senseId: a.sense_id, parts: a.morphology_parts as import("./canonical-morphology").CanonicalPart[], joins: a.morphology_joins as unknown[], familyKey: l.family_key, componentPartId: l.component_part_id }))));
     const blocked = applyWordIds.flatMap(id => {
       const word = byId.get(id)!;
       const selected = morphologyByWord.get(id);
@@ -179,6 +183,7 @@ export async function saveBulkSkillApprovalsAsActor(input: {
         senseAnalyses: (senseAnalyses.data ?? []) as CandidateAnalysisRow[],
         senseLinks: (senseFamilyLinks.data ?? []) as CandidateLinkRow[] });
       const candidateInput = {
+        suffixNestedBase: nested.get(nestedSuffixKey({ wordId: id, senseId: senseIds[id] })),
         wordId: id, displayWord: word.display_word, skillKey: input.microSkillKey,
         senseId: senseIds[id], senseSet: byWord.get(id) ?? null,
         morphology: facts.morphology, familyLinks: facts.familyLinks,

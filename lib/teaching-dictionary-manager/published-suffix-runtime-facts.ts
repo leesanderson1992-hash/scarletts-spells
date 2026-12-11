@@ -1,3 +1,5 @@
+import { suffixPayloadMorphology } from "./nested-suffix-base-facts";
+import { validNestedSuffixPayloads } from "./nested-suffix-base";
 import { suffixPersonBaseMeaning } from "./suffix-person-base-facts";
 import { canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
 import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
@@ -34,7 +36,8 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
   const senseId = payload.skillSenseIds?.[skill];
   const sense = payload.senseSet?.senses.find(s => s.id === senseId);
   const pronunciation = payload.senseSet?.pronunciations.find(p => p.id === sense?.pronunciationId);
-  const morphology = payload.canonicalMorphology;
+  let morphology: WordDraftPayload["canonicalMorphology"];
+  try { morphology = suffixPayloadMorphology(payload, skill); } catch { return null; }
   if (!route || !sense || sense.partOfSpeech === "root" || !pronunciation || !sense.dictationSentence ||
     !morphology || !Array.isArray(morphology.parts) || !Array.isArray(morphology.joins) ||
     morphology.transformations !== undefined && !Array.isArray(morphology.transformations) ||
@@ -95,6 +98,7 @@ export async function loadPublishedSuffixRuntimeFacts(db: SupabaseClient, skill:
   const environment = ingReviewEnvironment();
   if (!environment) throw new Error("Suffix facts require a verified Dictionary environment.");
   const payloads = await loadPublishedPrefixPayloads(db, skill, members, "dynamic_affix_word_lab");
+  const valid = await validNestedSuffixPayloads(db, skill, [...payloads.values()]);
   const ids = [...payloads.keys()];
   if (!ids.length) return result;
   const [bindings, associations, vetoes] = await Promise.all([
@@ -108,6 +112,7 @@ export async function loadPublishedSuffixRuntimeFacts(db: SupabaseClient, skill:
   const approved = new Set(associations.filter(a => a.microSkillKey === skill &&
     a.relationshipRole === "demonstrates" && a.rowStatus === "active").map(a => a.canonicalWordId));
   for (const [id, payload] of payloads) {
+    if (!valid.has(payload)) continue;
     if (!approved.has(id) || vetoes.has(canonicalPairKey(id, skill))) continue;
     if (!hasPublishedSuffixSenseBinding(payload, skill,
       bindings.data.filter(binding => binding.canonical_word_id === id))) continue;

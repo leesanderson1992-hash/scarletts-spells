@@ -1,3 +1,4 @@
+import { validNestedSuffixPayloads } from "@/lib/teaching-dictionary-manager/nested-suffix-base";
 import { suffixTargetParts } from "./suffix-target";
 import { loadSuffixResolverTargets } from "./suffix-resolver-targets";
 import { buildSuffixCurriculumIntroduction } from "./suffix-introduction-builder";
@@ -332,6 +333,11 @@ async function loadDynamicSuffixProfilesCore(
   ]);
   if (profileError || itemError || skillError) throw new Error(`loadDynamicSuffixProfiles: ${profileError?.message ?? itemError?.message ?? skillError?.message}`);
   const profileRows = records<ProfileRow>(rawProfiles);
+  for (const skill of new Set((options.candidateMembers ?? []).filter(c => c.dictionary?.suffixNestedBase).map(c => c.microSkillKey))) {
+    const payloads = (options.candidateMembers ?? []).filter(c => c.microSkillKey === skill && c.dictionary).map(c => c.dictionary!);
+    const valid = await validNestedSuffixPayloads(client, skill, payloads);
+    if (payloads.some(p => !valid.has(p))) throw new Error("Refresh the nested suffix snapshot from its published complete base.");
+  }
   const candidateParts = new Map((options.candidateMembers ?? []).map(candidate =>
     [`${candidate.microSkillKey}:${candidate.canonicalWordId}`, candidate.content]));
   for (const candidate of options.candidateMembers ?? []) {

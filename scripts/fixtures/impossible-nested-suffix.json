@@ -1,0 +1,240 @@
+{
+  "displayWord": "impossible",
+  "senseSet": {
+    "senses": [
+      {
+        "id": "review",
+        "definition": "Not able to happen or be done.",
+        "partOfSpeech": "adjective",
+        "pronunciationId": "legacy-pronunciation",
+        "dictationSentence": "It is impossible for a person to breathe underwater without help.",
+        "dictationTargetTokenIndex": 2
+      }
+    ],
+    "pronunciations": [
+      {
+        "id": "legacy-pronunciation",
+        "ipa": "/ɪmˈpɒs.ə.bəl/",
+        "stressPattern": "unstressed-primary-unstressed-unstressed",
+        "spokenSyllableCount": 4
+      }
+    ]
+  },
+  "definition": "Not able to happen or be done.",
+  "suffixNestedBase": {
+    "version": 1,
+    "parentPartId": "base",
+    "parentFamilyKey": "possible_adjective_legacy_sense_e1208a26_fb47_5c50_8fee_30e78313b0d5_base_family",
+    "baseWordId": "e1208a26-fb47-5c50-8fee-30e78313b0d5",
+    "baseSenseId": "legacy-sense:e1208a26-fb47-5c50-8fee-30e78313b0d5",
+    "displayWord": "possible",
+    "meaning": "able to happen",
+    "contentVersionId": "7caf86be-f75b-4bd5-a761-20b2e3eb9050",
+    "parts": [
+      {
+        "id": "part_1",
+        "kind": "root",
+        "gloss": "be able",
+        "sourceText": "poss",
+        "surfaceText": "poss",
+        "displayRange": {
+          "end": 4,
+          "start": 0
+        }
+      },
+      {
+        "id": "suffix",
+        "kind": "suffix",
+        "gloss": "able to be",
+        "sourceText": "ible",
+        "surfaceText": "ible",
+        "displayRange": {
+          "end": 8,
+          "start": 4
+        }
+      }
+    ],
+    "joins": [
+      {
+        "joinType": "none",
+        "afterPartId": "part_1",
+        "beforePartId": "suffix"
+      }
+    ],
+    "transformations": [],
+    "teachingPartId": "part_1"
+  },
+  "writtenSyllableBreakdown": "im·pos·si·ble",
+  "dictationSentence": "It is impossible for a person to breathe underwater without help.",
+  "dictationTargetTokenIndex": 2,
+  "ageBand": "middle_primary",
+  "frequencyBand": "high",
+  "complexityBand": "medium",
+  "metadata": {
+    "syllables": "4",
+    "phoneme_hint": "/ɪmˈpɒs.ə.bəl/",
+    "grapheme_notes": "",
+    "stress_pattern": "unstressed-primary-unstressed-unstressed",
+    "morphemes": "im + possible → impossible",
+    "morphology_notes": "MorphoLex-en exact evidence: [impossible; POS=JJ; Nmorph=2; PRS=1,1,0; segmentation=<im<{(possible)}] Selection note: Exact MorphoLex row used.",
+    "irregularity_notes": "negative prefix im",
+    "has_schwa": true
+  },
+  "canonicalMorphology": {
+    "rawSegmentation": "",
+    "rawPartOfSpeech": "adjective",
+    "parts": [
+      {
+        "id": "prefix",
+        "kind": "prefix",
+        "gloss": "not",
+        "sourceText": "im",
+        "surfaceText": "im",
+        "displayRange": {
+          "end": 2,
+          "start": 0
+        }
+      },
+      {
+        "id": "base",
+        "kind": "base",
+        "gloss": "able to happen",
+        "sourceText": "possible",
+        "surfaceText": "possible",
+        "displayRange": {
+          "end": 10,
+          "start": 2
+        }
+      }
+    ],
+    "featureKeys": [],
+    "joins": [
+      {
+        "joinType": "none",
+        "afterPartId": "prefix",
+        "beforePartId": "base"
+      }
+    ],
+    "transformationNotes": "",
+    "wordSum": "im + possible → impossible",
+    "analysisStatus": "approved",
+    "reviewNotes": "",
+    "transformations": []
+  },
+  "provenance": {
+    "sourceCategory": "internal_reviewed_seed",
+    "sourceName": "Domain 4 seed expansion artifact",
+    "sourceUrl": "docs/implementation/seed-data/domain4-seed-expansion/micro-skills.json",
+    "sourceLicence": "",
+    "sourceUseNote": "Repo-owned D4 seed artifact for existing micro-skill keys, starter word banks, and seed teaching points; candidate metadata only.",
+    "confidence": "medium"
+  },
+  "skillKeys": [
+    "D4_MOR_SUFFIXES_ABLE_IBLE"
+  ],
+  "skillSenseIds": {
+    "D4_MOR_SUFFIXES_ABLE_IBLE": "review"
+  },
+  "routeContents": [
+    {
+      "routeId": "dynamic_affix_word_lab",
+      "routeVersion": "v3",
+      "microSkillKey": "D4_MOR_SUFFIXES_ABLE_IBLE",
+      "wordMeaning": "Not able to happen or be done.",
+      "wordSum": "im + poss + ible → impossible",
+      "content": {
+        "meaningBinKey": "can_be",
+        "expectedProfileId": "7bc85014-7a54-4a4b-b0b9-3755d089d87d",
+        "expectedSourceRowHash": "adec33875f24457a29804a154c37d7a7eaa5f60137bfa5978a66bb68a00b7b17",
+        "teachingFamilyPartId": "base__part_1",
+        "teachingSplitParts": [
+          {
+            "id": "teaching-base",
+            "kind": "root",
+            "gloss": "be able",
+            "sourceText": "poss",
+            "surfaceText": "imposs",
+            "displayRange": {
+              "start": 0,
+              "end": 6
+            }
+          },
+          {
+            "id": "teaching-ending",
+            "kind": "suffix",
+            "gloss": "able to be",
+            "sourceText": "ible",
+            "surfaceText": "ible",
+            "displayRange": {
+              "start": 6,
+              "end": 10
+            }
+          }
+        ],
+        "teachingSplitJoins": [
+          {
+            "afterPartId": "teaching-base",
+            "beforePartId": "teaching-ending",
+            "joinType": "none"
+          }
+        ],
+        "trueMorphologyParts": [
+          {
+            "id": "prefix",
+            "kind": "prefix",
+            "gloss": "not",
+            "sourceText": "im",
+            "surfaceText": "im",
+            "displayRange": {
+              "end": 2,
+              "start": 0
+            }
+          },
+          {
+            "id": "base__part_1",
+            "kind": "root",
+            "gloss": "be able",
+            "sourceText": "poss",
+            "surfaceText": "poss",
+            "displayRange": {
+              "start": 2,
+              "end": 6
+            }
+          },
+          {
+            "id": "base__suffix",
+            "kind": "suffix",
+            "gloss": "able to be",
+            "sourceText": "ible",
+            "surfaceText": "ible",
+            "displayRange": {
+              "start": 6,
+              "end": 10
+            }
+          }
+        ],
+        "trueMorphologyJoins": [
+          {
+            "joinType": "none",
+            "afterPartId": "prefix",
+            "beforePartId": "base__part_1"
+          },
+          {
+            "joinType": "none",
+            "afterPartId": "base__part_1",
+            "beforePartId": "base__suffix"
+          }
+        ],
+        "trueMorphologyTransformations": [],
+        "suffixVariant": "ible",
+        "semanticBaseText": "poss",
+        "semanticBaseKind": "root",
+        "baseMeaning": "be able",
+        "trueMorphologyProvenance": {
+          "source": "approved Teaching Dictionary Overview",
+          "status": "reviewed"
+        }
+      }
+    }
+  ]
+}

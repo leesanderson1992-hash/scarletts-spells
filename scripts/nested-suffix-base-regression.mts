@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import fixture from './fixtures/impossible-nested-suffix.json';
+import { suffixPayloadMorphology, sameNestedSuffixBaseFacts } from '../lib/teaching-dictionary-manager/nested-suffix-base-facts';
+import { routeWithSharedFacts, routeBlockers, type WordDraftPayload } from '../lib/teaching-dictionary-manager/contracts';
+import { evaluateLessonCandidate } from '../lib/teaching-dictionary-manager/lesson-candidate';
+import { projectPublishedSuffixFacts } from '../lib/teaching-dictionary-manager/published-suffix-runtime-facts';
+const skill='D4_MOR_SUFFIXES_ABLE_IBLE', payload=structuredClone(fixture) as WordDraftPayload;
+const original=structuredClone(payload), morphology=suffixPayloadMorphology(payload,skill);
+assert.deepEqual(morphology.parts.map(p=>(p as {sourceText:string}).sourceText),['im','poss','ible']);
+assert.deepEqual(morphology.parts.map(p=>(p as {displayRange:unknown}).displayRange),[{end:2,start:0},{start:2,end:6},{start:6,end:10}]);
+assert.equal(morphology.wordSum,'im + poss + ible → impossible');
+assert.deepEqual(payload,original,'Projection cannot rewrite the shared Dictionary');
+const prefix=routeWithSharedFacts({routeId:'dynamic_prefix_word_lab',routeVersion:'v3',microSkillKey:'D4_MOR_PREFIXES_IN_IM_IL_IR',wordMeaning:'',wordSum:'',content:{}},payload);
+assert.equal(prefix.wordSum,'im + possible → impossible');assert.equal(prefix.content.baseWord,'possible');
+assert.deepEqual((prefix.content.teachingSplitParts as {sourceText:string}[]).map(p=>p.sourceText),['im','possible']);
+assert.deepEqual(routeBlockers(payload.routeContents[0],payload),[]);
+const projected=projectPublishedSuffixFacts(payload,skill);assert(projected);
+assert.equal(projected.sense.dictationSentence,payload.dictationSentence);assert.equal(projected.sense.meaning,payload.definition);
+const candidate=evaluateLessonCandidate({wordId:'parent',displayWord:payload.displayWord,skillKey:skill,senseId:'review',senseSet:payload.senseSet!,morphology:{...payload.canonicalMorphology,reviewStatus:'approved_for_first_exposure'},familyLinks:[{sense_id:'review',family_key:payload.suffixNestedBase!.parentFamilyKey,component_part_id:'base',relationship_kind:'derived'}],suffixNestedBase:payload.suffixNestedBase});
+assert.equal(candidate.status,'ready',JSON.stringify(candidate));
+assert(sameNestedSuffixBaseFacts(payload.suffixNestedBase,{...payload.suffixNestedBase!,contentVersionId:'new-version-same-facts'}));
+assert(!sameNestedSuffixBaseFacts(payload.suffixNestedBase,{...payload.suffixNestedBase!,meaning:'Different teaching meaning'}));
+for(const alter of [(p:WordDraftPayload)=>{p.suffixNestedBase!.parts[0].surfaceText='pos';},(p:WordDraftPayload)=>{p.suffixNestedBase!.teachingPartId='missing';},(p:WordDraftPayload)=>{p.suffixNestedBase!.parts[1].sourceText='ly';},(p:WordDraftPayload)=>{p.suffixNestedBase!.joins=[];},(p:WordDraftPayload)=>{p.canonicalMorphology.transformations=[{type:'base_spelling_change',sourcePartId:'base',sourceText:'possible',surfaceText:'possible',explanation:'Outer base must remain complete.'}];}]){const changed=structuredClone(payload);alter(changed);assert.throws(()=>suffixPayloadMorphology(changed,skill));assert.equal(projectPublishedSuffixFacts(changed,skill),null);}
+console.log('PASS: published nested suffix projection, family eligibility, prefix preservation, immutable sources and malformed snapshot rejection.');

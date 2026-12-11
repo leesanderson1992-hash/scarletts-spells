@@ -1,3 +1,5 @@
+import { loadNestedSuffixBases, nestedSuffixKey } from "./nested-suffix-base";
+import { suffixLessonMorphology, nestedSuffixPartId, sameNestedSuffixBaseFacts } from "./nested-suffix-base-facts";
 import { MENT_SKILL, MENT_PARTS_MEANING, mentExplanation } from "./ment-lesson-facts";
 import { loadMentLessonChoices } from "./ment-lesson-choices";
 import { loadReadyLessonPublication } from "./ready-lesson-publication";
@@ -70,16 +72,20 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   if (profile.error || memberships.error || existing.error || word.error || metadata.error) throw new Error("Could not load the current suffix profile and dictionary facts.");
   if (memberships.data.length !== 1) throw new Error("Review the teaching family for this meaning.");
   const bins = profile.data.meaning_bins as { id: string }[];
-  let suffixPart = analysis.parts.at(-1);
+  const nestedInput = { wordId, displayWord: bundle.displayWord, senseId, parts: analysis.parts, joins: analysis.joins, familyKey: analysis.familyKey, componentPartId: memberships.data[0].component_part_id };
+  const nested = (await loadNestedSuffixBases(db, skill, [nestedInput])).get(nestedSuffixKey(nestedInput));
+  const lessonMorphology = suffixLessonMorphology(bundle.displayWord, { parts: analysis.parts, joins: analysis.joins, transformations: analysis.transformations, wordSum: analysis.wordSum }, nested, skill);
+  const lessonParts = lessonMorphology.parts;
+  let suffixPart = lessonParts.at(-1);
   let suffix = suffixPart?.sourceText.toLowerCase();
   const mapping = getSharedAffixProfileMapping(skill);
   const sionWithIon = skill === "D4_MOR_SUFFIXES_SION" && suffix === "ion" && bundle.displayWord.endsWith("sion");
   const pattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(skill)
-    ? suffixTeachingPattern({ skill, word: bundle.displayWord, partOfSpeech: sense.partOfSpeech, parts: analysis.parts,
+    ? suffixTeachingPattern({ skill, word: bundle.displayWord, partOfSpeech: sense.partOfSpeech, parts: lessonParts,
       ...(skill === "D4_MOR_SUFFIXES_AL" ? { teachingFamilyPartId: memberships.data[0].component_part_id } : {}) }) : undefined;
   if (pattern?.targetSuffix && !(await loadSuffixResolverTargets(db,[{id:wordId,spelling:bundle.displayWord}],[skill])).has(canonicalPairKey(wordId,skill)))
     throw new Error("Approve an exact resolver mapping for this word and micro-skill. Its later suffix makes it target-only; it cannot be a filler.");
-  if (pattern?.targetSuffix) { suffixPart = analysis.parts.find(p => p.id === pattern.targetSuffix!.partId); suffix = suffixPart?.sourceText.toLowerCase(); }
+  if (pattern?.targetSuffix) { suffixPart = lessonParts.find(p => p.id === pattern.targetSuffix!.partId); suffix = suffixPart?.sourceText.toLowerCase(); }
   if (pattern === null || suffixPart?.kind !== "suffix" || !suffix || (!pattern && !mapping?.forms.includes(suffix) && !sionWithIon))
     throw new Error("Check the approved part for the suffix taught in this lesson. Words with a later suffix require an approved resolver mapping and cannot be fillers.");
   const meaningBin = skill === FUL_LESS_SKILL
@@ -89,6 +95,7 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const parts = inheritFamilyPartMeanings(analysis.parts, memberships.data);
   const payload: WordDraftPayload = {
     displayWord: bundle.displayWord, senseSet: bundle.senseSet, definition: sense.definition,
+    ...(nested ? { suffixNestedBase: nested } : {}),
     writtenSyllableBreakdown: metadata.data?.written_syllable_breakdown ?? "",
     dictationSentence: sense.dictationSentence, dictationTargetTokenIndex: sense.dictationTargetTokenIndex!,
     ageBand: facts.age_band, frequencyBand: facts.frequency_band, complexityBand: facts.complexity_band,
@@ -103,7 +110,7 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
       sourceUseNote: word.data.source_use_note ?? "", confidence: word.data.confidence as WordDraftPayload["provenance"]["confidence"] },
     skillKeys: [skill], skillSenseIds: { [skill]: senseId }, routeContents: [],
   };
-  const targetParts = pattern?.targetSuffix ? parts.slice(0, parts.findIndex(p => p.id === pattern.targetSuffix!.partId) + 1) : parts;
+  const targetParts = pattern?.targetSuffix ? lessonParts.slice(0, lessonParts.findIndex(p => p.id === pattern.targetSuffix!.partId) + 1) : lessonParts;
   const targetWord = pattern?.targetSuffix ? bundle.displayWord.slice(0, pattern.targetSuffix.end) : bundle.displayWord;
   // Named spelling reminders belong to the approved teaching pages, not to
   // the publication requirements of each independently reviewed exercise word.
@@ -137,7 +144,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
     wordMeaning: "", wordSum: "", content: { meaningBinKey: meaningBin.id, expectedProfileId: profile.data.id,
       ...(skill === MENT_SKILL ? { partsMeaningPresentation: MENT_PARTS_MEANING, partsMeaningSenseId: senseId, partsMeaningExplanation: explanation } : {}),
       expectedSourceRowHash: profile.data.source_row_hash,
-      ...(skill === "D4_MOR_SUFFIXES_AL" || skill === ABLE_IBLE_SKILL && parts.filter(p => p.kind === "base" || p.kind === "root").length > 1
+      ...(nested ? { teachingFamilyPartId: nestedSuffixPartId(nested) } : {}),
+      ...(!nested && (skill === "D4_MOR_SUFFIXES_AL" || skill === ABLE_IBLE_SKILL && parts.filter(p => p.kind === "base" || p.kind === "root").length > 1)
         ? { teachingFamilyPartId: memberships.data[0].component_part_id } : {}) } }, payload);
   payload.routeContents = [route];
   const issues = [...publicationBlockers(payload, bundle.displayWord.toLowerCase()), ...routeBlockers(route, payload)];
@@ -150,6 +158,7 @@ export function sameSuffixLessonFacts(wordId: string, skill: string, incoming: W
   const senseId = incoming.skillSenseIds?.[skill];
   const route = (p: WordDraftPayload) => p.routeContents.find(r => r.routeId === ABLE_IBLE_ROUTE && r.microSkillKey === skill);
   return Boolean(senseId && published.skillSenseIds?.[skill] === senseId &&
+    sameNestedSuffixBaseFacts(incoming.suffixNestedBase, published.suffixNestedBase) &&
     fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, incoming), senseId)) ===
       fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, published), senseId)) &&
     route(incoming)?.content.meaningBinKey === route(published)?.content.meaningBinKey &&

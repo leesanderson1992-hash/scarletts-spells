@@ -1,3 +1,4 @@
+import { loadNestedSuffixBases, nestedSuffixKey, type NestedSuffixInput } from "./nested-suffix-base";
 import { currentFamilyMeaningReview } from "./family-meaning-review";
 import { suffixSkillReadKeys } from "@/lib/adle/morphology/suffix-curriculum";
 import "server-only";
@@ -298,6 +299,11 @@ async function loadRouteWordCandidates<T extends Omit<Candidate, "status">>(
         publishedWeakVowelWordBlockers(row, lesson.microSkillKey as WeakVowelMicroSkill));
     }
   }
+  const nestedInputs: NestedSuffixInput[] = lesson.microSkillKey === "D4_MOR_SUFFIXES_ABLE_IBLE" ? dictionary.flatMap(row =>
+    (overview?.senseAnalysesByWord.get(row.id) ?? []).flatMap(a =>
+      (overview?.senseLinksByWord.get(row.id) ?? []).filter(l => l.sense_id === a.sense_id && l.sense_morphology_id === a.id && l.relationship_kind === "derived").map(l => ({
+        wordId: row.id, displayWord: row.display_word, senseId: a.sense_id, parts: a.morphology_parts as import("./canonical-morphology").CanonicalPart[], joins: a.morphology_joins as unknown[], familyKey: l.family_key, componentPartId: l.component_part_id })))) : [];
+  const nested = await loadNestedSuffixBases(client, lesson.microSkillKey, nestedInputs);
   return dictionary.map((row) => {
     const senseSet = overview?.sensesByWord.get(row.id) ?? null;
     const bindings = overview?.bindingByWord.get(row.id) ?? [];
@@ -349,6 +355,7 @@ async function loadRouteWordCandidates<T extends Omit<Candidate, "status">>(
           changes: overview.familyMeaningChanges, membershipHistory: overview.familyMembershipHistory }),
         selectedSenseDefinition: senseSet?.senses.find(sense => sense.id === selectedSenseId)?.definition ?? null,
         overviewCandidate: evaluateLessonCandidate({
+        suffixNestedBase: selectedSenseId ? nested.get(nestedSuffixKey({ wordId: row.id, senseId: selectedSenseId })) : undefined,
         wordId: row.id, displayWord: row.display_word, skillKey: lesson.microSkillKey,
         senseId: selectedSenseId ?? undefined, senseSet,
         morphology: facts?.morphology ?? null,

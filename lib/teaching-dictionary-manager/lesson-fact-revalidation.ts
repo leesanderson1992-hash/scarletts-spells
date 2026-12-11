@@ -67,6 +67,7 @@ export function revalidateLessonFacts(input: {
   const senseId = input.selectedSenseId ?? (bundle?.senseSet.senses.length === 1 ? bundle.senseSet.senses[0].id : undefined);
   const analysis = bundle?.analyses.find(a => a.senseId === senseId);
   const decision = evaluateLessonCandidate({ wordId: bundle?.wordId ?? "", displayWord: bundle?.displayWord ?? "",
+    suffixNestedBase: published?.suffixNestedBase,
     skillKey: skill, senseId, senseSet: bundle?.senseSet ?? null,
     morphology: analysis ? { parts: analysis.parts, joins: analysis.joins, transformations: analysis.transformations,
       wordSum: analysis.wordSum, analysisStatus: "approved", reviewStatus: "approved_for_first_exposure" } : null,
