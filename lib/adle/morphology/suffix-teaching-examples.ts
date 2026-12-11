@@ -156,7 +156,7 @@ export const SUFFIX_TEACHING_EXAMPLES: Readonly<Record<string, readonly SuffixIn
   "D4_MOR_SUFFIXES_LY_ALLY": [
     {"source":"approved_lesson_example","affix":"ly","base":"quick","word":"quickly","meaning":"in a quick way","wordSum":"quick + ly → quickly","teachingNote":"In a quick way."},
     {"source":"approved_lesson_example","affix":"ly","base":"gentle","word":"gently","meaning":"In a kind, calm or soft way.","wordSum":"gentle + ly → gently","teachingNote":"In a gentle way."},
-    {"source":"approved_lesson_example","affix":"ly","base":"care","word":"carefully","meaning":"In a way that avoids mistakes, accidents or harm.","wordSum":"care + ly → carefully","teachingNote":"In a careful way."},
+    {"source":"approved_lesson_example","affix":"ly","base":"careful","word":"carefully","meaning":"In a way that avoids mistakes, accidents or harm.","wordSum":"careful + ly → carefully","teachingNote":"In a careful way."},
     {"source":"approved_lesson_example","affix":"ally","base":"automatic","word":"automatically","meaning":"By itself, without someone doing each step.","wordSum":"automatic + ally → automatically","teachingNote":"In an automatic way."},
     {"source":"approved_lesson_example","affix":"ly","base":"slow","word":"slowly","meaning":"Without much speed.","wordSum":"slow + ly → slowly"},
     {"source":"approved_lesson_example","affix":"ly","base":"happy","word":"happily","meaning":"In a cheerful, pleased way.","wordSum":"happy + ly → happily"},

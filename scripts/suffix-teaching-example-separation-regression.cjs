@@ -25,6 +25,15 @@ for (const skill of SUFFIX_CURRICULUM) {
     assert.deepEqual(intro.ruleGroups[0].examples.map(e => e.base), ['observation','hesitation']);
     assert.deepEqual(intro.ruleGroups[1].examples.map(e => e.base), ['confidential','residential']);
   }
+  if (skill.key.endsWith('_LY_ALLY')) {
+    const examples = [...intro.examples, ...intro.ruleExamples, ...intro.ruleGroups.flatMap(group => group.examples)]
+      .filter(example => example.word === 'carefully');
+    assert(examples.length);
+    for (const example of examples) {
+      assert.equal(example.base, 'careful', 'Use the complete adjective before adding -ly');
+      assert.equal(example.wordSum, 'careful + ly → carefully');
+    }
+  }
   if (skill.key.endsWith('_OUS_IOUS_EOUS')) assert(intro.ruleGroups[4].afterParagraphs.some(p => p.includes('curious and gorgeous')));
   assert(SUFFIX_TEACHING_EXAMPLES[skill.key].length);
 }
