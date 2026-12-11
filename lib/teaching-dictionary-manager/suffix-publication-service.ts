@@ -1,4 +1,5 @@
 import "server-only";
+import { loadLessonReadiness } from "./lesson-preflight";
 import { connectReviewedSuffixLessonSenses } from "./suffix-lesson-sense-connection";
 import type { WordDraftPayload } from "./contracts";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -12,13 +13,15 @@ import {
   compileDynamicAffixWordLabPayload,
 } from "@/lib/adle/morphology/affix-word-lab";
 
-type Scope = {
+export type SuffixPublicationScope = {
   actor: string;
   skill: string;
   environment: "staging" | "production";
 };
 export type SuffixPublicationProgress = {
-  phase: "verifying" | "completed";
+  phase: "publishing" | "verifying" | "completed";
+  completedWords?: number;
+  totalWords?: number;
   fingerprint: string;
   launchId: string;
 };
@@ -30,7 +33,7 @@ type Receipt = {
 };
 const receiptColumns =
   "id,preflight_fingerprint,published_profile_id,compiler_witnesses,environment_key";
-function receipts(db: SupabaseClient, scope: Scope) {
+function receipts(db: SupabaseClient, scope: SuffixPublicationScope) {
   return db
     .from("teaching_dictionary_lesson_launches")
     .select(receiptColumns)
@@ -40,7 +43,7 @@ function receipts(db: SupabaseClient, scope: Scope) {
 }
 async function currentReceipt(
   db: SupabaseClient,
-  scope: Scope,
+  scope: SuffixPublicationScope,
   fingerprint?: string,
   launchId?: string,
 ): Promise<Receipt | null> {
@@ -83,7 +86,7 @@ async function currentReceipt(
 }
 async function progress(
   db: SupabaseClient,
-  scope: Scope,
+  scope: SuffixPublicationScope,
   receipt: Receipt,
 ): Promise<SuffixPublicationProgress> {
   const saved = await db
@@ -106,7 +109,7 @@ async function progress(
 }
 async function trackPendingPublication(
   db: SupabaseClient,
-  scope: Scope,
+  scope: SuffixPublicationScope,
   id: string,
 ) {
   const saved = await db
@@ -127,7 +130,7 @@ async function trackPendingPublication(
       "Publication saved. Resume to recover its verification progress.",
     );
 }
-export async function readSuffixPublication(db: SupabaseClient, scope: Scope) {
+export async function readLegacySuffixPublication(db: SupabaseClient, scope: SuffixPublicationScope) {
   // Historical releases were already verified by their original publisher.
   // Only a tracked unfinished publication should offer Resume verification.
   const job = await db
@@ -147,20 +150,25 @@ export async function readSuffixPublication(db: SupabaseClient, scope: Scope) {
   return receipt ? progress(db, scope, receipt) : null;
 }
 /** The atomic launch row is the durable receipt, even if the HTTP response is lost. */
-export async function commitSuffixPublication(
+export async function commitSuffixBatch(
   db: SupabaseClient,
-  scope: Scope,
+  scope: SuffixPublicationScope,
   fingerprint: string,
+  candidateVersionIds?: string[],
+  planId?: string,
 ) {
   const prior = await currentReceipt(db, scope, fingerprint);
   if (prior) {
     await trackPendingPublication(db, scope, prior.id);
     return progress(db, scope, prior);
   }
-  const { lesson } = await loadReadyLessonPublication(db, {
-    routeId: ABLE_IBLE_ROUTE,
-    microSkillKey: scope.skill,
-  });
+  const origin = planId ? await (await import("./suffix-publication-plan")).suffixPublicationOrigin(db, scope, planId) : undefined;
+  const readinessScope = { routeId: ABLE_IBLE_ROUTE, microSkillKey: scope.skill, suffixPublicationOrigin: origin };
+  const lesson = candidateVersionIds
+    ? (await loadLessonReadiness({ ...readinessScope, candidateVersionIds }))[0]
+    : (await loadReadyLessonPublication(db, readinessScope)).lesson;
+  if (!lesson || lesson.reviewedCandidateIds.length > 30)
+    throw new Error("Publish this lesson through the resumable publishing controls.");
   if (
     lesson.status !== "ready_to_launch" ||
     !lesson.compilerReady ||
@@ -188,11 +196,11 @@ export async function commitSuffixPublication(
       )
     : null;
   const saved = await db.rpc(
-    canonical
+    planId ? "launch_teaching_dictionary_suffix_plan_batch" : canonical
       ? "launch_teaching_dictionary_canonical_suffix_v1"
       : "launch_teaching_dictionary_lesson_v2",
     {
-      ...(canonical
+      ...(planId ? { p_plan: planId, p_environment: scope.environment, p_canonical: Boolean(canonical) } : canonical
         ? { p_environment: scope.environment }
         : { p_route_id: ABLE_IBLE_ROUTE }),
       p_micro_skill_key: scope.skill,
@@ -218,9 +226,9 @@ export async function commitSuffixPublication(
     launchId: String(saved.data),
   } satisfies SuffixPublicationProgress;
 }
-export async function verifySuffixPublication(
+export async function verifySuffixBatch(
   db: SupabaseClient,
-  scope: Scope,
+  scope: SuffixPublicationScope,
   fingerprint: string,
 ) {
   const receipt = await currentReceipt(db, scope, fingerprint);
@@ -301,3 +309,5 @@ export async function verifySuffixPublication(
     );
   return { ...prior, phase: "completed" } satisfies SuffixPublicationProgress;
 }
+
+export { commitSuffixPublication, verifySuffixPublication, readSuffixPublication } from "./suffix-publication-plan";

@@ -8,6 +8,7 @@ import {
   verifySuffixPublication,
   readSuffixPublication,
 } from "@/lib/teaching-dictionary-manager/suffix-publication-service";
+import { cancelSuffixPublication } from "@/lib/teaching-dictionary-manager/suffix-publication-plan";
 import { revalidateTag } from "next/cache";
 import { TEACHING_DICTIONARY_EVIDENCE_TAG } from "@/lib/teaching-dictionary-manager/evidence-authority";
 export const dynamic = "force-dynamic";
@@ -50,10 +51,14 @@ async function handle(request: Request, write: boolean) {
     if (
       typeof body.fingerprint !== "string" ||
       !/^[a-f0-9]{64}$/.test(body.fingerprint) ||
-      !["publish", "verify"].includes(body.action)
+      !["publish", "verify", "cancel"].includes(body.action)
     )
       return json({ error: "Open a current publication preview." }, 400);
     phase = body.action;
+    if (body.action === "cancel") {
+      await cancelSuffixPublication(db, scope, body.fingerprint);
+      return json({ cancelled: true });
+    }
     const progress =
       body.action === "publish"
         ? await commitSuffixPublication(db, scope, body.fingerprint)

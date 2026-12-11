@@ -6,6 +6,8 @@ const endpoint = "/api/admin/teaching-dictionary/suffix-publish";
 type Saved = {
   fingerprint: string;
   phase: "publishing" | "verifying" | "completed";
+  completedWords?: number;
+  totalWords?: number;
 };
 export function SuffixPublishPanel({
   skill,
@@ -22,6 +24,7 @@ export function SuffixPublishPanel({
     [running, setRunning] = useState(false),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
+  const generation = useRef(0);
   const busy = useRef(false),
     mounted = useRef(true);
   const key = "dictionary-suffix-publication:" + skill;
@@ -36,6 +39,7 @@ export function SuffixPublishPanel({
   useEffect(() => {
     mounted.current = true;
     const controller = new AbortController();
+    const recoveryGeneration = generation.current;
     let local: Saved | null = null;
     try {
       const data = JSON.parse(localStorage.getItem(key) || "null");
@@ -53,7 +57,8 @@ export function SuffixPublishPanel({
           setLoading(false);
         }
       });
-    } else {
+    }
+    {
       fetch(endpoint + "?" + new URLSearchParams({ skill }), {
         signal: controller.signal,
       })
@@ -63,7 +68,7 @@ export function SuffixPublishPanel({
           return data.progress as SuffixPublicationProgress | null;
         })
         .then((progress) => {
-          if (mounted.current && progress) setSaved(progress);
+          if (mounted.current && progress && generation.current === recoveryGeneration) setSaved(progress);
         })
         .catch((cause) => {
           if (mounted.current && !controller.signal.aborted)
@@ -81,6 +86,7 @@ export function SuffixPublishPanel({
   async function run() {
     if (busy.current) return;
     busy.current = true;
+    generation.current++;
     setRunning(true);
     setError("");
     let current =
@@ -89,9 +95,8 @@ export function SuffixPublishPanel({
         : { fingerprint, phase: "publishing" as const };
     retain(current);
     try {
-      for (const action of current.phase === "verifying"
-        ? ["verify"]
-        : ["publish", "verify"]) {
+      while (current.phase !== "completed" && mounted.current) {
+        const action = current.phase === "verifying" ? "verify" : "publish";
         const response = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -131,17 +136,20 @@ export function SuffixPublishPanel({
       className="space-y-3 rounded-lg border bg-white p-4"
     >
       <p>
-        Publish and verification run separately. Saved progress can be resumed
+        Ready words publish in small batches, with verification after each batch. Saved progress can be resumed
         without approving the word facts again.
       </p>
       {saved && (
         <p role="status">
+          {saved.totalWords !== undefined && !completed && (
+            <>{saved.completedWords ?? 0} of {saved.totalWords} words published and verified. </>
+          )}
           {completed
             ? held
               ? "Published and ready for lesson activation."
               : "Published and verified for ADLE."
             : saved.phase === "verifying"
-              ? "Publication saved. Checking the published ADLE words…"
+              ? "Checking the current batch…"
               : "Checking and publishing the ready words…"}
         </p>
       )}
@@ -171,13 +179,21 @@ export function SuffixPublishPanel({
         <button
           type="button"
           disabled={running}
-          onClick={() => {
+          onClick={() => void (async () => {
+            setRunning(true);
+            try {
+              const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ skill, fingerprint: saved.fingerprint, action: "cancel" }) });
+              const data = await response.json();
+              if (!response.ok || !data.cancelled) throw Error(data.error || "Could not refresh the selection. Resume shortly.");
             setSaved(null);
             setError("");
             try {
               localStorage.removeItem(key);
             } catch {}
-          }}
+            } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not refresh the selection."); }
+            finally { setRunning(false); }
+          })()}
           className="underline"
         >
           Use refreshed preview

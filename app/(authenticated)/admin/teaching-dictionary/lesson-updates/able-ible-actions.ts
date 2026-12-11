@@ -23,13 +23,14 @@ export async function publishAbleIbleLesson(form: FormData) {
     skill +
     "&view=preview";
   let error = "";
+  let completed = false;
   try {
     if (typeof fingerprint !== "string" || !/^[a-f0-9]{64}$/.test(fingerprint))
       throw Error("Open a current publication preview.");
     const db = createServiceRoleClient(),
       scope = { actor: actor.id, skill, environment };
     await commitSuffixPublication(db, scope, fingerprint);
-    await verifySuffixPublication(db, scope, fingerprint);
+    completed = (await verifySuffixPublication(db, scope, fingerprint)).phase === "completed";
     revalidateTag(TEACHING_DICTIONARY_EVIDENCE_TAG, "max");
   } catch (cause) {
     error =
@@ -38,6 +39,6 @@ export async function publishAbleIbleLesson(form: FormData) {
         : "Publication interrupted. Resume to check its saved receipt.";
   }
   redirect(
-    path + (error ? "&error=" + encodeURIComponent(error) : "&published=1"),
+    path + (error ? "&error=" + encodeURIComponent(error) : completed ? "&published=1" : "&publishing=1"),
   );
 }

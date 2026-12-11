@@ -257,6 +257,8 @@ export function profileCompilerReady(input: {
 export type ReadinessScope = {
   /** Explicit reviewed versions for this publication; other reviews stay pending. */
   candidateVersionIds?: readonly string[];
+  /** Origin checked against a durable publication plan and its exact launch chain. */
+  suffixPublicationOrigin?: { profileId: string; sourceRowHash: string };
   wordId?: string;
   routeId?: string;
   microSkillKey?: string;
@@ -1310,8 +1312,9 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
             profile &&
             (!expectedId ||
               !expectedHash ||
-              expectedId !== profile.id ||
-              expectedHash !== profile.source_row_hash)
+              ((expectedId !== profile.id || expectedHash !== profile.source_row_hash) &&
+                !(suffix && expectedId === scope.suffixPublicationOrigin?.profileId &&
+                  expectedHash === scope.suffixPublicationOrigin?.sourceRowHash)))
           )
             candidateBlocker(
               "Profile changed since this draft; restage and review current facts",
