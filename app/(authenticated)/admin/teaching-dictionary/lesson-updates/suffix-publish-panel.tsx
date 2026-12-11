@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { recoverSuffixPublication } from "@/lib/teaching-dictionary-manager/suffix-publication-recovery";
 import type { SuffixPublicationProgress } from "@/lib/teaching-dictionary-manager/suffix-publication-service";
 const endpoint = "/api/admin/teaching-dictionary/suffix-publish";
 type Saved = {
@@ -54,7 +55,6 @@ export function SuffixPublishPanel({
       Promise.resolve(local).then((value) => {
         if (mounted.current) {
           setSaved(value);
-          setLoading(false);
         }
       });
     }
@@ -68,7 +68,14 @@ export function SuffixPublishPanel({
           return data.progress as SuffixPublicationProgress | null;
         })
         .then((progress) => {
-          if (mounted.current && progress && generation.current === recoveryGeneration) setSaved(progress);
+          if (mounted.current && generation.current === recoveryGeneration) {
+            const recovered = recoverSuffixPublication(local, progress, fingerprint);
+            setSaved(recovered);
+            try {
+              if (recovered) localStorage.setItem(key, JSON.stringify(recovered));
+              else localStorage.removeItem(key);
+            } catch { /* Server progress remains authoritative without browser storage. */ }
+          }
         })
         .catch((cause) => {
           if (mounted.current && !controller.signal.aborted)
@@ -82,7 +89,7 @@ export function SuffixPublishPanel({
       mounted.current = false;
       controller.abort();
     };
-  }, [skill, key]);
+  }, [skill, key, fingerprint]);
   async function run() {
     if (busy.current) return;
     busy.current = true;
