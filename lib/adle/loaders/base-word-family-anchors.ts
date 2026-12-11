@@ -1,3 +1,4 @@
+import { auditCanonicalMorphology } from "@/lib/teaching-dictionary-manager/canonical-morphology";
 import { reuseApprovedLegacyDictionaryFacts } from "@/lib/teaching-dictionary-manager/reuse-approved-legacy-facts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DictionarySenseSet } from "@/lib/teaching-dictionary-manager/senses";
@@ -24,7 +25,7 @@ export async function loadBaseWordFamilyAnchors(db: SupabaseClient, wordIds: rea
         .in("id", batch).eq("row_status", "active").eq("review_status", "approved_for_first_exposure"),
       db.from("teaching_dictionary_reviewed_sense_sets").select("canonical_word_id,sense_set").in("canonical_word_id", batch),
       db.from("teaching_dictionary_current_sense_morphology").select("id,canonical_word_id,sense_id,morphology_parts,morphology_joins,word_sum").in("canonical_word_id", batch),
-      db.from("teaching_dictionary_families_with_current_meaning").select("family_key,revision,review_status,base_kind,canonical_base_word_id,canonical_base_sense_id").eq("is_current_family", true)
+      db.from("teaching_dictionary_families_with_current_meaning").select("family_key,revision,review_status,base_kind,base_meaning,canonical_base_word_id,canonical_base_sense_id").eq("is_current_family", true)
         .in("canonical_base_word_id", batch).order("revision", { ascending: false }),
       db.from("teaching_dictionary_current_sense_family_memberships")
         .select("canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind").in("canonical_word_id", batch),
@@ -52,16 +53,30 @@ export async function loadBaseWordFamilyAnchors(db: SupabaseClient, wordIds: rea
       if (!pronunciation || senseSetErrors({ senses: [sense], pronunciations: [pronunciation] }).length) continue;
       const analysis = analyses.data?.find(row => row.canonical_word_id === word.id && row.sense_id === sense.id);
       const parts = analysis?.morphology_parts as CanonicalPart[] | undefined;
-      if (!analysis || !parts || parts.length !== 1 || parts[0].kind !== "base" ||
-          parts[0].sourceText.toLowerCase() !== word.display_word.toLowerCase() || parts[0].surfaceText !== word.display_word) continue;
-      if (!links.data?.some(row => row.canonical_word_id === word.id && row.sense_id === sense.id &&
-          row.sense_morphology_id === analysis.id && row.family_key === family.family_key &&
-          row.component_part_id === parts[0].id && row.relationship_kind === "free_base")) continue;
+      if (!analysis || !parts || auditCanonicalMorphology({ parts, joins: analysis.morphology_joins as unknown[],
+        displayWord: word.display_word, linkedToFamily: false }).status !== "canonical") continue;
+      const wholePart = parts.length === 1 && parts[0].kind === "base" &&
+        parts[0].sourceText.toLowerCase() === word.display_word.toLowerCase() && parts[0].surfaceText === word.display_word;
+      const exactLink = links.data?.some(row => row.canonical_word_id === word.id && row.sense_id === sense.id &&
+        row.sense_morphology_id === analysis.id && row.family_key === family.family_key &&
+        row.component_part_id === parts[0].id && row.relationship_kind === "free_base");
+      // A complete English word remains an approved free-base family anchor
+      // when its Dictionary gains a deeper root/suffix analysis. The explicit
+      // family sense and unchanged meaning, rather than a root's gloss, bind it.
+      const reviewedWholeWord = family.canonical_base_sense_id === sense.id && typeof family.base_meaning === "string" &&
+        normaliseMeaning(family.base_meaning) === normaliseMeaning(sense.definition);
+      if (!(wholePart && exactLink) && !(parts.length > 1 && reviewedWholeWord)) continue;
+      const teachingParts: CanonicalPart[] = wholePart ? parts : [{ id: "whole-base", kind: "base",
+        sourceText: word.display_word, surfaceText: word.display_word, gloss: sense.definition,
+        displayRange: { start: 0, end: word.display_word.length } }];
       const sentence = sentences.data?.find(row => row.canonical_word_id === word.id && row.sense_id === sense.id &&
         row.sentence === sense.dictationSentence && row.target_token_index === sense.dictationTargetTokenIndex);
       if (!sentence) continue;
       result.push({ familyKey: family.family_key, wordId: word.id,
-        parts: parts.map(part => ({ ...part, gloss: sense.definition })), joins: analysis.morphology_joins as unknown[], wordSum: analysis.word_sum,
+        // This is the lesson’s complete-base projection; it does not save or replace Dictionary parts.
+        parts: teachingParts.map(part => ({ ...part, gloss: sense.definition })),
+        joins: wholePart ? analysis.morphology_joins as unknown[] : [],
+        wordSum: wholePart ? analysis.word_sum : `${word.display_word} → ${word.display_word}`,
         sense: { status: "current", senseId: sense.id, meaning: sense.definition, pronunciation,
           dictationSentence: sentence.sentence, dictationTargetTokenIndex: sentence.target_token_index,
           dictationAuthorityId: sentence.id, dictationSourceHash: sentence.source_row_hash } });

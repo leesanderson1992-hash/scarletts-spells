@@ -108,7 +108,10 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   // Named spelling reminders belong to the approved teaching pages, not to
   // the publication requirements of each independently reviewed exercise word.
   if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled())
-    payload.suffixImmediateBase = await loadSuffixImmediateBase(db, targetParts, analysis.familyKey, skill === "D4_MOR_SUFFIXES_ION_NOUNS");
+    // A prefixed bound-root analysis need not make a standalone English verb.
+    // Reuse a complete reviewed verb when present; retain the canonical parts otherwise.
+    payload.suffixImmediateBase = await loadSuffixImmediateBase(db, targetParts, analysis.familyKey,
+      skill === "D4_MOR_SUFFIXES_ION_NOUNS" || skill === ABLE_IBLE_SKILL, skill === ABLE_IBLE_SKILL);
   if (skill === MENT_SKILL && parts.some(part => part.kind === "base") && suffixCurriculumEnabled())
     payload.suffixImmediateBase = await loadSuffixImmediateBase(db, targetParts, analysis.familyKey, false, true);
   if (skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled())
@@ -134,7 +137,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
     wordMeaning: "", wordSum: "", content: { meaningBinKey: meaningBin.id, expectedProfileId: profile.data.id,
       ...(skill === MENT_SKILL ? { partsMeaningPresentation: MENT_PARTS_MEANING, partsMeaningSenseId: senseId, partsMeaningExplanation: explanation } : {}),
       expectedSourceRowHash: profile.data.source_row_hash,
-      ...(skill === "D4_MOR_SUFFIXES_AL" ? { teachingFamilyPartId: memberships.data[0].component_part_id } : {}) } }, payload);
+      ...(skill === "D4_MOR_SUFFIXES_AL" || skill === ABLE_IBLE_SKILL && parts.filter(p => p.kind === "base" || p.kind === "root").length > 1
+        ? { teachingFamilyPartId: memberships.data[0].component_part_id } : {}) } }, payload);
   payload.routeContents = [route];
   const issues = [...publicationBlockers(payload, bundle.displayWord.toLowerCase()), ...routeBlockers(route, payload)];
   if (issues.length) throw new Error([...new Set(issues)].join(" "));
@@ -150,6 +154,7 @@ export function sameSuffixLessonFacts(wordId: string, skill: string, incoming: W
       fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, published), senseId)) &&
     route(incoming)?.content.meaningBinKey === route(published)?.content.meaningBinKey &&
     route(incoming)?.content.suffixVariant === route(published)?.content.suffixVariant &&
+    route(incoming)?.content.teachingFamilyPartId === route(published)?.content.teachingFamilyPartId &&
     (skill !== MENT_SKILL || fingerprintSnapshotValue([route(incoming)?.content.partsMeaningPresentation ?? null, route(incoming)?.content.partsMeaningExplanation ?? null]) ===
       fingerprintSnapshotValue([route(published)?.content.partsMeaningPresentation ?? null, route(published)?.content.partsMeaningExplanation ?? null])) &&
     fingerprintSnapshotValue(suffixAdjectiveLessonFacts(incoming.suffixAdjectiveSource)) ===

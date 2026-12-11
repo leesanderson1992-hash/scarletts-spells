@@ -44,11 +44,11 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
       displayWord: payload.displayWord, linkedToFamily: false }).status !== "canonical") return null;
 
   const parts = morphology.parts as CanonicalPart[];
-  const teachingFamilyPartId = skill === "D4_MOR_SUFFIXES_AL" && typeof route.content.teachingFamilyPartId === "string"
+  const teachingFamilyPartId = ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(skill) && typeof route.content.teachingFamilyPartId === "string"
     ? route.content.teachingFamilyPartId : undefined;
   const anchors = parts.filter(p => p.kind === "base" || p.kind === "root");
   let suffix = parts.at(-1);
-  const base = skill === "D4_MOR_SUFFIXES_AL"
+  const base = ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(skill)
     ? teachingFamilyPartId ? anchors.find(p => p.id === teachingFamilyPartId) : anchors.length === 1 ? anchors[0] : undefined
     : anchors[0];
   const mapping = getSharedAffixProfileMapping(skill);
@@ -65,7 +65,7 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
   if (skill === "D4_MOR_SUFFIXES_ABLY_IBLY" && !(targetParts.length === 2 && /(?:able|ible)$/.test(base.sourceText)) && !adjective) return null;
   if (["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(skill) && targetParts.length > 2 && !adjective) return null;
   const immediateBase = ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() ? suffixImmediateBaseMeaning(payload.suffixImmediateBase) : undefined;
-  if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() && targetParts.length > 2 && !immediateBase) return null;
+  if (["D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() && targetParts.length > 2 && !immediateBase) return null;
   if (skill === "D4_MOR_SUFFIXES_ATION" && base.kind === "root" && !immediateBase) return null;
   const personBase = skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled() ? suffixPersonBaseMeaning(payload.suffixPersonBase) : undefined;
   // Missing complete person bases retain the approved component meanings.

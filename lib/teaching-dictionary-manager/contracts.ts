@@ -305,10 +305,10 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
   const parts = payload.canonicalMorphology.parts;
   const joins = payload.canonicalMorphology.joins;
   const content = { ...route.content };
-  const selectedAlPart = route.microSkillKey === "D4_MOR_SUFFIXES_AL" && typeof content.teachingFamilyPartId === "string"
+  const selectedFamilyPart = ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(route.microSkillKey) && typeof content.teachingFamilyPartId === "string"
     ? parts.filter(part => Boolean(part) && typeof part === "object" && !Array.isArray(part)
       && (part as Record<string, unknown>).id === content.teachingFamilyPartId) : null;
-  const base = canonicalBaseFact(selectedAlPart ?? parts);
+  const base = canonicalBaseFact(selectedFamilyPart ?? parts);
   const approvedParts = payload.canonicalMorphology.analysisStatus === "approved" && parts.length > 0;
   if (route.routeId === "dynamic_prefix_word_lab") {
     if (!Array.isArray(content.teachingSplitParts) || content.teachingSplitParts.length === 0) content.teachingSplitParts = parts;

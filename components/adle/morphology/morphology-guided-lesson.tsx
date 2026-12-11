@@ -439,7 +439,7 @@ export function Discovery(props: {
   const card = cards[props.index];
   const interior = props.payload.words.lesson.find(w=>w.displayWord===card.word);
   const target = interior ? suffixTargetParts(interior) : null;
-  const mentParts = (target || props.payload.microSkillId === "D4_MOR_SUFFIXES_MENT") && card.partsMeaning?.version === "dictionary_parts_v1" ? card.partsMeaning : undefined;
+  const mentParts = (target || ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(props.payload.microSkillId)) && card.partsMeaning?.version === "dictionary_parts_v1" ? card.partsMeaning : undefined;
   const mentBase = mentParts?.base;
   const mentStem = mentParts?.components.slice(0, -1).map(part => part.text).join("");
   const ness = props.payload.microSkillId === "D4_MOR_SUFFIXES_NESS" && Boolean(card.teachingMeaning);
@@ -472,16 +472,16 @@ export function Discovery(props: {
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-3xl border border-amber-200/40 bg-amber-50 p-5 text-amber-950">
           <p className="text-xs font-black uppercase tracking-[.18em]">
-            {target ? "Base or root" : mentBase ? mentBase.kind === "root" ? "Root inside the word" : mentBase.text === mentStem ? "Base word (before -ment)" : "Base inside the word" : mentParts ? "Parts before -ment" : ably ? "Adjective" : legacy ? "Before un-" : "Base or root"}
+            {target ? "Base or root" : mentBase ? mentBase.kind === "root" ? "Root inside the word" : mentBase.text === mentStem ? `Base word (before ${card.prefixLabel ?? activity.prefixLabel})` : "Base inside the word" : mentParts ? "Parts before the suffix" : ably ? "Adjective" : legacy ? "Before un-" : "Base or root"}
           </p>
           <p className="mt-3 text-3xl font-black">{mentBase?.text ?? (mentParts ? mentParts.components.slice(0, -1).map(part => part.text).join(" + ") : card.baseWord)}</p>
           {mentParts || !(framed && props.addedPrefix) ? <p className="mt-2 text-lg font-bold">{mentBase?.meaning ?? gloss}</p> : null}
           {mentBase?.kind === "root" ? <p className="mt-2 text-sm">A root is a meaningful part inside a word.</p> : null}
-          {!target && mentBase && mentBase.text !== mentStem ? <p className="mt-2 text-sm">The word stem before -ment is <strong>{mentStem}</strong>.</p> : null}
+          {!target && mentBase && mentBase.text !== mentStem ? <p className="mt-2 text-sm">The letters before {prefix} are <strong>{mentStem}</strong>.</p> : null}
         </section>
         <section className="rounded-3xl border border-cyan-200/40 bg-cyan-50 p-5 text-cyan-950">
           <p className="text-xs font-black uppercase tracking-[.18em]">
-            {target ? "New word" : mentParts ? "New noun (naming word)" : ably ? "Adverb" : legacy ? "After un-" : "New word"}
+            {target ? "New word" : mentParts ? props.payload.microSkillId === "D4_MOR_SUFFIXES_MENT" ? "New noun (naming word)" : "New adjective (describing word)" : ably ? "Adverb" : legacy ? "After un-" : "New word"}
           </p>
           <p className="mt-3 text-3xl font-black">
             {props.addedPrefix ? card.word : "?"}
@@ -493,6 +493,7 @@ export function Discovery(props: {
           </p>
         </section>
       </div>
+      {mentParts && props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" ? <section className="rounded-3xl bg-white/10 p-4 text-left"><p className="font-bold">Each part has a meaning</p><ul className="mt-2 space-y-2">{mentParts.components.map((part, index) => <li key={`${index}:${part.text}`}><strong>{part.text}</strong> ({part.role}) — {part.meaning}</li>)}</ul>{correct ? <p className="mt-3">Together, these parts make <strong>{card.word}</strong>: {card.derivedMeaning}</p> : null}</section> : null}
       {!props.addedPrefix ? (
         <button
           type="button"

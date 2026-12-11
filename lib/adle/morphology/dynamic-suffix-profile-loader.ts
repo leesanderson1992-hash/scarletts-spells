@@ -670,7 +670,7 @@ async function loadDynamicSuffixProfilesCore(
         semanticBaseKind: semanticBaseKind as "base" | "root",
         ...(profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && frozen && frozen.parts.length > 2 && !suffixPersonBaseMeaning(frozen.payload.suffixPersonBase)
           ? { componentMeaningFallback: true } : {}),
-        ...(targetView ? { partsMeaning: { version: "dictionary_parts_v1" as const, base: {text:semanticBaseText!,meaning:baseMeaning!,kind:semanticBaseKind as "base"|"root"}, components:trueParts.map(p=>({text:p.text,meaning:p.gloss??"",role:p.role})) } } : {}),
+        ...((targetView || profileKey === ABLE_IBLE_SKILL) ? { partsMeaning: { version: "dictionary_parts_v1" as const, base: {text:semanticBaseText!,meaning:baseMeaning!,kind:semanticBaseKind as "base"|"root"}, components:trueParts.map(p=>({text:p.text,meaning:p.gloss??"",role:p.role})) } } : {}),
         ...(profileKey === MENT_SKILL && !targetView && frozen?.route.content.partsMeaningPresentation === MENT_PARTS_MEANING
           ? { partsMeaning: mentPartsMeaning(frozen.parts, mentExplanation(frozen.route.content.partsMeaningExplanation), { text: semanticBaseText!, meaning: baseMeaning!, kind: semanticBaseKind as "base" | "root" }) } : {}),
         teachingBaseText: teachingBase,
