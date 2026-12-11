@@ -120,7 +120,16 @@ export async function loadIdentifyBaseReview(db: Db, includeBundles = false, ski
           && hasUsefulSpellingConnection(analysis.parts, analysis.transformations))));
     const policyExcluded = eligible.length === 0 && records.every(({ member }) => member.lessonRegularity?.status === 'irregular');
     const missingFacts = new Set<string>();
+    // A whole-word teaching base can have deeper approved Dictionary parts.
+    // Reuse the exact released family/sense anchor instead of asking for the
+    // former one-part analysis to be approved again.
+    const completeBaseSenses = new Set(records.filter(({ family }) => family.baseWordId === id)
+      .flatMap(({ family }) => {
+        const anchor = chooseBaseWordFamilyAnchor(anchors, family, []);
+        return anchor ? [anchor.sense.senseId] : [];
+      }));
     const choices = bundle?.senseSet.senses.filter(sense => {
+      if (completeBaseSenses.has(sense.id)) return true;
       const analysis = bundle.analyses.find(item => item.senseId === sense.id);
       if (!analysis || !analysis.familyLinks?.length && !analysis.familyKey) return false;
       const check = evaluateLessonCandidate({
@@ -159,6 +168,7 @@ export async function loadIdentifyBaseReview(db: Db, includeBundles = false, ski
       });
     }).map(sense => ({ id: sense.id, definition: sense.definition })) ?? [];
     const supportOnly = choices.length > 0 && choices.every(choice => {
+      if (completeBaseSenses.has(choice.id)) return true;
       const analysis = bundle?.analyses.find(item => item.senseId === choice.id);
       const part = analysis?.parts[0];
       return analysis?.parts.length === 1 && part?.kind === 'base' &&

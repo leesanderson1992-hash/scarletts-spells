@@ -7,6 +7,7 @@ Owner scope: create Latin bound-root support poss (be able), review possible as 
 - -able/-ible reuses an approved complete verb when one exists. A prefixed or multi-root analysis does not require an invented standalone verb. The immutable published reader uses the same rule. Other lessons retain their required-verb checks.
 - A multi-root suffix word uses its approved family component as the semantic anchor. A genuine change to that selection needs a new published snapshot; unchanged imports remain unchanged.
 - The root meaning activity shows every approved component meaning, including prefixes, and asks for the approved whole-word meaning. It does not concatenate root glosses into an invented definition or reveal the answer before the activity.
+- Base Word Bulk review recognises the same approved complete-word support anchor without asking for a former one-part analysis to be approved again.
 - A current approved free-base family with an explicit unchanged word/sense anchor can still use that complete word after its Dictionary receives a deeper approved analysis. This is a read-only teaching projection; it does not replace the canonical Dictionary parts or rename a family.
 
 ## Records and release boundary
@@ -29,4 +30,6 @@ Possibly and possibility continue using the complete adjective possible. Existin
 
 Evidence: outputs/poss-root-workflow-20261211/ in the authoritative checkout and the root workspace. The first Finish attempt encountered a transient staging-auth failure; refreshed authentication then passed on a fresh proof.
 
-Before Production promotion, stage and test the exact SHA, complete the AGENTS.md writing-context AI release gate, preserve all nine currently active suffix flags and the project future release hold. Production activation of -able/-ible is outside this change.
+Before Production promotion, stage and test the exact SHA, complete the AGENTS.md writing-context AI release gate, preserve all nine currently active suffix flags and the project future release hold. The first Preview exposed the project’s default Production Supabase settings; its authentication test correctly failed after only the URL was overridden. Use a private deployment-scoped staging configuration for the final Preview, including matching public and server keys. Do not change the project defaults as part of this task.
+
+Production activation of -able/-ible is outside this change.
