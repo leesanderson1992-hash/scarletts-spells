@@ -48,6 +48,7 @@ import {
   extractAuthoredTargetToken,
   type MorphologyLessonPayloadV1,
   type MorphologyWordSnapshot,
+  type MorphologyPartsMeaning,
   type PrefixCleaverFeedbackPolicyV1,
 } from "@/lib/adle/morphology/payload";
 import { resolveMorphologyTeachingPages } from "@/lib/adle/morphology/morphology-teaching-pages";
@@ -493,7 +494,7 @@ export function Discovery(props: {
           </p>
         </section>
       </div>
-      {mentParts && props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" ? <section className="rounded-3xl bg-white/10 p-4 text-left"><p className="font-bold">Each part has a meaning</p><ul className="mt-2 space-y-2">{mentParts.components.map((part, index) => <li key={`${index}:${part.text}`}><strong>{part.text}</strong> ({part.role}) — {part.meaning}</li>)}</ul>{correct ? <p className="mt-3">Together, these parts make <strong>{card.word}</strong>: {card.derivedMeaning}</p> : null}</section> : null}
+      {mentParts && props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" ? <MeaningChangePartsReveal parts={mentParts} word={card.word} meaning={card.derivedMeaning} selected={props.addedPrefix && selected !== null} correct={correct} /> : null}
       {!props.addedPrefix ? (
         <button
           type="button"
@@ -557,6 +558,32 @@ export function Discovery(props: {
     </div>
   );
 }
+/** Reveal captured component facts only after the child chooses an answer. */
+export function MeaningChangePartsReveal({ parts, word, meaning, selected, correct }: {
+  parts: MorphologyPartsMeaning; word: string; meaning: string; selected: boolean; correct: boolean;
+}) {
+  if (!selected) return null;
+  const colours = {
+    prefix: "border-rose-300 bg-rose-100 text-rose-950",
+    root: "border-amber-300 bg-amber-100 text-amber-950",
+    base: "border-amber-300 bg-amber-100 text-amber-950",
+    suffix: "border-cyan-300 bg-cyan-100 text-cyan-950",
+    connector: "border-violet-300 bg-violet-100 text-violet-950",
+  };
+  return <section className="grid gap-4 rounded-3xl bg-white/10 p-4 text-center" aria-label="Each part has a meaning">
+    <h2 className="font-bold">Each part has a meaning</h2>
+    <ul className="flex flex-wrap justify-center gap-3">
+      {parts.components.map((part, index) => <li key={index} data-word-part-role={part.role}
+        className={"grid min-w-32 flex-1 basis-36 content-start gap-2 rounded-2xl border p-4 " + colours[part.role]}>
+        <span className="text-xs font-bold uppercase tracking-wide">{part.role}</span>
+        <strong className="text-3xl font-black">{part.text}</strong>
+        <span className="text-lg font-semibold">{part.meaning}</span>
+      </li>)}
+    </ul>
+    {correct ? <p>Together, these parts make <strong>{word}</strong>: {meaning}</p> : null}
+  </section>;
+}
+
 export interface MorphologySplitAdapterProps {
   microSkillId?: string;
   word: MorphologyWordSnapshot;

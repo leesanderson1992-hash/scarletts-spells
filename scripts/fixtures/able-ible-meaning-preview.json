@@ -1,0 +1,921 @@
+{
+  "affix": {
+    "text": "able/ible",
+    "label": "-able and -ible",
+    "meaning": "The suffixes -able and -ible often mean able to be or capable of being.",
+    "position": "after"
+  },
+  "words": {
+    "lesson": [
+      {
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "teaching-base",
+            "beforePartId": "teaching-ending"
+          }
+        ],
+        "parts": [
+          {
+            "id": "teaching-base",
+            "end": 6,
+            "role": "root",
+            "text": "imposs",
+            "gloss": "able or able to do",
+            "start": 0,
+            "sourceText": "poss"
+          },
+          {
+            "id": "teaching-ending",
+            "end": 10,
+            "role": "suffix",
+            "text": "ible",
+            "gloss": "able to",
+            "start": 6,
+            "sourceText": "ible"
+          }
+        ],
+        "effect": "can_be",
+        "source": "authentic",
+        "affixText": "ible",
+        "audioText": "It is impossible for a person to breathe underwater without help.",
+        "affixLabel": "-ible",
+        "baseMeaning": "able or able to do",
+        "displayWord": "impossible",
+        "splitPoints": [
+          6
+        ],
+        "partsMeaning": {
+          "base": {
+            "kind": "root",
+            "text": "poss",
+            "meaning": "able or able to do"
+          },
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "role": "prefix",
+              "text": "im",
+              "meaning": "not"
+            },
+            {
+              "role": "root",
+              "text": "poss",
+              "meaning": "able or able to do"
+            },
+            {
+              "role": "suffix",
+              "text": "ible",
+              "meaning": "able to"
+            }
+          ]
+        },
+        "derivedMeaning": "Not able to happen or be done.",
+        "canonicalWordId": "67791ae4-53bd-555f-902c-2f5cd1467c4d",
+        "canonicalWordSum": "im + poss + ible → impossible",
+        "semanticBaseKind": "root",
+        "semanticBaseText": "poss",
+        "teachingBaseText": "imposs"
+      },
+      {
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "teaching-base",
+            "beforePartId": "teaching-ending"
+          }
+        ],
+        "parts": [
+          {
+            "id": "teaching-base",
+            "end": 6,
+            "role": "base",
+            "text": "accept",
+            "gloss": "To agree to take something that is offered.",
+            "start": 0,
+            "sourceText": "accept"
+          },
+          {
+            "id": "teaching-ending",
+            "end": 10,
+            "role": "suffix",
+            "text": "able",
+            "gloss": "fit to be",
+            "start": 6,
+            "sourceText": "able"
+          }
+        ],
+        "effect": "can_be",
+        "source": "transfer",
+        "affixText": "able",
+        "audioText": "Your answer is acceptable.",
+        "affixLabel": "-able",
+        "baseMeaning": "To agree to take something that is offered.",
+        "displayWord": "acceptable",
+        "splitPoints": [
+          6
+        ],
+        "partsMeaning": {
+          "base": {
+            "kind": "base",
+            "text": "accept",
+            "meaning": "To agree to take something that is offered."
+          },
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "role": "base",
+              "text": "accept",
+              "meaning": "To agree to take something that is offered."
+            },
+            {
+              "role": "suffix",
+              "text": "able",
+              "meaning": "fit to be"
+            }
+          ]
+        },
+        "derivedMeaning": "Good enough to be accepted.",
+        "canonicalWordId": "d9f1ae06-2e86-43a0-81c8-32bd34697b94",
+        "canonicalWordSum": "accept + able → acceptable",
+        "semanticBaseKind": "base",
+        "semanticBaseText": "accept",
+        "teachingBaseText": "accept"
+      },
+      {
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "teaching-base",
+            "beforePartId": "teaching-ending"
+          }
+        ],
+        "parts": [
+          {
+            "id": "teaching-base",
+            "end": 5,
+            "role": "base",
+            "text": "break",
+            "gloss": "damage or separate something",
+            "start": 0,
+            "sourceText": "break"
+          },
+          {
+            "id": "teaching-ending",
+            "end": 9,
+            "role": "suffix",
+            "text": "able",
+            "gloss": "able to be",
+            "start": 5,
+            "sourceText": "able"
+          }
+        ],
+        "effect": "can_be",
+        "source": "transfer",
+        "affixText": "able",
+        "audioText": "The glass bowl is breakable.",
+        "affixLabel": "-able",
+        "baseMeaning": "damage or separate something",
+        "displayWord": "breakable",
+        "splitPoints": [
+          5
+        ],
+        "partsMeaning": {
+          "base": {
+            "kind": "base",
+            "text": "break",
+            "meaning": "damage or separate something"
+          },
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "role": "base",
+              "text": "break",
+              "meaning": "damage or separate something"
+            },
+            {
+              "role": "suffix",
+              "text": "able",
+              "meaning": "able to be"
+            }
+          ]
+        },
+        "derivedMeaning": "Able to be broken.",
+        "canonicalWordId": "25fc7d04-09c1-45fb-a507-364703530f9b",
+        "canonicalWordSum": "break + able → breakable",
+        "semanticBaseKind": "base",
+        "semanticBaseText": "break",
+        "teachingBaseText": "break"
+      },
+      {
+        "joins": [
+          {
+            "joinType": "none",
+            "afterPartId": "teaching-base",
+            "beforePartId": "teaching-ending"
+          }
+        ],
+        "parts": [
+          {
+            "id": "teaching-base",
+            "end": 6,
+            "role": "base",
+            "text": "change",
+            "gloss": "To make or become different.",
+            "start": 0,
+            "sourceText": "change"
+          },
+          {
+            "id": "teaching-ending",
+            "end": 10,
+            "role": "suffix",
+            "text": "able",
+            "gloss": "able to be",
+            "start": 6,
+            "sourceText": "able"
+          }
+        ],
+        "effect": "can_be",
+        "source": "transfer",
+        "affixText": "able",
+        "audioText": "The sign has changeable letters.",
+        "affixLabel": "-able",
+        "baseMeaning": "To make or become different.",
+        "displayWord": "changeable",
+        "splitPoints": [
+          6
+        ],
+        "partsMeaning": {
+          "base": {
+            "kind": "base",
+            "text": "change",
+            "meaning": "To make or become different."
+          },
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "role": "base",
+              "text": "change",
+              "meaning": "To make or become different."
+            },
+            {
+              "role": "suffix",
+              "text": "able",
+              "meaning": "able to be"
+            }
+          ]
+        },
+        "derivedMeaning": "Able to be changed.",
+        "canonicalWordId": "e1ae3875-8f5c-4332-bf73-5498de20549a",
+        "canonicalWordSum": "change + able → changeable",
+        "semanticBaseKind": "base",
+        "semanticBaseText": "change",
+        "teachingBaseText": "change"
+      }
+    ]
+  },
+  "activities": {
+    "guided": {
+      "builds": [
+        {
+          "choices": [
+            {
+              "text": "able",
+              "label": "-able",
+              "status": "unsupported",
+              "meaning": "Capable of, fit for, or able to be",
+              "outcome": null
+            },
+            {
+              "text": "ible",
+              "label": "-ible",
+              "status": "target",
+              "meaning": "Capable of, fit for, or able to be",
+              "outcome": null
+            },
+            {
+              "text": "abel",
+              "label": "-abel",
+              "status": "unsupported",
+              "meaning": null,
+              "outcome": null
+            },
+            {
+              "text": "ibel",
+              "label": "-ibel",
+              "status": "unsupported",
+              "meaning": null,
+              "outcome": null
+            }
+          ],
+          "baseWord": "imposs",
+          "targetMeaning": "Not able to happen or be done.",
+          "canonicalWordId": "67791ae4-53bd-555f-902c-2f5cd1467c4d"
+        },
+        {
+          "choices": [
+            {
+              "text": "ibel",
+              "label": "-ibel",
+              "status": "unsupported",
+              "meaning": null,
+              "outcome": null
+            },
+            {
+              "text": "able",
+              "label": "-able",
+              "status": "target",
+              "meaning": "Capable of, fit for, or able to be",
+              "outcome": null
+            },
+            {
+              "text": "ible",
+              "label": "-ible",
+              "status": "unsupported",
+              "meaning": "Capable of, fit for, or able to be",
+              "outcome": null
+            },
+            {
+              "text": "abel",
+              "label": "-abel",
+              "status": "unsupported",
+              "meaning": null,
+              "outcome": null
+            }
+          ],
+          "baseWord": "accept",
+          "targetMeaning": "Good enough to be accepted.",
+          "canonicalWordId": "d9f1ae06-2e86-43a0-81c8-32bd34697b94"
+        },
+        {
+          "choices": [
+            {
+              "text": "abel",
+              "label": "-abel",
+              "status": "unsupported",
+              "meaning": null,
+              "outcome": null
+            },
+            {
+              "text": "ibel",
+              "label": "-ibel",
+              "status": "unsupported",
+              "meaning": null,
+              "outcome": null
+            },
+            {
+              "text": "able",
+              "label": "-able",
+              "status": "target",
+              "meaning": "Capable of, fit for, or able to be",
+              "outcome": null
+            },
+            {
+              "text": "ible",
+              "label": "-ible",
+              "status": "unsupported",
+              "meaning": "Capable of, fit for, or able to be",
+              "outcome": null
+            }
+          ],
+          "baseWord": "break",
+          "targetMeaning": "Able to be broken.",
+          "canonicalWordId": "25fc7d04-09c1-45fb-a507-364703530f9b"
+        },
+        {
+          "choices": [
+            {
+              "text": "ible",
+              "label": "-ible",
+              "status": "unsupported",
+              "meaning": "Capable of, fit for, or able to be",
+              "outcome": null
+            },
+            {
+              "text": "abel",
+              "label": "-abel",
+              "status": "unsupported",
+              "meaning": null,
+              "outcome": null
+            },
+            {
+              "text": "ibel",
+              "label": "-ibel",
+              "status": "unsupported",
+              "meaning": null,
+              "outcome": null
+            },
+            {
+              "text": "able",
+              "label": "-able",
+              "status": "target",
+              "meaning": "Capable of, fit for, or able to be",
+              "outcome": null
+            }
+          ],
+          "baseWord": "change",
+          "targetMeaning": "Able to be changed.",
+          "canonicalWordId": "e1ae3875-8f5c-4332-bf73-5498de20549a"
+        }
+      ],
+      "includeMeaningSort": false,
+      "splitCanonicalWordIds": [
+        "67791ae4-53bd-555f-902c-2f5cd1467c4d",
+        "d9f1ae06-2e86-43a0-81c8-32bd34697b94"
+      ]
+    },
+    "dictation": [
+      {
+        "sentence": "It is impossible for a person to breathe underwater without help.",
+        "targetWord": "impossible",
+        "canonicalWordId": "67791ae4-53bd-555f-902c-2f5cd1467c4d",
+        "targetTokenIndex": 2
+      },
+      {
+        "sentence": "Your answer is acceptable.",
+        "targetWord": "acceptable",
+        "canonicalWordId": "d9f1ae06-2e86-43a0-81c8-32bd34697b94",
+        "targetTokenIndex": 3
+      },
+      {
+        "sentence": "The glass bowl is breakable.",
+        "targetWord": "breakable",
+        "canonicalWordId": "25fc7d04-09c1-45fb-a507-364703530f9b",
+        "targetTokenIndex": 4
+      },
+      {
+        "sentence": "The sign has changeable letters.",
+        "targetWord": "changeable",
+        "canonicalWordId": "e1ae3875-8f5c-4332-bf73-5498de20549a",
+        "targetTokenIndex": 3
+      }
+    ],
+    "discovery": [
+      {
+        "word": "impossible",
+        "baseWord": "poss",
+        "affixLabel": "-ible",
+        "baseMeaning": "able or able to do",
+        "partsMeaning": {
+          "base": {
+            "kind": "root",
+            "text": "poss",
+            "meaning": "able or able to do"
+          },
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "role": "prefix",
+              "text": "im",
+              "meaning": "not"
+            },
+            {
+              "role": "root",
+              "text": "poss",
+              "meaning": "able or able to do"
+            },
+            {
+              "role": "suffix",
+              "text": "ible",
+              "meaning": "able to"
+            }
+          ]
+        },
+        "derivedMeaning": "Not able to happen or be done.",
+        "canonicalWordId": "67791ae4-53bd-555f-902c-2f5cd1467c4d",
+        "distractorMeaning": "able or able to do"
+      },
+      {
+        "word": "acceptable",
+        "baseWord": "accept",
+        "affixLabel": "-able",
+        "baseMeaning": "To agree to take something that is offered.",
+        "partsMeaning": {
+          "base": {
+            "kind": "base",
+            "text": "accept",
+            "meaning": "To agree to take something that is offered."
+          },
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "role": "base",
+              "text": "accept",
+              "meaning": "To agree to take something that is offered."
+            },
+            {
+              "role": "suffix",
+              "text": "able",
+              "meaning": "fit to be"
+            }
+          ]
+        },
+        "derivedMeaning": "Good enough to be accepted.",
+        "canonicalWordId": "d9f1ae06-2e86-43a0-81c8-32bd34697b94",
+        "distractorMeaning": "To agree to take something that is offered."
+      },
+      {
+        "word": "breakable",
+        "baseWord": "break",
+        "affixLabel": "-able",
+        "baseMeaning": "damage or separate something",
+        "partsMeaning": {
+          "base": {
+            "kind": "base",
+            "text": "break",
+            "meaning": "damage or separate something"
+          },
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "role": "base",
+              "text": "break",
+              "meaning": "damage or separate something"
+            },
+            {
+              "role": "suffix",
+              "text": "able",
+              "meaning": "able to be"
+            }
+          ]
+        },
+        "derivedMeaning": "Able to be broken.",
+        "canonicalWordId": "25fc7d04-09c1-45fb-a507-364703530f9b",
+        "distractorMeaning": "damage or separate something"
+      },
+      {
+        "word": "changeable",
+        "baseWord": "change",
+        "affixLabel": "-able",
+        "baseMeaning": "To make or become different.",
+        "partsMeaning": {
+          "base": {
+            "kind": "base",
+            "text": "change",
+            "meaning": "To make or become different."
+          },
+          "version": "dictionary_parts_v1",
+          "components": [
+            {
+              "role": "base",
+              "text": "change",
+              "meaning": "To make or become different."
+            },
+            {
+              "role": "suffix",
+              "text": "able",
+              "meaning": "able to be"
+            }
+          ]
+        },
+        "derivedMeaning": "Able to be changed.",
+        "canonicalWordId": "e1ae3875-8f5c-4332-bf73-5498de20549a",
+        "distractorMeaning": "To make or become different."
+      }
+    ],
+    "reflection": {
+      "promptKey": "suffix-curriculum-v2-20261205:D4_MOR_SUFFIXES_ABLE_IBLE",
+      "promptText": "What clues helped you choose -able or -ible, and did the base spelling change?"
+    },
+    "meaningBins": [
+      {
+        "id": "can_be",
+        "label": "CAPABLE OF, FIT FOR, OR ABLE TO BE",
+        "description": "Capable of, fit for, or able to be"
+      }
+    ],
+    "introduction": {
+      "title": "The suffixes -able and -ible often mean able to be or capable of being.",
+      "examples": [
+        {
+          "base": "wash",
+          "word": "washable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Able to be cleaned with water without being damaged.",
+          "wordSum": "wash + able → washable",
+          "teachingNote": "Able to be washed."
+        },
+        {
+          "base": "break",
+          "word": "breakable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Able to be broken.",
+          "wordSum": "break + able → breakable",
+          "teachingNote": "Able to be broken."
+        },
+        {
+          "base": "access",
+          "word": "accessible",
+          "affix": "ible",
+          "source": "published_dictionary",
+          "meaning": "Easy to reach, enter, use or understand.",
+          "wordSum": "access + ible → accessible",
+          "teachingNote": "Able to be accessed."
+        },
+        {
+          "base": "digest",
+          "word": "digestible",
+          "affix": "ible",
+          "source": "published_dictionary",
+          "meaning": "Able to be digested.",
+          "wordSum": "digest + ible → digestible",
+          "teachingNote": "Able to be digested."
+        }
+      ],
+      "paragraphs": [
+        "The suffixes -able and -ible often mean able to be or capable of being.",
+        "When we add these suffixes to a verb (an action word), it often becomes an adjective (a describing word)."
+      ],
+      "ruleGroups": [
+        {
+          "heading": "Rule 1: Look for a complete base word",
+          "examples": [
+            {
+              "base": "comfort",
+              "word": "comfortable",
+              "affix": "able",
+              "source": "published_dictionary",
+              "meaning": "Feeling relaxed and free from pain.",
+              "wordSum": "comfort + able → comfortable"
+            },
+            {
+              "base": "accept",
+              "word": "acceptable",
+              "affix": "able",
+              "source": "published_dictionary",
+              "meaning": "Good enough to be accepted.",
+              "wordSum": "accept + able → acceptable"
+            },
+            {
+              "base": "poss",
+              "word": "possible",
+              "affix": "ible",
+              "source": "published_dictionary",
+              "meaning": "able to happen",
+              "wordSum": "poss + ible → possible"
+            },
+            {
+              "base": "vis",
+              "word": "visible",
+              "affix": "ible",
+              "source": "published_dictionary",
+              "meaning": "able to be seen",
+              "wordSum": "vis + ible → visible"
+            }
+          ],
+          "paragraphs": [
+            "If removing the suffix leaves a complete English word, the ending is usually -able.",
+            "If removing the suffix does not leave a complete English word, the ending is often -ible."
+          ],
+          "afterParagraphs": [
+            "Watch out: There are exceptions, such as accessible, digestible and flexible."
+          ]
+        },
+        {
+          "heading": "Rule 2: Drop the silent e",
+          "examples": [
+            {
+              "base": "excite",
+              "word": "excitable",
+              "affix": "able",
+              "source": "published_dictionary",
+              "meaning": "Easily made very excited.",
+              "wordSum": "excite + able → excitable"
+            },
+            {
+              "base": "admire",
+              "word": "admirable",
+              "affix": "able",
+              "source": "published_dictionary",
+              "meaning": "Deserving respect or praise.",
+              "wordSum": "admire + able → admirable"
+            }
+          ],
+          "paragraphs": [
+            "If the base word ends in a silent e, usually remove it before adding -able."
+          ],
+          "afterParagraphs": []
+        },
+        {
+          "heading": "Rule 3: Keep the e after c or g",
+          "examples": [
+            {
+              "base": "notice",
+              "word": "noticeable",
+              "affix": "able",
+              "source": "published_dictionary",
+              "meaning": "Able to Easily see or recognise",
+              "wordSum": "notice + able → noticeable"
+            },
+            {
+              "base": "change",
+              "word": "changeable",
+              "affix": "able",
+              "source": "published_dictionary",
+              "meaning": "Able to be changed.",
+              "wordSum": "change + able → changeable"
+            }
+          ],
+          "paragraphs": [
+            "If the base word ends in -ce or -ge, usually keep the final e before adding -able. This protects the soft sound of the c or g."
+          ],
+          "afterParagraphs": []
+        },
+        {
+          "heading": "Rule 4: Change y to i",
+          "examples": [
+            {
+              "base": "rely",
+              "word": "reliable",
+              "affix": "able",
+              "source": "published_dictionary",
+              "meaning": "Able to be trusted to work well or do what is promised.",
+              "wordSum": "rely + able → reliable"
+            },
+            {
+              "base": "enjoy",
+              "word": "enjoyable",
+              "affix": "able",
+              "source": "published_dictionary",
+              "meaning": "Pleasant or fun to do.",
+              "wordSum": "en + joy + able → enjoyable"
+            }
+          ],
+          "paragraphs": [
+            "If the base word ends in a consonant followed by y, usually change the y to an i before adding -able."
+          ],
+          "afterParagraphs": [
+            "Enjoy → enjoyable: keep the y because it follows a vowel."
+          ]
+        },
+        {
+          "heading": "Rule 5: Double the final consonant",
+          "examples": [
+            {
+              "base": "stop",
+              "word": "stoppable",
+              "affix": "able",
+              "source": "published_dictionary",
+              "meaning": "Able to be stopped.",
+              "wordSum": "stop + able → stoppable"
+            },
+            {
+              "base": "fit",
+              "word": "fittable",
+              "affix": "able",
+              "source": "published_dictionary",
+              "meaning": "Able to be fitted into a space or position.",
+              "wordSum": "fit + able → fittable"
+            }
+          ],
+          "paragraphs": [
+            "If a one-syllable base word ends in a single short vowel followed by a single consonant, usually double the final consonant before adding -able."
+          ],
+          "afterParagraphs": []
+        }
+      ],
+      "ruleClosing": [
+        "Ready for your challenges?",
+        "Ask yourself:",
+        "Is there a complete base word?",
+        "Should I use -able or -ible?",
+        "Does the spelling of the base word need to change?",
+        "Top tip: The suffix -able is much more common and is the usual choice when creating new words. Most -ible words have established spellings that need to be learnt."
+      ],
+      "ruleExamples": [
+        {
+          "base": "comfort",
+          "word": "comfortable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Feeling relaxed and free from pain.",
+          "wordSum": "comfort + able → comfortable"
+        },
+        {
+          "base": "accept",
+          "word": "acceptable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Good enough to be accepted.",
+          "wordSum": "accept + able → acceptable"
+        },
+        {
+          "base": "poss",
+          "word": "possible",
+          "affix": "ible",
+          "source": "published_dictionary",
+          "meaning": "able to happen",
+          "wordSum": "poss + ible → possible"
+        },
+        {
+          "base": "vis",
+          "word": "visible",
+          "affix": "ible",
+          "source": "published_dictionary",
+          "meaning": "able to be seen",
+          "wordSum": "vis + ible → visible"
+        },
+        {
+          "base": "access",
+          "word": "accessible",
+          "affix": "ible",
+          "source": "published_dictionary",
+          "meaning": "Easy to reach, enter, use or understand.",
+          "wordSum": "access + ible → accessible",
+          "teachingNote": "Able to be accessed."
+        },
+        {
+          "base": "digest",
+          "word": "digestible",
+          "affix": "ible",
+          "source": "published_dictionary",
+          "meaning": "Able to be digested.",
+          "wordSum": "digest + ible → digestible",
+          "teachingNote": "Able to be digested."
+        },
+        {
+          "base": "excite",
+          "word": "excitable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Easily made very excited.",
+          "wordSum": "excite + able → excitable"
+        },
+        {
+          "base": "admire",
+          "word": "admirable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Deserving respect or praise.",
+          "wordSum": "admire + able → admirable"
+        },
+        {
+          "base": "notice",
+          "word": "noticeable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Able to Easily see or recognise",
+          "wordSum": "notice + able → noticeable"
+        },
+        {
+          "base": "change",
+          "word": "changeable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Able to be changed.",
+          "wordSum": "change + able → changeable"
+        },
+        {
+          "base": "rely",
+          "word": "reliable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Able to be trusted to work well or do what is promised.",
+          "wordSum": "rely + able → reliable"
+        },
+        {
+          "base": "enjoy",
+          "word": "enjoyable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Pleasant or fun to do.",
+          "wordSum": "en + joy + able → enjoyable"
+        },
+        {
+          "base": "stop",
+          "word": "stoppable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Able to be stopped.",
+          "wordSum": "stop + able → stoppable"
+        },
+        {
+          "base": "fit",
+          "word": "fittable",
+          "affix": "able",
+          "source": "published_dictionary",
+          "meaning": "Able to be fitted into a space or position.",
+          "wordSum": "fit + able → fittable"
+        }
+      ],
+      "spellingRules": [],
+      "discoveryTitle": "Discover the suffixes -able and -ible",
+      "discoveryClosing": [
+        "Both suffixes have the same meaning and usually sound the same, so how do we know which spelling to use?",
+        "Remember: -able / -ible = able to be…"
+      ],
+      "meaningStatement": "The suffixes -able and -ible often mean able to be or capable of being.",
+      "curriculumVersion": "suffix-curriculum-v2-20261205"
+    }
+  },
+  "experience": "D4_MOR_GUIDED",
+  "microSkillId": "D4_MOR_SUFFIXES_ABLE_IBLE",
+  "schemaVersion": 3,
+  "contentVersion": "d4_mor_affix_word_lab_v3",
+  "experienceProfile": "affix_word_lab_v3",
+  "authenticCanonicalWordIds": [
+    "67791ae4-53bd-555f-902c-2f5cd1467c4d"
+  ]
+}

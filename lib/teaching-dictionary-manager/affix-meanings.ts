@@ -1,6 +1,8 @@
 import { getSharedAffixProfileMapping } from "@/lib/adle/morphology/shared-affix-profile-registry";
 import { IN_PREFIX_FORMS, IN_PREFIX_MEANINGS } from "./prefix-workbook";
 
+export const ABLE_IBLE_MEANING_CHOICES = ["able to", "worthy of"] as const;
+
 type PrefixProfile = { prefix_choices: unknown };
 type SuffixProfile = { micro_skill_key: string; meaning_bins: unknown };
 type ReviewedAffixMeaning = { part_kind: string; source_text: string; gloss: string };
@@ -40,6 +42,13 @@ export function reviewedAffixMeanings(
   if (kind !== "suffix") for (const form of IN_PREFIX_FORMS)
     meanings[form] = [...IN_PREFIX_MEANINGS.map(choice => choice.gloss), ...(meanings[form] ?? [])]
       .filter((gloss, index, all) => all.indexOf(gloss) === index);
+  // Once both owner-reviewed meanings exist, offer them separately. Keep
+  // historical catalogues readable until their reviewed choices are available.
+  if (kind !== "prefix") for (const form of ["able", "ible"]) {
+    const approved = new Set((meanings[form] ?? []).map(value => value.trim().toLowerCase()));
+    if (ABLE_IBLE_MEANING_CHOICES.every(choice => approved.has(choice)))
+      meanings[form] = [...ABLE_IBLE_MEANING_CHOICES];
+  }
   return meanings;
 }
 

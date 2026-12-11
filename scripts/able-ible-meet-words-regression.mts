@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { suffixTeachingPresentation } from '../lib/adle/morphology/suffix-teaching-presentation';
+import type { MorphologyWordSnapshot } from '../lib/adle/morphology/payload';
+import type { ResolvedMorphologyTeachingPages } from '../lib/adle/morphology/morphology-teaching-pages';
+const skill='D4_MOR_SUFFIXES_ABLE_IBLE';
+const teaching={pages:[{id:'today-suffix',title:'Discover the suffixes -able and -ible',examples:Array.from({length:4},()=>({text:'Reviewed example',explanation:'Approved meaning.'})),paragraphs:[]},{id:'spelling-rules',title:'Rules',examples:[],paragraphs:[],sections:Array.from({length:5},(_,i)=>({heading:'Rule '+(i+1)+': Reviewed spelling',paragraphs:[]}))}],meetWords:{words:[{id:'impossible',word:'impossible',wordParts:['imposs','ible'],detail:'Not able to happen or be done.'},{id:'adorable',word:'adorable',wordParts:['ador','able'],detail:'Very cute.'}]}} as unknown as ResolvedMorphologyTeachingPages;
+const words=[{canonicalWordId:'impossible',displayWord:'impossible',semanticBaseText:'poss',semanticBaseKind:'root',affixText:'ible',canonicalWordSum:'im + poss + ible → impossible',parts:[{sourceText:'poss',text:'imposs'},{sourceText:'ible',text:'ible'}],partsMeaning:{version:'dictionary_parts_v1',components:[{text:'im'},{text:'poss'},{text:'ible'}]}},{canonicalWordId:'adorable',displayWord:'adorable',semanticBaseText:'adore',affixText:'able',canonicalWordSum:'adore + able → adorable',parts:[{sourceText:'adore',text:'ador'},{sourceText:'able',text:'able'}]}] as unknown as MorphologyWordSnapshot[];
+const before=JSON.stringify({teaching,words});const result=suffixTeachingPresentation(skill,teaching,words);
+assert.deepEqual(result.meetWords.words[0].wordParts,['im','poss','ible']);assert.deepEqual(result.meetWords.words[1].wordParts,['adore','able']);assert.equal(JSON.stringify({teaching,words}),before,'Keep the stored lesson immutable');
+const legacy=structuredClone(words);delete legacy[0].canonicalWordSum;assert.deepEqual(suffixTeachingPresentation(skill,teaching,legacy).meetWords.words[0].wordParts,['im','poss','ible']);
+assert.deepEqual(suffixTeachingPresentation('D4_MOR_SUFFIXES_NESS',teaching,words).meetWords,teaching.meetWords,'Other lessons retain their accepted presentation');
+console.log('PASS: Meet the words keeps every frozen canonical part, full base spellings, and existing immutable snapshots.');

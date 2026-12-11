@@ -126,7 +126,14 @@ export function suffixTeachingPresentation(skill: string, teaching: ResolvedMorp
           ? { ...section, heading: section.paragraphs[0], paragraphs: section.paragraphs.slice(1) } : section) } : page),
       meetWords: { words: teaching.meetWords.words.map(entry => {
         const word = words.find(word => word.canonicalWordId === entry.id);
-        return word?.semanticBaseText ? { ...entry, wordParts: [word.semanticBaseText, word.affixText ?? "able"] } : entry;
+        if (!word) return entry;
+        // The semantic base can be only one root (poss in impossible).
+        // Keep every captured Dictionary part, including prefixes and full bases.
+        const ending = " → " + word.displayWord;
+        const sum = word.canonicalWordSum;
+        const source = sum?.endsWith(ending) ? sum.slice(0, -ending.length) : undefined;
+        const parts = source ? source.split(" + ") : word.partsMeaning?.components.map(part => part.text) ?? word.parts.map(part => part.sourceText);
+        return { ...entry, wordParts: parts };
       }) },
     };
   }
