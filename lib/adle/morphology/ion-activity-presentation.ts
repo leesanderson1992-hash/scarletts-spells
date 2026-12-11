@@ -1,16 +1,17 @@
+import { ateIonResult } from "./ion-formation";
 import type { MorphologyWordSnapshot } from "./payload";
 
 /** The spelling cut crosses the true -ion boundary; approved source parts remain intact. */
 export function ionSpellingEnding(word: MorphologyWordSnapshot) {
   const suffix = word.parts.at(-1), base = word.semanticBaseText;
-  if (!base || word.affixPosition !== "after" || suffix?.role !== "suffix" || suffix.sourceText !== "ion"
-    || word.displayWord.endsWith("ation") || word.parts.map(part => part.text).join("") !== word.displayWord) return null;
+  if (!base || word.affixPosition !== "after" || suffix?.role !== "suffix" || !["ion", "ation"].includes(suffix.sourceText)
+    || (word.displayWord.endsWith("ation") && !ateIonResult(base, word.displayWord)) || word.parts.map(part => part.text).join("") !== word.displayWord) return null;
   const ending = ["ssion", "tion", "sion"].find(ending => word.displayWord.endsWith(ending));
   if (!ending || word.affixText !== ending) return null;
   const splitPoint = word.displayWord.length - ending.length;
   if (splitPoint <= 0) return null;
   return { base, ending, result: word.displayWord, splitPoint,
-    explanation: `The spelling ending is -${ending}. The suffix in the word parts is -ion; the earlier letters may belong to the base.` };
+    explanation: suffix.sourceText === "ation" ? `Build from the complete base ${base}: drop the final e and add -ion.` : `The spelling ending is -${ending}. The suffix in the word parts is -ion; the earlier letters may belong to the base.` };
 }
 
 export function ionBuildTransformation(word: MorphologyWordSnapshot) {

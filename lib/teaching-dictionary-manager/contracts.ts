@@ -359,7 +359,7 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
     if (approvedParts && suffixCurriculumEnabled() && suffixCurriculumDefinition(route.microSkillKey)) {
       const pattern = suffixTeachingPattern({ skill: route.microSkillKey, word: payload.displayWord,
         partOfSpeech: payload.canonicalMorphology.rawPartOfSpeech, parts: parts as import("./canonical-morphology").CanonicalPart[],
-        adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource),
+        ionBase: payload.suffixImmediateBase, adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource),
         ...(route.microSkillKey === "D4_MOR_SUFFIXES_AL" && typeof content.teachingFamilyPartId === "string"
           ? { teachingFamilyPartId: content.teachingFamilyPartId } : {}) });
       content.suffixVariant = pattern?.form ?? "";
@@ -561,7 +561,7 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
       const targetPattern = suffixTeachingPattern({ skill: route.microSkillKey, word: payload.displayWord,
         partOfSpeech: selectedSense?.partOfSpeech ?? payload.canonicalMorphology.rawPartOfSpeech,
         parts: suffixPayloadMorphology(payload, route.microSkillKey).parts as import("./canonical-morphology").CanonicalPart[],
-        adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource),
+        ionBase: payload.suffixImmediateBase, adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource),
         ...(typeof route.content.teachingFamilyPartId === "string" ? { teachingFamilyPartId: route.content.teachingFamilyPartId } : {}) });
       if (route.content.targetSuffix ? !targetPattern?.targetSuffix || JSON.stringify(route.content.targetSuffix) !== JSON.stringify(targetPattern.targetSuffix)
         || JSON.stringify(teaching) !== JSON.stringify(targetPattern.parts)

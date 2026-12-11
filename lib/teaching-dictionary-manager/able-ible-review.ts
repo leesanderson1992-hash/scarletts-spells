@@ -80,8 +80,10 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   let suffix = suffixPart?.sourceText.toLowerCase();
   const mapping = getSharedAffixProfileMapping(skill);
   const sionWithIon = skill === "D4_MOR_SUFFIXES_SION" && suffix === "ion" && bundle.displayWord.endsWith("sion");
+  const ionBase = skill === "D4_MOR_SUFFIXES_ION_NOUNS" && lessonParts.at(-1)?.sourceText === "ation" && suffixCurriculumEnabled()
+    ? await loadSuffixImmediateBase(db, lessonParts, analysis.familyKey, true, false, bundle.displayWord) : undefined;
   const pattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(skill)
-    ? suffixTeachingPattern({ skill, word: bundle.displayWord, partOfSpeech: sense.partOfSpeech, parts: lessonParts,
+    ? suffixTeachingPattern({ skill, word: bundle.displayWord, partOfSpeech: sense.partOfSpeech, parts: lessonParts, ionBase,
       ...(skill === "D4_MOR_SUFFIXES_AL" ? { teachingFamilyPartId: memberships.data[0].component_part_id } : {}) }) : undefined;
   if (pattern?.targetSuffix && !(await loadSuffixResolverTargets(db,[{id:wordId,spelling:bundle.displayWord}],[skill])).has(canonicalPairKey(wordId,skill)))
     throw new Error("Approve an exact resolver mapping for this word and micro-skill. Its later suffix makes it target-only; it cannot be a filler.");
@@ -96,6 +98,7 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const payload: WordDraftPayload = {
     displayWord: bundle.displayWord, senseSet: bundle.senseSet, definition: sense.definition,
     ...(nested ? { suffixNestedBase: nested } : {}),
+    ...(ionBase ? { suffixImmediateBase: ionBase } : {}),
     writtenSyllableBreakdown: metadata.data?.written_syllable_breakdown ?? "",
     dictationSentence: sense.dictationSentence, dictationTargetTokenIndex: sense.dictationTargetTokenIndex!,
     ageBand: facts.age_band, frequencyBand: facts.frequency_band, complexityBand: facts.complexity_band,
@@ -114,7 +117,7 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const targetWord = pattern?.targetSuffix ? bundle.displayWord.slice(0, pattern.targetSuffix.end) : bundle.displayWord;
   // Named spelling reminders belong to the approved teaching pages, not to
   // the publication requirements of each independently reviewed exercise word.
-  if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled())
+  if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled() && !ionBase)
     // A prefixed bound-root analysis need not make a standalone English verb.
     // Reuse a complete reviewed verb when present; retain the canonical parts otherwise.
     payload.suffixImmediateBase = await loadSuffixImmediateBase(db, targetParts, analysis.familyKey,

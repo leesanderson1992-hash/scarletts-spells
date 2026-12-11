@@ -56,7 +56,7 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
     : anchors[0];
   const mapping = getSharedAffixProfileMapping(skill);
   const pattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(skill)
-    ? suffixTeachingPattern({ skill, word: payload.displayWord, partOfSpeech: sense.partOfSpeech, parts, adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource), teachingFamilyPartId }) : undefined;
+    ? suffixTeachingPattern({ skill, word: payload.displayWord, partOfSpeech: sense.partOfSpeech, parts, ionBase: payload.suffixImmediateBase, adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource), teachingFamilyPartId }) : undefined;
   if (pattern === null) return null;
   if (pattern?.targetSuffix) suffix = parts.find(p => p.id === pattern.targetSuffix!.partId);
   if (!base || suffix?.kind !== "suffix" || (!pattern && !mapping?.forms.includes(suffix.sourceText.toLowerCase())) ||
