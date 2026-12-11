@@ -494,7 +494,6 @@ export function Discovery(props: {
           </p>
         </section>
       </div>
-      {mentParts && props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" ? <MeaningChangePartsReveal parts={mentParts} word={card.word} meaning={card.derivedMeaning} selected={props.addedPrefix && selected !== null} correct={correct} /> : null}
       {!props.addedPrefix ? (
         <button
           type="button"
@@ -532,6 +531,7 @@ export function Discovery(props: {
               </button>
             ))}
           </div>
+          {mentParts && props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" ? <MeaningChangePartsReveal parts={mentParts} word={card.word} meaning={card.derivedMeaning} selected={props.addedPrefix && selected !== null} correct={correct} /> : null}
           <LessonGuideFeedback className="min-h-6 font-semibold text-cyan-50">
             {interiorSuffixMeaningFeedback(interior, selected, correct) ?? (selected === null
               ? `Choose the meaning that ${prefix} makes.`
