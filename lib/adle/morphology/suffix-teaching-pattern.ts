@@ -1,5 +1,4 @@
 import { ionFormationEligible } from "./ion-formation";
-import type { SuffixAdjectiveSource } from "@/lib/teaching-dictionary-manager/suffix-adjective-source-facts";
 import { isAlLessonSpelling } from "./al-lesson-scope";
 import type { CanonicalPart, CanonicalJoin } from "@/lib/teaching-dictionary-manager/canonical-morphology";
 import { suffixCurriculumDefinition } from "./suffix-curriculum";
@@ -10,8 +9,6 @@ const AGENT_GLOSSES = new Set(["a person who", "a person or thing that performs 
  * a replacement canonical analysis. Matching final letters alone is unsafe. */
 function terminalSuffixTeachingPattern(input: {
   skill: string; word: string; partOfSpeech: string; parts: readonly CanonicalPart[];
-  ionBase?: SuffixAdjectiveSource;
-  pendingIonBase?: boolean;
   adjectiveBase?: { text: string; meaning: string };
   teachingFamilyPartId?: string;
 }): { form: string; parts: CanonicalPart[]; joins: CanonicalJoin[] } | null {
@@ -32,7 +29,7 @@ function terminalSuffixTeachingPattern(input: {
   const key = input.skill;
   const compatible = key === "D4_MOR_SUFFIXES_AL" ? source === "al" && pos === "adjective" && isAlLessonSpelling(input.word, input.parts)
     : key === "D4_MOR_SUFFIXES_MENT" ? source === "ment" && pos === "noun"
-    : key === "D4_MOR_SUFFIXES_ION_NOUNS" ? pos === "noun" && ionFormationEligible(input.word, input.parts, input.ionBase, input.pendingIonBase)
+    : key === "D4_MOR_SUFFIXES_ION_NOUNS" ? pos === "noun" && ionFormationEligible(input.word, input.parts)
     : key === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? ["ian", "ician"].includes(source) && pos === "noun"
     : key === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ["ous", "ious", "eous"].includes(source) && pos === "adjective"
     : key === "D4_MOR_SUFFIXES_LY_ALLY" ? ["ly", "ally"].includes(source) && pos === "adverb"

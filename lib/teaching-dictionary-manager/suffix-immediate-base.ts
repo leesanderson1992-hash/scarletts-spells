@@ -1,15 +1,13 @@
 import "server-only";
-import { reviewedAteIonBase } from "@/lib/adle/morphology/ion-formation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CanonicalPart } from "./canonical-morphology";
 import { loadReviewedMeaningBundles } from "./multi-sense-export";
 import type { SuffixAdjectiveSource } from "./suffix-adjective-source-facts";
 
 /** Scoped source lookup at Publish; learner readers use the frozen result. */
-export async function loadSuffixImmediateBase(db: SupabaseClient, parts: readonly CanonicalPart[], familyKey: string, allowDistinctReviewedFamily = false, optional = false, ionWord?: string): Promise<SuffixAdjectiveSource | undefined> {
-  const ateIon = Boolean(ionWord?.endsWith("ation") && parts.at(-1)?.sourceText === "ation");
-  if (parts.length <= 2 && !ateIon) return undefined;
-  const spelling = ateIon ? ionWord!.slice(0, -3) + "e" : parts.slice(0, -1).map(part => part.sourceText).join("");
+export async function loadSuffixImmediateBase(db: SupabaseClient, parts: readonly CanonicalPart[], familyKey: string, allowDistinctReviewedFamily = false, optional = false): Promise<SuffixAdjectiveSource | undefined> {
+  if (parts.length <= 2) return undefined;
+  const spelling = parts.slice(0, -1).map(part => part.sourceText).join("");
   const word = await db.from("canonical_teaching_dictionary_words").select("id,display_word")
     .eq("normalised_word", spelling).eq("dialect_code", "en-GB").eq("row_status", "active").maybeSingle();
   if (word.error) throw new Error("Could not check the complete base word.");
@@ -27,11 +25,7 @@ export async function loadSuffixImmediateBase(db: SupabaseClient, parts: readonl
     if (optional) return undefined;
     throw new Error("Resolve the complete base word's approved verb meaning and family.");
   }
-  const result: SuffixAdjectiveSource = { wordId: bundle.wordId, displayWord: bundle.displayWord, senseId: senses[0].id,
+  return { wordId: bundle.wordId, displayWord: bundle.displayWord, senseId: senses[0].id,
     senseSet: { senses, pronunciations: bundle.senseSet.pronunciations.filter(p => p.id === senses[0].pronunciationId) },
-    familyKey: analysis.familyKey, reviewedAt: bundle.sourceSenseReviewedAt,
-    ...(ateIon ? { morphology: { parts: analysis.parts, joins: analysis.joins, transformations: analysis.transformations, wordSum: analysis.wordSum } } : {}) };
-  if (ateIon && !reviewedAteIonBase(ionWord!, parts, result))
-    throw new Error("Review the complete -ate verb and its matching approved parts before publishing this -ion formation.");
-  return result;
+    familyKey: analysis.familyKey, reviewedAt: bundle.sourceSenseReviewedAt };
 }

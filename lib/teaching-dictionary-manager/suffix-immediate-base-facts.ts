@@ -10,5 +10,5 @@ export function suffixImmediateBaseMeaning(source: SuffixAdjectiveSource | undef
 /** Ignore provenance timestamps and pronunciations unused by this activity. */
 export function suffixImmediateBaseLessonFacts(source: SuffixAdjectiveSource | undefined) {
   const meaning = suffixImmediateBaseMeaning(source);
-  return source && meaning ? { wordId: source.wordId, senseId: source.senseId, familyKey: source.familyKey, ...meaning, ...(source.morphology ? { morphology: source.morphology } : {}) } : null;
+  return source && meaning ? { wordId: source.wordId, senseId: source.senseId, familyKey: source.familyKey, ...meaning } : null;
 }

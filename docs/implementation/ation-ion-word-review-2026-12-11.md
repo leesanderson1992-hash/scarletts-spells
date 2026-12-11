@@ -1,15 +1,18 @@
-# -ation / -ion word review — 11 December 2026
+# -ation / -ion canonical word-sum review — 11 December 2026
 
-Owner approved 16 -ation selections: confrontation, consideration, conversation, expectation, explanation, imagination, information, initialisation, observation, organisation, preparation, sensation, socialisation, supplementation, temptation, unification.
+The owner directed a fresh canonical word-sum review. This supersedes the earlier proposal to retain enumeration/vegetation's -ation parts while admitting them via a captured verb exception. That exception was not deployed and has been removed from the candidate.
 
-Queued the approved 12-word -ion review group; transferred enumeration and vegetation out of -ation. Application and situation are held through per-pair assigner decisions, preserving their earlier requests/history. Existing exclusions, resolver mappings, Dictionary facts and approvals are unchanged. This does not publish new word facts or activate either replacement lesson.
+Reviewed 28 allocated words. Nineteen have approved canonical meaning/part records; 17 needed no part changes. Saved these two corrections through the existing Word parts approval RPC, preserving all Overview/pronunciation approvals, family keys/components, resolver mappings and all other scoped canonical facts:
 
-The -ion rule now distinguishes the reviewed formation from the final spelling: canonical -ion after a complete -ate base is eligible. Preserved deeper -ation analyses additionally require an exact approved full verb, matching canonical prefix/root components and a frozen source snapshot. The publisher, route projection and runtime share this rule. Candidate selection may queue a potential formation, but cannot bypass the strict Publish/runtime check. No Dictionary parts are rewritten.
+- e + numer + ate + ion → enumeration
+- veget + ate + ion → vegetation
 
-Read-only Production preflight: enumeration → enumerate and vegetation → vegetate both pass the actual prepare/published-runtime projection using existing approvals. No learner Finish or Production publication was performed. Code is prepared locally; Production deployment is not part of this evidence.
+Both use the approved -ate gloss from their existing enumerate/vegetate records, retain the original root part IDs and record drop-final-e (ate → at). The generated sums and visible parts agree. Complete teaching bases remain enumerate and vegetate. Celebration remains celebrate + ion; consideration remains consider + ation.
 
-The native workbook contains 16 lesson words and seven genuinely missing supporting entries/meanings. Native parser and all 23 row structure checks pass. The 11 previously approved lesson-word rows retain every fact cell exactly; only lesson selection and guidance differ. Broad approved -ation glosses are retained and flagged for a precise action/process/result choice. Proposed missing facts await owner review/upload.
+The allocations remain 16 -ation and 12 -ion; application and situation are held. Nine words lack reviewed canonical meaning/part records: expectation, explanation, imagination, sensation, temptation, calculation, domination, education, translation. Their reviewed proposed complete-base sums are in the allocation evidence; the five -ation proposals already appear in the supplied workbook. They remain pending the wider fact review, not newly fact-approved by this word-sum correction.
 
-Evidence (ignored local outputs): outputs/ation-ion-assignments-20261211/{assignments.json,ion-live-source-proof.json,workbook-preservation-proof.json,native-workbook-validation.json,code-checks.json}.
+The bounded code change accepts a true canonical -ion analysis after an -ate base, including deeper root + ate + ion analyses. True canonical -ation analyses stay excluded from ION. The existing complete-verb Publish lookup and frozen runtime machinery are reused; no special -ation escape path remains. Code is local and not deployed. No lesson activation or word publication occurred.
 
-Validation: typecheck, focused lint, ion-ate formation, ION/ATION learner contracts, later-suffix target activities, full suffix curriculum and existing canonical suffix regression suite pass.
+Verification: read-only actual prepare/published-runtime projection passes for both corrected words; full-base Build and canonical-part regressions, ION/ATION learner contracts, later-suffix activities, suffix curriculum and eight existing canonical suffix suites pass. Typecheck and focused lint pass. No synthetic learner Finish or browser learner interaction was performed for this change.
+
+Evidence: outputs/ation-ion-canonical-review-20261211/{fresh-audit.json,canonical-corrections.json,canonical-save-proof.json,dictionary-after.json,reviewed-allocation.json,assignment-readback.json,canonical-publisher-runtime-preflight.json,regressions.json}.

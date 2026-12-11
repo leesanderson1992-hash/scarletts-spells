@@ -106,7 +106,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   const acceptedPrefixes = prefixForms[input.skillKey];
   const typedParts = parts.every(p=>typeof p.sourceText === "string" && typeof p.surfaceText === "string" && typeof p.gloss === "string" && p.displayRange);
   const curriculumPattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(input.skillKey) && typedParts
-    ? suffixTeachingPattern({ skill: input.skillKey, word: input.displayWord, partOfSpeech: input.senseSet?.senses.find(sense=>sense.id===input.senseId)?.partOfSpeech ?? "", parts:parts as CanonicalPart[], pendingIonBase: true }) : undefined;
+    ? suffixTeachingPattern({ skill: input.skillKey, word: input.displayWord, partOfSpeech: input.senseSet?.senses.find(sense=>sense.id===input.senseId)?.partOfSpeech ?? "", parts:parts as CanonicalPart[] }) : undefined;
   if (acceptedSuffixes && !acceptedSuffixes.some(form => spelling.endsWith(form)) && !curriculumPattern?.targetSuffix) return done("not_match");
   if (acceptedPrefixes && !acceptedPrefixes.some(form => spelling.startsWith(form))) return done("not_match");
   const senseIssue = bulkSenseChoiceError({ wordId: input.wordId, displayWord: input.displayWord,
