@@ -1,3 +1,4 @@
+import { currentFamilyMeaningReview } from "./family-meaning-review";
 import { suffixSkillReadKeys } from "@/lib/adle/morphology/suffix-curriculum";
 import "server-only";
 
@@ -92,8 +93,12 @@ async function loadOverviewCandidateFacts(client: SupabaseClient, ids: readonly 
       query => query.eq("micro_skill_key", skillKey))
       : Promise.resolve([]),
     readByIds(client, "teaching_dictionary_family_links_needing_meaning_review",
-      "canonical_word_id,sense_id,base_lemma", "canonical_word_id", ids, "canonical_word_id"),
+      "canonical_word_id,sense_id,family_key,component_part_id,base_lemma", "canonical_word_id", ids, "canonical_word_id"),
   ]);
+  const familyMembershipHistory = familyMeaningChanges.length ? await readByIds(client,
+    "teaching_dictionary_sense_family_membership_events",
+    "canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,event_sequence,action",
+    "canonical_word_id", familyMeaningChanges.map(change => change.canonical_word_id), "event_sequence") : [];
   const sensesByWord = new Map<string, DictionarySenseSet>(senseSets.map(row =>
     [row.canonical_word_id, row.sense_set as DictionarySenseSet]));
   const bindingByWord = new Map<string, { senseId: string; reviewedBy: string }[]>();
@@ -121,7 +126,7 @@ async function loadOverviewCandidateFacts(client: SupabaseClient, ids: readonly 
   const releaseSenseByWord = new Map<string, string>(choices.filter(row => row.micro_skill_key === skillKey)
     .map(row => [row.canonical_word_id, row.sense_id]));
   return { sensesByWord, bindingByWord, morphologyByWord, linksByWord, releaseSenseByWord,
-    senseAnalysesByWord, senseLinksByWord, decisionsByWordSense, familyMeaningChanges };
+    senseAnalysesByWord, senseLinksByWord, decisionsByWordSense, familyMeaningChanges, familyMembershipHistory };
 }
 
 /** Discover possible relationships by one micro-skill, without treating a
@@ -339,8 +344,9 @@ async function loadRouteWordCandidates<T extends Omit<Candidate, "status">>(
         multipleSenseChoices: bindings.length > 1 || releaseSenseId ? bindings.map(item => ({ id: item.senseId,
           definition: senseSet?.senses.find(sense => sense.id === item.senseId)?.definition ?? item.senseId })) : [],
         candidateDecisionCurrent: decisionCurrent,
-        familyMeaningReview: overview.familyMeaningChanges.find(change => change.canonical_word_id === row.id
-          && change.sense_id === selectedSenseId)?.base_lemma,
+        familyMeaningReview: currentFamilyMeaningReview({ wordId: row.id, senseId: selectedSenseId,
+          senseMorphologyId: facts?.source === "sense" ? facts.morphologyId : null,
+          changes: overview.familyMeaningChanges, membershipHistory: overview.familyMembershipHistory }),
         selectedSenseDefinition: senseSet?.senses.find(sense => sense.id === selectedSenseId)?.definition ?? null,
         overviewCandidate: evaluateLessonCandidate({
         wordId: row.id, displayWord: row.display_word, skillKey: lesson.microSkillKey,
