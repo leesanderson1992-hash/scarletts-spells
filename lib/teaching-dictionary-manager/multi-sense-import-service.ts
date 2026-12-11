@@ -1,3 +1,4 @@
+import { supportingWorkbookAuthority, assertSupportingPartsPreserved } from "./supporting-workbook-authority";
 import { SUPPORTING_ROW_OFFSET, workbookRowLabel } from "./workbook-row-reference";
 import "server-only";
 
@@ -553,8 +554,17 @@ export async function importReviewedMultiSenseAsActor(
       // The admin-reviewed workbook is the new authority. Rebase onto the current
       // revision, then let the transaction validate facts and catch concurrent edits.
       let replacedFields: string[] = [];
+      let reuseSupporting = false;
       if (workbook && bundle.wordId) {
         const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
+        if (dictionaryOnly && current) for (const row of rows) dictionaryDivisions.delete(row);
+        if (dictionaryOnly && !current) {
+          const stored = await db.from("canonical_teaching_dictionary_word_morphology").select("morphology_parts")
+            .eq("canonical_word_id", bundle.wordId).eq("row_status", "active")
+            .eq("review_status", "approved_for_first_exposure").eq("analysis_status", "approved").maybeSingle();
+          if (stored.error) throw new Error("Could not verify the supporting entry's existing approved parts.");
+          if (stored.data) assertSupportingPartsPreserved(bundle, stored.data.morphology_parts);
+        }
         const pending = (familyTasks ?? []).filter((task) =>
           rows.includes(task.row),
         );
@@ -593,6 +603,8 @@ export async function importReviewedMultiSenseAsActor(
           );
         }
         if (!checkpoint?.data) {
+          const support = dictionaryOnly ? supportingWorkbookAuthority(bundle, current) : undefined;
+          if (support) { bundle = support.bundle; reuseSupporting = !support.addsFacts; }
           const authority = reviewedWorkbookAuthority(bundle, current);
           bundle = authority.bundle;
           replacedFields = authority.replacedFields;
@@ -631,7 +643,7 @@ export async function importReviewedMultiSenseAsActor(
         });
         continue;
       }
-      const applied = checkpoint?.data
+      const applied = reuseSupporting ? { data: bundle.wordId, error: null } : checkpoint?.data
         ? { data: checkpoint.data.canonical_word_id, error: null }
         : workbook
           ? await db.rpc(
@@ -679,8 +691,8 @@ export async function importReviewedMultiSenseAsActor(
       }
       words += 1;
       const wordId = applied.data;
-      if (!checkpoint?.data) changedWords.add(wordId);
-      if (workbook && !checkpointId) {
+      if (!checkpoint?.data && !reuseSupporting) changedWords.add(wordId);
+      if (workbook && !checkpointId && !reuseSupporting) {
         if (new Set(divisions).size > 1) {
           issues.push({
             word,
@@ -973,7 +985,7 @@ export async function importReviewedMultiSenseAsActor(
           }
         }
       }
-      if (checkpointId && !waiting.length && issues.length === issueStart) {
+      if (checkpointId && !reuseSupporting && !waiting.length && issues.length === issueStart) {
         const saved: MultiSenseImportState = {
           words: 1,
           approved: approved - approvedStart,

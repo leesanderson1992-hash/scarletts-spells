@@ -80,7 +80,7 @@ export function WorkbookUpload({ skill, onResult, onPending, onFileChange }: {
   }
   const progress = saved?.result.progress;
   return <div className="space-y-3">
-    <p className="text-sm">One upload saves reviewed facts from Words to review and Supporting bases. Supporting entries are saved to the Dictionary first and are not assigned to this lesson. Existing approvals are reused; publish the ready lesson words from Preview.</p>
+    <p className="text-sm">Approved supporting Dictionary facts are reused automatically. Include only missing entries or meanings in Supporting bases; those rows save first without replacing existing approved facts or parts. One upload then prepares the selected lesson words. Publish ready words from Preview.</p>
     <form onSubmit={event => {
       event.preventDefault();
       const file = new FormData(event.currentTarget).get("review_workbook");

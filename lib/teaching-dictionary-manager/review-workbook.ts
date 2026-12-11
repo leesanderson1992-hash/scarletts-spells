@@ -397,7 +397,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   support.getRow(headerRow).height = sheet.getRow(headerRow).height;
   support.getRow(headerRow).eachCell((cell, column) => { cell.style = sheet.getCell(headerRow, column).style; });
   support.autoFilter = { from: { row: headerRow, column: 1 }, to: { row: headerRow, column: keys.length } };
-  const supportGuide = guide.addRow(["Supporting bases", "Add all meanings of a supporting entry here using the same columns. Every nonblank word row is reviewed and saved to the canonical Dictionary, before the lesson words. Use in lesson is ignored here: supporting entries are never assigned to this lesson. Keep existing meaning IDs and approvals. Remove a supporting word’s rows if you do not want to import it. Families for lesson words can then use these saved meanings in the same review flow."]);
+  const supportGuide = guide.addRow(["Supporting bases", "Include only missing supporting Dictionary entries or meanings here. Approved adjective meanings and parts are reused automatically. Supporting rows cannot replace existing approved senses, pronunciations or parts; existing meanings need not be copied into this sheet. Every nonblank row is saved before the lesson words. Use in lesson is ignored: supporting entries are not assigned to this lesson. Remove rows you do not want to import. Resolve any remaining family choices in Bulk review."]);
   supportGuide.alignment = { wrapText: true, vertical: "middle" };
   supportGuide.height = 112;
   return Buffer.from(await workbook.xlsx.writeBuffer());
