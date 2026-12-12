@@ -1,3 +1,4 @@
+import { frozenWordPartTexts } from "./frozen-word-part-texts";
 import type { TeachingSoundKey } from "@/lib/adle/teaching-sounds";
 import type { ResolvedMorphologyTeachingPages } from "./morphology-teaching-pages";
 import type { MorphologyWordSnapshot } from "./payload";
@@ -36,7 +37,7 @@ export function suffixTeachingPresentation(skill: string, teaching: ResolvedMorp
           : section.heading?.startsWith("Rule 3:") ? { ...section, comparison: section.comparison ? { ...section.comparison, columns: ["Spelling chunk", "New word"] } : undefined }
           : !section.heading && section.paragraphs[0] === "Ready for your challenges?" ? { ...section, heading: section.paragraphs[0], paragraphs: section.paragraphs.slice(1) } : section) } : page),
       meetWords: { words: teaching.meetWords.words.map(entry => { const word = words.find(word => word.canonicalWordId === entry.id);
-        return word?.semanticBaseText ? { ...entry, wordParts: [word.semanticBaseText, word.affixText ?? ""] } : entry; }) } };
+        return word ? { ...entry, wordParts: frozenWordPartTexts(word) } : entry; }) } };
   }
   if (skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && discovery.title === "Discover the suffix -cian"
     && discovery.examples.length === 4 && existingRules?.sections?.filter(section => section.heading?.startsWith("Rule ")).length === 3) {
@@ -127,13 +128,7 @@ export function suffixTeachingPresentation(skill: string, teaching: ResolvedMorp
       meetWords: { words: teaching.meetWords.words.map(entry => {
         const word = words.find(word => word.canonicalWordId === entry.id);
         if (!word) return entry;
-        // The semantic base can be only one root (poss in impossible).
-        // Keep every captured Dictionary part, including prefixes and full bases.
-        const ending = " → " + word.displayWord;
-        const sum = word.canonicalWordSum;
-        const source = sum?.endsWith(ending) ? sum.slice(0, -ending.length) : undefined;
-        const parts = source ? source.split(" + ") : word.partsMeaning?.components.map(part => part.text) ?? word.parts.map(part => part.sourceText);
-        return { ...entry, wordParts: parts };
+        return { ...entry, wordParts: frozenWordPartTexts(word) };
       }) },
     };
   }

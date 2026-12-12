@@ -763,6 +763,7 @@ export function morphologyDefinitionBuild(
     tiles,
     expectedIds: expectedId ? [expectedId] : [],
     ...(targetWord.partsMeaning ? { fixedTilesLabel: targetWord.partsMeaning.base?.kind === "base" && targetWord.semanticBaseText === targetWord.partsMeaning.components.slice(0, -1).map(part => part.text).join("") ? "Base word" : "Word stem", partsMeaning: targetWord.partsMeaning } : {}),
+    ...(payload.microSkillId === "D4_MOR_SUFFIXES_ANT_ENT" ? { fixedTilesLabel: targetWord.semanticBaseKind === "base" && baseWord === targetWord.semanticBaseText ? "Base word" : "Word stem" } : {}),
     fixedTiles: [{ id: `${targetId}:fixed-base`, text: baseWord, role: "base" as const }],
     ...(interior ? { followingTiles:interior.later.map(p=>({id:targetId+":fixed:"+p.id,text:p.text,role:p.role,gloss:p.gloss})) } : {}),
     fixedTilesPosition: suffix ? "before" as const : "after" as const,
