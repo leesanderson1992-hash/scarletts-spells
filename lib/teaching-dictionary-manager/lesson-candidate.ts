@@ -229,7 +229,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     // The -ity publisher verifies the complete approved adjective separately.
     // Keep its deeper root family; a bare root + ity still falls outside this lesson.
     || input.skillKey === "D4_MOR_SUFFIXES_ITY" && parts.length > 2
-    || ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE"].includes(input.skillKey) || Boolean(acceptedPrefixes);
+    || ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE", "D4_MOR_SUFFIXES_ANT_ENT"].includes(input.skillKey) || Boolean(acceptedPrefixes);
   const bases = parts.filter(part => part.kind === "base" || (allowsRoot && part.kind === "root"));
   const links = input.familyLinks.filter(row => row.sense_id === input.senseId);
   const expectedRelationship = ingKeys.has(input.skillKey) ? "regular_inflection" : "derived";
