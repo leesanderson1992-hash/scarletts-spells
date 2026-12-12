@@ -87,6 +87,8 @@ export interface MorphologyWordSnapshot {
    * the one-boundary teaching activity.
    */
   semanticBaseText?: string;
+  /** Frozen approved stress of the complete teaching base. */
+  baseStressPattern?: string;
   semanticBaseKind?: "base" | "root";
   componentMeaningFallback?: boolean;
   teachingBaseText?: string;

@@ -42,6 +42,8 @@ export interface DynamicAffixWord {
   audioText: string;
   /** Semantic base/root, which is deliberately distinct from teaching text. */
   semanticBaseText: string;
+  /** Approved complete-base stress frozen for grammatical presentation. */
+  baseStressPattern?: string;
   semanticBaseKind: "base" | "root";
   componentMeaningFallback?: boolean;
   partsMeaning?: import("./payload").MorphologyPartsMeaning;
@@ -177,7 +179,7 @@ export function compileDynamicAffixWordLabPayload(selection: DynamicAffixSelecti
   const words = selected.map((entry) => {
     const word = profile.wordsByCanonicalId.get(entry.id);
     if (!word || !isDynamicAffixWordLessonReady(profile, word)) return null;
-    return { ...(word.targetSuffix ? {targetSuffix:word.targetSuffix} : {}), ...(profile.introduction.curriculumVersion ? { canonicalWordSum: word.trueMorphology.parts.map(part => part.sourceText).join(" + ") + " → " + word.displayWord } : {}), ...(word.componentMeaningFallback ? { componentMeaningFallback: true } : {}), ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}), canonicalWordId: word.canonicalWordId, displayWord: word.displayWord, audioText: word.audioText, baseMeaning: word.baseMeaning, derivedMeaning: word.derivedMeaning, effect: word.effect, parts: word.parts, joins: word.joins, splitPoints: word.splitPoints, semanticBaseText: word.semanticBaseText, semanticBaseKind: word.semanticBaseKind, teachingBaseText: word.teachingBaseText, affixText: word.affixVariant, affixLabel: `-${word.affixVariant}`, source: entry.source };
+    return { ...(word.baseStressPattern ? { baseStressPattern: word.baseStressPattern } : {}), ...(word.targetSuffix ? {targetSuffix:word.targetSuffix} : {}), ...(profile.introduction.curriculumVersion ? { canonicalWordSum: word.trueMorphology.parts.map(part => part.sourceText).join(" + ") + " → " + word.displayWord } : {}), ...(word.componentMeaningFallback ? { componentMeaningFallback: true } : {}), ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}), canonicalWordId: word.canonicalWordId, displayWord: word.displayWord, audioText: word.audioText, baseMeaning: word.baseMeaning, derivedMeaning: word.derivedMeaning, effect: word.effect, parts: word.parts, joins: word.joins, splitPoints: word.splitPoints, semanticBaseText: word.semanticBaseText, semanticBaseKind: word.semanticBaseKind, teachingBaseText: word.teachingBaseText, affixText: word.affixVariant, affixLabel: `-${word.affixVariant}`, source: entry.source };
   });
   if (words.some((word) => word === null)) return null;
   const lesson = words as DynamicAffixLessonPayloadV3["words"]["lesson"];

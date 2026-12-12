@@ -97,6 +97,8 @@ export interface SharedAffixWordInputV1 {
   displayWord: string;
   audioText: string;
   semanticBaseText: string;
+  /** Approved complete-base stress frozen for grammatical presentation. */
+  baseStressPattern?: string;
   semanticBaseKind: "base" | "root";
   componentMeaningFallback?: boolean;
   partsMeaning?: import("./payload").MorphologyPartsMeaning;

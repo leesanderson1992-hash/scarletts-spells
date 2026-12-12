@@ -2,7 +2,7 @@ import { suffixPayloadMorphology } from "./nested-suffix-base-facts";
 import { validNestedSuffixPayloads } from "./nested-suffix-base";
 import { suffixPersonBaseMeaning } from "./suffix-person-base-facts";
 import { canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
-import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
+import { suffixImmediateBaseMeaning, suffixImmediateBaseStressPattern } from "./suffix-immediate-base-facts";
 import { suffixAdjectiveMeaning } from "./suffix-adjective-source-facts";
 import { suffixTeachingPattern } from "@/lib/adle/morphology/suffix-teaching-pattern";
 import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
@@ -73,9 +73,10 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
   const personBase = skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled() ? suffixPersonBaseMeaning(payload.suffixPersonBase) : undefined;
   // Missing complete person bases retain the approved component meanings.
   const sourceBase = personBase ?? immediateBase ?? adjective;
+  const baseStressPattern = skill === "D4_MOR_SUFFIXES_ATION" ? suffixImmediateBaseStressPattern(payload.suffixImmediateBase) : undefined;
   if (skill === "D4_MOR_SUFFIXES_ATION" && suffixCurriculumEnabled() && !pattern?.targetSuffix
     && !canonicalAtionActivityMeaning({ semanticBaseText: sourceBase?.text ?? base.sourceText,
-      derivedMeaning: sense.definition, parts: parts.map(p => ({ role: p.kind, sourceText: p.sourceText, gloss: p.gloss })) })) return null;
+      baseStressPattern, derivedMeaning: sense.definition, parts: parts.map(p => ({ role: p.kind, sourceText: p.sourceText, gloss: p.gloss })) })) return null;
   // Rebuild the route's duplicated fields for validation, never for authority.
   const canonicalRoute = { ...route, wordMeaning: sense.definition, wordSum: morphology.wordSum, content: { ...route.content,
     partsMeaningPresentation: route.content.partsMeaningPresentation, partsMeaningExplanation: route.content.partsMeaningExplanation,
@@ -85,7 +86,7 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
     trueMorphologyParts: parts, trueMorphologyJoins: morphology.joins,
     trueMorphologyTransformations: morphology.transformations } };
   if (routeBlockers(canonicalRoute, payload).length) return null;
-  return { payload, ...(pattern?.targetSuffix ? { targetSuffix: pattern.targetSuffix } : {}), teachingParts: pattern?.parts ?? parts, teachingJoins: pattern?.joins ?? morphology.joins, parts, joins: morphology.joins, transformations: morphology.transformations,
+  return { payload, ...(baseStressPattern ? { baseStressPattern } : {}), ...(pattern?.targetSuffix ? { targetSuffix: pattern.targetSuffix } : {}), teachingParts: pattern?.parts ?? parts, teachingJoins: pattern?.joins ?? morphology.joins, parts, joins: morphology.joins, transformations: morphology.transformations,
     wordSum: morphology.wordSum, route: canonicalRoute,
     sense: { status: "current" as const, senseId: senseId!, meaning: sense.definition, pronunciation,
       dictationSentence: sense.dictationSentence, dictationTargetTokenIndex: sense.dictationTargetTokenIndex!,

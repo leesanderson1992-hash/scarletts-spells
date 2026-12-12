@@ -9,8 +9,8 @@ import { loadSuffixResolverTargets } from "@/lib/adle/morphology/suffix-resolver
 import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 import { loadSuffixPersonBase } from "./suffix-person-base";
 import { suffixPersonBaseLessonFacts, suffixPersonBasePreviewFollowup } from "./suffix-person-base-facts";
-import { canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
-import { suffixImmediateBaseLessonFacts } from "./suffix-immediate-base-facts";
+import { ationVerbIngForm, canonicalAtionActivityMeaning } from "@/lib/adle/morphology/ation-activity-presentation";
+import { suffixImmediateBaseLessonFacts, suffixImmediateBaseStressPattern } from "./suffix-immediate-base-facts";
 import { loadSuffixImmediateBase } from "./suffix-immediate-base";
 import { suffixAdjectiveLessonFacts } from "./suffix-adjective-source-facts";
 import { loadSuffixAdjectiveSource } from "./suffix-adjective-source";
@@ -114,11 +114,27 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const targetWord = pattern?.targetSuffix ? bundle.displayWord.slice(0, pattern.targetSuffix.end) : bundle.displayWord;
   // Named spelling reminders belong to the approved teaching pages, not to
   // the publication requirements of each independently reviewed exercise word.
+  const needsBaseStress = skill === "D4_MOR_SUFFIXES_ATION" && targetParts.length === 2
+    && ationVerbIngForm(targetParts[0].sourceText.toLowerCase(), sense.definition) === null;
+  let immediateBaseSelection: { wordId: string; senseId: string } | undefined;
+  if (facts.immediate_base_word_id || facts.immediate_base_sense_id) {
+    if (!facts.immediate_base_word_id || !facts.immediate_base_sense_id) throw new Error("Choose the complete base word and its approved meaning.");
+    immediateBaseSelection = { wordId: facts.immediate_base_word_id, senseId: facts.immediate_base_sense_id };
+  } else if ((targetParts.length > 2 || needsBaseStress) && existing.data?.draft_id
+    && ["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill)) {
+    // Preserve this lesson's explicit connection across revalidation and unchanged imports.
+    const previous = await db.from("teaching_dictionary_manager_drafts").select("payload")
+      .eq("id", existing.data.draft_id).eq("canonical_word_id", wordId).maybeSingle();
+    if (previous.error) throw new Error("Could not read the saved complete-base meaning selection.");
+    const source = (previous.data?.payload as WordDraftPayload | undefined)?.suffixImmediateBase;
+    if (source) immediateBaseSelection = { wordId: source.wordId, senseId: source.senseId };
+  }
   if (["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(skill) && suffixCurriculumEnabled())
     // A prefixed bound-root analysis need not make a standalone English verb.
     // Reuse a complete reviewed verb when present; retain the canonical parts otherwise.
     payload.suffixImmediateBase = await loadSuffixImmediateBase(db, targetParts, analysis.familyKey,
-      skill === "D4_MOR_SUFFIXES_ION_NOUNS" || skill === ABLE_IBLE_SKILL, skill === ABLE_IBLE_SKILL);
+      skill === "D4_MOR_SUFFIXES_ION_NOUNS" || skill === ABLE_IBLE_SKILL, skill === ABLE_IBLE_SKILL,
+      { selection: immediateBaseSelection, includeSimple: needsBaseStress });
   if (skill === MENT_SKILL && parts.some(part => part.kind === "base") && suffixCurriculumEnabled())
     payload.suffixImmediateBase = await loadSuffixImmediateBase(db, targetParts, analysis.familyKey, false, true);
   if (skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled())
@@ -128,8 +144,9 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
     if (!anchor || anchor.kind === "root" && !payload.suffixImmediateBase)
       throw new Error("Review the complete base verb before publishing this -ation word.");
     if (!canonicalAtionActivityMeaning({ semanticBaseText: payload.suffixImmediateBase?.displayWord ?? anchor.sourceText,
+      baseStressPattern: suffixImmediateBaseStressPattern(payload.suffixImmediateBase),
       derivedMeaning: sense.definition, parts: parts.map(part => ({ role: part.kind, sourceText: part.sourceText, gloss: part.gloss })) }))
-      throw new Error("Choose The action of, The process of or The result of for the suffix. If the base verb has an ambiguous -ing spelling, include its reviewed -ing form in the word's literal definition.");
+      throw new Error("Choose The action of, The process of or The result of for the suffix. For an uncertain -ing spelling, resolve the complete base verb's approved pronunciation and stress.");
   }
   if (skill === "D4_MOR_SUFFIXES_LY_ALLY")
     payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, targetParts, analysis.familyKey, targetWord, "ly");
@@ -168,7 +185,7 @@ export function sameSuffixLessonFacts(wordId: string, skill: string, incoming: W
       fingerprintSnapshotValue([route(published)?.content.partsMeaningPresentation ?? null, route(published)?.content.partsMeaningExplanation ?? null])) &&
     fingerprintSnapshotValue(suffixAdjectiveLessonFacts(incoming.suffixAdjectiveSource)) ===
       fingerprintSnapshotValue(suffixAdjectiveLessonFacts(published.suffixAdjectiveSource)) &&
-    fingerprintSnapshotValue(suffixImmediateBaseLessonFacts(incoming.suffixImmediateBase)) === fingerprintSnapshotValue(suffixImmediateBaseLessonFacts(published.suffixImmediateBase)) &&
+    fingerprintSnapshotValue(suffixImmediateBaseLessonFacts(incoming.suffixImmediateBase, skill === "D4_MOR_SUFFIXES_ATION")) === fingerprintSnapshotValue(suffixImmediateBaseLessonFacts(published.suffixImmediateBase, skill === "D4_MOR_SUFFIXES_ATION")) &&
     fingerprintSnapshotValue(suffixPersonBaseLessonFacts(incoming.suffixPersonBase)) === fingerprintSnapshotValue(suffixPersonBaseLessonFacts(published.suffixPersonBase)));
 }
 

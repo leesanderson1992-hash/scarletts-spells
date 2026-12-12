@@ -12,6 +12,9 @@ export type SuffixWorkbookFacts = {
   has_schwa: string;
   /** Optional -ment teaching decision, separate from approved word facts. */
   parts_meaning_explanation?: string;
+  /** Explicit lesson-only selection from an already approved complete verb. */
+  immediate_base_word_id?: string;
+  immediate_base_sense_id?: string;
 };
 
 export const FUL_LESS_SKILL = "D4_MOR_SUFFIXES_FUL_LESS";

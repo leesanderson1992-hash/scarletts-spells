@@ -673,6 +673,7 @@ async function loadDynamicSuffixProfilesCore(
         displayWord,
         audioText,
         semanticBaseText: semanticBaseText!,
+        ...(dictionary && "baseStressPattern" in dictionary && typeof dictionary.baseStressPattern === "string" ? { baseStressPattern: dictionary.baseStressPattern } : {}),
         semanticBaseKind: semanticBaseKind as "base" | "root",
         ...(profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && frozen && frozen.parts.length > 2 && !suffixPersonBaseMeaning(frozen.payload.suffixPersonBase)
           ? { componentMeaningFallback: true } : {}),

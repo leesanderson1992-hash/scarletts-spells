@@ -75,6 +75,7 @@ export function projectDynamicAffixSemanticWordV2(word: DynamicAffixWord) {
     transferEligible: word.approvedTransfer,
     audioText: word.audioText,
     semanticBaseText: word.semanticBaseText,
+    ...(word.baseStressPattern ? { baseStressPattern: word.baseStressPattern } : {}),
     semanticBaseKind: word.semanticBaseKind,
     teachingBaseText: word.teachingBaseText,
     baseMeaning: word.baseMeaning,
