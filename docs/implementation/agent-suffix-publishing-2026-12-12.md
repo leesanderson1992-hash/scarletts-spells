@@ -19,3 +19,7 @@ Evidence is in ignored local outputs/agent-review-20261212/: remaining-before.js
 ## Checks
 
 Focused agent eligibility and multi-root route/runtime projection regression; shared suffix curriculum regression; agent compact Build/presentation regression; previous ant/ent root-family regression; relevant ESLint and TypeScript checks. Release state and exact tested Preview identity are recorded separately in the local task evidence. The live application needs the bounded code release before its validation agrees with the corrected reader.
+
+## Pre-release native workbook resume check
+
+The first Production candidate was not promoted: reimporting its fresh native workbook exposed missing bands/schwa for new words whose reviewed input had not yet been published into shared metadata. The common suffix exporter now fills missing values from the exact draft already verified by lesson readiness. It does not read arbitrary unreviewed drafts or override existing canonical metadata. For multi-family words it also retains the reviewed teaching component using only current canonical links. The actual native export was rerun against all 30 ready words; all required metadata and photographer's graph selection were present. This common export path serves all suffix review lessons.

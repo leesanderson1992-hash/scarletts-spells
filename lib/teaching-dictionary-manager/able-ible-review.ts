@@ -1,3 +1,4 @@
+import { reviewedSuffixWorkbookFacts, reviewedSuffixWorkbookBundle } from "./reviewed-suffix-workbook-facts";
 import { loadNestedSuffixBases, nestedSuffixKey } from "./nested-suffix-base";
 import { suffixLessonMorphology, nestedSuffixPartId, sameNestedSuffixBaseFacts } from "./nested-suffix-base-facts";
 import { MENT_SKILL, MENT_PARTS_MEANING, mentExplanation } from "./ment-lesson-facts";
@@ -321,7 +322,7 @@ export async function loadAbleIbleReview(db: Db, skill: string = ABLE_IBLE_SKILL
     preparedWordCount: prepared ? summarizeSuffixPool(prepared, skill).current.length : 0 };
 }
 
-export async function loadAbleIbleWorkbook(db: Db, ids: string[], skill?: string) {
+export async function loadAbleIbleWorkbook(db: Db, ids: string[], skill?: string, reviewedDrafts: ReadonlyMap<string, string> = new Map()) {
   if (!ids.length) return { bundles: [], suffixFacts: new Map<string, SuffixWorkbookFacts>(), mentExplanations: new Map<string, string>() };
   const [reviewed, words, metadata] = await Promise.all([
     loadReviewedMeaningBundles(db, ids),
@@ -329,7 +330,7 @@ export async function loadAbleIbleWorkbook(db: Db, ids: string[], skill?: string
     db.from("canonical_teaching_dictionary_word_metadata").select("canonical_word_id,has_schwa").in("canonical_word_id", ids).eq("row_status", "active"),
   ]);
   if (words.error || metadata.error) throw new Error("Could not export the suffix workbook facts.");
-  const bundles = ids.flatMap(id => {
+  let bundles = ids.flatMap(id => {
     const bundle = reviewed.find(row => row.wordId === id);
     if (bundle) return [bundle];
     const word = words.data.find(row => row.id === id);
@@ -342,6 +343,25 @@ export async function loadAbleIbleWorkbook(db: Db, ids: string[], skill?: string
     return [word.id, { age_band: word.age_band ?? "", frequency_band: word.frequency_band ?? "",
       complexity_band: word.complexity_band ?? "", has_schwa: value == null ? "" : value ? "Yes" : "No" }];
   }));
+  // Reuse the exact draft already verified by this page's readiness read; never
+  // pull an arbitrary newer draft or copy its word parts into the Dictionary.
+  const missing = ids.filter(id => { const facts = suffixFacts.get(id); return reviewedDrafts.has(id) && facts
+    && (!facts.age_band || !facts.frequency_band || !facts.complexity_band || !facts.has_schwa
+      || bundles.find(bundle => bundle.wordId === id)?.analyses.some(analysis => !analysis.familyKey && (analysis.familyLinks?.length ?? 0) > 1)); });
+  for (let offset = 0; offset < missing.length; offset += 75) {
+    const batch = missing.slice(offset, offset + 75);
+    const saved = await db.from("teaching_dictionary_manager_drafts").select("id,payload")
+      .in("id", batch.map(id => reviewedDrafts.get(id)!));
+    if (saved.error) throw new Error("Could not load the saved workbook bands and schwa reviews.");
+    for (const id of batch) {
+      const draft = saved.data.find(row => row.id === reviewedDrafts.get(id));
+      if (draft) {
+        const payload = draft.payload as WordDraftPayload;
+        suffixFacts.set(id, reviewedSuffixWorkbookFacts(suffixFacts.get(id)!, payload));
+        if (skill) bundles = bundles.map(bundle => bundle.wordId === id ? reviewedSuffixWorkbookBundle(bundle, payload, skill) : bundle);
+      }
+    }
+  }
   const mentChoices = skill === MENT_SKILL ? await loadMentLessonChoices(db, ids) : new Map();
   const mentExplanations = new Map<string, string>();
   for (const [wordId, choice] of mentChoices) if (choice.senseId) mentExplanations.set(`${wordId}:${choice.senseId}`, choice.explanation);

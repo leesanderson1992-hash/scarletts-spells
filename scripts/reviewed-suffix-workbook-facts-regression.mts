@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { reviewedSuffixWorkbookFacts } from '../lib/teaching-dictionary-manager/reviewed-suffix-workbook-facts';
+import type { WordDraftPayload } from '../lib/teaching-dictionary-manager/contracts';
+const saved={ageBand:'middle_primary',frequencyBand:'medium',complexityBand:'high',metadata:{has_schwa:true}} as WordDraftPayload;
+const blank={age_band:'',frequency_band:'',complexity_band:'',has_schwa:''};
+assert.deepEqual(reviewedSuffixWorkbookFacts(blank,saved),{age_band:'middle_primary',frequency_band:'medium',complexity_band:'high',has_schwa:'Yes'});
+const canonical={age_band:'upper_primary',frequency_band:'high',complexity_band:'low',has_schwa:'No'};
+assert.deepEqual(reviewedSuffixWorkbookFacts(canonical,saved),canonical);
+assert.deepEqual(reviewedSuffixWorkbookFacts(blank,{...saved,ageBand:'invented',frequencyBand:'invented',complexityBand:'invented',metadata:{...saved.metadata,has_schwa:null}}),blank);
+assert.equal(saved.metadata.has_schwa,true);
+console.log('Reviewed workbook metadata fills only missing values; canonical facts and explicit No stay authoritative; invalid inputs remain blank');
+
+const { reviewedSuffixWorkbookBundle } = await import('../lib/teaching-dictionary-manager/reviewed-suffix-workbook-facts');
+const skill='D4_MOR_SUFFIXES_AGENT_ER_OR_AR';
+const bundle={wordId:'photo',displayWord:'photographer',sourceSenseReviewedAt:'reviewed',senseSet:{senses:[],pronunciations:[]},analyses:[{senseId:'selected',parts:[],joins:[],transformations:[],wordSum:'approved',familyKey:'',componentPartId:'',relationshipKind:'',requestedSkillKeys:[],familyLinks:[{familyKey:'photo-family',componentPartId:'photo',relationshipKind:'derived'},{familyKey:'graph-family',componentPartId:'graph',relationshipKind:'derived'}]}]};
+const picked={...saved,skillSenseIds:{[skill]:'selected'},routeContents:[{routeId:'dynamic_affix_word_lab',routeVersion:'v3',microSkillKey:skill,wordMeaning:'',wordSum:'',content:{teachingFamilyPartId:'graph'}}]};
+const result=reviewedSuffixWorkbookBundle(bundle,picked,skill);
+assert.equal(result.analyses[0].familyKey,'graph-family');
+assert.equal(result.analyses[0].familyLinks?.length,2);
+assert.equal(result.analyses[0].parts,bundle.analyses[0].parts);
+assert.equal(bundle.analyses[0].familyKey,'');
+assert.equal(reviewedSuffixWorkbookBundle(bundle,{...picked,skillSenseIds:{[skill]:'different'}},skill).analyses[0].familyKey,'');
+console.log('Saved teaching family choice is prefilled from current canonical links without replacing either root or the approved parts');

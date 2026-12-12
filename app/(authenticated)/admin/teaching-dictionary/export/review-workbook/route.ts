@@ -88,11 +88,13 @@ export async function GET(request: Request) {
       return downloadWorkbook(await buildLessonPoolWorkbook(suffixReviewTitle(skill), current),
         `teaching-dictionary-active-pool-${skill}.xlsx`);
     }
-    const { rows, current } = await loadAbleIbleReview(db, skill);
+    const { rows, current, lesson } = await loadAbleIbleReview(db, skill);
     const review = await includeActiveWorkbookReview(db, skill, current, rows.map(row => ({ ...row, href: "" })));
     const batchRows = review.slice((batch - 1) * ING_REVIEW_BATCH_SIZE, batch * ING_REVIEW_BATCH_SIZE);
     if (!batchRows.length && batch !== 1) return new Response("No words need review in this batch.", { status: 404 });
-    const data = await loadAbleIbleWorkbook(db, batchRows.map(row => row.id), skill);
+    const reviewedDrafts = new Map(lesson.words.filter(word => word.ready && word.reviewedDraftId)
+      .map(word => [word.id, word.reviewedDraftId!]));
+    const data = await loadAbleIbleWorkbook(db, batchRows.map(row => row.id), skill, reviewedDrafts);
     const notes = new Map(batchRows.map(row => [row.id, row.note]));
     const bundles = await prefillReviewWorkbookMeanings(db, data.bundles, notes);
     const facts = await prefillReviewWorkbookFacts(db, bundles, skill);
