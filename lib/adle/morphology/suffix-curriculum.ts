@@ -217,7 +217,7 @@ export const SUFFIX_CURRICULUM = [
     introductionExampleWords: ["invention", "completion", "discussion", "decision"],
     exampleTeachingNotes: { invention: "The act or result of inventing.", completion: "The act or result of completing.", discussion: "The act of discussing.", decision: "The result of deciding." },
     discoveryClosing: ["These endings share the same meaning, but their spellings depend on the base word.", "Remember: -ion names an action, process, state or result."],
-    rules: ["Look carefully at the ending of the base word to decide which spelling pattern to use. These are spelling endings: the actual suffix is -ion, and earlier letters may belong to the base."],
+    rules: ["Look carefully at the ending of the base word to decide which spelling pattern to use. These are spelling endings. Word sums can use -ion or -tion; earlier letters may belong to the base or be a linking vowel."],
     ruleGroups: [
       { heading: "Rule 1: Use -tion after -t or -te", paragraphs: ["The ending -tion is the most common spelling.", "If the base word ends in t, usually add -ion. If it ends in -te, usually drop the final e before adding -ion."], words: ["injection", "action", "completion", "invention"], afterParagraphs: [] },
       { heading: "Rule 2: Use -ssion after -ss or -mit", paragraphs: ["If the base word ends in -ss, usually add -ion.", "If it ends in -mit, usually replace the final t with ss before adding -ion."], words: ["expression", "discussion", "permission", "admission"], afterParagraphs: [] },

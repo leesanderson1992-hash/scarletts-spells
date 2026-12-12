@@ -1,3 +1,4 @@
+import { ionConnectorBaseSpelling } from "@/lib/adle/morphology/ion-formation";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CanonicalPart } from "./canonical-morphology";
@@ -7,7 +8,7 @@ import type { SuffixAdjectiveSource } from "./suffix-adjective-source-facts";
 /** Scoped source lookup at Publish; learner readers use the frozen result. */
 export async function loadSuffixImmediateBase(db: SupabaseClient, parts: readonly CanonicalPart[], familyKey: string, allowDistinctReviewedFamily = false, optional = false, options: { selection?: { wordId: string; senseId: string }; includeSimple?: boolean } = {}): Promise<SuffixAdjectiveSource | undefined> {
   if (parts.length <= 2 && !options.includeSimple) return undefined;
-  const spelling = parts.slice(0, -1).map(part => part.sourceText).join("");
+  const spelling = ionConnectorBaseSpelling(parts) ?? parts.slice(0, -1).map(part => part.sourceText).join("");
   const word = await db.from("canonical_teaching_dictionary_words").select("id,display_word")
     .eq("normalised_word", spelling).eq("dialect_code", "en-GB").eq("row_status", "active").maybeSingle();
   if (word.error) throw new Error("Could not check the complete base word.");
