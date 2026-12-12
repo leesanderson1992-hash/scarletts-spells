@@ -308,7 +308,7 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
   const parts = morphology.parts;
   const joins = morphology.joins;
   const content = { ...route.content };
-  const selectedFamilyPart = ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(route.microSkillKey) && typeof content.teachingFamilyPartId === "string"
+  const selectedFamilyPart = ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR"].includes(route.microSkillKey) && typeof content.teachingFamilyPartId === "string"
     ? parts.filter(part => Boolean(part) && typeof part === "object" && !Array.isArray(part)
       && (part as Record<string, unknown>).id === content.teachingFamilyPartId) : null;
   const base = canonicalBaseFact(selectedFamilyPart ?? parts);
@@ -360,7 +360,7 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
       const pattern = suffixTeachingPattern({ skill: route.microSkillKey, word: payload.displayWord,
         partOfSpeech: payload.canonicalMorphology.rawPartOfSpeech, parts: parts as import("./canonical-morphology").CanonicalPart[],
         adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource),
-        ...(route.microSkillKey === "D4_MOR_SUFFIXES_AL" && typeof content.teachingFamilyPartId === "string"
+        ...(["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR"].includes(route.microSkillKey) && typeof content.teachingFamilyPartId === "string"
           ? { teachingFamilyPartId: content.teachingFamilyPartId } : {}) });
       content.suffixVariant = pattern?.form ?? "";
       content.teachingSplitParts = pattern?.parts ?? [];

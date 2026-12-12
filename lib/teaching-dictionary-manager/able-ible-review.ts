@@ -59,8 +59,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const [profile, memberships, existing, word, metadata] = await Promise.all([
     db.from("canonical_teaching_dictionary_suffix_profiles").select("id,source_row_hash,meaning_bins").eq("micro_skill_key", skill)
       .eq("row_status", "active").eq("review_status", "approved_for_first_exposure").single(),
-    db.from("teaching_dictionary_current_sense_family_memberships").select("component_part_id,base_meaning")
-      .eq("canonical_word_id", wordId).eq("sense_id", senseId).eq("family_key", analysis.familyKey),
+    db.from("teaching_dictionary_current_sense_family_memberships").select("family_key,component_part_id,base_meaning")
+      .eq("canonical_word_id", wordId).eq("sense_id", senseId),
     db.from("teaching_dictionary_route_content_versions").select("id,draft_id,content")
       .eq("canonical_word_id", wordId).eq("route_id", ABLE_IBLE_ROUTE).eq("micro_skill_key", skill)
       .order("published_at", { ascending: false }).order("id", { ascending: false }).limit(1).maybeSingle(),
@@ -70,9 +70,15 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
       .eq("canonical_word_id", wordId).eq("row_status", "active").limit(1).maybeSingle(),
   ]);
   if (profile.error || memberships.error || existing.error || word.error || metadata.error) throw new Error("Could not load the current suffix profile and dictionary facts.");
-  if (memberships.data.length !== 1) throw new Error("Review the teaching family for this meaning.");
+  // Preserve the lesson's explicit component choice when a word retains more
+  // than one approved family, rather than discarding its other root links.
+  const savedPart = skill === "D4_MOR_SUFFIXES_AGENT_ER_OR_AR"
+    ? (existing.data?.content as RouteContentDraft | undefined)?.content.teachingFamilyPartId : undefined;
+  const teachingMemberships = memberships.data.filter(link => analysis.familyKey
+    ? link.family_key === analysis.familyKey : typeof savedPart === "string" && link.component_part_id === savedPart);
+  if (teachingMemberships.length !== 1) throw new Error("Review the teaching family for this meaning.");
   const bins = profile.data.meaning_bins as { id: string }[];
-  const nestedInput = { wordId, displayWord: bundle.displayWord, senseId, parts: analysis.parts, joins: analysis.joins, familyKey: analysis.familyKey, componentPartId: memberships.data[0].component_part_id };
+  const nestedInput = { wordId, displayWord: bundle.displayWord, senseId, parts: analysis.parts, joins: analysis.joins, familyKey: analysis.familyKey, componentPartId: teachingMemberships[0].component_part_id };
   const nested = (await loadNestedSuffixBases(db, skill, [nestedInput])).get(nestedSuffixKey(nestedInput));
   const lessonMorphology = suffixLessonMorphology(bundle.displayWord, { parts: analysis.parts, joins: analysis.joins, transformations: analysis.transformations, wordSum: analysis.wordSum }, nested, skill);
   const lessonParts = lessonMorphology.parts;
@@ -82,7 +88,7 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const sionWithIon = skill === "D4_MOR_SUFFIXES_SION" && suffix === "ion" && bundle.displayWord.endsWith("sion");
   const pattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(skill)
     ? suffixTeachingPattern({ skill, word: bundle.displayWord, partOfSpeech: sense.partOfSpeech, parts: lessonParts,
-      ...(skill === "D4_MOR_SUFFIXES_AL" ? { teachingFamilyPartId: memberships.data[0].component_part_id } : {}) }) : undefined;
+      ...(["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR"].includes(skill) ? { teachingFamilyPartId: teachingMemberships[0].component_part_id } : {}) }) : undefined;
   if (pattern?.targetSuffix && !(await loadSuffixResolverTargets(db,[{id:wordId,spelling:bundle.displayWord}],[skill])).has(canonicalPairKey(wordId,skill)))
     throw new Error("Approve an exact resolver mapping for this word and micro-skill. Its later suffix makes it target-only; it cannot be a filler.");
   if (pattern?.targetSuffix) { suffixPart = lessonParts.find(p => p.id === pattern.targetSuffix!.partId); suffix = suffixPart?.sourceText.toLowerCase(); }
@@ -162,8 +168,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
       ...(skill === MENT_SKILL ? { partsMeaningPresentation: MENT_PARTS_MEANING, partsMeaningSenseId: senseId, partsMeaningExplanation: explanation } : {}),
       expectedSourceRowHash: profile.data.source_row_hash,
       ...(nested ? { teachingFamilyPartId: nestedSuffixPartId(nested) } : {}),
-      ...(!nested && (skill === "D4_MOR_SUFFIXES_AL" || skill === ABLE_IBLE_SKILL && parts.filter(p => p.kind === "base" || p.kind === "root").length > 1)
-        ? { teachingFamilyPartId: memberships.data[0].component_part_id } : {}) } }, payload);
+      ...(!nested && (["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR"].includes(skill) || skill === ABLE_IBLE_SKILL && parts.filter(p => p.kind === "base" || p.kind === "root").length > 1)
+        ? { teachingFamilyPartId: teachingMemberships[0].component_part_id } : {}) } }, payload);
   payload.routeContents = [route];
   const issues = [...publicationBlockers(payload, bundle.displayWord.toLowerCase()), ...routeBlockers(route, payload)];
   if (issues.length) throw new Error([...new Set(issues)].join(" "));

@@ -3,7 +3,7 @@ import { isAlLessonSpelling } from "./al-lesson-scope";
 import type { CanonicalPart, CanonicalJoin } from "@/lib/teaching-dictionary-manager/canonical-morphology";
 import { suffixCurriculumDefinition } from "./suffix-curriculum";
 
-const AGENT_GLOSSES = new Set(["a person who", "a person or thing that performs the action", "person who", "one who", "a person or thing that performs an action", "person or thing that performs an action", "a person or thing that does something", "one who or that"]);
+const AGENT_GLOSSES = new Set(["a person who", "a person or thing that performs the action", "person who", "one who", "a person or thing that performs an action", "person or thing that performs an action", "a person or thing that does something", "one who or that", "a person or thing that does", "a person who does something", "a person or thing that", "a person who writes", "a person who runs"]);
 
 /** A learner's letter cut is a spelling-pattern view of approved parts, never
  * a replacement canonical analysis. Matching final letters alone is unsafe. */

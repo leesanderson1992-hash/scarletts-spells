@@ -47,11 +47,11 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
       displayWord: payload.displayWord, linkedToFamily: false }).status !== "canonical") return null;
 
   const parts = morphology.parts as CanonicalPart[];
-  const teachingFamilyPartId = ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(skill) && typeof route.content.teachingFamilyPartId === "string"
+  const teachingFamilyPartId = ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR"].includes(skill) && typeof route.content.teachingFamilyPartId === "string"
     ? route.content.teachingFamilyPartId : undefined;
   const anchors = parts.filter(p => p.kind === "base" || p.kind === "root");
   let suffix = parts.at(-1);
-  const base = ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(skill)
+  const base = ["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR"].includes(skill)
     ? teachingFamilyPartId ? anchors.find(p => p.id === teachingFamilyPartId) : anchors.length === 1 ? anchors[0] : undefined
     : anchors[0];
   const mapping = getSharedAffixProfileMapping(skill);
