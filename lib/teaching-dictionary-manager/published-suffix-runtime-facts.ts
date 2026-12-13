@@ -1,3 +1,4 @@
+import { wiseMeaningBin } from "@/lib/adle/morphology/wise-meaning";
 import { ousTeachingBaseMeaning } from "./ous-teaching-base-facts";
 import { suffixPayloadMorphology } from "./nested-suffix-base-facts";
 import { validNestedSuffixPayloads } from "./nested-suffix-base";
@@ -64,6 +65,7 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
     route.content.suffixVariant !== (pattern?.form ?? suffix.surfaceText) || typeof route.content.meaningBinKey !== "string") return null;
   if (skill === "D4_MOR_SUFFIXES_FUL_LESS" && route.content.meaningBinKey !==
     (suffix.sourceText === "ful" ? "full_of" : "without")) return null;
+  if (skill === "D4_MOR_SUFFIXES_WISE" && route.content.meaningBinKey !== wiseMeaningBin(suffix.gloss)) return null;
   const targetParts = pattern?.targetSuffix ? parts.slice(0,parts.findIndex(p=>p.id===pattern.targetSuffix!.partId)+1) : parts;
   const adjective = ["D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(skill) ? suffixAdjectiveMeaning(payload.suffixAdjectiveSource) : undefined;
   if (skill === "D4_MOR_SUFFIXES_ABLY_IBLY" && !(targetParts.length === 2 && /(?:able|ible)$/.test(base.sourceText)) && !adjective) return null;

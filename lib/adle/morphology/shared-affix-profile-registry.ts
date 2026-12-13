@@ -147,7 +147,7 @@ const suffix = (
   recipeVersion: "v3",
   position: "after",
   forms,
-  policy: suffixPolicy(includeMeaningSort),
+  policy: { ...suffixPolicy(includeMeaningSort), ...(microSkillKey === "D4_MOR_SUFFIXES_WISE" ? { expectedAssignmentItemCount: 17 } : {}) },
 });
 
 export const SHARED_AFFIX_PROFILE_REGISTRY = [

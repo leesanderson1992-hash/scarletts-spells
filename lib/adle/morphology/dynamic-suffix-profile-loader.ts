@@ -1,3 +1,4 @@
+import { joinedPartSurface } from "./part-surface";
 import { isOusWholeWordAnalysis } from "./ous-whole-word";
 import { validNestedSuffixPayloads } from "@/lib/teaching-dictionary-manager/nested-suffix-base";
 import { suffixTargetParts } from "./suffix-target";
@@ -604,7 +605,7 @@ async function loadDynamicSuffixProfilesCore(
       const targetSuffix = frozen?.targetSuffix;
       const suffixPart = teachingParts?.find((part) => part.role === "suffix");
       const targetView = targetSuffix && teachingParts && displayWord ? suffixTargetParts({targetSuffix,parts:teachingParts,displayWord}) : null;
-      const teachingBase = targetView?.before ?? teachingParts?.filter((part) => part.role !== "suffix").map((part) => part.text).join("") ?? "";
+      const teachingBase = targetView?.before ?? (profileKey === "D4_MOR_SUFFIXES_WISE" && displayWord && suffixPart ? displayWord.slice(0, suffixPart.start) : undefined) ?? teachingParts?.filter((part) => part.role !== "suffix").map((part) => part.text).join("") ?? "";
       const split = targetView?.cuts ?? teachingParts?.filter((part) => part.role === "suffix").map((part) => part.start) ?? [];
       const resolverMapped = canonicalWordId ? resolverTargets.has(canonicalPairKey(canonicalWordId,profileKey)) : false;
       if (targetSuffix && !resolverMapped) { diagnostics.push({profileKey,blockerCode:"resolver_mapping_required",memberIndex}); continue; }
@@ -649,8 +650,8 @@ async function loadDynamicSuffixProfilesCore(
         && displayWord
         && split[0]! > 0
         && split[0]! < displayWord.length
-        && teachingParts.map((part) => part.text).join("") === displayWord
-        && trueParts.map((part) => part.text).join("") === displayWord
+        && (profileKey === "D4_MOR_SUFFIXES_WISE" ? joinedPartSurface(teachingParts, teachingJoins) : teachingParts.map((part) => part.text).join("")) === displayWord
+        && (profileKey === "D4_MOR_SUFFIXES_WISE" ? joinedPartSurface(trueParts, trueJoins) : trueParts.map((part) => part.text).join("")) === displayWord
         && (trueParts.length >= 2 || profileKey === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && frozen?.route.content.endingOnly === true && frozen.route.content.meaningActivity === "meaning_match" && isOusWholeWordAnalysis(displayWord!,trueParts))
         && trueJoins.length === trueParts.length - 1
         && provenance

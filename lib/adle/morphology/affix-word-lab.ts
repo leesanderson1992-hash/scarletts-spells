@@ -1,3 +1,4 @@
+import { joinedPartSurface } from "./part-surface";
 import { canonicalCianActivityMeaning } from "./cian-activity-presentation";
 import { canonicalAtionActivityMeaning } from "./ation-activity-presentation";
 import { canonicalOusActivityMeaning } from "./ous-activity-presentation";
@@ -246,10 +247,10 @@ export function validateDynamicAffixWordLabPayload(value: unknown): value is Dyn
     ? payload.activities.meaningBins.length > 1 && payload.activities.guided.builds.length === suffixForms.size
     : payload.activities.meaningBins.length === 1 && payload.activities.guided.builds.length === 4;
   return validMeaningShape
-    && dynamicAffixExpectedItemCount(payload) === (hasMeaningSort ? 18 : 16)
+    && dynamicAffixExpectedItemCount(payload) === (hasMeaningSort ? payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? 17 : 18 : 16)
     && payload.words.lesson.every((word) =>
       (word.targetSuffix ? word.splitPoints.length === 2 : word.splitPoints.length === 1)
-      && word.parts.map((part) => part.text).join("") === word.displayWord
+      && (payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? joinedPartSurface(word.parts, word.joins) : word.parts.map((part) => part.text).join("")) === word.displayWord
       && payload.activities.meaningBins.some((bin) => bin.id === word.effect),
     );
 }

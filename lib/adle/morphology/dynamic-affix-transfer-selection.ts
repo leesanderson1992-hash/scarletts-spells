@@ -1,3 +1,4 @@
+import { joinedPartSurface } from "./part-surface";
 import { ousWholeWordRuntimeAllowed } from "./ous-whole-word";
 import { suffixTargetParts } from "./suffix-target";
 import { extractAuthoredTargetToken } from "./payload";
@@ -70,7 +71,7 @@ export function isDynamicAffixWordLessonReady(
     && expected === word.displayWord
     && word.parts.length >= 2
     && word.joins.length === word.parts.length - 1
-    && word.parts.map((part) => part.text).join("") === word.displayWord
+    && (profile.microSkillKey === "D4_MOR_SUFFIXES_WISE" ? joinedPartSurface(word.parts, word.joins) : word.parts.map((part) => part.text).join("")) === word.displayWord
     && (word.targetSuffix ? profile.position === "after" && Boolean(target) && word.resolverMapped === true
       && word.splitPoints.length === 2 && word.splitPoints[0] === target?.cuts[0] && word.splitPoints[1] === target?.cuts[1]
       : word.splitPoints.length === 1 && word.splitPoints[0] === splitPoint)
@@ -83,7 +84,7 @@ export function isDynamicAffixWordLessonReady(
     ) === word.displayWord
     && (word.trueMorphology.parts.length >= 2 || ousWholeWordRuntimeAllowed(profile.microSkillKey, word, word.trueMorphology.parts))
     && word.trueMorphology.joins.length === word.trueMorphology.parts.length - 1
-    && word.trueMorphology.parts.map((part) => part.text).join("") === word.displayWord
+    && (profile.microSkillKey === "D4_MOR_SUFFIXES_WISE" ? joinedPartSurface(word.trueMorphology.parts, word.trueMorphology.joins) : word.trueMorphology.parts.map((part) => part.text).join("")) === word.displayWord
     && (profile.microSkillKey !== "D4_MOR_SUFFIXES_TION" || word.affixVariant !== "ion"
       || (word.teachingBaseText.endsWith("t") && word.trueMorphology.parts.length === 2
         && word.trueMorphology.parts[0]?.text === word.teachingBaseText

@@ -565,7 +565,7 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
     const trueMorphology = route.content.trueMorphologyParts;
     const surface = (parts: unknown) => Array.isArray(parts)
       ? parts.map((part) => part && typeof part === "object" ? String((part as Record<string, unknown>).surfaceText ?? (part as Record<string, unknown>).text ?? "") : "").join("") : "";
-    if (Array.isArray(teaching) && teaching.length && surface(teaching) !== payload.displayWord) blockers.push("Teaching parts must spell the word.");
+    if (Array.isArray(teaching) && teaching.length && (route.microSkillKey === "D4_MOR_SUFFIXES_WISE" ? joinedPartSurface(teaching, route.content.teachingSplitJoins) : surface(teaching)) !== payload.displayWord) blockers.push("Teaching parts must spell the word.");
     if (Array.isArray(teaching) && teaching.length) {
       const suffixes = teaching.filter((part) => part && typeof part === "object"
         && (part as Record<string, unknown>).kind === "suffix") as Record<string, unknown>[];
@@ -589,7 +589,7 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
           blockers.push("The -ion learner cut needs a reviewed base ending in t and matching true morphology.");
       }
     }
-    if (Array.isArray(trueMorphology) && trueMorphology.length && surface(trueMorphology) !== payload.displayWord) blockers.push("True morphology parts must spell the word.");
+    if (Array.isArray(trueMorphology) && trueMorphology.length && (route.microSkillKey === "D4_MOR_SUFFIXES_WISE" ? joinedPartSurface(trueMorphology, route.content.trueMorphologyJoins) : surface(trueMorphology)) !== payload.displayWord) blockers.push("True morphology parts must spell the word.");
     if (Array.isArray(teaching) && Array.isArray(route.content.teachingSplitJoins)
       && route.content.teachingSplitJoins.length !== teaching.length - 1) blockers.push("Teaching joins must connect every part.");
     if (Array.isArray(trueMorphology) && Array.isArray(route.content.trueMorphologyJoins)

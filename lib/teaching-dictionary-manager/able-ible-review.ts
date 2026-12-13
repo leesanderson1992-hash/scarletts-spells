@@ -1,3 +1,4 @@
+import { wiseMeaningBin } from "@/lib/adle/morphology/wise-meaning";
 import { loadOusTeachingBase } from "./ous-teaching-base";
 import { ousTeachingBaseLessonFacts } from "./ous-teaching-base-facts";
 import { OUS_SKILL, ousMeaningChoiceKey, type OusMeaningChoice } from "./ous-meaning-activity";
@@ -102,8 +103,11 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
     throw new Error("Check the approved part for the suffix taught in this lesson. Words with a later suffix require an approved resolver mapping and cannot be fillers.");
   const meaningBin = skill === FUL_LESS_SKILL
     ? bins.find(bin => bin.id === (suffix === "ful" ? "full_of" : suffix === "less" ? "without" : null))
+    : skill === "D4_MOR_SUFFIXES_WISE" ? bins.find(bin => bin.id === wiseMeaningBin(suffixPart?.gloss))
     : bins.length === 1 ? bins[0] : undefined;
-  if (!meaningBin) throw new Error("Choose the lesson’s meaning group in the route editor.");
+  if (!meaningBin) throw new Error(skill === "D4_MOR_SUFFIXES_WISE"
+    ? "Choose In a particular way or direction or When thinking about something for the -wise suffix meaning."
+    : "Choose the lesson’s meaning group in the route editor.");
   const parts = inheritFamilyPartMeanings(analysis.parts, memberships.data);
   const payload: WordDraftPayload = {
     displayWord: bundle.displayWord, senseSet: bundle.senseSet, definition: sense.definition,

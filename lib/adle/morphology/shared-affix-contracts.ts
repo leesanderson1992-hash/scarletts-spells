@@ -155,7 +155,7 @@ export interface SharedAffixLessonPolicyV1 {
   legacyGuidedShape: "omit" | "explicit";
   schedule: { kind: "authentic_targets" } | { kind: "all_lesson_words" };
   reward: { kind: "all_lesson_words" };
-  expectedAssignmentItemCount: 16 | 18 | 20;
+  expectedAssignmentItemCount: 16 | 17 | 18 | 20;
 }
 
 export type SharedAffixIntroductionV1 =
