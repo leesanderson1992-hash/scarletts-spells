@@ -1035,3 +1035,6 @@
  .lesson-with-footer [data-testid="bin-sort-active"] [role="group"] button { min-height:64px; padding:10px; }
  .lesson-with-footer [data-testid="bin-sort-active"] [role="group"] button > span { font-size:14px; }
 }
+
+/* Portalled teaching navigation needs its own contrast outside the workspace. */
+.lesson-with-footer .lesson-navigation-slot > nav > button:first-child { color:var(--adie-ink); background:var(--adie-surface-soft); border-color:var(--adie-line); }
