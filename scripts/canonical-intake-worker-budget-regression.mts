@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import type {SupabaseClient} from '@supabase/supabase-js';
+import {runCanonicalIntakeReconciliationSweep} from '../lib/adle/loaders/canonical-intake-live';
+process.env.ADLE_CANONICAL_INTAKE_ENABLED='enabled';
+process.env.ADLE_RESOLVER_RECONCILIATION_ENABLED='false';
+let claims=0;
+const db={from(table:string){assert.equal(table,'adle_canonical_intake_candidates');const q:Record<string,unknown>={limit:async()=>({data:[],error:null})};for(const op of ['select','in','or','order'])q[op]=()=>q;return q;},rpc(name:string,args:Record<string,unknown>){assert.equal(name,'adle_claim_canonical_intake_jobs');assert.equal(args.p_limit,1,'Never lease work before there is time to start it');claims++;return Promise.resolve({data:[],error:null});}} as unknown as SupabaseClient;
+let reads=0;
+const exhausted=await runCanonicalIntakeReconciliationSweep({serviceClient:db,leaseOwner:'budget-fixture',now:()=>reads++===0?0:35_000});
+assert.equal(exhausted.budgetExhausted,true);assert.equal(exhausted.claimed,0);assert.equal(claims,0,'An expired run must not claim or modify queued work');
+const available=await runCanonicalIntakeReconciliationSweep({serviceClient:db,leaseOwner:'budget-fixture',now:()=>0});
+assert.equal(available.budgetExhausted,false);assert.equal(claims,1);
+console.log('canonical-intake-worker-budget-regression: passed');

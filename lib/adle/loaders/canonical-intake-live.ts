@@ -997,6 +997,7 @@ export interface CanonicalIntakeSweepResult {
   resolverChanges: { complete: number; needsReview: number };
   safetySweepQueued: number;
   claimed: number;
+  budgetExhausted: boolean;
   completed: number;
   retried: number;
   failed: number;
@@ -1026,12 +1027,14 @@ export async function runCanonicalIntakeReconciliationSweep(params: {
   serviceClient: AdleClient;
   leaseOwner: string;
   limit?: number;
+  now?: () => number;
 }): Promise<CanonicalIntakeSweepResult> {
   const summary: CanonicalIntakeSweepResult = {
     enabled: isCanonicalIntakeEnabled(),
     resolverChanges: { complete: 0, needsReview: 0 },
     safetySweepQueued: 0,
     claimed: 0,
+    budgetExhausted: false,
     completed: 0,
     retried: 0,
     failed: 0,
@@ -1043,6 +1046,8 @@ export async function runCanonicalIntakeReconciliationSweep(params: {
   if (!summary.enabled) return summary;
 
   const client = params.serviceClient;
+  const clock = params.now ?? Date.now;
+  const startedAt = clock();
   const limit = Math.max(1, Math.min(params.limit ?? 25, 100));
   if (process.env.ADLE_RESOLVER_RECONCILIATION_ENABLED === "true") {
     const { data: changes, error: changeError } = await client.rpc(
@@ -1082,19 +1087,22 @@ export async function runCanonicalIntakeReconciliationSweep(params: {
     summary.safetySweepQueued += 1;
   }
 
-  const { data: jobs, error: claimError } = await client.rpc(
-    "adle_claim_canonical_intake_jobs",
-    {
-      p_limit: limit,
-      p_lease_owner: params.leaseOwner,
-      p_lease_seconds: 240,
-    },
-  );
-  if (claimError) throwQuery("canonical intake queue claim", claimError);
-  summary.claimed = (jobs ?? []).length;
-
-  for (const rawJob of jobs ?? []) {
-    const job = rawJob as any;
+  // Claim only the next job. A large batch must not strand unstarted jobs
+  // behind leases when the HTTP lifetime ends. Reserve 25 seconds for the
+  // final candidate and response inside the route's 60-second limit.
+  for (let taken = 0; taken < limit; taken += 1) {
+    if (clock() - startedAt >= 35_000) {
+      summary.budgetExhausted = true;
+      break;
+    }
+    const { data: jobs, error: claimError } = await client.rpc(
+      "adle_claim_canonical_intake_jobs",
+      { p_limit: 1, p_lease_owner: params.leaseOwner, p_lease_seconds: 240 },
+    );
+    if (claimError) throwQuery("canonical intake queue claim", claimError);
+    if (!jobs?.length) break;
+    summary.claimed += jobs.length;
+    const job = jobs[0] as any;
     try {
       const { data: intakeCandidate, error: intakeCandidateError } =
         await client
