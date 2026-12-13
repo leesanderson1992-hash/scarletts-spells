@@ -223,11 +223,17 @@ export async function loadReadinessRows(params: {
   const visibleIds = new Set((visibilityResult.data ?? []).map((row: any) => row.mapping_id));
   const childIds = [...new Set(pageGroups.flatMap((group) =>
     (group.waiting.length ? group.waiting : group.candidates.slice(0, 1)).map((candidate) => candidate.child_id)))];
-  const specialistTargets = pageGroups.flatMap((group) =>
-    (wordResult.data ?? []).filter((word: any) => word.normalised_word === group.word)
+  const routeFactsByChild = new Map(await Promise.all(childIds.map(async (childId) => {
+    // A child's readiness never depends on another child's unrelated lesson
+    // groups. Keep child-specific route gates while avoiding duplicate rosters.
+    const relevant = pageGroups.filter(group =>
+      (group.waiting.length ? group.waiting : group.candidates.slice(0, 1)).some(candidate => candidate.child_id === childId));
+    const targets = relevant.flatMap(group => (wordResult.data ?? [])
+      .filter((word: any) => word.normalised_word === group.word)
       .map((word: any) => ({ canonicalWordId: word.id as string, microSkillKey: group.skill })));
-  const routeFactsByChild = new Map(await Promise.all(childIds.map(async (childId) =>
-    [childId, await routeActivationFacts(db, childId, specialistTargets, [...new Set(pageGroups.map(group => group.skill))])] as const)));
+    return [childId, await routeActivationFacts(db, childId, targets,
+      [...new Set(relevant.map(group => group.skill))])] as const;
+  })));
 
   const rows: ReadinessRow[] = pageGroups.map((group) => {
     const skill = (skillResult.data ?? []).find((row: any) => row.micro_skill_key === group.skill);
