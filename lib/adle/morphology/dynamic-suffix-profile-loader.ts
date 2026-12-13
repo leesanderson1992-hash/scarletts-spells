@@ -590,11 +590,11 @@ async function loadDynamicSuffixProfilesCore(
       const canonicalBase = reviewedCanonical && Array.isArray(canonicalParts)
         ? canonicalParts.find((part) => isRecord(part) && (part.kind === "base" || part.kind === "root"))
         : null;
-      const semanticBaseText = frozen ? text(frozen.route.content.semanticBaseText) : ["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE"].includes(profileKey) && candidateContent ? text(candidateContent.semanticBaseText) : canonicalBase && isRecord(canonicalBase)
+      const semanticBaseText = frozen ? text(frozen.route.content.semanticBaseText) : ["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(profileKey) && candidateContent ? text(candidateContent.semanticBaseText) : canonicalBase && isRecord(canonicalBase)
         ? text(canonicalBase.sourceText) : text(member.semantic_base_text);
-      const semanticBaseKind = frozen ? frozen.route.content.semanticBaseKind : profileKey === "D4_MOR_SUFFIXES_ABLY_IBLY" && candidateContent ? candidateContent.semanticBaseKind : canonicalBase && isRecord(canonicalBase)
+      const semanticBaseKind = frozen ? frozen.route.content.semanticBaseKind : ["D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(profileKey) && candidateContent ? candidateContent.semanticBaseKind : canonicalBase && isRecord(canonicalBase)
         ? canonicalBase.kind : member.semantic_base_kind;
-      const baseMeaning = frozen ? text(frozen.route.content.baseMeaning) : ["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE"].includes(profileKey) && candidateContent ? text(candidateContent.baseMeaning) : canonicalBase && isRecord(canonicalBase)
+      const baseMeaning = frozen ? text(frozen.route.content.baseMeaning) : ["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(profileKey) && candidateContent ? text(candidateContent.baseMeaning) : canonicalBase && isRecord(canonicalBase)
         ? text(canonicalBase.gloss) : text(member.base_meaning);
       const derivedMeaning = dictionary?.sense.meaning ?? (!candidateContent && reviewedCanonical ? definitionByWordId.get(canonicalWordId!) : text(member.new_word_meaning));
       const trueParts = parts(reviewedCanonical ? canonicalParts : member.true_morphology_parts);

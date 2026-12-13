@@ -1,3 +1,5 @@
+import { loadOusTeachingBase } from "./ous-teaching-base";
+import { ousTeachingBaseLessonFacts } from "./ous-teaching-base-facts";
 import { OUS_SKILL, ousMeaningChoiceKey, type OusMeaningChoice } from "./ous-meaning-activity";
 import { loadOusMeaningChoices } from "./ous-meaning-choices";
 import { reviewedSuffixWorkbookFacts, reviewedSuffixWorkbookBundle } from "./reviewed-suffix-workbook-facts";
@@ -163,6 +165,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
     payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, targetParts, analysis.familyKey, targetWord, "ity");
   if (skill === "D4_MOR_SUFFIXES_ABLY_IBLY")
     payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, targetParts, analysis.familyKey, targetWord);
+  if (skill === OUS_SKILL && suffixCurriculumEnabled())
+    payload.suffixOusBase = await loadOusTeachingBase(db, targetParts, memberships.data.map(link => link.family_key));
   const ousChoice = skill === OUS_SKILL ? (await loadOusMeaningChoices(db, [wordId])).get(ousMeaningChoiceKey(wordId, senseId)) : undefined;
   if (skill === OUS_SKILL && !ousChoice) throw new Error("Choose Meaning change or Meaning Match in Bulk review or on this word’s Dictionary page. Saved facts and approvals are retained.");
   const previousMent = existing.data?.content as RouteContentDraft | undefined;
@@ -188,6 +192,8 @@ export function sameSuffixLessonFacts(wordId: string, skill: string, incoming: W
   const route = (p: WordDraftPayload) => p.routeContents.find(r => r.routeId === ABLE_IBLE_ROUTE && r.microSkillKey === skill);
   return Boolean(senseId && published.skillSenseIds?.[skill] === senseId &&
     sameNestedSuffixBaseFacts(incoming.suffixNestedBase, published.suffixNestedBase) &&
+    (skill !== OUS_SKILL || fingerprintSnapshotValue(ousTeachingBaseLessonFacts(incoming.suffixOusBase, incoming.canonicalMorphology.parts as import("./canonical-morphology").CanonicalPart[])) ===
+      fingerprintSnapshotValue(ousTeachingBaseLessonFacts(published.suffixOusBase, published.canonicalMorphology.parts as import("./canonical-morphology").CanonicalPart[]))) &&
     fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, incoming), senseId)) ===
       fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, published), senseId)) &&
     route(incoming)?.content.meaningBinKey === route(published)?.content.meaningBinKey &&

@@ -1,3 +1,4 @@
+import { ousTeachingBaseMeaning } from "./ous-teaching-base-facts";
 import { suffixPayloadMorphology } from "./nested-suffix-base-facts";
 import { validNestedSuffixPayloads } from "./nested-suffix-base";
 import { suffixPersonBaseMeaning } from "./suffix-person-base-facts";
@@ -72,7 +73,8 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
   if (skill === "D4_MOR_SUFFIXES_ATION" && base.kind === "root" && !immediateBase) return null;
   const personBase = skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && suffixCurriculumEnabled() ? suffixPersonBaseMeaning(payload.suffixPersonBase) : undefined;
   // Missing complete person bases retain the approved component meanings.
-  const sourceBase = personBase ?? immediateBase ?? adjective;
+  const ousBase = skill === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ousTeachingBaseMeaning(payload.suffixOusBase, targetParts) : undefined;
+  const sourceBase = ousBase ?? personBase ?? immediateBase ?? adjective;
   const baseStressPattern = skill === "D4_MOR_SUFFIXES_ATION" ? suffixImmediateBaseStressPattern(payload.suffixImmediateBase) : undefined;
   if (skill === "D4_MOR_SUFFIXES_ATION" && suffixCurriculumEnabled() && !pattern?.targetSuffix
     && !canonicalAtionActivityMeaning({ semanticBaseText: sourceBase?.text ?? base.sourceText,

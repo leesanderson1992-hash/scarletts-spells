@@ -14,6 +14,12 @@ const labels: Readonly<Record<string, string>> = {
 
 /** Reflow frozen facts for display; never alter compiled teaching or assignments. */
 export function suffixTeachingPresentation(skill: string, teaching: ResolvedMorphologyTeachingPages, words: readonly MorphologyWordSnapshot[] = []): Presentation {
+  if (skill === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && words.some(word => word.meaningActivity)) {
+    teaching = { ...teaching, meetWords: { words: teaching.meetWords.words.map(entry => {
+      const word = words.find(word => word.canonicalWordId === entry.id);
+      return word ? { ...entry, wordParts: frozenWordPartTexts(word) } : entry;
+    }) } };
+  }
   if (skill === "D4_MOR_SUFFIXES_NESS") return { ...teaching, pages: teaching.pages.map(page => ({ ...page,
     ...(page.id === "today-suffix" && page.title === "Discover the suffix -ness"
       ? { suffixTeachingLayout: "discovery" as const }
@@ -143,7 +149,7 @@ export function suffixTeachingPresentation(skill: string, teaching: ResolvedMorp
           ? { ...section, heading: section.paragraphs[0], paragraphs: section.paragraphs.slice(1) } : section) } : page),
       meetWords: { words: teaching.meetWords.words.map(entry => {
         const word = words.find(word => word.canonicalWordId === entry.id);
-        return word ? { ...entry, wordParts: word.parts.map(part => part.sourceText) } : entry;
+        return word ? { ...entry, wordParts: word.meaningActivity ? frozenWordPartTexts(word) : word.parts.map(part => part.sourceText) } : entry;
       }) },
     };
   }

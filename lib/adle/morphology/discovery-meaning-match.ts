@@ -10,7 +10,10 @@ export function nextDiscoveryIndex(cards: readonly MorphologyDiscoveryCardV1[], 
 }
 export function discoveryMeaningMatchTargets(payload: MorphologyLessonPayloadV1) {
   const cards = payload.activities.find(activity => activity.type === "discovery")?.discoveryCards ?? [];
-  return cards.filter(card => card.meaningActivity === "meaning_match").flatMap(card => {
+  // Change words can fill the board, but this never changes their classification
+  // or makes a Match-only word eligible for the literal activity.
+  if (!cards.some(card => card.meaningActivity === "meaning_match")) return [];
+  return cards.filter(card => card.meaningActivity === "meaning_match" || card.meaningActivity === "meaning_change").flatMap(card => {
     const word = payload.words.lesson.find(word => word.displayWord === card.word);
     return word ? [{ canonicalWordId: word.canonicalWordId, word: word.displayWord,
       audioText: word.audioText, definition: word.derivedMeaning }] : [];

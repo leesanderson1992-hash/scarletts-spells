@@ -453,6 +453,7 @@ export function Discovery(props: {
   const mentParts = (target || ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(props.payload.microSkillId)) && card.partsMeaning?.version === "dictionary_parts_v1" ? card.partsMeaning : undefined;
   const mentBase = mentParts?.base;
   const mentStem = mentParts?.components.slice(0, -1).map(part => part.text).join("");
+  const ous = props.payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && Boolean(card.meaningActivity);
   const ness = props.payload.microSkillId === "D4_MOR_SUFFIXES_NESS" && Boolean(card.teachingMeaning);
   const ment = props.payload.microSkillId === "D4_MOR_SUFFIXES_MENT" && Boolean(card.teachingMeaning);
   const ably = props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY";
@@ -487,11 +488,11 @@ export function Discovery(props: {
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-3xl border border-amber-200/40 bg-amber-50 p-5 text-amber-950">
           <p className="text-xs font-black uppercase tracking-[.18em]">
-            {target ? "Base or root" : mentBase ? mentBase.kind === "root" ? "Root inside the word" : mentBase.text === mentStem ? `Base word (before ${card.prefixLabel ?? activity.prefixLabel})` : "Base inside the word" : mentParts ? "Parts before the suffix" : ably ? "Adjective" : legacy ? "Before un-" : "Base or root"}
+            {target ? "Base or root" : ous ? interior?.semanticBaseKind === "base" ? "Base word" : "Root inside the word" : mentBase ? mentBase.kind === "root" ? "Root inside the word" : mentBase.text === mentStem ? `Base word (before ${card.prefixLabel ?? activity.prefixLabel})` : "Base inside the word" : mentParts ? "Parts before the suffix" : ably ? "Adjective" : legacy ? "Before un-" : "Base or root"}
           </p>
           <p className="mt-3 text-3xl font-black">{mentBase?.text ?? (mentParts ? mentParts.components.slice(0, -1).map(part => part.text).join(" + ") : card.baseWord)}</p>
           {mentParts || !(framed && props.addedPrefix) ? <p className="mt-2 text-lg font-bold">{mentBase?.meaning ?? gloss}</p> : null}
-          {mentBase?.kind === "root" ? <p className="mt-2 text-sm">A root is a meaningful part inside a word.</p> : null}
+          {mentBase?.kind === "root" || ous && interior?.semanticBaseKind === "root" ? <p className="mt-2 text-sm">A root is a meaningful part inside a word.</p> : null}
           {!target && mentBase && mentBase.text !== mentStem ? <p className="mt-2 text-sm">The letters before {prefix} are <strong>{mentStem}</strong>.</p> : null}
         </section>
         <section className="rounded-3xl border border-cyan-200/40 bg-cyan-50 p-5 text-cyan-950">

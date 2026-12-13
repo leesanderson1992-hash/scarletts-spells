@@ -1,6 +1,7 @@
 import { suffixPayloadMorphology } from "./nested-suffix-base-facts";
 import { suffixPersonBaseMeaning, suffixPersonBaseFollowup } from "./suffix-person-base-facts";
 import { MENT_SKILL, MENT_PARTS_MEANING, mentExplanation } from "./ment-lesson-facts";
+import { ousTeachingBaseMeaning, type OusTeachingBase } from "./ous-teaching-base-facts";
 import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
 import type { SuffixSpellingReference } from "./suffix-spelling-reference-facts";
 import { suffixAdjectiveMeaning, type SuffixAdjectiveSource } from "./suffix-adjective-source-facts";
@@ -96,6 +97,8 @@ export type WordDraftPayload = {
   /** Immutable approved shared adjective facts used by -ably/-ibly transfer. */
   suffixAdjectiveSource?: SuffixAdjectiveSource;
   suffixImmediateBase?: SuffixAdjectiveSource;
+  /** Frozen approved complete-base family; canonical root parts are retained. */
+  suffixOusBase?: OusTeachingBase;
   suffixNestedBase?: import("./nested-suffix-base-facts").NestedSuffixBase;
   suffixPersonBase?: SuffixAdjectiveSource;
   /** Approved whole-word reminders, frozen separately from suffix targets. */
@@ -379,6 +382,10 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
     if (["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS"].includes(route.microSkillKey)) {
       const immediate = suffixImmediateBaseMeaning(payload.suffixImmediateBase);
       if (immediate) { content.semanticBaseText = immediate.text; content.semanticBaseKind = "base"; content.baseMeaning = immediate.meaning; }
+    }
+    if (route.microSkillKey === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && approvedParts) {
+      const complete = ousTeachingBaseMeaning(payload.suffixOusBase, parts as import("./canonical-morphology").CanonicalPart[]);
+      if (complete) { content.semanticBaseText = complete.text; content.semanticBaseKind = "base"; content.baseMeaning = complete.meaning; }
     }
     if (route.microSkillKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE") {
       const personBase = suffixPersonBaseMeaning(payload.suffixPersonBase);
