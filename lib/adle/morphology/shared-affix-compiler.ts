@@ -1,3 +1,4 @@
+import { wiseBuildExamples } from "./wise-meaning";
 import { ousWholeWordRuntimeAllowed } from "./ous-whole-word";
 import { suffixTargetParts } from "./suffix-target";
 import { suffixCurriculumDefinition, suffixCurriculumEnabled } from "./suffix-curriculum";
@@ -325,6 +326,8 @@ function selectBuildWords(
         .filter((word): word is CompiledSharedAffixWordV1 => Boolean(word));
     case "every_lesson_word":
       return [...words];
+    case "two_meaning_examples_prefer_non_split":
+      return wiseBuildExamples(words, word => word.meaningGroupId, word => word.canonicalWordId, splitIds);
     case "one_per_represented_form_prefer_non_split":
       return wordsByDistinctForm(words).map((first) =>
         words.find((word) => word.affixForm === first.affixForm && !splitIds.has(word.canonicalWordId))

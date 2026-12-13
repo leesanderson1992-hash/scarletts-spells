@@ -36,6 +36,7 @@ export const SHARED_AFFIX_POLICY_VARIANTS = {
     "one_per_represented_form",
     "every_lesson_word",
     "one_per_represented_form_prefer_non_split",
+    "two_meaning_examples_prefer_non_split",
   ],
   meaning: ["none", "sort_all_words"],
   choiceOrder: ["declared", "stable_suffix_rotation"],
@@ -131,7 +132,8 @@ export type SharedAffixBuildPolicyV1 =
   | { kind: "different_form_from_first_or_first"; count: 1 }
   | { kind: "one_per_represented_form"; formOrder: readonly string[] }
   | { kind: "every_lesson_word" }
-  | { kind: "one_per_represented_form_prefer_non_split" };
+  | { kind: "one_per_represented_form_prefer_non_split" }
+  | { kind: "two_meaning_examples_prefer_non_split" };
 
 export type SharedAffixMeaningPolicyV1 =
   | { kind: "none" }
@@ -155,7 +157,7 @@ export interface SharedAffixLessonPolicyV1 {
   legacyGuidedShape: "omit" | "explicit";
   schedule: { kind: "authentic_targets" } | { kind: "all_lesson_words" };
   reward: { kind: "all_lesson_words" };
-  expectedAssignmentItemCount: 16 | 17 | 18 | 20;
+  expectedAssignmentItemCount: 16 | 18 | 20;
 }
 
 export type SharedAffixIntroductionV1 =

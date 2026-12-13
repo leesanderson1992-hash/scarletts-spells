@@ -1,6 +1,6 @@
 import { getSharedAffixProfileMapping } from '../lib/adle/morphology/shared-affix-profile-registry';
 import { joinedPartSurface } from '../lib/adle/morphology/part-surface';
-import { wiseMeaningBin } from '../lib/adle/morphology/wise-meaning';
+import { wiseMeaningBin, wiseBuildExamples } from '../lib/adle/morphology/wise-meaning';
 import assert from 'node:assert/strict';
 import { suffixCurriculumDefinition } from '../lib/adle/morphology/suffix-curriculum';
 import { isSuffixReviewSkill } from '../lib/teaching-dictionary-manager/able-ible-workbook';
@@ -8,6 +8,7 @@ import { suffixTeachingPattern } from '../lib/adle/morphology/suffix-teaching-pa
 import { parseSyllableBreakdown } from '../lib/teaching-dictionary-manager/authoring';
 import type { CanonicalPart } from '../lib/teaching-dictionary-manager/canonical-morphology';
 assert.equal(wiseMeaningBin('In a particular way or direction'),'way_direction');assert.equal(wiseMeaningBin('in the manner of'),'way_direction');assert.equal(wiseMeaningBin('When thinking about something.'),'relating_to');assert.equal(wiseMeaningBin('way or relating to something'),null);assert.equal(wiseMeaningBin(undefined),null);
-const skill='D4_MOR_SUFFIXES_WISE';assert.equal(getSharedAffixProfileMapping(skill)?.policy.expectedAssignmentItemCount,17);assert(isSuffixReviewSkill(skill));assert.deepEqual(suffixCurriculumDefinition(skill)?.forms,['wise']);
+const buildWords=[{id:'a',group:'way'},{id:'b',group:'way'},{id:'c',group:'topic'},{id:'d',group:'topic'}];assert.deepEqual(wiseBuildExamples(buildWords,w=>w.group,w=>w.id,new Set(['a','c'])).map(w=>w.id),['b','d']);assert.equal(wiseBuildExamples(buildWords.slice(0,2),w=>w.group,w=>w.id,new Set()).length,2);
+const skill='D4_MOR_SUFFIXES_WISE';assert.equal(getSharedAffixProfileMapping(skill)?.policy.expectedAssignmentItemCount,18);assert(isSuffixReviewSkill(skill));assert.deepEqual(suffixCurriculumDefinition(skill)?.forms,['wise']);
 for(const [word,base,hyphen,divisions,count] of [['clockwise','clock',false,'clock·wise',2],['money-wise','money',true,'mon·ey-·wise',3],['time-wise','time',true,'time-·wise',2],['weather-wise','weather',true,'weath·er-·wise',3],['health-wise','health',true,'health-·wise',2]] as const){const start=base.length+(hyphen?1:0);const parts:CanonicalPart[]=[{id:'base',kind:'base',sourceText:base,surfaceText:base,gloss:'Approved base meaning',displayRange:{start:0,end:base.length}},{id:'wise',kind:'suffix',sourceText:'wise',surfaceText:'wise',gloss:hyphen?'When thinking about something':'In a particular way or direction',displayRange:{start,end:word.length}}];const pattern=suffixTeachingPattern({skill,word,partOfSpeech:'adverb',parts});assert(pattern);assert.equal(joinedPartSurface(pattern.parts,pattern.joins),word);assert.equal(pattern.parts[0].surfaceText,base);assert.equal(pattern.joins[0].joinType,hyphen?'hyphen':'none');assert.equal(pattern.parts.map(p=>p.surfaceText).join(hyphen?'-':''),word);assert.equal(parseSyllableBreakdown(word,divisions)?.length,count);assert.equal(suffixTeachingPattern({skill,word,partOfSpeech:'adjective',parts}),null);}
 console.log(JSON.stringify({passed:true,nativeSuffixReview:true,hyphensPreserved:true,spokenDivisionsPreserved:true,adjectiveWiseNotAccepted:true}));

@@ -1,3 +1,4 @@
+import { wiseBuildExamples } from "./wise-meaning";
 import { joinedPartSurface } from "./part-surface";
 import { canonicalCianActivityMeaning } from "./cian-activity-presentation";
 import { canonicalAtionActivityMeaning } from "./ation-activity-presentation";
@@ -198,14 +199,16 @@ export function compileDynamicAffixWordLabPayload(selection: DynamicAffixSelecti
     : [direct.canonicalWordId, changed.canonicalWordId];
   if (splitCanonicalWordIds.length !== 2 || new Set(splitCanonicalWordIds).size !== 2) return null;
   const splitIds = new Set(splitCanonicalWordIds);
-  const buildWords = profile.includeMeaningSort
+  const buildWords = profile.microSkillKey === "D4_MOR_SUFFIXES_WISE"
+    ? wiseBuildExamples(lesson, word => word.effect, word => word.canonicalWordId, splitIds)
+    : profile.includeMeaningSort
     ? suffixForms.map((form) =>
         lesson.find((word) => word.affixText === form && !splitIds.has(word.canonicalWordId))
         ?? lesson.find((word) => word.affixText === form),
       ).filter((word): word is typeof lesson[number] => Boolean(word))
     : lesson;
   if (
-    buildWords.length !== (profile.includeMeaningSort ? suffixForms.length : DYNAMIC_AFFIX_WORD_LAB_WORD_COUNT)
+    buildWords.length !== (profile.microSkillKey === "D4_MOR_SUFFIXES_WISE" ? 2 : profile.includeMeaningSort ? suffixForms.length : DYNAMIC_AFFIX_WORD_LAB_WORD_COUNT)
     || new Set(buildWords.map((word) => word.canonicalWordId)).size !== buildWords.length
   ) return null;
   const buildFor = (word: typeof lesson[number], buildIndex: number) => {
@@ -244,10 +247,10 @@ export function validateDynamicAffixWordLabPayload(value: unknown): value is Dyn
   const suffixForms = new Set(payload.words.lesson.map((word) => word.affixText));
   const hasMeaningSort = payload.activities.guided.includeMeaningSort;
   const validMeaningShape = hasMeaningSort
-    ? payload.activities.meaningBins.length > 1 && payload.activities.guided.builds.length === suffixForms.size
+    ? payload.activities.meaningBins.length > 1 && payload.activities.guided.builds.length === (payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? 2 : suffixForms.size)
     : payload.activities.meaningBins.length === 1 && payload.activities.guided.builds.length === 4;
   return validMeaningShape
-    && dynamicAffixExpectedItemCount(payload) === (hasMeaningSort ? payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? 17 : 18 : 16)
+    && dynamicAffixExpectedItemCount(payload) === (hasMeaningSort ? 18 : 16)
     && payload.words.lesson.every((word) =>
       (word.targetSuffix ? word.splitPoints.length === 2 : word.splitPoints.length === 1)
       && (payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? joinedPartSurface(word.parts, word.joins) : word.parts.map((part) => part.text).join("")) === word.displayWord
