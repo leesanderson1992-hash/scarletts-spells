@@ -9,7 +9,8 @@ await db.connect();
 try {
  await db.query('begin');
  await db.query('create temporary table before_family_memberships as select * from teaching_dictionary_current_sense_family_memberships');
- await db.query(readFileSync('supabase/migrations/20261214010000_reconcile_intake_readiness_events_and_family_lookup.sql','utf8'));
+ if(!(await db.query("select 1 from supabase_migrations.schema_migrations where version='20261214010000'")).rowCount) await db.query(readFileSync('supabase/migrations/20261214010000_reconcile_intake_readiness_events_and_family_lookup.sql','utf8'));
+ await db.query(readFileSync('supabase/migrations/20261214012000_recheck_published_words_and_support_dependencies.sql','utf8'));
  assert.equal((await db.query(`select count(*)::int n from ((select * from before_family_memberships except select * from teaching_dictionary_current_sense_family_memberships) union all (select * from teaching_dictionary_current_sense_family_memberships except select * from before_family_memberships)) delta`)).rows[0].n,0,'Membership semantics changed');
  const source=(await db.query(`select s.id task_submission_id,s.parent_user_id,s.child_id,m.misspelling_normalized,m.correct_spelling_normalized,m.micro_skill_key,w.id canonical_word_id from task_submissions s cross join spelling_canonical_mappings m join canonical_teaching_dictionary_words w on w.normalised_word=m.correct_spelling_normalized where s.parent_review_status='approved' and m.mapping_status='active' and m.resolver_visibility_status='visible' and w.row_status='active' and w.review_status='approved_for_first_exposure' limit 1`)).rows[0];
  assert(source,'An approved staging submission source is required');
@@ -28,7 +29,11 @@ try {
   queue=(await db.query("select trigger_type from adle_canonical_intake_reconciliation_queue where candidate_id=$1 and job_status='pending'",[mapping.candidate_id])).rows;
   assert(queue.some(q=>q.trigger_type==='dictionary_readiness_changed'),'Dictionary change did not enqueue');
  }
+ const base=(await db.query(`select family.canonical_base_word_id id from teaching_dictionary_sense_family_membership_events member join canonical_teaching_dictionary_lexical_base_families family on family.family_key=member.family_key where member.canonical_word_id=$1 and family.canonical_base_word_id is not null and family.canonical_base_word_id<>$1 limit 1`,[mapping.canonical_word_id])).rows[0];
+ assert(base,'A reviewed support-base connection is required');
+ await db.query('update canonical_teaching_dictionary_words set updated_at=now() where id=$1',[base.id]);
+ assert((await db.query("select 1 from adle_canonical_intake_reconciliation_queue where candidate_id=$1 and job_status='pending' and trigger_type='dictionary_dependency_changed'",[mapping.candidate_id])).rowCount,'Support-base change did not enqueue its waiting word');
  assert.equal((await db.query("select count(*)::int n from adle_canonical_intake_reconciliation_queue where candidate_id=$1 and job_status in ('pending','leased','retry')",[mapping.candidate_id])).rows[0].n,1,'Duplicate work queued');
  await db.query('rollback');
- console.log(JSON.stringify({passed:true,membershipSemanticsPreserved:true,resolverChangeEnqueued:true,dictionaryChangeEnqueued:Boolean(mapping.canonical_word_id),queueDeduplicated:true,rolledBack:true}));
+ console.log(JSON.stringify({passed:true,membershipSemanticsPreserved:true,resolverChangeEnqueued:true,dictionaryChangeEnqueued:Boolean(mapping.canonical_word_id),supportBaseChangeEnqueued:true,queueDeduplicated:true,rolledBack:true}));
 }finally{await db.query('rollback').catch(()=>{});await db.end();}
