@@ -217,6 +217,8 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
         if (prefixSource !== "in" && prefixSource !== visiblePrefix) return done("not_match");
       } else if (visiblePrefix !== prefixSource) return done("not_match");
     }
+  } else if (curriculumPattern?.endingOnly) {
+    evidence.push("Approved whole-word analysis; ending spelling only, with Meaning Match required at Publish");
   } else if (suffix?.kind !== "suffix" || (ingKeys.has(input.skillKey) ? suffixSource !== "ing"
     : curriculumPattern !== undefined ? !curriculumPattern : !acceptedSuffixes?.includes(suffixSource) && !reviewedSion)) {
     const label = ingKeys.has(input.skillKey) ? "-ing" : acceptedSuffixes?.map(form => `-${form}`).join("/");
@@ -232,7 +234,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     || ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS", "D4_MOR_SUFFIXES_ANT_ENT", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR"].includes(input.skillKey) || Boolean(acceptedPrefixes);
   const bases = parts.filter(part => part.kind === "base" || (allowsRoot && part.kind === "root"));
   const links = input.familyLinks.filter(row => row.sense_id === input.senseId);
-  const expectedRelationship = ingKeys.has(input.skillKey) ? "regular_inflection" : "derived";
+  const expectedRelationship = curriculumPattern?.endingOnly ? "free_base" : ingKeys.has(input.skillKey) ? "regular_inflection" : "derived";
   const base = bases.find(part => links.some(link => (nested ? part.id === nestedSuffixPartId(nested) && link.component_part_id === nested.parentPartId && link.family_key === nested.parentFamilyKey : link.component_part_id === part.id)
     && link.relationship_kind === expectedRelationship));
   if ((acceptedSuffixes || acceptedPrefixes) && !bases.length && parts.some(part => part.kind === "root"))

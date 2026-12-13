@@ -97,7 +97,8 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   if (pattern?.targetSuffix && !(await loadSuffixResolverTargets(db,[{id:wordId,spelling:bundle.displayWord}],[skill])).has(canonicalPairKey(wordId,skill)))
     throw new Error("Approve an exact resolver mapping for this word and micro-skill. Its later suffix makes it target-only; it cannot be a filler.");
   if (pattern?.targetSuffix) { suffixPart = lessonParts.find(p => p.id === pattern.targetSuffix!.partId); suffix = suffixPart?.sourceText.toLowerCase(); }
-  if (pattern === null || suffixPart?.kind !== "suffix" || !suffix || (!pattern && !mapping?.forms.includes(suffix) && !sionWithIon))
+  if (pattern?.endingOnly) suffix = pattern.form;
+  if (pattern === null || !pattern?.endingOnly && suffixPart?.kind !== "suffix" || !suffix || (!pattern && !mapping?.forms.includes(suffix) && !sionWithIon))
     throw new Error("Check the approved part for the suffix taught in this lesson. Words with a later suffix require an approved resolver mapping and cannot be fillers.");
   const meaningBin = skill === FUL_LESS_SKILL
     ? bins.find(bin => bin.id === (suffix === "ful" ? "full_of" : suffix === "less" ? "without" : null))
@@ -168,6 +169,7 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   if (skill === OUS_SKILL && suffixCurriculumEnabled())
     payload.suffixOusBase = await loadOusTeachingBase(db, targetParts, memberships.data.map(link => link.family_key));
   const ousChoice = skill === OUS_SKILL ? (await loadOusMeaningChoices(db, [wordId])).get(ousMeaningChoiceKey(wordId, senseId)) : undefined;
+  if (pattern?.endingOnly && ousChoice?.activity !== "meaning_match") throw new Error("This approved whole-word analysis uses Meaning Match and spelling-ending practice. Choose Meaning Match; its Dictionary parts are retained.");
   if (skill === OUS_SKILL && !ousChoice) throw new Error("Choose Meaning change or Meaning Match in Bulk review or on this word’s Dictionary page. Saved facts and approvals are retained.");
   const previousMent = existing.data?.content as RouteContentDraft | undefined;
   const explanation = skill === MENT_SKILL ? mentExplanation(facts.parts_meaning_explanation

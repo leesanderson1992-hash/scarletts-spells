@@ -1,3 +1,4 @@
+import { isOusWholeWordAnalysis } from "./ous-whole-word";
 import { ionFormationEligible } from "./ion-formation";
 import { isAlLessonSpelling } from "./al-lesson-scope";
 import type { CanonicalPart, CanonicalJoin } from "@/lib/teaching-dictionary-manager/canonical-morphology";
@@ -11,8 +12,18 @@ function terminalSuffixTeachingPattern(input: {
   skill: string; word: string; partOfSpeech: string; parts: readonly CanonicalPart[];
   adjectiveBase?: { text: string; meaning: string };
   teachingFamilyPartId?: string;
-}): { form: string; parts: CanonicalPart[]; joins: CanonicalJoin[] } | null {
+}): { form: string; parts: CanonicalPart[]; joins: CanonicalJoin[]; endingOnly?: true } | null {
   const definition = suffixCurriculumDefinition(input.skill);
+  if (input.skill === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && input.partOfSpeech === "adjective" && isOusWholeWordAnalysis(input.word, input.parts)) {
+    const form = ["eous", "ious", "ous"].find(ending => input.word.endsWith(ending))!;
+    const cut = input.word.length - form.length;
+    if (cut <= 0) return null;
+    const parts: CanonicalPart[] = [
+      { id: "teaching-base", kind: "base", sourceText: input.word.slice(0, cut), surfaceText: input.word.slice(0, cut), gloss: "Letters before the ending", displayRange: { start: 0, end: cut } },
+      { id: "teaching-ending", kind: "suffix", sourceText: form, surfaceText: form, gloss: "Spelling ending", displayRange: { start: cut, end: input.word.length } },
+    ];
+    return { form, parts, joins: [{ afterPartId: parts[0].id, beforePartId: parts[1].id, joinType: "none" }], endingOnly: true };
+  }
   const last = input.parts.at(-1);
   const anchor = input.parts.find(part => (part.kind === "base" || part.kind === "root")
     && (!input.teachingFamilyPartId || part.id === input.teachingFamilyPartId));

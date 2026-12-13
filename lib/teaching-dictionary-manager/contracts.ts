@@ -1,6 +1,7 @@
 import { suffixPayloadMorphology } from "./nested-suffix-base-facts";
 import { suffixPersonBaseMeaning, suffixPersonBaseFollowup } from "./suffix-person-base-facts";
 import { MENT_SKILL, MENT_PARTS_MEANING, mentExplanation } from "./ment-lesson-facts";
+import { isOusWholeWordAnalysis } from "@/lib/adle/morphology/ous-whole-word";
 import { ousTeachingBaseMeaning, type OusTeachingBase } from "./ous-teaching-base-facts";
 import { suffixImmediateBaseMeaning } from "./suffix-immediate-base-facts";
 import type { SuffixSpellingReference } from "./suffix-spelling-reference-facts";
@@ -365,6 +366,7 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
         adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource),
         ...(["D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR"].includes(route.microSkillKey) && typeof content.teachingFamilyPartId === "string"
           ? { teachingFamilyPartId: content.teachingFamilyPartId } : {}) });
+      if (pattern?.endingOnly) content.endingOnly = true; else delete content.endingOnly;
       content.suffixVariant = pattern?.form ?? "";
       content.teachingSplitParts = pattern?.parts ?? [];
       content.teachingSplitJoins = pattern?.joins ?? [];
@@ -533,6 +535,7 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
     }
   }
   if (route.routeId === "dynamic_affix_word_lab") {
+    if (route.content.endingOnly === true && route.content.meaningActivity !== "meaning_match") blockers.push("Whole-word ending practice requires Meaning Match.");
     if (route.microSkillKey === MENT_SKILL && route.content.partsMeaningPresentation !== undefined) {
       if (route.content.partsMeaningPresentation !== MENT_PARTS_MEANING || route.content.partsMeaningSenseId !== payload.skillSenseIds?.[MENT_SKILL])
         blockers.push("Recheck the selected -ment meaning.");
@@ -554,6 +557,7 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
       ["teachingSplitJoins", "teaching joins"], ["trueMorphologyParts", "true morphology parts"],
       ["trueMorphologyJoins", "true morphology joins"], ["trueMorphologyProvenance", "true morphology provenance"]] as const) {
       const fact = route.content[field];
+      if (field === "trueMorphologyJoins" && route.microSkillKey === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && route.content.endingOnly === true && isOusWholeWordAnalysis(payload.displayWord, payload.canonicalMorphology.parts) && Array.isArray(fact) && fact.length === 0) continue;
       if (fact == null || fact === "" || (Array.isArray(fact) && fact.length === 0)
         || (typeof fact === "object" && !Array.isArray(fact) && Object.keys(fact).length === 0)) blockers.push(`Add ${label}.`);
     }

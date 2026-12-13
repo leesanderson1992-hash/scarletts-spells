@@ -46,7 +46,7 @@ export function ousSpellingEnding(word: MorphologyWordSnapshot) {
   const ending = word.displayWord.endsWith("eous") ? "eous" : word.displayWord.endsWith("ious") ? "ious" : "ous";
   const splitPoint = word.displayWord.length - ending.length;
   if (splitPoint <= 0) return null;
-  return { base: word.semanticBaseText, ending, result: word.displayWord, splitPoint,
+  return { base: word.endingOnly ? word.displayWord.slice(0, splitPoint) : word.semanticBaseText, ending, result: word.displayWord, splitPoint,
     explanation: ending === "eous" && word.displayWord === `${word.semanticBaseText}ous` && word.semanticBaseText.endsWith("e")
       ? `The spelling ending is -eous. The e is already in ${word.semanticBaseText}; keep it and add -ous.`
       : `The finished word ends in -${ending}.` };

@@ -1,3 +1,4 @@
+import { ousWholeWordRuntimeAllowed } from "./ous-whole-word";
 import { suffixTargetParts } from "./suffix-target";
 import { suffixCurriculumDefinition, suffixCurriculumEnabled } from "./suffix-curriculum";
 import { joinedPartSurface } from "./part-surface";
@@ -171,7 +172,7 @@ function validateWord(
   if (
     word.parts.length < 2
     || word.joins.length !== word.parts.length - 1
-    || word.morphology.parts.length < 2
+    || word.morphology.parts.length < 2 && !ousWholeWordRuntimeAllowed(input.profile.profileKey, word, word.morphology.parts)
     || word.morphology.joins.length !== word.morphology.parts.length - 1
   ) blockers.push(blocker("missing_decomposition", detail));
 

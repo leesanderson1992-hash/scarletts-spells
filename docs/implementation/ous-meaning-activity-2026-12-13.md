@@ -31,3 +31,7 @@ The OUS publisher now prefers a complete free-base family only when it is an app
 The deeper canonical analysis is unchanged (e.g. in + fect + ious), even when the semantic teaching base is infect. New OUS Meet the Words uses the frozen canonical sum independently of the layout of the teaching pages. Root-family candidates are admitted by the scoped OUS eligibility check, with all existing family approval requirements intact. Existing frozen lessons remain immutable.
 
 Read-only Production audit found infectious, but no approved infect Dictionary entry or current/compatibility infect family connection in the checked sources. No infect facts were invented or created. The current owner Sheet remains the review source, not an automatic Production approval.
+
+## Whole-word ending support
+
+Approved single-base adjective analyses ending in ous/ious/eous can now use spelling-ending practice only, with Meaning Match mandatory. The learner’s two letter chunks are explicitly separate from the one canonical word part. Dictionary parts and published word sums remain whole. Both compilers, the canonical publisher, native runtime and family eligibility retain strict checks; other lessons retain their previous decomposition requirements.

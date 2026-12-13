@@ -49,6 +49,7 @@ export interface MorphologyWordSnapshot {
   /** Frozen target suffix with later suffixes retained on the right. */
   targetSuffix?: import("./suffix-target").SuffixTarget;
   /** Frozen component meanings and an optional reviewed lesson explanation. */
+  endingOnly?: boolean;
   meaningActivity?: "meaning_change" | "meaning_match";
   partsMeaning?: MorphologyPartsMeaning;
   canonicalWordId: string;

@@ -1,3 +1,4 @@
+import { isOusWholeWordAnalysis } from "./ous-whole-word";
 import { validNestedSuffixPayloads } from "@/lib/teaching-dictionary-manager/nested-suffix-base";
 import { suffixTargetParts } from "./suffix-target";
 import { loadSuffixResolverTargets } from "./suffix-resolver-targets";
@@ -650,7 +651,7 @@ async function loadDynamicSuffixProfilesCore(
         && split[0]! < displayWord.length
         && teachingParts.map((part) => part.text).join("") === displayWord
         && trueParts.map((part) => part.text).join("") === displayWord
-        && trueParts.length >= 2
+        && (trueParts.length >= 2 || profileKey === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && frozen?.route.content.endingOnly === true && frozen.route.content.meaningActivity === "meaning_match" && isOusWholeWordAnalysis(displayWord!,trueParts))
         && trueJoins.length === trueParts.length - 1
         && provenance
         && Object.keys(provenance).length > 0
@@ -670,6 +671,7 @@ async function loadDynamicSuffixProfilesCore(
       if (dictionary) dictionaryReadyWordIds.add(canonicalWordId);
       words.set(canonicalWordId, {
         canonicalWordId,
+        ...(frozen?.route.content.endingOnly === true ? { endingOnly: true } : {}),
         displayWord,
         audioText,
         ...(profileKey === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && frozen && frozen.route.content.meaningActivitySenseId === frozen.payload.skillSenseIds?.[profileKey]

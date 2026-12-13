@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 const jobs = [
+  ["ous-whole-word-regression.cjs", "--conditions=react-server"],
   ["ous-base-family-regression.cjs", "--conditions=react-server"],
   ["ous-meaning-activity-regression.cjs", "--conditions=react-server"],
   ["ous-meaning-save-regression.cjs", "--conditions=react-server"],

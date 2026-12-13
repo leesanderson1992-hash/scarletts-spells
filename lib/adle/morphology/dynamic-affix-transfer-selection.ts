@@ -1,3 +1,4 @@
+import { ousWholeWordRuntimeAllowed } from "./ous-whole-word";
 import { suffixTargetParts } from "./suffix-target";
 import { extractAuthoredTargetToken } from "./payload";
 import { getSharedAffixProfileMapping } from "./shared-affix-profile-registry";
@@ -80,7 +81,7 @@ export function isDynamicAffixWordLessonReady(
       word.dictationSentence,
       word.dictationTargetTokenIndex,
     ) === word.displayWord
-    && word.trueMorphology.parts.length >= 2
+    && (word.trueMorphology.parts.length >= 2 || ousWholeWordRuntimeAllowed(profile.microSkillKey, word, word.trueMorphology.parts))
     && word.trueMorphology.joins.length === word.trueMorphology.parts.length - 1
     && word.trueMorphology.parts.map((part) => part.text).join("") === word.displayWord
     && (profile.microSkillKey !== "D4_MOR_SUFFIXES_TION" || word.affixVariant !== "ion"

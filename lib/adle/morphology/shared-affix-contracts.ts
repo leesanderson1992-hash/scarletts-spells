@@ -101,6 +101,7 @@ export interface SharedAffixWordInputV1 {
   baseStressPattern?: string;
   semanticBaseKind: "base" | "root";
   componentMeaningFallback?: boolean;
+  endingOnly?: boolean;
   meaningActivity?: "meaning_change" | "meaning_match";
   partsMeaning?: import("./payload").MorphologyPartsMeaning;
   teachingSurfaceText: string;

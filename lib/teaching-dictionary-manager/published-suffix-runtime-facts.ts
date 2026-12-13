@@ -60,7 +60,7 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
     ? suffixTeachingPattern({ skill, word: payload.displayWord, partOfSpeech: sense.partOfSpeech, parts, adjectiveBase: suffixAdjectiveMeaning(payload.suffixAdjectiveSource), teachingFamilyPartId }) : undefined;
   if (pattern === null) return null;
   if (pattern?.targetSuffix) suffix = parts.find(p => p.id === pattern.targetSuffix!.partId);
-  if (!base || suffix?.kind !== "suffix" || (!pattern && !mapping?.forms.includes(suffix.sourceText.toLowerCase())) ||
+  if (!base || !suffix || !pattern?.endingOnly && suffix?.kind !== "suffix" || (!pattern && !mapping?.forms.includes(suffix.sourceText.toLowerCase())) ||
     route.content.suffixVariant !== (pattern?.form ?? suffix.surfaceText) || typeof route.content.meaningBinKey !== "string") return null;
   if (skill === "D4_MOR_SUFFIXES_FUL_LESS" && route.content.meaningBinKey !==
     (suffix.sourceText === "ful" ? "full_of" : "without")) return null;
@@ -85,6 +85,7 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
     ...(typeof route.content.meaningActivitySenseId === "string" ? { meaningActivitySenseId: route.content.meaningActivitySenseId } : {}),
     partsMeaningPresentation: route.content.partsMeaningPresentation, partsMeaningExplanation: route.content.partsMeaningExplanation,
     meaningBinKey: route.content.meaningBinKey, semanticBaseText: sourceBase?.text ?? base.sourceText, semanticBaseKind: sourceBase ? "base" : base.kind, baseMeaning: sourceBase?.meaning ?? base.gloss,
+    ...(pattern?.endingOnly ? { endingOnly: true } : {}),
     ...(pattern?.targetSuffix ? { targetSuffix: pattern.targetSuffix } : {}),
     suffixVariant: pattern?.form ?? suffix.surfaceText, teachingSplitParts: pattern?.parts ?? parts, teachingSplitJoins: pattern?.joins ?? morphology.joins,
     trueMorphologyParts: parts, trueMorphologyJoins: morphology.joins,
