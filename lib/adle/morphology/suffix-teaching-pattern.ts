@@ -43,6 +43,7 @@ function terminalSuffixTeachingPattern(input: {
     : key === "D4_MOR_SUFFIXES_ION_NOUNS" ? pos === "noun" && ionFormationEligible(input.word, input.parts)
     : key === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? ["ian", "ician"].includes(source) && pos === "noun"
     : key === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ["ous", "ious", "eous"].includes(source) && pos === "adjective"
+    : key === "D4_MOR_SUFFIXES_WISE" ? source === "wise" && (pos === "adverb" || input.word === "otherwise" && pos === "conjunction")
     : key === "D4_MOR_SUFFIXES_LY_ALLY" ? ["ly", "ally"].includes(source) && pos === "adverb"
     : key === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ["ly", "ably", "ibly"].includes(source) && pos === "adverb"
       && (source !== "ly" || input.parts.slice(0, -1).some(part => /(?:able|ible)$/.test(part.sourceText)))
@@ -54,13 +55,15 @@ function terminalSuffixTeachingPattern(input: {
     : (definition.forms as readonly string[]).includes(source);
   if (!compatible) return null;
   const cut = input.word.length - form.length;
+  const hyphenatedWise = key === "D4_MOR_SUFFIXES_WISE" && input.word[cut - 1] === "-";
+  const baseEnd = hyphenatedWise ? cut - 1 : cut;
   // No transformation is added to the Dictionary. These two pieces are only
   // the learner's visible cut; true parts and transformations travel alongside.
   const parts: CanonicalPart[] = [
-    { ...anchor, ...(["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(key) && input.adjectiveBase ? { kind: "base" as const, sourceText: input.adjectiveBase.text, gloss: input.adjectiveBase.meaning } : {}), id: "teaching-base", surfaceText: input.word.slice(0, cut), displayRange: { start: 0, end: cut } },
+    { ...anchor, ...(["D4_MOR_SUFFIXES_ITY", "D4_MOR_SUFFIXES_LY_ALLY"].includes(key) && input.adjectiveBase ? { kind: "base" as const, sourceText: input.adjectiveBase.text, gloss: input.adjectiveBase.meaning } : {}), id: "teaching-base", surfaceText: input.word.slice(0, baseEnd), displayRange: { start: 0, end: baseEnd } },
     { ...last, id: "teaching-ending", surfaceText: form, displayRange: { start: cut, end: input.word.length } },
   ];
-  return { form, parts, joins: [{ afterPartId: parts[0].id, beforePartId: parts[1].id, joinType: "none" }] };
+  return { form, parts, joins: [{ afterPartId: parts[0].id, beforePartId: parts[1].id, joinType: hyphenatedWise ? "hyphen" : "none" }] };
 }
 
 export type SuffixTarget = { start: number; end: number; partId: string };
@@ -84,7 +87,7 @@ export function suffixTeachingPattern(input: PatternInput): TeachingPattern | nu
     // The following suffix may change the whole word's grammatical role.
     // The reviewed target component, rather than the outer word's POS, owns
     // this intermediate teaching step.
-    const partOfSpeech = ['D4_MOR_SUFFIXES_LY_ALLY','D4_MOR_SUFFIXES_ABLY_IBLY'].includes(input.skill) ? 'adverb'
+    const partOfSpeech = ['D4_MOR_SUFFIXES_LY_ALLY','D4_MOR_SUFFIXES_ABLY_IBLY','D4_MOR_SUFFIXES_WISE'].includes(input.skill) ? 'adverb'
       : ['D4_MOR_SUFFIXES_MENT','D4_MOR_SUFFIXES_NESS','D4_MOR_SUFFIXES_ITY','D4_MOR_SUFFIXES_ATION','D4_MOR_SUFFIXES_ION_NOUNS','D4_MOR_SUFFIXES_CIAN_PEOPLE','D4_MOR_SUFFIXES_AGENT_ER_OR_AR'].includes(input.skill) ? 'noun' : 'adjective';
     let inner = terminalSuffixTeachingPattern({ ...input, word: input.word.slice(0, end), parts: prefix, partOfSpeech });
     // A reviewed spelling transformation can shorten the target itself, for

@@ -208,7 +208,7 @@ export const SHARED_AFFIX_PROFILE_REGISTRY = [
   suffix("D4_MOR_SUFFIXES_TION", ["tion", "ion"]),
   suffix("D4_MOR_SUFFIXES_SION", ["sion"]),
   ...SUFFIX_CURRICULUM.filter(skill => !["D4_MOR_SUFFIXES_NESS", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_FUL_LESS", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ITY"].includes(skill.key))
-    .map(skill => suffix(skill.key, skill.forms)),
+    .map(skill => suffix(skill.key, skill.forms, skill.key === "D4_MOR_SUFFIXES_WISE")),
 ] as const satisfies readonly SharedAffixProfileMappingV1[];
 
 export type SharedAffixProductionMicroSkillKey =

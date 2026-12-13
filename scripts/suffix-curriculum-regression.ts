@@ -41,7 +41,7 @@ try {
   assert(!hasPublishedSuffixSenseBinding(selectedMeaning, "D4_MOR_SUFFIXES_MENT", [{ sense_id: "older" }]));
   assert(!hasPublishedSuffixSenseBinding({ ...selectedMeaning, skillSenseIds: {} }, "D4_MOR_SUFFIXES_MENT", [{ sense_id: "older" }]));
   assert(!hasPublishedSuffixSenseBinding({ ...selectedMeaning, senseSet: { pronunciations: [], senses: [] } }, "D4_MOR_SUFFIXES_MENT", [{ sense_id: "selected" }]));
-  assert.equal(SUFFIX_CURRICULUM.length, 15);
+  assert.equal(SUFFIX_CURRICULUM.length, 16);
   assert.deepEqual(SUFFIX_CURRICULUM.find(skill => skill.key === "D4_MOR_SUFFIXES_ANT_ENT")?.forms, ["ant", "ent"]);
   for (const [old, current] of Object.entries(SUFFIX_SKILL_SUCCESSORS)) assert.equal(suffixSkillForNewWork(old), current);
   assert.equal(suffixSkillForNewWork("D4_SYL_FINAL_STABLE_SYLLABLES_CIAL"), "D4_SYL_FINAL_STABLE_SYLLABLES_CIAL");

@@ -278,6 +278,22 @@ export const SUFFIX_CURRICULUM = [
     ruleExampleWords: ["musician", "magician", "electrician", "politician", "mathematician", "statistician", "beautician"],
     ruleClosing: ["Ready for your challenges?", "Before forming the new word, ask yourself:", "Am I naming a person with a particular skill or profession?", "Does the base word already end in c?", "Do I need to remove the final s?", "Is there an unusual spelling change?", "Not every profession ends in -cian. When naming a person and choosing between -cian, -tion, -sion and -ssion, -cian is usually the correct choice."],
     reflectionPrompt: "How did the person's role and the base word help you spell the -cian ending?" },
+  { key: "D4_MOR_SUFFIXES_WISE", label: "-wise", forms: ["wise"], distractors: ["wize"],
+    goal: "The suffix -wise means in a particular way or direction, or when thinking about something.",
+    editorialApproval: "owner-approved-20261213", discoveryTitle: "Discover the suffix -wise",
+    introductionParagraphs: ["A suffix is a group of letters added to the end of a word to change its meaning.", "You may know wise meaning sensible or showing good judgement. Here, we are learning about the suffix -wise.", "It has two main meanings: in a particular way or direction; and when thinking about something."],
+    introductionExampleWords: ["clockwise", "lengthwise", "money-wise"],
+    exampleTeachingNotes: { clockwise: "In a particular direction.", lengthwise: "Along the length.", "money-wise": "When thinking about money." },
+    discoveryClosing: ["Money-wise, time-wise, weather-wise and health-wise are informal expressions often used in conversation."],
+    rules: ["In the words we are learning, keep the base spelling when adding -wise."],
+    ruleGroups: [
+      { heading: "Rule 1: Keep the base spelling", paragraphs: ["You do not need to remove, change or double any letters in these base words before adding -wise."], words: ["clockwise", "likewise", "otherwise"], afterParagraphs: [] },
+      { heading: "Rule 2: Look for a hyphen", paragraphs: ["Familiar words about a way or direction are usually joined without a hyphen.", "When -wise means when thinking about something, a hyphen is often used. Learn the reviewed spelling of each word."], words: ["clockwise", "money-wise", "time-wise", "health-wise"], afterParagraphs: [] },
+      { heading: "Rule 3: Always spell the suffix -wise", paragraphs: ["The suffix sounds like /waɪz/. Even though you hear /z/, spell it with s.", "Correct: otherwise, clockwise, likewise. Incorrect: otherwize, clockwize, likewize."], words: [], afterParagraphs: [] },
+    ],
+    ruleExampleWords: ["clockwise", "likewise", "otherwise", "money-wise", "time-wise", "health-wise"],
+    ruleClosing: ["Ready for your challenges?", "Which meaning of -wise fits this word?", "Does its reviewed spelling include a hyphen?", "Remember the s in -wise."],
+    reflectionPrompt: "Which meaning of -wise helped you understand the word?" },
 ] as const;
 
 export type SuffixCurriculumSkill = (typeof SUFFIX_CURRICULUM)[number]["key"];
