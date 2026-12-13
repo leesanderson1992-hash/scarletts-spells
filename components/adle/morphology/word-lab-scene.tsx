@@ -8,7 +8,7 @@ import { LessonGuide } from "./lesson-guide";
 const PHASES = ["Learn", "Discover", "Split", "Match", "Build", "Remember"] as const;
 const PHASE_CUES = ["Learn the idea", "Explore the meaning", "Find the word parts", "Match the meaning", "Build a word", "Remember and reflect"] as const;
 
-export function WordLabScene(props: { beat: GuideBeatV1; phase: number; muted: boolean; onMutedChange: (muted: boolean) => void; silent?: boolean; help?: string; onHelp?: () => void; guideName?: string; guidePortrait?: { src: string; alt: string }; phases?: readonly string[]; phaseCues?: readonly string[]; toolbar?: ReactNode; className?: string; children: ReactNode }) {
+export function WordLabScene(props: { beat: GuideBeatV1; phase: number; muted: boolean; onMutedChange: (muted: boolean) => void; silent?: boolean; help?: string; onHelp?: () => void; guideName?: string; guidePortrait?: { src: string; alt: string }; phases?: readonly string[]; phaseCues?: readonly string[]; toolbar?: ReactNode; footer?: ReactNode; className?: string; children: ReactNode }) {
   const [feedback, setFeedback] = useState<Record<string, string>>({});
   const publishFeedback = useCallback((id: string, message: string | null) => {
     setFeedback(current => {
@@ -36,5 +36,6 @@ export function WordLabScene(props: { beat: GuideBeatV1; phase: number; muted: b
         <div className="word-lab-task min-w-0">{props.children}</div>
       </main>
     </div>
+    {props.footer}
   </section></LessonGuideFeedbackContext.Provider>;
 }

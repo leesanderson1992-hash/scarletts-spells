@@ -915,3 +915,123 @@
 @media (min-width: 768px) {
   .word-lab-workspace .suffix-choice-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* -wise: separate the two meanings and make each spelling rule easy to scan. */
+.word-lab-workspace [data-suffix-wise] { gap: .8rem; }
+.word-lab-workspace [data-suffix-wise] .suffix-paired-examples > section { border:2px solid #4bb2c1; border-radius:1.25rem; padding:1rem; background:#e7faff; color:#143d48; }
+.word-lab-workspace [data-suffix-wise] .suffix-paired-examples > section:nth-child(2) { border-color:#ab85db; background:#f1eaff; color:#39215e; }
+.word-lab-workspace [data-suffix-wise] .suffix-paired-examples > section > h2 { font-size:.85rem; text-transform:uppercase; letter-spacing:.08em; }
+.word-lab-workspace [data-suffix-wise] .suffix-paired-examples > section > p { font-size:1.15rem; font-weight:900; line-height:1.4; }
+.word-lab-workspace [data-suffix-wise] .suffix-example-card { background:#fff; color:#172039; padding:.75rem; border-radius:1rem; }
+.word-lab-workspace [data-suffix-wise] [data-suffix-rule] { border-left-width:7px; }
+.word-lab-workspace [data-suffix-wise] [data-spelling-example] { padding:.65rem .85rem; border:1px solid; border-radius:.8rem; font-weight:800; }
+.word-lab-workspace [data-suffix-wise] [data-spelling-example="correct"] { background:#def7e9; border-color:#54a77b; color:#174b30; }
+.word-lab-workspace [data-suffix-wise] [data-spelling-example="incorrect"] { background:#ffe8ed; border-color:#d57d95; color:#72253d; }
+:root[data-theme="dark"] .word-lab-workspace [data-suffix-wise] .suffix-paired-examples > section { background:#173a46; color:#e8faff; }
+:root[data-theme="dark"] .word-lab-workspace [data-suffix-wise] .suffix-paired-examples > section:nth-child(2) { background:#332246; color:#f6eaff; }
+:root[data-theme="dark"] .word-lab-workspace [data-suffix-wise] .suffix-example-card { background:var(--adie-surface); color:var(--adie-ink); }
+
+@media (min-width:520px) { .word-lab-workspace [data-suffix-wise] .suffix-paired-examples { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.word-lab-workspace [data-suffix-wise] .suffix-paired-examples { align-items:start; gap:.6rem; }
+.word-lab-workspace [data-suffix-wise] .suffix-paired-examples > section { padding:.7rem; }
+.word-lab-workspace [data-suffix-wise] .suffix-example-cards { grid-template-columns:minmax(0,1fr); }
+.word-lab-workspace [data-suffix-wise] .suffix-example-card { padding:.5rem; gap:.25rem; }
+
+/* The -wise lesson opts into a shared footer; other lessons retain inline actions. */
+.lesson-with-footer { min-width:0; }
+.lesson-with-footer .word-lab-scene { --lesson-scene-inset:.75rem; }
+.lesson-with-footer .lesson-navigation-bar { display:flex; align-items:center; gap:12px; flex-shrink:0; width:calc(100% + 2 * var(--lesson-scene-inset)); margin:1rem calc(-1 * var(--lesson-scene-inset)) calc(-1 * var(--lesson-scene-inset)); padding:.6rem 1rem; border-top:2px solid var(--adie-line); background:var(--adie-surface); }
+.lesson-with-footer .lesson-navigation-slot { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex:1; min-width:0; }
+.lesson-with-footer .lesson-navigation-slot > nav { display:flex; width:100%; flex:1; justify-content:space-between; }
+.lesson-with-footer .lesson-navigation-slot:empty::before { content:"Complete the activity above to continue"; font-size:13px; color:var(--adie-subtle); }
+.lesson-with-footer .lesson-navigation-bar button { min-height:44px; padding-inline:20px; }
+.lesson-with-footer .lesson-navigation-bar .bg-cyan-300 { background:#c41070; color:white; }
+.lesson-with-footer .word-lab-task > * { min-width:0; max-width:1100px; margin-inline:auto; }
+.lesson-with-footer :is(input,textarea) { box-sizing:border-box; max-width:100%; min-width:0; }
+@media(min-width:768px) { .lesson-with-footer .word-lab-scene { --lesson-scene-inset:1rem; } }
+
+.meaning-sort-introduction { display:grid; gap:.5rem; border:2px solid #ae8ad4; border-radius:1.25rem; background:#f1eaff; color:#39215e; padding:1rem 1.25rem; text-align:center; }
+.meaning-sort-introduction h2 { font-size:clamp(1.4rem,2.4vw,1.85rem); font-weight:900; line-height:1.25; }
+.meaning-sort-introduction p { font-size:1rem; line-height:1.5; font-weight:600; }
+[data-meaning-choice-feedback="incorrect"] { border-color:#c53f65 !important; background:#ffe8ed !important; color:#72253d !important; }
+.meaning-choice-cross { display:inline-flex; margin-right:.6rem; color:#af2450; font-size:1.5em; font-weight:900; vertical-align:middle; }
+:root[data-theme="dark"] .meaning-sort-introduction { background:#332246; color:#f6eaff; }
+
+.answer-feedback { display:flex; align-items:center; justify-content:center; gap:.6rem; min-height:44px; font-weight:800; text-align:center; }
+.answer-feedback-symbol { position:relative; display:inline-flex; justify-content:center; align-items:center; min-width:36px; font-size:32px; line-height:1; }
+.answer-feedback[data-answer-feedback="correct"] { color:#17713f; }
+.answer-feedback[data-answer-feedback="incorrect"] { color:#b3294d; }
+.answer-feedback-sparkles { position:absolute; inset:-8px -35px; font-size:22px; color:#bd8100; pointer-events:none; animation:answer-feedback-sparkle .65s ease-out both; }
+:root[data-theme="dark"] .answer-feedback[data-answer-feedback="correct"] { color:#7ce5ac; }
+:root[data-theme="dark"] .answer-feedback[data-answer-feedback="incorrect"] { color:#ff9bb3; }
+@keyframes answer-feedback-sparkle { 0% {opacity:0;transform:scale(.5)} 35% {opacity:1;transform:scale(1.15)} 100% {opacity:0;transform:translateY(-14px) scale(1.3)} }
+@media(prefers-reduced-motion:reduce) { .answer-feedback-sparkles { animation:none; } }
+
+/* Approved -wise viewport layout, shared by learner and review scenes. */
+.lesson-with-footer .word-lab-scene { flex:1; min-height:0; padding:8px; display:flex; flex-direction:column; }
+.lesson-with-footer .word-lab-progress { flex-shrink:0; margin-bottom:6px; }
+.lesson-with-footer .word-lab-layout { flex:1; min-height:0; gap:6px; }
+.lesson-with-footer .word-lab-workspace { min-height:0; padding:8px; display:flex; flex-direction:column; overflow:hidden; }
+.lesson-with-footer .word-lab-tools { flex-shrink:0; margin-bottom:4px; }
+.lesson-with-footer .word-lab-tool { min-height:32px; padding:4px 12px; font-size:13px; }
+.lesson-with-footer .word-lab-task { flex:1; min-height:0; overflow:auto; }
+.lesson-with-footer .word-lab-task:has(.teaching-pages) { overflow:hidden; }
+.lesson-with-footer .teaching-pages { height:100%; min-height:0; grid-template-rows:minmax(0,1fr) auto; gap:8px; }
+.lesson-with-footer .teaching-pages > div:first-child { min-height:0; overflow:auto; overscroll-behavior:contain; padding:2px; }
+.lesson-with-footer .teaching-pages > nav { width:calc(100% + 16px); margin-inline:-8px; gap:8px; padding:8px 12px 4px 48px; border-top:2px solid var(--adie-line); background:var(--adie-surface); }
+.lesson-with-footer [data-teaching-page-type="reading"] { gap:12px; }
+.lesson-with-footer [data-teaching-page-type="reading"] header h1 { font-size:clamp(22px,3vw,30px); }
+@media(max-width:1023px) {
+ .lesson-with-footer .word-lab-layout { grid-template-rows:auto minmax(0,1fr); }
+ .lesson-with-footer .adie-guide { padding:6px; gap:6px; }
+ .lesson-with-footer .adie-guide-portrait img { width:56px; height:56px; object-fit:contain; }
+ .lesson-with-footer .adie-guide-portrait { width:64px; }
+}
+
+/* The footer belongs to the scene, so it spans the guide and activity columns. */
+.lesson-with-footer { display:flex; flex:1; min-height:0; flex-direction:column; }
+.lesson-with-footer .lesson-navigation-bar { display:flex; align-items:center; gap:12px; flex-shrink:0; width:calc(100% + 16px); margin:8px -8px -8px; padding:8px 14px 8px 48px; border-top:2px solid var(--adie-line); background:var(--adie-surface); }
+.lesson-with-footer .lesson-navigation-slot { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex:1; min-width:0; }
+.lesson-with-footer .lesson-navigation-slot:empty::before { content:"Complete the activity above to continue"; font-size:13px; color:var(--adie-subtle); }
+.lesson-with-footer .lesson-navigation-slot > nav { display:flex; flex:1; justify-content:space-between; background:transparent; padding:0; margin:0; width:100%; }
+.lesson-with-footer .lesson-navigation-slot button { min-height:44px; padding-inline:20px; margin:0; }
+.lesson-with-footer .word-lab-task { padding:8px; scroll-padding-top:8px; }
+.lesson-with-footer .word-lab-task > * { min-width:0; width:100%; max-width:1100px; margin-inline:auto; }
+.lesson-with-footer .word-lab-task section, .lesson-with-footer .word-lab-task form { min-width:0; }
+.lesson-with-footer .word-lab-task input, .lesson-with-footer .word-lab-task textarea { box-sizing:border-box; width:100%; max-width:100%; min-width:0; }
+.lesson-with-footer [data-sentence-dictation-state] { max-width:900px; margin:auto; padding:8px; }
+.lesson-with-footer [data-suffix-wise][data-suffix-teaching="discovery"] { gap:8px; }
+.lesson-with-footer [data-suffix-wise][data-suffix-teaching="discovery"] > div:first-of-type { padding:10px 14px; font-size:16px; line-height:1.45; }
+.lesson-with-footer [data-suffix-wise] .suffix-paired-examples { width:100%; padding:0; border:0; background:none; }
+.lesson-with-footer [data-suffix-wise] .suffix-paired-examples > section { padding:10px; gap:6px; }
+.lesson-with-footer [data-suffix-wise] .suffix-example-card { padding:6px 10px; gap:3px; }
+.lesson-with-footer [data-suffix-wise] .suffix-example-card > p { font-size:clamp(14px,1.4vw,18px); line-height:1.3; }
+@media(min-width:1024px) { .lesson-with-footer .word-lab-layout { grid-template-rows:minmax(0,1fr); } .lesson-with-footer .word-lab-task > * { align-self:center; } }
+
+.lesson-with-footer .word-lab-task:not(:has(.teaching-pages)) { display:flex; flex-direction:column; }
+.lesson-with-footer .word-lab-task:not(:has(.teaching-pages)) > * { margin-block:auto; }
+@media(min-width:1100px) {
+ .lesson-with-footer [data-suffix-wise] .suffix-example-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .lesson-with-footer [data-suffix-wise] .suffix-example-card { padding:6px; }
+ .lesson-with-footer [data-suffix-wise] .suffix-example-card > p:first-child { gap:4px; }
+ .lesson-with-footer [data-suffix-wise] .suffix-base-tile, .lesson-with-footer [data-suffix-wise] .suffix-affix-tile { padding:3px 6px; }
+}
+
+.lesson-with-footer .lesson-navigation-bar .bg-cyan-300 { background:#c41070; color:white; }
+.lesson-with-footer .lesson-navigation-bar .bg-cyan-300:disabled { opacity:.4; }
+@media(min-width:1100px) and (max-height:700px) {
+ .lesson-with-footer .word-lab-workspace [data-suffix-wise] .suffix-paired-examples .suffix-example-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .lesson-with-footer [data-suffix-wise] .suffix-paired-examples > section > p { font-size:16px; }
+ .lesson-with-footer [data-suffix-wise] .suffix-example-card > p:first-child { font-size:15px; }
+ .lesson-with-footer [data-suffix-wise][data-suffix-teaching="discovery"] header h1 { font-size:23px; }
+}
+
+@media(max-height:750px), (max-width:700px) {
+ .lesson-with-footer [data-testid="bin-sort-active"]:has(.meaning-sort-introduction) { gap:8px; }
+ .lesson-with-footer .meaning-sort-introduction { gap:5px; padding:10px 12px; }
+ .lesson-with-footer .meaning-sort-introduction h2 { font-size:22px; }
+ .lesson-with-footer .meaning-sort-introduction p { font-size:14px; line-height:1.4; }
+ .lesson-with-footer [data-testid="bin-sort-active"] > .relative { min-height:60px; }
+ .lesson-with-footer [data-testid="bin-sort-active"] [role="group"] button { min-height:64px; padding:10px; }
+ .lesson-with-footer [data-testid="bin-sort-active"] [role="group"] button > span { font-size:14px; }
+}

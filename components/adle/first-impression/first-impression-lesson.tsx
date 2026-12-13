@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   CanonicalActivityBlockedState,
@@ -11,6 +11,7 @@ import {
   validateCanonicalActivitySequence,
 } from "@/components/adle/activities/canonical-renderer-registry";
 import type { GuideBeatV1 } from "@/lib/adle/morphology/payload";
+import { LessonFooterContext } from "./lesson-footer";
 import { WordLabScene } from "@/components/adle/morphology/word-lab-scene";
 import type { TeachingPagesConfig } from "./teaching-pages";
 
@@ -56,7 +57,10 @@ export function FirstImpressionLesson(props: {
   onComplete?: () => void;
   scene: FirstImpressionSceneConfig;
   sceneClassName?: string;
+  persistentNavigation?: boolean;
 }) {
+  const [footerTarget,setFooterTarget]=useState<HTMLDivElement|null>(null);
+  const sceneRef=useRef<HTMLDivElement>(null);
   const onStageChange = props.onStageChange;
   const onComplete = props.onComplete;
   const [stageId, setStageId] = useState<FirstImpressionStageId>(props.initialStageId);
@@ -120,7 +124,7 @@ export function FirstImpressionLesson(props: {
     ...(props.dictationActivity ? [props.dictationActivity] : []),
     ...(props.reflectionActivity ? [props.reflectionActivity] : []),
   ]);
-  if (validationFailures.length > 0) return <CanonicalActivityBlockedState failure={validationFailures[0]} />;
+
   const activity = stageId.startsWith("activity:")
     ? props.activities.find((candidate) => `activity:${candidate.id}` === stageId)
     : undefined;
@@ -134,10 +138,20 @@ export function FirstImpressionLesson(props: {
               : props.reflectionActivity ? <CanonicalActivityRenderer binding={props.reflectionActivity} navigation={navigation} />
                 : props.renderReflection?.(navigation);
 
+  const resetKey = stageId + ":" + (activity?.binding?.renderKey ?? (stageId === "cover" ? props.coverActivity?.renderKey : stageId === "dictation" ? props.dictationActivity?.renderKey : ""));
+  useEffect(() => {
+    if (!props.persistentNavigation) return;
+    sceneRef.current?.querySelectorAll<HTMLElement>(".word-lab-task, .word-lab-workspace").forEach(element => element.scrollTo({top:0,left:0}));
+  }, [resetKey, props.persistentNavigation]);
+  if (validationFailures.length > 0) return <CanonicalActivityBlockedState failure={validationFailures[0]} />;
   if (activity?.layout === "immersive") return <main className="adle-presentation homophone-immersive-stage" data-lesson-layout="immersive">{content}</main>;
 
   return (
-    <WordLabScene
+    <LessonFooterContext.Provider value={props.persistentNavigation && stageId === "teaching" ? footerTarget : null}><div ref={sceneRef} className={props.persistentNavigation ? "lesson-with-footer" : "contents"}><WordLabScene
+      footer={props.persistentNavigation && stageId === "teaching" ? <nav className="lesson-navigation-bar" aria-label="Lesson navigation">
+        {stageId !== "teaching" ? <button type="button" className="brand-secondary-btn" onClick={rereadTeaching}>Teaching pages</button> : null}
+        <div ref={setFooterTarget} className="lesson-navigation-slot" data-lesson-footer-slot />
+      </nav> : undefined}
       className={[props.sceneClassName, activity?.sceneClassName].filter(Boolean).join(" ")}
       beat={props.scene.beat}
       phase={stageIndex}
@@ -156,6 +170,6 @@ export function FirstImpressionLesson(props: {
       )}
     >
       {content}
-    </WordLabScene>
+    </WordLabScene></div></LessonFooterContext.Provider>
   );
 }

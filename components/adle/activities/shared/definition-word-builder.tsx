@@ -1,4 +1,5 @@
 "use client";
+import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
 
 import { LessonGuideFeedback } from "../../morphology/lesson-guide-feedback";
 
@@ -39,6 +40,7 @@ export interface DefinitionWordBuilderProps {
   spellingRuleSound?: TeachingSoundKey;
   continueLabel: string;
   muted?: boolean;
+  feedbackIcons?: boolean;
   initialProgress?: SnapRailProgress;
   renderIncorrectFeedback?: (ids: string[], missCount: number) => ReactNode;
   onProgress?: (progress: SnapRailProgress) => void;
@@ -67,6 +69,7 @@ export function DefinitionWordBuilder(props: DefinitionWordBuilderProps) {
     </div> : null}
     {props.fixedTilesLabel && !props.endingChoice ? <p className="text-sm font-bold text-cyan-100">{props.fixedTilesLabel}</p> : null}
     <SnapRail
+      feedbackIcons={props.feedbackIcons}
       tiles={props.tiles}
       expectedIds={props.expectedIds}
       joins={props.joins}
@@ -110,7 +113,7 @@ export function DefinitionWordBuilder(props: DefinitionWordBuilderProps) {
       {props.partsMeaning ? <ApprovedPartsMeaning value={props.partsMeaning} showExplanation /> : null}
       {props.spellingRule || change ? <div><p className="text-xs font-black uppercase tracking-[.16em] text-emerald-200">Spelling rule</p>
         <p className="mt-1 text-lg font-semibold text-emerald-50">{props.spellingRule ?? change?.explanation}{props.spellingRuleSound ? <> <TeachingSoundButton sound={props.spellingRuleSound} /></> : null}</p></div> : null}
-      <button type="button" onClick={props.onContinue} className="mt-1 min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">{props.continueLabel}</button>
+      <LessonFooterAction><button type="button" onClick={props.onContinue} className="mt-1 min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">{props.continueLabel}</button></LessonFooterAction>
     </section> : null}
   </section>;
 }

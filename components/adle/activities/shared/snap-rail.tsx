@@ -1,4 +1,6 @@
 "use client";
+import { AnswerFeedback } from "./answer-feedback";
+import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { DraggableTile } from "./draggable-tile";
@@ -50,6 +52,7 @@ export function SnapRail(props: {
   label: string;
   recallNeutral?: boolean;
   muted?: boolean;
+  feedbackIcons?: boolean;
   checkMode?: "automatic" | "manual";
   /** Sentence assembly checks placement in its owning activity, not on the rail. */
   showCheckControl?: boolean;
@@ -80,6 +83,8 @@ export function SnapRail(props: {
     }) : undefined,
   });
   const [announcement, setAnnouncement] = useState("");
+  const [answerCorrect,setAnswerCorrect]=useState<boolean|null>(props.initialProgress?.completed?true:null);
+  const [answerAttempt,setAnswerAttempt]=useState(0);
   const slotRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const placed = engine.snapshot.placements[target.id];
   const completed = engine.snapshot.completedTargetIds.includes(target.id);
@@ -103,14 +108,16 @@ export function SnapRail(props: {
         props.onInvalid?.(ids);
         return false;
       }
+      setAnswerCorrect(true);setAnswerAttempt(value=>value+1);
       engine.completeTarget(target.id);
       setAnnouncement(props.successAnnouncement ?? "Word parts joined successfully");
-      if (props.completionSound !== false) playInteractionSound("fusion", props.muted);
+      if (props.completionSound !== false) playInteractionSound("fusion", props.muted || props.feedbackIcons);
       props.onComplete?.(word);
       return true;
     }
     setAnnouncement(manual ? "That word is not ready yet. Move the blocks and try again." : "Those parts make a different combination");
-    playInteractionSound("resist", props.muted);
+    setAnswerCorrect(false);setAnswerAttempt(value=>value+1);
+    playInteractionSound("resist", props.muted || props.feedbackIcons);
     props.onInvalid?.(ids);
     return false;
   }
@@ -131,6 +138,7 @@ export function SnapRail(props: {
   function remove(slot: number) {
     const id = placed[slot];
     if (completed || !id) return;
+    setAnswerCorrect(null);
     engine.liftPiece(target.id, slot);
     setAnnouncement(`${props.tiles.find((tile) => tile.id === id)?.text ?? "Word part"} ready to move`);
     playInteractionSound("select", props.muted);
@@ -154,10 +162,11 @@ export function SnapRail(props: {
     {props.fixedTilesPosition === "before" ? <>{fixedTiles}{placedTiles}</> : <>{placedTiles}{fixedTiles}</>}
     {(props.followingTiles ?? []).map(tile=><span key={tile.id} className="rounded-xl bg-amber-100 px-4 py-3 font-black text-amber-950">{tile.text}</span>)}
   </div>;
-  const checkControl = manual && props.showCheckControl !== false && full && !completed ? props.renderCheckControl ? props.renderCheckControl(() => { check(placed as string[]); }) : <button type="button" onClick={() => check(placed as string[])} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Check my word</button> : null;
+  const checkControl = manual && props.showCheckControl !== false && full && !completed ? props.renderCheckControl ? props.renderCheckControl(() => { check(placed as string[]); }) : <LessonFooterAction><button type="button" onClick={() => check(placed as string[])} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Check my word</button></LessonFooterAction> : null;
   return <div className={props.layout === "forge" ? "snap-rail-forge" : "grid gap-4"}>
     {props.layout === "forge" ? <><section className="forge-ore-panel" aria-label="Ore blocks"><h2>Ore blocks</h2>{bank}</section><section className="forge-work-panel" aria-label="Forging block"><h2>Forging block</h2>{rail}</section></> : <>{bank}{rail}</>}
     {checkControl}
+    <AnswerFeedback enabled={props.feedbackIcons} correct={answerCorrect} attemptKey={answerAttempt} muted={props.muted} sound={props.completionSound!==false} />
     <p className="sr-only" aria-live="polite">{announcement}</p>
   </div>;
 }

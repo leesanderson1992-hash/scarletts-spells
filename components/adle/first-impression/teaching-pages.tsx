@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { LessonFooterAction } from "./lesson-footer";
 import { TeachingSoundButton } from "@/components/adle/activities/shared/teaching-sound-button";
 import type { TeachingSoundKey } from "@/lib/adle/teaching-sounds";
 import type { SuffixChoiceCard } from "@/lib/adle/morphology/suffix-choice-cards";
@@ -50,6 +51,7 @@ export interface TeachingPageConfig {
   suffixColouredRules?: boolean;
   suffixChoiceCards?: readonly SuffixChoiceCard[];
   suffixMeaningHeading?: string;
+  suffixWise?: boolean;
   suffixExampleGroups?: Array<{ heading: string; meaning: string; examples: readonly TeachingPageExample[] }>;
   prefixShapeShifters?: boolean;
   id: string;
@@ -145,6 +147,7 @@ export function TeachingPages(props: {
     if (previousPageIndex.current !== pageIndex) {
       focusRef.current?.scrollTo({ top: 0 });
       focusRef.current?.closest(".word-lab-workspace")?.scrollTo({ top: 0 });
+      focusRef.current?.closest(".word-lab-task")?.scrollTo({top:0,left:0});
       previousPageIndex.current = pageIndex;
     }
     focusRef.current?.focus({ preventScroll: true });
@@ -174,7 +177,7 @@ export function TeachingPages(props: {
           <TeachingPage page={page} pageNumber={pageIndex + 1} pageCount={total} />
         ) : null}
       </div>
-      <nav className={`flex items-center justify-between ${compactHomophonePage ? "flex-nowrap gap-2" : "flex-wrap gap-3"}`} aria-label="Teaching page navigation">
+      <LessonFooterAction><nav className={`flex items-center justify-between ${compactHomophonePage ? "flex-nowrap gap-2" : "flex-wrap gap-3"}`} aria-label="Teaching page navigation">
         <button
           type="button"
           disabled={pageIndex === 0}
@@ -192,7 +195,7 @@ export function TeachingPages(props: {
             Next page
           </button>
         )}
-      </nav>
+      </nav></LessonFooterAction>
     </section>
   );
 }
@@ -206,7 +209,7 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
   if (page.homophoneConcept) return <HomophoneConceptPage concept={page.homophoneConcept} pageNumber={props.pageNumber} pageCount={props.pageCount} />;
   const feature = page.weakVowelFeature;
   return (
-    <article className={`grid gap-5 text-left ${feature ? "weak-vowel-teaching-page" : ""} ${page.id === "base-word-intro-v1" ? "base-word-intro-page" : ""}`} data-teaching-page-type="reading" data-suffix-teaching={page.suffixTeachingLayout} data-suffix-centered={page.centered || undefined} data-suffix-compact={page.suffixCompact} data-suffix-fit-above-fold={page.suffixFitAboveFold || undefined} data-suffix-intro-paragraphs={page.suffixFitAboveFold ? page.paragraphs.length : undefined} data-suffix-dense-intro={page.suffixDenseIntro || undefined} data-suffix-stacked-rules={page.suffixRulesStacked || undefined} data-suffix-coloured-rules={page.suffixColouredRules || undefined} aria-labelledby={`teaching-page-${page.id}`}>
+    <article className={`grid gap-5 text-left ${feature ? "weak-vowel-teaching-page" : ""} ${page.id === "base-word-intro-v1" ? "base-word-intro-page" : ""}`} data-teaching-page-type="reading" data-suffix-teaching={page.suffixTeachingLayout} data-suffix-wise={page.suffixWise || undefined} data-suffix-centered={page.centered || undefined} data-suffix-compact={page.suffixCompact} data-suffix-fit-above-fold={page.suffixFitAboveFold || undefined} data-suffix-intro-paragraphs={page.suffixFitAboveFold ? page.paragraphs.length : undefined} data-suffix-dense-intro={page.suffixDenseIntro || undefined} data-suffix-stacked-rules={page.suffixRulesStacked || undefined} data-suffix-coloured-rules={page.suffixColouredRules || undefined} aria-labelledby={`teaching-page-${page.id}`}>
       <header className="text-center">
         <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">
           {page.eyebrow ?? "Learn"} · Page {props.pageNumber} of {props.pageCount}
@@ -217,7 +220,7 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
       </header>
       {page.paragraphs.length > 0 ? (
         <div className={`mx-auto grid max-w-3xl gap-3 text-center text-lg leading-8 text-cyan-50 ${page.id === "base-word-intro-v1" ? "base-word-intro-copy rounded-3xl border-2 border-pink-200 bg-fuchsia-950/70 p-5 sm:p-7" : ""}`}>
-          {page.suffixCompact === "discovery" ? <h2 className="font-bold">{page.suffixMeaningHeading ?? "What does -ment mean?"}</h2> : null}
+          {page.suffixCompact === "discovery" && !page.suffixWise ? <h2 className="font-bold">{page.suffixMeaningHeading ?? "What does -ment mean?"}</h2> : null}
           {page.paragraphs.map((paragraph, index) => <p key={paragraph}>{page.highlightFocusWords?.length && index === page.paragraphs.length - 1 ? <HighlightedFocusWords text={paragraph} words={page.highlightFocusWords} /> : <ExplanationCopy text={paragraph} emphasis={page.suffixExplanationEmphasis} />}</p>)}
         </div>
       ) : null}
@@ -309,7 +312,7 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
             ? <div className="teaching-heading-with-sound"><h2 className="text-xl font-black">{section.heading}</h2><TeachingSoundButton sound={page.sectionSounds[section.heading]} /></div>
             : <h2 className={section.tone === "gold" ? "text-xl font-black text-amber-950" : "text-xl font-black text-white"}>{section.heading}</h2> : null}
           {index === 0 && page.suffixChoiceCards ? <SuffixChoiceCards cards={page.suffixChoiceCards} /> : <>
-          {section.paragraphs.map((paragraph) => <p key={paragraph} className={section.tone === "gold" ? "leading-relaxed text-amber-950" : "leading-relaxed text-cyan-50"}><ExplanationCopy text={paragraph} emphasis={page.suffixExplanationEmphasis} /></p>)}
+          {section.paragraphs.map((paragraph) => <p key={paragraph} data-spelling-example={page.suffixWise ? paragraph.startsWith("Correct:") ? "correct" : paragraph.startsWith("Incorrect:") ? "incorrect" : undefined : undefined} className={section.tone === "gold" ? "leading-relaxed text-amber-950" : "leading-relaxed text-cyan-50"}><ExplanationCopy text={paragraph} emphasis={page.suffixExplanationEmphasis} /></p>)}
           {section.examples?.length ? <ExampleGrid examples={section.examples} /> : null}
           {section.comparison ? <table className="w-full text-left" aria-label={section.heading}>
             <thead><tr>{section.comparison.columns.map(column => <th key={column} scope="col" className="p-2">{column}</th>)}</tr></thead>

@@ -1,4 +1,6 @@
 "use client";
+import { AnswerFeedback } from "./answer-feedback";
+import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
 
 import { LessonGuideFeedback } from "../../morphology/lesson-guide-feedback";
 
@@ -17,6 +19,7 @@ export interface TransformTargetProps {
   question: DegreeQuestion;
   stepLabel: string;
   muted?: boolean;
+  feedbackIcons?: boolean;
   initialProgress?: { revealed: boolean; questionShown: boolean; selectedOptionId: string | null; splitMisses?: number };
   onProgress?: (progress: NonNullable<TransformTargetProps["initialProgress"]>) => void;
   onContinue: () => void;
@@ -48,7 +51,7 @@ export function TransformTarget(props: TransformTargetProps) {
           className={`min-h-16 rounded-2xl border p-4 text-left font-bold focus-visible:ring-4 focus-visible:ring-cyan-300 ${progress.selectedOptionId === option.id ? correct ? "bg-emerald-100 text-emerald-950" : "bg-rose-100 text-rose-950" : "border-cyan-300/40 bg-white/10 text-white"}`}>{option.text}</button>)}
       </div>
       <p aria-live="polite" className="min-h-6 text-cyan-100">{progress.selectedOptionId === null ? "Choose one answer." : `${correct ? "Correct." : "Not quite. Try again."} ${props.question.explanation}`}</p>
-      {correct ? <button type="button" autoFocus onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Continue</button> : null}
+      {correct ? <LessonFooterAction><button type="button" autoFocus onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Continue</button></LessonFooterAction> : null}
     </>}
   </section>;
 }
@@ -108,6 +111,7 @@ export interface SplitHandleProps {
   misses: number;
   correct: boolean;
   muted?: boolean;
+  feedbackIcons?: boolean;
   missMessage?: string;
   repeatedMissMessage?: string;
   correctHeading?: string;
@@ -140,6 +144,7 @@ export interface SyllableSplitHandleProps {
   showJoinAll?: boolean;
   showPieceCount?: boolean;
   muted?: boolean;
+  feedbackIcons?: boolean;
   disabled?: boolean;
 }
 
@@ -236,6 +241,7 @@ function BoundarySplitHandle(props: SplitHandleProps) {
     const parts = splitHandleDisplayParts(props.word, requiredBoundaries, props.components);
     return (
       <section className="grid gap-5 text-center" aria-labelledby="split-correct-heading" aria-live="polite" data-adie-inline={props.hideInlineGuide ? "off" : undefined} data-split-state="complete">
+        <AnswerFeedback enabled={props.feedbackIcons} correct={true} sound={false} />
         <div className="relative flex flex-wrap items-center justify-center gap-4">
           {showSparkles && !reducedMotion ? <span aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center text-4xl text-amber-200 motion-safe:animate-[pulse_700ms_ease-out_2]">✦ ✧ ✦</span> : null}
           {parts.map((part, index) => <span key={`${part}-${index}`} className="contents"><span data-isolated-component={index === props.isolatedComponentIndex ? "true" : undefined} className={`rounded-2xl px-5 py-4 text-3xl font-black ${index === props.isolatedComponentIndex ? "bg-amber-100 text-amber-950 ring-4 ring-amber-300/70" : index % 2 === 0 ? "bg-cyan-100 text-cyan-950" : "bg-white text-slate-950"}`}>{part}{props.componentMeanings?.[index] ? <small className="word-part-gloss block text-xs font-semibold">{props.componentMeanings[index]}</small> : null}</span>{index + 1 < parts.length ? <span aria-hidden="true" className="text-3xl text-emerald-300">✓</span> : null}</span>)}
@@ -244,7 +250,7 @@ function BoundarySplitHandle(props: SplitHandleProps) {
           <h2 id="split-correct-heading" className="text-xl font-black">{props.correctHeading ?? "Yes — you found the word parts."}</h2>
           <p className="mt-1 text-base font-semibold">{props.correctExplanation ?? "The word is split at the reviewed boundary."}</p>
         </div>
-        <button ref={continueButton} type="button" onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">{props.continueLabel ?? "Continue to meanings"}</button>
+        <LessonFooterAction><button ref={continueButton} type="button" onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">{props.continueLabel ?? "Continue to meanings"}</button></LessonFooterAction>
       </section>
     );
   }
@@ -304,6 +310,7 @@ function BoundarySplitHandle(props: SplitHandleProps) {
           );
         })}
       </div>
+      <AnswerFeedback enabled={props.feedbackIcons} correct={lastWrongBoundary===null?null:false} sound={false} attemptKey={props.misses} />
       {feedback || (!baseCleaverInstruction && props.tool !== "javelin") ? <LessonGuideFeedback className={`mx-auto mt-4 min-h-16 max-w-xl whitespace-pre-line rounded-2xl p-3 text-sm font-bold ${feedback ? repeatedMiss ? "bg-cyan-100 text-cyan-950" : "bg-red-100 text-red-950" : "bg-transparent text-cyan-100"}`}>{feedback || props.prompt || LESSON_ACTIVITY_COPY.boundaryCleaver}</LessonGuideFeedback> : null}
     </div>
   );

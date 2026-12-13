@@ -1,4 +1,7 @@
 "use client";
+import { AnswerFeedback } from "./answer-feedback";
+import { analyseDictationSentence } from "@/lib/adle/morphology/dictation-context";
+import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
 
 import { LESSON_ACTIVITY_COPY } from "@/lib/adle/lesson-activity-copy";
 
@@ -18,6 +21,8 @@ export interface SentenceDictationProps {
   /** Schwa device-voice fallback must fail closed when speech synthesis is absent. */
   deviceSpeechRequired?: boolean;
   correctSentence: string;
+  feedbackIcons?: boolean;
+  feedbackTargetTokenIndex?: number;
   value: string;
   checked: boolean;
   stepLabel: string;
@@ -97,12 +102,15 @@ function TwoWordGaps(props: TwoWordGapsProps) {
     {!props.checked ? <button type="button" disabled={saving || props.values.some(value => !value.trim())} onClick={() => void check()} className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950 disabled:opacity-40">{saving ? "Checking both words…" : "Check both words"}</button> : <>
       <div aria-live="polite" className="grid gap-3">{props.targets.map((target, index) => <div key={index} className="rounded-2xl bg-slate-950/30 p-4 text-cyan-100"><p className="font-bold">Word {index + 1}: {props.values[index].trim().toLocaleLowerCase("en-GB") === target.toLocaleLowerCase("en-GB") ? "Correct." : "Check this spelling."}</p><DiffReveal attempt={props.values[index]} expected={target} mode="word" /></div>)}</div>
       <p className="rounded-2xl bg-emerald-100 p-4 font-semibold text-emerald-950">{fullText}</p>
-      <button type="button" autoFocus onClick={props.onContinue} className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950">Continue</button>
+      <LessonFooterAction><button type="button" autoFocus onClick={props.onContinue} className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950">Continue</button></LessonFooterAction>
     </>}
     {error ? <p role="alert" className="text-rose-200">{error}</p> : null}
   </section>;
 }
 function WholeSentenceDictation(props: SentenceDictationProps) {
+  const answerCorrect=props.checked && props.feedbackIcons
+    ? Number.isInteger(props.feedbackTargetTokenIndex) ? analyseDictationSentence(props.correctSentence,props.value,props.feedbackTargetTokenIndex!).targetCorrect
+      : props.value.trim()===props.correctSentence.trim() : null;
   const inputId = useId();
   const comparisonId = useId();
   const checkRequested = useRef(false);
@@ -150,6 +158,7 @@ function WholeSentenceDictation(props: SentenceDictationProps) {
       className="grid gap-4"
       data-sentence-dictation-state={props.checked ? "checked" : "writing"}
     >
+      <AnswerFeedback enabled={props.feedbackIcons} correct={answerCorrect} muted={props.muted} label={answerCorrect===null?undefined:answerCorrect?"Target spelling correct!":"Check the target spelling."} />
       <p className="text-center text-sm font-black uppercase tracking-[.2em] text-cyan-200">
         {props.stepLabel}
       </p>
@@ -184,7 +193,7 @@ function WholeSentenceDictation(props: SentenceDictationProps) {
         className="min-h-28 w-full rounded-2xl bg-white p-4 text-lg text-slate-950 focus:outline-none focus:ring-4 focus:ring-cyan-300/30 read-only:bg-slate-100"
       />
       {!props.checked ? (
-        <button
+        <LessonFooterAction><button
           type="button"
           disabled={!props.value.trim() || saving || Boolean(props.deviceSpeechGate && (!props.deviceSpeechGate.ready || props.muted)) || Boolean(props.recordingSrc && (!heardRecording || audioError)) ||
             Boolean(props.deviceSpeechRequired && !audioAvailable)}
@@ -192,7 +201,7 @@ function WholeSentenceDictation(props: SentenceDictationProps) {
           className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950 disabled:opacity-40"
         >
           {props.writingLabel ? "Check passage" : "Check sentence"}
-        </button>
+        </button></LessonFooterAction>
       ) : (
         <>
           <div id={comparisonId} aria-live="polite">
@@ -203,13 +212,13 @@ function WholeSentenceDictation(props: SentenceDictationProps) {
             />
           </div>
           {props.onContinue ? (
-            <button
+            <LessonFooterAction><button
               type="button"
               onClick={props.onContinue}
               className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950"
             >
               {props.continueLabel ?? "Continue"}
-            </button>
+            </button></LessonFooterAction>
           ) : null}
         </>
       )}
@@ -249,7 +258,7 @@ function SingleWordGap(props: SingleWordGapProps) {
     {props.muted ? <p role="status" className="text-center text-amber-100">Turn on sound to hear the sentence.</p> : null}
     {!audioAvailable ? <p role="alert" className="text-center text-amber-100">Audio is unavailable in this browser. Dictation cannot be checked without audio.</p> : null}
     <div className="rounded-3xl bg-white p-5 text-center text-lg font-bold leading-loose text-slate-950">{before}<input autoFocus aria-label="Missing action word" spellCheck={false} autoComplete="off" autoCapitalize="none" readOnly={props.checked || saving} value={props.value} maxLength={80} onChange={event => props.onValueChange(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); void check(); } }} className="mx-2 min-h-12 w-40 rounded-xl border-2 border-cyan-600 bg-slate-50 px-2 text-slate-950 focus-visible:ring-4 focus-visible:ring-cyan-300" />{after}</div>
-    {!props.checked ? <button type="button" disabled={saving || props.muted || !audioAvailable || !props.value.trim()} onClick={() => void check()} className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950 disabled:opacity-40">Check word</button> : <><DiffReveal attempt={props.value} expected={props.word} mode="word" /><button type="button" autoFocus onClick={props.onContinue} className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950">Continue</button></>}
+    {!props.checked ? <button type="button" disabled={saving || props.muted || !audioAvailable || !props.value.trim()} onClick={() => void check()} className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950 disabled:opacity-40">Check word</button> : <><DiffReveal attempt={props.value} expected={props.word} mode="word" /><LessonFooterAction><button type="button" autoFocus onClick={props.onContinue} className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950">Continue</button></LessonFooterAction></>}
     {error ? <p role="alert" className="text-rose-100">{error}</p> : null}
   </section>;
 }
@@ -293,7 +302,7 @@ function PairedWordGaps(props: PairedWordGapsProps) {
         </div>;
       })}</div>
       <p className="rounded-2xl bg-emerald-100 p-4 font-semibold text-emerald-950">{props.sentence.segments[0]}{props.sentence.targets[0].word}{props.sentence.segments[1]}{props.sentence.targets[1].word}{props.sentence.segments[2]}</p>
-      <button type="button" autoFocus onClick={props.onContinue} className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950">Continue</button>
+      <LessonFooterAction><button type="button" autoFocus onClick={props.onContinue} className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950">Continue</button></LessonFooterAction>
     </>}
     {error ? <p role="alert" className="text-rose-200">{error}</p> : null}
   </section>;

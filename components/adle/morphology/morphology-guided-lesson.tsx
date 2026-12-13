@@ -1,4 +1,6 @@
 "use client";
+import { AnswerFeedback } from "@/components/adle/activities/shared/answer-feedback";
+import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
 
 import { MeaningConnectionActivity } from "./meaning-connection-activity";
 import { nextDiscoveryIndex, discoveryMeaningMatchTargets } from "@/lib/adle/morphology/discovery-meaning-match";
@@ -303,8 +305,11 @@ export function MorphologyGuidedLesson(props: {
         createProps: ({ complete }: FirstImpressionActivityNavigation) => ({
           items: morphologyMeaningSortItems(props.payload, meaningActivity?.meaningCheckKind ?? "meaning"),
           bins: meaningBins(props.payload),
+          title: props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? "What does -wise mean?" : undefined,
+          showChoiceFeedback: props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE",
+          successSound: props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? "sparkle" : undefined,
           showBinDescriptions: props.payload.words.anchor.affixPosition !== "after",
-          instruction: props.payload.words.anchor.affixPosition === "after" ? LESSON_ACTIVITY_COPY.suffixMeaning : meaningActivity?.meaningCheckKind === "prefix_form" ? LESSON_ACTIVITY_COPY.prefixForm : LESSON_ACTIVITY_COPY.prefixMeaning,
+          instruction: props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? "Read the word and choose what -wise means: a way or direction, or when thinking about something." : props.payload.words.anchor.affixPosition === "after" ? LESSON_ACTIVITY_COPY.suffixMeaning : meaningActivity?.meaningCheckKind === "prefix_form" ? LESSON_ACTIVITY_COPY.prefixForm : LESSON_ACTIVITY_COPY.prefixMeaning,
           muted: state.muted,
           initialComplete: state.matchComplete,
           showOverview: showMeaningOverview,
@@ -324,6 +329,7 @@ export function MorphologyGuidedLesson(props: {
         renderKey: definitionBuild.targetId,
         createProps: ({ complete }) => ({
           ...definitionBuild,
+          feedbackIcons: props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE",
           muted: state.muted,
           renderIncorrectFeedback: (ids: string[], misses: number) => definitionBuild.endingChoice
             ? misses >= 2 ? `The finished word ends in -${definitionBuild.endingChoice.ending}. Choose that spelling ending.` : "Check the ending spelling. Use the base word and the lesson’s spelling rules to help you."
@@ -341,6 +347,7 @@ export function MorphologyGuidedLesson(props: {
     renderKey: props.payload.words.lesson[state.controlledIndex].canonicalWordId,
     createProps: ({ complete }) => ({
       stepLabel: `Word to remember ${state.controlledIndex + 1} of ${props.payload.words.lesson.length}`,
+      feedbackIcons: props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE",
       word: props.payload.words.lesson[state.controlledIndex].displayWord,
       splitPoints: morphologyActivitySplitPoints(props.payload.microSkillId, props.payload.words.lesson[state.controlledIndex]),
       initialAttempt: state.controlledAttempts[props.payload.words.lesson[state.controlledIndex].canonicalWordId] ?? "",
@@ -359,6 +366,8 @@ export function MorphologyGuidedLesson(props: {
       stepLabel: `Sentence ${state.dictationIndex + 1} of ${dictationActivity.sentences?.length ?? 0}`,
       audioText: dictationSentence.sentence,
       correctSentence: dictationSentence.sentence,
+      feedbackIcons: props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE",
+      feedbackTargetTokenIndex: dictationSentence.targetTokenIndex,
       value: state.sentenceAttempts[props.payload.words.lesson[state.dictationIndex].canonicalWordId] ?? "",
       checked: state.checkedSentence,
       muted: state.muted,
@@ -377,6 +386,7 @@ export function MorphologyGuidedLesson(props: {
       response: state.reflectionText,
       onResponseChange: (reflectionText: string) => update({ reflectionText }),
       completionType: "submit",
+      completionForm: "morphology-reflection-" + props.assignmentId,
       completionLabel: "Finish the Word Lab",
       contextRecap: reflectionModel.contextRecap,
       specialistRecaps,
@@ -386,6 +396,7 @@ export function MorphologyGuidedLesson(props: {
   return (
     <div className="contents">
       <FirstImpressionLesson
+        persistentNavigation={props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE"}
         teaching={suffixTeachingPresentation(props.payload.microSkillId, resolveMorphologyTeachingPages(props.payload), props.payload.words.lesson)}
         activities={activities}
         initialStageId={morphologyShellStage(state.stage)}
@@ -462,6 +473,8 @@ export function Discovery(props: {
   const legacy = !activity.prefixLabel && !card.prefixLabel;
   const affixTerm = activity.affixTerm ?? "prefix";
   const [selected, setSelected] = useState<string | null>(null);
+  const [answerAttempt,setAnswerAttempt]=useState(0);
+  const feedbackIcons=props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE";
   const expectedMeaning = framed ? `${card.word}:derived` : card.derivedMeaning;
   const correct = selected === expectedMeaning;
   const separator = card.baseMeaning.indexOf(":");
@@ -542,8 +555,9 @@ export function Discovery(props: {
                 onClick={() => {
                   playInteractionSound(
                     choice.key === expectedMeaning ? "snap" : "resist",
-                    props.muted,
+                    props.muted || feedbackIcons,
                   );
+                  setAnswerAttempt(value=>value+1);
                   setSelected(choice.key);
                 }}
                 className={`min-h-20 rounded-2xl border p-4 text-lg font-black focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300/40 ${selected === choice.key ? (choice.key === expectedMeaning ? "border-emerald-300 bg-emerald-100 text-emerald-950" : "border-red-300 bg-red-100 text-red-950") : "border-cyan-300/40 bg-white/10 text-white"}`}
@@ -553,6 +567,7 @@ export function Discovery(props: {
             ))}
           </div>
           {mentParts && ["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(props.payload.microSkillId) ? <MeaningChangePartsReveal parts={mentParts} word={card.word} meaning={card.derivedMeaning} selected={props.addedPrefix && selected !== null} correct={correct} compareMeanings={props.payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"} /> : null}
+          <AnswerFeedback enabled={feedbackIcons} correct={selected===null?null:correct} attemptKey={answerAttempt} muted={props.muted} />
           <LessonGuideFeedback className="min-h-6 font-semibold text-cyan-50">
             {interiorSuffixMeaningFeedback(interior, selected, correct) ?? (selected === null
               ? `Choose the meaning that ${prefix} makes.`
@@ -561,7 +576,7 @@ export function Discovery(props: {
                 : `Try again. Think about what ${prefix} changes.`)}
           </LessonGuideFeedback>
           {correct ? (
-            <button
+            <LessonFooterAction><button
               type="button"
               onClick={() => {
                 playInteractionSound("select", props.muted);
@@ -572,7 +587,7 @@ export function Discovery(props: {
               {props.index < cards.length - 1
                 ? "Try another word"
                 : "Find the word parts"}
-            </button>
+            </button></LessonFooterAction>
           ) : null}
         </div>
       )}
@@ -664,6 +679,7 @@ export function morphologySplitHandleProps(props: MorphologySplitAdapterProps): 
   const prefixFeedback = !suffix ? props.feedbackPolicy : undefined;
   const policyText = (lines: readonly string[]) => lines.join("\n\n");
   return {
+    feedbackIcons: props.microSkillId === "D4_MOR_SUFFIXES_WISE",
     word: props.word.displayWord,
     splitPoints: morphologyActivitySplitPoints(props.microSkillId, props.word),
     misses: props.misses,
@@ -940,6 +956,7 @@ export function MorphologyReflectionAdapter(props: {
   const [completionTraceId] = useState(() => props.onPreviewComplete ? "visual-convergence-preview" : crypto.randomUUID());
   return (
     <form
+      id={"morphology-reflection-" + props.assignmentId}
       action={
         props.onPreviewComplete ? undefined : completeAdleLessonPartAction
       }

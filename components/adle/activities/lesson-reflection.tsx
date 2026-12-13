@@ -1,4 +1,5 @@
 "use client";
+import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
 
 import { useId, type ReactNode } from "react";
 import { DiffReveal } from "./shared/diff-reveal";
@@ -27,6 +28,7 @@ export interface LessonReflectionProps {
   onComplete?: () => void;
   completionType?: "button" | "submit";
   completionLabel?: string;
+  completionForm?: string;
   pendingLabel?: string;
   pending?: boolean;
   disabled?: boolean;
@@ -159,15 +161,16 @@ export function LessonReflection(props: LessonReflectionProps) {
 
       <SpecialistRecaps recaps={recaps} position="after_response" />
       </div>
-      <button
+      <LessonFooterAction><button
         type={props.completionType ?? "button"}
+        form={props.completionForm}
         disabled={props.disabled || props.pending || !responseReady}
         onClick={props.onComplete}
         aria-describedby={statusId}
         className="min-h-12 rounded-full bg-cyan-300 px-6 font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {props.pending ? props.pendingLabel ?? "Saving your Word Lab…" : props.completionLabel ?? "Finish Word Lab"}
-      </button>
+      </button></LessonFooterAction>
     </div>
   );
 }

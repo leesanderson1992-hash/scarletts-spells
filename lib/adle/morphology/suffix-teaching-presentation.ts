@@ -6,7 +6,7 @@ import { agentBaseSpellingRule } from "./agent-activity-presentation";
 import { agentSuffixChoiceCards, type SuffixChoiceCard } from "./suffix-choice-cards";
 
 type Page = ResolvedMorphologyTeachingPages["pages"][number] & { titleSound?: TeachingSoundKey; sectionSounds?: Readonly<Record<string, TeachingSoundKey>>; suffixTeachingLayout?: "discovery" | "rules"; centered?: boolean; comparisonSuffix?: string; comparisonSuffixes?: readonly string[]; comparisonClueEndings?: readonly string[]; suffixCompact?: "discovery" | "rules";
-  suffixChoiceCards?: readonly SuffixChoiceCard[]; suffixRulesStacked?: boolean; suffixColouredRules?: boolean; suffixFitAboveFold?: boolean; suffixDenseIntro?: boolean; suffixExplanationEmphasis?: readonly string[]; suffixMeaningHeading?: string; suffixExampleGroups?: Array<{ heading: string; meaning: string; examples: Array<{ text: string; explanation: string }> }> };
+  suffixChoiceCards?: readonly SuffixChoiceCard[]; suffixRulesStacked?: boolean; suffixColouredRules?: boolean; suffixFitAboveFold?: boolean; suffixDenseIntro?: boolean; suffixExplanationEmphasis?: readonly string[]; suffixMeaningHeading?: string; suffixWise?: boolean; suffixExampleGroups?: Array<{ heading: string; meaning: string; examples: Array<{ text: string; explanation: string }> }> };
 type Presentation = Omit<ResolvedMorphologyTeachingPages, "pages"> & { pages: Page[] };
 const labels: Readonly<Record<string, string>> = {
   D4_MOR_SUFFIXES_CIAN_PEOPLE: "-cian", D4_MOR_SUFFIXES_ION_NOUNS: "-ion", D4_MOR_SUFFIXES_AGENT_ER_OR_AR: "-er/-or/-ar", D4_MOR_SUFFIXES_ANT_ENT: "-ant/-ent", D4_MOR_SUFFIXES_ATION: "-ation", D4_MOR_SUFFIXES_ABLY_IBLY: "-ably/-ibly", D4_MOR_SUFFIXES_ABLE_IBLE: "-able/-ible", D4_MOR_SUFFIXES_OUS_IOUS_EOUS: "-ous/-ious/-eous", D4_MOR_SUFFIXES_LY_ALLY: "-ly/-ally", D4_MOR_SUFFIXES_ITY: "-ity", D4_MOR_SUFFIXES_AL: "-al", D4_MOR_SUFFIXES_MENT: "-ment", D4_MOR_SUFFIXES_FUL_LESS: "-ful and -less", D4_MOR_SUFFIXES_ADJECTIVE_Y: "-y",
@@ -26,6 +26,23 @@ export function suffixTeachingPresentation(skill: string, teaching: ResolvedMorp
       : page.id === "spelling-rules" && page.sections?.some(section => section.comparison)
         ? { suffixTeachingLayout: "rules" as const } : {}),
   })) };
+  if (skill === "D4_MOR_SUFFIXES_WISE") return { ...teaching, pages: teaching.pages.map(page => page.id === "today-suffix" ? {
+    ...page, suffixWise: true, suffixTeachingLayout: "discovery" as const, suffixCompact: "discovery" as const,
+    suffixMeaningHeading: "Two meanings of -wise",
+    paragraphs: page.paragraphs.filter(text => !text.startsWith("The suffix -wise means")),
+    sections: page.sections,
+    suffixExplanationEmphasis: ["suffix -wise", "base spelling", "hyphen", "sensible or showing good judgement"],
+    suffixExampleGroups: [
+      { heading: "Meaning 1", meaning: "In a particular way or direction", examples: page.examples.filter(example => !example.text.includes("money-wise") && !example.text.includes("time-wise")) },
+      { heading: "Meaning 2", meaning: "When thinking about something", examples: page.examples.filter(example => example.text.includes("money-wise") || example.text.includes("time-wise")) },
+    ], examples: [],
+  } : page.id === "spelling-rules" ? {
+    ...page, suffixWise: true, suffixTeachingLayout: "rules" as const, suffixCompact: "rules" as const,
+    suffixColouredRules: true, suffixRulesStacked: true, comparisonSuffix: "wise",
+    suffixExplanationEmphasis: ["keep the base spelling", "without a hyphen", "a hyphen", "with s", "remove, change or double"],
+    sections: page.sections?.map(section => ({...section, paragraphs: section.paragraphs.flatMap(text => text.startsWith("Correct: ") && text.includes(" Incorrect: ")
+      ? text.split(" Incorrect: ").map((part,index) => index ? "Incorrect: " + part : part) : [text])})),
+  } : page) };
   const label = labels[skill];
   if (!label) return teaching;
   const discovery = teaching.pages.find(page => page.id === "today-suffix");

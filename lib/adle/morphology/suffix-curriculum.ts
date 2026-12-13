@@ -281,9 +281,9 @@ export const SUFFIX_CURRICULUM = [
   { key: "D4_MOR_SUFFIXES_WISE", label: "-wise", forms: ["wise"], distractors: ["wize"],
     goal: "The suffix -wise means in a particular way or direction, or when thinking about something.",
     editorialApproval: "owner-approved-20261213", discoveryTitle: "Discover the suffix -wise",
-    introductionParagraphs: ["A suffix is a group of letters added to the end of a word to change its meaning.", "You may know wise meaning sensible or showing good judgement. Here, we are learning about the suffix -wise.", "It has two main meanings: in a particular way or direction; and when thinking about something."],
-    introductionExampleWords: ["clockwise", "lengthwise", "money-wise"],
-    exampleTeachingNotes: { clockwise: "In a particular direction.", lengthwise: "Along the length.", "money-wise": "When thinking about money." },
+    introductionParagraphs: ["Meet -wise! Pop it on the end of a word and watch the meaning change. This is the suffix -wise, not wise meaning clever. Let’s explore its two meanings!"],
+    introductionExampleWords: ["clockwise", "lengthwise", "money-wise", "time-wise"],
+    exampleTeachingNotes: { clockwise: "In a particular direction.", lengthwise: "Along the length.", "money-wise": "When thinking about money.", "time-wise": "When thinking about time." },
     discoveryClosing: ["Money-wise, time-wise, weather-wise and health-wise are informal expressions often used in conversation."],
     rules: ["In the words we are learning, keep the base spelling when adding -wise."],
     ruleGroups: [

@@ -16,6 +16,7 @@ export function DynamicAffixV3InteractionFixture(props: {
   assignmentId: string;
   items: AdleSessionItem[];
   payload: MorphologyLessonPayloadV1;
+  reviewState?: unknown;
 }) {
   const [complete, setComplete] = useState(false);
   return (
@@ -36,6 +37,7 @@ export function DynamicAffixV3InteractionFixture(props: {
           childId="dev-dynamic-affix-v3-child"
           items={props.items}
           payload={props.payload}
+          durableResumeState={props.reviewState}
           onPreviewComplete={() => {
             clearMorphologyResume(morphologyResumeKey(props.assignmentId, props.payload.contentVersion));
             setComplete(true);
