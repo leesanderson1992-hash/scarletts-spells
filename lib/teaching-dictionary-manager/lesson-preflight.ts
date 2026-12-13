@@ -1,3 +1,4 @@
+import { ousWholeWordRuntimeAllowed } from "@/lib/adle/morphology/ous-whole-word";
 import { canonicalSuffixRevalidationEnabled } from "./lesson-revalidation-scope";
 import { suffixReviewFirstEnabled } from "@/lib/adle/morphology/suffix-curriculum";
 import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
@@ -928,7 +929,15 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
           if (suffix) {
             if (!present(field("trueMorphologyParts", "true_morphology_parts")))
               blockers.push("True morphology parts missing");
-            if (!present(field("trueMorphologyJoins", "true_morphology_joins")))
+            const canonicalParts = field("trueMorphologyParts", "true_morphology_parts");
+            const canonicalJoins = field("trueMorphologyJoins", "true_morphology_joins");
+            const runtimeWord = loadedSuffix.profiles.find(row => row.microSkillKey === skill)?.wordsByCanonicalId.get(member.canonical_word_id);
+            const wholeWordEnding = ousWholeWordRuntimeAllowed(skill, {
+              displayWord: dictionary?.display_word ?? "",
+              endingOnly: candidate ? facts.endingOnly : runtimeWord?.endingOnly,
+              meaningActivity: candidate ? facts.meaningActivity : runtimeWord?.meaningActivity,
+            }, Array.isArray(canonicalParts) ? canonicalParts : []);
+            if (!present(canonicalJoins) && !(wholeWordEnding && Array.isArray(canonicalJoins)))
               blockers.push("True morphology joins missing");
             const provenance = field(
               "trueMorphologyProvenance",
