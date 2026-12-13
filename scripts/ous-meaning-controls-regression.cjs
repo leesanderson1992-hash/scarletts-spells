@@ -37,3 +37,11 @@ for(const [displayWord,components] of [['infectious',[['in','prefix','in; into']
  card.meaningActivity='meaning_match';w.meaningActivity='meaning_match';const matching=renderToStaticMarkup(React.createElement(Discovery,{payload:p,index:0,muted:true,addedPrefix:false,onAddPrefix(){},onNext(){}}));assert(!matching.includes('Watch the meaning change'));assert(!matching.includes('data-word-part-role'));
 }
 console.log('PASS: OUS literal meanings show prefixes/roots, Build retains every canonical predecessor, spelling cuts remain separate, and Match-only words stay excluded.');
+
+const nerveFacts={version:'dictionary_parts_v1',base:{text:'nerve',kind:'base',meaning:'A thin part of the body that sends signals.'},components:[{text:'nerve',role:'base',meaning:'A thin part of the body that sends signals.'},{text:'ous',role:'suffix',meaning:'full of or having'}]};
+const normalNervous='Feeling worried or uneasy about something that might happen.',nerveBefore=JSON.stringify(nerveFacts);
+const canonicalComparison=renderToStaticMarkup(React.createElement(MeaningChangePartsReveal,{parts:nerveFacts,word:'nervous',meaning:normalNervous,selected:true,correct:true,compareMeanings:true}));
+assert(canonicalComparison.includes('Connect the meanings'));assert(canonicalComparison.includes(nerveFacts.base.meaning));assert(canonicalComparison.includes(normalNervous));assert(canonicalComparison.includes('whole-word meaning'));assert.equal(JSON.stringify(nerveFacts),nerveBefore);
+const legacyComparison=renderToStaticMarkup(React.createElement(MeaningChangePartsReveal,{parts:nerveFacts,word:'nervous',meaning:normalNervous,selected:true,correct:true}));assert(!legacyComparison.includes('Connect the meanings'),'Other lesson presentations remain unchanged');
+assert.equal(renderToStaticMarkup(React.createElement(MeaningChangePartsReveal,{parts:nerveFacts,word:'nervous',meaning:normalNervous,selected:false,correct:false,compareMeanings:true})), '');
+console.log('PASS: the nervous teaching comparison uses canonical base and whole-word meanings without a stored explanation or new sense.');

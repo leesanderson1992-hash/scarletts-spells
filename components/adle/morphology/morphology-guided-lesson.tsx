@@ -552,7 +552,7 @@ export function Discovery(props: {
               </button>
             ))}
           </div>
-          {mentParts && ["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(props.payload.microSkillId) ? <MeaningChangePartsReveal parts={mentParts} word={card.word} meaning={card.derivedMeaning} selected={props.addedPrefix && selected !== null} correct={correct} /> : null}
+          {mentParts && ["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(props.payload.microSkillId) ? <MeaningChangePartsReveal parts={mentParts} word={card.word} meaning={card.derivedMeaning} selected={props.addedPrefix && selected !== null} correct={correct} compareMeanings={props.payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"} /> : null}
           <LessonGuideFeedback className="min-h-6 font-semibold text-cyan-50">
             {interiorSuffixMeaningFeedback(interior, selected, correct) ?? (selected === null
               ? `Choose the meaning that ${prefix} makes.`
@@ -580,14 +580,19 @@ export function Discovery(props: {
   );
 }
 /** Reveal captured component facts only after the child chooses an answer. */
-export function MeaningChangePartsReveal({ parts, word, meaning, selected, correct }: {
-  parts: MorphologyPartsMeaning; word: string; meaning: string; selected: boolean; correct: boolean;
+export function MeaningChangePartsReveal({ parts, word, meaning, selected, correct, compareMeanings = false }: {
+  parts: MorphologyPartsMeaning; word: string; meaning: string; selected: boolean; correct: boolean; compareMeanings?: boolean;
 }) {
   if (!selected) return null;
   return <section className="grid gap-4 rounded-3xl bg-white/10 p-4 text-center" aria-label="Each part has a meaning">
     <h2 className="font-bold">Each part has a meaning</h2>
     <MeaningPartTiles components={parts.components} />
-    {correct ? <p>Together, these parts make <strong>{word}</strong>: {meaning}</p> : null}
+    {correct && compareMeanings && parts.base ? <section className="grid gap-2 rounded-2xl bg-white/10 p-4" aria-label="Connect the meanings">
+      <h3 className="font-bold">Connect the meanings</h3>
+      <p><strong>{parts.base.kind === "root" ? "Root" : "Base word"} {parts.base.text}</strong>: {parts.base.meaning}</p>
+      <p><strong>{word}</strong>: {meaning}</p>
+      <p>The parts are clues to the word family. The whole-word meaning tells us how we use the word today.</p>
+    </section> : correct ? <p>Together, these parts make <strong>{word}</strong>: {meaning}</p> : null}
     {correct && word.toLowerCase() === "sensible" ? <p role="note" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">The suffix -ible often means “able to”, but some whole-word meanings are less literal. Here, sensible describes good judgement or something practical and suitable. It does not mean “able to be sensed”.</p> : null}
   </section>;
 }
