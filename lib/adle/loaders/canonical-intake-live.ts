@@ -1,3 +1,5 @@
+import { canonicalIntakeSourceSkill } from "../canonical-intake/source-skill";
+import { canonicalBaseWordWorkflowEnabled } from "../base-word-canonical-workflow";
 import { suffixRuntimeSkillForNewWork } from "../morphology/suffix-curriculum";
 import "server-only";
 /* eslint-disable @typescript-eslint/no-explicit-any -- additive tables are intentionally ahead of generated Supabase types */
@@ -211,7 +213,10 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
       environmentKey: activationEnvironment ?? "local", targets: activationEnvironment ? targets : [] });
     return { ...specialist, selectorProfiles: [], baseWordClosureWords };
   }
-  const compoundFactsPromise = loadReleasedCompoundWordIntakeFacts(client);
+  const requested = requestedSkillKeys.length ? new Set(requestedSkillKeys.map(suffixRuntimeSkillForNewWork)) : null;
+  const needsRoute = (routeId: string) => !requested || [...requested].some(skill => resolveCanonicalIntakeRoute(skill, null).routeId === routeId);
+  const compoundFactsPromise = needsRoute(COMPOUND_WORD_ROUTE_ID) ? loadReleasedCompoundWordIntakeFacts(client)
+    : Promise.resolve({ enabledSkills: [], readyPairs: [], routeReadiness: [] });
   const specialistFactsPromise = loadSpecialistReleaseIntakeFacts({ client, childId,
     environmentKey: activationEnvironment ?? "local", targets: activationEnvironment ? targets : [] });
   const { data: selectorProfiles, error: selectorProfileError } = await client
@@ -225,7 +230,7 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
     enabled.add((profile as any).micro_skill_key);
   }
 
-  if (isDynamicPrefixRouteEnabled()) {
+  if (isDynamicPrefixRouteEnabled() && (!requested || [...requested].some(skill => skill.startsWith("D4_MOR_PREFIXES_")))) {
     const allowStagingProfiles =
       activationEnvironment === "staging";
     const { data: rawPrefixProfiles, error: rawPrefixError } = await client
@@ -238,7 +243,7 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
     if (rawPrefixError)
       throwQuery("canonical intake Prefix readiness facts", rawPrefixError);
     const { profiles } = await loadDynamicPrefixProfiles(client, childId, {
-      allowStagingProfiles,
+      allowStagingProfiles, microSkillKeys: requested ? [...requested] : undefined,
     });
     for (const profile of profiles) {
       if (!profile.productionEnabled) continue;
@@ -289,7 +294,7 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
     }
   }
 
-  if (isDynamicSuffixRouteEnabled()) {
+  if (isDynamicSuffixRouteEnabled() && (!requested || [...requested].some(skill => DYNAMIC_SUFFIX_PROFILE_KEYS.includes(skill as typeof DYNAMIC_SUFFIX_PROFILE_KEYS[number])))) {
     const allowStagingProfiles =
       activationEnvironment === "staging";
     const [{ data: rawSuffixProfiles, error: rawSuffixError }, loaded] =
@@ -299,9 +304,9 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
           .select(
             "micro_skill_key,production_enabled,row_status,review_status,canonical_teaching_dictionary_suffix_members(canonical_word_id,assignment_eligible,row_status,review_status)",
           )
-          .in("micro_skill_key", DYNAMIC_SUFFIX_PROFILE_KEYS)
+          .in("micro_skill_key", requested ? DYNAMIC_SUFFIX_PROFILE_KEYS.filter(skill => requested.has(skill)) : DYNAMIC_SUFFIX_PROFILE_KEYS)
           .eq("row_status", "active").eq("review_status", "approved_for_first_exposure"),
-        loadDynamicSuffixProfiles(client, childId, { allowStagingProfiles,
+        loadDynamicSuffixProfiles(client, childId, { allowStagingProfiles, microSkillKeys: requested ? [...requested] : undefined,
           includeDerivedItyCandidates: process.env.ADLE_ITY_DERIVED_SELECTION_MODE === "enabled" }),
       ]);
     if (rawSuffixError)
@@ -367,7 +372,7 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
     }
   }
 
-  if (isBaseWordFamilyPilotEnabledForChild(childId)) {
+  if (isBaseWordFamilyPilotEnabledForChild(childId) && (!requested || [...requested].some(skill => isBaseWordIntakeSkill(skill, null)))) {
     if (!activationEnvironment) {
       const compoundFacts = await compoundFactsPromise;
       for (const skill of compoundFacts.enabledSkills) enabled.add(skill);
@@ -382,9 +387,9 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
     const activations = await loadEnabledBaseWordReleaseAuthorities({
       client,
       environmentKey: activationEnvironment,
-      microSkillKeys: BASE_WORD_ROUTE.supportedMicroSkillKeys,
+      microSkillKeys: requested ? BASE_WORD_ROUTE.supportedMicroSkillKeys.filter(skill => requested.has(skill)) : BASE_WORD_ROUTE.supportedMicroSkillKeys,
     });
-    const selectableActivations = activationEnvironment === "staging" && process.env.ADLE_BASE_WORD_DICTIONARY_ONLY === "enabled"
+    const selectableActivations = canonicalBaseWordWorkflowEnabled(activationEnvironment)
       ? await Promise.all(activations.map(activation => projectPublishedBaseWordRelease(client, activation)))
       : activations;
     const baseFacts = compileBaseWordCanonicalIntakeRouteFacts({ activations: selectableActivations });
@@ -739,10 +744,7 @@ async function intakeApprovedParentVerifiedCorrections(params: {
   }
   for (const candidate of handoffEligibleCandidateRows as any[]) {
     const receipt = receiptBySource.get(candidate.id) as any;
-    if (!receipt) { candidate.micro_skill_key = suffixRuntimeSkillForNewWork(candidate.micro_skill_key); continue; }
-    if (!receipt.resolver_change && receipt.old_micro_skill_key !== candidate.micro_skill_key)
-      throw new Error("Canonical intake reclassification does not match its parent source");
-    candidate.micro_skill_key = suffixRuntimeSkillForNewWork(receipt.new_micro_skill_key);
+    candidate.micro_skill_key = canonicalIntakeSourceSkill(candidate.micro_skill_key, receipt);
   }
 
   const corrections = [

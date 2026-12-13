@@ -1,4 +1,5 @@
 import "server-only";
+import { canonicalIntakeSourceSkill } from "@/lib/adle/canonical-intake/source-skill";
 /* eslint-disable @typescript-eslint/no-explicit-any -- governed intake tables precede generated types */
 
 import { canonicalWordSkillPair } from "@/lib/adle/canonical-intake";
@@ -203,8 +204,7 @@ export async function loadReadinessRows(params: {
   }
   const sources = (sourceResult.data ?? []).map((source: any) => {
     const receipt = effectiveSkillBySource.get(source.id) as any;
-    return receipt?.resolver_change || receipt?.old_micro_skill_key === source.micro_skill_key
-      ? { ...source, micro_skill_key: receipt.new_micro_skill_key } : source;
+    return { ...source, micro_skill_key: canonicalIntakeSourceSkill(source.micro_skill_key, receipt) };
   });
   const misspellings = [...new Set(sources.map((source: any) => source.misspelling_normalized))];
   const mappingResult = misspellings.length
@@ -227,7 +227,7 @@ export async function loadReadinessRows(params: {
     (wordResult.data ?? []).filter((word: any) => word.normalised_word === group.word)
       .map((word: any) => ({ canonicalWordId: word.id as string, microSkillKey: group.skill })));
   const routeFactsByChild = new Map(await Promise.all(childIds.map(async (childId) =>
-    [childId, await routeActivationFacts(db, childId, specialistTargets)] as const)));
+    [childId, await routeActivationFacts(db, childId, specialistTargets, [...new Set(pageGroups.map(group => group.skill))])] as const)));
 
   const rows: ReadinessRow[] = pageGroups.map((group) => {
     const skill = (skillResult.data ?? []).find((row: any) => row.micro_skill_key === group.skill);
