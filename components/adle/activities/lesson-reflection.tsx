@@ -1,7 +1,7 @@
 "use client";
 import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
 
-import { useId, type ReactNode } from "react";
+import { useLayoutEffect, useId, useRef, type ReactNode } from "react";
 import { DiffReveal } from "./shared/diff-reveal";
 
 import {
@@ -60,6 +60,15 @@ function SpecialistRecaps(props: {
 }
 
 export function LessonReflection(props: LessonReflectionProps) {
+  const reflectionRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (props.autoFocus === true) return;
+    const reflection = reflectionRef.current;
+    reflection?.focus({ preventScroll: true });
+    reflection?.querySelector(".lesson-reflection-content")?.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    reflection?.closest(".word-lab-task")?.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    reflection?.closest(".word-lab-workspace")?.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [props.autoFocus]);
   const instanceId = useId();
   const titleId = `${instanceId}-title`;
   const responseId = `${instanceId}-response`;
@@ -69,7 +78,7 @@ export function LessonReflection(props: LessonReflectionProps) {
   const responseHelpText = props.responseHelpText === null ? null : props.responseHelpText ?? `Write about what you learned${props.mistakes.length ? " or what you will remember next time" : "."}`;
   const recaps = props.specialistRecaps ?? [];
   return (
-    <div className="grid gap-5 text-cyan-50" data-lesson-reflection="canonical" data-reflection-appearance={props.appearance}>
+    <div ref={reflectionRef} tabIndex={-1} className="grid gap-5 text-cyan-50" data-lesson-reflection="canonical" data-reflection-appearance={props.appearance}>
       <div className="lesson-reflection-content grid gap-5">
       <SpecialistRecaps recaps={recaps} position="before_mistakes" />
       {props.showMistakeSection !== false ? <section className="reflection-panel reflection-panel-pink rounded-3xl border border-cyan-300/40 bg-slate-950/45 p-5" aria-labelledby={titleId}>
@@ -146,7 +155,7 @@ export function LessonReflection(props: LessonReflectionProps) {
           id={responseId}
           required
           maxLength={LESSON_REFLECTION_MAX_RESPONSE_LENGTH}
-          autoFocus={props.autoFocus ?? true}
+          autoFocus={props.autoFocus === true}
           value={props.response}
           disabled={props.disabled || props.pending}
           onChange={(event) => props.onResponseChange(event.target.value)}

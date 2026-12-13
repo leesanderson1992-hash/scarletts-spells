@@ -1038,3 +1038,9 @@
 
 /* Portalled teaching navigation needs its own contrast outside the workspace. */
 .lesson-with-footer .lesson-navigation-slot > nav > button:first-child { color:var(--adie-ink); background:var(--adie-surface-soft); border-color:var(--adie-line); }
+
+/* Reflection uses the task's scrollbar, including on short and narrow screens. */
+.lesson-with-footer .word-lab-task:has([data-lesson-reflection]) { display:block; overflow-y:auto; overflow-anchor:none; }
+.lesson-with-footer .word-lab-task > :has([data-lesson-reflection]),
+.lesson-with-footer .word-lab-task [data-lesson-reflection] { flex:none; height:auto; margin-block:0; }
+.lesson-with-footer .word-lab-task .lesson-reflection-content { flex:none; overflow:visible; }
