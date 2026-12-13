@@ -18,3 +18,15 @@ const payload = compileDynamicAffixWordLabPayload(fixture.selection);
 assert(payload && validateDynamicAffixWordLabPayload(payload));
 assertDynamicAffixSharedParity(fixture.selection, payload, "OUS reviewed fixture");
 console.log("Dynamic suffix -ous package regression passed.");
+
+// The spelling ending can include a stem letter while canonical -ous stays intact.
+import { ousSpellingEnding } from "../lib/adle/morphology/ous-activity-presentation";
+import { suffixTeachingPattern } from "../lib/adle/morphology/suffix-teaching-pattern";
+const canonical = [["ob","prefix"],["vi","root"],["ous","suffix"]].map(([text,kind],i,all)=>{const start=all.slice(0,i).reduce((n,p)=>n+p[0].length,0);return{id:String(i),kind,sourceText:text,surfaceText:text,gloss:"reviewed",displayRange:{start,end:start+text.length}};});
+const pattern = suffixTeachingPattern({skill:"D4_MOR_SUFFIXES_OUS_IOUS_EOUS",word:"obvious",partOfSpeech:"adjective",parts:canonical as any});
+assert(pattern);
+const spellingWord = {...payload!.words.lesson[0],displayWord:"obvious",semanticBaseText:"vi",teachingBaseText:"obv",affixText:pattern.form,affixPosition:"after",parts:pattern.parts.map(p=>({id:p.id,role:p.kind,text:p.surfaceText,sourceText:p.sourceText,gloss:p.gloss,start:p.displayRange.start,end:p.displayRange.end}))} as any;
+assert.equal(ousSpellingEnding(spellingWord)?.ending,"ious");
+assert.equal(ousSpellingEnding({...spellingWord,affixText:"ment"}),null);
+assert.equal(canonical.at(-1)!.sourceText,"ous");
+console.log("PASS: prefixed roots retain canonical -ous while spelling activities use -ious.");

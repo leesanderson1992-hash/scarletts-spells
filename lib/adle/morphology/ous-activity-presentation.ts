@@ -41,7 +41,7 @@ export function ousSpellingEnding(word: MorphologyWordSnapshot) {
   const suffix = word.parts.at(-1), stem = word.teachingBaseText;
   if (!word.semanticBaseText || !stem || word.affixPosition !== "after"
     || suffix?.role !== "suffix" || !["ous", "ious", "eous"].includes(suffix.sourceText)
-    || word.affixText !== suffix.sourceText || !suffix.text || word.displayWord !== `${stem}${suffix.text}`
+    || !["ous", "ious", "eous"].includes(word.affixText ?? "") || ![suffix.sourceText, suffix.text].includes(word.affixText ?? "") || !suffix.text || word.displayWord !== `${stem}${suffix.text}`
     || word.parts.map(part => part.text).join("") !== word.displayWord) return null;
   const ending = word.displayWord.endsWith("eous") ? "eous" : word.displayWord.endsWith("ious") ? "ious" : "ous";
   const splitPoint = word.displayWord.length - ending.length;
