@@ -268,7 +268,7 @@ export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[
   {
     routeId: "dynamic_affix_word_lab",
     routeVersion: "v3",
-    supportedMicroSkillKeys: DYNAMIC_SUFFIX_PROFILE_KEYS,
+    supportedMicroSkillKeys: [...DYNAMIC_SUFFIX_PROFILE_KEYS].sort(),
     routeOwnership: { kind: "declared_micro_skills" },
     implementationState: "registered",
     newAssignmentCapable: true,
