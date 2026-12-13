@@ -40,9 +40,9 @@ export function WorkbookUpload({ skill, onResult, onPending, onFileChange }: {
   useEffect(() => {
     mounted.current = true;
     onPending(false);
-    localCheckpoint(skill).then(value => { if (mounted.current && value) { setSaved(value); setMessage(value.result.uploadComplete ? "This workbook is saved. Open Preview to publish the ready words." : "A previous workbook is saved on this device. Resume to continue from its last batch."); } }).catch(() => {});
+    localCheckpoint(skill).then(value => { if (mounted.current && value) { setSaved(value); onResult(value.result, false); setMessage(value.result.uploadComplete ? "This workbook is saved. Open Preview to publish the ready words." : "A previous workbook is saved on this device. Resume to continue from its last batch."); } }).catch(() => {});
     return () => { mounted.current = false; pause.current = true; };
-  }, [skill, onPending]);
+  }, [skill, onPending, onResult]);
   async function run(checkpoint: Checkpoint) {
     if (busy.current) return;
     busy.current = true; pause.current = false; setRunning(true); onPending(true);

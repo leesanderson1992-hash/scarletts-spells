@@ -811,7 +811,9 @@ async function loadLessonReadinessUnmeasured(scope: ReadinessScope = {}): Promis
               )
             : null;
         const validIds = new Set(
-          targetProfile ? [...targetProfile.wordsByCanonicalId.keys()] : [],
+          targetProfile ? [...targetProfile.wordsByCanonicalId.keys()]
+            : suffix ? candidateSuffix.diagnostics.find(row => row.profileKey === skill
+                && row.blockerCode === "insufficient_route_ready_candidates")?.validatedWordIds ?? [] : [],
         );
         const proposedMembers = profile
           ? [

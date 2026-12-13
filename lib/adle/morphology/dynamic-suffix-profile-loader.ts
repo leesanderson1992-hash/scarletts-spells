@@ -41,6 +41,8 @@ type DynamicSuffixProfileLoadDiagnostic = {
     | "micro_skill_not_route_ready"
     | "insufficient_route_ready_candidates";
   memberIndex?: number;
+  /** Valid words remain distinguishable from a lesson-level minimum-pool gate. */
+  validatedWordIds?: string[];
 };
 
 type JsonRecord = Record<string, unknown>;
@@ -721,7 +723,7 @@ async function loadDynamicSuffixProfilesCore(
       });
     }
     if (words.size < 4) {
-      diagnostics.push({ profileKey, blockerCode: "insufficient_route_ready_candidates" });
+      diagnostics.push({ profileKey, blockerCode: "insufficient_route_ready_candidates", validatedWordIds: [...words.keys()] });
       continue;
     }
     // The reviewed -tion family includes words such as action where the final

@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition, type ReactNode } from "react";
+import { useCallback, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MultiSenseImportState } from "../multi-sense-actions";
@@ -54,13 +54,13 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
   const step = view === "export" ? 0 : view === "preview" ? 3 : view === "families" ? 2 : workbookStep;
   const [result, setResult] = useState<MultiSenseImportState>({});
   const [pending, setPending] = useState(false);
-  function uploadedResult(response: MultiSenseImportState, finished: boolean) {
+  const uploadedResult = useCallback((response: MultiSenseImportState, finished: boolean) => {
     setResult(response); setFileChanged(false); setResultSkill(selected);
-    if (finished && response.familyTasks?.length) {
+    if (finished && !response.error && !response.issues?.length && response.familyTasks?.length) {
       setWorkbookStep(2);
       navigate(() => router.push(`?${new URLSearchParams({ family, cluster, skill: selected, view: "families" })}`, { scroll: false }));
-    } else if (finished && response.words) router.refresh();
-  }
+    } else if (finished && !response.error && !response.issues?.length && response.words) router.refresh();
+  }, [selected, family, cluster, navigate, router]);
   const showResult = !pending && !fileChanged && resultSkill === selected;
   function openStep(index: number) {
     const nextView = index === 0 ? "export" : index === 3 ? "preview" : index === 2 ? "families" : "workbook";
