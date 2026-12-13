@@ -449,12 +449,12 @@ function planFacts(overrides: Partial<DailyPlanFacts>): DailyPlanFacts {
 }
 
 {
-  // Fewer than 2 real items -> not selectable; none anywhere -> skip reason.
+  // An otherwise empty day can use one real queued word.
   const result = selectPartTwoSkill(
     selectionFacts([item({ canonicalWordId: "w1", microSkillKey: "SKILL_PG_A" })]),
   );
-  assert(result.microSkillKey === null, "a single item never selects a skill");
-  assert(result.skipReason === "insufficient_real_learning_items", "skip reason is insufficient_real_learning_items");
+  assert(result.microSkillKey === "SKILL_PG_A", "one real item fills an otherwise empty lesson day");
+  assert(result.skipReason === null, "single-word fallback has no insufficient-demand skip");
   const paused = selectPartTwoSkill(
     selectionFacts([
       item({ canonicalWordId: "w1", microSkillKey: "SKILL_PG_A", itemStatus: "paused_parent_review" }),
@@ -676,6 +676,23 @@ const LESSON_ITEMS = [
   item({ canonicalWordId: "wi-4", microSkillKey: "SKILL_PG_A", intakeOn: "2026-06-04" }),
   item({ canonicalWordId: "wi-5", microSkillKey: "SKILL_PG_A", intakeOn: "2026-06-05" }),
 ];
+
+{
+  // Keep enough reviewed examples for both the diagnostic probe and lesson fill.
+  const extra = buildDictionary([{ id: "single-word-practice", level: 1, skills: ["SKILL_PG_A"] }]);
+  const dictionary = { ...FILL_DICTIONARY,
+    words: [...FILL_DICTIONARY.words, ...extra.words],
+    supports: [...FILL_DICTIONARY.supports, ...extra.supports],
+    bandings: [...FILL_DICTIONARY.bandings, ...extra.bandings] };
+  const facts = planFacts({ learningItems: LESSON_ITEMS.slice(0, 1), dictionary });
+  const single = composeDailyPlan(facts, TODAY);
+  assert(single.partTwo.composed, `one queued word must produce a complete generic lesson: ${JSON.stringify(single.partTwo.skips)}`);
+  assert(single.partTwo.lessonWords.length === composerPolicy.lessonWordCount, "single-word admission keeps the normal full lesson size");
+  assert(single.partTwo.lessonWords.filter(word => word.provenance === "learning_item").length === 1,
+    "practice words do not become invented queued targets");
+  const reviewOnly = composeDailyPlan(facts, TODAY, { frozenReviewWorkload: { dueCount: 11, sessionCap: 10, lessonAllowed: false } });
+  assert(!reviewOnly.partTwo.composed, "single-word fallback cannot override a frozen review-only day");
+}
 
 {
   // A dictionary word with no support relationship or child history is not

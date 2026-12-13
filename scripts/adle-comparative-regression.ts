@@ -30,6 +30,18 @@ for (const skill of COMPARATIVE_MICRO_SKILLS) {
   check(getNewAssignmentCurriculumRouteForMicroSkill(skill)?.routeId === "comparative_superlative_word_lab", "exact dedicated route ownership");
   const pool = families.filter(f => f.microSkillKey === skill);
   for (const f of pool) check(!adjectiveFamilyBlockers(f).length, `complete ${f.familyKey}`);
+  const single = selectDegreeFamilies("child", skill, pool, [item(pool[0], 1, 0)]);
+  assert.ok(single.ok);
+  const singleLesson = compileComparativeLesson(single, "test:single-target");
+  check(validateComparativeLesson(singleLesson), "one queued target compiles with a reviewed practice family");
+  check(singleLesson.queuedTargets.length === 1 && singleLesson.words.length === 6,
+    "fallback retains the complete six-word lesson with only one authentic target");
+  check(singleLesson.words.filter(w => w.learningItemId !== null).length === 1,
+    "practice family must not invent learner demand");
+  const unmarked = clone(singleLesson); delete unmarked.practiceFamilyPolicy;
+  check(!validateComparativeLesson(unmarked), "one-target snapshots require the explicit practice policy");
+  check(!selectDegreeFamilies("child", skill, [pool[0]], [item(pool[0], 1, 0)]).ok,
+    "fallback cannot invent a second reviewed family");
   check(!selectDegreeFamilies("child", skill, pool, [item(pool[0], 1, 0), item(pool[0], 2, 1)]).ok, "same family cannot activate");
   for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) for (const count of [2, 3, 4] as const) {
     const queue = [item(pool[a], 1, 0), ...(count >= 3 ? [item(pool[a], 2, 1)] : []), item(pool[b], 1, 2), ...(count === 4 ? [item(pool[b], 2, 3)] : []), item(pool[(b+1)%6 === a ? (b+2)%6 : (b+1)%6], 1, 4)];

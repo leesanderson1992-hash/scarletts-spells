@@ -62,6 +62,7 @@ async function main() {
     await db.exec(readFileSync("supabase/migrations/20260930120000_add_comparative_superlative_adle_v1.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20260930121000_add_comparative_superlative_finish_v1.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261002110000_comparative_four_question_sequence.sql", "utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261213210000_comparative_single_target_practice.sql", "utf8"));
     const families: AdjectiveFamilyV1[] = createDraftDegreeFamilies().map(f => {
       const words = f.words.map(w => ({ ...w, canonicalWordId: randomUUID() })) as unknown as AdjectiveFamilyV1["words"];
       return { ...f, words, rowStatus: "active", reviewStatus: "approved_for_first_exposure", provenance: { ...f.provenance, reviewerRef: "sql-test-only", approvalRef: "sql-test-only" }, lexicalVerification: { adjective: true, gradable: true, acceptsErEst: true, childSuitable: true, oneSyllable: f.rule === "double_final_consonant", shortVowelBeforeFinalConsonant: f.rule === "double_final_consonant" }, content: { ...f.content, pairedSentence: { ...f.content.pairedSentence, targets: [1, 2].map(i => ({ ...words[i], audioText: words[i].word })) as unknown as AdjectiveFamilyV1["content"]["pairedSentence"]["targets"] } } };
@@ -84,10 +85,11 @@ async function main() {
     await assert.rejects(db.query("update canonical_teaching_dictionary_adjective_families_v1 set family_key='edited'"));
     // Execute the new persistence and Finish functions, not just their DDL.
     const microSkills = [...new Set(families.map(f => f.microSkillKey))];
-    for (const skill of microSkills) for (const outcomeCase of ["swapped", "misspelt", "no_schedule"] as const) {
+    for (const skill of microSkills) for (const outcomeCase of ["swapped", "misspelt", "no_schedule", "single"] as const) {
       const pool = families.filter(f => f.microSkillKey === skill);
       const child = randomUUID(), parent = randomUUID(), revision = randomUUID();
       const queue: LearningItemFact[] = [pool[0].words[1],pool[0].words[2],pool[1].words[1]].map((w,i) => ({ learningItemId: randomUUID(), canonicalWordId: w.canonicalWordId, childId: child, microSkillKey: skill, itemStatus: "pending", sourceKind: "verified_misspelling", sourceRef: "sql-test-only", sourceAttemptText: null, reteachPriority: false, ejectedOn: null, intakeOn: `2026-09-${20+i}`, rowStatus: "active" }));
+      if (outcomeCase === "single") queue.splice(1);
       const selection = selectDegreeFamilies(child,skill,pool,queue); assert.ok(selection.ok);
       const lesson = compileComparativeLesson(selection,`sql:${child}`);
       const manifest = (await db.query("select * from adle_curriculum_release_manifests where id=$1",[first.rows[0].id])).rows[0];
@@ -125,7 +127,7 @@ async function main() {
       const finishSql="select complete_adle_comparative_lesson_v1($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) result";
       assert.equal((await db.query(finishSql,finishArgs)).rows[0].result.status,"completed");
       assert.equal((await db.query(finishSql,finishArgs)).rows[0].result.status,"already_completed");
-      assert.equal((await db.query("select count(*)::integer n from adle_review_schedule_words where child_id=$1 and row_status='active'",[child])).rows[0].n,outcomeCase==="swapped"?3:0);
+      assert.equal((await db.query("select count(*)::integer n from adle_review_schedule_words where child_id=$1 and row_status='active'",[child])).rows[0].n,outcomeCase==="swapped"?3:outcomeCase==="single"?1:0);
       assert.equal((await db.query("select count(*)::integer n from adle_comparative_placement_outcomes where daily_assignment_id=$1 and spelling_correct and not placement_correct",[assignment])).rows[0].n,outcomeCase==="misspelt"?0:2);
     }
     console.log("PASS: PostgreSQL inactive publication, frozen assignments, answer locks and atomic Finish/replay for all four profiles (isolated fixture schema)");

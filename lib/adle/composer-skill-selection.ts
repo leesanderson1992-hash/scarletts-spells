@@ -35,7 +35,6 @@ import {
 } from "./learning-items";
 import type { IsoDate } from "./review-scheduler";
 import { getHomophoneLesson } from "./homophone/lesson";
-import { LATIN_ROOT_SKILL } from "./morphology/latin-root-canonical";
 
 /** The general selectability gate. Latin roots can expand one authentic target
  * into its reviewed five/six-word family lesson. Approved homophone lessons can use one
@@ -106,22 +105,34 @@ export function selectPartTwoSkill(facts: SkillSelectionFacts): SkillSelectionRe
       (item.itemStatus === "in_lesson" || item.itemStatus === "awaiting_review_outcome") &&
       getHomophoneLesson(item.microSkillKey) !== null)
     .map((item) => item.microSkillKey));
-  const candidates = sortedKeys(
+  let candidates = sortedKeys(
     [...clusters.entries()]
       .filter(([skill, items]) => !homophoneInReview.has(skill) &&
         (!isRootReviewSkill(skill) && items.length >= MIN_SELECTABLE_ITEMS ||
+          (skill === "D4_MOR_SUFFIXES_WISE" && items.some(item => item.sourceKind === "verified_misspelling")) ||
           (skill === "D4_MOR_BASE_WORDS_IDENTIFY_BASE" && items.some(item => item.sourceKind === "verified_misspelling")) ||
           (isRootReviewSkill(skill) && items.some(item => item.sourceKind !== "stretch_selection")) ||
           (getHomophoneLesson(skill) !== null && items.length === 1 &&
             facts.homophoneThresholdMetSkillKeys?.has(skill) === true)))
       .map(([skill]) => skill),
   );
+  // Keep every existing demand rule and ranking tier first. Only an otherwise
+  // empty lesson selection can use one genuine unresolved need. Occurrence-
+  // governed homophone admission and active-review locks still apply.
+  const oneWordFallback = candidates.length === 0;
+  if (oneWordFallback) {
+    candidates = sortedKeys([...clusters.entries()]
+      .filter(([skill, items]) => !homophoneInReview.has(skill)
+        && items.some(item => item.sourceKind !== "stretch_selection")
+        && (getHomophoneLesson(skill) === null || facts.homophoneThresholdMetSkillKeys?.has(skill) === true))
+      .map(([skill]) => skill));
+  }
   audit.push({
     tier: "selectability_gate",
     candidatesBefore: sortedKeys(clusters.keys()),
     candidatesAfter: candidates,
     decided: candidates.length === 1,
-    detail: `Latin roots need one authentic pending item; homophone lessons need one pending item after two confirmed instances; other skills need >= ${MIN_SELECTABLE_ITEMS}; active review blocks another homophone lesson`,
+    detail: `Root, Identify Base and -wise exceptions retain one authentic pending item; homophone occurrence thresholds and active-review locks remain; other skills normally need >= ${MIN_SELECTABLE_ITEMS}; ${oneWordFallback ? "no normal candidate: one unresolved-word fallback considered" : "normal demand met: no one-word fallback"}`,
   });
   if (candidates.length === 0) {
     return {

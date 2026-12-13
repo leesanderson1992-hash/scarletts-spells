@@ -93,6 +93,8 @@ export interface ComparativeLessonV1 {
   families: readonly [AdjectiveFamilyV1, AdjectiveFamilyV1];
   words: readonly SelectedDegreeWord[];
   queuedTargets: readonly SelectedDegreeWord[];
+  /** A second published family supplies practice; only one word is queued. */
+  practiceFamilyPolicy?: "single_queued_target_reviewed_family_v1";
   deferredLearningItemIds: readonly string[];
   sentenceTasks: readonly (SentenceGap & { familyKey: string })[];
   cleaverTasks: readonly {

@@ -521,7 +521,7 @@ export function composeDailyPlan(
     if (selection.microSkillKey === null) {
       partTwoSkips.push({
         reason: "insufficient_real_learning_items",
-        evidence: { minSelectableItems: 2 },
+        evidence: { normalMinSelectableItems: 2, fallbackMinSelectableItems: 1 },
       });
     } else {
       lessonSkill = selection.microSkillKey;
