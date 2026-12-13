@@ -15,13 +15,14 @@ import type { LessonReviewRequest } from "@/lib/teaching-dictionary-manager/less
  * members. The original release is immutable; this is the current-facts overlay
  * used by both review and new lesson compilation. Existing member exclusions win. */
 export async function extendAssignedBaseWordMembers(db: SupabaseClient, release: ActivatedBaseWordReleaseAuthority,
-  requests?: ReadonlyMap<string, LessonReviewRequest>) {
+  requests?: ReadonlyMap<string, LessonReviewRequest>, assignedWordIds?: readonly string[]) {
   if (release.microSkillKey !== IDENTIFY_BASE_SKILL) return release;
   const assigned: string[] = [];
   for (let at = 0; ; at += 500) {
-    const page = await db.from("adle_reviewed_word_skill_pairs").select("canonical_word_id")
-      .eq("micro_skill_key", release.microSkillKey).eq("relationship_role", "demonstrates")
-      .order("canonical_word_id").order("id").range(at, at + 499);
+    const query = db.from("adle_reviewed_word_skill_pairs").select("canonical_word_id")
+      .eq("micro_skill_key", release.microSkillKey).eq("relationship_role", "demonstrates");
+    if (assignedWordIds) query.in("canonical_word_id", [...assignedWordIds]);
+    const page = await query.order("canonical_word_id").order("id").range(at, at + 499);
     if (page.error) throw new Error("Could not read assigned Base Word members.");
     assigned.push(...page.data.map(row => row.canonical_word_id));
     if (page.data.length < 500) break;

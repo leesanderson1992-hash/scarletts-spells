@@ -1,3 +1,4 @@
+import { scopeBaseWordIntakeActivation } from "./base-word-intake-scope";
 import { extendAssignedBaseWordMembers } from "./base-word-assigned-members";
 import { hasUsefulSpellingConnection } from "../spelling-family-connection";
 import { loadPublishedWritingAssociations } from "@/lib/writing-engine/whole-writing/knowledge-repository";
@@ -130,8 +131,33 @@ export async function loadPublishedBaseFamilyWords(client: SupabaseClient, activ
 
 /** Keep the immutable release references for snapshot persistence while
  * replacing the selectable word facts with the matching dictionary records. */
-export async function projectPublishedBaseWordRelease(client: SupabaseClient, activation: ActivatedBaseWordReleaseAuthority) {
-  activation = await extendAssignedBaseWordMembers(client, activation);
+export async function projectPublishedBaseWordRelease(client: SupabaseClient, activation: ActivatedBaseWordReleaseAuthority,
+  intakeWordIds?: readonly string[]) {
+  let relatedAssignedIds = intakeWordIds;
+  if (intakeWordIds) {
+    const links = await client.from("teaching_dictionary_current_sense_family_memberships")
+      .select("family_key").in("canonical_word_id", [...intakeWordIds]);
+    if (links.error) throw new Error("Could not scope the intake target families.");
+    const keys = [...new Set(links.data.map(link => link.family_key))];
+    const families = keys.length ? await client.from("teaching_dictionary_families_with_current_meaning")
+      .select("canonical_base_word_id").in("family_key", keys).eq("is_current_family", true)
+      .eq("review_status", "approved").eq("base_kind", "free_base") : { data: [], error: null };
+    if (families.error) throw new Error("Could not scope the approved intake family bases.");
+    const baseIds = [...new Set(families.data.flatMap(family => family.canonical_base_word_id ? [family.canonical_base_word_id] : []))];
+    // Other assigned members of these same bases can reveal a competing family
+    // or sense. Keep that local context so scoping cannot hide ambiguity.
+    const relatedFamilies = baseIds.length ? await client.from("teaching_dictionary_families_with_current_meaning")
+      .select("family_key").in("canonical_base_word_id", baseIds).eq("is_current_family", true)
+      .eq("review_status", "approved").eq("base_kind", "free_base") : { data: [], error: null };
+    if (relatedFamilies.error) throw new Error("Could not scope related intake families.");
+    const relatedKeys = [...new Set(relatedFamilies.data.map(family => family.family_key))];
+    const related = relatedKeys.length ? await client.from("teaching_dictionary_current_sense_family_memberships")
+      .select("canonical_word_id").in("family_key", relatedKeys) : { data: [], error: null };
+    if (related.error) throw new Error("Could not scope related intake members.");
+    relatedAssignedIds = [...new Set([...intakeWordIds, ...related.data.map(member => member.canonical_word_id)])];
+    activation = scopeBaseWordIntakeActivation(activation, intakeWordIds, baseIds);
+  }
+  activation = await extendAssignedBaseWordMembers(client, activation, undefined, relatedAssignedIds);
   const approved = await loadPublishedBaseFamilyWords(client, activation);
   const family = structuredClone(activation.family);
   const factsByWord = new Map<string, CurrentSense>();

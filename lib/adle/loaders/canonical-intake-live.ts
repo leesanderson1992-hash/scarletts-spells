@@ -389,7 +389,10 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
       microSkillKeys: requested ? BASE_WORD_ROUTE.supportedMicroSkillKeys.filter(skill => requested.has(skill)) : BASE_WORD_ROUTE.supportedMicroSkillKeys,
     });
     const selectableActivations = canonicalBaseWordWorkflowEnabled(activationEnvironment)
-      ? await Promise.all(activations.map(activation => projectPublishedBaseWordRelease(client, activation)))
+      ? await Promise.all(activations.map(activation => {
+        const wordIds = targets.filter(target => target.microSkillKey === activation.microSkillKey).map(target => target.canonicalWordId);
+        return projectPublishedBaseWordRelease(client, activation, wordIds.length ? wordIds : undefined);
+      }))
       : activations;
     const baseFacts = compileBaseWordCanonicalIntakeRouteFacts({ activations: selectableActivations });
     for (const activation of selectableActivations) {
