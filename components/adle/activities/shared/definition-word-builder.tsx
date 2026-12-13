@@ -58,7 +58,11 @@ export function DefinitionWordBuilder(props: DefinitionWordBuilderProps) {
     <h2 className="text-3xl font-black text-white">{definitionBuildQuestion(props.definition)}</h2>
     {props.endingChoice ? <div className="grid gap-2" data-spelling-ending-choice={props.endingChoice.result}>
       <p className="text-sm font-bold text-cyan-100">{props.endingChoice.baseLabel ?? "Base word"}</p>
-      <p className="mx-auto rounded-2xl bg-amber-100 px-5 py-3 text-2xl font-black text-amber-950">{props.endingChoice.base}</p>
+      {props.partsMeaning && props.fixedTiles?.map(tile => tile.text).join("") === props.endingChoice.base ?
+        <div className="flex flex-wrap justify-center gap-3" aria-label="Parts before the suffix">{props.fixedTiles.map(tile =>
+          <span key={tile.id} data-predecessor-part-role={tile.role} className={"rounded-2xl px-5 py-3 text-2xl font-black " +
+            (tile.role === "prefix" ? "bg-rose-100 text-rose-950" : tile.role === "connector" ? "bg-violet-100 text-violet-950" : tile.role === "suffix" ? "bg-cyan-100 text-cyan-950" : "bg-amber-100 text-amber-950")}>{tile.text}</span>
+        )}</div> : <p className="mx-auto rounded-2xl bg-amber-100 px-5 py-3 text-2xl font-black text-amber-950">{props.endingChoice.base}</p>}
       <p className="font-semibold text-cyan-100">Choose the spelling ending for the new word.</p>
     </div> : null}
     {props.fixedTilesLabel ? <p className="text-sm font-bold text-cyan-100">{props.fixedTilesLabel}</p> : null}

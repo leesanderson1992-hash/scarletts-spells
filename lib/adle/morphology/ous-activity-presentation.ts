@@ -1,3 +1,4 @@
+import { frozenWordPartTexts } from "./frozen-word-part-texts";
 import { cianSpellingEnding } from "./cian-activity-presentation";
 import { ionSpellingEnding } from "./ion-activity-presentation";
 import type { MorphologyWordSnapshot } from "./payload";
@@ -56,4 +57,14 @@ export function ousSpellingEnding(word: MorphologyWordSnapshot) {
 export function morphologyActivitySplitPoints(skill: string | undefined, word: MorphologyWordSnapshot): number[] {
   const ending = skill === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ousSpellingEnding(word) : skill === "D4_MOR_SUFFIXES_ION_NOUNS" ? ionSpellingEnding(word) : skill === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? cianSpellingEnding(word) : null;
   return ending ? [ending.splitPoint] : word.splitPoints;
+}
+
+/** Build the canonical suffix onto every predecessor; ending spelling cuts belong to Cleaver. */
+export function ousBuildEnding(word: MorphologyWordSnapshot) {
+  if (word.endingOnly) return ousSpellingEnding(word);
+  const parts = frozenWordPartTexts(word), ending = parts.at(-1);
+  if (!ending || !["ous", "ious", "eous"].includes(ending) || parts.length < 2 || !word.displayWord.endsWith(ending))
+    return ousSpellingEnding(word);
+  return { base: parts.slice(0, -1).join(""), ending, result: word.displayWord,
+    splitPoint: word.displayWord.length - ending.length, explanation: `Add -${ending} to the parts before it.` };
 }

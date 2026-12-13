@@ -683,6 +683,8 @@ async function loadDynamicSuffixProfilesCore(
         ...(profileKey === "D4_MOR_SUFFIXES_CIAN_PEOPLE" && frozen && frozen.parts.length > 2 && !suffixPersonBaseMeaning(frozen.payload.suffixPersonBase)
           ? { componentMeaningFallback: true } : {}),
         ...((targetView || profileKey === ABLE_IBLE_SKILL) ? { partsMeaning: { version: "dictionary_parts_v1" as const, base: {text:semanticBaseText!,meaning:baseMeaning!,kind:semanticBaseKind as "base"|"root"}, components:trueParts.map(p=>({text:p.text,meaning:p.gloss??"",role:p.role})) } } : {}),
+        ...(profileKey === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && frozen && !frozen.route.content.endingOnly
+          ? { partsMeaning: mentPartsMeaning(frozen.parts, "", { text: semanticBaseText!, meaning: baseMeaning!, kind: semanticBaseKind as "base" | "root" }) } : {}),
         ...(profileKey === MENT_SKILL && !targetView && frozen?.route.content.partsMeaningPresentation === MENT_PARTS_MEANING
           ? { partsMeaning: mentPartsMeaning(frozen.parts, mentExplanation(frozen.route.content.partsMeaningExplanation), { text: semanticBaseText!, meaning: baseMeaning!, kind: semanticBaseKind as "base" | "root" }) } : {}),
         teachingBaseText: teachingBase,

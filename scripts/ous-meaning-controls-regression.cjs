@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),Module=require('node:module'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 const load=Module._load;Module._load=function(n,...a){if(n==='server-only')return{};if(n==='next/cache')return{unstable_cache:f=>f,cacheTag(){},cacheLife(){},revalidatePath(){},updateTag(){}};if(n==='next/navigation')return{useRouter:()=>({refresh(){}})};return load.call(this,n,...a)};
 const {OusMeaningActivityPanel}=require('../app/(authenticated)/admin/teaching-dictionary/lesson-updates/ous-meaning-panel');
-const {Discovery}=require('../components/adle/morphology/morphology-guided-lesson');
+const {Discovery,MeaningChangePartsReveal,morphologyDefinitionBuild}=require('../components/adle/morphology/morphology-guided-lesson');
 const {normaliseMorphologyLessonResume}=require('../lib/adle/morphology/resume');
 const rows=[{id:'curious',word:'curious',senseId:'adjective',definition:'Wanting to know more.',activity:'meaning_match',revision:'saved'},{id:'serious',word:'serious',senseId:'adjective',definition:'Important and needing care.',activity:'',revision:''}];
 const controls=renderToStaticMarkup(React.createElement(OusMeaningActivityPanel,{rows}));assert.equal((controls.match(/<select/g)||[]).length,2);assert(controls.includes('Meaning change')&&controls.includes('Meaning Match'));assert(controls.includes('Save meaning activity'));assert(controls.includes('family or another fact is missing'));assert(controls.includes('td-ous-meaning-activity'));
@@ -17,3 +17,23 @@ const literal=renderToStaticMarkup(React.createElement(Discovery,{payload,index:
 const populated=renderToStaticMarkup(React.createElement(Discovery,{payload,index:0,muted:true,addedPrefix:false,onAddPrefix(){},onNext(){}}));for(const row of rows)assert(populated.includes(row.definition),"Meaning change can populate Match without changing its own activity");
 const legacy={...state};delete legacy.discoveryMeaningConnected;delete legacy.discoveryMeaningMisses;assert(normaliseMorphologyLessonResume(legacy,rows.map(r=>r.id),[]));
 console.log('PASS: real Bulk review dropdown controls, existing Meaning Match renders approved definitions only, matching progress resumes and old progress remains valid.');
+
+// Predecessor prefixes belong in both literal meaning and word assembly.
+const {DefinitionWordBuilder}=require('../components/adle/activities/shared/definition-word-builder');
+const {ousSpellingEnding}=require('../lib/adle/morphology/ous-activity-presentation');
+for(const [displayWord,components] of [['infectious',[['in','prefix','in; into'],['fect','root','make or do'],['ious','suffix','full of or having']]],['obvious',[['ob','prefix','in front of'],['vi','root','way; path'],['ous','suffix','having the qualities of']]]]){
+ const partsMeaning={version:'dictionary_parts_v1',components:components.map(([text,role,meaning])=>({text,role,meaning}))};
+ const spellingEnding=displayWord.endsWith('ious')?'ious':'ous',stem=displayWord.slice(0,-spellingEnding.length);
+ const w={canonicalWordId:displayWord,displayWord,derivedMeaning:'Approved meaning of '+displayWord,baseMeaning:components[1][2],semanticBaseText:components[1][0],semanticBaseKind:'root',affixPosition:'after',teachingBaseText:stem,affixText:spellingEnding,meaningActivity:'meaning_change',partsMeaning,canonicalWordSum:components.map(c=>c[0]).join(' + ')+' → '+displayWord,parts:[{id:'stem',role:'root',sourceText:components[1][0],text:stem,start:0,end:stem.length},{id:'ending',role:'suffix',sourceText:components.at(-1)[0],text:spellingEnding,start:stem.length,end:displayWord.length}],splitPoints:[stem.length]};
+ const card={word:displayWord,baseWord:w.semanticBaseText,baseMeaning:w.baseMeaning,derivedMeaning:w.derivedMeaning,distractorMeaning:w.baseMeaning,meaningActivity:'meaning_change',partsMeaning};
+ const build={type:'prefix_choice',affixPosition:'after',assignmentBindings:['build'],builds:[{canonicalWordId:displayWord,baseWord:stem,targetMeaning:w.derivedMeaning,prefixChoices:[{text:spellingEnding,label:'-'+spellingEnding,status:'target',outcome:displayWord}]}]};
+ const p={microSkillId:'D4_MOR_SUFFIXES_OUS_IOUS_EOUS',words:{lesson:[w],anchor:w},activities:[{type:'discovery',discoveryCards:[card]},build]};
+ const before=JSON.stringify(p),html=renderToStaticMarkup(React.createElement(Discovery,{payload:p,index:0,muted:true,addedPrefix:false,onAddPrefix(){},onNext(){}}));
+ for(const c of components.slice(0,-1)){assert(html.includes(c[2]),displayWord+' predecessor meaning');assert(html.includes('data-word-part-role="'+c[1]+'"'));}
+ assert.equal(renderToStaticMarkup(React.createElement(MeaningChangePartsReveal,{parts:partsMeaning,word:displayWord,meaning:w.derivedMeaning,selected:false,correct:false})), '');
+ const reveal=renderToStaticMarkup(React.createElement(MeaningChangePartsReveal,{parts:partsMeaning,word:displayWord,meaning:w.derivedMeaning,selected:true,correct:true}));for(const c of components)assert(reveal.includes(c[2]));
+ const model=morphologyDefinitionBuild(p,build,0);assert.equal(model.baseWord,components.slice(0,-1).map(c=>c[0]).join(''));assert.deepEqual(model.fixedTiles.map(t=>t.text),components.slice(0,-1).map(c=>c[0]));assert.equal(model.endingChoice.ending,components.at(-1)[0]);
+ const renderedBuild=renderToStaticMarkup(React.createElement(DefinitionWordBuilder,{...model,muted:true,onContinue(){}}));assert(renderedBuild.includes('data-predecessor-part-role="prefix"'));assert(renderedBuild.includes('data-predecessor-part-role="root"'));assert.equal(ousSpellingEnding(w).ending,spellingEnding,'Cleaver keeps its spelling-ending cut');assert.equal(JSON.stringify(p),before,'Never rewrite a saved lesson');
+ card.meaningActivity='meaning_match';w.meaningActivity='meaning_match';const matching=renderToStaticMarkup(React.createElement(Discovery,{payload:p,index:0,muted:true,addedPrefix:false,onAddPrefix(){},onNext(){}}));assert(!matching.includes('Watch the meaning change'));assert(!matching.includes('data-word-part-role'));
+}
+console.log('PASS: OUS literal meanings show prefixes/roots, Build retains every canonical predecessor, spelling cuts remain separate, and Match-only words stay excluded.');

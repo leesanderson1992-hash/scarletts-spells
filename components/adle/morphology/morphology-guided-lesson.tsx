@@ -14,7 +14,7 @@ import { ationBuildTransformation, canonicalAtionActivityMeaning } from "@/lib/a
 import { ablyBuildTransformation, ablySpellingEnding } from "@/lib/adle/morphology/ably-activity-presentation";
 
 import { ableIbleBuildTransformation, ableIbleSpellingRule } from "@/lib/adle/morphology/able-ible-activity-presentation";
-import { ousBuildTransformation, ousSpellingRule, ousSpellingEnding, morphologyActivitySplitPoints } from "@/lib/adle/morphology/ous-activity-presentation";
+import { ousBuildTransformation, ousSpellingRule, ousSpellingEnding, ousBuildEnding, morphologyActivitySplitPoints } from "@/lib/adle/morphology/ous-activity-presentation";
 import { lyBuildTransformation, lySpellingRule } from "@/lib/adle/morphology/ly-activity-presentation";
 
 import { ityBuildTransformation } from "@/lib/adle/morphology/ity-activity-presentation";
@@ -450,7 +450,7 @@ export function Discovery(props: {
   const card = cards[props.index];
   const interior = props.payload.words.lesson.find(w=>w.displayWord===card.word);
   const target = interior ? suffixTargetParts(interior) : null;
-  const mentParts = (target || ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_ABLE_IBLE"].includes(props.payload.microSkillId)) && card.partsMeaning?.version === "dictionary_parts_v1" ? card.partsMeaning : undefined;
+  const mentParts = (target || ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(props.payload.microSkillId)) && card.partsMeaning?.version === "dictionary_parts_v1" ? card.partsMeaning : undefined;
   const mentBase = mentParts?.base;
   const mentStem = mentParts?.components.slice(0, -1).map(part => part.text).join("");
   const ous = props.payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && Boolean(card.meaningActivity);
@@ -488,10 +488,16 @@ export function Discovery(props: {
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-3xl border border-amber-200/40 bg-amber-50 p-5 text-amber-950">
           <p className="text-xs font-black uppercase tracking-[.18em]">
-            {target ? "Base or root" : ous ? interior?.semanticBaseKind === "base" ? "Base word" : "Root inside the word" : mentBase ? mentBase.kind === "root" ? "Root inside the word" : mentBase.text === mentStem ? `Base word (before ${card.prefixLabel ?? activity.prefixLabel})` : "Base inside the word" : mentParts ? "Parts before the suffix" : ably ? "Adjective" : legacy ? "Before un-" : "Base or root"}
+            {ous && mentParts ? "Parts before the suffix" : target ? "Base or root" : ous ? interior?.semanticBaseKind === "base" ? "Base word" : "Root inside the word" : mentBase ? mentBase.kind === "root" ? "Root inside the word" : mentBase.text === mentStem ? `Base word (before ${card.prefixLabel ?? activity.prefixLabel})` : "Base inside the word" : mentParts ? "Parts before the suffix" : ably ? "Adjective" : legacy ? "Before un-" : "Base or root"}
           </p>
+          {ous && mentParts ? <>
+            <MeaningPartTiles components={mentParts.components.slice(0, -1)} />
+            {mentBase?.kind === "base" && mentParts.components.length > 2 && mentBase.text === mentStem
+              ? <p className="mt-3 text-lg"><strong>Base word {mentBase.text}</strong>: {mentBase.meaning}</p> : null}
+          </> : <>
           <p className="mt-3 text-3xl font-black">{mentBase?.text ?? (mentParts ? mentParts.components.slice(0, -1).map(part => part.text).join(" + ") : card.baseWord)}</p>
           {mentParts || !(framed && props.addedPrefix) ? <p className="mt-2 text-lg font-bold">{mentBase?.meaning ?? gloss}</p> : null}
+          </>}
           {mentBase?.kind === "root" || ous && interior?.semanticBaseKind === "root" ? <p className="mt-2 text-sm">A root is a meaningful part inside a word.</p> : null}
           {!target && mentBase && mentBase.text !== mentStem ? <p className="mt-2 text-sm">The letters before {prefix} are <strong>{mentStem}</strong>.</p> : null}
         </section>
@@ -546,7 +552,7 @@ export function Discovery(props: {
               </button>
             ))}
           </div>
-          {mentParts && props.payload.microSkillId === "D4_MOR_SUFFIXES_ABLE_IBLE" ? <MeaningChangePartsReveal parts={mentParts} word={card.word} meaning={card.derivedMeaning} selected={props.addedPrefix && selected !== null} correct={correct} /> : null}
+          {mentParts && ["D4_MOR_SUFFIXES_ABLE_IBLE", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS"].includes(props.payload.microSkillId) ? <MeaningChangePartsReveal parts={mentParts} word={card.word} meaning={card.derivedMeaning} selected={props.addedPrefix && selected !== null} correct={correct} /> : null}
           <LessonGuideFeedback className="min-h-6 font-semibold text-cyan-50">
             {interiorSuffixMeaningFeedback(interior, selected, correct) ?? (selected === null
               ? `Choose the meaning that ${prefix} makes.`
@@ -578,6 +584,15 @@ export function MeaningChangePartsReveal({ parts, word, meaning, selected, corre
   parts: MorphologyPartsMeaning; word: string; meaning: string; selected: boolean; correct: boolean;
 }) {
   if (!selected) return null;
+  return <section className="grid gap-4 rounded-3xl bg-white/10 p-4 text-center" aria-label="Each part has a meaning">
+    <h2 className="font-bold">Each part has a meaning</h2>
+    <MeaningPartTiles components={parts.components} />
+    {correct ? <p>Together, these parts make <strong>{word}</strong>: {meaning}</p> : null}
+    {correct && word.toLowerCase() === "sensible" ? <p role="note" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">The suffix -ible often means “able to”, but some whole-word meanings are less literal. Here, sensible describes good judgement or something practical and suitable. It does not mean “able to be sensed”.</p> : null}
+  </section>;
+}
+
+function MeaningPartTiles({ components }: { components: MorphologyPartsMeaning["components"] }) {
   const colours = {
     prefix: "border-rose-300 bg-rose-100 text-rose-950",
     root: "border-amber-300 bg-amber-100 text-amber-950",
@@ -585,19 +600,16 @@ export function MeaningChangePartsReveal({ parts, word, meaning, selected, corre
     suffix: "border-cyan-300 bg-cyan-100 text-cyan-950",
     connector: "border-violet-300 bg-violet-100 text-violet-950",
   };
-  return <section className="grid gap-4 rounded-3xl bg-white/10 p-4 text-center" aria-label="Each part has a meaning">
-    <h2 className="font-bold">Each part has a meaning</h2>
+  return (
     <ul className="flex flex-wrap justify-center gap-3">
-      {parts.components.map((part, index) => <li key={index} data-word-part-role={part.role}
+      {components.map((part, index) => <li key={index} data-word-part-role={part.role}
         className={"grid min-w-32 flex-1 basis-36 content-start gap-2 rounded-2xl border p-4 " + colours[part.role]}>
         <span className="text-xs font-bold uppercase tracking-wide">{part.role}</span>
         <strong className="text-3xl font-black">{part.text}</strong>
         <span className="text-lg font-semibold">{part.meaning}</span>
       </li>)}
     </ul>
-    {correct ? <p>Together, these parts make <strong>{word}</strong>: {meaning}</p> : null}
-    {correct && word.toLowerCase() === "sensible" ? <p role="note" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">The suffix -ible often means “able to”, but some whole-word meanings are less literal. Here, sensible describes good judgement or something practical and suitable. It does not mean “able to be sensed”.</p> : null}
-  </section>;
+  );
 }
 
 export interface MorphologySplitAdapterProps {
@@ -743,7 +755,7 @@ export function morphologyDefinitionBuild(
                           : payload.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? cianBuildTransformation(targetWord)
                           : payload.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? ionBuildTransformation(targetWord)
                           : payload.microSkillId === "D4_MOR_SUFFIXES_AGENT_ER_OR_AR" ? agentBuildTransformation(targetWord) : null;
-  const endingChoice = interior ? null : payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ousSpellingEnding(targetWord)
+  const endingChoice = interior ? null : payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" ? ousBuildEnding(targetWord)
     : payload.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? cianSpellingEnding(targetWord)
     : payload.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? ionSpellingEnding(targetWord)
     : payload.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ablySpellingEnding(targetWord) : null;
@@ -780,7 +792,9 @@ export function morphologyDefinitionBuild(
     ...(targetWord.partsMeaning ? { fixedTilesLabel: targetWord.partsMeaning.base?.kind === "base" && targetWord.semanticBaseText === targetWord.partsMeaning.components.slice(0, -1).map(part => part.text).join("") ? "Base word" : "Word stem", partsMeaning: targetWord.partsMeaning } : {}),
     ...(payload.microSkillId === "D4_MOR_SUFFIXES_ANT_ENT" ? { fixedTilesLabel: targetWord.semanticBaseKind === "base" && baseWord === targetWord.semanticBaseText ? "Base word" : "Word stem" } : {}),
     ...(targetWord.endingOnly ? { fixedTilesLabel: "Letters before the ending" } : {}),
-    fixedTiles: [{ id: `${targetId}:fixed-base`, text: baseWord, role: "base" as const }],
+    fixedTiles: payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && !interior && !targetWord.endingOnly && targetWord.partsMeaning?.components.length
+      ? targetWord.partsMeaning.components.slice(0, -1).map((part, index) => ({ id: `${targetId}:fixed:${index}`, text: part.text, role: part.role, gloss: part.meaning }))
+      : [{ id: `${targetId}:fixed-base`, text: baseWord, role: "base" as const }],
     ...(interior ? { followingTiles:interior.later.map(p=>({id:targetId+":fixed:"+p.id,text:p.text,role:p.role,gloss:p.gloss})) } : {}),
     fixedTilesPosition: suffix ? "before" as const : "after" as const,
     ...(interior ? { spellingRule: interior.target.text !== targetWord.affixText
