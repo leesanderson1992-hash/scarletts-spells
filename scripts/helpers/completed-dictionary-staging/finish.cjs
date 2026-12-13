@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- CommonJS is required for the guarded server-module adapters in this CLI proof. */
 // Rollback-only synthetic staging fixture. See verify-completed-dictionary-staging.cjs and the coverage report.
 const assert=require('assert/strict'),{randomUUID}=require('crypto');
-exports.finish=async function({db,sql,actor,skill,wordIds,targetLimit,includeAssignmentIdentity,requestedProfileKey}){
+exports.finish=async function({db,sql,actor,skill,wordIds,targetLimit,includeAssignmentIdentity,requestedProfileKey,afterAssignmentPersisted}){
  const {createClient}=require('@supabase/supabase-js'),fs=require('fs');const live=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});const cache='.tmp/completed-canonical-proof-session.json';let login;
  if(fs.existsSync(cache)){try{const saved=JSON.parse(fs.readFileSync(cache));const session=await live.auth.setSession(saved);if(!session.error)login=session;}catch{}}
  if(!login){const password=await live.auth.signInWithPassword({email:process.env.STAGING_ADMIN_EMAIL,password:process.env.STAGING_ADMIN_PASSWORD});if(!password.error)login=password;else{const admin=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});const u=await admin.auth.admin.getUserById(actor);assert.ifError(u.error);const link=await admin.auth.admin.generateLink({type:'magiclink',email:u.data.user.email});assert.ifError(link.error);login=await live.auth.verifyOtp({type:'magiclink',token_hash:link.data.properties.hashed_token});}}
@@ -56,6 +56,7 @@ exports.finish=async function({db,sql,actor,skill,wordIds,targetLimit,includeAss
   payload=prepared.payload;
  }
  const assignment=persisted.assignmentId;
+ if(afterAssignmentPersisted)await afterAssignmentPersisted({sql,db,actor,child,date,assignment,payload,prepared,skill});
  if(nativeRoute==='compound_word_lab'){
   const rpc=db.rpc;let tested=false;db.rpc=function(name,args){
    if(name!=='complete_adle_word_lab_finish_day_v1'||tested)return rpc(name,args);tested=true;
