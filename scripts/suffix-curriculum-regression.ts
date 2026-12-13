@@ -212,7 +212,12 @@ try {
     { id: "suffix", kind: "suffix", sourceText: "ous", surfaceText: "ous", gloss: "full of", displayRange: { start: stem.length, end: stem.length + 3 } }];
   assert.equal(suffixTeachingPattern({ skill: "D4_MOR_SUFFIXES_OUS_IOUS_EOUS", word: "courageous", partOfSpeech: "adjective", parts: ousParts("courage", "courage") })?.parts[0].surfaceText, "courage");
   assert.equal(suffixTeachingPattern({ skill: "D4_MOR_SUFFIXES_OUS_IOUS_EOUS", word: "mysterious", partOfSpeech: "adjective", parts: ousParts("mystery", "mysteri") })?.form, "ous");
-  assert.equal(suffixTeachingPattern({ skill: "D4_MOR_SUFFIXES_OUS_IOUS_EOUS", word: "curious", partOfSpeech: "adjective", parts: [{ ...finalParts[0], sourceText: "curious", surfaceText: "curious" }] }), null);
+  const opaqueParts: CanonicalPart[] = [{ ...finalParts[0], sourceText: "curious", surfaceText: "curious" }];
+  const opaqueBefore = structuredClone(opaqueParts);
+  const opaquePattern = suffixTeachingPattern({ skill: "D4_MOR_SUFFIXES_OUS_IOUS_EOUS", word: "curious", partOfSpeech: "adjective", parts: opaqueParts });
+  assert.equal(opaquePattern?.endingOnly, true, "Approved Meaning Match words retain an ending-only spelling view");
+  assert.equal(opaquePattern?.form, "ious");
+  assert.deepEqual(opaqueParts, opaqueBefore, "A spelling-ending view must not rewrite canonical whole-word parts");
   assert(!ousSpellingReferencesValid(undefined));
   assert(ousSpellingReferencesValid(["curious", "gorgeous"].map(word => ({ wordId: word, senseId: "selected", displayWord: word, definition: "Reviewed meaning" }))));
   const sunny = { ...icy, displayWord: "sunny", semanticBaseText: "sun", teachingBaseText: "sunn",
