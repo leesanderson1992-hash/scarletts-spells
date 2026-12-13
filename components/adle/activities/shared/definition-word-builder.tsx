@@ -57,7 +57,7 @@ export function DefinitionWordBuilder(props: DefinitionWordBuilderProps) {
     {props.stepLabel ? <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p> : null}
     <h2 className="text-3xl font-black text-white">{definitionBuildQuestion(props.definition)}</h2>
     {props.endingChoice ? <div className="grid gap-2" data-spelling-ending-choice={props.endingChoice.result}>
-      <p className="text-sm font-bold text-cyan-100">{props.endingChoice.baseLabel ?? "Base word"}</p>
+      <p className="text-sm font-bold text-cyan-100">{props.endingChoice.baseLabel ?? props.fixedTilesLabel ?? "Base word"}</p>
       {props.partsMeaning && props.fixedTiles?.map(tile => tile.text).join("") === props.endingChoice.base ?
         <div className="flex flex-wrap justify-center gap-3" aria-label="Parts before the suffix">{props.fixedTiles.map(tile =>
           <span key={tile.id} data-predecessor-part-role={tile.role} className={"rounded-2xl px-5 py-3 text-2xl font-black " +
@@ -65,7 +65,7 @@ export function DefinitionWordBuilder(props: DefinitionWordBuilderProps) {
         )}</div> : <p className="mx-auto rounded-2xl bg-amber-100 px-5 py-3 text-2xl font-black text-amber-950">{props.endingChoice.base}</p>}
       <p className="font-semibold text-cyan-100">Choose the spelling ending for the new word.</p>
     </div> : null}
-    {props.fixedTilesLabel ? <p className="text-sm font-bold text-cyan-100">{props.fixedTilesLabel}</p> : null}
+    {props.fixedTilesLabel && !props.endingChoice ? <p className="text-sm font-bold text-cyan-100">{props.fixedTilesLabel}</p> : null}
     <SnapRail
       tiles={props.tiles}
       expectedIds={props.expectedIds}
