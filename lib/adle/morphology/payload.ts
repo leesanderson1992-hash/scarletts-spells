@@ -49,6 +49,7 @@ export interface MorphologyWordSnapshot {
   /** Frozen target suffix with later suffixes retained on the right. */
   targetSuffix?: import("./suffix-target").SuffixTarget;
   /** Frozen component meanings and an optional reviewed lesson explanation. */
+  meaningActivity?: "meaning_change" | "meaning_match";
   partsMeaning?: MorphologyPartsMeaning;
   canonicalWordId: string;
   displayWord: string;
@@ -170,6 +171,7 @@ export interface MorphologyIntroductionScreenV1 {
 }
 
 export interface MorphologyDiscoveryCardV1 {
+  meaningActivity?: "meaning_change" | "meaning_match";
   partsMeaning?: MorphologyPartsMeaning;
   meaningSource?: "canonical_suffix";
   /** Frozen lesson framing; canonical word definitions remain separate. */
@@ -477,6 +479,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isWord(value: unknown): value is MorphologyWordSnapshot {
   if (!isRecord(value) || typeof value.canonicalWordId !== "string" || typeof value.displayWord !== "string" || typeof value.audioText !== "string" || typeof value.baseMeaning !== "string" || typeof value.derivedMeaning !== "string" || (value.effect !== "not" && value.effect !== "reverse") || !Array.isArray(value.parts) || !Array.isArray(value.joins) || !Array.isArray(value.splitPoints)) return false;
+  if (value.meaningActivity !== undefined && value.meaningActivity !== "meaning_change" && value.meaningActivity !== "meaning_match") return false;
   if (value.parts.length < 2 || !value.parts.every((part) => isRecord(part) && typeof part.id === "string" && typeof part.text === "string" && typeof part.sourceText === "string" && ["prefix", "base", "root", "suffix", "connector"].includes(String(part.role)) && Number.isInteger(part.start) && Number.isInteger(part.end) && Number(part.start) >= 0 && Number(part.end) > Number(part.start))) return false;
   const parts = value.parts as Array<{ id: string; text: string; start: number; end: number }>;
   const displayWord = value.displayWord as string;
@@ -514,7 +517,7 @@ export function isIntroductionScreen(value: unknown): value is MorphologyIntrodu
 }
 
 function isDiscoveryCard(value: unknown): value is MorphologyDiscoveryCardV1 {
-  return isRecord(value) && (value.meaningSource === undefined || value.meaningSource === "canonical_suffix" && typeof value.teachingMeaning === "string") && (value.teachingMeaning === undefined || typeof value.teachingMeaning === "string" && value.teachingMeaning.trim() !== "") && [value.word, value.baseWord, value.baseMeaning, value.derivedMeaning, value.distractorMeaning].every((entry) => typeof entry === "string" && entry.trim() !== "");
+  return isRecord(value) && (value.meaningActivity === undefined || value.meaningActivity === "meaning_change" || value.meaningActivity === "meaning_match") && (value.meaningSource === undefined || value.meaningSource === "canonical_suffix" && typeof value.teachingMeaning === "string") && (value.teachingMeaning === undefined || typeof value.teachingMeaning === "string" && value.teachingMeaning.trim() !== "") && [value.word, value.baseWord, value.baseMeaning, value.derivedMeaning, value.distractorMeaning].every((entry) => typeof entry === "string" && entry.trim() !== "");
 }
 
 function isPrefixChoice(value: unknown): value is PrefixChoiceV1 {

@@ -1,3 +1,5 @@
+import { OUS_SKILL, ousMeaningChoiceKey, type OusMeaningChoice } from "./ous-meaning-activity";
+import { loadOusMeaningChoices } from "./ous-meaning-choices";
 import { reviewedSuffixWorkbookFacts, reviewedSuffixWorkbookBundle } from "./reviewed-suffix-workbook-facts";
 import { loadNestedSuffixBases, nestedSuffixKey } from "./nested-suffix-base";
 import { suffixLessonMorphology, nestedSuffixPartId, sameNestedSuffixBaseFacts } from "./nested-suffix-base-facts";
@@ -161,11 +163,14 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
     payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, targetParts, analysis.familyKey, targetWord, "ity");
   if (skill === "D4_MOR_SUFFIXES_ABLY_IBLY")
     payload.suffixAdjectiveSource = await loadSuffixAdjectiveSource(db, targetParts, analysis.familyKey, targetWord);
+  const ousChoice = skill === OUS_SKILL ? (await loadOusMeaningChoices(db, [wordId])).get(ousMeaningChoiceKey(wordId, senseId)) : undefined;
+  if (skill === OUS_SKILL && !ousChoice) throw new Error("Choose Meaning change or Meaning Match in Bulk review or on this word’s Dictionary page. Saved facts and approvals are retained.");
   const previousMent = existing.data?.content as RouteContentDraft | undefined;
   const explanation = skill === MENT_SKILL ? mentExplanation(facts.parts_meaning_explanation
     ?? (previousMent?.content.partsMeaningSenseId === senseId ? previousMent.content.partsMeaningExplanation : "")) : "";
   const route = routeWithSharedFacts({ routeId: ABLE_IBLE_ROUTE, routeVersion: "v3", microSkillKey: skill,
     wordMeaning: "", wordSum: "", content: { meaningBinKey: meaningBin.id, expectedProfileId: profile.data.id,
+      ...(ousChoice ? { meaningActivity: ousChoice.activity, meaningActivitySenseId: senseId } : {}),
       ...(skill === MENT_SKILL ? { partsMeaningPresentation: MENT_PARTS_MEANING, partsMeaningSenseId: senseId, partsMeaningExplanation: explanation } : {}),
       expectedSourceRowHash: profile.data.source_row_hash,
       ...(nested ? { teachingFamilyPartId: nestedSuffixPartId(nested) } : {}),
@@ -186,6 +191,8 @@ export function sameSuffixLessonFacts(wordId: string, skill: string, incoming: W
     fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, incoming), senseId)) ===
       fingerprintSnapshotValue(lessonFacts(draftLessonBundle(wordId, published), senseId)) &&
     route(incoming)?.content.meaningBinKey === route(published)?.content.meaningBinKey &&
+    (skill !== OUS_SKILL || fingerprintSnapshotValue([route(incoming)?.content.meaningActivity ?? null, route(incoming)?.content.meaningActivitySenseId ?? null]) ===
+      fingerprintSnapshotValue([route(published)?.content.meaningActivity ?? null, route(published)?.content.meaningActivitySenseId ?? null])) &&
     route(incoming)?.content.suffixVariant === route(published)?.content.suffixVariant &&
     route(incoming)?.content.teachingFamilyPartId === route(published)?.content.teachingFamilyPartId &&
     (skill !== MENT_SKILL || fingerprintSnapshotValue([route(incoming)?.content.partsMeaningPresentation ?? null, route(incoming)?.content.partsMeaningExplanation ?? null]) ===
@@ -323,7 +330,7 @@ export async function loadAbleIbleReview(db: Db, skill: string = ABLE_IBLE_SKILL
 }
 
 export async function loadAbleIbleWorkbook(db: Db, ids: string[], skill?: string, reviewedDrafts: ReadonlyMap<string, string> = new Map()) {
-  if (!ids.length) return { bundles: [], suffixFacts: new Map<string, SuffixWorkbookFacts>(), mentExplanations: new Map<string, string>() };
+  if (!ids.length) return { bundles: [], suffixFacts: new Map<string, SuffixWorkbookFacts>(), mentExplanations: new Map<string, string>(), ousMeaningChoices: new Map<string, OusMeaningChoice>() };
   const [reviewed, words, metadata] = await Promise.all([
     loadReviewedMeaningBundles(db, ids),
     db.from("canonical_teaching_dictionary_words").select("id,display_word,age_band,frequency_band,complexity_band").in("id", ids),
@@ -365,5 +372,6 @@ export async function loadAbleIbleWorkbook(db: Db, ids: string[], skill?: string
   const mentChoices = skill === MENT_SKILL ? await loadMentLessonChoices(db, ids) : new Map();
   const mentExplanations = new Map<string, string>();
   for (const [wordId, choice] of mentChoices) if (choice.senseId) mentExplanations.set(`${wordId}:${choice.senseId}`, choice.explanation);
-  return { bundles, suffixFacts, mentExplanations };
+  const ousMeaningChoices = skill === OUS_SKILL ? await loadOusMeaningChoices(db, ids) : new Map<string, OusMeaningChoice>();
+  return { bundles, suffixFacts, mentExplanations, ousMeaningChoices };
 }

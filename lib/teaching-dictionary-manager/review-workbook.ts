@@ -1,3 +1,4 @@
+import { OUS_SKILL, OUS_MEANING_ACTIVITIES, OUS_MEANING_ACTIVITY_HELP, parseOusMeaningActivity, ousMeaningActivityLabel, ousMeaningChoiceKey, type OusMeaningChoice } from "./ous-meaning-activity";
 import { workbookSourceCache } from "./workbook-source-cache";
 import { SUPPORTING_SHEET, SUPPORTING_ROW_OFFSET, workbookRowLabel } from "./workbook-row-reference";
 import { MENT_SKILL, MENT_REVIEW_HELP, mentExplanation } from "./ment-lesson-facts";
@@ -47,10 +48,12 @@ const workbookPrefixParts = (row: Record<string, string>, allowed: readonly stri
 const latinGuidanceKeys = ["lesson_review_status", "spreadsheet_fixes", "lesson_development", "publication_requirements"];
 const partSummaryKey = "word_parts_summary";
 const workbookKeys = (skill: string) => isRootReviewWorkbook(skill) ? [...reviewKeys.slice(0,4), ...(isGreekRootReviewSkill(skill) ? [partSummaryKey] : []), "root_family_root", "root_family_origin", "root_family_meaning", ...latinGuidanceKeys, ...reviewKeys.slice(4), "written_syllable_breakdown"] : isSchwaWorkbookSkill(skill) ? [...reviewKeys.slice(0, 3), "written_syllable_breakdown", ...reviewKeys.slice(3), ...SCHWA_WORKBOOK_FIELDS, "activity_cut_source"] : isCompoundWorkbookSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, "component_to_whole_relationship"]
-  : isSuffixReviewSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, ...(skill === MENT_SKILL ? ["parts_meaning_explanation"] : [])]
+  : isSuffixReviewSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, ...(skill === MENT_SKILL ? ["parts_meaning_explanation"] : []), ...(skill === OUS_SKILL ? ["meaning_activity", "meaning_activity_revision"] : [])]
   : isPrefixWorkbookSkill(skill) ? [...reviewKeys.slice(0, 4), prefixMeaningKey, ...reviewKeys.slice(4).flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields] : reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]);
-const hidden = new Set(["canonical_word_id", "source_sense_reviewed_at", "sense_id", "pronunciation_id"]);
+const hidden = new Set(["meaning_activity_revision", "canonical_word_id", "source_sense_reviewed_at", "sense_id", "pronunciation_id"]);
 const label = (key: string) => ({
+  meaning_activity: "Meaning activity",
+  meaning_activity_revision: "Meaning activity revision (read only)",
   parts_meaning_explanation: "How the parts contribute to the meaning (optional)",
   word_parts_summary: "Word parts and meanings (read only)",
   lesson_review_status:"Review status (read only)", spreadsheet_fixes:"Fix in spreadsheet", lesson_development:"Needs lesson development", publication_requirements:"Other publishing requirements",
@@ -70,6 +73,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   wordPartPrefills?: ReadonlyMap<string, WorkbookPartPrefill>; rootFamilyOptions?: readonly string[];
   dictionaryDivisions?: ReadonlyMap<string, string>;
   mentExplanations?: ReadonlyMap<string, string>;
+  ousMeaningChoices?: ReadonlyMap<string, OusMeaningChoice>;
   schwaFacts?: ReadonlyMap<string, SchwaWorkbookFacts>; compoundFacts?: ReadonlyMap<string, CompoundWorkbookFacts>; suffixFacts?: ReadonlyMap<string, SuffixWorkbookFacts>; requestedSenses?: ReadonlyMap<string, string | null>;
   rootLessonReview?: ReadonlyMap<string, LatinRootWorkbookReview>;
   affixChoices?: {prefix:Record<string,string[]>;suffix:Record<string,string[]>};
@@ -101,6 +105,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     showErrorMessage: true, error: "Choose a value from the list.",
   });
   const commonDropdowns: Record<string, ExcelJS.DataValidation> = {
+    ...(input.skill === OUS_SKILL ? { meaning_activity: list(OUS_MEANING_ACTIVITIES) } : {}),
     use_in_lesson: list(["Review", "Yes", "No"], false),
     part_of_speech: list(["verb", "noun", "adjective", "adverb", "pronoun", "preposition", "conjunction", "determiner", "interjection", "numeral", "contraction", "root"]),
   };
@@ -190,7 +195,8 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     }
     const rootFacts=input.rootReviewFacts?.get(entry.canonical_word_id);
     const latinReview=(input.rootLessonReview?.get(entry.canonical_word_id)||input.rootLessonReview?.get(entry.display_word.toLowerCase()))||input.latinRootReview?.get(entry.canonical_word_id);
-    const row = sheet.addRow({ ...entry, parts_meaning_explanation: input.mentExplanations?.get(`${entry.canonical_word_id}:${entry.sense_id}`) ?? "", written_syllable_breakdown: input.dictionaryDivisions?.get(entry.canonical_word_id) ?? "", root_family_root:rootFacts?.root??"",root_family_origin:rootFacts?.origin??"",root_family_meaning:rootFacts?.meaning??"", ...input.schwaFacts?.get(entry.canonical_word_id), ...input.suffixFacts?.get(entry.canonical_word_id), component_to_whole_relationship: input.compoundFacts?.get(entry.canonical_word_id)?.componentToWholeRelationship ?? "", use_in_lesson: latinReview?.status === "Excluded" ? "No" : input.requestedSenses?.get(entry.canonical_word_id) === entry.sense_id ? "Yes" : "Review", needs_review: notes,
+    const ousChoice = input.ousMeaningChoices?.get(ousMeaningChoiceKey(entry.canonical_word_id, entry.sense_id));
+    const row = sheet.addRow({ ...entry, meaning_activity: ousMeaningActivityLabel(ousChoice?.activity), meaning_activity_revision: ousChoice?.revision ?? "", parts_meaning_explanation: input.mentExplanations?.get(`${entry.canonical_word_id}:${entry.sense_id}`) ?? "", written_syllable_breakdown: input.dictionaryDivisions?.get(entry.canonical_word_id) ?? "", root_family_root:rootFacts?.root??"",root_family_origin:rootFacts?.origin??"",root_family_meaning:rootFacts?.meaning??"", ...input.schwaFacts?.get(entry.canonical_word_id), ...input.suffixFacts?.get(entry.canonical_word_id), component_to_whole_relationship: input.compoundFacts?.get(entry.canonical_word_id)?.componentToWholeRelationship ?? "", use_in_lesson: latinReview?.status === "Excluded" ? "No" : input.requestedSenses?.get(entry.canonical_word_id) === entry.sense_id ? "Yes" : "Review", needs_review: notes,
       lesson_review_status:latinReview?.status??"", spreadsheet_fixes:latinReview?.spreadsheetFixes.join("\n")??"",
       lesson_development:latinReview?.lessonDevelopment.join("\n")??"", publication_requirements:latinReview?.publicationRequirements.join("\n")??"" });
     const guidanceLength=latinReview?Math.max(...[latinReview.spreadsheetFixes,latinReview.lessonDevelopment,latinReview.publicationRequirements].map(items=>items.join("\n").length)):notes.length;
@@ -302,6 +308,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Dictation", "Use the word once. Count from zero for the target position. In She is caring for a sick bird, caring is position 2."],
     ["Existing facts", "Confirm any facts copied from older Dictionary or lesson records. Keep the hidden IDs and source revision supplied in the workbook."],
   ]);
+  if (input.skill === OUS_SKILL) guide.addRow(["Meaning activity", OUS_MEANING_ACTIVITY_HELP]);
   if (!isSchwaWorkbookSkill(input.skill) && !isRootReviewWorkbook(input.skill) && !prefixWorkbook) guide.addRow(["Dictionary spoken syllable divisions", "Review the split as the word is spoken, for example bed·room. Use ordinary spelling and middle dots, not word parts or IPA. Separator hyphens are normalised on upload. Choosing Yes under Use in lesson approves the supplied divisions and updates the Teaching Dictionary. A blank preserves the existing divisions."]);
   if (prefixWorkbook) guide.addRows([
     ["Dictionary spoken syllable divisions", "Enter the spoken divisions using ordinary letters and middle dots, for example im·port. Separator hyphens are converted on upload. The divisions must rejoin to the spelling and match Spoken syllable count. Choosing Yes approves the supplied Dictionary divisions for reuse across lessons; a blank preserves the saved divisions."],
@@ -449,7 +456,7 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
     value === label("written_syllable_breakdown") || value === "Dictionary written syllable divisions")
     ? prefixKeys.filter(key => key !== "written_syllable_breakdown") : prefixKeys;
   // Existing -ment workbooks remain uploadable; absence preserves a saved explanation.
-  const currentKeys = compatibleKeys.filter(key => key !== "parts_meaning_explanation"
+  const currentKeys = compatibleKeys.filter(key => !["parts_meaning_explanation", "meaning_activity", "meaning_activity_revision"].includes(key)
     || (sheet?.getRow(headerRow).values as unknown[])?.includes(label(key)));
   const legacySchwa = isSchwaWorkbookSkill(skill) && sheet?.getCell(headerRow, currentKeys.length).value !== workbookLabel(skill, "activity_cut_source");
   const keys = legacySchwa ? currentKeys.filter(key => !(SCHWA_SYLLABLE_FIELDS as readonly string[]).includes(key)) : currentKeys;
@@ -485,6 +492,10 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
       }));
       if (!["", "Review", "Yes", "No"].includes(entry.use_in_lesson))
         throw new Error(`${workbookRowLabel(address)}: choose Review, Yes or No under Use in lesson.`);
+      if (!dictionaryOnly && skill === OUS_SKILL && entry.use_in_lesson === "Yes") {
+        try { parseOusMeaningActivity(entry.meaning_activity); }
+        catch (error) { throw new Error(`${workbookRowLabel(address)}: ${error instanceof Error ? error.message : "Choose a meaning activity."}`); }
+      }
       entry.workbook_row = String(address);
       entry.dictionary_only = dictionaryOnly ? "Yes" : "No";
       if (entry.display_word && !entry.canonical_word_id && !entry.source_sense_reviewed_at) {
@@ -655,5 +666,6 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     schwaFacts: new Map(requestedRows.map(row => [Number(row.workbook_row), Object.fromEntries([...SCHWA_WORKBOOK_FIELDS, ...SCHWA_SYLLABLE_FIELDS.filter(key => !legacySchwa || row[key] !== undefined)].map(key => [key, row[key] ?? ""])) as SchwaWorkbookFacts])), compoundFacts, prefixMeanings, suffixFacts: new Map(requestedRows.map(row => [Number(row.workbook_row),
     { age_band: row.age_band ?? "", frequency_band: row.frequency_band ?? "", complexity_band: row.complexity_band ?? "", has_schwa: row.has_schwa ?? "",
       ...(skill === MENT_SKILL && row.parts_meaning_explanation !== undefined
-        ? { parts_meaning_explanation: mentExplanation(row.parts_meaning_explanation) } : {}) } satisfies SuffixWorkbookFacts])), csv, rowNumbers: records.map(row => Number(row.workbook_row)), pendingFamilies };
+        ? { parts_meaning_explanation: mentExplanation(row.parts_meaning_explanation) } : {}),
+      ...(skill === OUS_SKILL && row.meaning_activity ? { meaning_activity: ousMeaningActivityLabel(parseOusMeaningActivity(row.meaning_activity)), meaning_activity_revision: row.meaning_activity_revision ?? "" } : {}) } satisfies SuffixWorkbookFacts])), csv, rowNumbers: records.map(row => Number(row.workbook_row)), pendingFamilies };
 }

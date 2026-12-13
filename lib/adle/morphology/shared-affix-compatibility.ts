@@ -308,7 +308,7 @@ export function normaliseDynamicAffixSelection(
       ...(word.baseStressPattern ? { baseStressPattern: word.baseStressPattern } : {}),
       semanticBaseKind: word.semanticBaseKind,
       ...(word.componentMeaningFallback ? { componentMeaningFallback: true } : {}),
-      ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}),
+      ...(word.meaningActivity ? { meaningActivity: word.meaningActivity } : {}), ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}),
       ...(word.targetSuffix ? {targetSuffix:word.targetSuffix,resolverMapped:word.resolverMapped} : {}),
       teachingSurfaceText: word.teachingBaseText,
       baseMeaning: word.baseMeaning,
@@ -482,7 +482,7 @@ export function adaptSharedAffixLessonToDynamicAffixV3(
           ...(word.baseStressPattern ? { baseStressPattern: word.baseStressPattern } : {}),
           semanticBaseKind: word.semanticBaseKind,
           ...(word.componentMeaningFallback ? { componentMeaningFallback: true } : {}),
-          ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}),
+          ...(word.meaningActivity ? { meaningActivity: word.meaningActivity } : {}), ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}),
           ...(word.targetSuffix ? {targetSuffix:word.targetSuffix} : {}),
           teachingBaseText: word.teachingSurfaceText,
           ...("curriculumVersion" in lesson.introduction && lesson.introduction.curriculumVersion ? { canonicalWordSum: word.morphology.parts.map(part => part.sourceText).join(" + ") + " → " + word.displayWord } : {}),
@@ -512,14 +512,14 @@ export function adaptSharedAffixLessonToDynamicAffixV3(
         discovery: lesson.words.map((word) => ({
           canonicalWordId: word.canonicalWordId,
           word: word.displayWord,
-          ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}),
+          ...(word.meaningActivity ? { meaningActivity: word.meaningActivity } : {}), ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}),
           baseWord: word.semanticBaseText,
           baseMeaning: word.baseMeaning,
           derivedMeaning: word.derivedMeaning,
           distractorMeaning: word.baseMeaning,
           affixLabel: word.affixLabel,
           ...(lesson.taxonomy.microSkillKey === "D4_MOR_SUFFIXES_ATION" && lesson.introduction.kind === "affix_v3" && lesson.introduction.discoveryMeaningFocus === "ation_canonical_suffix" ? { teachingMeaning: canonicalAtionActivityMeaning(word) ?? word.derivedMeaning } : lesson.taxonomy.microSkillKey === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && lesson.introduction.kind === "affix_v3" && lesson.introduction.discoveryMeaningFocus === "ous_canonical_suffix"
-            ? { teachingMeaning: canonicalOusActivityMeaning(word) ?? word.derivedMeaning }
+            ? { teachingMeaning: word.meaningActivity ? word.derivedMeaning : canonicalOusActivityMeaning(word) ?? word.derivedMeaning }
             : lesson.taxonomy.microSkillKey === "D4_MOR_SUFFIXES_LY_ALLY" && lesson.introduction.kind === "affix_v3" && lesson.introduction.discoveryMeaningFocus === "ly_canonical_suffix"
             ? { teachingMeaning: canonicalLyActivityMeaning(word) ?? word.derivedMeaning }
             : lesson.taxonomy.microSkillKey === "D4_MOR_SUFFIXES_ITY" && lesson.introduction.kind === "affix_v3" && lesson.introduction.discoveryMeaningFocus === "ity_canonical_suffix"

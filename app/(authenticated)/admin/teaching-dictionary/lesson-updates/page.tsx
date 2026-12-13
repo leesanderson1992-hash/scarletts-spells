@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { PublicationForm } from "./publication-form";
 import { suffixReviewFirstEnabled, suffixCurriculumRuntimeEnabled, SUFFIX_SKILL_SUCCESSORS } from "@/lib/adle/morphology/suffix-curriculum";
 import { AtionMeaningPicker } from "./ation-meaning-picker";
@@ -50,6 +51,8 @@ import { NEGATIVE_PREFIX_SKILL, prefixMeaningFromParts, prefixWorkbookChoice, pr
 import { loadPendingPrefixWorkbookQueue } from "@/lib/teaching-dictionary-manager/prefix-bulk-review";
 import { savePrefixWorkbookDetails } from "./prefix-actions";
 import { canonicalPrefixRevalidationEnabled } from "@/lib/teaching-dictionary-manager/lesson-revalidation-scope";
+import { OUS_SKILL } from "@/lib/teaching-dictionary-manager/ous-meaning-activity";
+import { OusMeaningReviewPanel } from "./ous-meaning-review-panel";
 import { MentExplanationPanel } from "./ment-explanation-panel";
 import { MENT_SKILL, MENT_REVIEW_HELP } from "@/lib/teaching-dictionary-manager/ment-lesson-facts";
 import { loadMentExplanationRows } from "@/lib/teaching-dictionary-manager/ment-lesson-choices";
@@ -92,6 +95,7 @@ export default async function LessonUpdates({ searchParams }: {
   const mentExplanationRows = selected === MENT_SKILL && suffix ? await loadMentExplanationRows(db,
     [...new Map([...suffix.current.map(row => ({ id: row.canonicalWordId, word: row.word })), ...suffix.rows]
       .map(row => [row.id, { id: row.id, word: row.word }])).values()]) : [];
+  const ousWords = selected === OUS_SKILL && suffix ? [...new Map([...suffix.current.map(row => ({ id: row.canonicalWordId, word: row.word })), ...suffix.rows].map(row => [row.id, { id: row.id, word: row.word }])).values()] : undefined;
   const prefixSkill = prefixWorkbookEnabled(selected) ? selected : null;
   const comparativeSkill = isComparativeReviewSkill(selected) ? selected : null;
   const comparative = comparativeSkill && view === "preview" ? await loadComparativeReview(db, comparativeSkill) : null;
@@ -418,6 +422,7 @@ export default async function LessonUpdates({ searchParams }: {
         <Link prefetch={false} className="font-semibold underline" href="/admin/adle-lesson-readiness?route=base_word_lab&skill=D4_MOR_BASE_WORDS_IDENTIFY_BASE">Open lesson readiness</Link>}
       <BaseWordPublishPanel rows={baseReady.map(({ id, word, choices }) => ({ id, word, choices }))} />
     </section>}
+    {selected === OUS_SKILL && <Suspense fallback={<p>Loading meaning activity choices…</p>}><OusMeaningReviewPanel words={ousWords} /></Suspense>}
     {mentExplanationRows.length > 0 && <>
       {params.ment_explanation_saved && <p role="status">Lesson explanation saved. Dictionary approvals are unchanged; Publish applies the update to new lessons.</p>}
       <MentExplanationPanel rows={mentExplanationRows} />

@@ -1675,6 +1675,7 @@ export function WordWorkspace(props: {
                       {published && !published.sourceCurrent && <p className="mt-1 text-amber-900">Approved dictionary facts changed; re-review this lesson content.</p>}
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
+                      {key === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && <a href="#td-ous-meaning-activity" className="underline">Choose Meaning change or Meaning Match</a>}
                       <label className="min-w-64 flex-1">Meaning taught in this lesson <FormatHint label="lesson meaning" format="Choose the reviewed Overview meaning that this micro-skill lesson teaches." example="live — performed in real time" />
                         <select className={input} value={payload.skillSenseIds?.[key] ?? ""}
                           onChange={event => change({ skillSenseIds: { ...payload.skillSenseIds, [key]: event.target.value } })}>

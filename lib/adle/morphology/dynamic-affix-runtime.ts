@@ -117,7 +117,7 @@ function compileDynamicAffixRuntime(payload: unknown): MorphologyLessonPayloadV1
         : snapshot.microSkillId === "D4_MOR_SUFFIXES_ATION" && snapshot.activities.introduction.discoveryMeaningFocus === "ation_canonical_suffix"
         ? { meaningSource: "canonical_suffix" as const, teachingMeaning: card.teachingMeaning ?? canonicalAtionActivityMeaning(words.find(word => word.canonicalWordId === card.canonicalWordId)) ?? card.derivedMeaning }
         : snapshot.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && snapshot.activities.introduction.discoveryMeaningFocus === "ous_canonical_suffix"
-        ? { meaningSource: "canonical_suffix" as const, teachingMeaning: card.teachingMeaning ?? canonicalOusActivityMeaning(words.find(word => word.canonicalWordId === card.canonicalWordId)) ?? card.derivedMeaning }
+        ? { meaningSource: "canonical_suffix" as const, teachingMeaning: card.meaningActivity ? card.derivedMeaning : card.teachingMeaning ?? canonicalOusActivityMeaning(words.find(word => word.canonicalWordId === card.canonicalWordId)) ?? card.derivedMeaning }
         : snapshot.microSkillId === "D4_MOR_SUFFIXES_LY_ALLY" && snapshot.activities.introduction.discoveryMeaningFocus === "ly_canonical_suffix"
         ? { meaningSource: "canonical_suffix" as const, teachingMeaning: card.teachingMeaning ?? canonicalLyActivityMeaning(words.find(word => word.canonicalWordId === card.canonicalWordId)) ?? card.derivedMeaning }
         : snapshot.microSkillId === "D4_MOR_SUFFIXES_ITY" && snapshot.activities.introduction.discoveryMeaningFocus === "ity_canonical_suffix"

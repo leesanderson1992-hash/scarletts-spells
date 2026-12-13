@@ -1,3 +1,5 @@
+import { OUS_SKILL, parseOusMeaningActivity } from "./ous-meaning-activity";
+import { saveOusMeaningChoice } from "./ous-meaning-choices";
 import { supportingWorkbookAuthority, assertSupportingPartsPreserved } from "./supporting-workbook-authority";
 import { SUPPORTING_ROW_OFFSET, workbookRowLabel } from "./workbook-row-reference";
 import "server-only";
@@ -761,6 +763,19 @@ export async function importReviewedMultiSenseAsActor(
             routeId: routeForSkill(skillKey)?.routeId,
           };
           lessons.push(lesson);
+          // Save this decision before family checks. A blocked word can resume
+          // without re-uploading or approving shared facts again.
+          if (workbook && skillKey === OUS_SKILL) {
+            const facts = suffixFacts.get(rows[index]);
+            if (parseOusMeaningActivity(facts?.meaning_activity)) try {
+              await saveOusMeaningChoice(db, actor.id, { wordId, senseId: analysis.senseId,
+                activity: facts!.meaning_activity, expectedRevision: facts!.meaning_activity_revision });
+            } catch (error) {
+              const reason = error instanceof Error ? error.message : "Resolve the meaning activity in Bulk review.";
+              lesson.release = reason; issues.push({ word, wordId, rows: [rows[index]], reason });
+              continue;
+            }
+          }
           if (
             !isSchwaWorkbookSkill(skillKey) &&
             waiting.some((task) => task.senseId === analysis.senseId)

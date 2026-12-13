@@ -9,7 +9,7 @@ Module._load=function(name,...args){
  if(name==='next/cache')return{unstable_cache:f=>f,cacheTag(){},cacheLife(){}};
  if(name==='@/lib/teaching-dictionary-manager/workbook-affix-choices')return{loadWorkbookAffixChoices:async()=>{catalogueReads++;return{prefix:{},suffix:{ation:choices,ion:choices}};}};
  if(name==='@/lib/teaching-dictionary-manager/lesson-review-requests')return{loadLessonReviewRequests:async()=>new Map()};
- if(name==='@/lib/teaching-dictionary-manager/able-ible-review')return{loadAbleIbleReview:async()=>({rows:[],current:[]}),loadAbleIbleWorkbook:async()=>({bundles:[],families:new Map(),suffixFacts:new Map()})};
+ if(name==='@/lib/teaching-dictionary-manager/able-ible-review')return{loadAbleIbleReview:async()=>({rows:[],current:[],lesson:{words:[]}}),loadAbleIbleWorkbook:async()=>({bundles:[],families:new Map(),suffixFacts:new Map()})};
  if(name==='@/lib/teaching-dictionary-manager/active-workbook-review')return{includeActiveWorkbookReview:async()=>[]};
  if(name==='@/lib/teaching-dictionary-manager/multi-sense-export')return{prefillReviewWorkbookMeanings:async(_db,bundles)=>bundles};
  if(name==='@/lib/teaching-dictionary-manager/review-workbook-facts')return{prefillReviewWorkbookFacts:async(_db,bundles)=>({bundles,families:new Map()})};

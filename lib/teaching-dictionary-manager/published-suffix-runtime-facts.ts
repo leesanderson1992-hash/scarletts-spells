@@ -79,6 +79,8 @@ export function projectPublishedSuffixFacts(payload: WordDraftPayload, skill: st
       baseStressPattern, derivedMeaning: sense.definition, parts: parts.map(p => ({ role: p.kind, sourceText: p.sourceText, gloss: p.gloss })) })) return null;
   // Rebuild the route's duplicated fields for validation, never for authority.
   const canonicalRoute = { ...route, wordMeaning: sense.definition, wordSum: morphology.wordSum, content: { ...route.content,
+    ...(typeof route.content.meaningActivity === "string" ? { meaningActivity: route.content.meaningActivity } : {}),
+    ...(typeof route.content.meaningActivitySenseId === "string" ? { meaningActivitySenseId: route.content.meaningActivitySenseId } : {}),
     partsMeaningPresentation: route.content.partsMeaningPresentation, partsMeaningExplanation: route.content.partsMeaningExplanation,
     meaningBinKey: route.content.meaningBinKey, semanticBaseText: sourceBase?.text ?? base.sourceText, semanticBaseKind: sourceBase ? "base" : base.kind, baseMeaning: sourceBase?.meaning ?? base.gloss,
     ...(pattern?.targetSuffix ? { targetSuffix: pattern.targetSuffix } : {}),

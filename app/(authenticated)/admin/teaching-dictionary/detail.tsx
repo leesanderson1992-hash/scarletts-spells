@@ -29,6 +29,8 @@ import { canUpdateIngLesson } from "@/lib/teaching-dictionary-manager/ing-stagin
 import { CATALOGUE_PATH, catalogueHref, readCatalogueQuery, withCatalogueOrigin, type CatalogueQuery } from
   "@/lib/teaching-dictionary-manager/catalogue-navigation";
 import { resolveAdleRouteActivationEnvironment } from "@/lib/adle/route-activation-environment";
+import { OUS_SKILL } from "@/lib/teaching-dictionary-manager/ous-meaning-activity";
+import { OusWordMeaningPanel } from "./ous-word-meaning-panel";
 import { WordWorkspace } from "./word-workspace";
 import { DraftHistory } from "./draft-history";
 import { BritishRecordingPanel } from "./british-recording-panel";
@@ -707,6 +709,9 @@ export async function TeachingDictionaryDetail({
           </div>
         }
       />
+      {wordId && word && (initial.skillKeys.includes(OUS_SKILL) || savedRequests.some(row => row.micro_skill_key === OUS_SKILL)) && <Suspense fallback={<p>Loading meaning activity choices…</p>}>
+        <OusWordMeaningPanel id={wordId} word={word.display_word} />
+      </Suspense>}
       {wordId && word && <Suspense fallback={<p className="text-sm text-[color:var(--mid)]">Checking open spelling cases…</p>}>
         <SpellingCasesForWord wordId={wordId} normalisedWord={word.normalised_word} skills={skillResult.data ?? []} />
       </Suspense>}

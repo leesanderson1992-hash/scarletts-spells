@@ -672,6 +672,9 @@ async function loadDynamicSuffixProfilesCore(
         canonicalWordId,
         displayWord,
         audioText,
+        ...(profileKey === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && frozen && frozen.route.content.meaningActivitySenseId === frozen.payload.skillSenseIds?.[profileKey]
+          && (frozen.route.content.meaningActivity === "meaning_change" || frozen.route.content.meaningActivity === "meaning_match")
+          ? { meaningActivity: frozen.route.content.meaningActivity } : {}),
         semanticBaseText: semanticBaseText!,
         ...(dictionary && "baseStressPattern" in dictionary && typeof dictionary.baseStressPattern === "string" ? { baseStressPattern: dictionary.baseStressPattern } : {}),
         semanticBaseKind: semanticBaseKind as "base" | "root",

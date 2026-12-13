@@ -14,6 +14,8 @@ export interface MorphologyLessonResumeState {
   introIndex: number;
   discoverIndex: number;
   discoverAddedPrefix: boolean;
+  discoveryMeaningConnected?: string[];
+  discoveryMeaningMisses?: Record<string, number>;
   splitMisses: number;
   splitCorrect: boolean;
   splitIndex: number;
@@ -62,6 +64,8 @@ export function normaliseMorphologyLessonResume(
   if (value.splitIndex !== undefined && (!Number.isInteger(value.splitIndex) || Number(value.splitIndex) < 0 || Number(value.splitIndex) > maxSplitIndex)) return null;
   if (value.buildIndex !== undefined && (!Number.isInteger(value.buildIndex) || Number(value.buildIndex) < 0 || Number(value.buildIndex) > maxBuildIndex)) return null;
   const wordIds = new Set(canonicalWordIds);
+  if (value.discoveryMeaningConnected !== undefined && (!Array.isArray(value.discoveryMeaningConnected) || value.discoveryMeaningConnected.some(id => typeof id !== "string" || !wordIds.has(id)))) return null;
+  if (value.discoveryMeaningMisses !== undefined && (!isRecord(value.discoveryMeaningMisses) || Object.entries(value.discoveryMeaningMisses).some(([id, count]) => !wordIds.has(id) || !Number.isInteger(count) || Number(count) < 0))) return null;
   if (Object.keys(value.controlledAttempts).some((id) => !wordIds.has(id)) || Object.keys(value.controlledChecked).some((id) => !wordIds.has(id)) || Object.keys(value.sentenceAttempts).some((id) => !wordIds.has(id))) return null;
   const bindingSet = new Set(validGuidedBindings);
   if (value.guidedBindings.some((binding) => !bindingSet.has(binding))) return null;
@@ -70,6 +74,8 @@ export function normaliseMorphologyLessonResume(
     introIndex: Number(value.introIndex),
     discoverIndex: Number(value.discoverIndex),
     discoverAddedPrefix: value.discoverAddedPrefix,
+    ...(Array.isArray(value.discoveryMeaningConnected) ? { discoveryMeaningConnected: [...new Set(value.discoveryMeaningConnected as string[])] } : {}),
+    ...(isRecord(value.discoveryMeaningMisses) ? { discoveryMeaningMisses: value.discoveryMeaningMisses as Record<string, number> } : {}),
     splitMisses: Number(value.splitMisses),
     splitCorrect: value.splitCorrect,
     splitIndex: value.splitIndex === undefined ? 0 : Number(value.splitIndex),

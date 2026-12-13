@@ -99,7 +99,7 @@ export async function GET(request: Request) {
     const bundles = await prefillReviewWorkbookMeanings(db, data.bundles, notes);
     const facts = await prefillReviewWorkbookFacts(db, bundles, skill);
     const bytes = await buildReviewWorkbook({ skill, title: suffixReviewTitle(skill), ...facts,
-      suffixFacts: data.suffixFacts, mentExplanations: data.mentExplanations, notes, requestedSenses,
+      suffixFacts: data.suffixFacts, mentExplanations: data.mentExplanations, ousMeaningChoices: data.ousMeaningChoices, notes, requestedSenses,
       affixChoices: await loadWorkbookAffixChoices(db) });
     return downloadWorkbook(bytes, `teaching-dictionary-review-${skill}-${batch}.xlsx`);
   }

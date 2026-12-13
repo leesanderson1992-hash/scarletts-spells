@@ -1,0 +1,23 @@
+# OUS meaning activity decisions — 13 December 2026
+
+Scope: D4_MOR_SUFFIXES_OUS_IOUS_EOUS only. This is a code change; it does not approve proposed roots, change assignments, publish owner words or activate the revised lesson.
+
+## Admin workflow
+
+Native blank, review and full-pool workbooks include a Meaning activity dropdown: Meaning change / Meaning Match. The hidden Meaning activity revision protects a newer decision from an old workbook. Legacy workbooks and the owner's current 70-column Google export remain accepted. A blank retains an existing choice; a missing choice can be resolved after upload.
+
+The importer saves the choice per word and sense before family readiness checks. Partial family reviews retain their suffix context. Bulk review shows the same editable control after upload (Workbook / Families / Preview views); the individual Dictionary word page provides the same control under Meaning activity, linked from Micro-skills. Shared definitions, parts, pronunciations and approvals are not rewritten by this control. De-assignment is still governed by the assigner.
+
+The service-only choice table is editable authoring state. Staging a ready word freezes meaningActivity and meaningActivitySenseId into its lesson route. Unchanged choices preserve Active status; changed choices require a new publication. Learner readers consume the frozen route, never the editable choice table.
+
+## ADLE
+
+New snapshots reuse MeaningConnectionActivity for selected Meaning Match words. One matching board covers those words, using their canonical whole-word definitions; remaining Meaning change cards keep their individual turns. Connection progress and misses participate in existing lesson resume state. Old snapshots without the optional choice retain their existing rendering. Build, Cleaver, assignment bindings and the named Finish action are unchanged.
+
+## Validation and release boundary
+
+Focused native workbook, save-action, SQL migration/optimistic concurrency, both compiler paths, server-rendered controls and resume regressions are in scripts/ous-meaning-*. Production and the owner's Google facts have not been mutated by this implementation. Local SQL proof uses PGlite; it is not a staging learner Finish proof or a browser interaction proof.
+
+Before deployment: apply and verify 20261213120000_ous_meaning_activity.sql in staging, complete authenticated Preview checks and the guarded disposable importer/Publish/Finish/retry proof, then prepare the exact-SHA Production candidate under AGENTS.md. OUS must remain inactive. Root/whole-word eligibility work and approval of the owner's proposed supporting entries remain separate outstanding work; this dropdown does not resolve those facts automatically.
+
+Validation completed: twelve focused/shared regressions passed, the owner’s native Google XLSX parses as 38 saved bundles with 15 family tasks, tsc --noEmit passed, and lint/diff whitespace checks passed. Controls were server-rendered; no browser interaction, audible playback, staging Finish or Production proof is claimed.

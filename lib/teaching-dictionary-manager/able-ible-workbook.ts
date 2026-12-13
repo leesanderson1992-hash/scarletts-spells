@@ -12,6 +12,9 @@ export type SuffixWorkbookFacts = {
   has_schwa: string;
   /** Optional -ment teaching decision, separate from approved word facts. */
   parts_meaning_explanation?: string;
+  /** Lesson-only choice; never changes shared parts or meanings. */
+  meaning_activity?: string;
+  meaning_activity_revision?: string;
   /** Explicit lesson-only selection from an already approved complete verb. */
   immediate_base_word_id?: string;
   immediate_base_sense_id?: string;

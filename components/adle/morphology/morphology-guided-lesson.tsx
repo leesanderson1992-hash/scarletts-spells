@@ -1,5 +1,7 @@
 "use client";
 
+import { MeaningConnectionActivity } from "./meaning-connection-activity";
+import { nextDiscoveryIndex, discoveryMeaningMatchTargets } from "@/lib/adle/morphology/discovery-meaning-match";
 import { suffixTargetParts } from "@/lib/adle/morphology/suffix-target";
 
 import { LessonGuideFeedback } from "./lesson-guide-feedback";
@@ -255,10 +257,15 @@ export function MorphologyGuidedLesson(props: {
           index: state.discoverIndex,
           muted: state.muted,
           addedPrefix: state.discoverAddedPrefix,
+          meaningConnected: state.discoveryMeaningConnected,
+          meaningMisses: state.discoveryMeaningMisses,
+          onMeaningProgress: (progress: { connected: string[]; misses: Record<string, number> }) => update({ discoveryMeaningConnected: progress.connected, discoveryMeaningMisses: progress.misses }),
           onAddPrefix: () => update({ discoverAddedPrefix: true }),
-          onNext: () => state.discoverIndex < (props.payload.activities.find((candidate) => candidate.type === "discovery")?.discoveryCards?.length ?? 1) - 1
-            ? update({ discoverIndex: state.discoverIndex + 1, discoverAddedPrefix: false, helpLevel: 0 })
-            : (update({ discoverAddedPrefix: false, helpLevel: 0 }), complete()),
+          onNext: () => {
+            const next = nextDiscoveryIndex(props.payload.activities.find(candidate => candidate.type === "discovery")?.discoveryCards ?? [], state.discoverIndex);
+            if (next !== null) update({ discoverIndex: next, discoverAddedPrefix: false, helpLevel: 0 });
+            else { update({ discoverAddedPrefix: false, helpLevel: 0 }); complete(); }
+          },
         }),
       }),
     },
@@ -431,6 +438,9 @@ export function Discovery(props: {
   muted: boolean;
   addedPrefix: boolean;
   onAddPrefix: () => void;
+  meaningConnected?: readonly string[];
+  meaningMisses?: Readonly<Record<string, number>>;
+  onMeaningProgress?: (progress: { connected: string[]; misses: Record<string, number> }) => void;
   onNext: () => void;
 }) {
   const activity = props.payload.activities.find(
@@ -464,6 +474,10 @@ export function Discovery(props: {
     { key: expectedMeaning, text: changedMeaning, derived: true },
     { key: framed ? `${card.word}:base` : card.distractorMeaning, text: framed ? gloss : card.distractorMeaning, derived: false },
   ];
+  if (card.meaningActivity === "meaning_match") return <MeaningConnectionActivity
+    title="Match each word to its meaning" targets={discoveryMeaningMatchTargets(props.payload)} muted={props.muted}
+    initialConnected={props.meaningConnected} initialMisses={props.meaningMisses} onProgress={props.onMeaningProgress}
+    onComplete={progress => { props.onMeaningProgress?.(progress); props.onNext(); }} />;
   if (props.index % 2 !== 0) meaningChoices.reverse();
   return (
     <div className="grid gap-5 text-center">
