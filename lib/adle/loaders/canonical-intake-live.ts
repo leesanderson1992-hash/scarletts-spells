@@ -214,8 +214,7 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
     return { ...specialist, selectorProfiles: [], baseWordClosureWords };
   }
   const requested = requestedSkillKeys.length ? new Set(requestedSkillKeys.map(suffixRuntimeSkillForNewWork)) : null;
-  const needsRoute = (routeId: string) => !requested || [...requested].some(skill => resolveCanonicalIntakeRoute(skill, null).routeId === routeId);
-  const compoundFactsPromise = needsRoute(COMPOUND_WORD_ROUTE_ID) ? loadReleasedCompoundWordIntakeFacts(client)
+  const compoundFactsPromise = (!requested || COMPOUND_WORD_ROUTE.supportedMicroSkillKeys.some(skill => requested.has(skill))) ? loadReleasedCompoundWordIntakeFacts(client)
     : Promise.resolve({ enabledSkills: [], readyPairs: [], routeReadiness: [] });
   const specialistFactsPromise = loadSpecialistReleaseIntakeFacts({ client, childId,
     environmentKey: activationEnvironment ?? "local", targets: activationEnvironment ? targets : [] });
@@ -372,7 +371,7 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
     }
   }
 
-  if (isBaseWordFamilyPilotEnabledForChild(childId) && (!requested || [...requested].some(skill => isBaseWordIntakeSkill(skill, null)))) {
+  if (isBaseWordFamilyPilotEnabledForChild(childId) && (!requested || BASE_WORD_ROUTE.supportedMicroSkillKeys.some(skill => requested.has(skill)))) {
     if (!activationEnvironment) {
       const compoundFacts = await compoundFactsPromise;
       for (const skill of compoundFacts.enabledSkills) enabled.add(skill);
