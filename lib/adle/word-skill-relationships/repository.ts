@@ -379,12 +379,13 @@ async function loadCanonicalWordSkillRelationshipAuthorityUnmeasured(params: {
   }
   const specialistFacts = adaptSpecialistMemberships([...profileRows, ...baseRows, ...compoundRows, ...inflectionRows]);
   const explicitFacts = adaptExplicitReviewedAssociations(explicitAssociations ?? []);
-  const ignored = new Set((params.ignorePairDecisionsFor ?? []).map((pair) => `${pair.canonicalWordId}\u0000${pair.microSkillKey}`));
+  // An explicit restoration targets the canonical pair, including its retired predecessor veto.
+  const ignored = new Set((params.ignorePairDecisionsFor ?? []).map((pair) => `${pair.canonicalWordId}\u0000${suffixSkillForNewWork(pair.microSkillKey)}`));
   const pinSkills = suffixReviewFirstEnabled() && params.suffixProjection !== "authoring"
     ? LEGACY_SUFFIX_PROFILE_KEYS.filter(key => !suffixCurriculumRuntimeEnabled(suffixSkillForNewWork(key)) && (!skill || skill === key)) : [];
   const pinFacts = await loadLegacySuffixPinnedAuthority(client, params.environmentKey, pinSkills, scopedIds);
   const ordinaryFacts = [...resolverFacts, ...specialistFacts, ...genericFacts, ...explicitFacts, ...pinFacts];
-  const ordinaryDecisions = pairDecisions.filter((row) => !ignored.has(`${row.canonical_word_id}\u0000${row.micro_skill_key}`))
+  const ordinaryDecisions = pairDecisions.filter((row) => !ignored.has(`${row.canonical_word_id}\u0000${suffixSkillForNewWork(row.micro_skill_key)}`))
     .map((row) => ({ id: row.id, canonicalWordId: row.canonical_word_id,
       microSkillKey: row.micro_skill_key, sequenceNumber: row.sequence_number, action: row.action as "deassign" | "restore" }));
   const baseInputs = process.env.ADLE_BASE_WORD_MERGE_ENABLED === "true"

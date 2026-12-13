@@ -107,6 +107,32 @@ async function main() {
   assert.equal(full.relationships.filter((row) => row.canonicalWordId === "word-a").length, 1, "reviewed and resolver evidence admitted");
   assert.equal(full.relationships.filter((row) => row.canonicalWordId === "word-b").length, 0, "deassignment and withdrawal respected");
   assert.equal(full.relationships.filter((row) => row.canonicalWordId.startsWith("word-dup")).length, 0, "unstable spelling identity blocked");
-  console.log("ADLE word-scoped governed read regression passed.");
+  const priorCurriculum = process.env.ADLE_SUFFIX_CURRICULUM_V2;
+  process.env.ADLE_SUFFIX_CURRICULUM_V2 = 'enabled';
+  tables.teaching_dictionary_pair_latest_decisions.push({ id:'other-skill-veto', canonical_word_id:'word-a', micro_skill_key:'SKILL', action:'deassign', sequence_number:1, environment_key:'staging' });
+  try {
+    for (const [oldSkill, currentSkill] of Object.entries({ D4_MOR_SUFFIXES_LY: 'D4_MOR_SUFFIXES_LY_ALLY', D4_MOR_SUFFIXES_OUS: 'D4_MOR_SUFFIXES_OUS_IOUS_EOUS', D4_MOR_SUFFIXES_TION: 'D4_MOR_SUFFIXES_ION_NOUNS', D4_MOR_SUFFIXES_SION: 'D4_MOR_SUFFIXES_ION_NOUNS' })) {
+      tables.micro_skill_catalog.push({ micro_skill_key: oldSkill, is_active: true }, { micro_skill_key: currentSkill, is_active: true });
+      for (const word of ['word-a','word-b']) {
+        tables.canonical_teaching_dictionary_word_support.push({ id: 'restore-support-'+word, import_batch_id:'batch', canonical_word_id:word, micro_skill_key:currentSkill, support_role:'support_example', row_status:'active', review_status:'approved_for_first_exposure', source_row_hash:'restore-hash' });
+        tables.teaching_dictionary_pair_latest_decisions.push({ id:'restore-veto-'+word, canonical_word_id:word, micro_skill_key:oldSkill, action:'deassign', sequence_number:1, environment_key:'staging' });
+      }
+      const scope = { client, environmentKey:'staging' as const, suffixProjection:'authoring' as const, canonicalWordIds:['word-a','word-b'], explicitReviewedAssociations:[] };
+      const blocked = await loadCanonicalWordSkillRelationshipAuthority(scope);
+      assert(!blocked.relationships.some(r=>r.microSkillKey===currentSkill), 'Historical withdrawals must still apply without an explicit restoration');
+      for (const requested of [oldSkill,currentSkill]) {
+        const restored = await loadCanonicalWordSkillRelationshipAuthority({ ...scope, ignorePairDecisionsFor:[{canonicalWordId:'word-a',microSkillKey:requested}] });
+        assert(restored.relationships.some(r=>r.canonicalWordId==='word-a'&&r.microSkillKey===currentSkill), 'Restoration preview must recognise the old/new identity for '+oldSkill);
+        assert(!restored.relationships.some(r=>r.canonicalWordId==='word-b'&&r.microSkillKey===currentSkill), 'Another word exclusion must remain enforced');
+        assert(!restored.relationships.some(r=>r.canonicalWordId==='word-a'&&r.microSkillKey==='SKILL'), 'Restoring a suffix must retain the same word withdrawal from another lesson');
+      }
+      tables.micro_skill_catalog = tables.micro_skill_catalog.filter(r=>![oldSkill,currentSkill].includes(r.micro_skill_key));
+      tables.canonical_teaching_dictionary_word_support = tables.canonical_teaching_dictionary_word_support.filter(r=>!r.id.startsWith('restore-support-'));
+      tables.teaching_dictionary_pair_latest_decisions = tables.teaching_dictionary_pair_latest_decisions.filter(r=>!r.id.startsWith('restore-veto-'));
+    }
+  } finally {
+    if (priorCurriculum === undefined) delete process.env.ADLE_SUFFIX_CURRICULUM_V2; else process.env.ADLE_SUFFIX_CURRICULUM_V2 = priorCurriculum;
+  }
+  console.log('ADLE word-scoped governed read and all four suffix restoration aliases passed.');
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; });
