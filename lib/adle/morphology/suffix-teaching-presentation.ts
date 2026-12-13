@@ -63,7 +63,7 @@ export function suffixTeachingPresentation(skill: string, teaching: ResolvedMorp
         sections: page.sections?.map(section => !section.heading && section.paragraphs[0] === "Ready for your challenges?"
           ? { ...section, heading: section.paragraphs[0], paragraphs: section.paragraphs.slice(1) } : section) } : page),
       meetWords: { words: teaching.meetWords.words.map(entry => { const word = words.find(word => word.canonicalWordId === entry.id);
-        return word?.semanticBaseText ? { ...entry, wordParts: [word.semanticBaseText, "ion"] } : entry; }) } };
+        return word ? { ...entry, wordParts: frozenWordPartTexts(word) } : entry; }) } };
   }
   const agentRuleCount = existingRules?.sections?.filter(section => section.heading?.startsWith("Rule ")).length ?? 0;
   if (skill === "D4_MOR_SUFFIXES_AGENT_ER_OR_AR" && discovery.examples.length === 4
