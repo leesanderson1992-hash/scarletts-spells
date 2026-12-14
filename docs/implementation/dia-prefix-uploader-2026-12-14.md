@@ -351,3 +351,49 @@ Verify existing and new entries, resolver continuity and exclusions, then
 generate the actual lesson and complete Finish/reload/retry proof on an
 exact-SHA Preview. Prepare the tested release for separate Production and
 activation authority. Keep the lesson inactive throughout preparation.
+
+## Inactive staging publication and native lesson preparation
+
+The owner authorised proceeding with the next staging/release-preparation step.
+The native Google workbook retains Review for all 13 inclusion choices. The
+four health-row status notes record the approved classroom lesson, and diabetic's
+child explanation now includes its own historical diabetes story. Existing
+Dictionary definition/pronunciation fields and teacher origin notes are retained.
+The native Sheet cell/validation readback passed; no visual Sheet review is claimed.
+
+The importer accepts the explanation/review columns present in that workbook
+and older Supporting bases layouts. A populated child explanation supplies the
+lesson connection, with the original origin note as a fallback. Typed dia +
+rrhoea stays prefix + suffix without inventing a root or a family dependency.
+Other prefix eligibility rules remain unchanged. Candidate preflight can use its
+explicit reviewed explanation; issued lessons use frozen published facts.
+
+Approved dia teaching screens now live in the shared morphology library and
+are used by both native and local lessons. Native snapshots retain BUILD first,
+all four BUILD words and 19 activity items. Other specialist counts/order remain
+unchanged, and count 19 is admitted only for dia.
+
+Five new guarded migrations enable only staging publication while the profile
+remains disabled, preserve per-word audits and compiler witnesses during initial
+profile bootstrap, and register dia's 19-item snapshot/current-pair persistence.
+Publication is denied for dia in Production by both application and database
+job guards. Function changes retain ownership, leases, advisory pair locks and
+deliberate deassignment vetoes. Applied only to disposable staging project
+qkpjbajicacbrphthibk; no Production migrations or activation.
+
+`scripts/prove-dia-prefix-staging.cjs` runs the real importer, smaller batches,
+family approval/resume, shared publisher, immutable runtime reader, assignment
+writer and authenticated Finish/retry/reload against synthetic staging records.
+It requires DIA_STAGING_ENV_FILE and DIA_STAGING_WORKBOOK, defaults to rollback,
+and verifies the exact disposable staging URL/database identity. An explicit
+--commit-disposable-fixture mode retains a fresh unfinished synthetic assignment
+for browser proof, writing its private manifest under DIA_STAGING_OUTPUT
+(default .tmp/dia-staging). It never enables the dia profile. Credentials and
+fixture manifests must remain ignored. Server-framework wrappers are stubbed in
+this CLI harness; its success is not browser interaction or audible playback.
+
+Initial native backend proof passed: four published words, profile disabled,
+19 persisted attempts, authenticated Finish, completed reload, duplicate-free
+retry and unchanged issued snapshot, then rolled back. Full typecheck, focused
+workbook/Forge and existing specialist snapshot regressions pass. Reconciliation
+and repeat-assignment regressions preserve Active words and deassignments.

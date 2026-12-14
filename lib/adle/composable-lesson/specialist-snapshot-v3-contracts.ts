@@ -146,7 +146,7 @@ export type CompiledDynamicPrefixSpecialistSnapshotV3 = Omit<CompiledDynamicAffi
   recipe: { recipeKey: "dynamic_prefix_word_lab"; recipeVersion: "v2" };
   payload: { kind: "dynamic_prefix_lesson_v2"; version: 2; resolvedLesson: ResolvedDynamicPrefixLessonV2 };
   runtime: { adapterKey: "dynamic_prefix_v2"; rendererKey: "morphology_guided" };
-  assignment: { generationSource: "adle_composer_v1"; itemCount: 16 | 18 | 20 };
+  assignment: { generationSource: "adle_composer_v1"; itemCount: 16 | 18 | 19 | 20 };
 };
 
 export type CompiledBaseWordSpecialistSnapshotV3 = Omit<CompiledDynamicAffixSpecialistSnapshotV3,

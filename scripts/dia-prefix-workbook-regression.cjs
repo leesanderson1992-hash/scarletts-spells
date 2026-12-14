@@ -23,6 +23,8 @@ const bundle = (word, parts, definition = 'Synthetic review definition') => ({ w
   assert.equal(main.getCell(4, col('Prefix meaning group')).dataValidation.formulae[0], '"Through or across,Apart,Between"');
   for (const r of [4, 5]) { main.getCell(r, col('Use in lesson')).value = 'Yes'; main.getCell(r, col('Prefix meaning group')).value = 'Through or across'; }
   main.getCell(5, col('Origin and meaning connection')).value = 'The historical name includes a passing-through connection.';
+  main.getCell(4, col('Draft explanation: how the parts connect to the meaning')).value = 'Dia means across and meter means measure. Together, measure across.';
+  main.getCell(4, col('Explanation review')).value = 'Approved classroom wording.';
   const root = support.getRow(4); root.values = main.getRow(4).values;
   for (let c = 1; c <= heads.length; c++) root.getCell(c).value = null;
   for (const [key, value] of Object.entries({ Word: 'meter', Meaning: 'measure', 'Part of speech': 'root', 'Use in lesson': 'No', 'Sense id': 'measure-root',
@@ -32,6 +34,9 @@ const bundle = (word, parts, definition = 'Synthetic review definition') => ({ w
   assert.equal(parsed.reviewSummary.selectedMeanings, 2); assert.equal(parsed.reviewSummary.supportingWords, 1);
   assert.equal(parsed.prefixMeanings.get(5), 'through_across');
   assert(parsed.prefixOrigins.get(5).includes('passing-through'));
+  assert.equal(parsed.prefixOrigins.get(4), 'Dia means across and meter means measure. Together, measure across.');
+  for (const heading of ['Explanation review', 'Draft explanation: how the parts connect to the meaning']) support.spliceColumns(col(heading), 1);
+  assert.equal((await parse()).reviewSummary.supportingWords, 1, 'Supporting entries may retain their older headings');
   assert.deepEqual(facts.find(b => b.displayWord === 'diabetes').analyses[0].parts, input[1].analyses[0].parts);
   assert.equal(facts.find(b => b.displayWord === 'meter').analyses[0].requestedSkillKeys.length, 0);
   assert(parsed.pendingFamilies.some(task => task.word === 'diameter' && task.baseKind === 'bound_root'));
@@ -44,9 +49,19 @@ const bundle = (word, parts, definition = 'Synthetic review definition') => ({ w
   const existing = structuredClone(input[0]); const incoming = structuredClone(existing);
   incoming.senseSet.senses[0].definition = 'An unwanted replacement';
   assert.deepEqual(supportingWorkbookAuthority(incoming, existing).bundle.senseSet, existing.senseSet);
-  const scope = { skill, actor: 'fixture', environment: 'staging' }; const noWrites = { from() { throw new Error('Unexpected database write'); } };
+  const suffixOnly = bundle('diarrhoea', [part('prefix', 'prefix', 'dia', 'through or across', 0), part('suffix', 'suffix', 'rrhoea', 'flow', 3)]);
+  const suffixBook = new Excel.Workbook(); await suffixBook.xlsx.load(await buildReviewWorkbook({ skill, title: 'Suffix-only remainder', bundles: [suffixOnly], notes: new Map(), families: new Map() }));
+  const suffixSheet = suffixBook.getWorksheet('Words to review'); suffixSheet.getCell(4, col('Use in lesson')).value = 'Yes'; suffixSheet.getCell(4, col('Prefix meaning group')).value = 'Through or across';
+  const suffixRead = await readReviewWorkbook(await suffixBook.xlsx.writeBuffer(), skill, { decisions: [], resolve: async () => null });
+  assert.equal(suffixRead.pendingFamilies.length, 0, 'Do not invent a base/root family for a reviewed prefix plus suffix');
+  const { evaluateLessonCandidate } = require('../lib/teaching-dictionary-manager/lesson-candidate');
+  const candidate = { wordId: 'fixture', displayWord: suffixOnly.displayWord, skillKey: skill, senseId: 'meaning', senseSet: suffixOnly.senseSet, familyLinks: [], morphology: { analysisStatus: 'approved', reviewStatus: 'approved_for_first_exposure', ...suffixOnly.analyses[0] } };
+  assert.equal(evaluateLessonCandidate(candidate).status, 'ready');
+  assert.equal(evaluateLessonCandidate({ ...candidate, skillKey: 'D4_MOR_PREFIXES_RE_PRE' }).status, 'not_match');
+  const scope = { skill, actor: 'fixture', environment: 'production' }; const noWrites = { from() { throw new Error('Unexpected database write'); } };
   await assert.rejects(() => startPrefixPublishJob(noWrites, scope, 'fixture', [], []), /reviewed word parts/);
   await assert.rejects(() => processPrefixPublishJob(noWrites, scope, 'fixture'), /word parts are reviewed/);
+  await assert.rejects(() => startPrefixPublishJob(noWrites, { ...scope, environment: 'staging' }, 'fixture', [], []), /Unexpected database write/, 'Only verified staging reaches the shared publication workflow');
   assert.throws(() => prefixOriginExplanation('x'.repeat(1201)), /1,200/);
   assert.deepEqual(DIA_PREFIX_MEANINGS.map(m => m.label), ['Through or across', 'Apart', 'Between']);
   assert(validTeachingPageCount(3)); assert(!validTeachingPageCount(4)); assert(validTeachingPageCount(4, 'four_reading_pages_v1')); assert(!validTeachingPageCount(5, 'four_reading_pages_v1'));

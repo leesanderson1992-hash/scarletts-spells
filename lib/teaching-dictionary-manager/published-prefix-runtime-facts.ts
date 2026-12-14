@@ -1,3 +1,4 @@
+import { DIA_PREFIX_SKILL, diaSuffixOnlyRemainder } from "./dia-prefix";
 import { auditCanonicalMorphology, type CanonicalPart, type CanonicalJoin } from "./canonical-morphology";
 import { prefixWorkbookChoiceForPart } from "./prefix-workbook";
 import type { WordDraftPayload } from "./contracts";
@@ -24,7 +25,9 @@ function publishedCanonicalPrefixProjection(payload: WordDraftPayload, skill: "D
     parts: morphology.parts, joins: morphology.joins, displayWord: payload.displayWord, linkedToFamily: false,
   }).status !== "canonical") return null;
   const parts = morphology.parts as CanonicalPart[], joins = morphology.joins as CanonicalJoin[];
-  const prefix = parts[0], base = parts.find(p => p.kind === "base" || p.kind === "root");
+  const prefix = parts[0], suffixRemainder = skill === DIA_PREFIX_SKILL ? diaSuffixOnlyRemainder(parts) : null;
+  const base = parts.find(p => p.kind === "base" || p.kind === "root")
+    ?? (suffixRemainder ? { sourceText: suffixRemainder.text, gloss: suffixRemainder.meaning } : undefined);
   const choice = prefixWorkbookChoiceForPart(skill, prefix);
   if (!base || !choice || prefix.surfaceText !== route.content.prefixVariant
     || choice.id !== route.content.meaningBinKey) return null;

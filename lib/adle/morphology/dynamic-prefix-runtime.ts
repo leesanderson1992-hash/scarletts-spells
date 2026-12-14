@@ -1,3 +1,4 @@
+import { diaTeachingScreens } from "./dia-prefix-teaching";
 import { meaningForgeWord } from "./meaning-forge";
 import type { GuideBeatV1, MorphologyLessonPayloadV1 } from "./payload";
 import {
@@ -88,6 +89,7 @@ function compileDynamicPrefixRuntime(payload: unknown): MorphologyLessonPayloadV
   };
   if (isDia) {
     const order = ["introduction", "build-word", "discover", "strip-build", "meaning-match", "controlled-spelling", "dictation", "reflection"];
+    runtime.activities.find(activity => activity.type === "introduction")!.introScreens = diaTeachingScreens(words);
     runtime.activities.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
     runtime.guide.beats.sort((a, b) => order.indexOf(a.activityId) - order.indexOf(b.activityId));
   }

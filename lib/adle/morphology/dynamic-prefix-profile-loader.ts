@@ -350,7 +350,7 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
     const strict = ingReviewEnvironment() === "staging" && source.micro_skill_key === "D4_MOR_PREFIXES_UN"
       && process.env.ADLE_UN_DICTIONARY_ONLY === "enabled" && !options.allowLegacyUn;
     const members = source.canonical_teaching_dictionary_prefix_members ?? [];
-    const frozen = canonicalPrefixRevalidationEnabled(source.micro_skill_key) && !options.includeLegacyCompilerWitnesses ? await loadPublishedPrefixRuntimeFacts(client, source.micro_skill_key,
+    const frozen = canonicalPrefixRevalidationEnabled(source.micro_skill_key) && (!options.includeLegacyCompilerWitnesses || source.micro_skill_key === "D4_MOR_PREFIXES_DIA") ? await loadPublishedPrefixRuntimeFacts(client, source.micro_skill_key,
       members.map(member => ({ wordId: member.canonical_word_id, contentVersionId: member.source_metadata?.contentVersionId }))) : null;
     const dictionary = strict ? await loadPublishedAffixFacts(client, source.micro_skill_key, members.flatMap(member => {
       const word = member.canonical_teaching_dictionary_words?.display_word;
@@ -360,9 +360,9 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
     const words = new Map<string, DynamicPrefixWord>();
     let safe = true;
     for (const member of members) {
-      const publishedFacts = frozen?.get(member.canonical_word_id);
-      const candidate = options.candidateMembers?.some(c => c.microSkillKey === source.micro_skill_key &&
+      const candidate = options.candidateMembers?.find(c => c.microSkillKey === source.micro_skill_key &&
         c.canonicalWordId === member.canonical_word_id && c.dictionary);
+      const publishedFacts = source.micro_skill_key === "D4_MOR_PREFIXES_DIA" && candidate ? undefined : frozen?.get(member.canonical_word_id);
       if (frozen && !candidate && (!publishedFacts || !prefixMemberMatchesPublished(member, publishedFacts.payload, source.micro_skill_key))) continue;
       const facts = publishedFacts ?? dictionary?.get(member.canonical_word_id);
       if (strict && !facts && !candidate) continue;
@@ -393,7 +393,7 @@ export async function loadDynamicPrefixProfiles(client: SupabaseClient, childId:
       const { splitPoints: cleaverSplitPoints, teachingBuildText } = boundary;
       const base = facts ? readyParts.find(part => part.kind === "base" || part.kind === "root") : null;
       const meaningBin = prefixRuntimeMeaningBin(source.micro_skill_key, source.meaning_bins, prefixText, publishedFacts?.meaningBin ?? member.meaning_bin_key);
-      const origin = publishedFacts?.payload.routeContents.find(route => route.microSkillKey === source.micro_skill_key)?.content.originExplanation;
+      const origin = candidate?.content.originExplanation ?? publishedFacts?.payload.routeContents.find(route => route.microSkillKey === source.micro_skill_key)?.content.originExplanation;
       if (source.micro_skill_key === "D4_MOR_PREFIXES_DIA" && (typeof origin !== "string" || !origin.trim() || origin.length > 1200 || readyParts.some(part => typeof part.gloss !== "string" || !part.gloss.trim()))) { safe = false; break; }
       words.set(member.canonical_word_id, { canonicalWordId: member.canonical_word_id, displayWord: word.display_word, audioText: dictation.audio_text, ...(source.micro_skill_key === "D4_MOR_PREFIXES_DIA" ? { partsMeaning: { version: "dictionary_parts_v1" as const, components: readyParts.map(part => ({ text: part.surfaceText, role: part.kind as MorphologyPartRole, meaning: part.gloss! })), explanation: origin as string } } : {}), baseWord: publishedFacts?.baseWord ?? base?.sourceText ?? member.base_word, teachingBuildText, baseMeaning: publishedFacts?.baseMeaning ?? base?.gloss ?? member.base_meaning, derivedMeaning: facts?.sense.meaning ?? member.child_friendly_meaning, effect: meaningBin, parts: readyParts.map((part) => ({ id: part.id, text: part.surfaceText, sourceText: part.sourceText, role: part.kind as MorphologyPartRole, gloss: part.gloss || undefined, start: part.displayRange.start, end: part.displayRange.end })), joins: readyJoins.map((join) => ({ afterPartId: join.afterPartId, beforePartId: join.beforePartId, joinType: join.joinType })), splitPoints: cleaverSplitPoints, dictationSentence: dictation.dictation_sentence, dictationTargetTokenIndex: dictation.dictation_target_token_index, prefixText, prefixLabel: `${prefixText}-`, prefixMeaning: prefixPart?.gloss || undefined, approvedTransfer: true, governance: { memberId: member.id, memberSourceRowHash: member.source_row_hash, dictionaryWordSourceRowHash: word.source_row_hash, dictationId: dictation.id, dictationSourceRowHash: dictation.source_row_hash } });
     }

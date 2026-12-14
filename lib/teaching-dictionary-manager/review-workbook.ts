@@ -23,7 +23,7 @@ import { UN_PREFIX_SKILL } from "./prefix-content";
 import { isPrefixWorkbookSkill, NEGATIVE_PREFIX_SKILL, negativePrefixForBase, prefixWorkbookFieldLabel,
   prefixWorkbooks, prefixWorkbookForms, inPrefixMeaning, SUB_INTER_SUPER_PREFIX_SKILL } from "./prefix-workbook";
 import ExcelJS from "exceljs";
-import { DIA_PREFIX_SKILL, prefixOriginExplanation } from "./dia-prefix";
+import { DIA_PREFIX_SKILL, diaSuffixOnlyRemainder, prefixOriginExplanation } from "./dia-prefix";
 import { AUTO_TRANSFORMATION, TRANSFORMATION_OPTIONS, resolveTransformationType, transformationExplanation } from "./transformations";
 import { unzipSync } from "fflate";
 import { csvRecords, FLAT_IMPORT_PART_LIMIT } from "./csv";
@@ -43,7 +43,7 @@ const reviewKeys = [...priority.slice(0, 3), "use_in_lesson", "needs_review", ..
   ...csvColumns.filter(key => !priority.includes(key))];
 const suffixFields = ["age_band", "frequency_band", "complexity_band", "has_schwa"] as const;
 const prefixMeaningKey = "prefix_meaning_group";
-const diaReviewKeys = ["prefix_origin_explanation", "prefix_parts_summary", "prefix_sources", "prefix_review_note"];
+const diaReviewKeys = ["prefix_origin_explanation", "prefix_parts_summary", "prefix_parts_meaning_explanation", "prefix_explanation_review", "prefix_sources", "prefix_review_note"];
 const partIndexes = Array.from({ length: FLAT_IMPORT_PART_LIMIT }, (_, index) => index + 1);
 const workbookPrefixParts = (row: Record<string, string>, allowed: readonly string[]) => partIndexes.filter(index =>
   row[`part_${index}_kind`] === "prefix" && allowed.includes(row[`part_${index}_underlying_form`]?.toLowerCase()));
@@ -55,6 +55,7 @@ const workbookKeys = (skill: string) => isRootReviewWorkbook(skill) ? [...review
 const hidden = new Set(["meaning_activity_revision", "canonical_word_id", "source_sense_reviewed_at", "sense_id", "pronunciation_id"]);
 const label = (key: string) => ({
   prefix_origin_explanation: "Origin and meaning connection", prefix_parts_summary: "Parts proposed for teaching",
+  prefix_parts_meaning_explanation: "Draft explanation: how the parts connect to the meaning", prefix_explanation_review: "Explanation review",
   prefix_sources: "Fact sources", prefix_review_note: "Review note",
   meaning_activity: "Meaning activity",
   meaning_activity_revision: "Meaning activity revision (read only)",
@@ -487,7 +488,8 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
     if (source.rowCount > 2000 + headerRow) throw new Error("Upload at most 2,000 meaning rows per sheet.");
     if (dictionaryOnly && !Array.from({ length: Math.max(0, source.rowCount - headerRow) }, (_, i) =>
       source.getRow(i + headerRow + 1)).some(row => row.hasValues)) continue;
-    const sourceKeys = dictionaryOnly ? [keys, workbookKeys(skill)].find(layout => layout.every((key, i) =>
+    const sourceLayouts = [keys, workbookKeys(skill)].map(layout => skill === DIA_PREFIX_SKILL ? layout.filter(key => !diaReviewKeys.includes(key) || (source.getRow(headerRow).values as unknown[]).some(value => matchesHeader(key, value))) : layout);
+    const sourceKeys = dictionaryOnly ? sourceLayouts.find(layout => layout.every((key, i) =>
       matchesHeader(key, source.getCell(headerRow, i + 1).value))) : keys;
     if (!sourceKeys || dictionaryOnly && source.getCell("A2").value !== null && source.getCell("A2").value !== skill)
       throw new Error("Keep the Supporting bases column headings and micro-skill identity.");
@@ -607,6 +609,11 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
       }
       const bases = Array.from({ length: FLAT_IMPORT_PART_LIMIT }, (_, index) => index + 1)
         .filter(index => ["base", "root"].includes(row[`part_${index}_kind`]));
+      const suffixOnly = skill === DIA_PREFIX_SKILL && diaSuffixOnlyRemainder(partIndexes
+        .filter(index => row[`part_${index}_underlying_form`])
+        .map(index => ({ kind: row[`part_${index}_kind`], sourceText: row[`part_${index}_underlying_form`],
+          surfaceText: row[`part_${index}_visible_letters`], gloss: row[`part_${index}_meaning`] })));
+      if (suffixOnly && !bases.length && !row.family_key && !row.component_part_id) continue;
       if (bases.length > 1 && !row.component_part_id && !row.family_key) {
         for (const part of bases) tasks.push({ row: rowNumber, word: row.display_word, meaning: row.definition,
           base: row[`part_${part}_underlying_form`].toLocaleLowerCase("en-GB"), sentence: row.dictation_sentence,
@@ -671,7 +678,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   if (hasPrefixChoice) for (const row of requestedRows)
     prefixMeanings.set(Number(row.workbook_row), row[prefixMeaningKey]);
   return { dictionaryDivisions, prefixOrigins: new Map(requestedRows.filter(row => row.prefix_origin_explanation !== undefined)
-    .map(row => [Number(row.workbook_row), prefixOriginExplanation(row.prefix_origin_explanation)])),
+    .map(row => [Number(row.workbook_row), prefixOriginExplanation(row.prefix_parts_meaning_explanation?.trim() || row.prefix_origin_explanation)])),
     reviewSummary: { meaningRows: [...groups.values()].reduce((count, rows) => count + rows.length, 0),
     selectedMeanings: allSelected.flat().filter(row => row.dictionary_only !== "Yes" && row.use_in_lesson === "Yes").length, selectedWords: allSelected.length,
     supportingWords: allSelected.filter(group => group[0].dictionary_only === "Yes").length,

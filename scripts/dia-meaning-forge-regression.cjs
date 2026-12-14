@@ -36,6 +36,8 @@ function compile(names) {
   const runtime = dynamicPrefixRuntime(decision.payload);
   assert(runtime, 'Dia requires complete immutable part meanings and their connection');
   assert.equal(runtime.activities[0].type, 'introduction');
+  assert.equal(runtime.activities[0].introScreens.length, 5, 'Native generated lessons use the approved five teaching screens');
+  assert.equal(runtime.activities[0].introScreens[2].morphologyLayout, 'table');
   assert.equal(runtime.activities[1].type, 'prefix_choice');
   assert.equal(runtime.activities[2].type, 'discovery');
   assert.equal(runtime.activities[2].discoveryPresentation, 'forge_v1');

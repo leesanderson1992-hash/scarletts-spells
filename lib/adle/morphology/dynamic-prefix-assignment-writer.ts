@@ -34,6 +34,7 @@ export const DYNAMIC_PREFIX_QA_PROFILE_ORDER = [
   "D4_MOR_PREFIXES_IN_IM_IL_IR",
   "D4_MOR_PREFIXES_RE_PRE",
   "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+  "D4_MOR_PREFIXES_DIA",
 ] as const;
 
 export type DynamicPrefixQaProfileKey = (typeof DYNAMIC_PREFIX_QA_PROFILE_ORDER)[number];

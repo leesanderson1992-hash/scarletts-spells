@@ -1,3 +1,4 @@
+import { DIA_PREFIX_SKILL, diaSuffixOnlyRemainder } from "./dia-prefix";
 import { suffixLessonMorphology, nestedSuffixPartId, type NestedSuffixBase } from "./nested-suffix-base-facts";
 import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
 import { isAlLessonSpelling } from "@/lib/adle/morphology/al-lesson-scope";
@@ -226,6 +227,10 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   } else if (!String(suffix.gloss ?? "").trim()) {
     add("SUFFIX_MEANING", "Choose the reviewed meaning of this suffix.", "td-canonical-parts");
   } else evidence.push(`${suffixSource}: ${String(suffix.gloss)}`);
+  if (input.skillKey === DIA_PREFIX_SKILL && diaSuffixOnlyRemainder(parts)) {
+    evidence.push("Reviewed dia- prefix and suffix grouping; no base/root family implied.");
+    return done(issues.length ? "needs_facts" : "ready");
+  }
   // A complete derived word can retain its reviewed bound-root family.
   const allowsRoot = input.skillKey === ABLE_IBLE_SKILL
     // The -ity publisher verifies the complete approved adjective separately.

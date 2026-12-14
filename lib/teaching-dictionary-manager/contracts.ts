@@ -1,3 +1,4 @@
+import { DIA_PREFIX_SKILL, diaSuffixOnlyRemainder } from "./dia-prefix";
 import { suffixPayloadMorphology } from "./nested-suffix-base-facts";
 import { suffixPersonBaseMeaning, suffixPersonBaseFollowup } from "./suffix-person-base-facts";
 import { MENT_SKILL, MENT_PARTS_MEANING, mentExplanation } from "./ment-lesson-facts";
@@ -318,10 +319,11 @@ export function routeWithSharedFacts(route: RouteContentDraft, payload: WordDraf
   const base = canonicalBaseFact(selectedFamilyPart ?? parts);
   const approvedParts = payload.canonicalMorphology.analysisStatus === "approved" && parts.length > 0;
   if (route.routeId === "dynamic_prefix_word_lab") {
+    const remainder = base ?? (route.microSkillKey === DIA_PREFIX_SKILL ? diaSuffixOnlyRemainder(parts) : null);
     if (!Array.isArray(content.teachingSplitParts) || content.teachingSplitParts.length === 0) content.teachingSplitParts = parts;
     if (!Array.isArray(content.teachingSplitJoins)) content.teachingSplitJoins = joins;
-    if (base?.text || approvedParts) content.baseWord = base?.text ?? "";
-    if (base?.meaning || approvedParts) content.baseMeaning = base?.meaning ?? "";
+    if (remainder?.text || approvedParts) content.baseWord = remainder?.text ?? "";
+    if (remainder?.meaning || approvedParts) content.baseMeaning = remainder?.meaning ?? "";
     if (approvedParts && route.microSkillKey === "D4_MOR_PREFIXES_IN_IM_IL_IR") {
       // Meaning belongs to the approved part; the form-sort uses its spelling.
       content.teachingSplitParts = parts;

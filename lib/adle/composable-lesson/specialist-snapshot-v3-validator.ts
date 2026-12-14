@@ -437,7 +437,7 @@ function validatePrefixOrBaseSnapshot(value: Record<string, unknown>, context: S
   const headerSourceAllowed = context.assignmentGenerationSource === undefined
     || context.assignmentGenerationSource === expected.generation
     || (!prefix && context.assignmentGenerationSource === "adle_composer_v1");
-  if (snapshot.assignment.generationSource !== expected.generation || !headerSourceAllowed || (prefix ? ![16, 18, 20].includes(snapshot.assignment.itemCount) : snapshot.assignment.itemCount !== 18)) blockers.push(blocker("specialist_assignment_mismatch"));
+  if (snapshot.assignment.generationSource !== expected.generation || !headerSourceAllowed || (prefix ? !([16, 18, 20].includes(snapshot.assignment.itemCount) || snapshot.taxonomy.microSkillKey === "D4_MOR_PREFIXES_DIA" && snapshot.assignment.itemCount === 19) : snapshot.assignment.itemCount !== 18)) blockers.push(blocker("specialist_assignment_mismatch"));
   const resolved = prefix ? resolveDynamicPrefixLessonAuthorityV2(snapshot.payload.resolvedLesson?.sourcePayload) : resolveBaseWordFamilyLessonAuthorityV2(snapshot.payload.resolvedLesson?.sourcePayload);
   if (!resolved || canonicalSnapshotJson(resolved) !== canonicalSnapshotJson(snapshot.payload.resolvedLesson)) blockers.push(blocker("specialist_resolved_lesson_mismatch"));
   if (!Array.isArray(snapshot.words) || (prefix ? snapshot.words.length !== 4 : snapshot.words.length !== 6) || new Set(snapshot.words.map((word) => word.canonicalWordId)).size !== snapshot.words.length) blockers.push(blocker("specialist_payload_mismatch"));
@@ -447,7 +447,7 @@ function validatePrefixOrBaseSnapshot(value: Record<string, unknown>, context: S
     const ids = snapshot.activities.map((activity) => activity.activityId);
     if (new Set(ids).size !== ids.length || snapshot.activities.some((activity, index) => activity.order !== index + 1)) blockers.push(blocker("malformed_specialist_snapshot_v3"));
     const expectedIds = prefix
-      ? (() => { const runtime = (snapshot as CompiledDynamicPrefixSpecialistSnapshotV3).payload.resolvedLesson.runtimePayload; return ["teaching-pages", "discover", "split", ...(runtime.activities.some((entry) => entry.type === "meaning_sort") ? ["meaning"] : []), "build", "cover", "dictation", "lesson-reflection"]; })()
+      ? (() => { const runtime = (snapshot as CompiledDynamicPrefixSpecialistSnapshotV3).payload.resolvedLesson.runtimePayload; return snapshot.taxonomy.microSkillKey === "D4_MOR_PREFIXES_DIA" ? ["teaching-pages", "build", "discover", "split", ...(runtime.activities.some((entry) => entry.type === "meaning_sort") ? ["meaning"] : []), "cover", "dictation", "lesson-reflection"] : ["teaching-pages", "discover", "split", ...(runtime.activities.some((entry) => entry.type === "meaning_sort") ? ["meaning"] : []), "build", "cover", "dictation", "lesson-reflection"]; })()
       : (() => { const source = (snapshot as CompiledBaseWordSpecialistSnapshotV3).payload.resolvedLesson.sourcePayload; return ["teaching-pages", ...source.familySections.map((section) => `family-${section.baseFamilyKey}`), ...baseWordFamilyCleaveTargets(source).map((target) => `cleave-${target.canonicalWordId}`), "word-sums", "cover", "dictation", "lesson-reflection"]; })();
     if (canonicalSnapshotJson(ids) !== canonicalSnapshotJson(expectedIds)) blockers.push(blocker("specialist_payload_mismatch"));
     for (const activity of snapshot.activities) {
