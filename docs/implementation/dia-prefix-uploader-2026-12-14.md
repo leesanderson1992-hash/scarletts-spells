@@ -315,3 +315,22 @@ in the completed overview. Focused regressions cover runtime order, four
 bindings, retained overview and editable retry progress; runtime/checkpoint
 regressions, full typecheck and focused lint pass. No deployment or database
 writes were made.
+
+## Reflection scrolling repair, 14 December
+
+Owner could not scroll down Reflection. Reproduced with four example mistakes:
+the dia task had visible overflow inside a clipped workspace, while the nested
+reflection content also intercepted scroll gestures. Dia now gives the task
+one vertical scrollbar, uses a block layout for its long reflection wrapper,
+and leaves nested reflection content overflow visible. Other lesson layouts
+are unchanged.
+
+Added an explicit dev-only `stage=reflection` layout fixture to the dia preview,
+using synthetic spelling attempts and a separate preview identity. It enters
+the existing canonical reflection through the normal resume adapter and does
+not modify owner progress or submit evidence. Browser proof reproduced the
+blocked state, then verified natural wheel scrolling from the top to the
+response field and Finish button after the fix (658px scroll travel at the
+normal desktop size). No Finish submission, activation, deployment, approval
+or assignment changes were made. Typecheck, focused lint, dia regression and
+whitespace validation pass.

@@ -18,6 +18,7 @@ export function PrefixWordLabPreview(props: {
   items: AdleSessionItem[];
   payload: MorphologyLessonPayloadV1;
   sampleLabel?: string;
+  durableResumeState?: unknown;
 }) {
   const [run, setRun] = useState(0);
   const [complete, setComplete] = useState(false);
@@ -35,7 +36,7 @@ export function PrefixWordLabPreview(props: {
       <h1 className="text-3xl font-black">{props.familyLabel} Word Lab complete</h1>
       <p className="mt-2 text-[color:var(--mid)]">This was a local preview. No lesson result was submitted.</p>
       <button type="button" className="brand-primary-btn mt-5" onClick={restart}>Try this family again</button>
-    </section> : <MorphologyGuidedLesson key={run} assignmentId={props.assignmentId} childId="dev-prefix-child" items={props.items} payload={props.payload} onPreviewComplete={() => {
+    </section> : <MorphologyGuidedLesson key={run} assignmentId={props.assignmentId} childId="dev-prefix-child" items={props.items} payload={props.payload} durableResumeState={props.durableResumeState} onPreviewComplete={() => {
       clearMorphologyResume(morphologyResumeKey(props.assignmentId, props.payload.contentVersion));
       setComplete(true);
     }} />}

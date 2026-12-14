@@ -18,9 +18,10 @@ import { PreviewThemeControl } from "../preview/preview-theme-control";
 
 export const dynamic = "force-dynamic";
 
-export default async function DiaDesignPage({ searchParams }: { searchParams: Promise<{ group?: string; run?: string }> }) {
+export default async function DiaDesignPage({ searchParams }: { searchParams: Promise<{ group?: string; run?: string; stage?: string }> }) {
   if (!canOpenAdleDesignPreview()) notFound();
-  const { group: requested, run } = await searchParams;
+  const { group: requested, run, stage } = await searchParams;
+  const reflectionPreview = stage === "reflection";
   const previewRun = run && /^[a-z0-9-]{1,40}$/.test(run) ? `-${run}` : "";
   const group = requested && Object.hasOwn(groups, requested) ? requested as keyof typeof groups : "introduction";
   const sample = groups[group].map(word => proposed.find(row => row.word === word)!);
@@ -78,6 +79,16 @@ export default async function DiaDesignPage({ searchParams }: { searchParams: Pr
   if (!decision.ok) throw new Error(`Dia design blocked: ${JSON.stringify(decision)}`);
   const runtime = dynamicPrefixRuntime(decision.payload);
   if (!runtime) throw new Error("Dia design runtime blocked");
+  // Explicit local layout fixture; synthetic attempts never enter a real lesson.
+  const reflectionState = reflectionPreview ? {
+    stage: "reflect", introIndex: 0, discoverIndex: 0, discoverAddedPrefix: false,
+    splitMisses: 0, splitCorrect: true, splitIndex: 0, matchComplete: true,
+    buildIndex: 3, controlledIndex: 3, dictationIndex: 3,
+    controlledAttempts: Object.fromEntries(runtime.words.lesson.map(word => [word.canonicalWordId, word.displayWord.slice(0, -1)])),
+    controlledChecked: Object.fromEntries(runtime.words.lesson.map(word => [word.canonicalWordId, true])),
+    sentenceAttempts: Object.fromEntries((runtime.activities.find(activity => activity.type === "sentence_dictation")?.sentences ?? []).map(sentence => [sentence.canonicalWordId, sentence.sentence])),
+    checkedSentence: false, guidedBindings: [], muted: true, helpLevel: 0, reflectionText: "",
+  } : undefined;
   runtime.activities.find(activity => activity.type === "introduction")!.introScreens = diaTeachingScreens(runtime.words.lesson);
   // Historical parts explain origins, while the matching board checks modern meanings.
   for (const card of runtime.activities.find(activity => activity.type === "discovery")!.discoveryCards ?? [])
@@ -95,7 +106,7 @@ export default async function DiaDesignPage({ searchParams }: { searchParams: Pr
     <p className="mb-2 text-sm text-[var(--mid)]">Dia- · inactive preview · no results saved</p>
     <nav aria-label="Dia preview word groups" className="mb-3 flex flex-wrap gap-2">{Object.keys(groups).map(key =>
       <Link className="brand-secondary-btn capitalize" key={key} href={`/dev/adle/dia?group=${key}`}>{key}</Link>)}</nav>
-    <PrefixWordLabPreview key={group} assignmentId={`dia-design-forge-v3-${group}${previewRun}`} familyLabel="dia-" items={items} payload={runtime} sampleLabel="Four proposed sample words · Local review only" />
+    <PrefixWordLabPreview key={group} assignmentId={`dia-design-forge-v3-${group}${previewRun}${reflectionPreview ? "-reflection-layout" : ""}`} familyLabel="dia-" items={items} payload={runtime} durableResumeState={reflectionState} sampleLabel={reflectionPreview ? "Reflection layout · Example mistakes only · No learner results saved" : "Four proposed sample words · Local review only"} />
     {review}
     <details className="rounded border p-2"><summary>Preview appearance</summary><PreviewThemeControl persist={false} /></details>
   </main>;
