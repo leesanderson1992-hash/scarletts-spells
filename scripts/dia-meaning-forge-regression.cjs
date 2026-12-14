@@ -4,7 +4,7 @@ const rows = require('../app/dev/adle/dia/proposed-words.json');
 const { diaMeaningConnections } = require('../app/dev/adle/dia/teaching');
 const { DIA_PREFIX_SKILL, DIA_PREFIX_MEANINGS } = require('../lib/teaching-dictionary-manager/dia-prefix');
 const { meaningForgeWord, meaningForgeBank, meaningForgeProgressValid } = require('../lib/adle/morphology/meaning-forge');
-const { forgeSignature } = require('../lib/adle/morphology/greek-activity-progress');
+const { forgeSignature, forgeProgressValid, forgeWithRail, emptyForgeProgress } = require('../lib/adle/morphology/greek-activity-progress');
 const { normaliseMorphologyLessonResume } = require('../lib/adle/morphology/resume');
 const { selectReviewedPrefixFixture } = require('./lib/adle-reviewed-prefix-package-fixture');
 const { compileDynamicPrefixWordLabDecision } = require('../lib/adle/morphology/dynamic-prefix-compiler-rollout');
@@ -71,6 +71,24 @@ assert.equal(normaliseMorphologyLessonResume(state, ids, []), null, 'Forge progr
 for (const broken of [{ ...forge, foreign: progress }, { [word.canonicalWordId]: { ...progress, completed: true } }, { [word.canonicalWordId]: { ...progress, placedIds: ['unknown', null, null] } }]) {
   assert.equal(normaliseMorphologyLessonResume({ ...state, discoveryForgeProgress: broken }, ids, [], limits), null);
 }
+// A failed prefix attempt retains feedback across reload, then resets all pieces.
+const bank = meaningForgeBank(word, introduction);
+const wrongPiece = bank.find(piece => !word.parts.some(part => part.id === piece.id));
+assert(wrongPiece);
+const wrongIds = [wrongPiece.id, word.parts[1].id, word.parts[2].id];
+const wrong = { placedIds: wrongIds, placementSignature: forgeSignature(wrongIds), weldedJoinIndices: [], completed: false, retryPending: true };
+const expected = word.parts.map(part => part.id), bankIds = bank.map(piece => piece.id);
+assert.equal(forgeProgressValid(wrong, expected, bankIds), false, 'Legacy Greek policy must reject prefix-only retry state');
+assert(forgeProgressValid(wrong, expected, bankIds, { allowRetryPending: true }));
+assert.deepEqual(forgeWithRail(wrong, { placedIds: wrongIds, completed: false }), wrong, 'Rail restoration cannot silently dismiss the explanation');
+const pending = { ...state, discoveryForgeProgress: { [word.canonicalWordId]: wrong } };
+assert(normaliseMorphologyLessonResume(JSON.parse(JSON.stringify(pending)), ids, [], limits).discoveryForgeProgress[word.canonicalWordId].retryPending);
+const reset = emptyForgeProgress(expected.length);
+assert(reset.placedIds.every(id => id === null));
+assert.equal(reset.retryPending, undefined);
+assert(forgeProgressValid(reset, expected, bankIds));
+for (const invalid of [{ ...wrong, completed: true }, { ...wrong, retryPending: 'yes' }, { ...reset, retryPending: true }, { ...wrong, placedIds: expected, placementSignature: forgeSignature(expected) }])
+  assert.equal(forgeProgressValid(invalid, expected, bankIds, { allowRetryPending: true }), false);
 const legacy = { ...state, introIndex: 0 }; delete legacy.discoveryForgeProgress;
 assert(normaliseMorphologyLessonResume(legacy, ids, []), 'Legacy resumes remain readable');
 console.log('PASS: shared compiler → immutable meaning connection → first dia Forge; all three meanings; four-part word; canonical-only block bank; unsupported analyses held; forged joins resume; stale/foreign progress rejected; legacy resumes preserved.');

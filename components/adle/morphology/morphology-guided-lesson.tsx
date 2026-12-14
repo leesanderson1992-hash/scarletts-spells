@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import activityLayout from "./morphology-activity-layout.module.css";
 import type { GreekForgeProgress } from "@/lib/adle/morphology/greek-activity-progress";
 import { AnswerFeedback } from "@/components/adle/activities/shared/answer-feedback";
 import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
@@ -267,7 +268,7 @@ export function MorphologyGuidedLesson(props: {
           muted: state.muted,
           addedPrefix: state.discoverAddedPrefix,
           forgeProgress: state.discoveryForgeProgress,
-          onForgeProgress: (wordId: string, progress: GreekForgeProgress) => update({ discoveryForgeProgress: { ...state.discoveryForgeProgress, [wordId]: progress } }),
+          onForgeProgress: (wordId: string, progress: GreekForgeProgress) => update({ discoveryForgeProgress: { ...state.discoveryForgeProgress, [wordId]: progress }, ...(progress.retryPending ? { helpLevel: 0 } : {}) }),
           meaningConnected: state.discoveryMeaningConnected,
           meaningMisses: state.discoveryMeaningMisses,
           onMeaningProgress: (progress: { connected: string[]; misses: Record<string, number> }) => update({ discoveryMeaningConnected: progress.connected, discoveryMeaningMisses: progress.misses }),
@@ -406,6 +407,7 @@ export function MorphologyGuidedLesson(props: {
   return (
     <div className="contents">
       <FirstImpressionLesson
+        sceneClassName={props.payload.microSkillId === "D4_MOR_PREFIXES_DIA" ? activityLayout.centred : undefined}
         persistentNavigation={props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE"}
         teaching={suffixTeachingPresentation(props.payload.microSkillId, resolveMorphologyTeachingPages(props.payload), props.payload.words.lesson)}
         activities={activities}

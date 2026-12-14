@@ -1,6 +1,15 @@
 import type { TeachingPageConfig } from "./teaching-pages";
 import styles from "./morphology-reading-page.module.css";
 
+/** Structured word-part rows use semantic emphasis, without HTML in authored text. */
+function MeaningTableCell({ text, column }: { text: string; column: number }) {
+  if (column > 1) return <>{text}</>;
+  return <>{text.split("\n").map((line, index) => <span key={index} className={styles.cellLine}>
+    {column === 0 ? line.split(" + ").map((part, i) => <span key={i}>{i > 0 ? " + " : ""}<strong>{part}</strong></span>)
+      : line.includes(":") ? <><strong>{line.slice(0, line.indexOf(":"))}</strong>{line.slice(line.indexOf(":"))}</> : line}
+  </span>)}</>;
+}
+
 /** Compact reading layouts shared by prefix/root teaching content. */
 export function MorphologyReadingPage({ page, pageNumber, pageCount }: {
   page: TeachingPageConfig; pageNumber: number; pageCount: number;
@@ -20,7 +29,7 @@ export function MorphologyReadingPage({ page, pageNumber, pageCount }: {
         {section.paragraphs.map(text => <p key={text}>{text}</p>)}
         {section.comparison && <table aria-label={section.heading ?? page.title}>
           <thead><tr>{section.comparison.columns.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
-          <tbody>{section.comparison.rows.map((row, i) => <tr key={i}>{row.map((text, j) => <td key={j}>{text}</td>)}</tr>)}</tbody>
+          <tbody>{section.comparison.rows.map((row, i) => <tr key={i}>{row.map((text, j) => <td key={j}><MeaningTableCell text={text} column={j} /></td>)}</tr>)}</tbody>
         </table>}
         {section.afterParagraphs?.map(text => <p key={text}>{text}</p>)}
       </section>)}

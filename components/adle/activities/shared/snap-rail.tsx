@@ -44,6 +44,8 @@ export function assembleSnapRailWord(
 export function SnapRail(props: {
   tiles: RailTile[];
   layout?: "forge";
+  bankHeading?: string;
+  workHeading?: string;
   expectedIds: string[];
   joins?: readonly SnapRailJoinKind[];
   fixedTiles?: RailTile[];
@@ -164,7 +166,7 @@ export function SnapRail(props: {
   </div>;
   const checkControl = manual && props.showCheckControl !== false && full && !completed ? props.renderCheckControl ? props.renderCheckControl(() => { check(placed as string[]); }) : <LessonFooterAction><button type="button" onClick={() => check(placed as string[])} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Check my word</button></LessonFooterAction> : null;
   return <div className={props.layout === "forge" ? "snap-rail-forge" : "grid gap-4"}>
-    {props.layout === "forge" ? <><section className="forge-ore-panel" aria-label="Ore blocks"><h2>Ore blocks</h2>{bank}</section><section className="forge-work-panel" aria-label="Forging block"><h2>Forging block</h2>{rail}</section></> : <>{bank}{rail}</>}
+    {props.layout === "forge" ? <><section className="forge-ore-panel" aria-label={props.bankHeading ?? "Ore blocks"}><h2>{props.bankHeading ?? "Ore blocks"}</h2>{bank}</section><section className="forge-work-panel" aria-label={props.workHeading ?? "Forging block"}><h2>{props.workHeading ?? "Forging block"}</h2>{rail}</section></> : <>{bank}{rail}</>}
     {checkControl}
     <AnswerFeedback enabled={props.feedbackIcons} correct={answerCorrect} attemptKey={answerAttempt} muted={props.muted} sound={props.completionSound!==false} />
     <p className="sr-only" aria-live="polite">{announcement}</p>

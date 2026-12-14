@@ -1,13 +1,25 @@
-.meaningForge { display: grid; gap: 10px; border: 2px solid #cf9b53; border-radius: 22px; padding: 16px; background: linear-gradient(#21150dd9,#21150df0),url('/adle/greek-roots/hephaestus-forge.svg') center/cover; color: #fff4d9; }
-.meaningForge > h2 { font-size: 1.25rem; font-weight: 900; text-align: center; color: #ffe2a3; }
-.meaningForge :global(.greek-forge-help) { color: #fff0cc !important; border: 1px solid #b88c4b; line-height: 1.4; }
-.meaningForge :global(.greek-forge > div > strong) { color: #fff0cc; }
+.meaningForge { display: grid; gap: 10px; width: 100%; max-width: 1000px; margin-inline: auto; border: 1px solid var(--adie-line); border-radius: 22px; padding: 16px; background: var(--adie-surface); color: var(--adie-ink); text-align: center; }
+.meaningForge > h2 { font-size: 1.6rem; font-weight: 900; text-align: center; color: var(--adie-ink); }
+.wordCount { color: var(--adie-subtle); font-size: .8rem; font-weight: 700; }
+.introduction { max-width: 760px; margin-inline: auto; border: 1px solid var(--adie-line); border-radius: 14px; padding: 10px 14px; background: var(--adie-surface-soft); color: var(--adie-ink); line-height: 1.45; }
+.meaningForge :global(.greek-forge-instruction) { color: var(--adie-ink) !important; text-shadow: none; font-size: 1rem; }
+.meaningForge :global(.greek-meaning-box) { width: 100%; max-width: 760px; border: 2px solid var(--adie-pink); background: var(--adie-surface-soft); color: var(--adie-ink); box-shadow: none; }
+.meaningForge :global(.greek-forge) { color: var(--adie-ink); }
+.meaningForge :global(.greek-forge > div > strong) { color: var(--adie-ink); }
 .meaningForge :global(.snap-rail-forge) { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 10px; }
-.meaningForge :global(.snap-rail-slots) { overflow-x: auto; justify-content: flex-start; }
+.meaningForge :global(.forge-ore-panel), .meaningForge :global(.forge-work-panel) { border: 1px solid var(--adie-line); background: var(--adie-surface-soft); align-items: center; }
+.meaningForge :global(.forge-ore-panel h2), .meaningForge :global(.forge-work-panel h2) { color: var(--adie-ink); }
+.meaningForge :global(.forge-ore-panel .snap-rail-bank) { display: flex; flex-wrap: wrap; width: 100%; justify-content: safe center; }
+.meaningForge :global(.forge-ore-panel .snap-rail-bank button) { flex: 0 1 calc((100% - 16px) / 3); }
+.meaningForge :global(.greek-forge .snap-rail-slots) { width: 100%; overflow-x: auto; justify-content: safe center; background: var(--adie-surface); border: 2px solid var(--adie-line); border-radius: 16px; box-shadow: none; }
+.meaningForge :global(.greek-forge .snap-rail-slots button) { flex: none; }
+.meaningForge :global(.greek-forge-joint) { color: var(--adie-pink-strong); border-color: var(--adie-pink); background: var(--adie-surface-soft); }
+.meaningForge :global(.greek-forge-joint[data-joined=true]) { color: var(--adie-ink); background: var(--adie-surface); }
 .meaningForge :global(.word-part-gloss) { white-space: normal; }
+.meaningForge :global(.answer-feedback), .meaningForge :global(.forge-retry) { align-self: center; margin-inline: auto; }
 @media (max-width: 767px) {
   .meaningForge { padding: 10px; }
   .meaningForge :global(.snap-rail-forge) { grid-template-columns: minmax(0,1fr); }
-  .meaningForge :global(.forge-ore-panel .snap-rail-bank) { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .meaningForge :global(.forge-ore-panel .snap-rail-bank button) { flex-basis: calc((100% - 24px) / 4); }
   .meaningForge :global(.forge-ore-panel), .meaningForge :global(.forge-work-panel) { padding: 8px; gap: 8px; }
 }

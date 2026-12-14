@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 type Theme = "light" | "dark";
 const STORAGE_KEY = "scarlett-theme-v1";
 
-export function PreviewThemeControl() {
+export function PreviewThemeControl({ persist = true }: { persist?: boolean } = {}) {
   const [theme, setTheme] = useState<Theme>("light");
   const [ready, setReady] = useState(false);
 
@@ -19,7 +19,7 @@ export function PreviewThemeControl() {
 
   function choose(next: Theme) {
     document.documentElement.setAttribute("data-theme", next);
-    try { window.localStorage.setItem(STORAGE_KEY, next); } catch { /* Theme still works for this page. */ }
+    try { if (persist) window.localStorage.setItem(STORAGE_KEY, next); } catch { /* Theme still works for this page. */ }
     setTheme(next);
   }
 

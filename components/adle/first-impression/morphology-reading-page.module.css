@@ -36,3 +36,6 @@
 
 .callout summary { cursor: pointer; font-weight: 750; }
 .callout[open] p { margin-top: 6px; }
+
+.cellLine { display: block; }
+.cellLine strong { font-weight: 900; }

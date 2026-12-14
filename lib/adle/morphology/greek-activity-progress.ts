@@ -12,6 +12,8 @@ export function greekForgeBank(tiles: readonly GreekForgePiece[], parts: readonl
 export interface GreekForgeProgress {
   placedIds: (string | null)[]; placementSignature: string;
   weldedJoinIndices: number[]; completed: boolean;
+  /** Prefix Forge keeps the explanation visible until the retry resets the rail. */
+  retryPending?: boolean;
 }
 export interface UntimedRoundProgress {
   phase: "ready" | "active" | "complete"; roundOrder: string[]; roundIndex: number;
@@ -29,17 +31,19 @@ export function emptyForgeProgress(count: number): GreekForgeProgress {
   const placedIds = Array<string | null>(count).fill(null);
   return { placedIds, placementSignature: forgeSignature(placedIds), weldedJoinIndices: [], completed: false };
 }
-export function forgeProgressValid(value: unknown, expected: readonly string[], bank: readonly string[]): value is GreekForgeProgress {
-  if (!only(value, ["placedIds", "placementSignature", "weldedJoinIndices", "completed"])) return false;
+export function forgeProgressValid(value: unknown, expected: readonly string[], bank: readonly string[], options: { allowRetryPending?: boolean } = {}): value is GreekForgeProgress {
+  if (!only(value, ["placedIds", "placementSignature", "weldedJoinIndices", "completed", ...(options.allowRetryPending ? ["retryPending"] : [])])) return false;
   const p = value as unknown as GreekForgeProgress;
   return expected.length >= 1 && unique(expected) && expected.every(id => bank.includes(id)) && unique(bank) &&
     Array.isArray(p.placedIds) && p.placedIds.length === expected.length && p.placedIds.every(id => id === null || typeof id === "string" && bank.includes(id)) && unique(p.placedIds.filter(id => id !== null)) &&
     p.placementSignature === forgeSignature(p.placedIds) && Array.isArray(p.weldedJoinIndices) && unique(p.weldedJoinIndices) &&
     p.weldedJoinIndices.every(i => Number.isInteger(i) && i >= 0 && i < expected.length - 1 && p.placedIds[i] !== null && p.placedIds[i + 1] !== null) && typeof p.completed === "boolean" &&
+    (p.retryPending === undefined || typeof p.retryPending === "boolean") &&
+    (!p.retryPending || !p.completed && !p.weldedJoinIndices.length && p.placedIds.every(id => id !== null) && semanticJson(p.placedIds) !== semanticJson(expected)) &&
     (!p.completed || semanticJson(p.placedIds) === semanticJson(expected) && p.weldedJoinIndices.length === expected.length - 1);
 }
 export function forgeWithRail(previous: GreekForgeProgress, rail: { placedIds: (string | null)[]; completed: boolean }): GreekForgeProgress {
-  if (previous.completed) return previous;
+  if (previous.completed || previous.retryPending) return previous;
   const same = previous.placementSignature === forgeSignature(rail.placedIds);
   return { placedIds: [...rail.placedIds], placementSignature: forgeSignature(rail.placedIds), weldedJoinIndices: same ? [...previous.weldedJoinIndices] : [], completed: rail.completed };
 }

@@ -118,7 +118,7 @@ words lacking this connection and all part glosses. Existing publication holds
 and unresolved diagnose/diabetes/diabetic analyses remain in place. Local
 explanation copy is proposed for owner review; no Dictionary approval was made.
 
-Dia uses explicit Continue after success so the connection remains readable.
+Dia uses explicit Continue after success. The selected definition and part meanings remain visible; the connection is now retry feedback, as specified below.
 Greek's default automatic advance remains unchanged. Placed block IDs, placement
 signature, hammered joins and completion are restored per word within the
 existing content-version-scoped resume envelope. Stale, foreign and invalid
@@ -129,8 +129,7 @@ activity; it changes no learner assignment.
 Validation: the actual browser Start button entered Forge first. All four intro
 words were built through Continue to Split. A same-spelling dia block with the
 wrong meaning was rejected, corrected and accepted. Reload restored placed
-blocks and the first hammered join of three-part diagonal. The connection and
-current definition remained available on every word. These are local component
+blocks and the first hammered join of three-part diagonal. The current definition remains available on every word. The revised prefix design below reserves the full connection for wrong-answer feedback. These are local component
 interactions, not persisted learner evidence, audible-playback verification or
 staging Finish proof. Initial browser layout uses a scrollable task for the
 Forge's longer content. No live lesson was created or activated.
@@ -142,3 +141,45 @@ round-trip and foreign/stale progress. Existing prefix runtime, workbook hold an
 checkpoint replay regressions also passed. Full typecheck and focused lint pass.
 The full staging publication/generation/Finish proof remains gated by approved
 word analyses and a separately authorised release, as described above.
+
+
+## Prefix Forge redesign and centred activity layout, 14 December
+
+Owner direction: centre the activities, bold the parts in the meaning table,
+use the light/dark theme rather than the Greek forge backdrop, use the supplied
+“The Forge” introduction and meaning prompt, celebrate success with the shared
+tick/sparkles, and explain through ADIE only after a wrong attempt before reset.
+
+A shared scene-level centred-layout class applies across the dia teaching pages
+and all activity phases. The meaning table uses semantic strong emphasis for
+written parts and the corresponding part labels beside their meanings. No word
+facts were edited. Prefix Forge now has the title **The Forge**, the owner's
+introductory text box, the prompt “Pick the parts of the words to make this
+meaning:”, a separate meaning box, centred part choices and a forging block.
+Theme surfaces/ink/borders replace the Greek art and brown panels. Individual
+part meanings remain available on the choice blocks; the assembled connection
+is absent before an answer and after a successful answer.
+
+A wrong attempt displays the shared cross, publishes the reviewed connection to
+the existing ADIE feedback context, and pauses interaction. **Let’s try again**
+returns all pieces to the bank, clears the joins/selection, removes the
+explanation and enables the next attempt. The pending explanation is preserved
+through reload with a prefix-only retry state. Legacy Greek progress readers
+reject that extra state unless explicitly opted in; Greek default behaviour
+remains unchanged. Correct attempts retain the shared tick and sparkles and
+explicit Continue. No new scoring, approval, assignment or activation path was
+added.
+
+Local browser proof used a separate bounded `run=prefix-forge-redesign` preview
+identity so the owner's original run at Cover was not reset. Verified: no
+connection prose initially; a wrong dia meaning triggers ADIE; reload keeps the
+explanation; retry returns every piece and clears ADIE; the corrected answer
+shows ✓ and sparkles. The bold table was inspected. Light and dark styles were
+inspected after a full reload; the theme was restored to light. A non-persistent
+preview appearance control changes only that document, not saved preferences.
+
+Full typecheck, focused lint, the extended Forge regression (retry/resume/reset
+and legacy-policy isolation), existing prefix runtime and checkpoint regressions
+pass. No Production write/deployment, live learner evidence or audible-playback
+verification is claimed. Publication/activation and unapproved word analyses
+remain held.

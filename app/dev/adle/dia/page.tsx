@@ -13,6 +13,7 @@ import { PrefixWordLabPreview } from "../prefix-word-lab/preview";
 import { diaTeachingScreens, diaMeaningConnections } from "./teaching";
 import proposed from "./proposed-words.json";
 import styles from "./preview.module.css";
+import { PreviewThemeControl } from "../preview/preview-theme-control";
 
 export const dynamic = "force-dynamic";
 const groups = {
@@ -22,9 +23,10 @@ const groups = {
   health: ["diabetes", "diabetic", "diarrhoea", "diaphragm"],
 } as const;
 
-export default async function DiaDesignPage({ searchParams }: { searchParams: Promise<{ group?: string }> }) {
+export default async function DiaDesignPage({ searchParams }: { searchParams: Promise<{ group?: string; run?: string }> }) {
   if (!canOpenAdleDesignPreview()) notFound();
-  const requested = (await searchParams).group;
+  const { group: requested, run } = await searchParams;
+  const previewRun = run && /^[a-z0-9-]{1,40}$/.test(run) ? `-${run}` : "";
   const group = requested && Object.hasOwn(groups, requested) ? requested as keyof typeof groups : "introduction";
   const sample = groups[group].map(word => proposed.find(row => row.word === word)!);
   const review = <details className="my-3 rounded border bg-white p-3">
@@ -98,7 +100,8 @@ export default async function DiaDesignPage({ searchParams }: { searchParams: Pr
     <p className="mb-2 text-sm text-[var(--mid)]">Dia- · inactive preview · no results saved</p>
     <nav aria-label="Dia preview word groups" className="mb-3 flex flex-wrap gap-2">{Object.keys(groups).map(key =>
       <Link className="brand-secondary-btn capitalize" key={key} href={`/dev/adle/dia?group=${key}`}>{key}</Link>)}</nav>
-    <PrefixWordLabPreview key={group} assignmentId={`dia-design-forge-v1-${group}`} familyLabel="dia-" items={items} payload={runtime} sampleLabel="Four proposed sample words · Local review only" />
+    <PrefixWordLabPreview key={group} assignmentId={`dia-design-forge-v1-${group}${previewRun}`} familyLabel="dia-" items={items} payload={runtime} sampleLabel="Four proposed sample words · Local review only" />
     {review}
+    <details className="rounded border p-2"><summary>Preview appearance</summary><PreviewThemeControl persist={false} /></details>
   </main>;
 }

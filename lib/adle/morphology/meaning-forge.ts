@@ -43,6 +43,6 @@ export function meaningForgeProgressValid(value: unknown, words: readonly Morpho
   return Object.entries(value).every(([id, progress]) => {
     const word = words.find(w => w.canonicalWordId === id);
     return Boolean(word && meaningForgeWord(word) && forgeProgressValid(progress,
-      word.parts.map(part => part.id), meaningForgeBank(word, words).map(piece => piece.id)));
+      word.parts.map(part => part.id), meaningForgeBank(word, words).map(piece => piece.id), { allowRetryPending: true }));
   });
 }
