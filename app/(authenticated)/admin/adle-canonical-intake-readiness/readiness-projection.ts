@@ -82,6 +82,13 @@ export function projectReadiness(input: ProjectionInput): Facets {
       mapping.microSkillKey === input.microSkillKey);
     const visible = possible.filter((mapping) =>
       mapping.status === "active" && mapping.visibility === "visible" && mapping.hasEnableEvent);
+    const moved = input.mappings.filter(mapping => normal(mapping.misspelling) === normal(candidate.misspelling) &&
+      normal(mapping.target) === target && mapping.status === "active" && mapping.microSkillKey !== input.microSkillKey);
+    if (!possible.length && moved.length) {
+      resolverProblems.push(...moved.map(mapping =>
+        `The current mapping points to ${mapping.microSkillKey}, but this pending intake still uses ${input.microSkillKey}. ${mapping.visibility === "visible" ? "The approved move needs an intake reconciliation receipt." : "The current mapping is hidden or disabled; enable it after review to complete the move."}`));
+      continue;
+    }
     const exact = visible.filter((mapping) => normal(mapping.target) === target);
     if (new Set(visible.map((mapping) => normal(mapping.target))).size > 1) {
       resolverProblems.push(`Conflicting visible mappings for “${candidate.misspelling}”.`);

@@ -31,7 +31,7 @@ function Indicator({ facet, label }: { facet: Facet; label: string }) {
     <span aria-hidden="true">{facet.applicable === false ? "—" : facet.state === "complete" ? "✓" : facet.state === "missing" ? "!" : "—"}</span>
     <span>{status}</span>
   </span>;
-  return facet.href ? <Link href={facet.href} aria-label={`${label}: ${status}. Open the relevant review area.`}>{indicator}</Link> : indicator;
+  return facet.href ? <Link prefetch={false} href={facet.href} aria-label={`${label}: ${status}. Open the relevant review area.`}>{indicator}</Link> : indicator;
 }
 
 function DetailDialog({ row, onClose, preview, routeStatus }: { row: ReadinessRow; onClose: () => void; preview: boolean; routeStatus?: WordRouteStatus }) {
@@ -70,7 +70,7 @@ function DetailDialog({ row, onClose, preview, routeStatus }: { row: ReadinessRo
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#414a55]">
           {row.facets[key].details.map((detail) => <li key={detail}>{detail}</li>)}
         </ul>
-        {row.facets[key].href && <Link className="mt-2 inline-block text-sm font-semibold underline" href={row.facets[key].href}>Open the next review area</Link>}
+        {row.facets[key].href && <Link prefetch={false} className="mt-2 inline-block text-sm font-semibold underline" href={row.facets[key].href}>Open the next review area</Link>}
       </section>) : <p className="text-sm text-[#414a55]">All five readiness checks are complete.</p>}
       <div className="mt-5 border-t border-[#e5e8eb] pt-4 text-sm text-[#59616b]">
         <p><strong>{row.occurrences}</strong> authentic occurrences · <strong>{row.usersWaiting}</strong> users waiting · Last seen {date(row.lastSeenAt)}</p>
@@ -92,7 +92,7 @@ function SortHeading({ field, label, className = "", controls, view, search }: {
   const active = controls.sort === field;
   const direction = active && controls.direction === "asc" ? "desc" : "asc";
   return <th scope="col" className={className} aria-sort={active ? controls.direction === "asc" ? "ascending" : "descending" : "none"}>
-    <Link className="adle-admin-sort-link" href={readinessHref({ ...controls, view, search, sort: field, direction })}
+    <Link prefetch={false} className="adle-admin-sort-link" href={readinessHref({ ...controls, view, search, sort: field, direction })}
       aria-label={`Sort ${label} ${direction === "asc" ? "ascending" : "descending"}`}>
       {label}<span className={`adle-admin-sort-arrows ${active ? "is-active" : ""}`} aria-hidden="true">
         {active ? controls.direction === "asc" ? "↑" : "↓" : "↕"}</span>
@@ -192,9 +192,9 @@ export function ReadinessTable({ rows, view, controls = {
       }}
       aria-label={`Options for ${optionsMenu.row.word}`} style={{ top: optionsMenu.top, left: optionsMenu.left }}>
       <button type="button" role="menuitem" onClick={() => { setSelected(optionsMenu.row); setOptionsMenu(null); }}>View details</button>
-      {!preview ? <Link role="menuitem" href={optionsMenu.row.dictionaryWordId ? `/admin/teaching-dictionary/${optionsMenu.row.dictionaryWordId}` : `/admin/teaching-dictionary?q=${encodeURIComponent(optionsMenu.row.word)}`}>Teaching Dictionary</Link> : null}
+      {!preview ? <Link prefetch={false} role="menuitem" href={optionsMenu.row.dictionaryWordId ? `/admin/teaching-dictionary/${optionsMenu.row.dictionaryWordId}` : `/admin/teaching-dictionary?q=${encodeURIComponent(optionsMenu.row.word)}`}>Teaching Dictionary</Link> : null}
       {!preview && optionsMenu.row.facets.dictionary.state === "complete" && optionsMenu.row.facets.resolver.state === "missing" ?
-        <Link role="menuitem" href={`/admin/canonical-mappings/resolve?word=${encodeURIComponent(optionsMenu.row.word)}&skill=${encodeURIComponent(optionsMenu.row.microSkillKey)}`}>Add to resolver</Link> : null}
+        <Link prefetch={false} role="menuitem" href={`/admin/canonical-mappings/resolve?word=${encodeURIComponent(optionsMenu.row.word)}&skill=${encodeURIComponent(optionsMenu.row.microSkillKey)}`}>Add to resolver</Link> : null}
       {preview ? <button type="button" role="menuitem" disabled title="Unavailable in sample preview">Recheck · sample only</button> :
         optionsMenu.row.waitingCandidates > 0 ? <form action={enqueueIntakeDemandRecheck}>
         <input type="hidden" name="word" value={optionsMenu.row.word} /><input type="hidden" name="micro_skill_key" value={optionsMenu.row.microSkillKey} />

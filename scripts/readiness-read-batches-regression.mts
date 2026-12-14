@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { requestReadFetch, mapReadBatches } from '../app/(authenticated)/admin/adle-canonical-intake-readiness/read-batches';
+let calls=0;
+const read=requestReadFetch(async()=>{calls++;return new Response(JSON.stringify({calls}));});
+const url='https://test.supabase.co/rest/v1/words?select=id';
+const [one,two]=await Promise.all([read(url),read(url)]);
+assert.deepEqual(await one.json(),await two.json());assert.equal(calls,1);
+await read(url,{headers:{Range:'0-24'}});assert.equal(calls,2,'Ranges must not share responses');
+await read(url,{method:'POST',body:'{}'});await read(url,{method:'POST',body:'{}'});assert.equal(calls,4,'Writes must never be deduplicated');
+await requestReadFetch(async()=>{calls++;return new Response('{}');})(url);assert.equal(calls,5,'A new page request must read fresh facts');
+let tries=0;const retry=requestReadFetch(async()=>new Response('{}',{status:++tries===1?503:200}));
+assert.equal((await retry(url)).status,503);assert.equal((await retry(url)).status,200);
+let active=0,max=0;const result=await mapReadBatches([1,2,3,4,5,6,7],3,async n=>{max=Math.max(max,++active);await new Promise(resolve=>setTimeout(resolve,1));active--;return n*2;});
+assert.equal(max,3);assert.deepEqual(result,[2,4,6,8,10,12,14]);
+console.log('readiness-read-batches-regression: request isolation, GET-only reuse, bounded fan-out and stable ordering passed');

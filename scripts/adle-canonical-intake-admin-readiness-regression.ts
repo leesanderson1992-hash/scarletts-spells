@@ -123,3 +123,11 @@ assert.equal(historicalSummary.usersWaiting,0);
 assert.deepEqual(historicalSummary.topThree,[],"resolved words must not appear under Needs Attention or be described as in queue");
 const mixedSummary = summarizeReadiness([{key:"mixed",word:"example",microSkillKey:"skill",occurrences:2,usersWaiting:1}],new Map([["mixed",[candidates[0],candidates[2]]]]),new Map([["mixed",[candidates[2]]]]));
 assert.equal(mixedSummary.topThree[0].occurrences,1,"demand rankings count only occurrences still waiting");
+
+const changedMapping = ready();
+changedMapping.mappings[0].microSkillKey='D4_MOR_SUFFIXES_WISE';
+changedMapping.mappings[0].visibility='hidden';
+assert.match(projectReadiness(changedMapping).resolver.details.join(' '),/current mapping points to D4_MOR_SUFFIXES_WISE/);
+assert.match(projectReadiness(changedMapping).resolver.details.join(' '),/hidden or disabled/);
+changedMapping.mappings[0].visibility='visible';
+assert.match(projectReadiness(changedMapping).resolver.details.join(' '),/reconciliation receipt/);

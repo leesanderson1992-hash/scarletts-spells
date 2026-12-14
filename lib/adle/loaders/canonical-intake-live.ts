@@ -66,7 +66,7 @@ const COMPOUND_WORD_ROUTE = getCurriculumRouteDefinition(
   throw new Error("Compound Word v2 route is not registered");
 })();
 
-async function loadReleasedCompoundWordIntakeFacts(client: AdleClient) {
+async function loadReleasedCompoundWordIntakeFacts(client: AdleClient, requestedSkills: readonly string[] = COMPOUND_WORD_ROUTE.supportedMicroSkillKeys) {
   const { data: releases, error: releasesError } = await client
     .from("adle_curriculum_release_manifests")
     .select("id,release_key,release_manifest_sha256,dependency_fingerprint,route_id,route_version,activation_route_key,payload_version,manifest_payload,published_at")
@@ -77,21 +77,33 @@ async function loadReleasedCompoundWordIntakeFacts(client: AdleClient) {
   if (releaseIds.length === 0) {
     return compileCompoundWordCanonicalIntakeRouteFacts({ releases: [], publishedStructures: [], closureWords: [] });
   }
-  const [{ data: dependencies, error: dependenciesError }, { data: structures, error: structuresError }] = await Promise.all([
+  const [{ data: allDependencies, error: dependenciesError }, { data: structures, error: structuresError }] = await Promise.all([
     client.from("adle_curriculum_release_dependencies")
       .select("release_manifest_id,micro_skill_key,authority_type,authority_id,authority_key,authority_schema_version,semantic_fingerprint")
       .in("release_manifest_id", releaseIds)
-      .in("micro_skill_key", [...COMPOUND_WORD_ROUTE.supportedMicroSkillKeys]),
+      .in("micro_skill_key", [...requestedSkills]),
     client.from("canonical_teaching_dictionary_compound_structures_v2")
       .select("canonical_word_id,micro_skill_key,assignment_eligible,row_status,review_status,source_metadata")
-      .in("micro_skill_key", [...COMPOUND_WORD_ROUTE.supportedMicroSkillKeys]),
+      .in("micro_skill_key", [...requestedSkills]),
   ]);
   if (dependenciesError) throwQuery("Compound Word release dependencies", dependenciesError);
   if (structuresError) throwQuery("Compound Word published structures", structuresError);
-  const authorityIds = [...new Set((dependencies ?? []).map((row: any) => row.authority_id as string))];
+  // Match the compiler's newest-release-per-skill rule before downloading
+  // immutable projections. Historical packages cannot affect current intake.
+  const newestBySkill = new Map<string, string>();
+  const sortedReleases = [...(releases ?? [])].filter((release: any) => !Number.isNaN(Date.parse(release.published_at)))
+    .sort((a: any, b: any) => Date.parse(b.published_at) - Date.parse(a.published_at) || b.id.localeCompare(a.id));
+  for (const release of sortedReleases) for (const binding of allDependencies ?? []) {
+    if (binding.release_manifest_id === release.id && !newestBySkill.has(binding.micro_skill_key))
+      newestBySkill.set(binding.micro_skill_key, release.id);
+  }
+  const dependencies = (allDependencies ?? []).filter((binding: any) =>
+    newestBySkill.get(binding.micro_skill_key) === binding.release_manifest_id);
+  const selectedReleaseIds = new Set(newestBySkill.values());
+  const authorityIds = [...new Set(dependencies.map((row: any) => row.authority_id as string))];
   const [{ data: authorities, error: authoritiesError }, { data: closureWords, error: closureWordsError }] = await Promise.all([
     client.from("adle_curriculum_dependency_authorities")
-      .select("id,authority_type,authority_key,schema_version,semantic_fingerprint,semantic_projection")
+      .select("id,authority_type,authority_key,schema_version,semantic_fingerprint,micro_skill_key:semantic_projection->>microSkillKey,structures:semantic_projection->structures")
       .in("id", authorityIds),
     client.from("adle_teaching_dictionary_closure_words")
       .select("authority_id,canonical_word_id,display_word,dictation_sentence,dictation_target_token_index,dictation_target_end_exclusive,exact_governed_answer")
@@ -101,7 +113,7 @@ async function loadReleasedCompoundWordIntakeFacts(client: AdleClient) {
   if (closureWordsError) throwQuery("Compound Word Teaching Dictionary closure", closureWordsError);
   const authorityById = new Map((authorities ?? []).map((row: any) => [row.id as string, row]));
   const releaseFacts: CompoundWordReleaseFact[] = [];
-  for (const release of releases ?? []) {
+  for (const release of (releases ?? []).filter((row: any) => selectedReleaseIds.has(row.id))) {
     const releaseDependencies = (dependencies ?? []).filter((row: any) => row.release_manifest_id === (release as any).id);
     const skillKeys = [...new Set(releaseDependencies.map((row: any) => row.micro_skill_key as string))];
     for (const microSkillKey of skillKeys) {
@@ -131,7 +143,7 @@ async function loadReleasedCompoundWordIntakeFacts(client: AdleClient) {
               authorityKey: authority.authority_key,
               schemaVersion: authority.schema_version,
               semanticFingerprint: authority.semantic_fingerprint,
-              semanticProjection: authority.semantic_projection,
+              semanticProjection: { microSkillKey: authority.micro_skill_key, structures: authority.structures },
             } : null,
           };
         }),
@@ -214,7 +226,7 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
     return { ...specialist, selectorProfiles: [], baseWordClosureWords };
   }
   const requested = requestedSkillKeys.length ? new Set(requestedSkillKeys.map(suffixRuntimeSkillForNewWork)) : null;
-  const compoundFactsPromise = (!requested || COMPOUND_WORD_ROUTE.supportedMicroSkillKeys.some(skill => requested.has(skill))) ? loadReleasedCompoundWordIntakeFacts(client)
+  const compoundFactsPromise = (!requested || COMPOUND_WORD_ROUTE.supportedMicroSkillKeys.some(skill => requested.has(skill))) ? loadReleasedCompoundWordIntakeFacts(client, requested ? COMPOUND_WORD_ROUTE.supportedMicroSkillKeys.filter(skill => requested.has(skill)) : COMPOUND_WORD_ROUTE.supportedMicroSkillKeys)
     : Promise.resolve({ enabledSkills: [], readyPairs: [], routeReadiness: [] });
   const specialistFactsPromise = loadSpecialistReleaseIntakeFacts({ client, childId,
     environmentKey: activationEnvironment ?? "local", targets: activationEnvironment ? targets : [] });
@@ -237,7 +249,7 @@ export async function routeActivationFacts(client: AdleClient, childId: string,
       .select(
         "micro_skill_key,production_enabled,row_status,review_status,canonical_teaching_dictionary_prefix_members(canonical_word_id,assignment_eligible,row_status,review_status)",
       )
-      .like("micro_skill_key", "D4_MOR_PREFIXES_%")
+      .in("micro_skill_key", requested ? [...requested].filter(skill => skill.startsWith("D4_MOR_PREFIXES_")) : getCurriculumRouteDefinition("dynamic_prefix_word_lab", "v2")!.supportedMicroSkillKeys)
       .eq("row_status", "active").eq("review_status", "approved_for_first_exposure");
     if (rawPrefixError)
       throwQuery("canonical intake Prefix readiness facts", rawPrefixError);
@@ -1058,6 +1070,15 @@ export async function runCanonicalIntakeReconciliationSweep(params: {
       if (change.outcome === "complete") summary.resolverChanges.complete += 1;
       else summary.resolverChanges.needsReview += 1;
     }
+  }
+  // Same-row reviewed mapping edits do not create a supersession event.
+  // Recover only exact, visible, unactivated moves through their audit receipt.
+  const pendingMoves = await client.rpc("adle_reconcile_visible_pending_mapping_moves_v1" as never,
+    { p_limit: limit } as never);
+  if (pendingMoves.error) throwQuery("pending resolver mapping moves", pendingMoves.error);
+  for (const move of (pendingMoves.data ?? []) as Array<{ outcome: string }>) {
+    if (move.outcome === "requeued") summary.resolverChanges.complete += 1;
+    else summary.resolverChanges.needsReview += 1;
   }
   const dueFilter = canonicalIntakeSafetySweepDueFilter(new Date());
   const { data: unresolved, error: unresolvedError } = await client

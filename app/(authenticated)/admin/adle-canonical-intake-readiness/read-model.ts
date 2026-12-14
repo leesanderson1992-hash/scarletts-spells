@@ -1,4 +1,5 @@
 import "server-only";
+import { requestReadFetch, mapReadBatches } from "./read-batches";
 import { canonicalIntakeSourceSkill } from "@/lib/adle/canonical-intake/source-skill";
 /* eslint-disable @typescript-eslint/no-explicit-any -- governed intake tables precede generated types */
 
@@ -72,11 +73,11 @@ const key = (word: string, skill: string) => `${word}\u0000${skill}`;
 
 async function readAll(db: any, table: string, columns: string): Promise<any[]> {
   const rows: any[] = [];
-  for (let start = 0; ; start += 1000) {
-    const { data, error } = await db.from(table).select(columns).order("id").range(start, start + 999);
+  for (let start = 0; ; start += 250) {
+    const { data, error } = await db.from(table).select(columns).order("id").range(start, start + 249);
     if (error) throw new Error(`${table}: ${error.message}`);
     rows.push(...(data ?? []));
-    if ((data ?? []).length < 1000) return rows;
+    if ((data ?? []).length < 250) return rows;
   }
 }
 
@@ -92,7 +93,7 @@ export async function loadReadinessRows(params: {
   all?: boolean;
 }): Promise<{ rows: ReadinessRow[]; total: number; overview: ReadinessOverview; microSkills: string[] }> {
   const controls = params.controls ?? { microSkill: "", without: "all", sort: "usersWaiting", direction: "desc" } as const;
-  const db = createServiceRoleClient() as any;
+  const db = createServiceRoleClient({ readFetch: requestReadFetch() }) as any;
   const [demands, candidates, links] = await Promise.all([
     readAll(db, "adle_canonical_intake_demands", "id,normalized_target_token,micro_skill_key,route_id,route_version,lifecycle_status,archived_at,last_seen_at"),
     readAll(db, "adle_canonical_intake_candidates", "id,child_id,source_candidate_mapping_id,normalized_target_token,micro_skill_key,candidate_state,last_evaluated_at,canonical_word_id,learning_item_id"),
@@ -155,11 +156,22 @@ export async function loadReadinessRows(params: {
   const search = params.search.trim().toLowerCase();
   const viewGroups = allGroups.filter((group) => groupMatchesView(group, params.view));
   const microSkills = [...new Set(viewGroups.map((group) => group.skill))].sort();
-  const pageGroups = viewGroups.filter((group) =>
+  const matchingGroups = viewGroups.filter((group) =>
     (!controls.microSkill || group.skill === controls.microSkill) &&
     (!search || group.word.includes(search) || group.skill.toLowerCase().includes(search)));
+  // Intake history can be sorted and paged before expensive live route checks.
+  // Facet filters and unresolved tabs still inspect the complete matching set.
+  const earlyPage = !params.all && ["resolved", "archived"].includes(params.view) &&
+    controls.without === "all" && ["word", "microSkillKey", "occurrences", "usersWaiting"].includes(controls.sort);
+  const groupRows = matchingGroups.map(group => ({ key: group.key, word: group.word, microSkillKey: group.skill,
+    occurrences: distinctOccurrences(group.candidates), usersWaiting: distinctUsersWaiting(group.waiting), facets: {} as Facets }));
+  if (earlyPage) groupRows.sort((a, b) => compareReadinessRows(a, b, controls));
+  const selectedKeys = new Set(groupRows.slice((params.page - 1) * PAGE_SIZE, params.page * PAGE_SIZE).map(row => row.key));
+  const pageGroups = earlyPage ? matchingGroups.filter(group => selectedKeys.has(group.key)) : matchingGroups;
   const emptyOverview = { occurrencesTotal: 0, usersWaiting: 0, topThree: [] };
-  if (!pageGroups.length) return { rows: [], total: 0, overview: emptyOverview, microSkills };
+  if (!matchingGroups.length) return { rows: [], total: 0, overview: emptyOverview, microSkills };
+  if (!pageGroups.length) return { rows: [], total: matchingGroups.length, microSkills, overview: summarizeReadiness(groupRows,
+    new Map(matchingGroups.map(group => [group.key, group.candidates])), new Map(matchingGroups.map(group => [group.key, group.waiting]))) };
 
   const targets = [...new Set(pageGroups.map((group) => group.word))];
   const skillKeys = [...new Set(pageGroups.map((group) => group.skill))];
@@ -223,7 +235,7 @@ export async function loadReadinessRows(params: {
   const visibleIds = new Set((visibilityResult.data ?? []).map((row: any) => row.mapping_id));
   const childIds = [...new Set(pageGroups.flatMap((group) =>
     (group.waiting.length ? group.waiting : group.candidates.slice(0, 1)).map((candidate) => candidate.child_id)))];
-  const routeFactsByChild = new Map(await Promise.all(childIds.map(async (childId) => {
+  const routeFactsByChild = new Map(await mapReadBatches(childIds, 3, async (childId) => {
     // A child's readiness never depends on another child's unrelated lesson
     // groups. Keep child-specific route gates while avoiding duplicate rosters.
     const relevant = pageGroups.filter(group =>
@@ -233,7 +245,7 @@ export async function loadReadinessRows(params: {
       .map((word: any) => ({ canonicalWordId: word.id as string, microSkillKey: group.skill })));
     return [childId, await routeActivationFacts(db, childId, targets,
       [...new Set(relevant.map(group => group.skill))])] as const;
-  })));
+  }));
 
   const rows: ReadinessRow[] = pageGroups.map((group) => {
     const skill = (skillResult.data ?? []).find((row: any) => row.micro_skill_key === group.skill);
@@ -297,7 +309,11 @@ export async function loadReadinessRows(params: {
     const dictionaryHref = canonicalWordId
       ? `/admin/teaching-dictionary/${canonicalWordId}`
       : `/admin/teaching-dictionary?q=${encodeURIComponent(group.word)}`;
-    facets.resolver.href = `/admin/canonical-mappings/resolve?word=${encodeURIComponent(group.word)}&skill=${encodeURIComponent(group.skill)}`;
+    const currentResolverSkills = [...new Set<string>((mappingResult.data ?? []).filter((mapping: any) =>
+      mapping.correct_spelling_normalized === group.word && misspellings.includes(mapping.misspelling_normalized) &&
+      mapping.mapping_status === "active").map((mapping: any) => mapping.micro_skill_key))];
+    const resolverSkill = currentResolverSkills.length === 1 ? currentResolverSkills[0] : group.skill;
+    facets.resolver.href = `/admin/canonical-mappings/resolve?word=${encodeURIComponent(group.word)}&skill=${encodeURIComponent(resolverSkill)}`;
     facets.dictionary.href = `${dictionaryHref}#td-overview`;
     facets.metadata.href = `${dictionaryHref}#td-overview`;
     facets.teaching.href = route.routeId === "weak_vowel_word_lab"
@@ -322,10 +338,11 @@ export async function loadReadinessRows(params: {
     matchesWithoutFilter(row, controls.without));
   const visibleKeys = new Set(visibleRows.map((row) => row.key));
   const visibleGroups = pageGroups.filter((group) => visibleKeys.has(group.key));
-  const overview = summarizeReadiness(visibleRows,
-    new Map(visibleGroups.map((group) => [group.key, group.candidates])),
-    new Map(visibleGroups.map((group) => [group.key, group.waiting])));
+  const overviewGroups = earlyPage ? matchingGroups : visibleGroups;
+  const overview = summarizeReadiness(earlyPage ? groupRows : visibleRows,
+    new Map(overviewGroups.map((group) => [group.key, group.candidates])),
+    new Map(overviewGroups.map((group) => [group.key, group.waiting])));
   visibleRows.sort((a, b) => compareReadinessRows(a, b, controls));
-  return { rows: params.all ? visibleRows : visibleRows.slice((params.page - 1) * PAGE_SIZE, params.page * PAGE_SIZE),
-    total: visibleRows.length, overview, microSkills };
+  return { rows: params.all || earlyPage ? visibleRows : visibleRows.slice((params.page - 1) * PAGE_SIZE, params.page * PAGE_SIZE),
+    total: earlyPage ? matchingGroups.length : visibleRows.length, overview, microSkills };
 }

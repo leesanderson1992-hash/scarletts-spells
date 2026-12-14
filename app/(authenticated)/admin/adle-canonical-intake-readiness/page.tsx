@@ -75,7 +75,7 @@ export default async function AdleCanonicalIntakeReadinessPage({ searchParams }:
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Words waiting for ADLE</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#59616b]">Live readiness across learners, with the recorded intake outcome. In ADLE means admitted to practice, not mastered.</p>
         </div>
-        <Link href="/admin/spelling-review" className="adle-admin-secondary">Spelling review</Link>
+        <Link prefetch={false} href="/admin/spelling-review" className="adle-admin-secondary">Spelling review</Link>
       </header>
       {!isCanonicalIntakeEnabled() ? <p className="adle-admin-alert">Canonical intake is disabled in this environment. The facts below remain read-only.</p> : null}
       {params.saved ? <p role="status" className="adle-admin-success">{params.saved}</p> : null}
@@ -93,7 +93,7 @@ export default async function AdleCanonicalIntakeReadinessPage({ searchParams }:
       </section> : null}
       {result ? <>
         <nav aria-label="Readiness views" className="adle-admin-tabs">
-          {VIEWS.map((option) => <Link key={option.key} href={readinessHref({ ...controls, view: option.key, search })}
+          {VIEWS.map((option) => <Link prefetch={false} key={option.key} href={readinessHref({ ...controls, view: option.key, search })}
             aria-current={view === option.key ? "page" : undefined}
             className={`adle-admin-tab ${view === option.key ? "is-active" : ""}`}>
             {option.label}
@@ -144,9 +144,9 @@ export default async function AdleCanonicalIntakeReadinessPage({ searchParams }:
         </div>
         <ReadinessTable rows={result.rows} view={view} controls={controls} search={search} routeStatuses={routeStatuses} />
         {result.total > 25 ? <nav aria-label="Table pages" className="mt-5 flex items-center justify-end gap-3 text-sm">
-          {page > 1 ? <Link href={readinessHref({ ...controls, view, search, page: page - 1 })} className="adle-admin-secondary">Previous</Link> : null}
+          {page > 1 ? <Link prefetch={false} href={readinessHref({ ...controls, view, search, page: page - 1 })} className="adle-admin-secondary">Previous</Link> : null}
           <span>Page {page} of {Math.ceil(result.total / 25)}</span>
-          {page * 25 < result.total ? <Link href={readinessHref({ ...controls, view, search, page: page + 1 })} className="adle-admin-secondary">Next</Link> : null}
+          {page * 25 < result.total ? <Link prefetch={false} href={readinessHref({ ...controls, view, search, page: page + 1 })} className="adle-admin-secondary">Next</Link> : null}
         </nav> : null}
       </> : null}
     </div>
