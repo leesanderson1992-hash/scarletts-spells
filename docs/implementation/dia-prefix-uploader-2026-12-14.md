@@ -215,3 +215,13 @@ meaning box, parts bank, forging block and joins below the slots are retained.
 Verified the desktop sidebar and complete Workbench at 1280 × 720 in the local
 preview, then restored the browser viewport. Focused lint and diff checks pass.
 Lesson remains inactive; no word facts, approvals or assignments changed.
+
+## Combined task and glowing definition, 14 December
+
+Owner requested one task/definition box, a glowing definition, and hammer joins
+between each block again. The prefix presentation now nests the definition
+inside the task panel with a static theme-coloured glow. Inline joins are
+restored using the existing shared default. ADIE stays in the sidebar.
+Verified locally in light and dark themes at desktop size; restored the theme
+and viewport afterwards. Focused lint and whitespace checks pass. No word facts,
+progress logic, approvals, assignments or activation changed.

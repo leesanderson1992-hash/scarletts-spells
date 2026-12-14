@@ -2,11 +2,11 @@
 .meaningForge > h2 { font-size: 1.6rem; font-weight: 900; text-align: center; color: var(--adie-ink); }
 .wordCount { color: var(--adie-subtle); font-size: .8rem; font-weight: 700; }
 .introduction { max-width: 760px; margin-inline: auto; padding: 4px 10px; color: var(--adie-subtle); font-size: .88rem; line-height: 1.45; }
-.meaningForge :global(.prefix-forge-task) { display: grid; justify-items: center; gap: 5px; width: 100%; max-width: 760px; margin-inline: auto; padding: 10px 16px; border-radius: 16px; background: var(--adie-pink-strong); color: var(--forge-task-ink); }
+.meaningForge :global(.prefix-forge-task) { display: grid; justify-items: center; gap: 8px; width: 100%; max-width: 760px; margin-inline: auto; padding: 10px 16px; border-radius: 16px; background: var(--adie-pink-strong); color: var(--forge-task-ink); }
 .meaningForge :global(.prefix-forge-task-label) { font-size: .7rem; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
 .meaningForge :global(.prefix-forge-task .greek-forge-instruction) { max-width: 580px; margin: 0; color: var(--forge-task-ink) !important; text-shadow: none; font-size: clamp(1.05rem,2vw,1.3rem); font-weight: 900; line-height: 1.25; }
 :global(:root[data-theme="dark"]) .meaningForge { --forge-task-ink: #241026; }
-.meaningForge :global(.greek-meaning-box) { width: 100%; max-width: 760px; border: 1px solid var(--adie-line); background: var(--adie-surface); color: var(--adie-ink); box-shadow: none; }
+.meaningForge :global(.greek-meaning-box) { width: 100%; max-width: 760px; border: 1px solid var(--adie-pink); background: var(--adie-surface); color: var(--adie-ink); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--adie-pink) 65%, transparent), 0 0 20px color-mix(in srgb, var(--adie-pink) 40%, transparent); }
 .meaningForge :global(.greek-forge) { color: var(--adie-ink); }
 .meaningForge :global(.greek-forge > div > strong) { color: var(--adie-ink); }
 .meaningForge :global(.snap-rail-forge) { grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr); gap: 10px; }

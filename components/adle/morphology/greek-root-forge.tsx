@@ -78,11 +78,14 @@ function ForgeRun(props: GreekRootForgeProps) {
     {prefix ? <div className="prefix-forge-task" aria-label="Your task">
       <span className="prefix-forge-task-label">Your task</span>
       <p className="greek-forge-instruction">Pick the parts of the words to make this meaning:</p>
-    </div> : <p className="greek-forge-instruction">{tiles.length === 1 ? "Choose the retained root block, then check the word meaning:" : "Pick the blocks and forge them together to build the word meaning:"}</p>}
-    <div className="greek-meaning-box">{props.word.definition}</div>
+      <div className="greek-meaning-box">{props.word.definition}</div>
+    </div> : <>
+      <p className="greek-forge-instruction">{tiles.length === 1 ? "Choose the retained root block, then check the word meaning:" : "Pick the blocks and forge them together to build the word meaning:"}</p>
+      <div className="greek-meaning-box">{props.word.definition}</div>
+    </>}
     {!prefix && props.meaningConnection && <p className="greek-forge-help"><strong>How the meanings connect:</strong> {props.meaningConnection}</p>}
     <fieldset disabled={pending || saveError || prefix && result === "wrong"} className="contents">
-    <SnapRail key={railVersion} layout="forge" joinControlsPlacement={prefix ? "below" : undefined} bankHeading={prefix ? "Word parts" : undefined} tiles={bank} expectedIds={tiles.map(tile => tile.id)} initialProgress={initialRail}
+    <SnapRail key={railVersion} layout="forge" bankHeading={prefix ? "Word parts" : undefined} tiles={bank} expectedIds={tiles.map(tile => tile.id)} initialProgress={initialRail}
       onProgress={rail => { const next = forgeWithRail(current.current, rail); if (canonicalSnapshotJson(next) !== canonicalSnapshotJson(current.current)) { setResult(null); commit(next); } }}
       showPartMeanings completionSound={false} successAnnouncement={tiles.length===1?"Root block checked successfully":undefined} label="Forge word blocks" muted={props.muted} checkMode="manual" showCheckControl={progress.weldedJoinIndices.length === tiles.length - 1 && !progress.completed}
       onComplete={() => commit({ ...current.current, completed: true }, () => setResult("correct"))}
