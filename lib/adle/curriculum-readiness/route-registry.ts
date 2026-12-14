@@ -134,7 +134,13 @@ export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[
   {
     routeId: "homophone_contextual_choice", routeVersion: "v1",
     supportedMicroSkillKeys: [...approvedContextualLessons.lessons, ...functionWordLessons.lessons].map(lesson => lesson.microSkillKey).sort(),
-    routeOwnership: { kind: "declared_micro_skills" }, implementationState: "registered", newAssignmentCapable: true,
+    // Shared keys retain their spelling-intake owner. The contextual route is
+    // selected explicitly through its child-scoped activation for sentence
+    // evidence; supporting that route must not create a second default owner.
+    routeOwnership: { kind: "declared_micro_skills", microSkillKeys:
+      [...approvedContextualLessons.lessons, ...functionWordLessons.lessons]
+        .map(lesson => lesson.microSkillKey)
+        .filter(key => !HOMOPHONE_LESSONS.some(lesson => lesson.microSkillKey === key)).sort() }, implementationState: "registered", newAssignmentCapable: true,
     requiresAuthenticSelectableItem: true, payloadKind: "homophone_contextual_lesson_v1", payloadVersions: [1],
     activationAuthority: "database_route_activation", wordSupportAuthority: "route_content", canonicalContentAuthority: "route_content",
     compatibilityScope: { kind: "declared_micro_skills" },
