@@ -491,3 +491,8 @@ full typecheck, lint and whitespace checks pass.
 Release baseline: origin/main and live Production are still
 7fff818aa8bdb866b49cd0c635271d70cb409906; outer inflections checkout remains
 c559d1db. Work remains isolated on codex/dia-prefix-uploader.
+
+Production browser verification caught a remaining preparation-only conditional
+that hid dia's shared publish panel. Replaced it with the standard prefix panel;
+no publication or activation guard is bypassed. This is a separate bounded UI
+repair, followed by a fresh exact-SHA candidate and release verification.

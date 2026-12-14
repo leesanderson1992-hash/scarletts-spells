@@ -379,8 +379,7 @@ export default async function LessonUpdates({ searchParams }: {
             </div>
           </>}
         </form>)}
-        {prefixSkill === DIA_PREFIX_SKILL ? <p role="status">Dia- is inactive. Uploads save reviews; publication waits for the reviewed word parts and a separate release.</p>
-          : <PrefixPublishPanel key={prefixSkill} skill={prefixSkill} wordIds={readyPrefixRows.map(row => row.wordId)} draftIds={readyPrefixRows.map(row => row.id)} />}
+        {<PrefixPublishPanel key={prefixSkill} skill={prefixSkill} wordIds={readyPrefixRows.map(row => row.wordId)} draftIds={readyPrefixRows.map(row => row.id)} />}
       </>}
       {comparative && <section className="space-y-3">
         <h3 className="text-lg font-semibold">Review complete adjective sets</h3>
