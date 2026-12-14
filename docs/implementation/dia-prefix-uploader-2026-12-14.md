@@ -515,3 +515,12 @@ immutable draft timestamp was rejected and rolled back. No immutability guard
 was changed. Production upload then used durable request-sized transactions,
 matching the normal resumable workflow. Its saved approved facts and publication
 job remain available for native browser resume after this bounded queue repair.
+
+Kept the source-scoped lookup bounded to dia, preserving every other prefix
+workflow's existing latest-draft behavior. The selected dia draft still undergoes
+full canonical revalidation. Bounded typecheck/lint/regression pass. The remaining
+Production publication steps completed successfully in a rollback transaction.
+Diabetes' sense ID, complete definition/pronunciation JSON and old family event
+remain intact. Its whole-bundle reviewed_at advanced when the owner-approved
+morphology changed; preserving that old concurrency token would be incorrect.
+This differs from the unchanged-parts staging seed, whose timestamp was retained.
