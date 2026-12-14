@@ -196,7 +196,9 @@ export function compileDynamicPrefixWordLabPayloadLegacy(
         targetMeaning: buildWord.derivedMeaning,
         choices: buildChoices,
       },
-      guided: isInFamily
+      guided: selection.profile.microSkillKey === "D4_MOR_PREFIXES_DIA"
+        ? { splitCanonicalWordIds: [cleaverWord.canonicalWordId], builds: completeWords.map(buildFor), includeMeaningSort: true }
+        : isInFamily
         ? {
             splitCanonicalWordIds: completeWords
               .slice(0, 6 - inFamilyBuilds.length)

@@ -242,3 +242,39 @@ Sort header with all three choices in one row. Browser viewport was restored.
 Other newly wrapped stages were typechecked, not individually completed in
 this pass. Original owner progress, approvals, facts and assignments remain
 untouched, and the lesson remains inactive.
+
+## Four BUILD targets and health lesson, 14 December
+
+Owner requested BUILD for every word and a lesson with diabetes, diabetic,
+dialysis and diarrhoea. The dia-only shared policy now builds all four words
+in lesson order, with four distinct bindings (19 assignment items total).
+The legacy parity compiler matches this policy. Other prefix policies retain
+their existing behavior. The dia runtime uses the frozen build remainder so
+later suffixes stay visible: dia + betes, dia + betic, dia + lysis and
+dia + rrhoea. Forge still explores every reviewed individual part.
+
+The inactive local health fixture uses exactly those four words. Diabetes and
+diabetic use the owner's classroom groupings dia + bet + es and dia + bet + ic;
+the historical be + tes reference remains separate from the activity and no
+published Dictionary facts are replaced. Rrhoea is a suffix; lysis is the root
+meaning loosening/separating. All 13 proposed parts-to-meaning explanations
+now share a local JSON source reflecting the workbook review. Diagnose remains
+held pending its written-form mapping. The health teaching pages use selected
+word examples, including dia + lysis as the introductory prefix/root model.
+
+The local preview identity advances to v2 to preserve earlier v1 owner progress.
+Browser proof completed all four Forge words, the prefix split, four meaning
+sorts and BUILD 1–4, then reached Cover. Reloading at BUILD 3 resumed at BUILD 3.
+Correct build feedback displayed each word's parts and reviewed explanation.
+Fixed a dia-only Split message that mistook later suffixes for the lesson's
+target prefix; direct adapter checks verify all four health words now receive
+prefix instructions and feedback. Reset only this newly created local health
+proof run to page 1 and left it open for owner review.
+
+Validation: Forge/compiler/binding regression, dynamic prefix runtime regression,
+checkpoint replay regression, full typecheck, focused ESLint and whitespace
+checks pass. The broader shared-affix compiler regression fails on
+IN_IM_IL_IR:illegal_en_gb adapter parity; an isolated archive of the previous
+HEAD a9196583 reproduces the identical failure, confirming it predates this work.
+No Production deployment, activation, database writes, assignments, canonical
+approvals, resolver mappings or learning-history changes were made.

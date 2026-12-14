@@ -152,7 +152,11 @@ const suffix = (
 
 export const SHARED_AFFIX_PROFILE_REGISTRY = [
   // Registration enables review/compilation only. Runtime still requires an enabled profile.
-  prefix("D4_MOR_PREFIXES_DIA", ["dia"]),
+  prefix("D4_MOR_PREFIXES_DIA", ["dia"], prefixPolicy({
+    build: { kind: "every_lesson_word" },
+    legacyGuidedShape: "explicit",
+    expectedAssignmentItemCount: 19,
+  })),
   prefix(
     "D4_MOR_PREFIXES_UN",
     ["un"],

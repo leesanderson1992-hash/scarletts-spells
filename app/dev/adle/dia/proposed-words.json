@@ -69,7 +69,7 @@
       {
         "role": "suffix",
         "text": "ly",
-        "meaning": "in a ... way"
+        "meaning": "in a certain way"
       }
     ],
     "origin": "Retain the complete diagonal structure and the manner suffix ly. The suffix helps explain in a ... way."
@@ -157,12 +157,22 @@
     "token": 0,
     "parts": [
       {
-        "text": "diabetes",
-        "role": "base",
-        "meaning": "An illness that makes it hard for the body to control sugar in the blood."
+        "text": "dia",
+        "role": "prefix",
+        "meaning": "through or across"
+      },
+      {
+        "text": "bet",
+        "role": "root",
+        "meaning": "go or pass"
+      },
+      {
+        "text": "es",
+        "role": "suffix",
+        "meaning": "noun-forming ending"
       }
     ],
-    "origin": "The name historically referred to passing through, in connection with unusually large amounts of urine. This explains dia in the word; it is not the modern definition. Existing approved analysis is preserved. Proposed historical dia + betes needs separate review."
+    "origin": "Owner-directed classroom grouping for local review. Historical dictionaries place the deeper boundary at be + tes in diabetes. Keep this reference note separate from the parts-to-meaning activity. No published Dictionary facts are replaced."
   },
   {
     "word": "diabetic",
@@ -172,12 +182,22 @@
     "token": 3,
     "parts": [
       {
-        "text": "diabetic",
-        "role": "base",
-        "meaning": "Having or relating to diabetes."
+        "text": "dia",
+        "role": "prefix",
+        "meaning": "through or across"
+      },
+      {
+        "text": "bet",
+        "role": "root",
+        "meaning": "go or pass"
+      },
+      {
+        "text": "ic",
+        "role": "suffix",
+        "meaning": "relating to"
       }
     ],
-    "origin": "Derived from diabetes. The through clue is inherited from that word history. BET is a proposed historical stem form; review its relation to BETES and the full formation before replacing any canonical analysis."
+    "origin": "Owner-directed classroom grouping for local review. Historical dictionaries place the deeper boundary at be + tes in diabetes. Keep this reference note separate from the parts-to-meaning activity. No published Dictionary facts are replaced."
   },
   {
     "word": "diarrhoea",
@@ -192,7 +212,7 @@
         "meaning": "through or across"
       },
       {
-        "role": "root",
+        "role": "suffix",
         "text": "rrhoea",
         "meaning": "flow"
       }
@@ -254,7 +274,7 @@
       {
         "role": "root",
         "text": "lysis",
-        "meaning": "loosening or separation"
+        "meaning": "loosening/separating"
       }
     ],
     "origin": "Greek formation means separating or loosening apart. The membrane process explains the modern use; through in the definition does not replace the historical apart category."

@@ -8,11 +8,13 @@ const { forgeSignature, forgeProgressValid, forgeWithRail, emptyForgeProgress } 
 const { normaliseMorphologyLessonResume } = require('../lib/adle/morphology/resume');
 const { selectReviewedPrefixFixture } = require('./lib/adle-reviewed-prefix-package-fixture');
 const { compileDynamicPrefixWordLabDecision } = require('../lib/adle/morphology/dynamic-prefix-compiler-rollout');
+const { DIA_PREVIEW_GROUPS, DIA_PREVIEW_HELD_WORDS } = require('../app/dev/adle/dia/preview-groups');
+const { buildDynamicPrefixAssignmentPlan } = require('../lib/adle/morphology/dynamic-prefix-assignment-plan');
 const { dynamicPrefixRuntime } = require('../lib/adle/morphology/dynamic-prefix-runtime');
 function fixture(row) {
   let cursor = 0;
   const parts = row.parts.map((part, i) => { const start = cursor; cursor += part.text.length; return { id: 'part_' + (i + 1), text: part.text, sourceText: part.text, role: part.role, gloss: part.meaning, start, end: cursor }; });
-  const root = parts.find(part => part.role === 'root');
+  const root = parts.find(part => part.role === 'root') ?? parts[1];
   return { canonicalWordId: 'dia-offline-' + row.word, displayWord: row.word, audioText: row.sentence,
     baseWord: root?.text ?? row.word, baseMeaning: root?.gloss ?? row.meaning, derivedMeaning: row.meaning,
     teachingBuildText: row.word.slice(3), effect: row.category, parts,
@@ -37,6 +39,19 @@ function compile(names) {
   assert.equal(runtime.activities[1].type, 'discovery');
   assert.equal(runtime.activities[1].discoveryPresentation, 'forge_v1');
   assert.equal(runtime.activities[2].type, 'strip_build');
+  const build = runtime.activities.find(activity => activity.type === 'prefix_choice');
+  assert.deepEqual(build.builds.map(entry => entry.canonicalWordId), runtime.words.lesson.map(word => word.canonicalWordId), 'BUILD must cover every lesson word in order');
+  assert.equal(build.assignmentBindings.length, 4);
+  assert.equal(new Set(build.assignmentBindings).size, 4);
+  for (const [i, entry] of build.builds.entries()) {
+    const word = runtime.words.lesson[i];
+    assert.equal(entry.targetMeaning, word.derivedMeaning);
+    assert.equal('dia' + entry.baseWord, word.displayWord, 'BUILD remainder must retain every later root/suffix');
+  }
+  const plan = buildDynamicPrefixAssignmentPlan({ basePlan: { childId: 'offline', planDate: '2026-12-14', budget: {} }, facts: {}, selection, payload: decision.payload });
+  const items = plan.partTwo.sections.flatMap(section => section.items);
+  assert.equal(items.length, 19);
+  assert.deepEqual(items.filter(item => item.templateKey === 'MOR_BUILD_WORD').map(item => item.canonicalWordId), runtime.words.lesson.map(word => word.canonicalWordId));
   for (const word of runtime.words.lesson) {
     assert(meaningForgeWord(word));
     assert.equal(word.partsMeaning.explanation, diaMeaningConnections[word.displayWord]);
@@ -52,10 +67,17 @@ function compile(names) {
   assert.equal(meaningForgeWord(changedSpelling), null, 'Do not fake an unchanged join through a spelling transformation');
   return runtime.words.lesson;
 }
-const introduction = compile(['diameter', 'diagonal', 'dialogue', 'dialysis']);
-const maths = compile(['diameter', 'diagonal', 'diagonally', 'diagram']);
+const introduction = compile(DIA_PREVIEW_GROUPS.introduction);
+const maths = compile(DIA_PREVIEW_GROUPS.maths);
+const health = compile(DIA_PREVIEW_GROUPS.health);
+assert.deepEqual(health.map(word => word.displayWord), ['diabetes', 'diabetic', 'dialysis', 'diarrhoea']);
+assert.deepEqual(health[0].parts.map(part => part.text), ['dia', 'bet', 'es']);
+assert.deepEqual(health[1].parts.map(part => part.text), ['dia', 'bet', 'ic']);
+assert.equal(health[2].parts[1].gloss, 'loosening/separating');
+assert.equal(health[3].parts[1].role, 'suffix');
 assert.equal(maths.find(word => word.displayWord === 'diagonally').parts.length, 4, 'Keep both -al and -ly');
-for (const name of ['diagnose', 'diabetes', 'diabetic']) assert.equal(meaningForgeWord(fixture(rows.find(row => row.word === name))), null);
+assert.deepEqual(DIA_PREVIEW_HELD_WORDS, ['diagnose'], 'Keep diagnose held until its written-form mapping is reviewed');
+assert.equal(rows.find(row => row.word === 'diagnose').parts[0].role, 'base');
 for (const malformed of [null, {}, { parts: [], joins: [], displayWord: 'x' }]) assert.equal(meaningForgeWord(malformed), null);
 const word = introduction.find(word => word.displayWord === 'diagonal');
 const placedIds = [word.parts[0].id, word.parts[1].id, null];
@@ -89,6 +111,8 @@ assert.equal(reset.retryPending, undefined);
 assert(forgeProgressValid(reset, expected, bankIds));
 for (const invalid of [{ ...wrong, completed: true }, { ...wrong, retryPending: 'yes' }, { ...reset, retryPending: true }, { ...wrong, placedIds: expected, placementSignature: forgeSignature(expected) }])
   assert.equal(forgeProgressValid(invalid, expected, bankIds, { allowRetryPending: true }), false);
+const resumedBuild = normaliseMorphologyLessonResume({ ...state, stage: 'build', buildIndex: 2 }, ids, [], { ...limits, buildCount: 4 });
+assert.equal(resumedBuild.buildIndex, 2, 'The third BUILD target resumes without skipping to Cover');
 const legacy = { ...state, introIndex: 0 }; delete legacy.discoveryForgeProgress;
 assert(normaliseMorphologyLessonResume(legacy, ids, []), 'Legacy resumes remain readable');
-console.log('PASS: shared compiler → immutable meaning connection → first dia Forge; all three meanings; four-part word; canonical-only block bank; unsupported analyses held; forged joins resume; stale/foreign progress rejected; legacy resumes preserved.');
+console.log('PASS: shared compiler → immutable meaning connection → first dia Forge; all three meanings; four-part word; canonical-only block bank; health group; four sequential BUILD targets and 19 assignment bindings; held spelling mapping; forged joins resume; stale/foreign progress rejected; legacy resumes preserved.');

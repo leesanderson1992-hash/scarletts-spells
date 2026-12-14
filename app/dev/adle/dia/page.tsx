@@ -12,16 +12,11 @@ import { selectReviewedPrefixFixture } from "@/scripts/lib/adle-reviewed-prefix-
 import { PrefixWordLabPreview } from "../prefix-word-lab/preview";
 import { diaTeachingScreens, diaMeaningConnections } from "./teaching";
 import proposed from "./proposed-words.json";
+import { DIA_PREVIEW_GROUPS as groups, DIA_PREVIEW_HELD_WORDS } from "./preview-groups";
 import styles from "./preview.module.css";
 import { PreviewThemeControl } from "../preview/preview-theme-control";
 
 export const dynamic = "force-dynamic";
-const groups = {
-  introduction: ["diameter", "diagonal", "dialogue", "dialysis"],
-  maths: ["diameter", "diagonal", "diagonally", "diagram"],
-  speaking: ["dialogue", "dialect", "diagnose", "diagnosis"],
-  health: ["diabetes", "diabetic", "diarrhoea", "diaphragm"],
-} as const;
 
 export default async function DiaDesignPage({ searchParams }: { searchParams: Promise<{ group?: string; run?: string }> }) {
   if (!canOpenAdleDesignPreview()) notFound();
@@ -35,14 +30,14 @@ export default async function DiaDesignPage({ searchParams }: { searchParams: Pr
     <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th>Word</th><th>Proposed written parts</th><th>Review decision</th></tr></thead>
       <tbody>{proposed.map(row => <tr className="border-t" key={row.word}><td className="p-2 font-semibold">{row.word}</td>
         <td className="p-2">{row.parts.map(part => part.text).join(" + ")}</td>
-        <td className="p-2">{["diabetes", "diabetic", "diagnose"].includes(row.word)
+        <td className="p-2">{DIA_PREVIEW_HELD_WORDS.includes(row.word)
           ? "Hold the split. Review history and stem formation separately."
           : row.word === "diagonally" ? "Keep -al and -ly visible: in a slanting way across something."
           : ["diagram", "dialect", "diaphragm"].includes(row.word) ? "Historical clue; use modern meaning matching. Review the bound element and its type."
           : "Plausible teaching grouping; review the bound element and its type before approval."}</td></tr>)}</tbody></table></div>
-    <p className="mt-2 text-sm">gnose, bet and betes are withdrawn as proposed simple roots. Diabetic is related to diabetes with -ic and a diabet- stem. Diagnosis retains gnosis as a teaching element pending its type review; the deeper knowing stem and noun formation are historical.</p>
+    <p className="mt-2 text-sm">The health preview uses the owner-directed dia + bet + es and dia + bet + ic classroom groupings. Historical sources place the deeper boundary at be + tes; those source notes remain separate. Rrhoea is a suffix; lysis is the root meaning loosening/separating. Diagnose still needs a reviewed written-form mapping.</p>
   </details>;
-  const held = sample.filter(row => ["diabetes", "diabetic", "diagnose"].includes(row.word));
+  const held = sample.filter(row => DIA_PREVIEW_HELD_WORDS.includes(row.word));
   if (held.length) return <main className="brand-shell min-h-screen space-y-4 px-4 py-4">
     <h1 className="text-2xl font-black">Word parts needing review</h1>
     <p>The modern meanings and word histories can be reviewed here. Prefix splitting and building stay unavailable until the exact analyses are reviewed.</p>
@@ -62,7 +57,7 @@ export default async function DiaDesignPage({ searchParams }: { searchParams: Pr
       return { id: `part_${i + 1}`, text: part.text, sourceText: part.text,
         role: part.role as DynamicPrefixWord["parts"][number]["role"], gloss: part.meaning, start: position, end: start };
     });
-    const root = parts.find(p => p.role === "root")!;
+    const root = parts.find(p => p.role === "root") ?? parts[1];
     return { canonicalWordId: `dia-design-${row.word}`, displayWord: row.word, audioText: row.sentence,
       baseWord: root.text, teachingBuildText: row.word.slice(3), baseMeaning: root.gloss!, derivedMeaning: row.meaning,
       effect: row.category, parts, joins: parts.slice(1).map((p, i) => ({ afterPartId: parts[i].id, beforePartId: p.id, joinType: "none" })),
@@ -100,7 +95,7 @@ export default async function DiaDesignPage({ searchParams }: { searchParams: Pr
     <p className="mb-2 text-sm text-[var(--mid)]">Dia- · inactive preview · no results saved</p>
     <nav aria-label="Dia preview word groups" className="mb-3 flex flex-wrap gap-2">{Object.keys(groups).map(key =>
       <Link className="brand-secondary-btn capitalize" key={key} href={`/dev/adle/dia?group=${key}`}>{key}</Link>)}</nav>
-    <PrefixWordLabPreview key={group} assignmentId={`dia-design-forge-v1-${group}${previewRun}`} familyLabel="dia-" items={items} payload={runtime} sampleLabel="Four proposed sample words · Local review only" />
+    <PrefixWordLabPreview key={group} assignmentId={`dia-design-forge-v2-${group}${previewRun}`} familyLabel="dia-" items={items} payload={runtime} sampleLabel="Four proposed sample words · Local review only" />
     {review}
     <details className="rounded border p-2"><summary>Preview appearance</summary><PreviewThemeControl persist={false} /></details>
   </main>;

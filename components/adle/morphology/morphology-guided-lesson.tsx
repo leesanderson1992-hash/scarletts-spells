@@ -696,7 +696,8 @@ export function morphologySplitHandleProps(props: MorphologySplitAdapterProps): 
     : props.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? cianSpellingEnding(props.word)
     : props.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? ionSpellingEnding(props.word)
     : props.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ablySpellingEnding(props.word) : null;
-  const suffix = props.word.affixPosition === "after" || props.word.parts.some((part) => part.role === "suffix");
+  const isDia = props.microSkillId === "D4_MOR_PREFIXES_DIA";
+  const suffix = !isDia && (props.word.affixPosition === "after" || props.word.parts.some((part) => part.role === "suffix"));
   const affix = props.word.affixText ?? props.word.parts.find((part) => part.role === (suffix ? "suffix" : "prefix"))?.text;
   const baseOrRoot = props.word.parts.filter((part) => part.role !== (suffix ? "suffix" : "prefix")).map((part) => part.text).join("");
   const semanticBaseOrRoot = props.word.semanticBaseText;
@@ -723,7 +724,7 @@ export function morphologySplitHandleProps(props: MorphologySplitAdapterProps): 
     repeatedMissMessage: prefixFeedback ? policyText(prefixFeedback.repeatedMiss) : props.repeatedMissMessage,
     correctHeading: ending ? `Yes — -${ending.ending} is the spelling ending.` : affix ? `Yes — ${suffix ? `-${affix} is at the end` : `${affix}- is at the front`} of the word.` : undefined,
     correctExplanation: ending ? props.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? ending.explanation : `${ending.explanation} The base word is ${ending.base}.` : correctExplanation,
-    prompt: ending ? props.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? "Find the -cian spelling ending that names a person."
+    prompt: isDia ? "Find where the prefix dia- ends and the rest of the word begins." : ending ? props.microSkillId === "D4_MOR_SUFFIXES_CIAN_PEOPLE" ? "Find the -cian spelling ending that names a person."
       : props.microSkillId === "D4_MOR_SUFFIXES_ION_NOUNS" ? "Find the -tion, -sion or -ssion spelling ending in the finished word."
       : props.microSkillId === "D4_MOR_SUFFIXES_ABLY_IBLY" ? "Find the -ably or -ibly spelling ending in the finished word." : "Find the -ous, -ious or -eous ending in the finished word." : props.word.teachingPattern ? "Find the ending spelling in the finished word." : suffix ? LESSON_ACTIVITY_COPY.suffixCleaver : undefined,
     missPrompt: suffix ? `Not there yet. Look for the ${props.word.teachingPattern ? "ending spelling" : "suffix"} at the end of the word.` : undefined,
