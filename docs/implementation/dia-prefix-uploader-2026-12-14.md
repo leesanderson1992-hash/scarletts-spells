@@ -1,6 +1,6 @@
 # Dia- review uploader and local design preview
 
-14 December 2026. Preparation only; owner approval of the exact word parts and a separate release remain outstanding.
+14 December 2026. Owner has approved the local health lesson's teaching and activity design. Canonical workbook publication, end-to-end staging proof and a separate release remain outstanding.
 
 ## Scope and authority
 
@@ -334,3 +334,20 @@ response field and Finish button after the fix (658px scroll travel at the
 normal desktop size). No Finish submission, activation, deployment, approval
 or assignment changes were made. Typecheck, focused lint, dia regression and
 whitespace validation pass.
+
+## Owner lesson approval, 14 December
+
+After the reflection scrolling repair, the owner confirmed: “this lesson has
+now been approved.” Record this as approval of the reviewed local health
+lesson (diabetes, diabetic, dialysis and diarrhoea), teaching pages and activity
+design, including the owner's previously directed classroom parts. This is
+not blanket approval of all 13 starter-word records, the held diagnose mapping,
+unreviewed supporting Dictionary facts, Production deployment or activation.
+
+Next: reconcile the final workbook with the approved local lesson and identify
+only genuinely outstanding canonical facts; use the shared resumable Bulk
+review/upload/family resolution/Preview/Publish path in disposable staging.
+Verify existing and new entries, resolver continuity and exclusions, then
+generate the actual lesson and complete Finish/reload/retry proof on an
+exact-SHA Preview. Prepare the tested release for separate Production and
+activation authority. Keep the lesson inactive throughout preparation.
