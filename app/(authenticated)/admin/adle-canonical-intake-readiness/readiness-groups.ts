@@ -97,7 +97,7 @@ export function intakeOutcome(demands: GroupDemand[], candidates: Array<{
     const rejected = demands.some((demand) => demand.lifecycle_status === "rejected");
     return { state: rejected ? "rejected" : "superseded", label: rejected ? "Rejected" : "Superseded", resolved: true, activated, pending: 0 };
   }
-  const resolved = candidates.length > 0 && activated === candidates.length && demands.length > 0 && demands.every((demand) => TERMINAL.has(demand.lifecycle_status));
+  const resolved = candidates.length > 0 && activated === candidates.length && demands.every((demand) => TERMINAL.has(demand.lifecycle_status));
   if (resolved) return { state: "activated", label: "Resolved · in ADLE", resolved: true, activated, pending: 0 };
   const inconsistent = candidates.length === 0 || candidates.some((candidate) => candidate.candidate_state === "activated" && !candidate.activationConfirmed) || pending === 0;
   return { state: inconsistent ? "inconsistent" : "waiting", label: inconsistent ? "Needs reconciliation" : "Waiting", resolved: false, activated, pending };

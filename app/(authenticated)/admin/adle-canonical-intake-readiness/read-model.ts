@@ -126,8 +126,17 @@ export async function loadReadinessRows(params: {
     group.demands.push(demand);
   }
   for (const candidate of candidates) {
-    const group = groups.get(key(candidate.normalized_target_token, candidate.micro_skill_key));
-    if (group) group.candidates.push(candidate);
+    const groupKey = key(candidate.normalized_target_token, candidate.micro_skill_key);
+    let group = groups.get(groupKey);
+    if (!group) {
+      // A ready intake goes straight to ADLE without ever creating a blocked
+      // demand. Its persisted receipt still belongs in resolved history.
+      group = { key: groupKey, word: candidate.normalized_target_token, skill: candidate.micro_skill_key,
+        demands: [], candidates: [], waiting: [], archived: false };
+      groups.set(groupKey, group);
+    }
+    group.candidates.push(candidate);
+    if (!group.demands.length && BLOCKED.has(candidate.candidate_state)) group.waiting.push(candidate);
   }
   // A reclassified activated candidate keeps its original resolved demand as
   // history. Keep the exact resolved link in that old group so it does not

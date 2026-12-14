@@ -131,3 +131,7 @@ assert.match(projectReadiness(changedMapping).resolver.details.join(' '),/curren
 assert.match(projectReadiness(changedMapping).resolver.details.join(' '),/hidden or disabled/);
 changedMapping.mappings[0].visibility='visible';
 assert.match(projectReadiness(changedMapping).resolver.details.join(' '),/reconciliation receipt/);
+
+assert.equal(intakeOutcome([], activatedCandidate).label, "Resolved · in ADLE", "Successful direct intake does not need a prior blocked demand");
+assert.equal(intakeOutcome([], [{ candidate_state: "activated", activationConfirmed: false }]).resolved, false, "Direct success still requires its real receipt");
+assert.equal(intakeOutcome([], []).resolved, false, "An empty group is never proof of success");
