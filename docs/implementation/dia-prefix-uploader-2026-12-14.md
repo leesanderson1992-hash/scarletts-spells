@@ -397,3 +397,77 @@ Initial native backend proof passed: four published words, profile disabled,
 retry and unchanged issued snapshot, then rolled back. Full typecheck, focused
 workbook/Forge and existing specialist snapshot regressions pass. Reconciliation
 and repeat-assignment regressions preserve Active words and deassignments.
+
+## Exact-SHA Preview and browser Finish proof
+
+Runtime candidate: `eed8b65861df5b755fcc08c55d90b9c13d33655d`.
+Deployment: [staging Preview](https://scarletts-spells-ocjml9k9r-leesanderson1992-hashs-projects.vercel.app),
+`dpl_5RCekysrT3XoyM82AuNBCM9BprHd`, built from an isolated git archive of
+that commit. Staging Supabase values are deployment-scoped at build/runtime;
+writing-context AI is held and the Next deployment identity is unique. No
+project defaults, Production aliases or deployment settings changed. The
+connector deployment schema lacks scoped build/runtime environment overrides,
+so the installed Vercel CLI performed the upload. The protected Preview was
+accessed with a private temporary share link, then the existing staging admin
+signed in normally. Do not publish the share token or session manifest.
+
+The revised native proof first seeded an approved diabetes record, then imported
+it with three genuinely new words in one-row resumable batches. Replaying the
+first batch succeeded. Family resolution and publication completed, preserving
+the existing sense/pronunciation JSON and review timestamp exactly. The normal
+proof rolled all synthetic facts back. A separately retained disposable fixture
+supplied the unfinished assignment for the browser; no real child's history was
+used or changed.
+
+Browser interaction completed all five teaching pages, four builds before Forge,
+four Forge words, prefix Split, all four meaning placements and completed
+three-column overview, four cover/spelling tasks and four dictation sentences.
+It verified the self-contained diabetic explanation and correcting an incorrect
+Forge prefix by removing/replacing that tile. The lysis gloss wraps inside its
+tile; ADIE remains in the sidebar. Reloading at BUILD retained the current word.
+Reflection accepted the response, and the named **Finish the Word Lab** action
+saved successfully. Reload and direct re-entry showed the completed lesson and
+saved reflection.
+
+The issued assignment contains 19 items, including two read-only introductions.
+The browser correctly persisted 17 evidence events (nine guided, four spelling,
+four dictation) and one reflection. Its snapshot hash remained
+`a9012a02d1ec48ec6e51048569874fff`. Authenticated CLI replay of this same
+completed assignment's Finish retained those counts and snapshot. The earlier
+CLI-only fixture supplied synthetic completion values for all 19 items; that
+count must not be described as the browser's evidence-event count.
+
+Audible playback was not verified: the available computer recorder reports
+that this model does not support audio input. Sentence text/answer controls were
+verified. The native Google Sheet was read back, not visually reviewed.
+
+Production read-only continuity hashes still match the pre-work audit exactly:
+words `578bfd974b9cb0c0c2dc78402a0aa268`, senses
+`b46eda609520e6edfeb1156495c9a19b`, shared resolver mappings
+`d9a4b62d6c0f885879d2c96469385af2`. Production deployment remains
+`7fff818aa8bdb866b49cd0c635271d70cb409906`.
+
+Staging health advisors returned no health issues. Security/performance advisors
+also retain pre-existing project findings; this is not a claim of a clean project
+security audit. The new choices table has RLS and intentionally no client
+policies (service-only; [linter guidance](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)).
+The changed launch/current-pair functions retain fixed search paths and no anon
+or authenticated execution grants; existing reviewed-content publisher grants
+were preserved. No broad permission repair was attempted.
+
+Final continuity checks use `scripts/verify-dia-prefix-staging.cjs`, with
+DIA_STAGING_ENV_FILE and the same DIA_STAGING_OUTPUT directory. It replays Finish
+against the actual browser assignment, checks the snapshot/event/reflection
+counts, compares every Active-pool export ID with the native staging selection,
+and reimports unchanged facts. Four words return Already approved / Active
+without restaging. “Active” here is the shared publication/import status in the
+staging administrator pool, not activation for Production learners; the stored
+profile remains disabled. A transaction-only deassignment test checks the
+current pair veto, review exclusion and refusal to generate a fresh lesson with
+fewer than four eligible distinct words, while preserving the issued completed
+snapshot. All verifier writes roll back.
+
+The runtime candidate remains eed8b658; subsequent evidence/script documentation
+commits do not change the deployed application. Production release and lesson
+activation remain separate owner-authority gates. The other nine starter words
+and held diagnose mapping are not approved by this health-lesson proof.
