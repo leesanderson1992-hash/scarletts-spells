@@ -204,3 +204,14 @@ in light mode; the original owner run was preserved.
 
 Full typecheck, focused lint, Forge regression and diff whitespace checks pass.
 No database, approval, assignment, activation or deployment changes were made.
+
+## Sidebar correction, 14 December
+
+Owner clarified that Workbench applies within the activity area. Removed the
+Forge-specific scene override that moved ADIE below the activity. ADIE now uses
+the existing responsive lesson guide layout: sidebar on desktop and the normal
+compact arrangement on narrow screens. The prominent instruction, separate
+meaning box, parts bank, forging block and joins below the slots are retained.
+Verified the desktop sidebar and complete Workbench at 1280 × 720 in the local
+preview, then restored the browser viewport. Focused lint and diff checks pass.
+Lesson remains inactive; no word facts, approvals or assignments changed.

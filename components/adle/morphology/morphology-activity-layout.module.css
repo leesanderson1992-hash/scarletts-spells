@@ -5,17 +5,3 @@
 .centred :global(.word-lab-task > :is(button,input,textarea)) { align-self: center; }
 .centred :global(.word-lab-task :is(.snap-rail-bank,.snap-rail-slots)) { justify-content: safe center; }
 .centred :global(.word-lab-task [aria-label="Lesson words"]) { justify-items: center; }
-/* The approved Workbench uses one main ADIE guide below the activity. */
-.forgeWorkbench.forgeWorkbench :global(.word-lab-layout) { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; }
-.forgeWorkbench.forgeWorkbench :global(.word-lab-workspace) { grid-column: 1; grid-row: 1; }
-.forgeWorkbench.forgeWorkbench :global(.word-lab-layout > .adie-guide) { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: 64px minmax(0,1fr) 190px; align-items: center; gap: 12px; padding: 8px 12px; }
-.forgeWorkbench.forgeWorkbench :global(.adie-guide-portrait) { grid-column: 1; grid-row: 1; }
-.forgeWorkbench.forgeWorkbench :global(.adie-guide-portrait img) { width: 60px; }
-.forgeWorkbench.forgeWorkbench :global(.adie-guide-portrait p) { display: none; }
-.forgeWorkbench.forgeWorkbench :global(.adie-guide-bubble) { grid-column: 2; grid-row: 1; padding: 8px 12px; font-size: .85rem; }
-.forgeWorkbench.forgeWorkbench :global(.adie-guide-bubble)::before { display: none; }
-.forgeWorkbench.forgeWorkbench :global(.adie-guide-actions) { grid-column: 3; grid-row: 1; margin: 0; }
-@media (max-width:600px) {
-  .forgeWorkbench.forgeWorkbench :global(.word-lab-layout > .adie-guide) { grid-template-columns: 48px minmax(0,1fr) 100px; gap: 6px; padding: 6px 8px; }
-  .forgeWorkbench.forgeWorkbench :global(.adie-guide-portrait img) { width: 44px; }
-}
