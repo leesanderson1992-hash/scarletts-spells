@@ -15,6 +15,7 @@ function compileDynamicPrefixRuntime(payload: unknown): MorphologyLessonPayloadV
   if (!validateDynamicPrefixWordLabPayload(payload)) return null;
   const snapshot = payload as DynamicPrefixLessonPayloadV2;
   const words = snapshot.words.lesson;
+  const isDia = snapshot.microSkillId === "D4_MOR_PREFIXES_DIA";
   const first = words[0];
   if (snapshot.microSkillId === "D4_MOR_PREFIXES_DIA" && words.some(word => !meaningForgeWord(word))) return null;
   const guided = snapshot.activities.guided ?? {
@@ -42,6 +43,10 @@ function compileDynamicPrefixRuntime(payload: unknown): MorphologyLessonPayloadV
     { id: "dictation", activityId: "dictation", state: "guideSilent", goal: "write the sentence", waitFor: "dictate", onComplete: "reflection" },
     { id: "reflection", activityId: "reflection", state: "reflect", goal: "explain what you noticed", waitFor: "reflect", onComplete: "done" },
   ];
+  if (isDia) {
+    const next: Record<string, string> = { introduction: "build-word", "build-word": "discover", discover: "strip-build", "strip-build": guided.includeMeaningSort ? "meaning-match" : "controlled-spelling", "meaning-match": "controlled-spelling" };
+    for (const beat of beats) if (next[beat.activityId]) beat.onComplete = next[beat.activityId];
+  }
   const pedagogy = snapshot.presentationPolicyVersion === "dynamic_prefix_pedagogy_v1";
   const teachingCards = snapshot.activities.introduction.teachingCards?.map(card => {
     if (snapshot.microSkillId !== "D4_MOR_PREFIXES_IN_IM_IL_IR") return card;
@@ -58,7 +63,7 @@ function compileDynamicPrefixRuntime(payload: unknown): MorphologyLessonPayloadV
     { id: "teaching-cards", title: teachingCards.length === 1 ? "Meet this prefix" : "Meet these prefixes", paragraphs: ["Read the meaning and rule for each prefix."], teachingCards, ctaLabel: "Explore the words" },
     { id: "words", title: "Four words to explore", paragraphs: ["See how each prefix changes its base word."], wordCards: words.map((word) => ({ base: word.baseWord, derived: word.displayWord, meaning: word.derivedMeaning })), ctaLabel: "Watch the meaning change" },
   ] : [{ id: "prefix", title: snapshot.activities.introduction.title, paragraphs: snapshot.activities.introduction.paragraphs, model: { prefix: first.prefixText ?? snapshot.prefix.text, base: first.baseWord, result: first.displayWord }, ctaLabel: snapshot.activities.introduction.profileTitle ? "Meet this prefix family" : "Explore the words" }, snapshot.activities.introduction.profileTitle ? { id: "profile", title: snapshot.activities.introduction.profileTitle, paragraphs: snapshot.activities.introduction.profileParagraphs ?? [], examples: snapshot.activities.introduction.profileExamples, ctaLabel: "Explore the words" } : { id: "words", title: "Four words to explore", paragraphs: ["See how the prefix changes each base word."], wordCards: words.map((word) => ({ base: word.baseWord, derived: word.displayWord, meaning: word.derivedMeaning })), ctaLabel: "Watch the meaning change" }, snapshot.activities.introduction.profileTitle ? { id: "words", title: "Four words to explore", paragraphs: ["See how the prefix family changes each base or root word."], wordCards: words.map((word) => ({ base: word.baseWord, derived: word.displayWord, meaning: word.derivedMeaning })), ctaLabel: "Watch the meaning change" } : { id: "ready", title: "Ready to investigate?", paragraphs: ["Find the prefix and the base word."], ctaLabel: "Start" }];
-  return {
+  const runtime: MorphologyLessonPayloadV1 = {
     schemaVersion: 1, experience: "D4_MOR_GUIDED", contentVersion: snapshot.contentVersion, microSkillId: snapshot.microSkillId, experienceProfile: "word_lab_v1",
     guide: { persona: "prefix_scout", narrationEnabled: true, beats }, words: { anchor: first, lesson: words, stretch: [] },
     activities: [
@@ -74,13 +79,19 @@ function compileDynamicPrefixRuntime(payload: unknown): MorphologyLessonPayloadV
         cleaverFeedbackPolicy:
           guided.cleaverFeedbackPolicy ?? DEFAULT_PREFIX_CLEAVER_FEEDBACK_POLICY,
       },
-      ...(guided.includeMeaningSort ? [{ id: "meaning-match", type: "meaning_sort" as const, assignmentBindings: bindings.meaning, answerVisibility: "guided" as const, evidenceMode: "guided_completion" as const, prefixLabel: snapshot.prefix.label, meaningBins: snapshot.activities.meaningBins, meaningCheckKind: guided.meaningCheckKind ?? "meaning", meaningResultsPresentation: "none" as const, ...(teachingCards ? { teachingCards } : {}) }] : []),
+      ...(guided.includeMeaningSort ? [{ id: "meaning-match", type: "meaning_sort" as const, assignmentBindings: bindings.meaning, answerVisibility: "guided" as const, evidenceMode: "guided_completion" as const, prefixLabel: snapshot.prefix.label, meaningBins: snapshot.activities.meaningBins, meaningCheckKind: guided.meaningCheckKind ?? "meaning", meaningResultsPresentation: isDia ? "overview_and_reflection" as const : "none" as const, ...(teachingCards ? { teachingCards } : {}) }] : []),
       { id: "build-word", type: "prefix_choice", assignmentBindings: bindings.build, answerVisibility: "guided", evidenceMode: "guided_completion", builds: builds.map(({ word, choices, targetMeaning, baseWord }) => ({ canonicalWordId: word!.canonicalWordId, baseWord: snapshot.microSkillId === "D4_MOR_PREFIXES_DIA" ? baseWord : word!.baseWord, targetMeaning, prefixChoices: choices })), baseWord: snapshot.microSkillId === "D4_MOR_PREFIXES_DIA" ? builds[0].baseWord : builds[0].word!.baseWord, targetMeaning: builds[0].targetMeaning, prefixChoices: builds[0].choices, ...(teachingCards ? { teachingCards } : {}) },
       { id: "controlled-spelling", type: "look_cover_write_check", assignmentBindings: bindings.controlled, answerVisibility: "recall_neutral", evidenceMode: "first_exposure_word", ...(snapshot.activities.controlledPolicy?.coverClosePolicy ? { coverClosePolicy: snapshot.activities.controlledPolicy.coverClosePolicy } : {}) },
       { id: "dictation", type: "sentence_dictation", assignmentBindings: bindings.dictation, answerVisibility: "recall_neutral", evidenceMode: "first_exposure_word", dictationContextPolicyVersion: "dictation_target_context_v1", sentences: snapshot.activities.dictation.map((sentence) => ({ canonicalWordId: sentence.canonicalWordId, targetWord: sentence.targetWord, sentence: sentence.sentence, targetTokenIndex: sentence.targetTokenIndex })) },
       { id: "reflection", type: "reflection", assignmentBindings: [], answerVisibility: "post_submit", evidenceMode: "none", promptKey: snapshot.activities.reflection.promptKey, promptText: snapshot.activities.reflection.promptText, ...(teachingCards ? { teachingCards } : {}) },
     ],
   };
+  if (isDia) {
+    const order = ["introduction", "build-word", "discover", "strip-build", "meaning-match", "controlled-spelling", "dictation", "reflection"];
+    runtime.activities.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    runtime.guide.beats.sort((a, b) => order.indexOf(a.activityId) - order.indexOf(b.activityId));
+  }
+  return runtime;
 }
 
 /** One JSON-stable authority shared by the live Prefix runtime and snapshot compiler. */

@@ -84,9 +84,10 @@ function ForgeRun(props: GreekRootForgeProps) {
       <div className="greek-meaning-box">{props.word.definition}</div>
     </>}
     {!prefix && props.meaningConnection && <p className="greek-forge-help"><strong>How the meanings connect:</strong> {props.meaningConnection}</p>}
-    <fieldset disabled={pending || saveError || prefix && result === "wrong"} className="contents">
-    <SnapRail key={railVersion} layout="forge" bankHeading={prefix ? "Word parts" : undefined} tiles={bank} expectedIds={tiles.map(tile => tile.id)} initialProgress={initialRail}
-      onProgress={rail => { const next = forgeWithRail(current.current, rail); if (canonicalSnapshotJson(next) !== canonicalSnapshotJson(current.current)) { setResult(null); commit(next); } }}
+    {prefix && <p className="forge-edit-hint">Tap a placed tile to remove it and choose another.</p>}
+    <fieldset disabled={pending || saveError} className="contents">
+    <SnapRail key={railVersion} layout="forge" bankHeading={prefix ? "Word parts" : undefined} placedTileAction={prefix ? "remove" : undefined} tiles={bank} expectedIds={tiles.map(tile => tile.id)} initialProgress={initialRail}
+      onProgress={rail => { const next = forgeWithRail(current.current, rail, { allowRetryEdit: prefix }); if (canonicalSnapshotJson(next) !== canonicalSnapshotJson(current.current)) { setResult(null); commit(next); } }}
       showPartMeanings completionSound={false} successAnnouncement={tiles.length===1?"Root block checked successfully":undefined} label="Forge word blocks" muted={props.muted} checkMode="manual" showCheckControl={progress.weldedJoinIndices.length === tiles.length - 1 && !progress.completed}
       onComplete={() => commit({ ...current.current, completed: true }, () => setResult("correct"))}
       onInvalid={() => commit({ ...current.current, weldedJoinIndices: [], completed: false, ...(prefix ? { retryPending: true } : {}) }, () => setResult("wrong"))}

@@ -278,3 +278,40 @@ IN_IM_IL_IR:illegal_en_gb adapter parity; an isolated archive of the previous
 HEAD a9196583 reproduces the identical failure, confirming it predates this work.
 No Production deployment, activation, database writes, assignments, canonical
 approvals, resolver mappings or learning-history changes were made.
+
+## Learn alignment, BUILD first and editable Forge, 14 December
+
+Owner requested centred Learn pages, BUILD first with all four words, a
+self-contained diabetic history, equal Meet the Words boxes, contained lysis
+text, removable incorrect Forge tiles, and the completed meaning-sort table.
+
+Dia Learn content now centres within the activity area, with navigation below.
+The four word cards stretch across equal-width columns and equal-height rows.
+ADIE retains the sidebar. BUILD follows Learn and retains all four distinct
+bindings; Forge, Split and Meaning follow it. Runtime guide transitions and
+activity ordering agree with the lesson shell. The final build links to Forge,
+and the meaning overview links to recall. Other micro-skills keep their order.
+
+Diabetic's local explanation now includes the passing-through/urination origin
+and explains diabetes before connecting -ic to the current definition. Long
+Forge glosses wrap inside bank and placed tiles. Prefix Forge explicitly
+offers tile removal, returning the tile to the bank and clearing selection.
+An incorrect checked attempt remains editable: changing a tile clears the
+retry state and joins, while restoring the identical attempt keeps ADIE's
+explanation. The shared helper defaults preserve existing Greek behavior.
+The existing full-reset retry button remains available.
+
+Dia Meaning Sort now retains the native completed three-column overview,
+including all four words grouped under their matching meanings. The local
+preview identity advances to v3 for this changed sequence, preserving earlier
+v1/v2 preview progress separately. No canonical facts or workbook approvals
+were changed; no lesson was activated or assigned.
+
+Browser verification in a separate local run checked centred Learn, equal
+Meet the Words cards, all four BUILD words before Forge, the self-contained
+diabetic explanation, lysis containment, removal before and after an incorrect
+attempt, replacement and successful forging, and all four meaning placements
+in the completed overview. Focused regressions cover runtime order, four
+bindings, retained overview and editable retry progress; runtime/checkpoint
+regressions, full typecheck and focused lint pass. No deployment or database
+writes were made.

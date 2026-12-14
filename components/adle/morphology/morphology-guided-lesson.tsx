@@ -418,7 +418,7 @@ export function MorphologyGuidedLesson(props: {
         sceneClassName={props.payload.microSkillId === "D4_MOR_PREFIXES_DIA" ? activityLayout.centred : undefined}
         persistentNavigation={props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE"}
         teaching={suffixTeachingPresentation(props.payload.microSkillId, resolveMorphologyTeachingPages(props.payload), props.payload.words.lesson)}
-        activities={activities.map(activity => activity.id === "split" ? { ...activity, binding: withActivityIntroduction(activity.binding!, "Split the Word", "Look closely at the word. Find the boundaries between its meaningful parts, then split it into those parts.") }
+        activities={(isDia ? [...activities.filter(activity => activity.id === "build"), ...activities.filter(activity => activity.id !== "build")] : activities).map(activity => activity.id === "split" ? { ...activity, binding: withActivityIntroduction(activity.binding!, "Split the Word", "Look closely at the word. Find the boundaries between its meaningful parts, then split it into those parts.") }
           : activity.id === "build" ? { ...activity, binding: withActivityIntroduction(activity.binding!, "Build the Word", "Read the definition, then choose and arrange the word parts to build the word that matches.") } : activity)}
         initialStageId={morphologyShellStage(state.stage)}
         initialTeachingPageIndex={state.introIndex}
@@ -773,7 +773,7 @@ function meaningOverviewCopy(payload: MorphologyLessonPayloadV1) {
         ? "Meaning patterns, all sorted"
         : "Two jobs, all sorted",
     summary: "Every word is grouped under the meaning you found.",
-    continueLabel: "Build a word",
+    continueLabel: payload.microSkillId === "D4_MOR_PREFIXES_DIA" ? "Remember the lesson words" : "Build a word",
   };
 }
 type PrefixChoice = NonNullable<MorphologyLessonPayloadV1["activities"][number]["prefixChoices"]>[number];
@@ -866,7 +866,7 @@ export function morphologyDefinitionBuild(
     resultingMeaning: targetMeaning,
     ...(payload.microSkillId === "D4_MOR_SUFFIXES_OUS_IOUS_EOUS" && ousSpellingRule(targetWord)?.includes("soft g")
       ? { spellingRuleSound: "soft_g" as const } : {}),
-    continueLabel: buildIndex + 1 < activity.assignmentBindings.length ? "Build the next word" : "Remember the lesson words",
+    continueLabel: buildIndex + 1 < activity.assignmentBindings.length ? "Build the next word" : payload.microSkillId === "D4_MOR_PREFIXES_DIA" ? "Continue to The Forge" : "Remember the lesson words",
     choiceById: new Map(sourceTiles.map((tile, index) => [tile.id, choices[index]])),
     targetChoice: target,
     baseWord,

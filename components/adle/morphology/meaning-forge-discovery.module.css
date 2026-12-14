@@ -18,7 +18,9 @@
 .meaningForge :global(.greek-forge .snap-rail-slots button) { flex: none; }
 .meaningForge :global(.greek-forge-joint) { color: var(--adie-ink); border: 1px solid var(--adie-line); border-radius: 20px; background: var(--adie-surface); box-shadow: none; min-height: 36px; min-width: 68px; padding: 6px 10px; display: flex; gap: 5px; align-items: center; }
 .meaningForge :global(.greek-forge-joint[data-joined=true]) { color: var(--forge-task-ink); background: var(--adie-pink-strong); }
-.meaningForge :global(.word-part-gloss) { white-space: normal; }
+.meaningForge :global(.word-part-gloss) { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.meaningForge :global(.forge-ore-panel .snap-rail-bank button) { min-width: 0; overflow-wrap: anywhere; }
+.meaningForge :global(.forge-edit-hint) { color: var(--adie-subtle); font-size: .8rem; }
 .meaningForge :global(.answer-feedback), .meaningForge :global(.forge-retry) { align-self: center; margin-inline: auto; }
 @media (max-width: 767px) {
   .meaningForge { padding: 10px; }

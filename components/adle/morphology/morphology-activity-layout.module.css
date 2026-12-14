@@ -4,7 +4,11 @@
 .centred :global(.word-lab-task :is(h1,h2,h3)) { text-align: center; }
 .centred :global(.word-lab-task > :is(button,input,textarea)) { align-self: center; }
 .centred :global(.word-lab-task :is(.snap-rail-bank,.snap-rail-slots)) { justify-content: safe center; }
-.centred :global(.word-lab-task [aria-label="Lesson words"]) { justify-items: center; }
+.centred :global(.word-lab-task [aria-label="Lesson words"]) { justify-items: stretch; grid-auto-rows: 1fr; }
+.centred :global(.word-lab-task [aria-label="Lesson words"] > li) { width: 100%; height: 100%; text-align: center; }
+.centred :global(.teaching-pages > div:first-child) { display: grid; align-content: safe center; width: 100%; }
+.centred :global(.teaching-pages [data-teaching-page-type]) { width: 100%; text-align: center; }
+.centred :global(.teaching-pages > nav) { padding-left: 0; }
 
 .activity { display: grid; gap: 14px; width: 100%; }
 .introduction { display: grid; gap: 6px; max-width: 760px; margin-inline: auto; text-align: center; color: var(--adie-ink); }

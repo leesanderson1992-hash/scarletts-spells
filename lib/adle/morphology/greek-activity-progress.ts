@@ -42,8 +42,8 @@ export function forgeProgressValid(value: unknown, expected: readonly string[], 
     (!p.retryPending || !p.completed && !p.weldedJoinIndices.length && p.placedIds.every(id => id !== null) && semanticJson(p.placedIds) !== semanticJson(expected)) &&
     (!p.completed || semanticJson(p.placedIds) === semanticJson(expected) && p.weldedJoinIndices.length === expected.length - 1);
 }
-export function forgeWithRail(previous: GreekForgeProgress, rail: { placedIds: (string | null)[]; completed: boolean }): GreekForgeProgress {
-  if (previous.completed || previous.retryPending) return previous;
+export function forgeWithRail(previous: GreekForgeProgress, rail: { placedIds: (string | null)[]; completed: boolean }, options: { allowRetryEdit?: boolean } = {}): GreekForgeProgress {
+  if (previous.completed || previous.retryPending && (!options.allowRetryEdit || previous.placementSignature === forgeSignature(rail.placedIds))) return previous;
   const same = previous.placementSignature === forgeSignature(rail.placedIds);
   return { placedIds: [...rail.placedIds], placementSignature: forgeSignature(rail.placedIds), weldedJoinIndices: same ? [...previous.weldedJoinIndices] : [], completed: rail.completed };
 }

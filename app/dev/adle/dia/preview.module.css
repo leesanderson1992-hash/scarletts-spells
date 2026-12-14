@@ -24,7 +24,7 @@
 .preview :global(.word-lab-tools button) { min-height: 28px; padding: 3px 12px; font-size: .8rem; }
 .preview :global(.word-lab-task:has(.teaching-pages)) { flex: 1; min-height: 0; display: flex; }
 .preview :global(.teaching-pages) { flex: 1; min-height: 0; width: 100%; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
-.preview :global(.teaching-pages > div:first-child) { min-height: 0; overflow-y: auto; align-content: start; padding: 0; }
+.preview :global(.teaching-pages > div:first-child) { min-height: 0; overflow-y: auto; align-content: safe center; padding: 0; }
 .preview :global(.teaching-pages > nav) { padding: 6px 0 0 36px; border-top: 1px solid var(--adie-line); }
 .preview :global(.teaching-pages > nav button) { min-height: 38px; padding-block: 6px; }
 .preview :global(.word-lab-workspace [data-teaching-page-type="reading"]) { padding: 10px; gap: 8px; border-left-width: 3px; }
