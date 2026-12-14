@@ -524,3 +524,85 @@ Diabetes' sense ID, complete definition/pronunciation JSON and old family event
 remain intact. Its whole-bundle reviewed_at advanced when the owner-approved
 morphology changed; preserving that old concurrency token would be incorrect.
 This differs from the unchanged-parts staging seed, whose timestamp was retained.
+
+
+### Production release and resolver outcome — 2026-12-14
+
+Owner-authorised release completed at runtime SHA
+`ca04e6ae0887992e73cadd5513c55788eda7c9ea`, Production deployment
+`dpl_EgZtxTGyDqYEpRF8WB7NStBswFgk` (Next.js, READY, approximately 29 seconds).
+Public alias: https://scarletts-spells.vercel.app . The same SHA passed the
+staging foreign-draft coexistence and native Finish/retry/reload proof before
+promotion. Main was fast-forwarded to that tested SHA; no outer inflections
+checkout files were edited. Evidence-only documentation may follow on this
+isolated branch without changing the deployed SHA.
+
+Native authenticated Production Bulk review resumed job
+`7d658a20-18ba-43d7-a462-0fd15cd216e7` to **completed / Active in ADLE · 4 words**.
+The four approved health words are diabetes, diabetic, dialysis and diarrhoea.
+The active dia profile `3b2bc8fb-2be5-4f0e-a94d-d5e35feac4f8` was then enabled
+under the owner's explicit release instruction, with an activation audit in its
+source metadata. Compiler readiness and environment activation both pass.
+The CLI initially lacked VERCEL_ENV; that failed verification rolled back.
+Repeating with the actual Production environment passed without weakening gates.
+
+Production verification used an isolated synthetic child, not Scarlett's issued
+lessons. The actual owner browser completed all five Learn pages, BUILD all four,
+Forge all four, Split, four meaning sorts and their completed three-column
+summary, four recall checks, four sentence checks, Reflection and **Finish the
+Word Lab**. Completed status and the saved reflection survived reload and direct
+re-entry. SQL confirms 17 attempt events, one reflection, session_complete and
+unchanged compiled snapshot MD5 `8c87af712bcafe9b851dd92915a8baa5`.
+The synthetic child was reversibly archived, retaining its proof history.
+This controlled fixture does not validate the ordinary parent-review or Golden
+Nugget journey. Sentence playback controls were present; audible playback was
+not independently assessed.
+
+Runtime logs recorded one late autosave authority conflict after the synthetic
+Finish (23:45:39 UTC); the checkpoint was already completed at 23:45:38 and the
+assignment, events, reflection and reload/re-entry checks remained successful.
+This is recorded as a shared checkpoint follow-up, not hidden as an error-free
+runtime claim. No shared checkpoint changes were bundled into this release.
+
+Both active diabetes resolver pairs now use **D4_MOR_PREFIXES_DIA** and remain
+confirmed and visible. One was edited and confirmed in the native resolver.
+The retired science/maths mapping could not reopen because the editor enforces
+an active source skill. A scoped serializable transaction, first proved by
+rollback, used the existing supersede RPC and visibility audit; it preserved all
+source IDs and metadata and retained the old mapping as superseded history.
+No other resolver pairs were changed. New mapping IDs:
+`8f156111-4117-4e23-9cea-7358f353b5a6` and
+`930175fb-8520-405e-b339-a9cbf31c77e8`.
+
+Production's normal reconciliation completed both changes and activated both
+existing approved sources into one deduplicated pending diabetes learning need
+`178569d5-a3f0-4dec-b15b-7c0528716bae`. Parent source evidence was not rewritten.
+The live ADLE Requirements page now shows all five requirements confirmed and
+**Resolved · in ADLE**, with both old categories in superseded history.
+Read-only native assignment preparation for Scarlett returns **ready**, selecting
+diabetes as authentic and diabetic, dialysis and diarrhoea as transfer words.
+No real-child assignment was forced or replaced. Two misspellings remain one
+distinct target word. CLI attempts using incomplete inherited reconciliation
+flags rolled back; the authoritative outcome is the normal Production cron and
+live readiness UI, not those unsuccessful operator attempts.
+
+The approved diabetes sense/definition/IPA and original family membership event
+remain intact; the deeper approved morphology advanced the bundle concurrency
+timestamp as described above. The newer schwa draft was retained. Deliberate
+pair deassignments and all existing learning history remain authoritative.
+
+Final side-effect-free authenticated public HEAD verified the exact SHA and
+provider approval `580719cb-2e9f-46f5-af98-9fd745411638`. Policy readiness and
+monitor pass. Scheduler remains enabled and bound to that SHA; fresh delivery
+2627 at 23:50 UTC returned 200 with no timeout. Approval ledger has zero provider
+calls and zero runtime mismatches; existing disabled advisory controls were
+preserved. Main auto deployment and future release holds were not loosened.
+
+Post-release Supabase security/performance/health comparison found no new
+WARN/ERROR findings. New informational findings are the intentionally
+service-only, RLS-enabled lesson-choice table without client policies and three
+unindexed foreign keys on that small table. Existing unrelated findings were
+left untouched; see Supabase's [RLS policy advisory](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)
+and [foreign-key index advisory](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys).
+Private operational logs and exact fixture IDs are under `.tmp/dia-production/`;
+credentials and authentic misspellings are not included in this report.
