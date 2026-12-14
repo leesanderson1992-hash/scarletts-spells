@@ -1,4 +1,6 @@
 import "server-only";
+import { DIA_PREFIX_SKILL } from "./dia-prefix";
+import { loadDiaPrefixChoice } from "./prefix-lesson-choices";
 
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { semanticJson } from "@/lib/adle/inflection/semantic-json";
@@ -53,6 +55,8 @@ export async function preparePrefixWorkbookDraft(db: Db, bundle: MultiSenseCsvBu
   const pronunciation = bundle.senseSet.pronunciations.find(item => item.id === sense.pronunciationId);
   const parts = inheritFamilyPartMeanings(analysis.parts, memberships.data);
   const prefix = parts[0];
+  if (skill === DIA_PREFIX_SKILL && (prefix?.kind !== "prefix" || prefix.sourceText !== "dia"))
+    throw new Error("Dictionary facts and dia- choices are saved. Review the historical prefix/root analysis on the word page before preparing this lesson word.");
   const prefixText = skill === NEGATIVE_PREFIX_SKILL ? prefix?.sourceText : choice.prefix;
   if (prefix?.kind !== "prefix" || prefix.sourceText !== prefixText || prefix.surfaceText !== prefixText
     || (skill === NEGATIVE_PREFIX_SKILL && !IN_PREFIX_FORMS.some(form => form === prefixText))
@@ -107,6 +111,10 @@ export async function preparePrefixWorkbookDraft(db: Db, bundle: MultiSenseCsvBu
     content: { prefixVariant: prefixText, meaningBinKey, expectedProfileId: profile.data.id,
       expectedSourceRowHash: profile.data.source_row_hash, ...(pilot ? { workbookSenseRevision: revision!.data!.reviewed_at } : {}), ...(choiceAudit ? { choiceAudit } : {}) },
   };
+  if (skill === DIA_PREFIX_SKILL) {
+    const savedChoice = await loadDiaPrefixChoice(db, wordId, senseId);
+    content.content.originExplanation = savedChoice?.origin_explanation ?? "";
+  }
   payload.routeContents = [routeWithSharedFacts(content, payload)];
   return { payload, previous: previous.data, normalisedWord: facts.normalised_word, dialectCode: facts.dialect_code, pilot, source };
 }

@@ -1,6 +1,8 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { DIA_PREFIX_SKILL } from "@/lib/teaching-dictionary-manager/dia-prefix";
+import { saveDiaPrefixChoice } from "@/lib/teaching-dictionary-manager/prefix-lesson-choices";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdminUser } from "@/lib/admin/access";
@@ -40,6 +42,9 @@ export async function savePrefixWorkbookDetails(form: FormData) {
       ? loadPrefixPublicationSelection(db, skill, [wordId], [String(form.get("draft_id"))]) : loadPrefixWorkbookQueue(db, skill, [wordId]));
     if (!row || row.id !== form.get("draft_id")) throw new Error("The draft changed. Refresh the review.");
     const { bundle, senseId, meaning } = await currentPrefixBundle(db, skill, row);
+    const selectedMeaning = skill === DIA_PREFIX_SKILL ? String(form.get("meaningBinKey") || meaning) : meaning;
+    if (skill === DIA_PREFIX_SKILL) await saveDiaPrefixChoice(db, actor.id, wordId, senseId,
+      selectedMeaning, String(form.get("originExplanation") ?? ""));
     const band = (key: keyof typeof DICTIONARY_BANDS) => {
       const value = String(form.get(key) ?? "");
       if (value && !(DICTIONARY_BANDS[key] as readonly string[]).includes(value)) throw new Error("Choose a listed dictionary band.");
@@ -49,9 +54,9 @@ export async function savePrefixWorkbookDetails(form: FormData) {
     const written = String(form.get("writtenSyllableBreakdown") ?? "").trim();
     if (written.length > 140 || (schwa !== null && schwa !== "" && schwa !== "yes" && schwa !== "no"))
       throw new Error("Check the spoken syllable divisions and schwa choice.");
-    const [syllableError] = writtenSyllableBlockers(bundle.displayWord, written);
+    const [syllableError] = writtenSyllableBlockers(bundle.displayWord, written || row.payload.writtenSyllableBreakdown || "");
     if (syllableError) throw new Error(syllableError);
-    await stagePrefixWorkbookDraft(db, actor.id, bundle, skill, senseId, meaning, {
+    await stagePrefixWorkbookDraft(db, actor.id, bundle, skill, senseId, selectedMeaning, {
       ageBand: band("ageBand"), frequencyBand: band("frequencyBand"), complexityBand: band("complexityBand"),
       writtenSyllableBreakdown: written, hasSchwa: schwa === "yes" ? true : schwa === "no" ? false : undefined,
     });

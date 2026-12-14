@@ -1,4 +1,5 @@
 "use client";
+import { validTeachingPageCount } from "@/lib/adle/teaching-page-policy";
 
 import Image from "next/image";
 import { LessonFooterAction } from "./lesson-footer";
@@ -96,6 +97,7 @@ export interface MeetWordConfig {
 }
 
 export interface TeachingPagesConfig {
+  pageCountPolicy?: "four_reading_pages_v1";
   pages: readonly TeachingPageConfig[];
   homophone?: { presentation: "word_pages" | "pair_pages"; groups: HomophoneTeachingGroup[]; concept?: HomophoneConcept };
   meetWords: {
@@ -108,8 +110,7 @@ export interface TeachingPagesConfig {
 }
 
 export function validateTeachingPagesConfig(config: TeachingPagesConfig): boolean {
-  return config.pages.length >= 1
-    && config.pages.length <= 3
+  return validTeachingPageCount(config.pages.length, config.pageCountPolicy)
     && config.pages.every((page) => page.type === "teaching" && page.id.trim() !== "" && page.title.trim() !== "")
     && config.meetWords.words.length > 0
     && config.meetWords.words.every((word) => word.id.trim() !== "" && word.word.trim() !== "")

@@ -1,0 +1,262 @@
+[
+  {
+    "word": "diameter",
+    "meaning": "A measurement across a circle, passing through its centre.",
+    "category": "through_across",
+    "sentence": "The diameter passes through the centre.",
+    "token": 1,
+    "parts": [
+      {
+        "role": "prefix",
+        "text": "dia",
+        "meaning": "through or across"
+      },
+      {
+        "role": "root",
+        "text": "meter",
+        "meaning": "measure"
+      }
+    ],
+    "origin": "The Greek measure element combines with across. Review the measure sense separately from the measuring-device noun."
+  },
+  {
+    "word": "diagonal",
+    "meaning": "A line going across a shape from one corner to a non-adjacent corner.",
+    "category": "through_across",
+    "sentence": "Draw a diagonal across the rectangle.",
+    "token": 2,
+    "parts": [
+      {
+        "role": "prefix",
+        "text": "dia",
+        "meaning": "through or across"
+      },
+      {
+        "role": "root",
+        "text": "gon",
+        "meaning": "angle or corner"
+      },
+      {
+        "role": "suffix",
+        "text": "al",
+        "meaning": "relating to"
+      }
+    ],
+    "origin": "The historical adjective concerns a line across corners. This row teaches its noun use. The teaching remainder is gonal, not a free base."
+  },
+  {
+    "word": "diagonally",
+    "meaning": "In a way that goes across something at a slant.",
+    "category": "through_across",
+    "sentence": "Fold the paper diagonally.",
+    "token": 3,
+    "parts": [
+      {
+        "role": "prefix",
+        "text": "dia",
+        "meaning": "through or across"
+      },
+      {
+        "role": "root",
+        "text": "gon",
+        "meaning": "angle or corner"
+      },
+      {
+        "role": "suffix",
+        "text": "al",
+        "meaning": "relating to"
+      },
+      {
+        "role": "suffix",
+        "text": "ly",
+        "meaning": "in a ... way"
+      }
+    ],
+    "origin": "Retain the complete diagonal structure and the manner suffix ly. The suffix helps explain in a ... way."
+  },
+  {
+    "word": "diagram",
+    "meaning": "A drawing that explains something through lines, shapes or symbols.",
+    "category": "through_across",
+    "sentence": "The diagram explains how the pump works.",
+    "token": 1,
+    "parts": [
+      {
+        "role": "prefix",
+        "text": "dia",
+        "meaning": "through or across"
+      },
+      {
+        "role": "root",
+        "text": "gram",
+        "meaning": "a written or drawn mark or representation"
+      }
+    ],
+    "origin": "Historically from marking out by lines. GRAM is not the unit of mass and is not automatically the same reviewed written form as GRAPH."
+  },
+  {
+    "word": "dialogue",
+    "meaning": "A conversation in which words and ideas pass between people.",
+    "category": "between",
+    "sentence": "The actors practised their dialogue.",
+    "token": 4,
+    "parts": [
+      {
+        "role": "prefix",
+        "text": "dia",
+        "meaning": "between"
+      },
+      {
+        "role": "root",
+        "text": "logue",
+        "meaning": "speech or word"
+      }
+    ],
+    "origin": "Reuses the saved LOGUE proposal. Conversation may involve more than two people. Do not merge LOGUE with LOG reasoning/study."
+  },
+  {
+    "word": "diagnose",
+    "meaning": "To tell possible illnesses apart by examining symptoms.",
+    "category": "apart",
+    "sentence": "Doctors diagnose illnesses by examining symptoms.",
+    "token": 1,
+    "parts": [
+      {
+        "text": "diagnose",
+        "role": "base",
+        "meaning": "To tell possible illnesses apart by examining symptoms."
+      }
+    ],
+    "origin": "English back-formation from diagnosis. GNOSE is a proposed written support form, not a modern free base; its precise analysis and family relation need review."
+  },
+  {
+    "word": "diagnosis",
+    "meaning": "Identifying an illness by looking through the evidence and telling possible causes apart.",
+    "category": "apart",
+    "sentence": "The doctor explained the diagnosis.",
+    "token": 4,
+    "parts": [
+      {
+        "role": "prefix",
+        "text": "dia",
+        "meaning": "apart"
+      },
+      {
+        "role": "root",
+        "text": "gnosis",
+        "meaning": "knowing or knowledge"
+      }
+    ],
+    "origin": "Greek history involves discerning or knowing apart/thoroughly. Review GNOSIS as a complete Greek-derived support element; do not infer family membership from spelling alone."
+  },
+  {
+    "word": "diabetes",
+    "meaning": "An illness that makes it hard for the body to control sugar in the blood.",
+    "category": "through_across",
+    "sentence": "Diabetes affects blood sugar levels.",
+    "token": 0,
+    "parts": [
+      {
+        "text": "diabetes",
+        "role": "base",
+        "meaning": "An illness that makes it hard for the body to control sugar in the blood."
+      }
+    ],
+    "origin": "The name historically referred to passing through, in connection with unusually large amounts of urine. This explains dia in the word; it is not the modern definition. Existing approved analysis is preserved. Proposed historical dia + betes needs separate review."
+  },
+  {
+    "word": "diabetic",
+    "meaning": "Having or relating to diabetes.",
+    "category": "through_across",
+    "sentence": "The nurse discussed diabetic eye checks.",
+    "token": 3,
+    "parts": [
+      {
+        "text": "diabetic",
+        "role": "base",
+        "meaning": "Having or relating to diabetes."
+      }
+    ],
+    "origin": "Derived from diabetes. The through clue is inherited from that word history. BET is a proposed historical stem form; review its relation to BETES and the full formation before replacing any canonical analysis."
+  },
+  {
+    "word": "diarrhoea",
+    "meaning": "Passing loose or watery poo more often than usual.",
+    "category": "through_across",
+    "sentence": "Diarrhoea can make you lose water.",
+    "token": 0,
+    "parts": [
+      {
+        "role": "prefix",
+        "text": "dia",
+        "meaning": "through or across"
+      },
+      {
+        "role": "root",
+        "text": "rrhoea",
+        "meaning": "flow"
+      }
+    ],
+    "origin": "Greek history means flowing through. Keep the British spelling rrhoea. Modern meaning is frequent loose/watery stools, not a universal claim about transit speed."
+  },
+  {
+    "word": "dialect",
+    "meaning": "A particular way of speaking shared by people in a region or group.",
+    "category": "between",
+    "sentence": "Our dialect includes several local words.",
+    "token": 1,
+    "parts": [
+      {
+        "role": "prefix",
+        "text": "dia",
+        "meaning": "between"
+      },
+      {
+        "role": "root",
+        "text": "lect",
+        "meaning": "speak"
+      }
+    ],
+    "origin": "Historically related to conversing with each other. LECT here requires a speaking sense, not an automatic reading/collecting family link."
+  },
+  {
+    "word": "diaphragm",
+    "meaning": "A muscle that separates the chest and abdomen, keeping the two areas apart, and helps us breathe.",
+    "category": "through_across",
+    "sentence": "The diaphragm helps us breathe.",
+    "token": 1,
+    "parts": [
+      {
+        "role": "prefix",
+        "text": "dia",
+        "meaning": "through or across"
+      },
+      {
+        "role": "root",
+        "text": "phragm",
+        "meaning": "partition or barrier"
+      }
+    ],
+    "origin": "Historically a partition across the body. The modern definition includes separation; this does not change the proposed historical category from across to apart. Review the full root element."
+  },
+  {
+    "word": "dialysis",
+    "meaning": "A medical process that separates waste from the blood by allowing certain substances to pass through a membrane.",
+    "category": "apart",
+    "sentence": "Dialysis removes waste from the blood.",
+    "token": 0,
+    "parts": [
+      {
+        "role": "prefix",
+        "text": "dia",
+        "meaning": "apart"
+      },
+      {
+        "role": "root",
+        "text": "lysis",
+        "meaning": "loosening or separation"
+      }
+    ],
+    "origin": "Greek formation means separating or loosening apart. The membrane process explains the modern use; through in the definition does not replace the historical apart category."
+  }
+]

@@ -1,4 +1,5 @@
 import { UN_PREFIX_SKILL } from "./prefix-content";
+import { DIA_PREFIX_SKILL, DIA_PREFIX_MEANINGS } from "./dia-prefix";
 import { ingReviewEnvironment } from "./ing-staging-scope";
 
 export const DIS_MIS_PREFIX_SKILL = "D4_MOR_PREFIXES_DIS_MIS";
@@ -17,6 +18,11 @@ export const IN_PREFIX_MEANINGS = [
 type PrefixWorkbookChoice = { id: string; label: string; prefix: string; gloss: string };
 
 export const prefixWorkbooks = {
+  [DIA_PREFIX_SKILL]: {
+    title: "Greek prefix dia-",
+    source: "Reviewed dia- Bulk review",
+    choices: [...DIA_PREFIX_MEANINGS],
+  },
   [UN_PREFIX_SKILL]: {
     title: "Prefix un-",
     source: "Reviewed un- Bulk review",

@@ -1,4 +1,6 @@
 import "server-only";
+import { DIA_PREFIX_SKILL } from "./dia-prefix";
+import { ingReviewEnvironment } from "./ing-staging-scope";
 import { lexicalFamilyDisplayName } from "./family-display-name";
 import { isSchwaWorkbookSkill } from "./weak-vowel-workbook";
 import { isCompoundWorkbookSkill } from "./compound-workbook";
@@ -169,6 +171,17 @@ export async function prefillReviewWorkbookFacts(db: Db, bundles: MultiSenseCsvB
   }
   const storedWordSums = new Map([...morphology].filter(([,facts])=>facts.wordSum.trim()).map(([id,facts])=>[id,facts.wordSum]));
   const dictionaryDivisions = new Map<string, string>();
+  const prefixLessonChoices = new Map<string, { meaning: string; origin: string }>();
+  if (skill === DIA_PREFIX_SKILL && ingReviewEnvironment()) for (let at = 0; at < bundles.length; at += 75) {
+    const ids = bundles.slice(at, at + 75).map(bundle => bundle.wordId).filter(Boolean);
+    if (!ids.length) continue;
+    const saved = await db.from("teaching_dictionary_prefix_lesson_choices")
+      .select("canonical_word_id,sense_id,meaning_bin_key,origin_explanation")
+      .eq("environment_key", ingReviewEnvironment()!).eq("micro_skill_key", skill).in("canonical_word_id", ids);
+    if (saved.error) throw new Error("Could not prefill the saved prefix teaching choices.");
+    for (const row of saved.data) prefixLessonChoices.set(`${row.canonical_word_id}:${row.sense_id}`,
+      { meaning: row.meaning_bin_key, origin: row.origin_explanation });
+  }
   const suffixFacts = new Map<string, SuffixWorkbookFacts>();
   if (isCompoundWorkbookSkill(skill) || isPrefixWorkbookSkill(skill) || isSuffixReviewSkill(skill)) for (let offset = 0; offset < bundles.length; offset += 75) {
     const batch = bundles.slice(offset, offset + 75);
@@ -191,7 +204,7 @@ export async function prefillReviewWorkbookFacts(db: Db, bundles: MultiSenseCsvB
       dictionaryDivisions.set(row.canonical_word_id, normaliseWrittenSyllableBreakdown(row.written_syllable_breakdown ?? "", word.displayWord));
     }
   }
-  return { bundles: hydrated, families, wordPartPrefills, rootFamilyOptions, storedWordSums, ...(isCompoundWorkbookSkill(skill) || isPrefixWorkbookSkill(skill) || isSuffixReviewSkill(skill) ? { dictionaryDivisions, suffixFacts } : {}) };
+  return { bundles: hydrated, families, wordPartPrefills, rootFamilyOptions, storedWordSums, prefixLessonChoices, ...(isCompoundWorkbookSkill(skill) || isPrefixWorkbookSkill(skill) || isSuffixReviewSkill(skill) ? { dictionaryDivisions, suffixFacts } : {}) };
 }
 
 function prefixPartSuggestions(raw: unknown, word: string, skill: PrefixWorkbookSkill): CanonicalPart[] | null {

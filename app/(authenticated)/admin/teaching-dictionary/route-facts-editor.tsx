@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DIA_PREFIX_MEANINGS } from "@/lib/teaching-dictionary-manager/dia-prefix";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 type FieldChoices = Record<string, readonly string[]>;
@@ -94,7 +95,7 @@ function ValueField({ name, value, onChange, choices, depth = 0 }: {
     <select className={fieldClass} value={String(value ?? "")} onChange={(event) => onChange(event.target.value)}>
       <option value="">Select reviewed choice</option>
       {[...new Set([String(value ?? ""), ...options])].filter(Boolean).map((option) =>
-        <option key={option} value={option}>{option}</option>)}
+        <option key={option} value={option}>{name === "meaningBinKey" ? DIA_PREFIX_MEANINGS.find(choice => choice.id === option)?.label ?? option : option}</option>)}
     </select></label>;
   return <label className={labelClass}><FieldHeading title={title} name={name} value={value} />
     <input className={fieldClass} value={value ?? ""} onChange={(event) => onChange(event.target.value)} /></label>;

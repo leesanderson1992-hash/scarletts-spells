@@ -240,6 +240,7 @@ export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[
     routeVersion: "v2",
     supportedMicroSkillKeys: [
       "D4_MOR_PREFIXES_DIS_MIS",
+      "D4_MOR_PREFIXES_DIA",
       "D4_MOR_PREFIXES_IN_IM_IL_IR",
       "D4_MOR_PREFIXES_RE_PRE",
       "D4_MOR_PREFIXES_SUB_INTER_SUPER",

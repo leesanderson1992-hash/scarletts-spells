@@ -23,6 +23,7 @@ import { UN_PREFIX_SKILL } from "./prefix-content";
 import { isPrefixWorkbookSkill, NEGATIVE_PREFIX_SKILL, negativePrefixForBase, prefixWorkbookFieldLabel,
   prefixWorkbooks, prefixWorkbookForms, inPrefixMeaning, SUB_INTER_SUPER_PREFIX_SKILL } from "./prefix-workbook";
 import ExcelJS from "exceljs";
+import { DIA_PREFIX_SKILL, prefixOriginExplanation } from "./dia-prefix";
 import { AUTO_TRANSFORMATION, TRANSFORMATION_OPTIONS, resolveTransformationType, transformationExplanation } from "./transformations";
 import { unzipSync } from "fflate";
 import { csvRecords, FLAT_IMPORT_PART_LIMIT } from "./csv";
@@ -42,6 +43,7 @@ const reviewKeys = [...priority.slice(0, 3), "use_in_lesson", "needs_review", ..
   ...csvColumns.filter(key => !priority.includes(key))];
 const suffixFields = ["age_band", "frequency_band", "complexity_band", "has_schwa"] as const;
 const prefixMeaningKey = "prefix_meaning_group";
+const diaReviewKeys = ["prefix_origin_explanation", "prefix_parts_summary", "prefix_sources", "prefix_review_note"];
 const partIndexes = Array.from({ length: FLAT_IMPORT_PART_LIMIT }, (_, index) => index + 1);
 const workbookPrefixParts = (row: Record<string, string>, allowed: readonly string[]) => partIndexes.filter(index =>
   row[`part_${index}_kind`] === "prefix" && allowed.includes(row[`part_${index}_underlying_form`]?.toLowerCase()));
@@ -49,9 +51,11 @@ const latinGuidanceKeys = ["lesson_review_status", "spreadsheet_fixes", "lesson_
 const partSummaryKey = "word_parts_summary";
 const workbookKeys = (skill: string) => isRootReviewWorkbook(skill) ? [...reviewKeys.slice(0,4), ...(isGreekRootReviewSkill(skill) ? [partSummaryKey] : []), "root_family_root", "root_family_origin", "root_family_meaning", ...latinGuidanceKeys, ...reviewKeys.slice(4), "written_syllable_breakdown"] : isSchwaWorkbookSkill(skill) ? [...reviewKeys.slice(0, 3), "written_syllable_breakdown", ...reviewKeys.slice(3), ...SCHWA_WORKBOOK_FIELDS, "activity_cut_source"] : isCompoundWorkbookSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, "component_to_whole_relationship"]
   : isSuffixReviewSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, ...(skill === MENT_SKILL ? ["parts_meaning_explanation"] : []), ...(skill === OUS_SKILL ? ["meaning_activity", "meaning_activity_revision"] : [])]
-  : isPrefixWorkbookSkill(skill) ? [...reviewKeys.slice(0, 4), prefixMeaningKey, ...reviewKeys.slice(4).flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields] : reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]);
+  : isPrefixWorkbookSkill(skill) ? [...reviewKeys.slice(0, 4), prefixMeaningKey, ...reviewKeys.slice(4).flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, ...(skill === DIA_PREFIX_SKILL ? diaReviewKeys : [])] : reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]);
 const hidden = new Set(["meaning_activity_revision", "canonical_word_id", "source_sense_reviewed_at", "sense_id", "pronunciation_id"]);
 const label = (key: string) => ({
+  prefix_origin_explanation: "Origin and meaning connection", prefix_parts_summary: "Parts proposed for teaching",
+  prefix_sources: "Fact sources", prefix_review_note: "Review note",
   meaning_activity: "Meaning activity",
   meaning_activity_revision: "Meaning activity revision (read only)",
   parts_meaning_explanation: "How the parts contribute to the meaning (optional)",
@@ -70,6 +74,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   draftFields?: GreekDraftFieldMap;
   nonStandaloneRows?: ReadonlySet<string>;
   notes: ReadonlyMap<string, string>; rootReviewFacts?: ReadonlyMap<string,{root:string;origin:string;meaning:string}>; families: ReadonlyMap<string, string[]>;
+  prefixLessonChoices?: ReadonlyMap<string, { meaning: string; origin: string }>;
   wordPartPrefills?: ReadonlyMap<string, WorkbookPartPrefill>; rootFamilyOptions?: readonly string[];
   dictionaryDivisions?: ReadonlyMap<string, string>;
   mentExplanations?: ReadonlyMap<string, string>;
@@ -192,6 +197,11 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
         const choices = input.skill === NEGATIVE_PREFIX_SKILL ? prefixWorkbook.choices : prefixWorkbook.choices.filter(choice => choice.prefix === prefix);
         entry[prefixMeaningKey] = (choices.length === 1 ? choices[0] : choices.find(choice => choice.gloss === gloss))?.label ?? "";
       }
+    }
+    const savedPrefix = input.prefixLessonChoices?.get(`${entry.canonical_word_id}:${entry.sense_id}`);
+    if (input.skill === DIA_PREFIX_SKILL && savedPrefix) {
+      entry[prefixMeaningKey] = prefixWorkbook?.choices.find(choice => choice.id === savedPrefix.meaning)?.label ?? "";
+      entry.prefix_origin_explanation = savedPrefix.origin;
     }
     const rootFacts=input.rootReviewFacts?.get(entry.canonical_word_id);
     const latinReview=(input.rootLessonReview?.get(entry.canonical_word_id)||input.rootLessonReview?.get(entry.display_word.toLowerCase()))||input.latinRootReview?.get(entry.canonical_word_id);
@@ -456,11 +466,13 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
     value === label("written_syllable_breakdown") || value === "Dictionary written syllable divisions")
     ? prefixKeys.filter(key => key !== "written_syllable_breakdown") : prefixKeys;
   // Existing -ment workbooks remain uploadable; absence preserves a saved explanation.
-  const currentKeys = compatibleKeys.filter(key => !["parts_meaning_explanation", "meaning_activity", "meaning_activity_revision"].includes(key)
+  const currentKeys = compatibleKeys.filter(key => !["parts_meaning_explanation", "meaning_activity", "meaning_activity_revision", ...diaReviewKeys].includes(key)
     || (sheet?.getRow(headerRow).values as unknown[])?.includes(label(key)));
   const legacySchwa = isSchwaWorkbookSkill(skill) && sheet?.getCell(headerRow, currentKeys.length).value !== workbookLabel(skill, "activity_cut_source");
   const keys = legacySchwa ? currentKeys.filter(key => !(SCHWA_SYLLABLE_FIELDS as readonly string[]).includes(key)) : currentKeys;
   const matchesHeader = (key: string, value: unknown) => value === workbookLabel(skill, key)
+    || skill === DIA_PREFIX_SKILL && ({ prefix_origin_explanation: "Origin", prefix_parts_summary: "Proposed support meaning",
+      prefix_review_note: "Needed by / review decision" } as Record<string, string>)[key] === value
     || key === "written_syllable_breakdown" && value === "Dictionary written syllable divisions"
     || key === "activity_syllables" && value === "Activity syllables";
   if (!sheet || sheet.getCell("A2").value !== skill || keys.some((key, i) => !matchesHeader(key, sheet.getCell(headerRow, i + 1).value) && !(legacyPrefixForm && key === prefixMeaningKey && sheet.getCell(headerRow, i + 1).value === "Prefix form")))
@@ -563,9 +575,10 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
       const choices = prefixWorkbook.choices;
       const forms = prefixWorkbookForms(skill as keyof typeof prefixWorkbooks);
       const parts = workbookPrefixParts(row, forms);
-      if (parts.length !== 1)
+      if (parts.length !== 1 && !(skill === DIA_PREFIX_SKILL && parts.length === 0))
         throw new Error(`${workbookRowLabel(Number(row.workbook_row))}: add one ${[...new Set(choices.map(choice => choice.prefix + "-"))].join(" or ")} prefix part for the teaching meaning.`);
-      const prefix = row[`part_${parts[0]}_underlying_form`].toLowerCase();
+      // Save existing whole-word facts without inventing a prefix split.
+      const prefix = parts.length ? row[`part_${parts[0]}_underlying_form`].toLowerCase() : "dia";
       const entered = row[prefixMeaningKey].toLowerCase();
       const available = skill === NEGATIVE_PREFIX_SKILL ? choices : choices.filter(choice => choice.prefix === prefix);
       const reviewedGloss = row[`part_${parts[0]}_meaning`];
@@ -580,7 +593,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
         const expected = negativePrefixForBase(following);
         if (prefix !== expected) throw new Error(`${workbookRowLabel(Number(row.workbook_row))}: use ${expected}- before ${following[0]?.toLowerCase()}.`);
       }
-      row[`part_${parts[0]}_meaning`] = choice.gloss;
+      if (parts.length) row[`part_${parts[0]}_meaning`] = choice.gloss;
       row[prefixMeaningKey] = choice.id;
     }
     for (const row of group) {
@@ -657,7 +670,9 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   const prefixMeanings = new Map<number, string>();
   if (hasPrefixChoice) for (const row of requestedRows)
     prefixMeanings.set(Number(row.workbook_row), row[prefixMeaningKey]);
-  return { dictionaryDivisions, reviewSummary: { meaningRows: [...groups.values()].reduce((count, rows) => count + rows.length, 0),
+  return { dictionaryDivisions, prefixOrigins: new Map(requestedRows.filter(row => row.prefix_origin_explanation !== undefined)
+    .map(row => [Number(row.workbook_row), prefixOriginExplanation(row.prefix_origin_explanation)])),
+    reviewSummary: { meaningRows: [...groups.values()].reduce((count, rows) => count + rows.length, 0),
     selectedMeanings: allSelected.flat().filter(row => row.dictionary_only !== "Yes" && row.use_in_lesson === "Yes").length, selectedWords: allSelected.length,
     supportingWords: allSelected.filter(group => group[0].dictionary_only === "Yes").length,
     notImportedWords: [...groups.values()].filter(group => !group.some(selectedForSave))

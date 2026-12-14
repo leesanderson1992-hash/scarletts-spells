@@ -1,6 +1,7 @@
 import type { MorphologyLessonPayloadV1, MorphologyIntroductionScreenV1 } from "./payload";
 
 export type ResolvedMorphologyTeachingPages = {
+  pageCountPolicy?: "four_reading_pages_v1";
   pages: Array<{
     id: string;
     type: "teaching";
@@ -25,6 +26,7 @@ export function resolveMorphologyTeachingPages(
   const screens = (payload.activities.find((activity) => activity.type === "introduction")?.introScreens ?? [])
     .filter((screen) => !["words", "review-words", "ready"].includes(screen.id));
   return {
+    ...(payload.microSkillId === "D4_MOR_PREFIXES_DIA" ? { pageCountPolicy: "four_reading_pages_v1" as const } : {}),
     pages: screens.map((screen) => ({
       id: screen.id,
       type: "teaching" as const,

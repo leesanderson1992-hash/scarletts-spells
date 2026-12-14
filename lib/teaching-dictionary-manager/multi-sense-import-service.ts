@@ -1,6 +1,8 @@
 import { OUS_SKILL, parseOusMeaningActivity } from "./ous-meaning-activity";
 import { saveOusMeaningChoice } from "./ous-meaning-choices";
 import { supportingWorkbookAuthority, assertSupportingPartsPreserved } from "./supporting-workbook-authority";
+import { DIA_PREFIX_SKILL } from "./dia-prefix";
+import { saveDiaPrefixChoice } from "./prefix-lesson-choices";
 import { SUPPORTING_ROW_OFFSET, workbookRowLabel } from "./workbook-row-reference";
 import "server-only";
 
@@ -209,6 +211,7 @@ export async function importReviewedMultiSenseAsActor(
   let schwaFacts = new Map<number, SchwaWorkbookFacts>();
   let compoundFacts = new Map<number, CompoundWorkbookFacts>();
   let prefixMeanings = new Map<number, string>();
+  let prefixOrigins = new Map<number, string>();
   let suffixFacts = new Map<number, SuffixWorkbookFacts>();
   let entries: ReturnType<typeof prepareReviewedCsv>;
   let workbookSummary: MultiSenseImportState["workbookSummary"];
@@ -254,6 +257,7 @@ export async function importReviewedMultiSenseAsActor(
         compoundFacts: workbookCompoundFacts,
         suffixFacts: workbookSuffixFacts,
         prefixMeanings: workbookPrefixMeanings,
+        prefixOrigins: workbookPrefixOrigins,
       } = await readReviewWorkbook(bytes, skill, {
         targetRow,
         sourceCacheKey: actor.id + ":" + resolveAdleRouteActivationEnvironment(),
@@ -302,6 +306,7 @@ export async function importReviewedMultiSenseAsActor(
       compoundFacts = workbookCompoundFacts;
       suffixFacts = workbookSuffixFacts;
       prefixMeanings = workbookPrefixMeanings;
+      prefixOrigins = workbookPrefixOrigins;
       familyTasks = pendingFamilies;
       entries = !rowNumbers.length
         ? []
@@ -668,6 +673,7 @@ export async function importReviewedMultiSenseAsActor(
                   componentPartId: task.componentPartId,
                   context: {
                     prefixMeaning: prefixMeanings.get(task.row),
+                    prefixOriginExplanation: prefixOrigins.get(task.row),
                     suffixFacts: suffixFacts.get(task.row),
                     compoundFacts: compoundFacts.get(task.row),
                     schwaFacts: schwaFacts.get(task.row),
@@ -763,6 +769,16 @@ export async function importReviewedMultiSenseAsActor(
             routeId: routeForSkill(skillKey)?.routeId,
           };
           lessons.push(lesson);
+          if (workbook && skillKey === DIA_PREFIX_SKILL) {
+            try {
+              await saveDiaPrefixChoice(db, actor.id, wordId, analysis.senseId,
+                prefixMeanings.get(rows[index]) ?? "", prefixOrigins.get(rows[index]));
+            } catch (error) {
+              const reason = error instanceof Error ? error.message : "Retry the prefix teaching choices.";
+              lesson.release = reason; issues.push({ word, wordId, rows: [rows[index]], reason });
+              continue;
+            }
+          }
           // Save this decision before family checks. A blocked word can resume
           // without re-uploading or approving shared facts again.
           if (workbook && skillKey === OUS_SKILL) {

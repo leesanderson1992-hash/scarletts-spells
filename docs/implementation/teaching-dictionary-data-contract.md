@@ -275,3 +275,16 @@ review queue. Reference examples confer no membership. Automatic assignment
 does not publish a lesson, approve evidence, or make a root sense a spelling
 target. Mixed entries such as Port keep root support separate from their noun
 meaning. The existing ordinary-target guards remain authoritative.
+
+### Prepared dia- review support (not released)
+
+The inactive dia- uploader preparation uses the shared workbook, importer and
+supporting-entry workflow. Its proposed additive
+`teaching_dictionary_prefix_lesson_choices` table stores only a selected
+meaning group and historical explanation, scoped by environment, canonical
+word, micro-skill and sense. These choices do not approve canonical word
+parts, create families, change assignments or activate a lesson. Supporting
+bound elements remain support records. Existing approved whole-word analyses
+are preserved until an explicit Dictionary review replaces them. Both starting
+and processing dia publication are held pending owner word-part review and a
+separate release. See [the implementation and verification record](dia-prefix-uploader-2026-12-14.md).

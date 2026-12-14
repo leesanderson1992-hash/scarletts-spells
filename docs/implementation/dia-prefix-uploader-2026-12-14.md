@@ -1,0 +1,64 @@
+# Dia- review uploader and local design preview
+
+14 December 2026. Preparation only; owner approval of the exact word parts and a separate release remain outstanding.
+
+## Scope and authority
+
+Baseline: `7fff818aa8bdb866b49cd0c635271d70cb409906`. Work is isolated on `codex/dia-prefix-uploader` under `/Users/katiesanderson/.codex/worktrees/dia-prefix-uploader/scarletts-spells`. The outer checkout and concurrent inflections checkout were not changed. Main automatic deployment remains disabled.
+
+The owner's saved brief is `docs/implementation/dia-prefix-adle-brief-2026-12-14.md` in the outer checkout. The owner selected 13 words, three dropdown labels, historical explanations separate from modern definitions, and requested inactive uploader support and a local preview. Her further instruction requires word-part review. None of this approves individual new Dictionary facts or lesson activation.
+
+## Implementation
+
+`D4_MOR_PREFIXES_DIA` is registered with the existing prefix workbook/import/export and dynamic prefix infrastructure. The additive migration seeds an empty, disabled prefix profile and stores environment/word/skill/sense-scoped teaching choices. It does not rewrite any existing facts, memberships, exclusions, resolver mappings or learner records. Categories are **Through or across**, **Apart**, **Between**.
+
+Origin notes are lesson choices, bounded to 1,200 characters. They survive export, partial import and family dependency holds. A blank origin preserves previously saved text. Existing whole-word analyses can be imported without manufacturing a dia part; draft preparation blocks them until the historical analysis is reviewed. Supporting bases remain support records with no lesson inclusion. Existing shared importer checkpoints, support authority and deassignment gates remain in use.
+
+Bulk prefix review and the individual Dictionary lesson editor expose matching meaning choices. Saving a dia lesson choice in the individual editor returns before ordinary skill approval/publication: it cannot implicitly assign the word. Prefix publication jobs explicitly reject dia, including processing an old job. Releasing publication is a later bounded change after owner review; an inactive profile alone is not the publication safety boundary.
+
+Canonical renderer and snapshot validation share a bounded optional policy for four reading pages followed by Meet the Words. Existing snapshots keep their previous three-page limit. No resolver threshold, filler or learner-completion policy changed. The local preview uses shared compiler, activity plan and components with clearly labelled proposed facts. These fixtures are not published canonical facts or generation proof.
+
+## Word-part review for owner approval
+
+These are written teaching groupings, not claims that modern English words were formed by simply attaching dia to a free English base. All support records still require Dictionary review, including type, sense, family, pronunciation and joins. Historical source words below explain the connection without creating aliases or approving a family.
+
+| Word | Recommended treatment | Review consequence |
+| --- | --- | --- |
+| diameter | dia + meter; historical Greek dia + metron, measure | Keep displayed meter. A new measure sense must not replace the existing approved device noun. |
+| diagonal | dia + gon + al; gon angle/corner, -al relating to | Retain all three parts; dia + gonal is the lesson grouping only. |
+| diagonally | dia + gon + al + ly; diagonal + -ly | Define “In a slanting way across something.” Keep the manner suffix visible. |
+| diagram | dia + gram as a written grouping; history involves marking/drawing out lines | Modern definition is not literally “through a mark”. Prefer Meaning Match. Do not automatically alias gram to approved graph. |
+| dialogue | dia + logue, speech/conversation | Between does not mean exactly two people. Keep displayed logue; do not reuse a reasoning/study sense of log automatically. |
+| diagnose | Retain whole word while reviewing its relationship to diagnosis | English back-formation from diagnosis. Withdraw gnose as a proposed simple Greek root. |
+| diagnosis | dia + gnosis can be a teaching grouping; deeper knowing stem and nominal formation are historical | Review gnosis as an element/complete noun rather than asserting it is an indivisible root. Apart/distinguishing is useful; thoroughly is another historical use outside the three chosen bins. |
+| diabetes | Preserve its current approved whole-word analysis | Explain traditional passing-through history separately. Withdraw betes as a simple root; exact deeper historical formation needs specialist review. |
+| diabetic | Use diabetes relationship, diabet- stem and -ic relating to | Withdraw bet as a simple root. No automatic dia + bet + ic canonical approval. |
+| diarrhoea | dia + rrhoea as a written teaching grouping | Review -rrhoea as a medical combining element/ending, with historical flow connection and doubled r. Modern meaning: passing loose or watery poo more often than usual. |
+| dialect | dia + lect as a written teaching grouping | Historical converse/speak between; modern regional/group speech meaning needs Meaning Match. Review speech sense of lect, not an unrelated reading sense. |
+| diaphragm | dia + phragm as a written grouping; Greek history is fencing/barricading across | Through or across is the better historical bin, although its modern function separates cavities. Review phragm type/meaning; avoid claiming dia itself means the barrier. |
+| dialysis | dia + lysis as a teaching grouping | Apart with loosening/separation. Review lysis as an element/complete noun, not automatically an indivisible root. Modern medical meaning remains separate. |
+
+Sources checked:
+
+- [Merriam-Webster: dia-](https://www.merriam-webster.com/dictionary/dia-) — variant and meanings.
+- [Diameter](https://www.etymonline.com/word/diameter), [diagonal](https://www.etymonline.com/word/diagonal), [diagram](https://www.etymonline.com/word/diagram), [dialogue](https://www.etymonline.com/word/dialogue).
+- [Diagnose](https://www.etymonline.com/word/diagnose), [diagnosis](https://www.etymonline.com/word/diagnosis), [diabetic](https://www.etymonline.com/word/diabetic), [American Heritage: diabetes](https://ahdictionary.com/word/search.html?q=DIABETES).
+- [Diarrhoea history](https://www.etymonline.com/word/diarrhea), [modern definition](https://www.merriam-webster.com/dictionary/diarrhea), [dialect](https://www.etymonline.com/word/dialect), [diaphragm](https://www.etymonline.com/word/diaphragm), [dialysis](https://www.etymonline.com/word/dialysis).
+
+The earlier workbook remains a review draft. Its proposed gnose/bet/betes support rows must not be accepted as new roots. No uploaded review file has been submitted. Local fixtures now use whole-word holds for diagnose, diabetes and diabetic; those preview groups display the reasons instead of prefix activities. All 13 appear in the expandable review panel.
+
+## Verification and limits
+
+- Native dia workbook regression: three category dropdowns, origin round-trip reading, whole-word preservation, support-only entries, bound-root dependency, single-word batching/resume, invalid choices, explicit No, publication rejection before writes, scoped choice persistence and existing page-count limits passed.
+- Shared supporting-entry, upload-batch and prefix canonical-fact regressions passed.
+- Final typecheck, lint across all changed TypeScript/TSX files and new source modules, and `git diff --check` passed.
+- Older `review-workbook-upload-retry-regression.ts` fails its first strict summary equality on both the unchanged baseline and this branch. Its expected shape omits existing `notImportedWords` and `supportingWords`; not a dia regression.
+- The additive migration was exercised through staging SQL inside BEGIN/ROLLBACK: empty disabled profile, zero members and three expected bins. No migration was retained.
+- Browser: all five local introduction pages were inspected and the final button entered shared Meaning Match. No browser Finish/persisted completion, actual database upload, family-resolution publication, resolver admission or exact-SHA Preview release is claimed.
+- A candidate local env file did not identify the disposable staging database; the guarded integration uploader was not run against it. Production credentials were not repurposed. Further integration proof requires a verified staging connection and approved word-part fixtures.
+
+The full upload → family resolution → Publish → generated lesson → Finish/reload proof remains deliberately gated by the genuine owner decision on these analyses. No Production change, live assignment or activation was made. Production baseline diabetes approvals, legitimate family links, exclusions and the two existing root resolver mappings are preserved.
+
+## Review locally
+
+Start `node node_modules/next/dist/bin/next dev --webpack --hostname 127.0.0.1 --port 3040` in this worktree if the current server has stopped. Open [the local dia preview](http://127.0.0.1:3040/dev/adle/dia). It is blocked in Production and does not save learner results. The preview was left at its first teaching page with the all-word review panel available above it.

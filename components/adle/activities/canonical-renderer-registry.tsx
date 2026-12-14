@@ -1,5 +1,6 @@
 "use client";
 
+import { validTeachingPageCount } from "@/lib/adle/teaching-page-policy";
 import {
   createElement,
   type ComponentType,
@@ -82,8 +83,7 @@ function validateTeachingPages(props: unknown): boolean {
   if (!isRecord(props) || !isRecord(props.config) || !Array.isArray(props.config.pages) || !isRecord(props.config.meetWords)) return false;
   const pages = props.config.pages;
   const words = props.config.meetWords.words;
-  return pages.length >= 1
-    && pages.length <= 3
+  return validTeachingPageCount(pages.length, props.config.pageCountPolicy)
     && pages.every((page) => isRecord(page) && page.type === "teaching" && nonEmptyString(page.id) && nonEmptyString(page.title))
     && Array.isArray(words)
     && words.length > 0

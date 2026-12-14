@@ -151,6 +151,8 @@ const suffix = (
 });
 
 export const SHARED_AFFIX_PROFILE_REGISTRY = [
+  // Registration enables review/compilation only. Runtime still requires an enabled profile.
+  prefix("D4_MOR_PREFIXES_DIA", ["dia"]),
   prefix(
     "D4_MOR_PREFIXES_UN",
     ["un"],

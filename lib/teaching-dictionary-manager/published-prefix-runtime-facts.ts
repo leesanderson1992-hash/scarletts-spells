@@ -14,7 +14,10 @@ import { routeBlockers } from "./contracts";
 /** Route decisions choose the group; approved morphology supplies every part
  * and base/root fact. Copied lesson fields cannot replace this authority. */
 export function publishedRePreCanonicalProjection(payload: WordDraftPayload) {
-  const skill = "D4_MOR_PREFIXES_RE_PRE";
+  return publishedCanonicalPrefixProjection(payload, "D4_MOR_PREFIXES_RE_PRE");
+}
+
+function publishedCanonicalPrefixProjection(payload: WordDraftPayload, skill: "D4_MOR_PREFIXES_RE_PRE" | "D4_MOR_PREFIXES_DIA") {
   const route = payload.routeContents.find(r => r.routeId === "dynamic_prefix_word_lab" && r.microSkillKey === skill);
   const morphology = payload.canonicalMorphology;
   if (!route || morphology.analysisStatus !== "approved" || auditCanonicalMorphology({
@@ -72,8 +75,9 @@ export async function loadPublishedPrefixRuntimeFacts(db: SupabaseClient, skill:
     if (!Array.isArray(c.teachingSplitParts) || !Array.isArray(c.teachingSplitJoins) ||
       typeof c.baseWord !== "string" || typeof c.baseMeaning !== "string" ||
       typeof c.prefixVariant !== "string" || typeof c.meaningBinKey !== "string") continue;
-    const canonical = skill === "D4_MOR_PREFIXES_RE_PRE" ? publishedRePreCanonicalProjection(payload) : null;
-    if (skill === "D4_MOR_PREFIXES_RE_PRE" && !canonical) continue;
+    const canonical = skill === "D4_MOR_PREFIXES_RE_PRE" || skill === "D4_MOR_PREFIXES_DIA"
+      ? publishedCanonicalPrefixProjection(payload, skill) : null;
+    if (["D4_MOR_PREFIXES_RE_PRE", "D4_MOR_PREFIXES_DIA"].includes(skill) && !canonical) continue;
     result.set(id, { payload, parts: canonical?.parts ?? c.teachingSplitParts, joins: canonical?.joins ?? c.teachingSplitJoins,
       baseWord: canonical?.baseWord ?? c.baseWord, baseMeaning: canonical?.baseMeaning ?? c.baseMeaning,
       prefixText: canonical?.prefixText ?? c.prefixVariant, meaningBin: canonical?.meaningBin ?? c.meaningBinKey,

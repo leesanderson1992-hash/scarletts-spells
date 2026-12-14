@@ -1,3 +1,4 @@
+import { validTeachingPageCount } from "@/lib/adle/teaching-page-policy";
 import type { CanonicalActivitySpec } from "../canonical-activity-spec";
 import { resolveSentenceDictationContract } from "../sentence-dictation-contract";
 import type {
@@ -93,8 +94,8 @@ function governedTeachingPages(payload: Readonly<Record<string, GenericSnapshotJ
   if (!recordValue(config) || !Array.isArray(config.pages) || !recordValue(config.meetWords)) {
     return { kind: "missing_authored_content", detail: "TeachingPages requires authored pages and Meet the Words data." };
   }
-  if (config.pages.length < 1 || config.pages.length > 3) {
-    return { kind: "malformed_canonical_payload", detail: "TeachingPages requires one to three authored teaching pages." };
+  if (!validTeachingPageCount(config.pages.length, config.pageCountPolicy)) {
+    return { kind: "malformed_canonical_payload", detail: "TeachingPages has an invalid authored page count for its page-count policy." };
   }
   const pagesValid = config.pages.every((page) => {
     if (!recordValue(page) || page.type !== "teaching" || !nonEmptyString(page.id) || !nonEmptyString(page.title) || !Array.isArray(page.paragraphs)) return false;

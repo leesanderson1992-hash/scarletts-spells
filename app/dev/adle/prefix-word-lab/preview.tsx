@@ -17,6 +17,7 @@ export function PrefixWordLabPreview(props: {
   familyLabel: string;
   items: AdleSessionItem[];
   payload: MorphologyLessonPayloadV1;
+  sampleLabel?: string;
 }) {
   const [run, setRun] = useState(0);
   const [complete, setComplete] = useState(false);
@@ -28,7 +29,7 @@ export function PrefixWordLabPreview(props: {
   return <div className="grid gap-2" data-testid="full-prefix-preview" data-micro-skill={props.payload.microSkillId}>
     <div className="flex flex-wrap items-center gap-3">
       <button type="button" className="brand-secondary-btn" onClick={restart}>Restart preview</button>
-      <p className="text-sm text-[color:var(--mid)]">Four reviewed sample words · No learner work is saved</p>
+      <p className="text-sm text-[color:var(--mid)]">{props.sampleLabel ?? "Four reviewed sample words · No learner work is saved"}</p>
     </div>
     {complete ? <section className="brand-card rounded-3xl p-8 text-center" role="status">
       <h1 className="text-3xl font-black">{props.familyLabel} Word Lab complete</h1>

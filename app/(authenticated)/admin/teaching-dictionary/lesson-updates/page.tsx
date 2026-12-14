@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { DIA_PREFIX_SKILL, DIA_PREFIX_MEANINGS } from "@/lib/teaching-dictionary-manager/dia-prefix";
 import { PublicationForm } from "./publication-form";
 import { suffixReviewFirstEnabled, suffixCurriculumRuntimeEnabled, SUFFIX_SKILL_SUCCESSORS } from "@/lib/adle/morphology/suffix-curriculum";
 import { AtionMeaningPicker } from "./ation-meaning-picker";
@@ -289,6 +290,7 @@ export default async function LessonUpdates({ searchParams }: {
         {schwaQueue.filter(row => !row.published || row.blockers.length).map(row => <form action={saveSchwaWorkbookDetails} key={row.id} className="space-y-3 rounded-lg border p-4">
           <input type="hidden" name="skill" value={schwaSkill} /><input type="hidden" name="word_id" value={row.wordId} /><input type="hidden" name="draft_id" value={row.id} />
           <h3 className="font-semibold">{row.payload.displayWord} · {row.blockers.length ? "Needs facts" : "Ready to publish"}</h3>
+
           <p className="text-sm text-slate-600">Family exploration: {row.familyState === "deferred" ? "Checked automatically when a new lesson is generated; your saved choice is retained." : row.familyState === "waiting" ? "Waiting for the approved base/root and at least two approved family members. You can publish the core lesson now." : row.familyState === "ready" ? "Ready — included automatically in new lessons." : "Not used."}</p>
           <p>{row.payload.definition}</p><ul className="list-disc pl-5 text-sm">{row.blockers.map(issue => <li key={issue}>{issue}</li>)}</ul>
           <div className="grid gap-3 md:grid-cols-2">
@@ -338,6 +340,18 @@ export default async function LessonUpdates({ searchParams }: {
           <input type="hidden" name="word_id" value={row.wordId} />
           <input type="hidden" name="draft_id" value={row.id} />
           <h3 className="font-semibold">{row.payload.displayWord} · {row.blockers.length ? "Needs facts" : "Ready to publish"}</h3>
+          {prefixSkill === DIA_PREFIX_SKILL && <div className="grid gap-2">
+            <label className="grid gap-1 text-sm">Prefix meaning group
+              <select name="meaningBinKey" className="rounded border p-2" defaultValue={String(row.payload.routeContents[0]?.content.meaningBinKey ?? "")}>
+                <option value="">Choose a meaning</option>{DIA_PREFIX_MEANINGS.map(choice => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm">Origin and meaning connection
+              <textarea name="originExplanation" maxLength={1200} className="rounded border p-2" defaultValue={String(row.payload.routeContents[0]?.content.originExplanation ?? "")} />
+            </label>
+            <p className="text-sm">Word parts need their own Dictionary review. Saving a category does not change them or activate the lesson.</p>
+            {!row.blockers.length && <ActionSubmitButton className={button} pendingLabel="Saving choices…">Save teaching choices</ActionSubmitButton>}
+          </div>}
           <p className="text-sm">{row.payload.definition} · {prefixWorkbookFieldLabel(prefixSkill)} {(prefixSkill === NEGATIVE_PREFIX_SKILL ? prefixMeaningFromParts(row.payload.canonicalMorphology.parts) : prefixWorkbookChoice(prefixSkill, row.payload.routeContents[0]?.content.meaningBinKey))?.label ?? "Needs review"}</p>
           {row.blockers.length > 0 && <>
             <ul className="list-disc pl-5 text-sm">{row.blockers.map(issue => <li key={issue}>{issue}</li>)}</ul>
@@ -365,7 +379,8 @@ export default async function LessonUpdates({ searchParams }: {
             </div>
           </>}
         </form>)}
-        <PrefixPublishPanel key={prefixSkill} skill={prefixSkill} wordIds={readyPrefixRows.map(row => row.wordId)} draftIds={readyPrefixRows.map(row => row.id)} />
+        {prefixSkill === DIA_PREFIX_SKILL ? <p role="status">Dia- is inactive. Uploads save reviews; publication waits for the reviewed word parts and a separate release.</p>
+          : <PrefixPublishPanel key={prefixSkill} skill={prefixSkill} wordIds={readyPrefixRows.map(row => row.wordId)} draftIds={readyPrefixRows.map(row => row.id)} />}
       </>}
       {comparative && <section className="space-y-3">
         <h3 className="text-lg font-semibold">Review complete adjective sets</h3>

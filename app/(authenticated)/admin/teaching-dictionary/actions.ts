@@ -1,4 +1,6 @@
 "use server";
+import { DIA_PREFIX_SKILL } from "@/lib/teaching-dictionary-manager/dia-prefix";
+import { saveDiaPrefixChoice } from "@/lib/teaching-dictionary-manager/prefix-lesson-choices";
 import { publishApprovedCanonicalDictionaryWord } from "@/lib/teaching-dictionary-manager/canonical-word-workflow";
 import { normaliseWordPronunciations } from "@/lib/teaching-dictionary-manager/pronunciation-authority";
 
@@ -582,6 +584,18 @@ async function performWorkspaceSave(form: FormData) {
     }).select("id").single();
     if (result.error) throw new Error("TEACHING_DRAFT_SAVE_FAILED");
     destination = `${path}?draft=${result.data.id}`;
+    // Dia is review-only. Saving lesson choices must not apply skill approvals,
+    // publish word parts, or change an existing assignment.
+    if (reviewSection === `lesson:${DIA_PREFIX_SKILL}`) {
+      const route = payload.routeContents.find(item => item.microSkillKey === DIA_PREFIX_SKILL);
+      const senseId = payload.skillSenseIds?.[DIA_PREFIX_SKILL];
+      if (!wordId || !route || !senseId) throw new Error("TEACHING_LESSON_SENSE_INVALID");
+      await saveDiaPrefixChoice(db, actor.id, wordId, senseId,
+        String(route.content.meaningBinKey ?? ""), String(route.content.originExplanation ?? ""));
+      revalidatePath(`${PATH}/lesson-updates`);
+      return { destination, error: null, overviewApproved };
+    }
+
     if (reviewSection === "meaning" || reviewSection === "pronunciation") {
       if (!wordId || !payload.senseSet?.senses.some(sense => sense.id === value(form, "selected_sense_id")))
         throw new Error("TEACHING_LESSON_SENSE_INVALID");

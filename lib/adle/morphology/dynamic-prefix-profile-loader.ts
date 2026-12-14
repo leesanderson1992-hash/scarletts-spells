@@ -24,6 +24,7 @@ import { canonicalPrefixExamples } from "./canonical-prefix-examples";
 
 export const DYNAMIC_PREFIX_PROFILE_KEYS = [
   "D4_MOR_PREFIXES_UN",
+  "D4_MOR_PREFIXES_DIA",
   "D4_MOR_PREFIXES_DIS_MIS",
   "D4_MOR_PREFIXES_IN_IM_IL_IR",
   "D4_MOR_PREFIXES_RE_PRE",
