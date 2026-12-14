@@ -30,7 +30,7 @@ import { nessBuildTransformation } from "@/lib/adle/morphology/ness-activity-pre
 import { cloneElement, useEffect, useMemo, useState, type ReactElement } from "react";
 import { completeAdleLessonPartAction } from "@/app/learn/week/adle/actions";
 import type { LessonReflectionProps, LessonReflectionSpecialistRecap } from "@/components/adle/activities/lesson-reflection";
-import { createCanonicalActivityBinding } from "@/components/adle/activities/canonical-renderer-registry";
+import { createCanonicalActivityBinding, type CanonicalActivityBinding } from "@/components/adle/activities/canonical-renderer-registry";
 import {
   FirstImpressionLesson,
   type FirstImpressionActivityNavigation,
@@ -255,6 +255,14 @@ export function MorphologyGuidedLesson(props: {
     }] : []),
   ];
   const forgeDiscovery = props.payload.activities.some(activity => activity.discoveryPresentation === "forge_v1");
+  const isDia = props.payload.microSkillId === "D4_MOR_PREFIXES_DIA";
+  const withActivityIntroduction = (binding: CanonicalActivityBinding, title: string, introduction: string): CanonicalActivityBinding => isDia ? {
+    ...binding,
+    wrap: (activity) => <section className={activityLayout.activity}>
+      <header className={activityLayout.introduction}><h2>{title}</h2><p>{introduction}</p></header>
+      {binding.wrap ? binding.wrap(activity) : activity}
+    </section>,
+  } : binding;
   const activities: FirstImpressionConfiguredActivity[] = [
     {
       id: "discover", type: "DISCOVER", label: forgeDiscovery ? "Forge" : "Discover",
@@ -316,11 +324,11 @@ export function MorphologyGuidedLesson(props: {
         createProps: ({ complete }: FirstImpressionActivityNavigation) => ({
           items: morphologyMeaningSortItems(props.payload, meaningActivity?.meaningCheckKind ?? "meaning"),
           bins: meaningBins(props.payload),
-          title: props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? "What does -wise mean?" : undefined,
+          title: isDia ? "Meaning Sort" : props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? "What does -wise mean?" : undefined,
           showChoiceFeedback: props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE",
           successSound: props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? "sparkle" : undefined,
           showBinDescriptions: props.payload.words.anchor.affixPosition !== "after",
-          instruction: props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? "Read the word and choose what -wise means: a way or direction, or when thinking about something." : props.payload.words.anchor.affixPosition === "after" ? LESSON_ACTIVITY_COPY.suffixMeaning : meaningActivity?.meaningCheckKind === "prefix_form" ? LESSON_ACTIVITY_COPY.prefixForm : LESSON_ACTIVITY_COPY.prefixMeaning,
+          instruction: isDia ? "Read each word and think about its meaning. Choose the dia- meaning that fits: through or across, apart, or between." : props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE" ? "Read the word and choose what -wise means: a way or direction, or when thinking about something." : props.payload.words.anchor.affixPosition === "after" ? LESSON_ACTIVITY_COPY.suffixMeaning : meaningActivity?.meaningCheckKind === "prefix_form" ? LESSON_ACTIVITY_COPY.prefixForm : LESSON_ACTIVITY_COPY.prefixMeaning,
           muted: state.muted,
           initialComplete: state.matchComplete,
           showOverview: showMeaningOverview,
@@ -410,15 +418,16 @@ export function MorphologyGuidedLesson(props: {
         sceneClassName={props.payload.microSkillId === "D4_MOR_PREFIXES_DIA" ? activityLayout.centred : undefined}
         persistentNavigation={props.payload.microSkillId === "D4_MOR_SUFFIXES_WISE"}
         teaching={suffixTeachingPresentation(props.payload.microSkillId, resolveMorphologyTeachingPages(props.payload), props.payload.words.lesson)}
-        activities={activities}
+        activities={activities.map(activity => activity.id === "split" ? { ...activity, binding: withActivityIntroduction(activity.binding!, "Split the Word", "Look closely at the word. Find the boundaries between its meaningful parts, then split it into those parts.") }
+          : activity.id === "build" ? { ...activity, binding: withActivityIntroduction(activity.binding!, "Build the Word", "Read the definition, then choose and arrange the word parts to build the word that matches.") } : activity)}
         initialStageId={morphologyShellStage(state.stage)}
         initialTeachingPageIndex={state.introIndex}
         onTeachingPageChange={(introIndex) => update({ introIndex })}
         onStageChange={(stageId) => update({ stage: morphologyResumeStage(stageId), ...(stageId === "cover" ? { controlledIndex: 0 } : {}), ...(stageId === "dictation" ? { dictationIndex: 0, checkedSentence: false } : {}), helpLevel: 0 })}
         scene={{ beat, muted: state.muted, onMutedChange: (muted) => update({ muted }), silent: state.stage === "dictation" || state.stage === "controlled", help, onHelp: () => update({ helpLevel: Math.min(2, state.helpLevel + 1) }), guideName: props.payload.guide.displayName }}
-        coverActivity={coverActivity}
-        dictationActivity={dictationBinding}
-        reflectionActivity={reflectionBinding}
+        coverActivity={withActivityIntroduction(coverActivity, "Look, Cover, Write, Check", "Look at the word and notice its parts. Cover it, write it from memory, then check your spelling.")}
+        dictationActivity={withActivityIntroduction(dictationBinding, "Sentence Dictation", "Listen to the sentence, then write it. Use the word parts and spelling clues to help you check your work.")}
+        reflectionActivity={withActivityIntroduction(reflectionBinding, "Reflect on Your Learning", "Think back over today’s words. Review your spelling and tell ADIE what helped you remember the parts and their meanings.")}
       />
     </div>
   );

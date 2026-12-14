@@ -225,3 +225,20 @@ restored using the existing shared default. ADIE stays in the sidebar.
 Verified locally in light and dark themes at desktop size; restored the theme
 and viewport afterwards. Focused lint and whitespace checks pass. No word facts,
 progress logic, approvals, assignments or activation changed.
+
+## Titles and introductions across activities, 14 December
+
+Added dia-only titles and short instructions to Split, Build, Cover, Dictation
+and Reflection, retaining the Forge title/welcome. Meaning Sort uses its native
+header with a dia-specific introduction. Shared binding wrappers preserve the
+existing activity and reflection adapter callbacks. Three meaning choices and
+the completed overview use one three-column row at desktop widths, with the
+existing compact layout retained on smaller screens.
+
+Full typecheck, focused lint, Forge regression and whitespace checks pass.
+Local browser proof advanced the separate preview run through the remaining
+Forge words and Split; verified the Split heading/introduction and Meaning
+Sort header with all three choices in one row. Browser viewport was restored.
+Other newly wrapped stages were typechecked, not individually completed in
+this pass. Original owner progress, approvals, facts and assignments remain
+untouched, and the lesson remains inactive.

@@ -5,3 +5,13 @@
 .centred :global(.word-lab-task > :is(button,input,textarea)) { align-self: center; }
 .centred :global(.word-lab-task :is(.snap-rail-bank,.snap-rail-slots)) { justify-content: safe center; }
 .centred :global(.word-lab-task [aria-label="Lesson words"]) { justify-items: center; }
+
+.activity { display: grid; gap: 14px; width: 100%; }
+.introduction { display: grid; gap: 6px; max-width: 760px; margin-inline: auto; text-align: center; color: var(--adie-ink); }
+.introduction h2, .centred :global(.meaning-sort-introduction h2) { font-size: 1.5rem; font-weight: 900; }
+.introduction p, .centred :global(.meaning-sort-introduction p) { font-size: .95rem; line-height: 1.45; color: var(--adie-subtle); }
+.centred :global(.meaning-sort-introduction) { display: grid; gap: 6px; max-width: 760px; margin-inline: auto; }
+@media (min-width:768px) {
+  .centred :global([data-testid="bin-sort-active"] > [role="group"]),
+  .centred :global([data-testid="bin-sort-overview"] > [role="list"]) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
