@@ -183,3 +183,24 @@ and legacy-policy isolation), existing prefix runtime and checkpoint regressions
 pass. No Production write/deployment, live learner evidence or audible-playback
 verification is claimed. Publication/activation and unapproved word analyses
 remain held.
+
+## Approved Workbench layout, 14 December
+
+The owner selected Workbench after reviewing both design options. The welcome
+is now quiet supporting text, followed by a prominent coloured **Your task**
+banner containing the full instruction. The current definition has its own
+quieter box. Word parts are on the left, the forging block on the right, and
+numbered hammer joins below the slots. The one existing ADIE guide sits below
+the activity. The arrangement applies only to the dia Forge presentation;
+Greek default inline joins and other activity layouts are unchanged.
+
+Compact desktop spacing keeps the full initial task, eight part choices, slots,
+joins and ADIE visible at 1280 × 720 in both light and dark themes. Narrow
+layouts stack the two panels and retain workspace scrolling. Local browser
+verification covered a wrong three-part diagonal build, both numbered joins,
+ADIE explanation, retry returning every piece, and a corrected build with the
+shared tick/sparkles. The separate review run was left at the next empty word
+in light mode; the original owner run was preserved.
+
+Full typecheck, focused lint, Forge regression and diff whitespace checks pass.
+No database, approval, assignment, activation or deployment changes were made.

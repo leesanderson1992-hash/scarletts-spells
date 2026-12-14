@@ -258,6 +258,7 @@ export function MorphologyGuidedLesson(props: {
   const activities: FirstImpressionConfiguredActivity[] = [
     {
       id: "discover", type: "DISCOVER", label: forgeDiscovery ? "Forge" : "Discover",
+      ...(forgeDiscovery ? { sceneClassName: activityLayout.forgeWorkbench } : {}),
       binding: createCanonicalActivityBinding({
         id: "discover", label: forgeDiscovery ? "Forge" : "Discover", concept: "MEANING_DISCOVERY",
         mode: props.payload.words.anchor.affixPosition === "after" ? "suffix" : "prefix", contractVersion: 1,

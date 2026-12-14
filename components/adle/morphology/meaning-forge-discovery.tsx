@@ -20,8 +20,8 @@ export function MeaningForgeDiscovery(props: {
   const target = word && meaningForgeWord(word);
   if (!target) return <p role="alert">This word needs reviewed parts and a meaning connection before it can enter the Forge.</p>;
   return <section className={styles.meaningForge} ref={ref} aria-label="Forge the meaning">
-    <h2>The Forge</h2>
     <p className={styles.wordCount}>Word {props.index + 1} of {props.payload.words.lesson.length}</p>
+    <h2>The Forge</h2>
     <div className={styles.introduction} aria-label="The Forge introduction">Welcome to The Forge, your job is to select the parts and forge them together trying to piece together the meanings. Some are really tricky, but, let’s give it a go!</div>
     <GreekRootForge key={word.canonicalWordId} word={target} words={props.payload.words.lesson.flatMap(entry => {
       const model = meaningForgeWord(entry); return model ? [model] : [];
