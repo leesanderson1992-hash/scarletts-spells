@@ -27,7 +27,7 @@ function query(table: string) {
     eq(column: string, value: string) { if (column === "id" || column === "item_id") itemId = value; return builder; },
     async maybeSingle() { return { data: rows.find((row) => row.id === itemId) ?? null, error: null }; },
     then(resolve: (result: { data: unknown[]; error: null }) => void) {
-      const data = table === "spelling_resolution_items" ? rows.filter((row) => selectedIds?.includes(row.id)) :
+      const data = (table === "spelling_resolution_items" || table === "spelling_resolution_current_items") ? rows.filter((row) => selectedIds?.includes(row.id)) :
         table === "spelling_canonical_mappings" ? [
           { id: id(30), mapping_status: "active", resolver_visibility_status: "hidden" },
           { id: id(50), mapping_status: "active", resolver_visibility_status: "hidden" },
@@ -55,7 +55,8 @@ const actions = loadTsModule<{ applyBulkResolution: (action: string, ids: string
   succeeded: number; skipped: number; failures: Array<{ id: string }>; warnings: unknown[];
 }> }>(path.resolve("app/(authenticated)/admin/canonical-mappings/resolution-actions.ts"), {
   stubModules: {
-    "next/cache": { revalidatePath() {} },
+    "next/cache": { revalidatePath() {}, updateTag() {} },
+    "@/lib/teaching-dictionary-manager/evidence-authority": { TEACHING_DICTIONARY_EVIDENCE_TAG: "dictionary-evidence" },
     "next/navigation": { redirect() { throw new Error("Unexpected redirect"); } },
     "@/lib/admin/access": { async requireAdminUser() { return { id: id(99), email: "admin@example.test" }; } },
     "@/lib/supabase/service-role": { createServiceRoleClient() { return db; } },

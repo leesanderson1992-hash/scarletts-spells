@@ -4,18 +4,8 @@ import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { WEAK_VOWEL_MICRO_SKILLS } from "@/lib/adle/word-lab/weak-vowel-dinner";
 import { loadRouteWordStatuses } from "@/lib/teaching-dictionary-manager/route-word-status-service";
 
-export const RESOLUTION_PAGE_SIZE = 25;
-
-export type ResolutionFilters = {
-  page: number;
-  size: 25 | 50;
-  q: string;
-  family: string;
-  cluster: string;
-  skill: string;
-  status: "open" | "pending" | "confirmed" | "closed" | "all" | "no_matching_skill";
-  resolver: "all" | "yes" | "no";
-};
+import { type ResolutionFilters } from "./resolution-filters";
+export { parseResolutionFilters, resolutionHref, RESOLUTION_PAGE_SIZE, type ResolutionFilters } from "./resolution-filters";
 
 export type SkillOption = {
   micro_skill_key: string;
@@ -42,6 +32,7 @@ export type ResolutionRow = {
   dialect: string;
   skillKey: string | null;
   skillName: string | null;
+  skillAssignable?: boolean;
   familyKey: string | null;
   familyName: string | null;
   clusterKey: string | null;
@@ -56,36 +47,6 @@ export type ResolutionRow = {
   audit: Array<{ event_type: string; created_at: string; note: string | null }>;
   schwaLesson?: { role: string; blockers: string[] };
 };
-
-const statuses = new Set(["open", "pending", "confirmed", "closed", "all"]);
-
-export function parseResolutionFilters(input: Record<string, string | undefined>): ResolutionFilters {
-  const parsedPage = Number.parseInt(input.page ?? "1", 10);
-  return {
-    page: Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1,
-    size: input.size === "50" ? 50 : 25,
-    q: (input.q ?? "").trim().slice(0, 100),
-    family: (input.family ?? "").trim().slice(0, 120),
-    cluster: (input.cluster ?? "").trim().slice(0, 120),
-    skill: (input.skill ?? "").trim().slice(0, 120),
-    status: statuses.has(input.status ?? "") ? input.status as ResolutionFilters["status"] : "open",
-    resolver: input.resolver === "yes" || input.resolver === "no" ? input.resolver : "all",
-  };
-}
-
-export function resolutionHref(filters: ResolutionFilters, page = filters.page) {
-  const params = new URLSearchParams();
-  if (filters.q) params.set("q", filters.q);
-  if (filters.family) params.set("family", filters.family);
-  if (filters.cluster) params.set("cluster", filters.cluster);
-  if (filters.skill) params.set("skill", filters.skill);
-  if (filters.status !== "open") params.set("status", filters.status);
-  if (filters.resolver !== "all") params.set("resolver", filters.resolver);
-  if (filters.size !== RESOLUTION_PAGE_SIZE) params.set("size", String(filters.size));
-  if (page > 1) params.set("page", String(page));
-  const suffix = params.toString();
-  return `/admin/canonical-mappings${suffix ? `?${suffix}` : ""}`;
-}
 
 type ItemRecord = {
   id: string;
@@ -131,20 +92,14 @@ export async function loadResolutionPage(filters: ResolutionFilters) {
   const skills = (skillsResult.data ?? []) as SkillOption[];
   const families = familiesResult.data ?? [];
   const clusters = clustersResult.data ?? [];
-  const matchingSkills = skills.filter((skill) =>
-    (!filters.family || skill.skill_family_key === filters.family) &&
-    (!filters.cluster || skill.skill_cluster_key === filters.cluster));
-
-  let query = db.from("spelling_resolution_items")
+  let query = db.from("spelling_resolution_current_items")
     .select("id, misspelling, correction, dialect_code, micro_skill_key, mapping_id, review_status, resolver_enabled, updated_at", { count: "exact" });
   if (filters.status === "open") query = query.in("review_status", ["pending", "confirmed"]);
   else if (filters.status === "all") query = query.in("review_status", ["pending", "confirmed", "closed"]);
   else query = query.eq("review_status", filters.status);
   if (filters.resolver !== "all") query = query.eq("resolver_enabled", filters.resolver === "yes");
-  if (filters.family || filters.cluster) {
-    if (matchingSkills.length === 0) return { rows: [], total: 0, skills, families, clusters };
-    query = query.in("micro_skill_key", matchingSkills.map((skill) => skill.micro_skill_key));
-  }
+  if (filters.family) query = query.eq("skill_family_key", filters.family);
+  if (filters.cluster) query = query.eq("skill_cluster_key", filters.cluster);
   if (filters.skill) query = query.eq("micro_skill_key", filters.skill);
   if (filters.q) {
     const safe = filters.q.replace(/[^a-zA-Z0-9-]/g, "").trim();
@@ -154,6 +109,7 @@ export async function loadResolutionPage(filters: ResolutionFilters) {
     .order("review_status", { ascending: false })
     .order("resolver_enabled", { ascending: true })
     .order("updated_at", { ascending: false })
+    .order("id", { ascending: true })
     .range((filters.page - 1) * filters.size, filters.page * filters.size - 1);
   if (error) throw new Error(error.message);
   const items = (data ?? []) as ItemRecord[];
@@ -198,7 +154,15 @@ export async function loadResolutionPage(filters: ResolutionFilters) {
   }
   const sourceById = new Map([...seed, ...recommendations, ...catalog, ...candidates].map((source) => [`${source.type}:${source.id}`, source]));
   const mappingById = new Map((mappingResult.data ?? []).map((mapping) => [mapping.id, mapping]));
-  const skillByKey = new Map(skills.map((skill) => [skill.micro_skill_key, skill]));
+  const missingSkillKeys = [...new Set(items.map(item => item.micro_skill_key)
+    .filter((key): key is string => Boolean(key) && !skills.some(skill => skill.micro_skill_key === key)))];
+  const historicalSkills = missingSkillKeys.length ? await db.from("micro_skill_catalog")
+    .select("micro_skill_key,display_name,skill_family_key,skill_cluster_key").in("micro_skill_key", missingSkillKeys)
+    : { data: [], error: null };
+  if (historicalSkills.error) throw new Error(historicalSkills.error.message);
+  const skillByKey = new Map([...skills, ...(historicalSkills.data ?? []) as SkillOption[]]
+    .map((skill) => [skill.micro_skill_key, skill]));
+  const assignableSkills = new Set(skills.map(skill => skill.micro_skill_key));
   const familyByKey = new Map(families.map((family) => [family.skill_family_key, family.display_name]));
   const clusterByKey = new Map(clusters.map((cluster) => [`${cluster.skill_family_key}:${cluster.skill_cluster_key}`, cluster.display_name]));
   const rows: ResolutionRow[] = items.map((item) => {
@@ -207,7 +171,8 @@ export async function loadResolutionPage(filters: ResolutionFilters) {
     return {
       id: item.id, misspelling: item.misspelling, correction: item.correction,
       dialect: item.dialect_code, skillKey: item.micro_skill_key,
-      skillName: skill?.display_name ?? null,
+      skillName: skill ? skill.display_name + (assignableSkills.has(skill.micro_skill_key) ? "" : " (retired)") : item.micro_skill_key,
+      skillAssignable: Boolean(item.micro_skill_key && assignableSkills.has(item.micro_skill_key)),
       familyKey: skill?.skill_family_key ?? null,
       familyName: skill ? familyByKey.get(skill.skill_family_key) ?? skill.skill_family_key : null,
       clusterKey: skill?.skill_cluster_key ?? null,

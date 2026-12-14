@@ -15,6 +15,8 @@ import { surfaceReturnedCorrectionReplayRecommendations } from "@/lib/writing-en
 import { continueUnknownErrorAfterAdminDecision } from "@/lib/writing-engine/whole-writing/unknown-error-continuation";
 import { isBulkResolutionEligible, type BulkResolutionAction } from "./bulk-resolution";
 
+import { resolutionActionHref } from "./resolution-filters";
+
 const PATH = "/admin/canonical-mappings";
 
 function value(formData: FormData, key: string, max = 600) {
@@ -22,9 +24,9 @@ function value(formData: FormData, key: string, max = 600) {
   return typeof raw === "string" ? raw.trim().slice(0, max) : "";
 }
 
-function message(kind: "saved" | "error", detail: string): never {
+function message(formData: FormData, kind: "saved" | "error", detail: string): never {
   revalidatePath(PATH);
-  redirect(`${PATH}?${new URLSearchParams({ [kind]: detail }).toString()}`);
+  redirect(resolutionActionHref(value(formData, "return_to", 1200), kind, detail));
 }
 
 function errorText(cause: unknown) {
@@ -40,8 +42,8 @@ export async function saveResolutionDraft(formData: FormData) {
     p_correction: value(formData, "correction", 200),
     p_micro_skill_key: value(formData, "micro_skill_key", 120) || null,
   });
-  if (error) message("error", error.message);
-  message("saved", "Pending spelling resolution updated.");
+  if (error) message(formData, "error", error.message);
+  message(formData, "saved", "Pending spelling resolution updated.");
 }
 
 export async function reopenResolution(formData: FormData) {
@@ -53,9 +55,9 @@ export async function reopenResolution(formData: FormData) {
     p_admin_email: admin.email ?? null,
     p_note: "Reopened for editing in the unified canonical resolver.",
   });
-  if (error) message("error", error.message);
+  if (error) message(formData, "error", error.message);
   updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
-  message("saved", "Mapping reopened for editing. Resolver use is paused.");
+  message(formData, "saved", "Mapping reopened for editing. Resolver use is paused.");
 }
 
 async function confirmResolutionItem(db: ReturnType<typeof createServiceRoleClient>, admin: {
@@ -112,11 +114,11 @@ export async function confirmResolution(formData: FormData) {
   try {
     warning = await confirmResolutionItem(db, admin, value(formData, "item_id", 80));
   } catch (cause) {
-    message("error", errorText(cause));
+    message(formData, "error", errorText(cause));
   }
   updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
-  if (warning) message("error", `Mapping confirmed, but ${warning}`);
-  message("saved", "Canonical mapping confirmed. Resolver use remains off until enabled.");
+  if (warning) message(formData, "error", `Mapping confirmed, but ${warning}`);
+  message(formData, "saved", "Canonical mapping confirmed. Resolver use remains off until enabled.");
 }
 
 export async function applyBulkResolution(action: BulkResolutionAction, itemIds: string[]) {
@@ -130,7 +132,7 @@ export async function applyBulkResolution(action: BulkResolutionAction, itemIds:
     throw new Error("Choose up to 50 valid spelling rows.");
   }
   const db = createServiceRoleClient();
-  const { data: items, error: itemsError } = await db.from("spelling_resolution_items")
+  const { data: items, error: itemsError } = await db.from("spelling_resolution_current_items")
     .select("id, misspelling, correction, review_status, resolver_enabled, mapping_id, micro_skill_key")
     .in("id", ids);
   if (itemsError) throw new Error(itemsError.message);
@@ -196,7 +198,7 @@ export async function setResolutionResolverVisibility(formData: FormData) {
   const mappingId = value(formData, "mapping_id", 80);
   const mode = value(formData, "mode", 10);
   if (!mappingId || (mode !== "enable" && mode !== "disable")) {
-    message("error", "Choose a mapping and resolver action.");
+    message(formData, "error", "Choose a mapping and resolver action.");
   }
   const note = mode === "enable"
     ? "Added to resolver in the unified canonical resolver."
@@ -211,10 +213,10 @@ export async function setResolutionResolverVisibility(formData: FormData) {
     if (mode === "enable") await enableResolverVisibilityForCanonicalMappingAdmin({ mapping });
     else await disableResolverVisibilityForCanonicalMappingAdmin({ mapping });
   } catch (cause) {
-    message("error", errorText(cause));
+    message(formData, "error", errorText(cause));
   }
   updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
-  message("saved", mode === "enable" ? "Added to Resolver." : "Removed from Resolver.");
+  message(formData, "saved", mode === "enable" ? "Added to Resolver." : "Removed from Resolver.");
 }
 
 export async function deleteResolution(formData: FormData) {
@@ -224,9 +226,9 @@ export async function deleteResolution(formData: FormData) {
     p_item_id: value(formData, "item_id", 80),
     p_confirmation: value(formData, "confirmation", 250),
   });
-  if (error) message("error", error.message);
+  if (error) message(formData, "error", error.message);
   updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
-  message("saved", "Spelling resolution and linked admin evidence permanently deleted.");
+  message(formData, "saved", "Spelling resolution and linked admin evidence permanently deleted.");
 }
 
 export async function moveResolutionToNoMatchingSkill(formData: FormData) {
@@ -237,8 +239,8 @@ export async function moveResolutionToNoMatchingSkill(formData: FormData) {
     p_admin_user_id: admin.id,
     p_admin_email: admin.email ?? null,
   });
-  if (error) message("error", error.message);
+  if (error) message(formData, "error", error.message);
   updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
   revalidatePath("/admin/no-matching-skill");
-  message("saved", "Moved to No Matching Skill.");
+  message(formData, "saved", "Moved to No Matching Skill.");
 }

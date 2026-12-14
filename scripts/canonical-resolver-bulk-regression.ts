@@ -27,3 +27,6 @@ assert.equal(isBulkResolutionEligible("activate", { ...base, status: "confirmed"
   mappingStatus: "active", visibilityStatus: "visible", resolverEnabled: true }), false);
 
 console.log("canonical-resolver-bulk-regression: ok");
+
+assert.equal(resolutionHref(parseResolutionFilters({child:'e4f9fc37-3f85-4eb5-9fbd-4eabf4f2528e',q:'action'})),
+  '/admin/canonical-mappings?q=action','Obsolete child parameters must not imply a private resolver');

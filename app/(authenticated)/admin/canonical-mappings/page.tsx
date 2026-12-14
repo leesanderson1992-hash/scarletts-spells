@@ -22,6 +22,7 @@ export default async function CanonicalMisspellingResolverPage({ searchParams }:
   await requireAdminUser();
   const params = (await searchParams) ?? {};
   const filters = parseResolutionFilters(params);
+  if (params.child) redirect(resolutionHref(filters));
   let result: Awaited<ReturnType<typeof loadResolutionPage>> | null = null;
   let loadError: string | null = null;
   try {
@@ -40,12 +41,12 @@ export default async function CanonicalMisspellingResolverPage({ searchParams }:
           <p className="adle-admin-eyebrow">Admin / Spelling</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Canonical Misspelling Resolver</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#59616b]">
-            Review spelling evidence, confirm canonical corrections, and control resolver use in one place.
+            Review spelling evidence and confirm shared misspelling-to-correction mappings and micro-skill assignments for all children.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin/no-matching-skill" className="adle-admin-secondary">No Matching Skill</Link>
-          <Link href="/admin/spelling-review" className="adle-admin-secondary">Spelling review</Link>
+          <Link prefetch={false} href="/admin/no-matching-skill" className="adle-admin-secondary">No Matching Skill</Link>
+          <Link prefetch={false} href="/admin/spelling-review" className="adle-admin-secondary">Spelling review</Link>
         </div>
       </header>
 
@@ -101,11 +102,11 @@ export default async function CanonicalMisspellingResolverPage({ searchParams }:
           </form>
         </div>
         <ResolutionWorkspace key={JSON.stringify(filters)} rows={result.rows} skills={result.skills} families={result.families}
-          clusters={result.clusters} total={result.total} />
+          clusters={result.clusters} total={result.total} returnTo={resolutionHref(filters)} />
         <nav aria-label="Table pages" className="mt-5 flex items-center justify-end gap-3 text-sm">
-          {filters.page > 1 ? <Link href={resolutionHref(filters, filters.page - 1)} className="adle-admin-secondary">Previous</Link> : null}
+          {filters.page > 1 ? <Link prefetch={false} href={resolutionHref(filters, filters.page - 1)} className="adle-admin-secondary">Previous</Link> : null}
           <span>Page {filters.page} of {totalPages}</span>
-          {filters.page < totalPages ? <Link href={resolutionHref(filters, filters.page + 1)} className="adle-admin-secondary">Next</Link> : null}
+          {filters.page < totalPages ? <Link prefetch={false} href={resolutionHref(filters, filters.page + 1)} className="adle-admin-secondary">Next</Link> : null}
         </nav>
       </> : null}
     </div>

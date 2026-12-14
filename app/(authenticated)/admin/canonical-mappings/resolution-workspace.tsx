@@ -78,8 +78,8 @@ function SourceList({ row }: { row: ResolutionRow }) {
   </div>;
 }
 
-function EditForm({ row, skills, families, clusters, readOnlyPreview }: {
-  row: ResolutionRow; skills: SkillOption[]; families: Family[]; clusters: Cluster[]; readOnlyPreview: boolean;
+function EditForm({ row, skills, families, clusters, readOnlyPreview, returnTo }: {
+  row: ResolutionRow; skills: SkillOption[]; families: Family[]; clusters: Cluster[]; readOnlyPreview: boolean; returnTo?: string;
 }) {
   const [family, setFamily] = useState(row.familyKey ?? "");
   const [cluster, setCluster] = useState(row.clusterKey ?? "");
@@ -88,6 +88,7 @@ function EditForm({ row, skills, families, clusters, readOnlyPreview }: {
   const availableSkills = skills.filter((option) => (!family || option.skill_family_key === family) &&
     (!cluster || option.skill_cluster_key === cluster));
   return <form action={saveResolutionDraft} className="resolution-dialog-form">
+    <input type="hidden" name="return_to" value={returnTo ?? "/admin/canonical-mappings"} />
     <input type="hidden" name="item_id" value={row.id} />
     <label>Misspelling<input name="misspelling" required maxLength={200} defaultValue={row.misspelling} /></label>
     <label>Correction<input name="correction" required maxLength={200} defaultValue={row.correction} /></label>
@@ -108,10 +109,10 @@ function EditForm({ row, skills, families, clusters, readOnlyPreview }: {
   </form>;
 }
 
-function ActionDialog({ kind, row, onClose, onPreviewAction, skills, families, clusters, readOnlyPreview }: {
+function ActionDialog({ kind, row, onClose, onPreviewAction, skills, families, clusters, readOnlyPreview, returnTo }: {
   kind: DialogKind; row: ResolutionRow; onClose: () => void;
   onPreviewAction: (kind: "confirm" | "reopen" | "visibility" | "noSkill", row: ResolutionRow) => void;
-  skills: SkillOption[]; families: Family[]; clusters: Cluster[]; readOnlyPreview: boolean;
+  skills: SkillOption[]; families: Family[]; clusters: Cluster[]; readOnlyPreview: boolean; returnTo?: string;
 }) {
   const title = {
     details: "Spelling details", edit: "Edit pending mapping", confirm: "Confirm canonical mapping",
@@ -124,8 +125,9 @@ function ActionDialog({ kind, row, onClose, onPreviewAction, skills, families, c
     <div className="adle-admin-dialog-body">
       {kind === "details" ? <SourceList row={row} /> : null}
       {readOnlyPreview && kind !== "details" ? <p className="adle-admin-alert">Preview only. Mapping changes reset when this page reloads.</p> : null}
-      {kind === "edit" ? <EditForm row={row} skills={skills} families={families} clusters={clusters} readOnlyPreview={readOnlyPreview} /> : null}
+      {kind === "edit" ? <EditForm row={row} skills={skills} families={families} clusters={clusters} readOnlyPreview={readOnlyPreview} returnTo={returnTo} /> : null}
       {kind === "confirm" ? <form action={confirmResolution} className="resolution-dialog-form">
+    <input type="hidden" name="return_to" value={returnTo ?? "/admin/canonical-mappings"} />
         <input type="hidden" name="item_id" value={row.id} />
         <p>Are you sure that</p>
         <dl className="resolution-confirm-summary">
@@ -133,17 +135,19 @@ function ActionDialog({ kind, row, onClose, onPreviewAction, skills, families, c
           <div><dt>Real Spelling:</dt><dd>{row.correction}</dd></div>
           <div><dt>Belongs in the teaching category:</dt><dd>{[row.familyName, row.clusterName, row.skillName].filter(Boolean).join(" / ") || "No skill selected"}</dd></div>
         </dl>
-        {!row.skillName ? <p className="adle-admin-alert">Choose a valid skill with Edit before confirming.</p> : null}
+        {(!row.skillName || row.skillAssignable === false) ? <p className="adle-admin-alert">Choose a valid skill with Edit before confirming.</p> : null}
         <button type={readOnlyPreview ? "button" : "submit"} onClick={readOnlyPreview ? () => onPreviewAction("confirm", row) : undefined}
-          disabled={!row.skillName} className="adle-admin-primary">Confirm mapping</button>
+          disabled={!row.skillName || row.skillAssignable === false} className="adle-admin-primary">Confirm mapping</button>
       </form> : null}
       {kind === "reopen" ? <form action={reopenResolution} className="resolution-dialog-form">
+    <input type="hidden" name="return_to" value={returnTo ?? "/admin/canonical-mappings"} />
         <input type="hidden" name="item_id" value={row.id} />
         <p>Resolver use will pause immediately. Edit the pending row, then confirm it again.</p>
         <button type={readOnlyPreview ? "button" : "submit"} onClick={readOnlyPreview ? () => onPreviewAction("reopen", row) : undefined}
           className="adle-admin-primary">Reopen for editing</button>
       </form> : null}
       {kind === "visibility" ? <form action={setResolutionResolverVisibility} className="resolution-dialog-form">
+    <input type="hidden" name="return_to" value={returnTo ?? "/admin/canonical-mappings"} />
         <input type="hidden" name="mapping_id" value={row.mappingId ?? ""} />
         <input type="hidden" name="mode" value={row.resolverEnabled ? "disable" : "enable"} />
         <p>{row.resolverEnabled ? "Remove this confirmed pair from resolver use." : "Make this confirmed pair available to the resolver."}</p>
@@ -151,6 +155,7 @@ function ActionDialog({ kind, row, onClose, onPreviewAction, skills, families, c
           className="adle-admin-primary">{row.resolverEnabled ? "Remove from Resolver" : "Add to Resolver"}</button>
       </form> : null}
       {kind === "noSkill" ? <form action={moveResolutionToNoMatchingSkill} className="resolution-dialog-form">
+    <input type="hidden" name="return_to" value={returnTo ?? "/admin/canonical-mappings"} />
         <input type="hidden" name="item_id" value={row.id} />
         <p>Move <strong>{row.misspelling} → {row.correction}</strong> to the No Matching Skill table? This removes it from the canonical resolver queue while preserving its linked evidence.</p>
         {row.mappingId ? <p>The disabled historical mapping stays disabled and remains available for audit.</p> : null}
@@ -158,6 +163,7 @@ function ActionDialog({ kind, row, onClose, onPreviewAction, skills, families, c
           className="adle-admin-primary">Move to No Matching Skill</button>
       </form> : null}
       {kind === "delete" ? <form action={deleteResolution} className="resolution-dialog-form">
+    <input type="hidden" name="return_to" value={returnTo ?? "/admin/canonical-mappings"} />
         <input type="hidden" name="item_id" value={row.id} />
         <p>The following records and their dedicated decisions and audit events will be permanently removed:</p>
         <ul className="resolution-delete-list">
@@ -183,9 +189,9 @@ function previewSortGroup(row: ResolutionRow) {
   return 3;
 }
 
-export function ResolutionWorkspace({ rows, skills, families, clusters, total, readOnlyPreview = false, previewFilters }: {
+export function ResolutionWorkspace({ rows, skills, families, clusters, total, readOnlyPreview = false, previewFilters, returnTo }: {
   rows: ResolutionRow[]; skills: SkillOption[]; families: Family[]; clusters: Cluster[]; total: number;
-  readOnlyPreview?: boolean; previewFilters?: ResolutionFilters;
+  readOnlyPreview?: boolean; previewFilters?: ResolutionFilters; returnTo?: string;
 }) {
   const router = useRouter();
   const [previewRows, setPreviewRows] = useState(rows);
@@ -213,7 +219,7 @@ export function ResolutionWorkspace({ rows, skills, families, clusters, total, r
   const eligibleFor = (action: BulkResolutionAction, row: ResolutionRow) => isBulkResolutionEligible(action, {
     status: row.status, resolverEnabled: row.resolverEnabled, mappingId: row.mappingId,
     mappingStatus: row.mappingStatus, visibilityStatus: row.visibilityStatus,
-    skillReady: Boolean(row.skillKey && row.skillName),
+    skillReady: row.skillAssignable !== false && Boolean(row.skillKey && row.skillName),
   });
   const bulkEligible = bulkAction ? selectedRows.filter((row) => eligibleFor(bulkAction, row)) : [];
   const toggleRow = (id: string) => setSelectedIds((current) => {
@@ -368,7 +374,7 @@ export function ResolutionWorkspace({ rows, skills, families, clusters, total, r
     </div>, document.body) : null}
     {selected ? <ActionDialog key={`${selected.row.id}:${selected.kind}`} kind={selected.kind} row={selected.row}
       onClose={() => setSelected(null)} onPreviewAction={onPreviewAction} skills={skills} families={families} clusters={clusters}
-      readOnlyPreview={readOnlyPreview} /> : null}
+      readOnlyPreview={readOnlyPreview} returnTo={returnTo} /> : null}
     <AppDialog open={bulkAction !== null} onOpenChange={(open) => { if (!open && !bulkBusy) setBulkAction(null); }}
       title={bulkAction ? `${bulkLabels[bulkAction]} selected spelling pairs` : "Bulk action"} size="lg">
       {bulkAction ? <div className="adle-admin-dialog-body resolution-bulk-dialog">
