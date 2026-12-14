@@ -4,7 +4,7 @@ begin;
 -- the old skill stays active. Original retired-skill API remains restricted.
 create function public.adle_reclassify_visible_pending_intake_v1(
   p_source_id uuid, p_new_skill text, p_resolver_mapping_id uuid,
-  p_actor_user_id uuid, p_reason text
+  p_actor_user_id uuid, p_reason text, p_environment_key text default 'production'
 ) returns uuid language plpgsql security definer set search_path=public,extensions,pg_temp as $$
 declare
   source public.parent_verified_spelling_candidate_mappings%rowtype;
@@ -15,6 +15,7 @@ declare
   word_count integer;
   old_demand record;
 begin
+  if p_environment_key not in ('local','staging','production') then raise exception 'Invalid intake environment'; end if;
   if p_actor_user_id is null then raise exception 'Approved mapping actor is required'; end if;
   if length(btrim(coalesce(p_reason,'')))<12 then raise exception 'Reclassification requires an audit reason'; end if;
   select * into source from public.parent_verified_spelling_candidate_mappings where id=p_source_id for update;
@@ -41,7 +42,7 @@ begin
       and review_status='approved_for_first_exposure';
   if word.id is null then raise exception 'Approved canonical word is missing'; end if;
   if exists(select 1 from public.teaching_dictionary_pair_latest_decisions
-    where environment_key='production' and canonical_word_id=word.id
+    where environment_key=p_environment_key and canonical_word_id=word.id
       and micro_skill_key=p_new_skill and action='deassign')
     then raise exception 'New word-skill relationship was deassigned'; end if;
   if not exists(select 1 from public.micro_skill_catalog
@@ -107,15 +108,15 @@ begin
     'receipt:'||receipt_id::text);
   return receipt_id;
 end $$;
-revoke all on function public.adle_reclassify_visible_pending_intake_v1(uuid,text,uuid,uuid,text)
+revoke all on function public.adle_reclassify_visible_pending_intake_v1(uuid,text,uuid,uuid,text,text)
   from public,anon,authenticated;
-grant execute on function public.adle_reclassify_visible_pending_intake_v1(uuid,text,uuid,uuid,text) to service_role;
+grant execute on function public.adle_reclassify_visible_pending_intake_v1(uuid,text,uuid,uuid,text,text) to service_role;
 
 
 -- Recover unactivated pending rows whose exact, reviewed resolver mapping moved
 -- in place. Issued items, parent evidence, hidden mappings and conflicting
 -- receipts are never rewritten. Existing content gates still decide admission.
-create function public.adle_reconcile_visible_pending_mapping_moves_v1(p_limit integer default 20)
+create function public.adle_reconcile_visible_pending_mapping_moves_v1(p_limit integer default 20, p_environment_key text default 'production')
 returns table(candidate_id uuid,outcome text) language plpgsql security definer
 set search_path=public,pg_temp as $$
 declare move record;
@@ -146,15 +147,15 @@ begin
     begin
       perform public.adle_reclassify_visible_pending_intake_v1(move.source_candidate_mapping_id,
         move.micro_skill_key,move.mapping_id,move.actor_id,
-        'Resume approved visible exact resolver assignment; retain immutable parent evidence');
+        'Resume approved visible exact resolver assignment; retain immutable parent evidence',p_environment_key);
       outcome:='requeued';
     exception when others then outcome:='needs_review:'||sqlstate;
     end;
     return next;
   end loop;
 end $$;
-revoke all on function public.adle_reconcile_visible_pending_mapping_moves_v1(integer)
+revoke all on function public.adle_reconcile_visible_pending_mapping_moves_v1(integer,text)
   from public,anon,authenticated;
-grant execute on function public.adle_reconcile_visible_pending_mapping_moves_v1(integer) to service_role;
+grant execute on function public.adle_reconcile_visible_pending_mapping_moves_v1(integer,text) to service_role;
 notify pgrst, 'reload schema';
 commit;

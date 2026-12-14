@@ -1074,7 +1074,7 @@ export async function runCanonicalIntakeReconciliationSweep(params: {
   // Same-row reviewed mapping edits do not create a supersession event.
   // Recover only exact, visible, unactivated moves through their audit receipt.
   const pendingMoves = await client.rpc("adle_reconcile_visible_pending_mapping_moves_v1" as never,
-    { p_limit: limit } as never);
+    { p_limit: limit, p_environment_key: resolveAdleRouteActivationEnvironment() ?? "local" } as never);
   if (pendingMoves.error) throwQuery("pending resolver mapping moves", pendingMoves.error);
   for (const move of (pendingMoves.data ?? []) as Array<{ outcome: string }>) {
     if (move.outcome === "requeued") summary.resolverChanges.complete += 1;

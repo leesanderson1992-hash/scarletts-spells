@@ -354,7 +354,7 @@ export async function enableResolverVisibilityForCanonicalMappingAdmin(input: {
   }
   const db = input.supabase ?? createServiceRoleClient();
   const pendingMoves = await db.rpc("adle_reconcile_visible_pending_mapping_moves_v1" as never,
-    { p_limit: 20 } as never);
+    { p_limit: 20, p_environment_key: process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT || "production" } as never);
   if (pendingMoves.error) console.error("[resolver-reconciliation] pending mapping move requires sweep", pendingMoves.error);
   return mappingId;
 }
