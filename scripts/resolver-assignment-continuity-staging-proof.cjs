@@ -1,0 +1,77 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS is needed for the rollback-only SQL adapter and guarded server-hook stubs. */
+/* Rollback-only synthetic proof of resolver authority, global shared authority and source recovery. */
+const assert=require('node:assert/strict'),fs=require('node:fs'),Module=require('node:module'),{randomUUID}=require('node:crypto'),{Client}=require('pg');
+const original=Module._load;Module._load=function(name,...args){if(name==='next/cache')return{unstable_cache:f=>f,cacheTag(){},cacheLife(){},revalidatePath(){},revalidateTag(){},updateTag(){}};if(name==='next/server')return{after(){}};return original.call(this,name,...args)};
+require('tsx/cjs');
+(async()=>{
+ assert(process.env.SUPABASE_STAGING_DB_URL?.includes('qkpjbajicacbrphthibk'),'STAGING_DATABASE_REQUIRED');
+ const sql=new Client({connectionString:process.env.SUPABASE_STAGING_DB_URL,connectionTimeoutMillis:10000,statement_timeout:15000});sql.on('error',()=>{});await sql.connect();
+ try{await sql.query('begin');await sql.query("set local lock_timeout='3s'");
+ const q=async(text,args=[])=>sql.query(text,args);
+ const sub=(await q("select * from task_submissions where parent_review_status='approved' order by id limit 1")).rows[0];assert(sub);
+ const old='D4_MOR_BASE_WORDS_BASE_PLUS_PREFIX',current='D4_MOR_PREFIXES_UN',actor=process.env.STAGING_ADMIN_USER_ID;
+ const childB=(await q("insert into children(parent_user_id,first_name) values($1,'Resolver rollback fixture') returning id",[sub.parent_user_id])).rows[0].id;
+ const subB=(await q("insert into task_submissions select (jsonb_populate_record(null::task_submissions,to_jsonb(s)||jsonb_build_object('id',gen_random_uuid(),'child_id',$2::uuid))).* from task_submissions s where id=$1 returning id",[sub.id,childB])).rows[0].id;
+ const tag='resolver-assignment-proof:'+randomUUID(),miss='zz'+randomUUID().replaceAll('-','').slice(0,10);
+ async function source(child,submission,misspelling){const ref=tag+':'+randomUUID();const v=(await q("insert into parent_verifications(child_id,parent_user_id,domain_module,source_type,source_entity_id,task_submission_id,suggested_micro_skill_key,decision,verified_micro_skill_key,metadata) values($1,$2,'spelling','canonical_intake_staging_proof',$3,$4,$5,'accepted',$5,jsonb_build_object('proofTag',$3::text)) returning id",[child,sub.parent_user_id,ref,submission,old])).rows[0];return(await q("insert into parent_verified_spelling_candidate_mappings(parent_user_id,child_id,parent_verification_id,task_submission_id,source_provenance,reviewed_event_source_entity_id,misspelling_normalized,correct_spelling_normalized,micro_skill_key,candidate_status,promotion_scope,metadata) values($1,$2,$3,$4,'lesson_submission_parent_added_missed_word',$5,$6,'unhappy',$7,'parent_local_promoted','parent_local',jsonb_build_object('proofTag',$5::text)) returning id",[sub.parent_user_id,child,v.id,submission,ref,misspelling,old])).rows[0].id;}
+ const a=await source(sub.child_id,sub.id,miss),b=await source(childB,subB,miss),pendingA=await source(sub.child_id,sub.id,miss+'a'),pendingB=await source(childB,subB,miss+'b');
+ const mapping=(await q("select create_spelling_canonical_mapping_admin($1,'unhappy',$2,$3,null,null,null,'Rollback proof of current resolver assignment','en-GB','spelling_normalize_v1','{}','{}') id",[miss,current,actor])).rows[0].id;
+ async function item(spelling,status,map,sourceIds){const i=(await q("insert into spelling_resolution_items(origin_misspelling,origin_correction,misspelling,correction,dialect_code,micro_skill_key,mapping_id,review_status,resolver_enabled) values($1,'unhappy',$1,'unhappy','en-GB',$2,$3,$4,false) on conflict(origin_misspelling,origin_correction,dialect_code) do update set micro_skill_key=excluded.micro_skill_key,mapping_id=excluded.mapping_id,review_status=excluded.review_status,resolver_enabled=false returning id",[spelling,old,map,status])).rows[0].id;for(const id of sourceIds)await q("insert into spelling_resolution_item_sources(item_id,source_type,source_id) values($1,'candidate',$2) on conflict do nothing",[i,id]);return i;}
+ const shared=await item(miss,'confirmed',mapping,[a,b]),draft=await item(miss+'a','pending',null,[pendingA]),other=await item(miss+'b','pending',null,[pendingB]),ids=[shared,draft,other];
+ const rows=(await q('select id,micro_skill_key,resolver_enabled from spelling_resolution_current_items where id=any($1::uuid[]) order by id',[ids])).rows;
+ assert.equal(rows.length,3,'The global resolver includes evidence from every child');
+ assert.equal(rows.filter(r=>r.id===shared).length,1,'A shared spelling pair is one global row');
+ assert.equal(rows.find(r=>r.id===shared).micro_skill_key,current);
+ assert.equal(rows.find(r=>r.id===draft).micro_skill_key,old);
+ assert.equal((await q('select count(*)::int n from spelling_resolution_current_items where id=any($1::uuid[]) and micro_skill_key=$2',[ids,current])).rows[0].n,1,'New-skill filters must use current authority');
+ await q('savepoint reopen');await q("select reopen_spelling_resolution_admin($1,$2,null,'Rollback reopen starts from the live assignment')",[shared,actor]);
+ assert.equal((await q('select micro_skill_key from spelling_resolution_items where id=$1',[shared])).rows[0].micro_skill_key,current);await q('rollback to savepoint reopen');
+ assert.equal((await q('select count(*)::int n from spelling_resolver_unseeded_sources where mapping_id=$1',[mapping])).rows[0].n,0,'Hidden mappings cannot seed');
+ await q("select set_spelling_canonical_mapping_resolver_visibility_admin($1,'visible',$2,null,'Rollback enables exact approved mapping','{}')",[mapping,actor]);
+ const parentHash=(await q('select md5(to_jsonb(p)::text) h from parent_verified_spelling_candidate_mappings p where id=$1',[a])).rows[0].h;
+ const wordHash=(await q("select md5(to_jsonb(w)::text) h from canonical_teaching_dictionary_words w where normalised_word='unhappy' and row_status='active'")).rows[0].h;
+ const assignmentsBefore=(await q('select count(*)::int n from assignment_items where child_id=any($1::uuid[])',[[sub.child_id,childB]])).rows[0].n;
+ await q("insert into adle_learning_items(child_id,canonical_word_id,micro_skill_key,item_status,source_kind,source_ref,intake_on,row_status) select $1,w.id,$2,'pending','verified_misspelling',$3,current_date-20,'active' from canonical_teaching_dictionary_words w where w.normalised_word='unhappy' and w.row_status='active' and not exists(select 1 from adle_learning_items i where i.child_id=$1 and i.canonical_word_id=w.id and i.micro_skill_key=$2 and i.row_status='active')",[sub.child_id,current,tag+':existing-word']);
+ const nativeBefore=(await q('select count(*)::int n from adle_learning_items where child_id=$1 and row_status=\'active\'',[sub.child_id])).rows[0].n;
+ const client=require('./helpers/completed-dictionary-staging/adapter.cjs').adapter(sql);
+ const {recoverUnseededResolverSources}=require('../lib/adle/canonical-intake/recover-resolver-sources.ts');
+ await q('savepoint global_recovery');
+ await q("select set_spelling_canonical_mapping_resolver_visibility_admin($1,'disabled',$2,null,'Rollback pause before shared visibility action','{}')",[mapping,actor]);
+ const {enableResolverVisibilityForCanonicalMappingAdmin}=require('../lib/writing-engine/persistence/spelling-canonical-mappings.ts');
+ await enableResolverVisibilityForCanonicalMappingAdmin({supabase:client,mapping:{mappingId:mapping,adminUserId:actor,note:'Rollback shared mapping recovery applies to every matching child'}});
+ assert.equal((await q('select count(*)::int n from adle_canonical_intake_candidates where source_candidate_mapping_id=any($1::uuid[])',[[a,b]])).rows[0].n,2,'A global mapping action must recover all matching children');
+ assert.equal((await q('select micro_skill_key from spelling_canonical_mappings where id=$1',[mapping])).rows[0].micro_skill_key,current);
+ await q('rollback to savepoint global_recovery');
+ const recovery=await recoverUnseededResolverSources({client,mappingId:mapping,childId:sub.child_id,actorUserId:actor});assert.equal(recovery.seeded,1);assert.equal(recovery.moved,1);assert.equal(recovery.needsReview,0);
+ const retry=await recoverUnseededResolverSources({client,mappingId:mapping,childId:sub.child_id,actorUserId:actor});assert.equal(retry.seeded,0);
+ assert.equal((await q('select count(*)::int n from adle_canonical_intake_candidates where source_candidate_mapping_id=$1',[b])).rows[0].n,0,'Other child source must remain untouched');
+ await q('savepoint historical_link');
+ await q("update adle_learning_items i set intake_on=current_date from canonical_teaching_dictionary_words w where w.id=i.canonical_word_id and w.normalised_word='unhappy' and i.child_id=$1 and i.micro_skill_key=$2 and i.row_status='active'",[sub.child_id,current]);
+ const oldItemHash=(await q("select md5(to_jsonb(i)::text) h from adle_learning_items i join canonical_teaching_dictionary_words w on w.id=i.canonical_word_id where w.normalised_word='unhappy' and i.child_id=$1 and i.micro_skill_key=$2 and i.row_status='active'",[sub.child_id,current])).rows[0].h;
+ assert.equal((await q("select adle_link_historical_resolver_observation_v1($1,$2,'staging') ok",[a,mapping])).rows[0].ok,true);
+ assert.equal((await q("select adle_link_historical_resolver_observation_v1($1,$2,'staging') ok",[a,mapping])).rows[0].ok,true);
+ assert.equal((await q("select count(*)::int n from adle_learning_item_sources where parent_verified_candidate_mapping_id=$1 and row_status='active'",[a])).rows[0].n,1);
+ assert.equal((await q("select candidate_state from adle_canonical_intake_candidates where source_candidate_mapping_id=$1",[a])).rows[0].candidate_state,'queued','Historical evidence linkage cannot approve current lesson facts');
+ assert.equal((await q("select md5(to_jsonb(i)::text) h from adle_learning_items i join canonical_teaching_dictionary_words w on w.id=i.canonical_word_id where w.normalised_word='unhappy' and i.child_id=$1 and i.micro_skill_key=$2 and i.row_status='active'",[sub.child_id,current])).rows[0].h,oldItemHash);
+ await q('rollback to savepoint historical_link');
+ const live=require('../lib/adle/loaders/canonical-intake-live.ts');const params={serviceClient:client,parentUserId:sub.parent_user_id,childId:sub.child_id,submissionId:sub.id,candidateMappingIds:[a],seedCandidates:false};
+ const intake=await live.intakeApprovedSubmissionCorrections(params);assert.equal(intake.eligible,1,JSON.stringify(intake));assert.equal(intake.inserted,0);const again=await live.intakeApprovedSubmissionCorrections(params);assert.equal(again.inserted,0);
+ const receipt=(await q('select candidate_state,micro_skill_key,learning_item_id from adle_canonical_intake_candidates where source_candidate_mapping_id=$1',[a])).rows[0];assert.equal(receipt.candidate_state,'activated');assert.equal(receipt.micro_skill_key,current);assert(receipt.learning_item_id);
+ assert.equal((await q("select adle_seed_missing_resolver_source_v1($1,$2,'base_word_lab','v2',$3) id",[a,mapping,old])).rows[0].id,null);
+ assert.equal((await q('select micro_skill_key from adle_canonical_intake_candidates where source_candidate_mapping_id=$1',[a])).rows[0].micro_skill_key,current,'A stale seed retry must not rewrite an activated route');
+ assert.equal((await q('select count(*)::int n from adle_learning_item_sources where parent_verified_candidate_mapping_id=$1 and row_status=\'active\'',[a])).rows[0].n,1);
+ assert.equal((await q('select count(*)::int n from adle_learning_items where child_id=$1 and row_status=\'active\'',[sub.child_id])).rows[0].n,nativeBefore,'Existing word evidence must merge without changing distinct-word demand');
+ assert.equal((await q('select md5(to_jsonb(p)::text) h from parent_verified_spelling_candidate_mappings p where id=$1',[a])).rows[0].h,parentHash);
+ assert.equal((await q("select md5(to_jsonb(w)::text) h from canonical_teaching_dictionary_words w where normalised_word='unhappy' and row_status='active'")).rows[0].h,wordHash);
+ assert.equal((await q('select count(*)::int n from assignment_items where child_id=any($1::uuid[])',[[sub.child_id,childB]])).rows[0].n,assignmentsBefore);
+ await q('savepoint new_word');
+ const bRecovery=await recoverUnseededResolverSources({client,mappingId:mapping,childId:childB,actorUserId:actor});assert.equal(bRecovery.seeded,1);
+ const bParams={...params,childId:childB,submissionId:subB,candidateMappingIds:[b]};
+ const newWord=await live.intakeApprovedSubmissionCorrections(bParams);assert.equal(newWord.inserted,1,JSON.stringify(newWord));
+ assert.equal((await live.intakeApprovedSubmissionCorrections(bParams)).inserted,0);
+ await q('rollback to savepoint new_word');
+ assert.equal((await q('select count(*)::int n from adle_learning_items where child_id=$1',[childB])).rows[0].n,0);
+ await q('rollback');const report={passed:true,currentMappingUsed:true,globalMappingShared:true,visibilityRecoversAllMatchingChildren:true,pendingDraftPreserved:true,repairScopePreserved:true,newSkillFilter:true,reopenUsesCurrentSkill:true,hiddenMappingProtected:true,sourceRecovered:true,historicalEvidenceLinkedWithoutNewFactApproval:true,retryNoDuplicates:true,activatedRouteProtected:true,existingWordMerged:true,newWordRecoveredOnce:true,distinctWordDemandPreserved:true,parentApprovalPreserved:true,dictionaryFactsPreserved:true,issuedAssignmentsPreserved:true,rolledBack:true};
+ if(process.env.RESOLVER_PROOF_OUTPUT)fs.writeFileSync(process.env.RESOLVER_PROOF_OUTPUT,JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+ }finally{await sql.query('rollback').catch(()=>{});await sql.end();}
+})().catch(error=>{console.error(error.stack);process.exitCode=1;});

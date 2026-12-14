@@ -1,3 +1,4 @@
+import { recoverUnseededResolverSources } from "../canonical-intake/recover-resolver-sources";
 import { canonicalIntakeSourceSkill } from "../canonical-intake/source-skill";
 import { canonicalBaseWordWorkflowEnabled } from "../base-word-canonical-workflow";
 import { suffixRuntimeSkillForNewWork } from "../morphology/suffix-curriculum";
@@ -1007,6 +1008,7 @@ async function intakeApprovedParentVerifiedCorrections(params: {
 export interface CanonicalIntakeSweepResult {
   enabled: boolean;
   resolverChanges: { complete: number; needsReview: number };
+  sourceRecovery: { seeded: number; moved: number; skipped: number; needsReview: number; deferred: number; linkedExisting: number };
   safetySweepQueued: number;
   claimed: number;
   budgetExhausted: boolean;
@@ -1044,6 +1046,7 @@ export async function runCanonicalIntakeReconciliationSweep(params: {
   const summary: CanonicalIntakeSweepResult = {
     enabled: isCanonicalIntakeEnabled(),
     resolverChanges: { complete: 0, needsReview: 0 },
+    sourceRecovery: { seeded: 0, moved: 0, skipped: 0, needsReview: 0, deferred: 0, linkedExisting: 0 },
     safetySweepQueued: 0,
     claimed: 0,
     budgetExhausted: false,
@@ -1071,6 +1074,7 @@ export async function runCanonicalIntakeReconciliationSweep(params: {
       else summary.resolverChanges.needsReview += 1;
     }
   }
+  summary.sourceRecovery = await recoverUnseededResolverSources({ client, limit });
   // Same-row reviewed mapping edits do not create a supersession event.
   // Recover only exact, visible, unactivated moves through their audit receipt.
   const pendingMoves = await client.rpc("adle_reconcile_visible_pending_mapping_moves_v1" as never,

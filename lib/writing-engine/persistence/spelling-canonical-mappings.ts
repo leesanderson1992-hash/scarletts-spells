@@ -1,5 +1,6 @@
 import { suffixRuntimeSkillForNewWork } from "@/lib/adle/morphology/suffix-curriculum";
 import "server-only";
+import { recoverUnseededResolverSources } from "../../adle/canonical-intake/recover-resolver-sources";
 
 import { createServiceRoleClient } from "../../supabase/service-role";
 import { resolveAdleRouteActivationEnvironment, type AdleRouteActivationEnvironment } from "../../adle/route-activation-environment";
@@ -353,6 +354,13 @@ export async function enableResolverVisibilityForCanonicalMappingAdmin(input: {
     if (error) console.error("[resolver-reconciliation] queued change requires sweep", error);
   }
   const db = input.supabase ?? createServiceRoleClient();
+  if (process.env.ADLE_CANONICAL_INTAKE_ENABLED === "enabled") {
+    try {
+      const recovery = await recoverUnseededResolverSources({ client: db, mappingId,
+        actorUserId: input.mapping.adminUserId, limit: 20 });
+      if (recovery.needsReview) console.warn("[resolver-reconciliation] source recovery needs review", recovery);
+    } catch { console.error("[resolver-reconciliation] source recovery requires sweep"); }
+  }
   const pendingMoves = await db.rpc("adle_reconcile_visible_pending_mapping_moves_v1" as never,
     { p_limit: 20, p_environment_key: process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT || "production" } as never);
   if (pendingMoves.error) console.error("[resolver-reconciliation] pending mapping move requires sweep", pendingMoves.error);

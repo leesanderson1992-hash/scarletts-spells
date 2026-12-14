@@ -19,6 +19,10 @@ async function sweep(candidates: Candidate[]) {
   let dueFilter = "";
   const client = {
     from(table: string) {
+      if (table === "spelling_resolver_unseeded_sources") return {
+        select() { return this; }, order() { return this; },
+        limit(limit: number) { assert(limit <= 20); return Promise.resolve({ data: [], error: null }); },
+      };
       assert.equal(table, "adle_canonical_intake_candidates");
       return {
         select(columns: string) {
@@ -53,6 +57,7 @@ async function sweep(candidates: Candidate[]) {
         enqueued.push(args.p_candidate_id as string);
         return { data: null, error: null };
       }
+      if (name === "adle_reconcile_visible_pending_mapping_moves_v1") return { data: [], error: null };
       assert.equal(name, "adle_claim_canonical_intake_jobs");
       claimCalls += 1;
       return { data: [], error: null };
