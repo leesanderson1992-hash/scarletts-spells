@@ -93,6 +93,7 @@ begin
         where link.demand_id=demand.id and link.link_status='waiting') for update
   loop
     update public.adle_canonical_intake_demands set lifecycle_status='superseded',
+      notification_status='resolved',notification_resolved_at=timezone('utc',now()),
       resolution_note='Pending intake moved to '||p_new_skill||' under receipt '||receipt_id::text,
       updated_at=timezone('utc',now()) where id=old_demand.id;
     insert into public.adle_canonical_intake_events(candidate_id,demand_id,event_type,actor_type,
@@ -134,6 +135,14 @@ begin
       and c.learning_item_id is null and c.activated_at is null
       and m.mapping_status='active' and m.resolver_visibility_status='visible'
       and m.micro_skill_key<>c.micro_skill_key
+      -- Multiple approved teaching routes for the same spelling pair do not
+      -- authorise choosing a different one over the parent's original route.
+      and (select count(*) from public.spelling_canonical_mappings other
+        where other.mapping_status='active' and other.resolver_visibility_status='visible'
+          and other.misspelling_normalized=p.misspelling_normalized
+          and other.correct_spelling_normalized=p.correct_spelling_normalized
+          and other.dialect_code in ('en-GB','en_gb')
+          and other.normalization_version='spelling_normalize_v1')=1
       and not exists(select 1 from public.adle_pending_intake_skill_reclassifications r
         where r.source_candidate_mapping_id=p.id)
       and not exists(select 1 from public.adle_resolver_change_source_outcomes r
