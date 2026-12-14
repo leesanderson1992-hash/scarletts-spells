@@ -471,3 +471,23 @@ The runtime candidate remains eed8b658; subsequent evidence/script documentation
 commits do not change the deployed application. Production release and lesson
 activation remain separate owner-authority gates. The other nine starter words
 and held diagnose mapping are not approved by this health-lesson proof.
+
+## Production release authority and publication registration
+
+The owner explicitly authorised the Production release, Production verification,
+lesson release, reassignment of diabetes resolver misspellings to dia-, and
+readiness/activation checks. This supersedes the earlier preparation-only gate.
+No authority was given to change unrelated mappings, approvals or lesson facts.
+
+Removed the temporary dia-only application publication hold; shared editorial,
+owner, lease, candidate and immutable-fact checks still apply. A guarded migration
+admits dia to Production publish jobs/current-pair persistence and allows the
+scoped inactive publication launcher in both named environments. It does not
+activate the profile or change words. Staging applied successfully; a rolled-back
+native job test admitted Production scope, followed by actual authenticated
+Finish/retry/reload and snapshot verification. Focused workbook/Forge regressions,
+full typecheck, lint and whitespace checks pass.
+
+Release baseline: origin/main and live Production are still
+7fff818aa8bdb866b49cd0c635271d70cb409906; outer inflections checkout remains
+c559d1db. Work remains isolated on codex/dia-prefix-uploader.

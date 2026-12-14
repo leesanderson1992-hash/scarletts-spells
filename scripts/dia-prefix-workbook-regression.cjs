@@ -58,10 +58,10 @@ const bundle = (word, parts, definition = 'Synthetic review definition') => ({ w
   const candidate = { wordId: 'fixture', displayWord: suffixOnly.displayWord, skillKey: skill, senseId: 'meaning', senseSet: suffixOnly.senseSet, familyLinks: [], morphology: { analysisStatus: 'approved', reviewStatus: 'approved_for_first_exposure', ...suffixOnly.analyses[0] } };
   assert.equal(evaluateLessonCandidate(candidate).status, 'ready');
   assert.equal(evaluateLessonCandidate({ ...candidate, skillKey: 'D4_MOR_PREFIXES_RE_PRE' }).status, 'not_match');
-  const scope = { skill, actor: 'fixture', environment: 'production' }; const noWrites = { from() { throw new Error('Unexpected database write'); } };
-  await assert.rejects(() => startPrefixPublishJob(noWrites, scope, 'fixture', [], []), /reviewed word parts/);
-  await assert.rejects(() => processPrefixPublishJob(noWrites, scope, 'fixture'), /word parts are reviewed/);
-  await assert.rejects(() => startPrefixPublishJob(noWrites, { ...scope, environment: 'staging' }, 'fixture', [], []), /Unexpected database write/, 'Only verified staging reaches the shared publication workflow');
+  const scope = { skill, actor: 'fixture', environment: 'production' }; const noWrites = { from() { throw new Error('Unexpected database write'); }, rpc() { throw new Error('Unexpected database write'); } };
+  await assert.rejects(() => startPrefixPublishJob(noWrites, scope, 'fixture', [], []), /Unexpected database write/);
+  await assert.rejects(() => processPrefixPublishJob(noWrites, scope, 'fixture'), /Unexpected database write/);
+  await assert.rejects(() => startPrefixPublishJob(noWrites, { ...scope, environment: 'staging' }, 'fixture', [], []), /Unexpected database write/, 'Reviewed dia publication reuses the shared workflow in staging');
   assert.throws(() => prefixOriginExplanation('x'.repeat(1201)), /1,200/);
   assert.deepEqual(DIA_PREFIX_MEANINGS.map(m => m.label), ['Through or across', 'Apart', 'Between']);
   assert(validTeachingPageCount(3)); assert(!validTeachingPageCount(4)); assert(validTeachingPageCount(4, 'four_reading_pages_v1')); assert(!validTeachingPageCount(5, 'four_reading_pages_v1'));

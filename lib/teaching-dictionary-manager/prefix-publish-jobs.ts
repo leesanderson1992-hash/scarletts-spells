@@ -1,8 +1,6 @@
 import { BlockedPublicationReviews, retainPassingJobReviews, type BlockedReview } from "./independent-publication";
 import { loadReadyLessonPublication } from "./ready-lesson-publication";
 import "server-only";
-import { DIA_PREFIX_SKILL } from "./dia-prefix";
-import { ingReviewEnvironment } from "./ing-staging-scope";
 import { createHash } from "node:crypto";
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { PREFIX_PUBLISH_BATCH_SIZE, PREFIX_WORKBOOK_ROUTE, type PrefixWorkbookSkill } from "./prefix-workbook";
@@ -35,8 +33,6 @@ export async function readPrefixPublishJob(db: Db, scope: PrefixPublishScope, id
   return checked(query.order("created_at", { ascending: false }).limit(1).maybeSingle());
 }
 export async function startPrefixPublishJob(db: Db, scope: PrefixPublishScope, requestId: string, words: string[], drafts: string[]) {
-  if (scope.skill === DIA_PREFIX_SKILL && (scope.environment !== "staging" || ingReviewEnvironment() !== "staging"))
-    throw new Error("Dia- uploads save reviews only. Publication and lesson activation require the reviewed word parts and a separate release.");
   const existing = await readPrefixPublishJob(db, scope);
   if (existing) return existing;
   if (!words.length || words.length > PREFIX_PUBLISH_BATCH_SIZE || new Set(words).size !== words.length
@@ -53,8 +49,6 @@ function approvalRequest(job: string, offset: number) {
   return `${hash.slice(0,8)}-${hash.slice(8,12)}-4${hash.slice(13,16)}-a${hash.slice(17,20)}-${hash.slice(20,32)}`;
 }
 export async function processPrefixPublishJob(db: Db, scope: PrefixPublishScope, id: string) {
-  if (scope.skill === DIA_PREFIX_SKILL && (scope.environment !== "staging" || ingReviewEnvironment() !== "staging"))
-    throw new Error("Dia- publication is held while its word parts are reviewed. Saved facts and choices are retained.");
   const token = await checked(db.rpc("claim_dictionary_prefix_publish_job", { p_job: id, p_actor: scope.actor,
     p_environment: scope.environment, p_skill: scope.skill }));
   const job = await readPrefixPublishJob(db, scope, id);
