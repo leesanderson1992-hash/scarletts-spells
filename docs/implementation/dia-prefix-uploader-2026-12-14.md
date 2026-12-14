@@ -496,3 +496,22 @@ Production browser verification caught a remaining preparation-only conditional
 that hid dia's shared publish panel. Replaced it with the standard prefix panel;
 no publication or activation guard is bypassed. This is a separate bounded UI
 repair, followed by a fresh exact-SHA candidate and release verification.
+
+The Production native publication paused safely with all four words checked and
+assigned, before launch: a newer schwa review for diabetes hid its dia draft
+because the prefix queue chose the latest draft across every lesson before
+filtering its source. The shared queue now selects the requested prefix workflow
+before choosing its latest draft. Canonical revalidation, timestamps, individual
+reviews and pair vetoes remain unchanged. The foreign schwa draft is untouched.
+A focused regression proves coexistence and stale-fact rejection. Read-only
+Production verification returns all four original reviewed draft IDs with no
+payload differences. A rolled-back staging test creates a newer foreign review,
+retains the dia review, and completes native Finish/retry/reload with an unchanged
+snapshot. Typecheck, lint and saved-job resume regression pass.
+
+Operator proof notes: a single long SQL transaction does not reproduce native
+request timestamps; newly staged drafts can tie on now(). Attempting to alter an
+immutable draft timestamp was rejected and rolled back. No immutability guard
+was changed. Production upload then used durable request-sized transactions,
+matching the normal resumable workflow. Its saved approved facts and publication
+job remain available for native browser resume after this bounded queue repair.

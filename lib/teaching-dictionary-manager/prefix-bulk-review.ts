@@ -25,7 +25,8 @@ export function prefixWorkbookBlockers(payload: WordDraftPayload, skill: PrefixW
 export async function loadPrefixWorkbookQueue(db: Db, skill: PrefixWorkbookSkill, wordIds: string[]) {
   if (!wordIds.length) return [];
   const { data, error } = await db.from("teaching_dictionary_manager_drafts").select("id,canonical_word_id,payload,source_reference")
-    .in("canonical_word_id", wordIds).order("created_at", { ascending: false }).order("id", { ascending: false });
+    .in("canonical_word_id", wordIds).eq("source_reference", prefixWorkbooks[skill].source)
+    .order("created_at", { ascending: false }).order("id", { ascending: false });
   if (error) throw new Error("Could not load the prefix workbook drafts.");
   const latest = new Map<string, typeof data[number]>();
   for (const row of data) if (row.canonical_word_id && !latest.has(row.canonical_word_id)) latest.set(row.canonical_word_id, row);
