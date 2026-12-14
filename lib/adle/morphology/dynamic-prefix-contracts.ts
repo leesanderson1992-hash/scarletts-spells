@@ -30,6 +30,7 @@ export const DEFAULT_PREFIX_CLEAVER_FEEDBACK_POLICY: PrefixCleaverFeedbackPolicy
 export const DYNAMIC_PREFIX_INITIAL_PROFILE_KEY = "D4_MOR_PREFIXES_UN";
 
 export interface DynamicPrefixWord {
+  partsMeaning?: MorphologyWordSnapshot["partsMeaning"];
   canonicalWordId: string;
   displayWord: string;
   audioText: string;

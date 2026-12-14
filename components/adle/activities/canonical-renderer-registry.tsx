@@ -1,5 +1,7 @@
 "use client";
 
+import { meaningForgeWord, meaningForgeProgressValid } from "@/lib/adle/morphology/meaning-forge";
+import type { MorphologyWordSnapshot } from "@/lib/adle/morphology/payload";
 import { validTeachingPageCount } from "@/lib/adle/teaching-page-policy";
 import {
   createElement,
@@ -95,6 +97,12 @@ function validateDiscovery(props: unknown): boolean {
   if (!isRecord(props) || !isRecord(props.payload) || !Array.isArray(props.payload.activities)) return false;
   const activity = props.payload.activities.find((candidate) => isRecord(candidate) && candidate.type === "discovery");
   const cards = isRecord(activity) ? activity.discoveryCards : undefined;
+  if (isRecord(activity) && activity.discoveryPresentation === "forge_v1") {
+    const words = isRecord(props.payload.words) ? props.payload.words.lesson : undefined;
+    if (!Array.isArray(words) || !words.length || !words.every(word => isRecord(word) && Array.isArray(word.parts) && Array.isArray(word.joins) && meaningForgeWord(word as unknown as MorphologyWordSnapshot)) ||
+      !functionValue(props.onForgeProgress) || (props.forgeProgress !== undefined && !meaningForgeProgressValid(props.forgeProgress, words as MorphologyWordSnapshot[]))) return false;
+  }
+
   return Number.isInteger(props.index)
     && typeof props.muted === "boolean"
     && typeof props.addedPrefix === "boolean"

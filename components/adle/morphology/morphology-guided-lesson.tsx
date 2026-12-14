@@ -1,4 +1,6 @@
 "use client";
+import dynamic from "next/dynamic";
+import type { GreekForgeProgress } from "@/lib/adle/morphology/greek-activity-progress";
 import { AnswerFeedback } from "@/components/adle/activities/shared/answer-feedback";
 import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
 
@@ -78,6 +80,8 @@ import {
 } from "@/lib/adle/lesson-reflection";
 import { PrefixTeachingCards, SelectedPrefixFeedback } from "./prefix-teaching-cards";
 
+const MeaningForgeDiscovery = dynamic(() => import("./meaning-forge-discovery").then(module => module.MeaningForgeDiscovery), { loading: () => <p>Preparing the Forge…</p> });
+
 type Stage = MorphologyLessonStage;
 type LessonState = MorphologyLessonResumeState;
 const INITIAL: LessonState = {
@@ -156,6 +160,7 @@ export function MorphologyGuidedLesson(props: {
         props.payload.words.lesson.map((word) => word.canonicalWordId),
         guidedBindings,
         {
+          ...(props.payload.activities.some(activity => activity.discoveryPresentation === "forge_v1") ? { forgeWords: props.payload.words.lesson } : {}),
           introScreenCount: props.payload.activities.find((activity) => activity.type === "introduction")?.introScreens?.length,
           splitCount: props.payload.activities.find((activity) => activity.type === "strip_build")?.assignmentBindings.length,
           buildCount: props.payload.activities.find((activity) => activity.type === "prefix_choice")?.assignmentBindings.length,
@@ -190,7 +195,7 @@ export function MorphologyGuidedLesson(props: {
       return (
         props.payload.guide.beats.filter(
           (candidate) => candidate.activityId === "discover",
-        )[state.discoverIndex] ?? props.payload.guide.beats[0]
+        )[state.discoverIndex] ?? (props.payload.activities.some(activity => activity.discoveryPresentation === "forge_v1") ? props.payload.guide.beats.find(candidate => candidate.activityId === "discover") : undefined) ?? props.payload.guide.beats[0]
       );
     return (
       props.payload.guide.beats.find(
@@ -199,6 +204,7 @@ export function MorphologyGuidedLesson(props: {
     );
   }, [
     props.payload.guide.beats,
+    props.payload.activities,
     state.discoverIndex,
     state.introIndex,
     state.stage,
@@ -247,11 +253,12 @@ export function MorphologyGuidedLesson(props: {
       position: "before_mistakes" as const,
     }] : []),
   ];
+  const forgeDiscovery = props.payload.activities.some(activity => activity.discoveryPresentation === "forge_v1");
   const activities: FirstImpressionConfiguredActivity[] = [
     {
-      id: "discover", type: "DISCOVER", label: "Discover",
+      id: "discover", type: "DISCOVER", label: forgeDiscovery ? "Forge" : "Discover",
       binding: createCanonicalActivityBinding({
-        id: "discover", label: "Discover", concept: "MEANING_DISCOVERY",
+        id: "discover", label: forgeDiscovery ? "Forge" : "Discover", concept: "MEANING_DISCOVERY",
         mode: props.payload.words.anchor.affixPosition === "after" ? "suffix" : "prefix", contractVersion: 1,
         renderKey: String(state.discoverIndex),
         createProps: ({ complete }) => ({
@@ -259,12 +266,15 @@ export function MorphologyGuidedLesson(props: {
           index: state.discoverIndex,
           muted: state.muted,
           addedPrefix: state.discoverAddedPrefix,
+          forgeProgress: state.discoveryForgeProgress,
+          onForgeProgress: (wordId: string, progress: GreekForgeProgress) => update({ discoveryForgeProgress: { ...state.discoveryForgeProgress, [wordId]: progress } }),
           meaningConnected: state.discoveryMeaningConnected,
           meaningMisses: state.discoveryMeaningMisses,
           onMeaningProgress: (progress: { connected: string[]; misses: Record<string, number> }) => update({ discoveryMeaningConnected: progress.connected, discoveryMeaningMisses: progress.misses }),
           onAddPrefix: () => update({ discoverAddedPrefix: true }),
           onNext: () => {
-            const next = nextDiscoveryIndex(props.payload.activities.find(candidate => candidate.type === "discovery")?.discoveryCards ?? [], state.discoverIndex);
+            const next = forgeDiscovery ? (state.discoverIndex + 1 < props.payload.words.lesson.length ? state.discoverIndex + 1 : null)
+              : nextDiscoveryIndex(props.payload.activities.find(candidate => candidate.type === "discovery")?.discoveryCards ?? [], state.discoverIndex);
             if (next !== null) update({ discoverIndex: next, discoverAddedPrefix: false, helpLevel: 0 });
             else { update({ discoverAddedPrefix: false, helpLevel: 0 }); complete(); }
           },
@@ -443,7 +453,20 @@ export function interiorSuffixMeaningFeedback(word: MorphologyWordSnapshot | und
       : "Try again. Think about all the word parts, including the later suffixes.";
 }
 
-export function Discovery(props: {
+type DiscoveryProps = Parameters<typeof StandardDiscovery>[0] & {
+  forgeProgress?: Record<string, GreekForgeProgress>;
+  onForgeProgress?: (wordId: string, progress: GreekForgeProgress) => void;
+};
+export function Discovery(props: DiscoveryProps) {
+  if (props.payload.activities.some(activity => activity.discoveryPresentation === "forge_v1")) {
+    if (!props.onForgeProgress) return <p role="alert">The Forge progress handler is unavailable.</p>;
+    return <MeaningForgeDiscovery payload={props.payload} index={props.index} muted={props.muted}
+      progress={props.forgeProgress} onProgress={props.onForgeProgress} onNext={props.onNext} />;
+  }
+  return <StandardDiscovery {...props} />;
+}
+
+function StandardDiscovery(props: {
   payload: MorphologyLessonPayloadV1;
   index: number;
   muted: boolean;

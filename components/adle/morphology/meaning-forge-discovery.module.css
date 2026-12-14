@@ -1,0 +1,13 @@
+.meaningForge { display: grid; gap: 10px; border: 2px solid #cf9b53; border-radius: 22px; padding: 16px; background: linear-gradient(#21150dd9,#21150df0),url('/adle/greek-roots/hephaestus-forge.svg') center/cover; color: #fff4d9; }
+.meaningForge > h2 { font-size: 1.25rem; font-weight: 900; text-align: center; color: #ffe2a3; }
+.meaningForge :global(.greek-forge-help) { color: #fff0cc !important; border: 1px solid #b88c4b; line-height: 1.4; }
+.meaningForge :global(.greek-forge > div > strong) { color: #fff0cc; }
+.meaningForge :global(.snap-rail-forge) { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 10px; }
+.meaningForge :global(.snap-rail-slots) { overflow-x: auto; justify-content: flex-start; }
+.meaningForge :global(.word-part-gloss) { white-space: normal; }
+@media (max-width: 767px) {
+  .meaningForge { padding: 10px; }
+  .meaningForge :global(.snap-rail-forge) { grid-template-columns: minmax(0,1fr); }
+  .meaningForge :global(.forge-ore-panel .snap-rail-bank) { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .meaningForge :global(.forge-ore-panel), .meaningForge :global(.forge-work-panel) { padding: 8px; gap: 8px; }
+}

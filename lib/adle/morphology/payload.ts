@@ -134,6 +134,7 @@ export interface MorphologyActivityV1 {
   promptText?: string;
   introScreens?: MorphologyIntroductionScreenV1[];
   discoveryCards?: MorphologyDiscoveryCardV1[];
+  discoveryPresentation?: "forge_v1";
   meaningBins?: Array<{ id: string; label: string; description: string; prefixText?: string }>;
   prefixLabel?: string;
   affixTerm?: "prefix" | "suffix" | "ending";

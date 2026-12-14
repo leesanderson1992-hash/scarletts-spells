@@ -5,12 +5,18 @@ import { canonicalSnapshotJson } from "@/lib/adle/composable-lesson/canonical-js
 import type { GreekRootReviewWord } from "@/components/adle/morphology/greek-root-review-content";
 import type { LatinRootPartRole } from "@/lib/adle/morphology/latin-root-morphology";
 import { SnapRail } from "@/components/adle/activities/shared/snap-rail";
+import { AnswerFeedback } from "@/components/adle/activities/shared/answer-feedback";
 import { ActivityResultPopup } from "@/components/adle/activities/shared/activity-result-popup";
 import { createForgeSoundPlayer } from "@/components/adle/morphology/greek-root-effects";
 import { createActivityCheckpointGate, emptyForgeProgress, forgeProgressValid, forgeSignature, greekForgeBank, forgeWithRail, scheduleActivityAdvance, type GreekForgeProgress } from "@/lib/adle/morphology/greek-activity-progress";
 
 export interface GreekRootForgeProps {
-  word: GreekRootReviewWord; words: readonly GreekRootReviewWord[]; muted: boolean;
+  word: Pick<GreekRootReviewWord, "id" | "definition" | "parts">; words: readonly Pick<GreekRootReviewWord, "id" | "definition" | "parts">[];
+  /** Other morphology lessons can retain the connection for an explicit Continue. */
+  autoAdvance?: boolean;
+  continueLabel?: string;
+  meaningConnection?: string;
+  muted: boolean;
   /** Native lessons supply the exact immutable assigned bank. */
   frozenBank?: ReturnType<typeof greekForgeBank>;
   initialProgress?: GreekForgeProgress;
@@ -46,7 +52,7 @@ function ForgeRun(props: GreekRootForgeProps) {
     return () => { checkpointGate.dispose(); gate.current = null; mountedPlayer.dispose(); player.current = null; };
   }, []);
   useEffect(() => { if (props.muted) player.current?.stop(); }, [props.muted]);
-  useEffect(() => scheduleActivityAdvance({ restored: restoredComplete, completed: result === "correct", delayMs: 1500, advance: () => onNext.current(), schedule: (fn, ms) => window.setTimeout(fn, ms), clear: id => window.clearTimeout(id as number) }), [result, restoredComplete]);
+  useEffect(() => scheduleActivityAdvance({ restored: restoredComplete, completed: result === "correct" && props.autoAdvance !== false, delayMs: 1500, advance: () => onNext.current(), schedule: (fn, ms) => window.setTimeout(fn, ms), clear: id => window.clearTimeout(id as number) }), [result, restoredComplete, props.autoAdvance]);
 
   function commit(next: GreekForgeProgress, after?: () => void) {
     current.current = next; setProgress(next); props.onProgress?.(next);
@@ -59,6 +65,7 @@ function ForgeRun(props: GreekRootForgeProps) {
   return <section className="greek-forge grid gap-5 text-center" data-forge-strike={impact} aria-busy={pending}>
     <p className="greek-forge-instruction">{tiles.length===1?"Choose the retained root block, then check the word meaning:":"Pick the blocks and forge them together to build the word meaning:"}</p>
     <div className="greek-meaning-box">{props.word.definition}</div>
+    {props.meaningConnection && <p className="greek-forge-help"><strong>How the meanings connect:</strong> {props.meaningConnection}</p>}
     <fieldset disabled={pending || saveError} className="contents">
     <SnapRail layout="forge" tiles={bank} expectedIds={tiles.map(tile => tile.id)} initialProgress={initialRail}
       onProgress={rail => { const next = forgeWithRail(current.current, rail); if (canonicalSnapshotJson(next) !== canonicalSnapshotJson(current.current)) { setResult(null); commit(next); } }}
@@ -80,7 +87,8 @@ function ForgeRun(props: GreekRootForgeProps) {
     {pending ? <p role="status">Saving your word…</p> : null}
     {saveError ? <p role="alert">Your word could not be saved. <button type="button" onClick={() => retry.current?.()}>Try saving again</button>.</p> : null}
     {impact > 0 ? <span key={impact} className="greek-forge-impact" aria-hidden="true">✦</span> : null}
-    {restoredComplete ? <div className="grid justify-items-center gap-2"><strong>This word is already forged.</strong><button type="button" className="brand-primary-btn" onClick={props.onNext}>Continue</button></div> : null}
-    {result ? <ActivityResultPopup correct={result === "correct"} message={result === "correct" ? "Word forged!" : "Those parts do not build the word for this meaning. Change a block or its order."} onRetry={result === "wrong" ? () => setResult(null) : undefined} /> : null}
+    {props.autoAdvance === false && <AnswerFeedback enabled correct={result === null ? null : result === "correct"} muted={props.muted} attemptKey={impact} />}
+    {(restoredComplete || props.autoAdvance === false && result === "correct") ? <div className="grid justify-items-center gap-2"><strong>{props.autoAdvance === false ? "Word forged. Read the parts and compare their clues with the current definition." : "This word is already forged."}</strong><button type="button" className="brand-primary-btn" onClick={props.onNext}>{props.continueLabel ?? "Continue"}</button></div> : null}
+    {result && (result !== "correct" || props.autoAdvance !== false) ? <ActivityResultPopup correct={result === "correct"} message={result === "correct" ? "Word forged!" : "Those parts do not build the word for this meaning. Change a block or its order."} onRetry={result === "wrong" ? () => setResult(null) : undefined} /> : null}
   </section>;
 }

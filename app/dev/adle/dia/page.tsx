@@ -10,7 +10,7 @@ import type { ComposedDailyPlan, DailyPlanFacts } from "@/lib/adle/daily-assignm
 import type { AdleSessionItem } from "@/lib/adle/loaders/daily-plan-surface";
 import { selectReviewedPrefixFixture } from "@/scripts/lib/adle-reviewed-prefix-package-fixture";
 import { PrefixWordLabPreview } from "../prefix-word-lab/preview";
-import { diaTeachingScreens } from "./teaching";
+import { diaTeachingScreens, diaMeaningConnections } from "./teaching";
 import proposed from "./proposed-words.json";
 import styles from "./preview.module.css";
 
@@ -65,7 +65,8 @@ export default async function DiaDesignPage({ searchParams }: { searchParams: Pr
       baseWord: root.text, teachingBuildText: row.word.slice(3), baseMeaning: root.gloss!, derivedMeaning: row.meaning,
       effect: row.category, parts, joins: parts.slice(1).map((p, i) => ({ afterPartId: parts[i].id, beforePartId: p.id, joinType: "none" })),
       splitPoints: [3], dictationSentence: row.sentence, dictationTargetTokenIndex: row.token,
-      prefixText: "dia", prefixLabel: "dia-", prefixMeaning: parts[0].gloss, approvedTransfer: true };
+      prefixText: "dia", prefixLabel: "dia-", prefixMeaning: parts[0].gloss,
+      partsMeaning: { version: "dictionary_parts_v1", components: parts.map(part => ({ text: part.text, role: part.role, meaning: part.gloss! })), explanation: diaMeaningConnections[row.word] }, approvedTransfer: true };
   });
   const profile: DynamicPrefixProfile = {
     microSkillKey: DIA_PREFIX_SKILL, productionEnabled: true, prefixText: "dia", prefixLabel: "dia-", prefixMeaning: "through or across; apart; between",
@@ -97,7 +98,7 @@ export default async function DiaDesignPage({ searchParams }: { searchParams: Pr
     <p className="mb-2 text-sm text-[var(--mid)]">Dia- · inactive preview · no results saved</p>
     <nav aria-label="Dia preview word groups" className="mb-3 flex flex-wrap gap-2">{Object.keys(groups).map(key =>
       <Link className="brand-secondary-btn capitalize" key={key} href={`/dev/adle/dia?group=${key}`}>{key}</Link>)}</nav>
-    <PrefixWordLabPreview key={group} assignmentId={`dia-design-${group}`} familyLabel="dia-" items={items} payload={runtime} sampleLabel="Four proposed sample words · Local review only" />
+    <PrefixWordLabPreview key={group} assignmentId={`dia-design-forge-v1-${group}`} familyLabel="dia-" items={items} payload={runtime} sampleLabel="Four proposed sample words · Local review only" />
     {review}
   </main>;
 }

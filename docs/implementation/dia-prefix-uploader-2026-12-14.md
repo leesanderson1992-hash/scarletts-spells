@@ -90,3 +90,55 @@ preview review panel sits below the lesson to reserve space for teaching. The fi
 page 2 meaning cards, all four page 3 table rows, and page 4 child-facing rules
 were visible with navigation at that viewport. Expanded notes and smaller screens
 can still scroll.
+
+## Dia Forge first activity, owner direction 14 December
+
+The owner requested the existing Forge as the first activity after teaching,
+showing each part's meaning and its connection to the current definition, while
+keeping dia inactive. Dynamic Prefix's dia adapter now opts into `forge_v1` in
+the first discovery slot. The existing Split, Meaning, Build, Cover, Dictation
+and Reflection sequence follows; other prefixes keep their previous discovery.
+This is an introductory exploration with no spelling-evidence binding, new
+mastery rule or reward.
+
+The shared Greek Forge supplies the ore blocks, placement rail and hammer joins.
+A small typed morphology adapter supplies frozen Dictionary part forms/glosses,
+the current selected definition and a separate lesson-specific connection.
+Prefixes, roots, suffixes and connectors retain their individual meanings. All
+block alternatives come from those same frozen lesson words; no tele/micro or
+other invented distractor roots are added. A part sequence with spelling changes,
+missing meanings, mismatching ranges, missing meaning connection or a copied
+meaning that disagrees with the word facts is blocked. Canonical morphology is
+not flattened to a prefix plus one undifferentiated remainder.
+
+The explanation is carried through both shared and legacy prefix compilation
+from the immutable published route origin/connection choice. Mutable unpublished
+choices cannot leak into issued snapshots. The disabled dia profile cannot load
+words lacking this connection and all part glosses. Existing publication holds
+and unresolved diagnose/diabetes/diabetic analyses remain in place. Local
+explanation copy is proposed for owner review; no Dictionary approval was made.
+
+Dia uses explicit Continue after success so the connection remains readable.
+Greek's default automatic advance remains unchanged. Placed block IDs, placement
+signature, hammered joins and completion are restored per word within the
+existing content-version-scoped resume envelope. Stale, foreign and invalid
+progress is rejected; legacy resumes remain readable. A separate local preview
+assignment identity avoids resuming an earlier design run beyond the new first
+activity; it changes no learner assignment.
+
+Validation: the actual browser Start button entered Forge first. All four intro
+words were built through Continue to Split. A same-spelling dia block with the
+wrong meaning was rejected, corrected and accepted. Reload restored placed
+blocks and the first hammered join of three-part diagonal. The connection and
+current definition remained available on every word. These are local component
+interactions, not persisted learner evidence, audible-playback verification or
+staging Finish proof. Initial browser layout uses a scrollable task for the
+Forge's longer content. No live lesson was created or activated.
+
+Focused offline checks cover shared compilation, meaning-connection propagation,
+first-slot ordering, all three meaning categories, four-part diagonally, exact
+part glosses, canonical-only block banks, missing/unsupported analyses, resume
+round-trip and foreign/stale progress. Existing prefix runtime, workbook hold and
+checkpoint replay regressions also passed. Full typecheck and focused lint pass.
+The full staging publication/generation/Finish proof remains gated by approved
+word analyses and a separately authorised release, as described above.

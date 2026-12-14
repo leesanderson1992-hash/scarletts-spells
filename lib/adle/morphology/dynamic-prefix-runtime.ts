@@ -1,3 +1,4 @@
+import { meaningForgeWord } from "./meaning-forge";
 import type { GuideBeatV1, MorphologyLessonPayloadV1 } from "./payload";
 import {
   DEFAULT_PREFIX_CLEAVER_FEEDBACK_POLICY,
@@ -15,6 +16,7 @@ function compileDynamicPrefixRuntime(payload: unknown): MorphologyLessonPayloadV
   const snapshot = payload as DynamicPrefixLessonPayloadV2;
   const words = snapshot.words.lesson;
   const first = words[0];
+  if (snapshot.microSkillId === "D4_MOR_PREFIXES_DIA" && words.some(word => !meaningForgeWord(word))) return null;
   const guided = snapshot.activities.guided ?? {
     splitCanonicalWordIds: [first?.canonicalWordId],
     builds: [snapshot.activities.build],
@@ -32,7 +34,7 @@ function compileDynamicPrefixRuntime(payload: unknown): MorphologyLessonPayloadV
   };
   const beats: GuideBeatV1[] = [
     { id: "intro", activityId: "introduction", state: "invite", goal: "notice the prefix", waitFor: "continue", onComplete: "discover" },
-    { id: "discover", activityId: "discover", state: "observe", goal: "notice meaning", waitFor: "choose", onComplete: "strip-build" },
+    { id: "discover", activityId: "discover", state: "observe", goal: "notice meaning", ...(snapshot.microSkillId === "D4_MOR_PREFIXES_DIA" ? { say: "Forge each word from its meaningful parts. Compare the clues with its meaning today." } : {}), waitFor: "choose", onComplete: "strip-build" },
     { id: "strip-build", activityId: "strip-build", state: "scaffold", goal: "find the parts", waitFor: "split", onComplete: guided.includeMeaningSort ? "meaning-match" : "build-word" },
     ...(guided.includeMeaningSort ? [{ id: "meaning-match", activityId: "meaning-match", state: "interpret" as const, goal: "sort meanings", waitFor: "sort", onComplete: "build-word" }] : []),
     { id: "build-word", activityId: "build-word", state: "scaffold", goal: "build the word", waitFor: "build", onComplete: "controlled-spelling" },
@@ -61,7 +63,7 @@ function compileDynamicPrefixRuntime(payload: unknown): MorphologyLessonPayloadV
     guide: { persona: "prefix_scout", narrationEnabled: true, beats }, words: { anchor: first, lesson: words, stretch: [] },
     activities: [
       { id: "introduction", type: "introduction", assignmentBindings: ["intro-root", "intro-words"], answerVisibility: "teaching", evidenceMode: "none", introScreens, ...(teachingCards ? { teachingCards } : {}) },
-      { id: "discover", type: "discovery", assignmentBindings: [], answerVisibility: "teaching", evidenceMode: "none", prefixLabel: snapshot.prefix.label, discoveryCards: snapshot.activities.discovery },
+      { id: "discover", type: "discovery", assignmentBindings: [], answerVisibility: "teaching", evidenceMode: "none", prefixLabel: snapshot.prefix.label, discoveryCards: snapshot.activities.discovery, ...(snapshot.microSkillId === "D4_MOR_PREFIXES_DIA" ? { discoveryPresentation: "forge_v1" as const } : {}) },
       {
         id: "strip-build",
         type: "strip_build",

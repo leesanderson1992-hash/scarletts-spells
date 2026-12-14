@@ -288,3 +288,10 @@ bound elements remain support records. Existing approved whole-word analyses
 are preserved until an explicit Dictionary review replaces them. Both starting
 and processing dia publication are held pending owner word-part review and a
 separate release. See [the implementation and verification record](dia-prefix-uploader-2026-12-14.md).
+
+The prepared dia Forge uses its published sense definition and exact canonical
+parts, with the separately reviewed historical/meaning connection frozen from
+the lesson route. Connection prose cannot replace a canonical definition or part
+gloss. New unpublished origin choices do not change an issued lesson. Missing
+or mismatching parts/connection block the activity; this preparation grants no
+publication, assignment or activation approval.

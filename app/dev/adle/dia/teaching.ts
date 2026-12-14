@@ -35,3 +35,13 @@ export function diaTeachingScreens(words: readonly MorphologyWordSnapshot[]): Mo
       ctaLabel: "Start practising" },
   ];
 }
+
+/** Proposed connection copy for local owner review; not published Dictionary facts. */
+export const diaMeaningConnections: Readonly<Record<string, string>> = {
+  diameter: "Dia- gives the across clue; meter means measure. Together they help us remember a measurement across a circle through its centre.",
+  diagonal: "Dia- means across and gon points to an angle or corner. The suffix -al means relating to. Together they help us remember a line across a shape between non-adjacent corners.",
+  diagonally: "Dia- gives across, gon gives angle or corner, and -al means relating to. Adding -ly gives in a particular way: in a slanting way across something.",
+  diagram: "The Greek history is about drawing or marking out lines. Dia- and gram give that historical clue; today a diagram is a drawing that explains something using lines, shapes or symbols.",
+  dialogue: "Dia- gives between, and logue points to speech. These clues connect to words and ideas exchanged in a conversation. There can be more than two people.",
+  dialysis: "Dia- gives apart and lysis gives loosening or separation. These historical clues connect to separating substances; medical dialysis specifically separates waste substances from the blood.",
+};

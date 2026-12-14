@@ -61,6 +61,7 @@ export function compileDynamicPrefixWordLabPayloadLegacy(
       canonicalWordId: word.canonicalWordId,
       displayWord: word.displayWord,
       audioText: word.audioText,
+      ...(word.partsMeaning ? { partsMeaning: word.partsMeaning } : {}),
       baseMeaning: word.baseMeaning,
       derivedMeaning: word.derivedMeaning,
       effect: word.effect,
