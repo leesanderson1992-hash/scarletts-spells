@@ -62,3 +62,31 @@ The full upload → family resolution → Publish → generated lesson → Finis
 ## Review locally
 
 Start `node node_modules/next/dist/bin/next dev --webpack --hostname 127.0.0.1 --port 3040` in this worktree if the current server has stopped. Open [the local dia preview](http://127.0.0.1:3040/dev/adle/dia). It is blocked in Production and does not save learner results. The preview was left at its first teaching page with the all-word review panel available above it.
+
+## Owner layout revision, 14 December
+
+Teaching pages now opt into a shared compact morphology reading layout: coloured
+prefix/root/whole-word panels, three meaning cards in a row on page 2, a
+three-column word-part maths table on page 3, and the three explicit numbered
+spelling rules/clues on page 4. The original d-i-a, subject and meaning guidance,
+nonexamples, di- variant and historical formation note are present. The local
+preview uses a shorter header, top-aligned tasks and a compact mobile ADIE guide
+to reserve viewport space. Scrolling remains available on small screens; no
+content is hidden to force a fit. Existing lessons retain their previous layout
+unless their authored content opts in.
+
+The Greek meaning-building activity is **The Forge**, which puts part meanings
+on the building blocks beside the current definition. The Latin equivalent is
+**Grow and build** on the family tree, supported by its **spelling maths** table.
+Greek **Discus Throw** is whole-definition matching. No activity sequence or
+publication authority was changed by this layout revision.
+
+HTTP returned 200 after compilation; focused lint and full typecheck passed. The
+in-app browser initially timed out, then recovered. The coloured meanings row,
+word-part table and numbered spelling rules were inspected at the existing
+624 × 664 viewport. Navigation remains visible while reading content scrolls
+independently when necessary. Teacher/history notes expand on demand. The
+preview review panel sits below the lesson to reserve space for teaching. The final
+page 2 meaning cards, all four page 3 table rows, and page 4 child-facing rules
+were visible with navigation at that viewport. Expanded notes and smaller screens
+can still scroll.

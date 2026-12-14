@@ -3,29 +3,32 @@ import type { MorphologyIntroductionScreenV1, MorphologyWordSnapshot } from "@/l
 /** Design copy uses the selected word facts; it is not a published lesson. */
 export function diaTeachingScreens(words: readonly MorphologyWordSnapshot[]): MorphologyIntroductionScreenV1[] {
   return [
-    { id: "prefix", title: "What is a prefix?", paragraphs: [
+    { id: "prefix", morphologyLayout: "intro", model: { prefix: "dia", base: "meter", result: "diameter" }, title: "What is a prefix?", paragraphs: [
       "A prefix is a word part that goes before a base or root and adds meaning.",
       "Some roots cannot stand alone as everyday English words. Let's look at their clues together!",
     ], ctaLabel: "Meet dia-" },
-    { id: "dia-meanings", title: "The Greek prefix dia-", paragraphs: [
-      "Dia- comes from Ancient Greek. We meet it in maths, science, medicine and words about speaking.",
+    { id: "dia-meanings", morphologyLayout: "row", title: "The Greek prefix dia-", paragraphs: [
+      "Dia- comes from Greek. We meet it in maths, science, medicine and words about speaking.",
       "Three meanings we'll explore:",
     ], sections: [
-      { heading: "Through or across", paragraphs: ["Passing through something or going from one side to another."] },
-      { heading: "Apart", paragraphs: ["Separating things or telling them apart."] },
-      { heading: "Between", paragraphs: ["Exchanging words and ideas between people."] },
+      { heading: "Through or across", paragraphs: ["Through something, or from one side to another.", "Diameter: measure across."] },
+      { heading: "Apart", paragraphs: ["Separating things or telling them apart.", "Dialysis: separate waste from blood."] },
+      { heading: "Between", paragraphs: ["Words and ideas passing between people.", "Dialogue: a conversation."] },
     ], ctaLabel: "Explore the parts" },
-    { id: "dia-parts", title: "How do the parts help?", paragraphs: [
-      "Look at the prefix, the root and any suffixes. Each part can give us a clue.",
-      "A word's history can explain why it contains dia-. We still learn its complete meaning today.",
-    ], sections: words.map(word => ({ heading: word.parts.map(part => part.text).join(" + "),
-      paragraphs: [word.parts.map(part => `${part.text}: ${part.gloss ?? "review its meaning"}`).join("; "), word.derivedMeaning] })),
+    { id: "dia-parts", morphologyLayout: "table", title: "How do the parts help?", paragraphs: [], sections: [{ paragraphs: [], comparison: {
+      columns: ["Word and its parts", "What each part means", "The word today"],
+      rows: words.map(word => [`${word.displayWord}\n${word.parts.map(part => part.text).join(" + ")}`,
+        word.parts.map(part => `${part.text}: ${part.gloss ?? "review its meaning"}`).join("\n"),
+        word.derivedMeaning]),
+    } }], meaningCallout: "Word history gives us clues. A word's meaning today can be more specific than its parts.",
     ctaLabel: "Find spelling clues" },
-    { id: "dia-spelling", title: "Spelling clues", paragraphs: [
-      "In today's words, dia- is spelt d-i-a.",
-      "Sound, subject and meaning can help you remember a known spelling. Check the whole word.",
-      "Look for through, across, apart or between clues. Letters alone do not prove that dia- is a prefix: diary, diamond and dial have different histories.",
-    ], meaningCallout: "The Greek parts explain word history. They do not always show a prefix being added to a modern English base word.",
+    { id: "dia-spelling", morphologyLayout: "rules", title: "Spelling rules and clues", paragraphs: [
+      "Use the spelling pattern, subject and meaning together.",
+    ], sections: [
+      { heading: "1 · d-i-a", paragraphs: ["In today's words, spell the prefix d-i-a.", "diameter · diagonal · dialogue"] },
+      { heading: "2 · Subject clue", paragraphs: ["Maths, science and medicine often use Greek parts.", "Hear the start of diagram? Try dia-, then check."] },
+      { heading: "3 · Meaning clue", paragraphs: ["Through, across, apart or between may suggest dia-.", "Check: diary, diamond and dial have different histories."] },
+    ], meaningCallout: "These are spelling clues, not guarantees. Greek dia- also has a di- variant. The parts explain historical formation, rather than a prefix added to a modern English base.",
     ctaLabel: "Meet today's words" },
     { id: "words", title: "Meet today's words", paragraphs: ["Read each word and its complete meaning. Keep every part in view."],
       wordCards: words.map(word => ({ base: word.parts.map(part => part.text).join(" + "), derived: word.displayWord, meaning: word.derivedMeaning })),

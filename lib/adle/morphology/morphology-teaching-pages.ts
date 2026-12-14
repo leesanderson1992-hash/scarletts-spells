@@ -13,6 +13,7 @@ export type ResolvedMorphologyTeachingPages = {
     examples: Array<{ text: string; explanation: string }>;
     sections?: MorphologyIntroductionScreenV1["sections"];
     prefixShapeShifters?: boolean;
+    morphologyLayout?: MorphologyIntroductionScreenV1["morphologyLayout"];
   }>;
   meetWords: {
     words: Array<{ id: string; word: string; wordParts: string[]; detail: string }>;
@@ -35,6 +36,7 @@ export function resolveMorphologyTeachingPages(
       ...(payload.microSkillId === "D4_MOR_PREFIXES_IN_IM_IL_IR" && ["teaching-cards", "profile"].includes(screen.id)
         ? { prefixShapeShifters: true, title: "The prefix shape-shifters" } : {}),
       paragraphs: screen.paragraphs,
+      ...(screen.morphologyLayout ? { morphologyLayout: screen.morphologyLayout } : {}),
       ...(screen.sections ? { sections: screen.sections } : {}),
       ...(screen.meaningCallout ? { callout: screen.meaningCallout } : {}),
       ...(screen.model ? { model: { first: screen.model.prefix, second: screen.model.base, result: screen.model.result } } : {}),

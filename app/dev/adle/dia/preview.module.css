@@ -1,0 +1,38 @@
+.preview { padding: 8px 12px; }
+.preview > p { float: right; max-width: 180px; margin: 2px 0 0 8px; font-size: .7rem; line-height: 1.3; }
+.preview > nav { margin-bottom: 4px; }
+.preview > nav a { padding: 4px 12px; min-height: 30px; font-size: .8rem; }
+.preview > details { margin: 4px 0; padding: 6px 10px; font-size: .8rem; }
+.preview :global(.word-lab-scene) { height: calc(100dvh - 80px); min-height: 420px; }
+.preview :global(.word-lab-task) { margin-block: 0; }
+@media (max-width: 767px) {
+  .preview :global(.word-lab-layout) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .preview :global(.adie-guide) { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 10px; }
+  .preview :global(.adie-guide-portrait img) { width: 48px; }
+  .preview :global(.adie-guide-portrait p) { display: none; }
+  .preview :global(.adie-guide-bubble) { padding: 5px 8px; font-size: .75rem; border-width: 1px; }
+  .preview :global(.adie-guide-bubble)::before { display: none; }
+  .preview :global(.adie-guide-cue) { margin-bottom: 0; font-size: .6rem; }
+  .preview :global(.adie-guide-actions) { margin: 0; gap: 4px; font-size: .7rem; }
+  .preview :global(.adie-guide-actions button) { padding: 4px 8px; min-height: 30px; font-size: .7rem; }
+}
+.preview :global([data-testid="full-prefix-preview"] > div:first-child) { gap: 8px; }
+.preview :global([data-testid="full-prefix-preview"] > div:first-child button) { min-height: 30px; padding: 4px 12px; font-size: .8rem; }
+.preview :global([data-testid="full-prefix-preview"] > div:first-child p) { font-size: .75rem; }
+.preview :global(.word-lab-workspace) { padding: 8px; }
+.preview :global(.word-lab-tools) { margin-bottom: 4px; }
+.preview :global(.word-lab-tools button) { min-height: 28px; padding: 3px 12px; font-size: .8rem; }
+.preview :global(.word-lab-task:has(.teaching-pages)) { flex: 1; min-height: 0; display: flex; }
+.preview :global(.teaching-pages) { flex: 1; min-height: 0; width: 100%; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+.preview :global(.teaching-pages > div:first-child) { min-height: 0; overflow-y: auto; align-content: start; padding: 0; }
+.preview :global(.teaching-pages > nav) { padding: 6px 0 0 36px; border-top: 1px solid var(--adie-line); }
+.preview :global(.teaching-pages > nav button) { min-height: 38px; padding-block: 6px; }
+.preview :global(.word-lab-workspace [data-teaching-page-type="reading"]) { padding: 10px; gap: 8px; border-left-width: 3px; }
+@media (max-width: 767px) {
+  .preview :global(.word-lab-layout > .adie-guide) { grid-template-columns: 48px minmax(0,1fr) 180px; }
+  .preview :global(.word-lab-layout .adie-guide-portrait) { grid-column: 1; grid-row: 1; }
+  .preview :global(.word-lab-layout .adie-guide-bubble) { grid-column: 2; grid-row: 1; }
+  .preview :global(.word-lab-layout .adie-guide-actions) { grid-column: 3; grid-row: 1; }
+}
+
+@media (max-width: 460px) { .preview > p { float: none; max-width: none; margin: 0; } .preview :global(.word-lab-layout > .adie-guide) { grid-template-columns: 48px minmax(0,1fr) 100px; } .preview :global(.word-lab-scene) { height: calc(100dvh - 110px); } }

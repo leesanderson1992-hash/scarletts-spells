@@ -2,6 +2,7 @@
 import { validTeachingPageCount } from "@/lib/adle/teaching-page-policy";
 
 import Image from "next/image";
+import { MorphologyReadingPage } from "./morphology-reading-page";
 import { LessonFooterAction } from "./lesson-footer";
 import { TeachingSoundButton } from "@/components/adle/activities/shared/teaching-sound-button";
 import type { TeachingSoundKey } from "@/lib/adle/teaching-sounds";
@@ -37,6 +38,7 @@ export interface WeakVowelSecretTip {
 }
 
 export interface TeachingPageConfig {
+  morphologyLayout?: "intro" | "row" | "table" | "rules";
   titleSound?: TeachingSoundKey;
   sectionSounds?: Readonly<Record<string, TeachingSoundKey>>;
   suffixTeachingLayout?: "discovery" | "rules";
@@ -203,6 +205,7 @@ export function TeachingPages(props: {
 
 function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pageCount: number }) {
   const { page } = props;
+  if (page.morphologyLayout) return <MorphologyReadingPage {...props} />;
   if (page.prefixShapeShifters) return <PrefixShapeShifters pageNumber={props.pageNumber} pageCount={props.pageCount} />;
   if (page.homophoneStandardIntro) return <HomophoneStandardIntroPage title={page.title} paragraphs={page.paragraphs}
     focus={page.homophoneFocus ?? ""} focusWords={page.highlightFocusWords ?? []} category={page.callout ?? ""}

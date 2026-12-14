@@ -156,6 +156,7 @@ export interface MorphologyPrefixTeachingCardV1 {
 }
 
 export interface MorphologyIntroductionScreenV1 {
+  morphologyLayout?: "intro" | "row" | "table" | "rules";
   id: string;
   title: string;
   paragraphs: string[];
@@ -504,6 +505,7 @@ function isActivity(value: unknown): value is MorphologyActivityV1 {
 
 export function isIntroductionScreen(value: unknown): value is MorphologyIntroductionScreenV1 {
   if (!isRecord(value) || typeof value.id !== "string" || typeof value.title !== "string" || typeof value.ctaLabel !== "string" || !Array.isArray(value.paragraphs) || !value.paragraphs.every((paragraph) => typeof paragraph === "string")) return false;
+  if (value.morphologyLayout !== undefined && !["intro", "row", "table", "rules"].includes(String(value.morphologyLayout))) return false;
   if (value.meaningCallout !== undefined && typeof value.meaningCallout !== "string") return false;
   if (value.model !== undefined && (!isRecord(value.model) || typeof value.model.prefix !== "string" || typeof value.model.base !== "string" || typeof value.model.result !== "string")) return false;
   if (value.wordCards !== undefined && (!Array.isArray(value.wordCards) || !value.wordCards.every((card) => isRecord(card) && typeof card.base === "string" && typeof card.derived === "string" && typeof card.meaning === "string"))) return false;

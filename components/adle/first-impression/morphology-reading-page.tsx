@@ -1,0 +1,32 @@
+import type { TeachingPageConfig } from "./teaching-pages";
+import styles from "./morphology-reading-page.module.css";
+
+/** Compact reading layouts shared by prefix/root teaching content. */
+export function MorphologyReadingPage({ page, pageNumber, pageCount }: {
+  page: TeachingPageConfig; pageNumber: number; pageCount: number;
+}) {
+  return <article className={styles.page} data-teaching-page-type="reading" aria-labelledby={`teaching-page-${page.id}`}>
+    <header><p className={styles.eyebrow}>Learn · Page {pageNumber} of {pageCount}</p>
+      <h1 id={`teaching-page-${page.id}`}>{page.title}</h1></header>
+    {page.paragraphs.length > 0 && <div className={styles.intro}>{page.paragraphs.map(text => <p key={text}>{text}</p>)}</div>}
+    {page.model && <div className={styles.model} aria-label="A prefix before a root">
+      <span><strong>{page.model.first}</strong><small>prefix</small></span><b>+</b>
+      <span><strong>{page.model.second}</strong><small>root</small></span><b>=</b>
+      <span><strong>{page.model.result}</strong><small>whole word</small></span>
+    </div>}
+    <div className={page.morphologyLayout === "table" ? styles.tables : styles.row}>
+      {page.sections?.map((section, index) => <section key={section.heading ?? index} className={styles.panel} data-tone={index % 3}>
+        {section.heading && <h2>{section.heading}</h2>}
+        {section.paragraphs.map(text => <p key={text}>{text}</p>)}
+        {section.comparison && <table aria-label={section.heading ?? page.title}>
+          <thead><tr>{section.comparison.columns.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+          <tbody>{section.comparison.rows.map((row, i) => <tr key={i}>{row.map((text, j) => <td key={j}>{text}</td>)}</tr>)}</tbody>
+        </table>}
+        {section.afterParagraphs?.map(text => <p key={text}>{text}</p>)}
+      </section>)}
+    </div>
+    {page.callout && ((page.morphologyLayout === "rules" || page.morphologyLayout === "table")
+      ? <details className={styles.callout}><summary>{page.morphologyLayout === "rules" ? "Teacher’s note · using the clues" : "About word history"}</summary><p>{page.callout}</p></details>
+      : <p className={styles.callout}>{page.callout}</p>)}
+  </article>;
+}

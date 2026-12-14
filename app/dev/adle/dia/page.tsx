@@ -12,6 +12,7 @@ import { selectReviewedPrefixFixture } from "@/scripts/lib/adle-reviewed-prefix-
 import { PrefixWordLabPreview } from "../prefix-word-lab/preview";
 import { diaTeachingScreens } from "./teaching";
 import proposed from "./proposed-words.json";
+import styles from "./preview.module.css";
 
 export const dynamic = "force-dynamic";
 const groups = {
@@ -92,11 +93,11 @@ export default async function DiaDesignPage({ searchParams }: { searchParams: Pr
     sectionKey: item.sectionKey, templateKey: item.templateKey, position: i + 1, status: "ready", targetWord: item.targetWord,
     canonicalWordId: item.canonicalWordId, microSkillKey: DIA_PREFIX_SKILL, adleLearningItemRef: item.learningItemId, promptData: item.payload,
   })));
-  return <main className="brand-shell min-h-screen px-4 py-3 sm:px-6">
-    <p className="mb-2 text-sm text-[var(--mid)]">Local design review: proposed word facts. The lesson is inactive; no learner results are saved.</p>
+  return <main className={`brand-shell min-h-screen ${styles.preview}`}>
+    <p className="mb-2 text-sm text-[var(--mid)]">Dia- · inactive preview · no results saved</p>
     <nav aria-label="Dia preview word groups" className="mb-3 flex flex-wrap gap-2">{Object.keys(groups).map(key =>
       <Link className="brand-secondary-btn capitalize" key={key} href={`/dev/adle/dia?group=${key}`}>{key}</Link>)}</nav>
-    {review}
     <PrefixWordLabPreview key={group} assignmentId={`dia-design-${group}`} familyLabel="dia-" items={items} payload={runtime} sampleLabel="Four proposed sample words · Local review only" />
+    {review}
   </main>;
 }
