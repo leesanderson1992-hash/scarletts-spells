@@ -10,23 +10,24 @@ const finding = { id: "finding", occurrence_id: "occurrence", field_hash: fieldH
   start_utf16: 10, end_utf16: 15, observed_text: "threw", correction: "through" };
 type Event = { finding_id: string; action: string; correction: string | null };
 async function load(events: Event[], options: { proof?: boolean; corrupt?: boolean; issueStatus?: string;
-  jobError?: string; uncapturedLong?: boolean; replayUncaptured?: boolean } = {}) {
+  jobError?: string; uncapturedLong?: boolean; replayUncaptured?: boolean; processingEnabled?: boolean;
+  uncaptured?: boolean; controlError?: boolean } = {}) {
   const reads: string[] = [];
   const tables: Record<string, unknown> = {
     writing_source_snapshots: { id: "snapshot", submission_id: "submission", child_id: "writer",
       parent_user_id: "owner", source_revision: "1", occurred_at: "2026-09-30T00:00:00Z",
       source_purpose: options.proof ? "DISPOSABLE_PROVIDER_PROOF" : "REAL_LEARNER",
       envelope: { rawSubmissionText: text,
-        contextAiShadowCapture: !options.uncapturedLong && !options.replayUncaptured,
+        contextAiShadowCapture: !options.uncapturedLong && !options.replayUncaptured && !options.uncaptured,
         contextAiModeAtCapture: "shadow",
         ...(options.uncapturedLong ? {
           draftPayload: Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`answer-${i}`, "word"])),
           taskContext: { lessonSchema: { blocks: Array.from({ length: 21 }, (_, i) =>
             ({ block_id: `answer-${i}`, block_type: "question_text" })) } },
         } : {}) } },
-    writing_context_shadow_jobs: options.uncapturedLong ? null :
+    writing_context_shadow_jobs: options.uncapturedLong || options.uncaptured ? null :
       { status: options.jobError ? "failed" : "complete", error_code: options.jobError ?? null },
-    writing_context_advisory_control: { enabled: false, ai_mode: "disabled" },
+    writing_context_advisory_control: { enabled: false, ai_mode: options.processingEnabled ? "shadow" : "disabled" },
     writing_context_passage_findings: [finding],
     writing_occurrences: [{ id: "occurrence", field_path: "/rawSubmissionText", field_hash: fieldHash,
       start_utf16: options.corrupt ? 11 : 10, end_utf16: 15, observed_text: "threw" }],
@@ -37,7 +38,8 @@ async function load(events: Event[], options: { proof?: boolean; corrupt?: boole
   };
   const client = { from(table: string) {
     reads.push(table);
-    const result = Promise.resolve({ data: tables[table], error: null });
+    const result = Promise.resolve({ data: tables[table], error:
+      options.controlError && table === "writing_context_advisory_control" ? { code: "UNAVAILABLE" } : null });
     const query = { select: () => query, eq: () => query, in: () => query,
       order: () => query, limit: () => query, maybeSingle: () => result,
       then: result.then.bind(result) };
@@ -62,6 +64,12 @@ async function main() {
   assert.equal(uncapturedLong.status, "unavailable");
   assert.equal(uncapturedLong.exceedsScanLimit, true,
     "An uncaptured 21-window submission gets the length-specific Review message");
+  assert.equal((await load([], { uncaptured: true })).processingPaused, true,
+    "Saved consent must not be presented as active processing when the global control is paused");
+  assert.equal((await load([], { uncaptured: true, processingEnabled: true })).processingPaused, false);
+  const unreadableControl = await load([], { uncaptured: true, controlError: true });
+  assert.equal(unreadableControl.readError, true,
+    "An unavailable control is a read failure, not a claim that no analysis was needed");
   const uncapturedReplay = await load([], { replayUncaptured: true });
   assert.equal(uncapturedReplay.status, "complete");
   assert.equal(uncapturedReplay.rows.length, 1,

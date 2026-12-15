@@ -144,10 +144,10 @@ assert.doesNotMatch(
   /getStructuredSubmissionPayloadTypeForApproval|shouldDeleteDraft/,
   "Approval draft-deletion safety must not alter submit persistence.",
 );
-assert.doesNotMatch(
+assert.match(
   reviewPage,
-  /task_submission_payloads/,
-  "Pass 4 must not add Review Work read-model payload wiring.",
+  /from\("task_submission_payloads"\)\.select\("payload_json"\)[\s\S]*\.eq\("submission_id", submission.id\)\.eq\("parent_user_id", user.id\)[\s\S]*\.eq\("child_id", submission.child_id\)/,
+  "Review feedback must read the immutable submitted answers within the owned submission scope.",
 );
 
 console.log(

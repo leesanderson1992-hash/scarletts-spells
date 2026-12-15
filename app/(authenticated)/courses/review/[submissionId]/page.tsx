@@ -51,7 +51,7 @@ import {
 import { ReviewAddWordForm } from "../review-add-word-form";
 import { ReviewWordSelectionProvider, SelectableOriginalWriting, type ReviewWritingHighlight } from "../review-word-selection";
 import { ReviewGuidedSections } from "../review-guided-sections";
-import { ReviewActionSubmitButton } from "../review-action-submit-button";
+import { ReviewActionSubmitButton, ReviewDecisionGroup } from "../review-action-submit-button";
 import { ReviewSendBackButton } from "../review-send-back-button";
 import { ParentContextualFeedbackCases } from "../parent-contextual-feedback-cases";
 
@@ -306,7 +306,7 @@ function LessonReviewActionFooter(props: LessonReviewActionsProps) {
     {props.showZeroSuggestionGuidance ? <p className="mt-2 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">
       No suggestions found. Check the work and mark it complete when satisfied.
     </p> : null}
-    <div className="mt-4 grid gap-3 md:grid-cols-2 md:items-start">
+    <ReviewDecisionGroup className="mt-4 grid gap-3 md:grid-cols-2 md:items-start">
       <form id={`lesson-send-back-${props.submissionId}`} action={returnSubmissionToChild}
         className="grid gap-3 rounded-2xl border border-[var(--border)] bg-white p-4">
         {hiddenInputs}{confirmations()}
@@ -317,12 +317,13 @@ function LessonReviewActionFooter(props: LessonReviewActionsProps) {
         className="grid gap-3 rounded-2xl border border-[var(--border)] bg-white p-4">
         {hiddenInputs}{confirmations()}
         <ReviewActionSubmitButton className="brand-primary-btn justify-center disabled:cursor-not-allowed disabled:opacity-60"
+          pendingLabel="Approving…" pendingMessage="Saving your review and marking the work complete. Please wait."
           disabled={approvalBlocked}>Approve / mark complete</ReviewActionSubmitButton>
         {approvalBlocked ? <div className="grid gap-1 text-xs text-[var(--mid)]">
           {blockingReasons.map((reason) => <p key={reason}>{reason}</p>)}
         </div> : null}
       </form>
-    </div>
+    </ReviewDecisionGroup>
   </section>;
 }
 
@@ -875,6 +876,7 @@ export default async function CourseReviewDetailPage({
     { data: course },
     { data: linkedSample },
     { data: draftRow },
+    { data: submittedPayload, error: submittedPayloadError },
     parentOccurrenceIndex,
     contextReviewDeliveries,
     contextAdvisory,
@@ -906,6 +908,9 @@ export default async function CourseReviewDetailPage({
       .eq("child_id", submission.child_id)
       .eq("parent_user_id", user.id)
       .maybeSingle(),
+    supabase.from("task_submission_payloads").select("payload_json")
+      .eq("submission_id", submission.id).eq("parent_user_id", user.id)
+      .eq("child_id", submission.child_id).maybeSingle(),
     loadParentIdentifiedOccurrenceCandidates({
       supabase,
       submissionId: submission.id,
@@ -931,6 +936,7 @@ export default async function CourseReviewDetailPage({
       .eq("task_id", submission.task_id).eq("child_id", submission.child_id)
       .eq("parent_user_id", user.id).neq("id", submission.id),
   ]);
+  if (submittedPayloadError) throw new Error("SUBMITTED_ANSWER_READ_UNAVAILABLE");
   const parentIdentifiedOccurrences = parentOccurrenceIndex.rows;
   const contextPairsPromise = loadLessonContextPairs();
   const unifiedRowsPromise = loadUnifiedSpellingReviewItemsForSubmission({
@@ -960,7 +966,10 @@ export default async function CourseReviewDetailPage({
       ? task.lesson_schema
       : null;
   const reviewableFields = extractReviewableLessonFields(
-    draftRow?.draft_payload ?? null,
+    submittedPayload?.payload_json
+      ? { __structured_lesson_response: submittedPayload.payload_json,
+          __field_feedback: (draftRow?.draft_payload as Record<string, unknown> | null)?.__field_feedback }
+      : draftRow?.draft_payload ?? null,
     lessonSchema,
   );
   const displayedWritingText = linkedSample?.sample_text ?? parsedSubmission.writtenResponse ?? "";
@@ -1104,6 +1113,9 @@ export default async function CourseReviewDetailPage({
               <div className="grid gap-4">
                 <ContextualUseSuggestionsPanel rows={contextReviewDeliveries}
                   redirectPath={buildScopedPath(`/courses/review/${reviewEntryId}`, selectedChild.id, mode)} />
+                {passageReview.processingPaused && passageReview.status !== "complete" ? <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+                  Automatic context checking is currently paused for the site. You can review this work and add feedback manually.
+                </p> : null}
                 {passageReview.status === "pending" ? <p role="status" className="rounded-xl bg-sky-50 p-3 text-sm text-sky-900">Context checking is still running. Refresh before sending work back.</p> : null}
                 {passageReview.status === "complete" ? <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">AI context analysis is complete. {passageReview.rows.length ? "Review the findings below." : "No context choices were suggested."}</p> : null}
                 {passageReview.status === "unavailable" ? <p role="status" className="rounded-xl bg-slate-50 p-3 text-sm text-slate-800">{passageReview.exceedsScanLimit

@@ -14,7 +14,7 @@ export type PassageReviewRow = {
 };
 export type PassageReview = { status: "unavailable" | "pending" | "complete" | "failed";
   rows: PassageReviewRow[]; sourceFields: { path: string; text: string }[]; readError: boolean;
-  canRetry: boolean; errorCode: string | null; exceedsScanLimit: boolean };
+  canRetry: boolean; errorCode: string | null; exceedsScanLimit: boolean; processingPaused?: boolean };
 
 export async function loadPassageContextReview(input: { client: SupabaseClient; submissionId: string;
   parentUserId: string; childId: string }): Promise<PassageReview> {
@@ -41,11 +41,12 @@ export async function loadPassageContextReview(input: { client: SupabaseClient; 
     input.client.from("writing_context_advisory_control").select("enabled,ai_mode")
       .eq("singleton", true).maybeSingle(),
   ]);
-  if (snapshot.envelope.contextAiShadowCapture !== true && !job.data)
-    return { status: "unavailable", rows: [], sourceFields, readError: false, canRetry: false, errorCode: null, exceedsScanLimit };
   if (job.error || findings.error || control.error || !control.data)
     return { status: "failed", rows: [], sourceFields, readError: true, canRetry: false, errorCode: null, exceedsScanLimit };
   const processingEnabled = control.data.enabled === false && control.data.ai_mode === "shadow";
+  if (snapshot.envelope.contextAiShadowCapture !== true && !job.data)
+    return { status: "unavailable", rows: [], sourceFields, readError: false, canRetry: false,
+      errorCode: null, exceedsScanLimit, processingPaused: !processingEnabled };
   const leaseStale = typeof job.data?.claimed_at === "string" &&
     Date.parse(job.data.claimed_at) < Date.now() - 60000;
   const status = job.data?.status === "complete" ? "complete" as const
@@ -55,7 +56,8 @@ export async function loadPassageContextReview(input: { client: SupabaseClient; 
       ? "failed" as const : "pending" as const;
   const canRetry = processingEnabled && status === "failed" && job.data?.error_code === "AI_PROVIDER_UNAVAILABLE";
   const errorCode = status === "failed" ? job.data?.error_code ?? null : null;
-  if (!findings.data?.length) return { status, rows: [], sourceFields, readError: false, canRetry, errorCode, exceedsScanLimit };
+  if (!findings.data?.length) return { status, rows: [], sourceFields, readError: false, canRetry, errorCode, exceedsScanLimit,
+    processingPaused: !processingEnabled };
   const ids = findings.data.map((f) => f.id);
   const occurrenceIds = findings.data.map((f) => f.occurrence_id);
   const [occurrences, events, issues] = await Promise.all([
@@ -99,5 +101,6 @@ export async function loadPassageContextReview(input: { client: SupabaseClient; 
       issueCorrection: issue.get(f.occurrence_id)?.approved_replacement ?? null,
       issueSourceKind: (issue.get(f.occurrence_id)?.metadata as Record<string, unknown> | null)?.source_kind as string ?? null };
   });
-  return { status, rows, sourceFields, readError: false, canRetry, errorCode, exceedsScanLimit };
+  return { status, rows, sourceFields, readError: false, canRetry, errorCode, exceedsScanLimit,
+    processingPaused: !processingEnabled };
 }

@@ -1535,6 +1535,24 @@ export async function approveSubmissionReviewImpl(formData: FormData) {
       .eq("parent_user_id", user.id)
       .eq("child_id", submission.child_id);
 
+    const latestAttemptByIssue = new Map<string, string>();
+    const finalisedIds = (finalisedIssues ?? []).map((issue) => issue.id);
+    // Read retry timestamps once for this scoped batch, retaining pagination so
+    // an old issue cannot disappear behind another issue's many attempts.
+    for (let offset = 0; finalisedIds.length; offset += 1000) {
+      const attempts = await supabase.from("writing_issue_correction_attempts")
+        .select("writing_issue_id,created_at").in("writing_issue_id", finalisedIds)
+        .eq("parent_user_id", user.id).eq("child_id", submission.child_id)
+        .order("created_at", { ascending: false }).order("id", { ascending: false })
+        .range(offset, offset + 999);
+      if (attempts.error) throw new Error("APPROVAL_RETRY_TIMESTAMPS_UNAVAILABLE");
+      for (const attempt of attempts.data ?? []) {
+        if (!latestAttemptByIssue.has(attempt.writing_issue_id))
+          latestAttemptByIssue.set(attempt.writing_issue_id, attempt.created_at);
+      }
+      if ((attempts.data?.length ?? 0) < 1000) break;
+    }
+
     for (const issue of finalisedIssues ?? []) {
       const learningItemId = learningItemIdByIssueId.get(issue.id);
       const correctedWord =
@@ -1544,15 +1562,6 @@ export async function approveSubmissionReviewImpl(formData: FormData) {
         continue;
       }
 
-      const { data: latestAttempt } = await supabase
-        .from("writing_issue_correction_attempts")
-        .select("created_at")
-        .eq("writing_issue_id", issue.id)
-        .eq("parent_user_id", user.id)
-        .eq("child_id", submission.child_id)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle<{ created_at: string }>();
 
       try {
         await createOrUpdateGoldenNuggetFromParentApproval({
@@ -1565,7 +1574,7 @@ export async function approveSubmissionReviewImpl(formData: FormData) {
           sourceSubmissionId: issue.task_submission_id,
           sourceMisspellingInstanceId: issue.source_misspelling_instance_id,
           microSkillKey: issue.micro_skill_key,
-          correctionAttemptedAt: latestAttempt?.created_at ?? null,
+          correctionAttemptedAt: latestAttemptByIssue.get(issue.id) ?? null,
           metadata: {
             final_classification: issue.final_classification,
             learning_item_id: learningItemId,

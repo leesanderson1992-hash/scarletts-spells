@@ -220,6 +220,11 @@ export default async function CourseReviewPage({
           childId: selectedChild.id,
         })
       : Promise.resolve([] as AdleReviewWorkSummary[]);
+  const activeCanonicalWordsPromise = getCanonicalActivePracticeWordsForChild({
+    supabase,
+    parentUserId: user.id,
+    childId: selectedChild.id,
+  });
 
   const [
     { data: submissions },
@@ -280,11 +285,6 @@ export default async function CourseReviewPage({
   const processingStatusBySubmissionId = new Map(
     (processingJobRows ?? []).map((row) => [row.submission_id, row.status]),
   );
-  const activeCanonicalWords = await getCanonicalActivePracticeWordsForChild({
-    supabase,
-    parentUserId: user.id,
-    childId: selectedChild.id,
-  });
 
   const courseIds = Array.from(
     new Set((submissions ?? []).map((submission) => submission.course_id)),
@@ -451,7 +451,7 @@ export default async function CourseReviewPage({
     correctionAttemptsBySubmissionId.set(row.task_submission_id, existing);
   });
 
-  const activeQueueWords = new Set(activeCanonicalWords);
+  const activeQueueWords = new Set(await activeCanonicalWordsPromise);
   const returnedTaskIds = new Set(
     (submissions ?? [])
       .filter((submission) => submission.parent_review_status === "returned")

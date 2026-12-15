@@ -34,13 +34,15 @@ export async function loadContextAdvisoryReview(input: {
   parentUserId: string;
   childId: string;
 }): Promise<{ enabled: boolean; sourceMissing: boolean; rows: ContextAdvisoryReviewRow[] }> {
-  const control = await input.client.from("writing_context_advisory_control")
-    .select("enabled,updated_at").eq("singleton", true).maybeSingle();
+  const [control, loaded] = await Promise.all([
+    input.client.from("writing_context_advisory_control")
+      .select("enabled,updated_at").eq("singleton", true).maybeSingle(),
+    input.client.from("writing_source_snapshots").select("*")
+      .eq("submission_id", input.submissionId).eq("parent_user_id", input.parentUserId)
+      .eq("child_id", input.childId).maybeSingle(),
+  ]);
   if (control.error) return { enabled: false, sourceMissing: false, rows: [] };
   const enabled = control.data?.enabled === true;
-  const loaded = await input.client.from("writing_source_snapshots").select("*")
-    .eq("submission_id", input.submissionId).eq("parent_user_id", input.parentUserId)
-    .eq("child_id", input.childId).maybeSingle();
   if (loaded.error || !loaded.data) {
     const submission = await input.client.from("task_submissions")
       .select("submitted_at").eq("id", input.submissionId)

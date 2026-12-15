@@ -102,7 +102,12 @@ function isOptionalRecommendationSourceUnavailableError(error: {
 
 async function optionalSelect<T>(
   query: PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>,
+  cache?: Map<string, Promise<unknown[]>>, key?: string,
 ) {
+  if (cache && key) {
+    if (!cache.has(key)) cache.set(key, optionalSelect<unknown>(query));
+    return await cache.get(key)! as T[];
+  }
   const { data, error } = await query;
 
   if (error) {
@@ -128,6 +133,7 @@ export async function buildStage2aMicroSkillRecommendationReadModel(input: {
   trustedCanonicalMappings?: WritingEngineStage2aCanonicalMappingSignal[];
   trustedWordMapMetadataSignals?: WritingEngineStage2aWordMapMetadataSignal[];
   deassignedMicroSkillKeys?: ReadonlySet<string>;
+  sharedReads?: Map<string, Promise<unknown[]>>;
 }): Promise<WritingEngineStage2aRecommendationInput> {
   const misspellingNormalized = normalizeWord(input.misspelling);
   const correctionNormalized = normalizeWord(input.correction);
@@ -159,7 +165,7 @@ export async function buildStage2aMicroSkillRecommendationReadModel(input: {
         )
         .eq("mastery_domain_key", "D4")
         .eq("is_active", true)
-        .eq("is_assignable", true),
+        .eq("is_assignable", true), input.sharedReads, "active-d4-catalog",
     ),
     input.parentUserId && input.childId && misspellingNormalized
       ? optionalSelect<ParentLocalMappingRow>(
@@ -174,14 +180,17 @@ export async function buildStage2aMicroSkillRecommendationReadModel(input: {
             .eq("candidate_status", "parent_local_promoted"),
         )
       : Promise.resolve([]),
-    correctionNormalized || misspellingNormalized
+    (correctionNormalized || misspellingNormalized) && input.parentUserId && input.childId
       ? optionalSelect<WritingIssueRow>(
           input.supabase
             .from("writing_issues")
             .select(
               "id, observed_text, suggested_replacement, approved_replacement, micro_skill_key, final_classification, issue_status, metadata",
             )
-            .eq("issue_status", "finalised"),
+            .eq("issue_status", "finalised")
+            .eq("parent_user_id", input.parentUserId)
+            .eq("child_id", input.childId), input.sharedReads,
+          `finalised:${input.parentUserId}:${input.childId}`,
         )
       : Promise.resolve([]),
     misspellingNormalized

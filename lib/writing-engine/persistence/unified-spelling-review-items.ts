@@ -1286,6 +1286,7 @@ export async function attachStage2aMicroSkillRecommendationsToUnifiedRows(input:
       return [...diagnosticSignals, ...wordSignals];
     });
 
+  const sharedReads = new Map<string, Promise<unknown[]>>();
   return Promise.all(
     input.rows.map(async (row) => {
       if (!rowCanReceiveSuggestionOnlyPrefill(row)) {
@@ -1311,6 +1312,7 @@ export async function attachStage2aMicroSkillRecommendationsToUnifiedRows(input:
           }),
         ]);
       const recommendationInput = await buildStage2aMicroSkillRecommendationReadModel({
+        sharedReads,
         supabase: input.supabase as never,
         misspelling: row.observedText,
         correction: row.expectedCorrection,
@@ -1487,9 +1489,10 @@ export async function loadUnifiedSpellingReviewItemsForSubmission(input: {
   const returnedWritingIssueIds = [
     ...new Set(effectiveCorrectionAttempts.map((attempt) => attempt.writing_issue_id)),
   ];
-  const { data: returnedWritingIssueRows } =
+  const [{ data: returnedWritingIssueRows }, { data: threadWritingIssueRows },
+    { data: threadVerificationRows }] = await Promise.all([
     returnedWritingIssueIds.length > 0
-      ? await supabase
+      ? supabase
           .from("writing_issues")
           .select(
             "id, task_submission_id, source_misspelling_instance_id, source_suggestion_id, issue_status, final_classification, draft_final_classification, draft_final_classification_updated_at, observed_text, suggested_replacement, approved_replacement, micro_skill_key, parent_review_note, notes, metadata, child_responded_at, final_classified_at",
@@ -1497,10 +1500,9 @@ export async function loadUnifiedSpellingReviewItemsForSubmission(input: {
           .eq("parent_user_id", input.parentUserId)
           .eq("child_id", input.childId)
           .in("id", returnedWritingIssueIds)
-      : { data: [] };
-  const { data: threadWritingIssueRows } =
+      : Promise.resolve({ data: [] }),
     threadSubmissionIds.length > 0
-      ? await supabase
+      ? supabase
           .from("writing_issues")
           .select(
             "id, task_submission_id, source_misspelling_instance_id, source_suggestion_id, issue_status, final_classification, draft_final_classification, draft_final_classification_updated_at, observed_text, suggested_replacement, approved_replacement, micro_skill_key, parent_review_note, notes, metadata, child_responded_at, final_classified_at",
@@ -1508,7 +1510,18 @@ export async function loadUnifiedSpellingReviewItemsForSubmission(input: {
           .eq("parent_user_id", input.parentUserId)
           .eq("child_id", input.childId)
           .in("task_submission_id", threadSubmissionIds)
-      : { data: [] };
+      : Promise.resolve({ data: [] }),
+    threadSubmissionIds.length > 0
+      ? supabase
+          .from("parent_verifications")
+          .select(
+            "id, source_entity_id, decision, suggested_micro_skill_key, verified_micro_skill_key, verification_notes, metadata",
+          )
+          .eq("parent_user_id", input.parentUserId)
+          .in("task_submission_id", threadSubmissionIds)
+          .order("verified_at", { ascending: false })
+      : Promise.resolve({ data: [] }),
+  ]);
   const attemptLinkedReturnedWritingIssues =
     (returnedWritingIssueRows ?? []) as unknown as UnifiedSpellingReviewWritingIssueRow[];
   const historicalReturnedWritingIssues = (
@@ -1518,17 +1531,6 @@ export async function loadUnifiedSpellingReviewItemsForSubmission(input: {
       issue.task_submission_id !== input.submissionId &&
       isTerminalReturnedOwnershipIssue(issue),
   );
-  const { data: threadVerificationRows } =
-    threadSubmissionIds.length > 0
-      ? await supabase
-          .from("parent_verifications")
-          .select(
-            "id, source_entity_id, decision, suggested_micro_skill_key, verified_micro_skill_key, verification_notes, metadata",
-          )
-          .eq("parent_user_id", input.parentUserId)
-          .in("task_submission_id", threadSubmissionIds)
-          .order("verified_at", { ascending: false })
-      : { data: [] };
   const historicalParentVerifications = (
     (threadVerificationRows ?? []) as UnifiedSpellingReviewParentVerificationRow[]
   ).filter((verification) => {

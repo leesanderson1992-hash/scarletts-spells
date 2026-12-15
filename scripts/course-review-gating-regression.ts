@@ -42,9 +42,9 @@ assert.match(approvalSource, /emitAdleAuthenticUseFromApprovedSubmission/);
 assert.match(approvalSource, /createOrUpdateGoldenNuggetFromParentApproval/);
 assert.match(approvalSource, /recordAdleAuthenticUsesForRewards/);
 
-const returnBoundary = approvalSource.indexOf('parent_review_status: "returned"');
-const draftBoundary = approvalSource.indexOf("returnedDraftUpsertError");
-assert.ok(draftBoundary >= 0 && returnBoundary > draftBoundary);
+assert.match(approvalSource,
+  /rpc\("return_course_submission_with_issues_v1", \{[\s\S]*p_draft_payload: mergedDraftPayload,[\s\S]*p_issue_updates:[\s\S]*p_parent_note: safeParentNote,[\s\S]*if \(error\)/,
+  "Returning work must commit its draft, issues and note together and check the result.");
 
 const coinsSource = readFileSync("lib/rewards/course-coins.ts", "utf8");
 assert.match(coinsSource, /getTaskRewardTrigger\(task\) !== "approval"/);

@@ -1797,30 +1797,37 @@ async function runStage2aRecommendationAttachmentRegression() {
     true,
     "Slice 2B attachment should read active D4 catalog metadata through the Slice 2A read model.",
   );
+  const byObserved = (a: { misspellingNormalized: string | null | undefined },
+    b: { misspellingNormalized: string | null | undefined }) =>
+    (a.misspellingNormalized ?? "").localeCompare(b.misspellingNormalized ?? "");
   assert.deepEqual(
-    canonicalLookupCalls,
+    [...canonicalLookupCalls].sort(byObserved),
     [
       {
         misspellingNormalized: "hav",
         correctSpellingNormalized: "have",
+        deassignedMicroSkillKeys: new Set(),
       },
       {
         misspellingNormalized: "lik",
         correctSpellingNormalized: "like",
+        deassignedMicroSkillKeys: new Set(),
       },
       {
         misspellingNormalized: "buisness",
         correctSpellingNormalized: "business",
+        deassignedMicroSkillKeys: new Set(),
       },
       {
         misspellingNormalized: "fli",
         correctSpellingNormalized: "fly",
+        deassignedMicroSkillKeys: new Set(),
       },
-    ],
+    ].sort(byObserved),
     "Service-role canonical recommendation lookup should run for eligible open and returned child-response rows after ownership-gated Review Work loading.",
   );
   assert.deepEqual(
-    canonicalWordMapLookupCalls,
+    [...canonicalWordMapLookupCalls].sort(byObserved),
     [
       {
         misspellingNormalized: "hav",
@@ -1838,13 +1845,13 @@ async function runStage2aRecommendationAttachmentRegression() {
         misspellingNormalized: "fli",
         correctSpellingNormalized: "fly",
       },
-    ],
+    ].sort(byObserved),
     "Trusted canonical word-map lookup should run for the same eligible rows as exact-pair canonical lookup.",
   );
   assert.equal(
     fakeSupabase.readTables.includes("spelling_canonical_mappings"),
-    true,
-    "Parent-scoped canonical read denial should remain fail-soft while the server-only exact-pair signal supplies Known Match.",
+    false,
+    "Protected canonical mappings must use the server-only exact-pair lookup, not the parent-scoped client.",
   );
 
   const beforeSummary = summarizeUnifiedSpellingReviewCompletion([openRecommendationRow]);
@@ -1965,7 +1972,7 @@ assert.match(
 );
 assert.match(
   reviewPageSource,
-  /const \[[\s\S]*unifiedSpellingReviewItems,[\s\S]*\] = await Promise\.all[\s\S]*const reviewWorkflowPhase = getReviewWorkflowPhase\(\{[\s\S]*parentReviewStatus: submission\.parent_review_status,[\s\S]*unifiedSpellingReviewItems,[\s\S]*\}\)/,
+  /const unifiedSpellingReviewItems = isResubmission \? await unifiedRowsPromise : \[\];[\s\S]*const reviewWorkflowPhase = getReviewWorkflowPhase\(\{[\s\S]*parentReviewStatus: submission\.parent_review_status,[\s\S]*unifiedSpellingReviewItems,[\s\S]*\}\)/,
   "The review page must derive workflow phase after loading unified spelling review rows.",
 );
 assert.doesNotMatch(
