@@ -92,7 +92,7 @@ fs.mkdirSync(".tmp", { recursive: true });
       for (let i = 0; i < 3; i++) {
         const word = base + (i === 1 ? "er" : i === 2 ? "est" : ""),
           id = existing.find((w) => w.normalised_word === word)?.id ?? "",
-          senseId = `synthetic-comparison:${word}`;
+          senseId = "synthetic-comparison:shared";
         const meaning =
           base === "loud"
             ? "Making a lot of noise."
@@ -185,7 +185,7 @@ fs.mkdirSync(".tmp", { recursive: true });
         });
         facts.set(id || word, {
           comparison_base: base,
-          comparison_base_sense: `synthetic-comparison:${base}`,
+          comparison_base_sense: "synthetic-comparison:shared",
           comparison_eligibility:
             "Reviewed gradable adjective accepting -er/-est",
           comparison_paired_sentence: `This character is ${base}er than that one, but this is the ${base}est of the three.`,
@@ -196,6 +196,20 @@ fs.mkdirSync(".tmp", { recursive: true });
           "DISPOSABLE SYNTHETIC STAGING APPROVAL — transaction rollback",
         );
       }
+    // Existing staging fixture meanings must survive this rollback-only proof.
+    // All six new meanings deliberately reuse one local ID, as real exports do.
+    const retained = await require("../lib/teaching-dictionary-manager/multi-sense-export").loadReviewedMeaningBundles(db, existing.map(w => w.id));
+    for (const bundle of bundles) {
+      const prior = retained.find(b => b.wordId === bundle.wordId);
+      if (!prior) continue;
+      for (const sense of prior.senseSet.senses) if (!bundle.senseSet.senses.some(s => s.id === sense.id)) {
+        bundle.senseSet.senses.push(sense);
+        const pronunciation = prior.senseSet.pronunciations.find(p => p.id === sense.pronunciationId);
+        if (pronunciation && !bundle.senseSet.pronunciations.some(p => p.id === pronunciation.id)) bundle.senseSet.pronunciations.push(pronunciation);
+        const analysis = prior.analyses.find(a => a.senseId === sense.id);
+        if (analysis) bundle.analyses.push(analysis);
+      }
+    }
     const bytes = await buildReviewWorkbook({
       skill,
       title: "Disposable canonical comparison proof",
@@ -217,6 +231,10 @@ fs.mkdirSync(".tmp", { recursive: true });
         f = facts.get(
           existing.find((w) => w.normalised_word === word)?.id || word,
         );
+      if (row.getCell(headers.indexOf("Sense id")).text !== "synthetic-comparison:shared") {
+        row.getCell(headers.indexOf("Use in lesson")).value = "No";
+        continue;
+      }
       const values = {
         "Use in lesson": "Yes",
         "Word family": "Needs family review",
@@ -265,7 +283,7 @@ fs.mkdirSync(".tmp", { recursive: true });
               "adjective",
             );
           const selected = options.bases.find(
-            (b) => b.senseId === `synthetic-comparison:${task.base}`,
+            (b) => b.senseId === "synthetic-comparison:shared",
           );
           assert(selected, JSON.stringify({ base: task.base, options }));
           decisions.push({ row: task.row, createSenseId: selected.senseId });
@@ -439,6 +457,7 @@ fs.mkdirSync(".tmp", { recursive: true });
       passed: true,
       actualWorkbook: true,
       partialUploadResume: true,
+      sameLocalSenseIdAcrossWords: true,
       blockedOtherFamilyRetained: true,
       unchangedActiveImport: true,
       oldWorkbookRetainsReverseContext: true,

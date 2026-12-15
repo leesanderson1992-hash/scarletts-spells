@@ -203,3 +203,16 @@ The full real-roster staging upload/publication, authoritative export/pool
 readbacks, learner browser-to-database Finish/retry and reviewed audio remain
 separate from read-only preflight and the existing disposable two-family
 proof. Production remains untouched.
+
+## Full-roster staging upload: shared local meaning IDs
+
+The authorised complete-roster staging upload reproduced a family-resume
+request collision: colder and coldest legitimately shared a local meaning ID
+and family key, but the retry request identity omitted the canonical word ID.
+The resumed membership identity now includes that word ID. Existing successful
+links are reused; the original workbook and saved checkpoints remain valid.
+The rollback-only staging proof deliberately reuses one local meaning ID
+across six words, preserves pre-existing staging meanings, reproduces the
+failure before the repair and passes upload/resume, publication, rollback,
+republish and authenticated Finish/retry/reload after it. Production is outside
+this authorised staging programme.

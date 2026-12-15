@@ -437,7 +437,7 @@ export async function importReviewedMultiSenseAsActor(
             if (saved.familyKey && saved.familyKey !== choice.familyKey) throw new Error("A different family was saved. Review the current family choice.");
             const morphology=await db.from("teaching_dictionary_current_sense_morphology").select("id").eq("canonical_word_id",current.wordId).eq("sense_id",choice.senseId).single();
             if(morphology.error)throw new Error("Could not verify the saved word parts.");
-            const linked=await db.rpc("review_teaching_dictionary_sense_family_membership",{p_request_id:workbookCheckpointId(actor.id,fileHash!,`${skill}:family:${choice.senseId}`,choice.familyKey),p_word_id:current.wordId,p_sense_id:choice.senseId,p_sense_morphology_id:morphology.data.id,p_family_key:choice.familyKey,p_component_part_id:choice.componentPartId,p_relationship_kind:choice.relationshipKind,p_action:"approve",p_actor:actor.id,p_source_reference:"Resumed comparison workbook family choice"});
+            const linked=await db.rpc("review_teaching_dictionary_sense_family_membership",{p_request_id:workbookCheckpointId(actor.id,fileHash!,`${skill}:family:${choice.senseId}`,`${current.wordId}:${choice.familyKey}`),p_word_id:current.wordId,p_sense_id:choice.senseId,p_sense_morphology_id:morphology.data.id,p_family_key:choice.familyKey,p_component_part_id:choice.componentPartId,p_relationship_kind:choice.relationshipKind,p_action:"approve",p_actor:actor.id,p_source_reference:"Resumed comparison workbook family choice"});
             if(linked.error)throw new Error("Could not save the family choice. Retry the original workbook.");
           }
           [current]=await loadReviewedMeaningBundles(db,[current.wordId]);
