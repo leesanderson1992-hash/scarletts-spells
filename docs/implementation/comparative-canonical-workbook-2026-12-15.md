@@ -110,3 +110,30 @@ The approval update exposed a workbook prefill defect for new words without
 IDs: spoken divisions were looked up only by ID. The generator now uses the
 word spelling when the ID is absent, matching the existing band/lesson-choice
 prefill identity. A focused native-workbook regression checks cleverer.
+
+## Existing base approval and family review
+
+The owner approved all fourteen existing base proposals in the chat and asked
+for the workbook update before family/lesson review. The generator reads the
+explicit private approval receipt, retains current approved sense/part IDs,
+and applies the approved selected definitions, IPA/stress, sentences, parts,
+spoken divisions and schwa flags. Older Overview copies remain in the audit
+snapshots, rather than becoming extra newly approved modern senses. The
+fifteen previously approved missing entries remain unchanged.
+
+A fresh scoped Production read found thirteen reusable approved adjective
+families. Their current meanings and IDs are supplied as workbook choices;
+quick's duplicate view rows are deduplicated by family key. Adverb families
+are excluded from these comparison choices. Slow needs a separate adjective
+family, and smart/strong need families after their approved base entries save.
+Five selected comparative relationships remain generic derived; faster and
+fastest currently have adverb sense labels. These are explicit review items.
+Ten proposed new paired contexts remain Review; six existing approved
+contexts retain their approval. Nineteen existing er/est word records still
+need the final canonical fact review before publication. No Production
+mutation or deployment occurs in this editorial step.
+
+Native workbook readback: fourteen base approvals and fifteen missing-entry
+approvals verified; 48 forms / 49 meaning rows; thirteen existing adjective
+families available; old slow adverb family absent from choices; ten new
+contexts remain unapproved. Focused generator lint and diff checks pass.

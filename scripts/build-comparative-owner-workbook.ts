@@ -44,6 +44,57 @@ const ownerApproved = fs.existsSync(approvalPath)
       }[];
     })
   : undefined;
+const baseApprovalPath = `${directory}/owner-approved-existing-bases.json`;
+const approvedBases = fs.existsSync(baseApprovalPath)
+  ? (
+      JSON.parse(fs.readFileSync(baseApprovalPath, "utf8")) as {
+        proposals: {
+          word: string;
+          proposedDefinition: string;
+          ipa: string;
+          spokenDivisions: string;
+          syllables: number;
+          stress: string;
+          hasSchwa: boolean;
+          dictationSentence: string;
+          targetTokenIndex: number;
+        }[];
+      }
+    ).proposals
+  : [];
+const approvedBaseSenseIds = new Map(
+  approvedBases.map((approval) => {
+    const source = rows.find(
+      (row: { word: string }) => row.word === approval.word,
+    );
+    const adjectives =
+      source.sense_set?.senses.filter(
+        (sense: { partOfSpeech: string }) => sense.partOfSpeech === "adjective",
+      ) ?? [];
+    return [
+      approval.word,
+      adjectives.length === 1
+        ? (adjectives[0].id as string)
+        : `owner-selected:${approval.word}`,
+    ];
+  }),
+);
+const familyCataloguePath = `${directory}/current-family-candidates.json`;
+const familyCatalogue = fs.existsSync(familyCataloguePath)
+  ? (JSON.parse(fs.readFileSync(familyCataloguePath, "utf8")) as {
+      family_key: string;
+      base_lemma: string;
+      base_meaning: string;
+      base_part_of_speech: string;
+      review_status: string;
+    }[])
+  : undefined;
+const lessonProposalPath = `${directory}/remaining-family-lesson-proposals.json`;
+const lessonProposals = fs.existsSync(lessonProposalPath)
+  ? (JSON.parse(fs.readFileSync(lessonProposalPath, "utf8")) as {
+      newLessonContexts: { base: string; sentence: string }[];
+    })
+  : undefined;
 const skill = "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR";
 const bundles: MultiSenseCsvBundle[] = [],
   notes = new Map<string, string>(),
@@ -96,6 +147,8 @@ for (const row of rows) {
     base = row.base as string,
     baseRow = rows.find((r: typeof row) => r.word === base),
     baseMeaning =
+      approvedBases.find((approval) => approval.word === base)
+        ?.proposedDefinition ??
       ownerApproved?.words.find((w) => w.word === base)?.definition ??
       ownerMeanings[base]?.[0] ??
       baseRow.sense_set?.senses?.find(
@@ -177,6 +230,45 @@ for (const row of rows) {
       stressPattern: approvedWord.stress,
     });
   }
+  const approvedBase = approvedBases.find((approval) => approval.word === word);
+  const approvedBaseSenseId = approvedBaseSenseIds.get(word);
+  if (approvedBase) {
+    // Overview copies have no approved modern sense identity. Keep their original
+    // values in the audit snapshots, rather than silently approving an extra
+    // broad meaning/pronunciation when the selected new sense is uploaded.
+    if (!row.sense_set) {
+      set.senses = [];
+      set.pronunciations = [];
+    }
+    let selected = set.senses.find(
+      (sense: { id: string }) => sense.id === approvedBaseSenseId,
+    );
+    if (!selected) {
+      selected = {
+        id: approvedBaseSenseId,
+        pronunciationId: `owner-pronunciation:${word}`,
+      };
+      set.senses.push(selected);
+    }
+    Object.assign(selected, {
+      definition: approvedBase.proposedDefinition,
+      partOfSpeech: "adjective",
+      dictationSentence: approvedBase.dictationSentence,
+      dictationTargetTokenIndex: approvedBase.targetTokenIndex,
+    });
+    let pronunciation = set.pronunciations.find(
+      (value: { id: string }) => value.id === selected.pronunciationId,
+    );
+    if (!pronunciation) {
+      pronunciation = { id: selected.pronunciationId };
+      set.pronunciations.push(pronunciation);
+    }
+    Object.assign(pronunciation, {
+      ipa: approvedBase.ipa,
+      spokenSyllableCount: approvedBase.syllables,
+      stressPattern: approvedBase.stress,
+    });
+  }
   const analyses = set.senses.map((sense: { id: string }) => {
     const current = row.analyses?.find(
         (a: { senseId: string }) => a.senseId === sense.id,
@@ -184,6 +276,8 @@ for (const row of rows) {
       link = row.families?.find(
         (a: { senseId: string }) => a.senseId === sense.id,
       );
+    const approvedBaseAnalysis =
+      approvedBase && sense.id === approvedBaseSenseId;
     let parts = current?.parts ??
       (sense.id.startsWith("owner-selected:") ? undefined : old?.parts) ?? [
         {
@@ -207,6 +301,20 @@ for (const row of rows) {
               },
             ]
           : []),
+      ];
+    if (approvedBaseAnalysis)
+      parts = current?.parts.map((part: CanonicalPart) => ({
+        ...part,
+        gloss: approvedBase.proposedDefinition,
+      })) ?? [
+        {
+          id: "base",
+          kind: "base",
+          sourceText: word,
+          surfaceText: word,
+          gloss: approvedBase.proposedDefinition,
+          displayRange: { start: 0, end: word.length },
+        },
       ];
     let start = 0;
     parts = parts.map((part: CanonicalPart, i: number) => {
@@ -247,7 +355,8 @@ for (const row of rows) {
         current?.wordSum ??
         old?.word_sum ??
         `${parts.map((p: CanonicalPart) => p.sourceText).join(" + ")} → ${word}`,
-      familyKey: link?.familyKey ?? "",
+      familyKey:
+        approvedBaseAnalysis && word === "slow" ? "" : (link?.familyKey ?? ""),
       componentPartId: link?.componentPartId ?? parts[0].id,
       relationshipKind:
         link?.relationshipKind ?? (degree ? "regular_inflection" : "free_base"),
@@ -276,49 +385,65 @@ for (const row of rows) {
     approvedLesson.lexical_verification.childSuitable;
   comparison.set(key, {
     comparison_base: base,
-    comparison_base_sense: ownerMeanings[base]
-      ? baseRow.id
-        ? `owner-selected:${base}`
-        : `review:${base}`
-      : baseRow.sense_set?.senses?.length === 1
-        ? baseRow.sense_set.senses[0].id
-        : "",
+    comparison_base_sense:
+      approvedBaseSenseIds.get(base) ??
+      (ownerMeanings[base]
+        ? baseRow.id
+          ? `owner-selected:${base}`
+          : `review:${base}`
+        : baseRow.sense_set?.senses?.length === 1
+          ? baseRow.sense_set.senses[0].id
+          : ""),
     comparison_eligibility:
       COMPARATIVE_ELIGIBILITY[approvedEligibility ? 1 : 0],
-    comparison_paired_sentence: ownerMeanings[base]
-      ? base === "hard"
-        ? `This puzzle is ${base}er than that one, but the last puzzle is the ${base}est of the three.`
-        : `Alex is ${base}er than Sam, but Jo is the ${base}est of the three.`
-      : approvedLesson
-        ? approvedLesson.paired_sentence.segments
-            .map(
-              (segment, i) =>
-                segment +
-                (approvedLesson.paired_sentence.targets[i]?.word ?? ""),
-            )
-            .join("")
-        : `The blue ${nouns[base]} is ${base}er than the red one, but the yellow one is the ${base}est of the three.`,
+    comparison_paired_sentence:
+      lessonProposals?.newLessonContexts.find(
+        (context) => context.base === base,
+      )?.sentence ??
+      (ownerMeanings[base]
+        ? base === "hard"
+          ? `This puzzle is ${base}er than that one, but the last puzzle is the ${base}est of the three.`
+          : `Alex is ${base}er than Sam, but Jo is the ${base}est of the three.`
+        : approvedLesson
+          ? approvedLesson.paired_sentence.segments
+              .map(
+                (segment, i) =>
+                  segment +
+                  (approvedLesson.paired_sentence.targets[i]?.word ?? ""),
+              )
+              .join("")
+          : `The blue ${nouns[base]} is ${base}er than the red one, but the yellow one is the ${base}est of the three.`),
   });
   bands.set(key, {
     age_band: ownerApproved ? "early_primary" : (row.age_band ?? ""),
     frequency_band: row.frequency_band ?? "",
     complexity_band: row.complexity_band ?? "",
-    has_schwa: approvedWord
-      ? /ə(?!ʊ)/u.test(approvedWord.ipa)
+    has_schwa: approvedBase
+      ? approvedBase.hasSchwa
         ? "Yes"
         : "No"
-      : row.metadata?.schwa === true
-        ? "Yes"
-        : row.metadata?.schwa === false
-          ? "No"
-          : "",
+      : approvedWord
+        ? /ə(?!ʊ)/u.test(approvedWord.ipa)
+          ? "Yes"
+          : "No"
+        : row.metadata?.schwa === true
+          ? "Yes"
+          : row.metadata?.schwa === false
+            ? "No"
+            : "",
   });
-  if (approvedWord) divisions.set(key, approvedWord.divisions);
+  if (approvedBase) divisions.set(key, approvedBase.spokenDivisions);
+  else if (approvedWord) divisions.set(key, approvedWord.divisions);
   else if (row.metadata?.divisions) divisions.set(key, row.metadata.divisions);
   if (approvedWord)
     notes.set(
       key,
       `OWNER APPROVED 15 December: definition, sentence, British IPA with stress, spoken divisions and regular parts. Preserve this approval; resolve remaining bands/family/lesson dependencies before Publish.`,
+    );
+  if (approvedBase)
+    notes.set(
+      key,
+      `OWNER APPROVED: selected adjective meaning, sentence, IPA/stress, spoken divisions, complete-base parts and age. Selected meaning ID: ${approvedBaseSenseId}. Preserve unrelated meaning rows and existing approvals. ${word === "slow" ? "The adverb family is retained in history; choose/create a separate adjective family for this lesson." : "Reuse the matching approved adjective family; resolve its selected-sense binding and approved meaning revision."}`,
     );
   if (ownerApproved)
     notes.set(
@@ -330,6 +455,23 @@ for (const row of rows) {
       ...(families.get(base) ?? []),
       `${baseMeaning} | ${f.familyKey}`,
     ]);
+}
+if (familyCatalogue) {
+  families.clear();
+  const seen = new Set<string>();
+  for (const family of familyCatalogue) {
+    if (
+      family.review_status !== "approved" ||
+      family.base_part_of_speech !== "adjective" ||
+      seen.has(family.family_key)
+    )
+      continue;
+    seen.add(family.family_key);
+    families.set(family.base_lemma, [
+      ...(families.get(family.base_lemma) ?? []),
+      `${family.base_meaning} | ${family.family_key}`,
+    ]);
+  }
 }
 (async () => {
   const bytes = await buildReviewWorkbook({
