@@ -137,7 +137,7 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
       for (const family of pool.families) for (const word of family.words) words.set(word.canonicalWordId, word.word);
       for (const family of pool.selectableFamilies.length >= 2 ? pool.selectableFamilies : []) for (const word of family.words) current.push({
         canonicalWordId: word.canonicalWordId, word: word.word, base: family.words[0].word,
-        senseId: word.facts?.senseId, meaning: family.meaning, dictationSentence: "",
+        senseId: word.facts?.senseId, meaning: word.facts?.meaning ?? family.meaning, dictationSentence: word.facts?.dictationSentence ?? "",
       });
     }
     const review = await loadComparativeReview(db, skill as ComparativeMicroSkill);

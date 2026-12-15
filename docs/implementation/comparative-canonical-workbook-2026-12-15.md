@@ -227,3 +227,16 @@ fact into shared editorial auditing. A focused regression reproduces the false
 queue before the repair and checks both outcomes: the published selected sense
 needs no further review; a genuinely missing/ambiguous selection remains
 visible. Other meanings and their bindings are preserved.
+
+## Active comparison export word facts
+
+The final export audit also checks values, not just membership: comparison
+forms must show their own immutable selected meanings and Dictionary sentences.
+The Active adapter previously repeated the family/base meaning and left the
+sentence blank. It now uses each published word's canonical facts, retaining
+legacy fallback only when frozen facts are absent. The focused native adapter
+regression rejects the old blank sentence and checks word-specific values.
+The completed eleven disposable browser runs covered all sixteen families,
+both scheduling edge cases, real authenticated Finish and reload, and mobile
+response-loss Finish/retry with 21 attempts retained. A fresh exact-SHA run is
+required after this final export repair; Production remains untouched.
