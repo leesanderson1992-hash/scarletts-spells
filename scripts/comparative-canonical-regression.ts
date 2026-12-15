@@ -216,7 +216,9 @@ async function main() {
           analyses: [],
         },
       ],
-      notes: new Map(),
+      notes: new Map([
+        ["cleverer", "Owner approval retained for this new word"],
+      ]),
       families: new Map(),
       dictionaryDivisions: new Map([["cleverer", "clev·er·er"]]),
     })) as unknown as Parameters<typeof freshBook.xlsx.load>[0],
@@ -232,6 +234,13 @@ async function main() {
     "New words must retain prefilled spoken divisions before they have a Dictionary ID",
   );
 
+  assert(
+    freshSheet
+      .getRow(4)
+      .getCell(freshHeaders.indexOf("Needs review"))
+      .text.includes("Owner approval retained for this new word"),
+    "New words retain word-keyed approval notes before IDs exist",
+  );
   console.log(
     JSON.stringify({
       passed: true,

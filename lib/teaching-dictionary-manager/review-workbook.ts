@@ -187,7 +187,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     const notes = [
       ...(isSchwaWorkbookSkill(input.skill) ? [!schwa?.written_syllable_breakdown ? "Review Dictionary spoken syllable divisions." : "",
         schwa?.activity_cut_source === "Review conflict" ? "Activity cuts conflict with Dictionary divisions. Choose the cut source." : ""] : []),
-      input.notes.get(entry.canonical_word_id),
+      input.notes.get(entry.canonical_word_id || entry.display_word.toLowerCase()),
       !nonStandalone && entry.part_of_speech !== "root" && !entry.dictation_sentence ? "Add a dictation sentence for this meaning." : "",
       ...(partPrefill?.issues ?? (!entry.part_1_kind ? ["Review the word parts."] : [])),
       !isHomophoneReviewSkill(input.skill) && !isSchwaWorkbookSkill(input.skill) && !entry.family_key ? "Choose the teaching family for this meaning." : "",
