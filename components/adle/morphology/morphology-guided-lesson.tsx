@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { unstable_rethrow } from "next/navigation";
 import activityLayout from "./morphology-activity-layout.module.css";
 import type { GreekForgeProgress } from "@/lib/adle/morphology/greek-activity-progress";
 import { AnswerFeedback } from "@/components/adle/activities/shared/answer-feedback";
@@ -132,6 +133,8 @@ export function MorphologyGuidedLesson(props: {
   durableResumeState?: unknown;
   onDurableResumeStateChange?: (state: unknown) => void;
   onPreviewComplete?: (reflectionText: string) => void;
+  onBeforeFinish?: () => Promise<void>;
+  onFinishFailed?: () => void;
 }) {
   const onDurableResumeStateChange = props.onDurableResumeStateChange;
   const [state, setState] = useState<LessonState>(INITIAL);
@@ -410,7 +413,7 @@ export function MorphologyGuidedLesson(props: {
       contextRecap: reflectionModel.contextRecap,
       specialistRecaps,
     } satisfies LessonReflectionProps),
-    wrap: (activity) => <MorphologyReflectionAdapter state={state} childId={props.childId} assignmentId={props.assignmentId} items={props.items} onPreviewComplete={props.onPreviewComplete}>{activity as ReactElement<Record<string, unknown>>}</MorphologyReflectionAdapter>,
+    wrap: (activity) => <MorphologyReflectionAdapter state={state} childId={props.childId} assignmentId={props.assignmentId} items={props.items} onPreviewComplete={props.onPreviewComplete} onBeforeFinish={props.onBeforeFinish} onFinishFailed={props.onFinishFailed}>{activity as ReactElement<Record<string, unknown>>}</MorphologyReflectionAdapter>,
   });
   return (
     <div className="contents">
@@ -985,6 +988,8 @@ export function MorphologyReflectionAdapter(props: {
   assignmentId: string;
   items: AdleSessionItem[];
   onPreviewComplete?: (reflectionText: string) => void;
+  onBeforeFinish?: () => Promise<void>;
+  onFinishFailed?: () => void;
   children: ReactElement<Record<string, unknown>>;
 }) {
   const [finishing, setFinishing] = useState(false);
@@ -993,7 +998,18 @@ export function MorphologyReflectionAdapter(props: {
     <form
       id={"morphology-reflection-" + props.assignmentId}
       action={
-        props.onPreviewComplete ? undefined : completeAdleLessonPartAction
+        props.onPreviewComplete ? undefined : async (formData: FormData) => {
+          await props.onBeforeFinish?.();
+          try {
+            await completeAdleLessonPartAction(formData);
+          } catch (error) {
+            // Successful Next redirects must leave the writer stopped.
+            unstable_rethrow(error);
+            props.onFinishFailed?.();
+            setFinishing(false);
+            throw error;
+          }
+        }
       }
       onSubmit={(event) => {
         if (props.onPreviewComplete) {

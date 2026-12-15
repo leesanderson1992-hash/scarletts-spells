@@ -24,6 +24,7 @@ import {
   completeBaseWordFamilyLessonAction,
   recordGenericV3CheckpointAction,
 } from "@/app/learn/week/adle/actions";
+import { createSpecialistCheckpointAutosave } from "@/lib/adle/specialist-checkpoint-autosave";
 import { persistAdleSpecialistCheckpointR6Action } from "@/app/learn/week/adle/review-r6-actions";
 import type {
   CanonicalActivityNormalizationResult,
@@ -252,27 +253,32 @@ type AdleSessionRunnerProps = {
 
 function useR6SpecialistCheckpointWriter(props: AdleSessionRunnerProps) {
   const version = useRef(props.r6SpecialistCheckpoint?.stateVersion ?? 0);
-  const timer = useRef<number | null>(null);
-  const chain = useRef<Promise<void>>(Promise.resolve());
-  useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
-  return useCallback((adapterKey: string, checkpointSchemaVersion: string, state: unknown) => {
+  const writer = useMemo(() => createSpecialistCheckpointAutosave({
+    setTimer: callback => window.setTimeout(callback, 350),
+    clearTimer: timer => window.clearTimeout(timer as number),
+    onError: error => console.error("[adle-session] specialist checkpoint failed", props.assignmentId, error),
+  }), [props.assignmentId]);
+  useEffect(() => {
+    writer.resume();
+    return () => { void writer.stopAndDrain(); };
+  }, [writer]);
+  const save = useCallback((adapterKey: string, checkpointSchemaVersion: string, state: unknown) => {
     if (!props.r6SpecialistCheckpoint && props.snapshotFingerprint === "compatibility") return;
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      timer.current = null;
-      chain.current = chain.current.then(async () => {
-        const result = await persistAdleSpecialistCheckpointR6Action({
-          assignmentId: props.assignmentId,
-          adapterKey,
-          checkpointSchemaVersion,
-          lessonSnapshotFingerprint: props.snapshotFingerprint,
-          checkpointPayload: { state },
-          expectedStateVersion: version.current,
-        });
-        version.current = result.stateVersion;
-      }).catch((error) => console.error("[adle-session] specialist checkpoint failed", error));
-    }, 350);
-  }, [props.assignmentId, props.r6SpecialistCheckpoint, props.snapshotFingerprint]);
+    writer.schedule(async () => {
+      const result = await persistAdleSpecialistCheckpointR6Action({
+        assignmentId: props.assignmentId,
+        adapterKey,
+        checkpointSchemaVersion,
+        lessonSnapshotFingerprint: props.snapshotFingerprint,
+        checkpointPayload: { state },
+        expectedStateVersion: version.current,
+      });
+      version.current = result.stateVersion;
+    });
+      version.current = result.stateVersion;
+    });
+  }, [props.assignmentId, props.r6SpecialistCheckpoint, props.snapshotFingerprint, writer]);
+  return { save, beforeFinish: writer.stopAndDrain, finishFailed: writer.resume };
 }
 
 type NormalizedActivity = Extract<CanonicalActivityNormalizationResult, { status: "normalized" | "compatibility" }>;
@@ -919,11 +925,11 @@ export function AdleSessionRunner(props: AdleSessionRunnerProps) {
   const durableState = props.r6SpecialistCheckpoint?.checkpointPayload.state;
 
   if (runtime.adapterKey === "compound_word_v2" && props.assignmentId && partTwo.present && !partTwo.complete) {
-    return <CompoundWordGuidedLesson childId={props.childId} assignmentId={props.assignmentId} items={partTwo.items} resolvedLesson={runtime.resolvedLesson} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint("compound_word_v2", "closed_compound_resume_v1", state)} />;
+    return <CompoundWordGuidedLesson childId={props.childId} assignmentId={props.assignmentId} items={partTwo.items} resolvedLesson={runtime.resolvedLesson} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint.save("compound_word_v2", "closed_compound_resume_v1", state)} />;
   }
 
   if (runtime.adapterKey === "base_word_family_v1" && props.assignmentId) {
-    return <BaseWordFamilyPart childId={props.childId} assignmentId={props.assignmentId} payload={runtime.payload} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint("base_word_family_v1", "base_word_resume_v1", state)} />;
+    return <BaseWordFamilyPart childId={props.childId} assignmentId={props.assignmentId} payload={runtime.payload} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint.save("base_word_family_v1", "base_word_resume_v1", state)} />;
   }
 
   return (
@@ -941,7 +947,7 @@ export function AdleSessionRunner(props: AdleSessionRunnerProps) {
 
       {partTwo.present && (partOne.complete || !partOne.present) && !partTwo.complete ? (
         runtime.adapterKey === "greek_root_v1" ? <GreekRootNativeLesson key={props.assignmentId} assignmentId={props.assignmentId} /> : runtime.adapterKey === "latin_root_v1" ? <LatinRootPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "weak_vowel_v1" ? <WeakVowelPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "homophone_v2" ? <HomophonePart key={props.assignmentId} session={props} snapshot={runtime.payload} /> : runtime.adapterKey === "homophone_contextual_v1" ? <ContextualChoiceLesson key={props.assignmentId} assignmentId={props.assignmentId} childId={props.childId} snapshot={runtime.payload} snapshotFingerprint={props.snapshotFingerprint} checkpoint={props.r6SpecialistCheckpoint} /> : runtime.adapterKey === "ing_endings_v1" ? <IngPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "comparative_superlative_v1" ? <ComparativePart session={props} lesson={runtime.payload} /> : runtime.rendererKey === "morphology_guided" ? (
-          <MorphologyGuidedLesson childId={props.childId} assignmentId={props.assignmentId} items={partTwo.items} payload={runtime.payload} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint(runtime.adapterKey, "morphology_resume_v1", state)} />
+          <MorphologyGuidedLesson onBeforeFinish={saveR6Checkpoint.beforeFinish} onFinishFailed={saveR6Checkpoint.finishFailed} childId={props.childId} assignmentId={props.assignmentId} items={partTwo.items} payload={runtime.payload} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint.save(runtime.adapterKey, "morphology_resume_v1", state)} />
         ) : (
           <LessonPart childId={props.childId} assignmentId={props.assignmentId} snapshotFingerprint={props.snapshotFingerprint} durableGenericV3Enabled={props.durableGenericV3Enabled} durableGenericV3Checkpoints={props.durableGenericV3Checkpoints} items={partTwo.items} />
         )
