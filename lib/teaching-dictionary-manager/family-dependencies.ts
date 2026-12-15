@@ -1,3 +1,6 @@
+import {isComparativeReviewSkill} from "./lesson-candidate";
+import {stageComparativeWorkbookDraft} from "./comparative-drafts";
+import type {ComparativeWorkbookFacts} from "./comparative-workbook";
 import {isGreekRootReviewSkill} from "./greek-root-lesson-review";
 import {greekRootApprovedWorkbookFamily} from "./greek-root-lesson-bulk-review";
 import { loadLessonDeassignments } from "./lesson-deassignments";
@@ -23,7 +26,7 @@ type Db = ReturnType<typeof createServiceRoleClient>;
 export type FamilyDependency = { id: string; canonical_word_id: string; sense_id: string; micro_skill_key: string;
   component_part_id: string; base_form: string; base_kind: string; expected_meaning: string; expected_morphology_id: string;
   expected_reviewed_at: string; reviewed_by: string; updated_at: string; confirmed_family_key: string | null;
-  status: string; detail: string; family_resolved: boolean; context: { schwaFacts?: SchwaWorkbookFacts; prefixMeaning?: string; suffixFacts?: SuffixWorkbookFacts; compoundFacts?: CompoundWorkbookFacts } };
+  status: string; detail: string; family_resolved: boolean; context: { comparativeFacts?:ComparativeWorkbookFacts; schwaFacts?: SchwaWorkbookFacts; prefixMeaning?: string; suffixFacts?: SuffixWorkbookFacts; compoundFacts?: CompoundWorkbookFacts } };
 export const familyMeaningKey = (value: string) => value.normalize("NFC").trim().toLocaleLowerCase("en-GB").replace(/\s+/gu, " ").replace(/[.!]$/u, "");
 type Family = { family_key: string; base_lemma: string; base_kind: string; base_meaning: string; review_status: string; revision?: number; canonical_family_key?: string };
 export function matchingDependencyFamily(dependency: Pick<FamilyDependency, "confirmed_family_key" | "expected_meaning" | "base_form" | "base_kind">, families: Family[]) {
@@ -162,6 +165,8 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
         draftId = await stagePrefixWorkbookDraft(db, row.reviewed_by, bundle, skill, row.sense_id, row.context.prefixMeaning);
       else if (isSuffixWorkbookPilot(skill) && row.context.suffixFacts)
         await stageAbleIbleWord(db, row.reviewed_by, bundle, row.sense_id, row.context.suffixFacts, skill);
+      else if (isComparativeReviewSkill(skill) && row.context.comparativeFacts)
+        draftId = await stageComparativeWorkbookDraft(db,row.reviewed_by,bundle,skill,row.sense_id,row.context.comparativeFacts,row.context.suffixFacts);
       else if (isCompoundWorkbookSkill(skill) && row.context.compoundFacts)
         draftId = await stageCompoundWorkbookDraft(db, row.reviewed_by, bundle, skill, row.sense_id, row.context.compoundFacts, row.context.suffixFacts);
       if (draftId) {

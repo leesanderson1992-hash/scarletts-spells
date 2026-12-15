@@ -158,10 +158,20 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   if (isComparativeReviewSkill(input.skillKey)) {
     if (selectedSense?.partOfSpeech !== "adjective") return done("not_match");
     if (!selectedSense.dictationSentence) add("DICTATION", "Approve a dictation sentence for this adjective meaning.", "td-dictation");
+    const rule = degreeRuleForSkill(input.skillKey);
+    if (rule === "regular" && parts.length > 2) {
+      const ending = parts.at(-1);
+      if (ending?.kind !== "suffix" || !["er", "est"].includes(String(ending.sourceText))
+        || ending.surfaceText !== ending.sourceText) return done("not_match");
+      if (!input.familyLinks.some(link => link.sense_id === input.senseId
+        && link.relationship_kind === "regular_inflection" && parts.some(part => part.id === link.component_part_id)))
+        add("FAMILY_LINK", "Link this adjective form to its approved complete predecessor family.", "td-base-family");
+      evidence.push("Reviewed canonical parts retained; complete predecessor and lexical eligibility checked by the family publisher.");
+      return done(issues.length ? "needs_facts" : "ready");
+    }
     const [base, ending] = parts;
     if (base?.kind !== "base" || parts.length > 2) return done("not_match");
     const baseText = String(base.sourceText);
-    const rule = degreeRuleForSkill(input.skillKey);
     const stem = rule === "drop_e" ? baseText.slice(0, -1)
       : rule === "y_to_i" ? baseText.slice(0, -1) + "i"
         : rule === "double_final_consonant" ? baseText + baseText.slice(-1) : baseText;

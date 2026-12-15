@@ -8,7 +8,7 @@ import { loadSchwaWorkbookFacts } from "@/lib/teaching-dictionary-manager/schwa-
 import { isHomophoneReviewSkill } from "@/lib/teaching-dictionary-manager/homophone-review-contract";
 import { isCompoundWorkbookSkill, compoundWorkbookTitle } from "@/lib/teaching-dictionary-manager/compound-workbook";
 import { prefillCompoundWorkbook } from "@/lib/teaching-dictionary-manager/compound-review";
-import { prefillComparativeWorkbook } from "@/lib/teaching-dictionary-manager/comparative-review";
+import { prefillComparativeWorkbook, loadComparativeWorkbookFacts } from "@/lib/teaching-dictionary-manager/comparative-review";
 import { isComparativeReviewSkill } from "@/lib/teaching-dictionary-manager/lesson-candidate";
 import { loadSpecialistBulkReview } from "@/lib/teaching-dictionary-manager/specialist-bulk-review";
 import { loadLessonReviewRequests } from "@/lib/teaching-dictionary-manager/lesson-review-requests";
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
   if (scope === "blank" && isHomophoneReviewSkill(skill)) return downloadWorkbook(await buildReviewWorkbook({skill, title: "Homophones and confusable words", bundles: [], notes: new Map(), families: new Map()}), `teaching-dictionary-blank-${skill}.xlsx`);
   if (scope === "blank" && isCompoundWorkbookSkill(skill)) return downloadWorkbook(await buildReviewWorkbook({ skill, title: compoundWorkbookTitle(skill), bundles: [], notes: new Map(), families: new Map() }), `teaching-dictionary-blank-${skill}.xlsx`);
   if (scope === "blank" && isComparativeReviewSkill(skill)) {
-    return downloadWorkbook(await buildReviewWorkbook({skill, title: "Comparative and superlative", bundles: [], notes: new Map(), families: new Map()}),
+    return downloadWorkbook(await buildReviewWorkbook({skill, title: "Comparative and superlative", bundles: [], notes: new Map(), families: new Map(), affixChoices: await loadWorkbookAffixChoices(createServiceRoleClient())}),
       `teaching-dictionary-blank-${skill}.xlsx`);
   }
   if (scope === "blank" && prefixWorkbookEnabled(skill)) return blankPrefixWorkbook(skill);
@@ -143,7 +143,7 @@ export async function GET(request: Request) {
     const prepared = compound?.bundles ?? (isComparativeReviewSkill(skill) ? await prefillComparativeWorkbook(db, skill, reviewed) : reviewed);
     const facts = await prefillReviewWorkbookFacts(db, prepared, skill,
       new Map(current.map(word => [word.canonicalWordId, word.base])));
-    return downloadWorkbook(await buildReviewWorkbook({ skill, title, ...facts, notes, requestedSenses, schwaFacts: isSchwaWorkbookSkill(skill) ? await loadSchwaWorkbookFacts(db, skill, selected.map(row => row.id)) : undefined, compoundFacts: compound?.compoundFacts }),
+    return downloadWorkbook(await buildReviewWorkbook({ skill, title, ...facts, notes, requestedSenses, comparativeFacts: isComparativeReviewSkill(skill) ? await loadComparativeWorkbookFacts(db,skill,prepared) : undefined, affixChoices: isComparativeReviewSkill(skill) ? await loadWorkbookAffixChoices(db) : undefined, schwaFacts: isSchwaWorkbookSkill(skill) ? await loadSchwaWorkbookFacts(db, skill, selected.map(row => row.id)) : undefined, compoundFacts: compound?.compoundFacts }),
     `teaching-dictionary-review-${skill}-${batch}.xlsx`);
   }
   if (!isStagingIngSkill(skill)) return new Response("Workbook review is unavailable for this lesson.", { status: 404 });

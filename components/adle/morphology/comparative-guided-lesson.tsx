@@ -61,7 +61,7 @@ export function ComparativeGuidedLesson(props: ComparativeGuidedLessonProps) {
       onStageChange={stageId => change({ stageId })}
       activities={[
         { id: "sentence-build", type: "word_build", label: "Compare", binding: binding("sentence-build", "WORD_ASSEMBLY", "sentence_suffix", navigation => ({
-          sentence, baseWord: sentenceFamily.words[0].word, forms: sentenceFamily.words.slice(1), transformations: sentenceFamily.transformations, stepLabel: `Sentence ${progress.sentenceIndex + 1} of ${lesson.sentenceTasks.length}`,
+          sentence, baseWord: sentenceFamily.words[0].word, baseFacts: sentenceFamily.words[0].facts, forms: sentenceFamily.words.slice(1), transformations: sentenceFamily.transformations, stepLabel: `Sentence ${progress.sentenceIndex + 1} of ${lesson.sentenceTasks.length}`,
           muted, initialProgress: progress.sentenceProgress[sentence.id], onProgress: (value: ComparativeProgressV1["sentenceProgress"][string]) => change({ sentenceProgress: { ...current.current.sentenceProgress, [sentence.id]: value } }),
           onContinue: () => progress.sentenceIndex + 1 < lesson.sentenceTasks.length ? change({ sentenceIndex: progress.sentenceIndex + 1 }) : navigation.complete(),
         }), sentence.id) },

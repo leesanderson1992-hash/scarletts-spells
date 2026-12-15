@@ -37,7 +37,7 @@ export async function loadComparativeSelectionPool(input: {
   if (exact.some(a => !a)) return blocked("comparative_dependency_fingerprint_mismatch");
   const [familyAuthority, teachingAuthority, closureAuthority] = exact;
   const families: AdjectiveFamilyV1[] = familyAuthority.semantic_projection.families;
-  if (!Array.isArray(families) || families.length !== 6 || families.some(f => f.microSkillKey !== input.microSkillKey || adjectiveFamilyBlockers(f).length)) return blocked("comparative_family_review_incomplete");
+  if (!Array.isArray(families) || families.length < 2 || families.length > 200 || families.some(f => f.microSkillKey !== input.microSkillKey || adjectiveFamilyBlockers(f).length)) return blocked("comparative_family_review_incomplete");
   const closure = closureAuthority.semantic_projection;
   if (closure.capability !== "paired_degree_word_audio" || semanticJson(closure.words) !== semanticJson(families.flatMap(f => f.words)) || semanticJson(closure.pairedSentences) !== semanticJson(families.map(f => f.content.pairedSentence))) return blocked("comparative_audio_closure_incomplete");
   const wordRows: any[] = await read(input.client.from("canonical_teaching_dictionary_words").select("id,display_word,row_status,review_status,dialect_code").in("id", families.flatMap(f => f.words.map(w => w.canonicalWordId))));
@@ -45,7 +45,9 @@ export async function loadComparativeSelectionPool(input: {
   const dictionaryFamilies = input.environmentKey === "staging" || input.environmentKey === "production"
     ? await publishedDictionaryDegreeFamilies({client: input.client, skill: input.microSkillKey, families, environmentKey: input.environmentKey})
     : [];
-  const selectableFamilies = process.env.ADLE_COMPARATIVE_DICTIONARY_ONLY === "enabled"
+  const selectableFamilies = familyAuthority.semantic_projection.canonicalFactsRequired === true
+    ? dictionaryFamilies.filter(f=>f.provenance.contentVersion==="canonical_comparison_v2" && f.words.every(w=>w.facts))
+    : process.env.ADLE_COMPARATIVE_DICTIONARY_ONLY === "enabled"
     ? dictionaryFamilies
     : families.map(family => dictionaryFamilies.find(reviewed => reviewed.familyKey === family.familyKey) ?? family);
   if (!teachingAuthority.semantic_projection.sharedPage || !teachingAuthority.semantic_projection.rulePage ||

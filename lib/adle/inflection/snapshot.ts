@@ -16,7 +16,7 @@ export function comparativeActivityDeclarations(lesson: ComparativeLessonV1): Om
   add("teaching-pages", "INTRODUCTION", "teaching_page", "lesson_intro", { config: lesson.teaching }, lesson.words.map(w => w.canonicalWordId));
   for (const sentence of lesson.sentenceTasks) {
     const family = lesson.families.find(f => f.familyKey === sentence.familyKey)!;
-    add(`sentence:${sentence.id}`, "WORD_ASSEMBLY", "sentence_suffix", "guided_practice", { sentence, baseWord: family.words[0].word, forms: family.words.slice(1) }, family.words.slice(1).map(w => w.canonicalWordId));
+    add(`sentence:${sentence.id}`, "WORD_ASSEMBLY", "sentence_suffix", "guided_practice", { sentence, baseWord: family.words[0].word, ...(family.words[0].facts ? {baseFacts:family.words[0].facts} : {}), forms: family.words.slice(1) }, family.words.slice(1).map(w => w.canonicalWordId));
   }
   add("degree-sort", "MEANING_SORT", "meaning", "guided_practice", { items: lesson.words.filter(w => w.degree !== "base").map(w => ({ id: w.canonicalWordId, text: w.word, destination: w.degree })), bins: [{ id: "comparative", label: "Comparative" }, { id: "superlative", label: "Superlative" }] }, lesson.words.filter(w => w.degree !== "base").map(w => w.canonicalWordId));
   for (const task of lesson.cleaverTasks) add(`cleaver:${task.target.canonicalWordId}`, "CLEAVER", "transform_target", "guided_practice", { transformation: task.transformation, question: task.question }, [task.target.canonicalWordId]);

@@ -31,7 +31,7 @@ export interface ForwardTransformationProps {
 }
 interface RestoreDegreeProps {
   mode: "degree_to_base";
-  transformation: Pick<DegreeTransformation, "base" | "stem" | "ending" | "result" | "explanation"> | { base: string; stem: string; ending: "ing"; result: string; explanation: string };
+  transformation: Pick<DegreeTransformation, "base" | "stem" | "ending" | "result" | "explanation" | "baseFacts"> | { base: string; stem: string; ending: "ing"; result: string; explanation: string; baseFacts?: DegreeTransformation["baseFacts"] };
   onContinue: () => void;
 }
 export function SpellingTransformationReveal(props: SourceRevealProps | ForwardTransformationProps | RestoreDegreeProps) {
@@ -99,7 +99,7 @@ function RestoreDegree(props: RestoreDegreeProps) {
     <h2 className="text-2xl font-black text-white">Find the base inside {props.transformation.result}</h2>
     <AnimatedSpellingChange transformation={props.transformation} direction="restore" onComplete={() => setComplete(true)} />
     {complete ? <>
-      <div className="mx-auto max-w-xl rounded-2xl border border-emerald-300/40 bg-emerald-50 p-4 text-emerald-950"><h3 className="text-xl font-black">Yes — {props.transformation.base} is the base word.</h3><p className="mt-1 font-semibold">{props.transformation.explanation}</p></div>
+      <div className="mx-auto max-w-xl rounded-2xl border border-emerald-300/40 bg-emerald-50 p-4 text-emerald-950"><h3 className="text-xl font-black">Yes — {props.transformation.base} is the base word.</h3><p className="mt-1 font-semibold">{props.transformation.explanation}</p>{"baseFacts" in props.transformation && props.transformation.baseFacts && <><p>{props.transformation.baseFacts.meaning}</p><p>{props.transformation.baseFacts.parts.map(part=>`${part.sourceText}: ${part.gloss}`).join(" · ")}</p></>}</div>
       <button ref={continueButton} type="button" onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Answer the rule question</button>
     </> : null}
   </section>;

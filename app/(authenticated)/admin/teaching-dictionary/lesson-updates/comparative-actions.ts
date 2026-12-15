@@ -1,7 +1,7 @@
 "use server";
 
+import {publishCanonicalComparativeFamily} from "@/lib/teaching-dictionary-manager/comparative-publication";
 import { publishIndependentReviews } from "@/lib/teaching-dictionary-manager/independent-publication";
-import { randomUUID } from "node:crypto";
 import { finishDictionaryPublication } from "@/lib/teaching-dictionary-manager/publication-action-response";
 import { redirect } from "next/navigation";
 import { requireAdminUser } from "@/lib/admin/access";
@@ -9,12 +9,10 @@ import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { isComparativeReviewSkill } from "@/lib/teaching-dictionary-manager/lesson-candidate";
 import {
   loadComparativeReview,
-  verifyComparativePublication,
 } from "@/lib/teaching-dictionary-manager/comparative-review";
-import { saveBulkSkillApprovals } from "../bulk-assign/actions";
 
 export async function publishComparativeSets(form: FormData) {
-  await requireAdminUser();
+  const actor=await requireAdminUser();
   const skill = form.get("skill");
   if (!isComparativeReviewSkill(skill))
     redirect("/admin/teaching-dictionary/lesson-updates");
@@ -37,25 +35,7 @@ export async function publishComparativeSets(form: FormData) {
         throw new Error(
           row?.blockers[0] ?? "Choose a complete reviewed adjective set.",
         );
-      const result = await saveBulkSkillApprovals({
-        microSkillKey: skill,
-        applyWordIds: row.family.words.map((word) => word.canonicalWordId),
-        senseIds: row.senses,
-        excludeWordIds: [],
-        clearWordIds: [],
-        deassignWordIds: [],
-        requestId: randomUUID(),
-        sourceKind: "teaching_dictionary_import",
-        workbookReadback: true,
-        allowReassignment: false,
-      });
-      if (!result.ok)
-        throw new Error(
-          result.blocked[0]?.reason ??
-            result.error ??
-            "The adjective set could not publish.",
-        );
-      await verifyComparativePublication(db, skill, [key]);
+      await publishCanonicalComparativeFamily(db, actor.id, skill, row.family.words[0].word);
     });
     count = outcomes.published.length;
     message = outcomes.blocked

@@ -14,12 +14,12 @@ export interface ComparativeReleasePackageV1 {
 /** Pure packaging only. A reviewer must resolve identities and approve every family. */
 export function buildComparativeReleasePackage(families: readonly AdjectiveFamilyV1[], releaseKey: string, approvalRefs: readonly string[]): ComparativeReleasePackageV1 {
   if (!releaseKey.trim() || !approvalRefs.length || approvalRefs.some(ref => !ref.trim())) throw new Error("comparative_release_approval_missing");
-  if (families.length !== 24 || new Set(families.map(f => f.familyKey)).size !== 24
-    || families.some(f => adjectiveFamilyBlockers(f).length)) throw new Error("comparative_release_requires_24_reviewed_complete_families");
+  if (families.length < 8 || new Set(families.map(f => `${f.microSkillKey}:${f.familyKey}`)).size !== families.length
+    || families.some(f => adjectiveFamilyBlockers(f).length)) throw new Error("comparative_release_requires_reviewed_complete_families");
   const authorities: ComparativeReleasePackageV1["authorities"] = [];
   for (const skill of COMPARATIVE_MICRO_SKILLS) {
     const members = families.filter(f => f.microSkillKey === skill);
-    if (members.length !== 6 || new Set(members.flatMap(f => f.words.map(w => w.canonicalWordId))).size !== 18) throw new Error("comparative_release_pool_incomplete");
+    if (members.length < 2 || members.length > 200 || new Set(members.flatMap(f => f.words.map(w => w.canonicalWordId))).size !== members.length * 3) throw new Error("comparative_release_pool_incomplete");
     const sample = { families: [members[0], members[1]] as const, words: members.slice(0, 2).flatMap(f => f.words.map(w => ({ ...w, familyKey: f.familyKey, learningItemId: null }))) };
     const teaching = comparativeTeachingPages(sample);
     const projections = [

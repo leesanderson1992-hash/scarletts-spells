@@ -11,7 +11,14 @@ export async function publishedDictionaryDegreeFamilies(input: {
   families: AdjectiveFamilyV1[];
   environmentKey?: "local" | "staging" | "production";
 }) {
-  const { client, skill, families, environmentKey = "staging" } = input;
+  const { client, skill, environmentKey = "staging" } = input;
+  let families=input.families;
+  const frozen = families.filter(f=>f.provenance.contentVersion === "canonical_comparison_v2" && f.words.every(w=>w.facts));
+  const frozenIds=frozen.flatMap(f=>f.words.map(w=>w.canonicalWordId));
+  const vetoesFrozen=await loadCurrentPairDeassignments({client,environmentKey,pairs:frozenIds.map(canonicalWordId=>({canonicalWordId,microSkillKey:skill}))});
+  const liveFrozen=frozen.filter(f=>f.words.every(w=>!vetoesFrozen.has(canonicalPairKey(w.canonicalWordId,skill))));
+  families=families.filter(f=>!frozen.includes(f));
+  if(!families.length)return liveFrozen;
   const ids = [...new Set(families.flatMap(family => family.words.map(word => word.canonicalWordId)))];
   const [senses, analyses, links, vetoes, associations] = await Promise.all([
     loadCurrentLessonSenses(client, ids, [skill]),
@@ -26,7 +33,7 @@ export async function publishedDictionaryDegreeFamilies(input: {
   if (analyses.error || links.error) throw new Error("Could not load the published comparative dictionary families.");
   const published = new Set(associations.filter(row => row.microSkillKey === skill &&
     row.relationshipRole === "demonstrates" && row.rowStatus === "active").map(row => row.canonicalWordId));
-  return families.flatMap(family => {
+  return [...liveFrozen,...families.flatMap(family => {
     const [base] = family.words;
     let baseMeaning = "";
     let familyKey: string | null = null;
@@ -50,5 +57,5 @@ export async function publishedDictionaryDegreeFamilies(input: {
       if (word.degree === "base") baseMeaning = sense.meaning;
     }
     return [{ ...family, meaning: baseMeaning }];
-  });
+  })];
 }

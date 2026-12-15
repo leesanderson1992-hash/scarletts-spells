@@ -15,8 +15,16 @@ export interface DegreeWord {
   canonicalWordId: string;
   word: string;
   degree: AdjectiveDegree;
+  facts?: {
+    senseId: string; meaning: string; pronunciation: import("@/lib/teaching-dictionary-manager/senses").DictionaryPronunciation;
+    spokenDivisions: string; parts: import("@/lib/teaching-dictionary-manager/canonical-morphology").CanonicalPart[];
+    joins: unknown[]; transformations: unknown[]; wordSum: string;
+    dictationSentence: string; dictationTargetTokenIndex: number;
+  };
 }
 export interface DegreeTransformation {
+  baseFacts?: DegreeWord["facts"];
+  targetFacts?: DegreeWord["facts"];
   rule: DegreeRule;
   base: string;
   stem: string;
@@ -93,8 +101,8 @@ export interface ComparativeLessonV1 {
   families: readonly [AdjectiveFamilyV1, AdjectiveFamilyV1];
   words: readonly SelectedDegreeWord[];
   queuedTargets: readonly SelectedDegreeWord[];
-  /** A second published family supplies practice; only one word is queued. */
-  practiceFamilyPolicy?: "single_queued_target_reviewed_family_v1";
+  /** A second published family supplies practice for one queued adjective family. */
+  practiceFamilyPolicy?: "single_queued_target_reviewed_family_v1" | "one_queued_family_reviewed_practice_v1";
   deferredLearningItemIds: readonly string[];
   sentenceTasks: readonly (SentenceGap & { familyKey: string })[];
   cleaverTasks: readonly {

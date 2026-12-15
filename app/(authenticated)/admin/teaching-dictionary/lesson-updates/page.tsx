@@ -391,7 +391,7 @@ export default async function LessonUpdates({ searchParams }: {
           </ul> : <p>{row.active ? "Active" : "Ready to publish"}</p>}
           <div className="flex flex-wrap gap-3">{row.family.words.map(word =>
             <Link prefetch={false} className="text-sm underline" key={word.canonicalWordId}
-              href={`/admin/teaching-dictionary/${word.canonicalWordId}`}>Edit {word.word}</Link>)}</div>
+              href={word.canonicalWordId.startsWith("missing:") ? "/admin/teaching-dictionary/lesson-updates?skill="+selected : `/admin/teaching-dictionary/${word.canonicalWordId}`}>Edit {word.word}</Link>)}</div>
         </div>)}
         {comparative.families.some(row => !row.blockers.length && !row.active) && <PublicationForm skill={selected} action={publishComparativeSets}>
           <input type="hidden" name="skill" value={selected} />

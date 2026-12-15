@@ -10,6 +10,7 @@ import { AnimatedSpellingChange } from "./spelling-transformation-reveal";
 export interface SentenceSuffixBuilderProps {
   sentence: SentenceGap;
   baseWord: string;
+  baseFacts?: DegreeWord["facts"];
   forms: readonly [DegreeWord, DegreeWord];
   transformations?: readonly [DegreeTransformation, DegreeTransformation];
   initialProgress?: { rail: SnapRailProgress; placed: boolean };
@@ -42,7 +43,7 @@ export function SentenceSuffixBuilder(props: SentenceSuffixBuilderProps) {
       return;
     }
     setPlaced(true); setSelected(false); playInteractionSound("snap", props.muted);
-    setMessage(props.sentence.degree === "comparative" ? "Correct — -er compares two in this sentence. Notice ‘than’." : "Correct — -est compares a group in this sentence. Notice ‘the’.");
+    setMessage(props.sentence.degree === "comparative" ? "Correct — -er compares two in this sentence. Notice the comparative meaning." : "Correct — -est compares a group in this sentence. Notice the superlative meaning.");
     props.onProgress?.({ rail, placed: true });
   }
   function changeEnding() {
@@ -58,6 +59,7 @@ export function SentenceSuffixBuilder(props: SentenceSuffixBuilderProps) {
   return <section className="grid gap-5 text-center" data-sentence-suffix-state={placed ? "complete" : "building"}>
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
     <h2 className="text-2xl font-black text-white">Choose an ending, then place your word</h2>
+    {props.baseFacts && <div className="mx-auto grid gap-2 rounded-2xl bg-white/10 p-4"><p><strong>{props.baseWord}</strong> — {props.baseFacts.meaning}</p><p>{props.baseFacts.parts.map((part,i)=><span className={i%2?"text-amber-200":"text-cyan-200"} key={part.id}>{i?" + ":""}{part.sourceText}: {part.gloss}</span>)}</p></div>}
     {!placed && !transformation ? <SnapRail tiles={[{ id: "er", text: "er", role: "suffix" }, { id: "est", text: "est", role: "suffix" }]}
       fixedTiles={[{ id: "base", text: props.baseWord, role: "base" }]} fixedTilesPosition="before"
       expectedIds={[props.sentence.degree === "comparative" ? "er" : "est"]} checkMode="manual" showCheckControl={false}

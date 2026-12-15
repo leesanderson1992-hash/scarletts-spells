@@ -1,3 +1,6 @@
+import { canonicalFixtureFamily } from "../../scripts/helpers/comparative-canonical-fixture";
+import { selectDegreeFamilies } from "../../lib/adle/inflection/selection";
+import { compileComparativeLesson } from "../../lib/adle/inflection/lesson";
 import { expect, test } from "@playwright/test";
 import { COMPARATIVE_MICRO_SKILLS, type ComparativeLessonV1 } from "../../lib/adle/inflection/contracts";
 import { comparativePreviewFixture } from "../../lib/adle/inflection/preview-fixture";
@@ -258,11 +261,19 @@ test("paired dictation fails closed without browser audio", async ({ page }) => 
   await expect(page.getByRole("button",{name:"Check both words"})).toBeDisabled();
 });
 
-for (const skill of COMPARATIVE_MICRO_SKILLS) test(`complete ${skill}, reload and idempotent Finish`, async ({ page }, info) => {
+for (const entry of [...COMPARATIVE_MICRO_SKILLS.map(skill=>({skill, canonical:false})), {skill:COMPARATIVE_MICRO_SKILLS[0],canonical:true}]) test(`complete ${entry.skill}${entry.canonical ? " canonical multisyllable" : ""}, reload and idempotent Finish`, async ({ page }, info) => {
+  const skill=entry.skill;
+  if(entry.canonical){
+    const clever=canonicalFixtureFamily("clever"),loud=canonicalFixtureFamily("loud");
+    const selection=selectDegreeFamilies("fixture",skill,[clever,loud],clever.words.slice(1).map((w,i)=>({childId:"fixture",learningItemId:`fixture:${i}`,canonicalWordId:w.canonicalWordId,microSkillKey:skill,itemStatus:"pending",sourceKind:"verified_misspelling",sourceRef:"synthetic fixture",sourceAttemptText:null,reteachPriority:false,ejectedOn:null,intakeOn:"2026-12-15",rowStatus:"active"})));
+    if(!selection.ok)throw new Error(selection.blockers.join(" "));
+    const canonical=compileComparativeLesson(selection,"canonical-browser-fixture","dev_fixture");
+    await page.addInitScript(state=>{if(!localStorage.getItem("adle:comparative:preview:v1"))localStorage.setItem("adle:comparative:preview:v1",JSON.stringify(state));},{lesson:canonical,progress:initialComparativeProgress(canonical),finishWrites:0});
+  }
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors: string[] = []; page.on("pageerror", e => errors.push(e.message));
   await page.goto("/dev/adle/comparative-superlative");
-  await page.getByRole("combobox").first().selectOption(skill);
+  if (!entry.canonical) await page.getByRole("combobox").first().selectOption(skill);
   const lesson = await page.evaluate(() => JSON.parse(localStorage.getItem("adle:comparative:preview:v1")!).lesson) as ComparativeLessonV1;
   await page.getByRole("button", { name: "Next page", exact: true }).click();
   await page.getByRole("button", { name: "Next page", exact: true }).click();

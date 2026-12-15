@@ -1,3 +1,5 @@
+import {stageComparativeWorkbookDraft} from "./comparative-drafts";
+import type {ComparativeWorkbookFacts} from "./comparative-workbook";
 import { OUS_SKILL, parseOusMeaningActivity } from "./ous-meaning-activity";
 import { saveOusMeaningChoice } from "./ous-meaning-choices";
 import { supportingWorkbookAuthority, assertSupportingPartsPreserved } from "./supporting-workbook-authority";
@@ -209,6 +211,7 @@ export async function importReviewedMultiSenseAsActor(
   let familyTasks: WorkbookFamilyTask[] | undefined;
   let dictionaryDivisions = new Map<number, string>();
   let schwaFacts = new Map<number, SchwaWorkbookFacts>();
+  let comparativeFacts = new Map<number, ComparativeWorkbookFacts>();
   let compoundFacts = new Map<number, CompoundWorkbookFacts>();
   let prefixMeanings = new Map<number, string>();
   let prefixOrigins = new Map<number, string>();
@@ -255,6 +258,7 @@ export async function importReviewedMultiSenseAsActor(
         dictionaryDivisions: workbookDivisions,
         schwaFacts: workbookSchwaFacts,
         compoundFacts: workbookCompoundFacts,
+        comparativeFacts: workbookComparativeFacts,
         suffixFacts: workbookSuffixFacts,
         prefixMeanings: workbookPrefixMeanings,
         prefixOrigins: workbookPrefixOrigins,
@@ -304,6 +308,7 @@ export async function importReviewedMultiSenseAsActor(
       dictionaryDivisions = workbookDivisions;
       schwaFacts = workbookSchwaFacts;
       compoundFacts = workbookCompoundFacts;
+      comparativeFacts = workbookComparativeFacts;
       suffixFacts = workbookSuffixFacts;
       prefixMeanings = workbookPrefixMeanings;
       prefixOrigins = workbookPrefixOrigins;
@@ -418,9 +423,25 @@ export async function importReviewedMultiSenseAsActor(
       if (checkpoint?.data) {
         // Facts already committed, possibly before a lost response. Resume only
         // lesson preparation from CURRENT facts, never replay the older workbook.
-        const [current] = await loadReviewedMeaningBundles(db, [
+        let [current] = await loadReviewedMeaningBundles(db, [
           checkpoint.data.canonical_word_id,
         ]);
+        // A bounded retry reuses saved shared facts, but must still commit an
+        // explicit family choice made after those facts were checkpointed.
+        if (isComparativeReviewSkill(skill) && current) {
+          for (const choice of bundle.analyses.filter(a=>a.familyKey)) {
+            const saved=current.analyses.find(a=>a.senseId===choice.senseId);
+            if (!saved || semanticJson({parts:saved.parts,joins:saved.joins,transformations:saved.transformations}) !== semanticJson({parts:choice.parts,joins:choice.joins,transformations:choice.transformations}))
+              throw new Error("The saved word parts changed. Re-export before resolving its family.");
+            if (saved.familyKey === choice.familyKey && saved.relationshipKind === choice.relationshipKind) continue;
+            if (saved.familyKey && saved.familyKey !== choice.familyKey) throw new Error("A different family was saved. Review the current family choice.");
+            const morphology=await db.from("teaching_dictionary_current_sense_morphology").select("id").eq("canonical_word_id",current.wordId).eq("sense_id",choice.senseId).single();
+            if(morphology.error)throw new Error("Could not verify the saved word parts.");
+            const linked=await db.rpc("review_teaching_dictionary_sense_family_membership",{p_request_id:workbookCheckpointId(actor.id,fileHash!,`${skill}:family:${choice.senseId}`,choice.familyKey),p_word_id:current.wordId,p_sense_id:choice.senseId,p_sense_morphology_id:morphology.data.id,p_family_key:choice.familyKey,p_component_part_id:choice.componentPartId,p_relationship_kind:choice.relationshipKind,p_action:"approve",p_actor:actor.id,p_source_reference:"Resumed comparison workbook family choice"});
+            if(linked.error)throw new Error("Could not save the family choice. Retry the original workbook.");
+          }
+          [current]=await loadReviewedMeaningBundles(db,[current.wordId]);
+        }
         if (!current)
           throw new Error(
             "The saved Dictionary review is unavailable. Retry from Bulk review.",
@@ -676,6 +697,7 @@ export async function importReviewedMultiSenseAsActor(
                     prefixOriginExplanation: prefixOrigins.get(task.row),
                     suffixFacts: suffixFacts.get(task.row),
                     compoundFacts: compoundFacts.get(task.row),
+                    comparativeFacts: comparativeFacts.get(task.row),
                     schwaFacts: schwaFacts.get(task.row),
                   },
                 })),
@@ -935,8 +957,13 @@ export async function importReviewedMultiSenseAsActor(
             continue;
           }
           if (workbook && isComparativeReviewSkill(skillKey)) {
-            lesson.release =
-              "Saved Dictionary facts. Publish the complete adjective set from Preview.";
+            try {
+              const [current] = await loadReviewedMeaningBundles(db, [wordId]);
+              if (!current) throw new Error("The reviewed Dictionary meaning is unavailable.");
+              lesson.draftId = await stageComparativeWorkbookDraft(db, actor.id, current, skillKey, analysis.senseId,
+                comparativeFacts.get(rows[index]) ?? {comparison_base:"",comparison_base_sense:"",comparison_eligibility:"",comparison_paired_sentence:""}, suffixFacts.get(rows[index]));
+              lesson.release = "Saved Dictionary facts and comparison choices. Publish the complete adjective family from Preview.";
+            } catch(error) { report(error instanceof Error ? error.message : "Could not save the comparison choices."); }
             continue;
           }
           if (

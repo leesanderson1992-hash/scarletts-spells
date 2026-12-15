@@ -15,7 +15,7 @@ import type { DegreeQuestion, DegreeTransformation } from "@/lib/adle/inflection
 const STRIKE_MS = 220;
 
 export interface TransformTargetProps {
-  transformation: Pick<DegreeTransformation, "base" | "stem" | "ending" | "result" | "explanation"> | { base: string; stem: string; ending: "ing"; result: string; explanation: string };
+  transformation: Pick<DegreeTransformation, "base" | "stem" | "ending" | "result" | "explanation" | "baseFacts"> | { base: string; stem: string; ending: "ing"; result: string; explanation: string; baseFacts?: DegreeTransformation["baseFacts"] };
   question: DegreeQuestion;
   stepLabel: string;
   muted?: boolean;

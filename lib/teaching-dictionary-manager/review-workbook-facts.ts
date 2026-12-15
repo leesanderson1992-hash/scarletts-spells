@@ -1,3 +1,4 @@
+import {isComparativeReviewSkill} from "./lesson-candidate";
 import "server-only";
 import { DIA_PREFIX_SKILL } from "./dia-prefix";
 import { ingReviewEnvironment } from "./ing-staging-scope";
@@ -183,7 +184,7 @@ export async function prefillReviewWorkbookFacts(db: Db, bundles: MultiSenseCsvB
       { meaning: row.meaning_bin_key, origin: row.origin_explanation });
   }
   const suffixFacts = new Map<string, SuffixWorkbookFacts>();
-  if (isCompoundWorkbookSkill(skill) || isPrefixWorkbookSkill(skill) || isSuffixReviewSkill(skill)) for (let offset = 0; offset < bundles.length; offset += 75) {
+  if (isComparativeReviewSkill(skill) || isCompoundWorkbookSkill(skill) || isPrefixWorkbookSkill(skill) || isSuffixReviewSkill(skill)) for (let offset = 0; offset < bundles.length; offset += 75) {
     const batch = bundles.slice(offset, offset + 75);
     const [result, words] = await Promise.all([
       db.from("canonical_teaching_dictionary_word_metadata")
@@ -204,7 +205,7 @@ export async function prefillReviewWorkbookFacts(db: Db, bundles: MultiSenseCsvB
       dictionaryDivisions.set(row.canonical_word_id, normaliseWrittenSyllableBreakdown(row.written_syllable_breakdown ?? "", word.displayWord));
     }
   }
-  return { bundles: hydrated, families, wordPartPrefills, rootFamilyOptions, storedWordSums, prefixLessonChoices, ...(isCompoundWorkbookSkill(skill) || isPrefixWorkbookSkill(skill) || isSuffixReviewSkill(skill) ? { dictionaryDivisions, suffixFacts } : {}) };
+  return { bundles: hydrated, families, wordPartPrefills, rootFamilyOptions, storedWordSums, prefixLessonChoices, ...(isComparativeReviewSkill(skill) || isCompoundWorkbookSkill(skill) || isPrefixWorkbookSkill(skill) || isSuffixReviewSkill(skill) ? { dictionaryDivisions, suffixFacts } : {}) };
 }
 
 function prefixPartSuggestions(raw: unknown, word: string, skill: PrefixWorkbookSkill): CanonicalPart[] | null {

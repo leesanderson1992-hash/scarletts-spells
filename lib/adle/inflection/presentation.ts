@@ -14,7 +14,7 @@ export function comparativeTeachingPages(lesson: Pick<ComparativeLessonV1, "fami
         examples: lesson.families.map(f => ({ text: f.words.map(w => w.word).join(" → "), explanation: f.meaning })) },
     ],
     meetWords: { title: "Today’s six words", introduction: "Two families. A base, a comparative and a superlative in each.",
-      words: lesson.words.map(w => ({ id: w.canonicalWordId, word: w.word, label: `${w.degree} · ${lesson.families.find(f => f.familyKey === w.familyKey)!.words[0].word} family`, detail: lesson.families.find(f => f.familyKey === w.familyKey)!.meaning })) },
+      words: lesson.words.map(w => ({ id: w.canonicalWordId, word: w.word, label: `${w.degree} · ${lesson.families.find(f => f.familyKey === w.familyKey)!.words[0].word} family`, detail: w.facts ? `${w.facts.meaning}\n${w.facts.parts.map(part => `${part.sourceText}: ${part.gloss}`).join(" · ")}` : lesson.families.find(f => f.familyKey === w.familyKey)!.meaning })) },
   };
 }
 

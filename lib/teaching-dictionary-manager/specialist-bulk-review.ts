@@ -142,6 +142,7 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
     }
     const review = await loadComparativeReview(db, skill as ComparativeMicroSkill);
     for (const row of review.families) {
+      for (const word of row.family.words) if (!word.canonicalWordId.startsWith("missing:")) words.set(word.canonicalWordId,word.word);
       if (row.active && !row.blockers.length) continue;
       for (const word of row.family.words) comparativeNotes.set(word.canonicalWordId,
         row.blockers.length ? row.blockers.join(" ") : "Publish the complete reviewed adjective set.");

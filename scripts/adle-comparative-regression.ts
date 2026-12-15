@@ -42,7 +42,11 @@ for (const skill of COMPARATIVE_MICRO_SKILLS) {
   check(!validateComparativeLesson(unmarked), "one-target snapshots require the explicit practice policy");
   check(!selectDegreeFamilies("child", skill, [pool[0]], [item(pool[0], 1, 0)]).ok,
     "fallback cannot invent a second reviewed family");
-  check(!selectDegreeFamilies("child", skill, pool, [item(pool[0], 1, 0), item(pool[0], 2, 1)]).ok, "same family cannot activate");
+  const same = selectDegreeFamilies("child", skill, pool, [item(pool[0], 1, 0), item(pool[0], 2, 1)]);
+  assert.ok(same.ok);
+  const sameLesson = compileComparativeLesson(same, "test:both-forms");
+  check(validateComparativeLesson(sameLesson) && sameLesson.queuedTargets.length === 2, "both pending forms teach with a second practice family");
+  check(sameLesson.words.filter(w => w.learningItemId !== null).length === 2, "practice does not invent queued words");
   for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) for (const count of [2, 3, 4] as const) {
     const queue = [item(pool[a], 1, 0), ...(count >= 3 ? [item(pool[a], 2, 1)] : []), item(pool[b], 1, 2), ...(count === 4 ? [item(pool[b], 2, 3)] : []), item(pool[(b+1)%6 === a ? (b+2)%6 : (b+1)%6], 1, 4)];
     const s = selectDegreeFamilies("child", skill, pool, queue);

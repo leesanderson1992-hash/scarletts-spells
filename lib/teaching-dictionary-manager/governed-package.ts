@@ -182,13 +182,20 @@ export function buildGovernedPackage(input: {
           audioText: entry.audioText,
         }));
     } else if (input.routeId === "comparative_superlative_word_lab") {
-      const family = source.families.find(
+      let family = source.families.find(
         (entry: any) =>
           entry.familyKey === facts.familyKey ||
           entry.words.some(
             (word: any) => word.canonicalWordId === candidate.canonicalWordId,
           ),
       );
+      if (!family && facts.groupFamily && typeof facts.groupFamily === "object") {
+        const proposed = structuredClone(facts.groupFamily) as AdjectiveFamilyV1;
+        if (proposed.microSkillKey === candidate.route.microSkillKey && !adjectiveFamilyBlockers(proposed).length
+          && proposed.words.some(word => word.canonicalWordId === candidate.canonicalWordId)) {
+          source.families.push(proposed); family = proposed;
+        }
+      }
       if (!family) {
         blockers.push("This word needs a reviewed three-word adjective family");
         continue;
@@ -197,6 +204,7 @@ export function buildGovernedPackage(input: {
         family.content.pairedSentenceVariants = facts.pairedSentenceVariants;
       if (facts.groupFamily && typeof facts.groupFamily === "object")
         Object.assign(family, facts.groupFamily);
+      if (source.families.filter((f: AdjectiveFamilyV1)=>f.provenance.contentVersion==="canonical_comparison_v2").length>=2) source.canonicalFactsRequired=true;
       const errors = adjectiveFamilyBlockers(family as AdjectiveFamilyV1);
       if (errors.length)
         blockers.push(

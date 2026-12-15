@@ -1,7 +1,7 @@
 import { selectableLearningItems, type LearningItemFact } from "../learning-items";
 import { adjectiveFamilyBlockers, type AdjectiveFamilyV1, type ComparativeMicroSkill, type SelectedDegreeWord } from "./contracts";
 
-export type DegreeFamilySelection = { ok: true; families: readonly [AdjectiveFamilyV1, AdjectiveFamilyV1]; words: SelectedDegreeWord[]; queuedTargets: SelectedDegreeWord[]; deferredLearningItemIds: string[]; practiceFamilyPolicy?: "single_queued_target_reviewed_family_v1" }
+export type DegreeFamilySelection = { ok: true; families: readonly [AdjectiveFamilyV1, AdjectiveFamilyV1]; words: SelectedDegreeWord[]; queuedTargets: SelectedDegreeWord[]; deferredLearningItemIds: string[]; practiceFamilyPolicy?: "single_queued_target_reviewed_family_v1" | "one_queued_family_reviewed_practice_v1" }
   | { ok: false; blockers: string[] };
 /** Exactly two families; all real queued forms inside them retain their own identity. */
 export function selectDegreeFamilies(childId: string, skill: ComparativeMicroSkill, families: readonly AdjectiveFamilyV1[], items: readonly LearningItemFact[], fixture = false): DegreeFamilySelection {
@@ -17,15 +17,15 @@ export function selectDegreeFamilies(childId: string, skill: ComparativeMicroSki
     if (family && !selected.some(f => f.familyKey === family.familyKey)) selected.push(family);
     if (selected.length === 2) break;
   }
-  let practiceFamilyPolicy: "single_queued_target_reviewed_family_v1" | undefined;
-  if (queue.length === 1 && selected.length === 1) {
+  let practiceFamilyPolicy: "single_queued_target_reviewed_family_v1" | "one_queued_family_reviewed_practice_v1" | undefined;
+  if (queue.length >= 1 && queue.length <= 2 && selected.length === 1) {
     const targetIds = new Set(selected[0].words.map(word => word.canonicalWordId));
     const practice = [...eligible].sort((a, b) => a.familyKey.localeCompare(b.familyKey))
       .find(family => family.familyKey !== selected[0].familyKey
         && family.words.every(word => !targetIds.has(word.canonicalWordId)));
     if (practice) {
       selected.push(practice);
-      practiceFamilyPolicy = "single_queued_target_reviewed_family_v1";
+      practiceFamilyPolicy = queue.length === 1 ? "single_queued_target_reviewed_family_v1" : "one_queued_family_reviewed_practice_v1";
     }
   }
   if (selected.length !== 2) return { ok: false, blockers: ["two_distinct_reviewed_families_required"] };

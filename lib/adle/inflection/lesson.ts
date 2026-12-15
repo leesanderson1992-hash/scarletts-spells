@@ -45,18 +45,19 @@ export function validateComparativeLesson(value: unknown, allowFixture = false):
   const p = value as ComparativeLessonV1;
   try {
     const singleTargetPractice = p.practiceFamilyPolicy === "single_queued_target_reviewed_family_v1";
-    if (p.practiceFamilyPolicy !== undefined && (!singleTargetPractice || p.taskSequenceVersion !== 2)) return false;
+    const oneFamilyPractice = singleTargetPractice || p.practiceFamilyPolicy === "one_queued_family_reviewed_practice_v1";
+    if (p.practiceFamilyPolicy !== undefined && (!oneFamilyPractice || p.taskSequenceVersion !== 2)) return false;
     if (p.schemaVersion !== 1 || p.routeKey !== COMPARATIVE_ROUTE_KEY || !p.assignmentKey
       || (p.authority !== "reviewed_content" && !(allowFixture && p.authority === "dev_fixture"))
       || !Array.isArray(p.families) || p.families.length !== 2
       || p.families.some(f => adjectiveFamilyBlockers(f, p.authority === "dev_fixture").length > 0 || f.microSkillKey !== p.microSkillKey)
       || p.families[0].familyKey === p.families[1].familyKey
       || !Array.isArray(p.words) || p.words.length !== 6 || new Set(p.words.map(w => w.canonicalWordId)).size !== 6
-      || !Array.isArray(p.queuedTargets) || p.queuedTargets.length < (singleTargetPractice ? 1 : 2) || p.queuedTargets.length > (singleTargetPractice ? 1 : 4)
+      || !Array.isArray(p.queuedTargets) || p.queuedTargets.length < (oneFamilyPractice ? 1 : 2) || p.queuedTargets.length > (singleTargetPractice ? 1 : oneFamilyPractice ? 2 : 4)
       || p.queuedTargets.some(w => !w.learningItemId || w.degree === "base" || !p.words.some(x => semanticJson(x) === semanticJson(w)))
       || new Set(p.queuedTargets.map(w => w.canonicalWordId)).size !== p.queuedTargets.length
       || new Set(p.queuedTargets.map(w => w.learningItemId)).size !== p.queuedTargets.length
-      || new Set(p.queuedTargets.map(w => w.familyKey)).size !== (singleTargetPractice ? 1 : 2)
+      || new Set(p.queuedTargets.map(w => w.familyKey)).size !== (oneFamilyPractice ? 1 : 2)
       || !Array.isArray(p.deferredLearningItemIds) || p.deferredLearningItemIds.some(id => typeof id !== "string" || !id)
       || p.words.some(w => w.learningItemId !== null && !p.queuedTargets.some(t => t.canonicalWordId === w.canonicalWordId))) return false;
     const expectedWords = p.families.flatMap(f => f.words.map(w => ({ ...w, familyKey: f.familyKey, learningItemId: p.queuedTargets.find(t => t.canonicalWordId === w.canonicalWordId)?.learningItemId ?? null })));
@@ -69,7 +70,7 @@ export function validateComparativeLesson(value: unknown, allowFixture = false):
         || typeof card.label !== "string" || !card.label.includes(p.words[index].degree))
       || typeof p.reflectionPrompt !== "string" || !p.reflectionPrompt.trim()) return false;
     if (p.taskSequenceVersion !== undefined && p.taskSequenceVersion !== 2) return false;
-    const expected = compileComparativeLesson({ ok: true, families: p.families, words: p.words, queuedTargets: p.queuedTargets, deferredLearningItemIds: p.deferredLearningItemIds, ...(singleTargetPractice ? { practiceFamilyPolicy: p.practiceFamilyPolicy } : {}) }, p.assignmentKey, p.authority, p.taskSequenceVersion ?? 1);
+    const expected = compileComparativeLesson({ ok: true, families: p.families, words: p.words, queuedTargets: p.queuedTargets, deferredLearningItemIds: p.deferredLearningItemIds, ...(oneFamilyPractice ? { practiceFamilyPolicy: p.practiceFamilyPolicy } : {}) }, p.assignmentKey, p.authority, p.taskSequenceVersion ?? 1);
     // Authored teaching is frozen; later copy edits must not rewrite saved assignments.
     return semanticJson({ ...expected, teaching: p.teaching, reflectionPrompt: p.reflectionPrompt }) === semanticJson(p);
   } catch { return false; }
