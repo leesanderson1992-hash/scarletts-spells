@@ -5,6 +5,7 @@ import type { DegreeTransformation, DegreeWord, SentenceGap } from "@/lib/adle/i
 import { SnapRail, type SnapRailProgress } from "./snap-rail";
 import { DraggableTile } from "./draggable-tile";
 import { playInteractionSound } from "./sound";
+import { CanonicalWordFacts } from "./canonical-word-facts";
 import { AnimatedSpellingChange } from "./spelling-transformation-reveal";
 
 export interface SentenceSuffixBuilderProps {
@@ -59,7 +60,7 @@ export function SentenceSuffixBuilder(props: SentenceSuffixBuilderProps) {
   return <section className="grid gap-5 text-center" data-sentence-suffix-state={placed ? "complete" : "building"}>
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
     <h2 className="text-2xl font-black text-white">Choose an ending, then place your word</h2>
-    {props.baseFacts && <div className="mx-auto grid gap-2 rounded-2xl bg-white/10 p-4"><p><strong>{props.baseWord}</strong> — {props.baseFacts.meaning}</p><p>{props.baseFacts.parts.map((part,i)=><span className={i%2?"text-amber-200":"text-cyan-200"} key={part.id}>{i?" + ":""}{part.sourceText}: {part.gloss}</span>)}</p></div>}
+    {props.baseFacts && <CanonicalWordFacts word={props.baseWord} facts={props.baseFacts} />}
     {!placed && !transformation ? <SnapRail tiles={[{ id: "er", text: "er", role: "suffix" }, { id: "est", text: "est", role: "suffix" }]}
       fixedTiles={[{ id: "base", text: props.baseWord, role: "base" }]} fixedTilesPosition="before"
       expectedIds={[props.sentence.degree === "comparative" ? "er" : "est"]} checkMode="manual" showCheckControl={false}

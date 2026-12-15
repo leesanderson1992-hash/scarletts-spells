@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { CanonicalWordFacts } from "./canonical-word-facts";
 import { useReducedMotion } from "./motion";
 import { playInteractionSound } from "./sound";
 import type { DegreeTransformation } from "@/lib/adle/inflection/contracts";
@@ -99,7 +100,7 @@ function RestoreDegree(props: RestoreDegreeProps) {
     <h2 className="text-2xl font-black text-white">Find the base inside {props.transformation.result}</h2>
     <AnimatedSpellingChange transformation={props.transformation} direction="restore" onComplete={() => setComplete(true)} />
     {complete ? <>
-      <div className="mx-auto max-w-xl rounded-2xl border border-emerald-300/40 bg-emerald-50 p-4 text-emerald-950"><h3 className="text-xl font-black">Yes — {props.transformation.base} is the base word.</h3><p className="mt-1 font-semibold">{props.transformation.explanation}</p>{"baseFacts" in props.transformation && props.transformation.baseFacts && <><p>{props.transformation.baseFacts.meaning}</p><p>{props.transformation.baseFacts.parts.map(part=>`${part.sourceText}: ${part.gloss}`).join(" · ")}</p></>}</div>
+      <div className="mx-auto max-w-xl rounded-2xl border border-emerald-300/40 bg-emerald-50 p-4 text-emerald-950"><h3 className="text-xl font-black">Yes — {props.transformation.base} is the base word.</h3><p className="mt-1 font-semibold">{props.transformation.explanation}</p>{"baseFacts" in props.transformation && props.transformation.baseFacts && <CanonicalWordFacts word={props.transformation.base} facts={props.transformation.baseFacts} />}</div>
       <button ref={continueButton} type="button" onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Answer the rule question</button>
     </> : null}
   </section>;

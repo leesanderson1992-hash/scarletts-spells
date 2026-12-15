@@ -106,7 +106,7 @@
 :root[data-theme="dark"] .word-lab-workspace .bg-cyan-300, :root[data-theme="dark"] .word-lab-workspace .bg-amber-200, :root[data-theme="dark"] .word-lab-workspace .bg-emerald-200 { background-color: #67e8f9 !important; color: #10212a !important; }
 :root[data-theme="dark"] .word-lab-workspace .bg-cyan-100, :root[data-theme="dark"] .word-lab-workspace .bg-amber-100, :root[data-theme="dark"] .word-lab-workspace .bg-emerald-100 { background-color: #4b2e54 !important; color: #fff2f9 !important; }
 :root[data-theme="light"] .word-lab-workspace :is(.text-white, .text-cyan-50, .text-cyan-100, .text-cyan-200, .text-emerald-200) { color: var(--adie-ink) !important; }
-:root[data-theme="light"] .word-lab-workspace :is(.bg-slate-950\/40, .bg-slate-950\/45, .bg-slate-950\/50, .bg-slate-950\/60, .bg-slate-950\/75, .bg-white\/5, .bg-white\/10) { background-color: var(--adie-surface) !important; }
+:root[data-theme="light"] .word-lab-workspace :is(.bg-slate-950\/30, .bg-slate-950\/35, .bg-slate-950\/40, .bg-slate-950\/45, .bg-slate-950\/50, .bg-slate-950\/60, .bg-slate-950\/75, .bg-white\/5, .bg-white\/10) { background-color: var(--adie-surface) !important; }
 :root[data-theme="light"] .word-lab-workspace .border-cyan-300\/30 { border-color: var(--adie-line) !important; }
 @media (max-width: 640px) { .adie-guide { align-items: stretch; } .adie-guide-portrait img { width: 100px; } .word-lab-workspace { min-height: 480px; } }
 @media (prefers-reduced-motion: reduce) { .adie-guide *, .word-lab-scene * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
@@ -1044,3 +1044,10 @@
 .lesson-with-footer .word-lab-task > :has([data-lesson-reflection]),
 .lesson-with-footer .word-lab-task [data-lesson-reflection] { flex:none; height:auto; margin-block:0; }
 .lesson-with-footer .word-lab-task .lesson-reflection-content { flex:none; overflow:visible; }
+
+/* Canonical fact cards share the central lesson palette. */
+.word-lab-workspace .canonical-word-facts { background:var(--adie-surface); color:var(--adie-ink); border:1px solid var(--adie-line); }
+/* Keep paired gaps inline in the central lesson footer layout. */
+.lesson-with-footer [data-paired-dictation-state] input { width:9rem; max-width:100%; }
+
+.word-lab-workspace .meet-word-card { border-color:var(--adie-line); box-shadow:var(--adie-glow); }

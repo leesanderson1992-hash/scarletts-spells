@@ -106,6 +106,7 @@ export interface TeachingPagesConfig {
     title?: string;
     introduction?: string;
     homophoneStyle?: boolean;
+    centered?: boolean;
     presentation?: "combined" | "one_word_per_page";
     words: readonly MeetWordConfig[];
   };
@@ -474,7 +475,7 @@ export function MeetWords(props: { config: TeachingPagesConfig["meetWords"]; pag
       </article>
     </section>;
   }
-  const card = (word: MeetWordConfig) => <li key={word.id} className={`rounded-2xl border border-white/25 bg-white p-4 text-left text-slate-950 shadow-[0_10px_0_rgba(8,47,73,.2)] ${singleWord ? "mx-auto flex w-full max-w-2xl items-center gap-4 sm:gap-7 sm:p-6" : ""}`}>
+  const card = (word: MeetWordConfig) => <li key={word.id} className={`meet-word-card rounded-2xl border border-white/25 bg-white p-4 text-slate-950 ${props.config.centered ? "text-center" : "text-left"} ${singleWord ? "mx-auto flex w-full max-w-2xl items-center gap-4 sm:gap-7 sm:p-6" : ""}`}>
     {word.imageSrc ? <Image src={word.imageSrc} alt={word.imageAlt ?? ""} width={320} height={220} className={singleWord ? "h-28 w-28 shrink-0 rounded-xl object-contain sm:h-40 sm:w-44" : "mx-auto mb-2 h-36 w-full rounded-xl object-contain"} /> : null}
     <div className={singleWord ? "min-w-0 flex-1" : ""}>
       {word.label ? <p className="text-xs font-black uppercase tracking-[.14em] text-cyan-700">{word.label}</p> : null}

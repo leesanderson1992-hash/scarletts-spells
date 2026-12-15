@@ -7,6 +7,7 @@ import { BinSort } from "@/components/adle/activities/shared/bin-sort";
 import { validateComparativeLesson } from "@/lib/adle/inflection/lesson";
 import { comparativeProgressValid, initialComparativeProgress, type ComparativeProgressV1 } from "@/lib/adle/inflection/resume";
 import type { ComparativeLessonV1 } from "@/lib/adle/inflection/contracts";
+import { comparativeDisplayTeaching } from "@/lib/adle/inflection/presentation";
 import { comparativeReflectionModel } from "@/lib/adle/inflection/reflection";
 
 export interface ComparativeGuidedLessonProps {
@@ -56,7 +57,7 @@ export function ComparativeGuidedLesson(props: ComparativeGuidedLessonProps) {
     finally { setPending(false); }
   }
   return <>
-    <FirstImpressionLesson teaching={lesson.teaching} initialStageId={progress.stageId}
+    <FirstImpressionLesson persistentNavigation sceneClassName="comparative-lesson" teaching={comparativeDisplayTeaching(lesson)} initialStageId={progress.stageId}
       initialTeachingPageIndex={progress.teachingPageIndex} onTeachingPageChange={index => change({ teachingPageIndex: index })}
       onStageChange={stageId => change({ stageId })}
       activities={[

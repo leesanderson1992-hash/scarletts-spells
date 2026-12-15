@@ -14,7 +14,7 @@ export function comparativeTeachingPages(lesson: Pick<ComparativeLessonV1, "fami
         examples: lesson.families.map(f => ({ text: f.words.map(w => w.word).join(" → "), explanation: f.meaning })) },
     ],
     meetWords: { title: "Today’s six words", introduction: "Two families. A base, a comparative and a superlative in each.",
-      words: lesson.words.map(w => ({ id: w.canonicalWordId, word: w.word, label: `${w.degree} · ${lesson.families.find(f => f.familyKey === w.familyKey)!.words[0].word} family`, detail: w.facts ? `${w.facts.meaning}\n${w.facts.parts.map(part => `${part.sourceText}: ${part.gloss}`).join(" · ")}` : lesson.families.find(f => f.familyKey === w.familyKey)!.meaning })) },
+      words: lesson.words.map(w => ({ id: w.canonicalWordId, word: w.word, label: `${w.degree} · ${lesson.families.find(f => f.familyKey === w.familyKey)!.words[0].word} family`, detail: w.facts?.meaning ?? lesson.families.find(f => f.familyKey === w.familyKey)!.meaning, wordParts: w.facts && w.facts.parts.length > 1 ? w.facts.parts.map(part => part.surfaceText) : undefined })) },
   };
 }
 
@@ -27,4 +27,19 @@ export function isComparativeLessonPresentation(
       routeResolution.runtime.adapterKey === "comparative_superlative_v1") return true;
   const persisted = parsePersistedLessonRouteMetadata(lessonRouteMetadata);
   return persisted.ok && persisted.metadata.route.routeId === COMPARATIVE_ROUTE_ID;
+}
+
+/** Render shared reading cards from frozen facts without rewriting issued snapshots. */
+export function comparativeDisplayTeaching(lesson: ComparativeLessonV1): TeachingPagesConfig {
+  return { ...lesson.teaching,
+    pages: lesson.teaching.pages.map(page => ({ ...page, centered: true })),
+    meetWords: { ...lesson.teaching.meetWords, centered: true,
+      words: lesson.teaching.meetWords.words.map(card => {
+        const facts = lesson.words.find(word => word.canonicalWordId === card.id)?.facts;
+        return facts ? { ...card, detail: facts.meaning,
+          wordParts: facts.parts.length > 1 ? facts.parts.map(part => part.surfaceText) : undefined,
+          wordPartMeanings: undefined } : card;
+      }),
+    },
+  };
 }
