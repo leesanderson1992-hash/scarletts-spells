@@ -109,6 +109,14 @@ const reversedContexts = fs.existsSync(reversedContextPath)
       }
     ).contexts
   : [];
+const pairedApprovalPath = `${directory}/owner-approved-paired-contexts.json`;
+const approvedPairedContexts = fs.existsSync(pairedApprovalPath)
+  ? (
+      JSON.parse(fs.readFileSync(pairedApprovalPath, "utf8")) as {
+        contexts: { base: string; erFirst: string; estFirst: string }[];
+      }
+    ).contexts
+  : [];
 const skill = "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR";
 const bundles: MultiSenseCsvBundle[] = [],
   notes = new Map<string, string>(),
@@ -410,6 +418,9 @@ for (const row of rows) {
     `${row.id ? "Existing Dictionary entry: approved values retained; review missing modern facts and lesson decisions." : "NEW ENTRY PROPOSAL: spelling approved for this roster; meaning, pronunciation and all facts require review."} ${!row.sense_set ? "Older facts and proposed missing fields are prefilled for review. " : ""}No approval is granted by this workbook. ${ownerMeanings[base] ? "OWNER MEANING DECISION 15 Dec: " + ownerMeanings[base][0] + " The owner-selected meaning row is proposed separately; preserve existing approved meaning rows. " : ""}Choose the adjective meaning used consistently in all three forms.`,
   );
   const approvedLesson = approvedExisting.find((f) => f.base === base);
+  const approvedPair = approvedPairedContexts.find(
+    (context) => context.base === base,
+  );
   const approvedEligibility =
     (lessonProposals?.status?.startsWith("owner approved") &&
       lessonProposals.newLessonContexts.some(
@@ -437,8 +448,11 @@ for (const row of rows) {
     comparison_eligibility:
       COMPARATIVE_ELIGIBILITY[approvedEligibility ? 1 : 0],
     comparison_paired_sentence_est_first:
-      reversedContexts.find((c) => c.base === base)?.estFirst ?? "",
+      approvedPair?.estFirst ??
+      reversedContexts.find((c) => c.base === base)?.estFirst ??
+      "",
     comparison_paired_sentence:
+      approvedPair?.erFirst ??
       lessonProposals?.newLessonContexts.find(
         (context) => context.base === base,
       )?.sentence ??
@@ -496,6 +510,11 @@ for (const row of rows) {
     notes.set(
       key,
       `${notes.get(key) ?? ""} Owner-approved family plan, eligibility and primary paired context; alternate order is an authorised adaptation preserving those relationships. ${["faster", "fastest"].includes(word) ? "Select the adjective sense for this lesson; retain the existing adverb sense separately. " : ""}${row.id && word !== base ? "Existing comparative/superlative facts are awaiting the 19-entry review." : ""}`,
+    );
+  if (approvedPair)
+    notes.set(
+      key,
+      `${notes.get(key) ?? ""} OWNER EXPLICITLY APPROVED BOTH PAIRED SENTENCE OPTIONS, verbatim, in this chat. Reuse both approved contexts; no sentence approval remains outstanding.`,
     );
   for (const f of row.families ?? [])
     families.set(base, [

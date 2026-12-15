@@ -162,3 +162,14 @@ actual staging proof also checks old-workbook context preservation before
 rollback/republish and authenticated Finish/retry/reload. The 19 existing er/est
 fact proposals remain awaiting owner review; no Production mutation is part
 of this work.
+
+## Explicit approval of all paired options
+
+The owner subsequently approved all 32 displayed sentence options verbatim
+and requested the workbook update before returning to the nineteen existing
+er/est entries. A separate private receipt records all sixteen exact er-first
+and est-first pairs plus their content hash. The generator prioritises that
+receipt and marks both contexts explicitly approved in the review notes.
+Workbook readback verifies all 32 texts and confirms the nineteen word-fact
+proposals remain awaiting approval. No application runtime or Production
+change is required for this approval-record update.
