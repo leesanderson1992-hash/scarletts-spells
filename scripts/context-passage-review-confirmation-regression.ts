@@ -21,8 +21,8 @@ async function load(events: Event[], options: { proof?: boolean; corrupt?: boole
         contextAiShadowCapture: !options.uncapturedLong && !options.replayUncaptured && !options.uncaptured,
         contextAiModeAtCapture: "shadow",
         ...(options.uncapturedLong ? {
-          draftPayload: Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`answer-${i}`, "word"])),
-          taskContext: { lessonSchema: { blocks: Array.from({ length: 21 }, (_, i) =>
+          draftPayload: Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`answer-${i}`, "word"])),
+          taskContext: { lessonSchema: { blocks: Array.from({ length: 31 }, (_, i) =>
             ({ block_id: `answer-${i}`, block_type: "question_text" })) } },
         } : {}) } },
     writing_context_shadow_jobs: options.uncapturedLong || options.uncaptured ? null :
@@ -57,13 +57,13 @@ async function main() {
     /readOnly=\{reviewWorkflowPhase === "read_only" \|\| reviewWorkflowPhase === "adle_observational"\}/,
     "Reviewer flow keeps fresh passage suggestions actionable before approval");
   assert.match(reviewPage, /passageReview\.errorCode === "AI_PASSAGE_TOO_LONG"/);
-  assert.match(reviewPage, /exceeds Luna's 20-window scan limit/);
+  assert.match(reviewPage, /PASSAGE_CONTEXT_MAX_WINDOWS/);
   assert.match(reviewPage, /exceeded the earlier scan limit/);
   assert.match(reviewPage, /so it was not sent to Luna/);
   const uncapturedLong = await load([], { uncapturedLong: true });
   assert.equal(uncapturedLong.status, "unavailable");
   assert.equal(uncapturedLong.exceedsScanLimit, true,
-    "An uncaptured 21-window submission gets the length-specific Review message");
+    "An uncaptured 31-window submission gets the length-specific Review message");
   assert.equal((await load([], { uncaptured: true })).processingPaused, true,
     "Saved consent must not be presented as active processing when the global control is paused");
   assert.equal((await load([], { uncaptured: true, processingEnabled: true })).processingPaused, false);

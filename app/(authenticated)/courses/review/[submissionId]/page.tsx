@@ -1,3 +1,4 @@
+import { PASSAGE_CONTEXT_MAX_WINDOWS } from "@/lib/writing-engine/whole-writing/context-passage-scan";
 import { loadAuthenticUseReview, type AuthenticUseReview } from "@/lib/authentic-use/review";
 import Link from "next/link";
 import { unstable_noStore as noStore } from "next/cache";
@@ -1119,12 +1120,12 @@ export default async function CourseReviewDetailPage({
                 {passageReview.status === "pending" ? <p role="status" className="rounded-xl bg-sky-50 p-3 text-sm text-sky-900">Context checking is still running. Refresh before sending work back.</p> : null}
                 {passageReview.status === "complete" ? <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">AI context analysis is complete. {passageReview.rows.length ? "Review the findings below." : "No context choices were suggested."}</p> : null}
                 {passageReview.status === "unavailable" ? <p role="status" className="rounded-xl bg-slate-50 p-3 text-sm text-slate-800">{passageReview.exceedsScanLimit
-                  ? "This writing exceeds Luna's 20-window scan limit, so it was not sent to Luna. You can add a contextual word manually in Original writing."
+                  ? `This writing exceeds Luna's ${PASSAGE_CONTEXT_MAX_WINDOWS}-window scan limit, so it was not sent to Luna. You can add a contextual word manually in Original writing.`
                   : "AI context analysis was unavailable for this submission. If the writing has verified word positions, you can add a contextual word in Original writing."}</p> : null}
                 {passageReview.status === "failed" ? <div role="status" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-900">
                   {passageReview.errorCode === "AI_PASSAGE_TOO_LONG"
                     ? passageReview.exceedsScanLimit
-                      ? "This writing exceeds Luna's 20-window scan limit. You can add a contextual word manually and continue."
+                      ? `This writing exceeds Luna's ${PASSAGE_CONTEXT_MAX_WINDOWS}-window scan limit. You can add a contextual word manually and continue.`
                       : "This writing exceeded the earlier scan limit and needs a new scan. You can add a contextual word manually and continue."
                     : "Luna could not finish checking this writing. You can add a contextual word manually and continue."}
                   {passageReview.canRetry ? <form action={retryPassageContextScan} className="mt-2">

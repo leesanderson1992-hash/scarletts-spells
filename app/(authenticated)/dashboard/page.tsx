@@ -1,3 +1,4 @@
+import { isContextRenewalDue } from "@/lib/writing-engine/whole-writing/parent-context-renewal-status";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -344,9 +345,11 @@ export default async function DashboardPage({
         .catch((error) => { console.error("[parent-context-renewal] status unavailable", error); return null; });
       return renewal ? { childId: child.id, childName: child.first_name, status: renewal.status } : null;
     }))).filter((renewal): renewal is { childId: string; childName: string; status: ParentContextChoiceStatus } => renewal !== null);
-    const showContextChoices = resolvedSearchParams?.context_choices === "1" ||
-      (resolvedSearchParams?.context_saved !== "1" && contextRenewals.some((renewal) => renewal.status === "not_authorised" ||
-        renewal.status === "expired" || renewal.status === "due_soon"));
+    const manualContextChoices = resolvedSearchParams?.context_choices === "1";
+    const promptRenewals = manualContextChoices ? contextRenewals
+      : contextRenewals.filter((renewal) => isContextRenewalDue(renewal.status));
+    const showContextChoices = manualContextChoices ||
+      (resolvedSearchParams?.context_saved !== "1" && promptRenewals.length > 0);
     const rawName = user.user_metadata?.full_name ?? user.user_metadata?.first_name;
     const parentName = typeof rawName === "string" && rawName.trim()
       ? rawName.trim().split(/\s+/)[0] : "Parent";
@@ -356,7 +359,7 @@ export default async function DashboardPage({
     return <AppShell currentPath="/dashboard" mode="parent" activeChildId={activeScopedChild?.id ?? null}
       availableChildren={activeChildren} userEmail={user.email} showAdminNav={showAdminNav}>
       {showContextChoices && contextRenewals.length > 0 && <ContextRenewalPrompt
-        renewals={contextRenewals}
+        renewals={promptRenewals}
         error={resolvedSearchParams?.context_error === "renewal_unavailable"} />}
       <div className="mx-auto mt-3 flex max-w-5xl justify-end px-4">
         <Link href="/dashboard?context_choices=1" className="text-sm font-semibold text-[#5a327e] underline">
