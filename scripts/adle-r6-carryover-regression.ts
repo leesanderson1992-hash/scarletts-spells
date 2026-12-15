@@ -35,12 +35,12 @@ const client = { from(table: string) {
     eq(column: string, value: unknown) { filters[column] = value; return query; },
     neq(column: string, value: unknown) { filters[`not:${column}`] = value; return query; },
     order() { return query; },
-    async limit() {
+    async limit(count: number) {
       if (table !== "adle_today_session_orchestrations") throw new Error(`Unexpected limit: ${table}`);
       const all = [{ ...older, major_stage: olderStage, state_version: 2,
         blocker_code: "specialist_generation_error:route_metadata" },
       { ...newer, state_version: 0, blocker_code: null }];
-      return { data: all.filter((row) => row.major_stage !== filters["not:major_stage"]), error: null };
+      return { data: all.filter((row) => row.major_stage !== filters["not:major_stage"] && (!filters.daily_assignment_id || row.daily_assignment_id === filters.daily_assignment_id)).reverse().slice(0,count), error: null };
     },
     async maybeSingle() {
       if (table === "adle_review_sessions") {
@@ -61,7 +61,7 @@ const client = { from(table: string) {
 
 async function main() {
   const input = { client, parentUserId: "parent", childId: "child", assignmentDate: "2026-10-22" };
-  const blocked = await loadAdleTodaySessionR6(input);
+  const blocked = await loadAdleTodaySessionR6({...input,assignmentId:"older"});
   assert.equal(blocked?.assignmentId, "older");
   assert.equal(blocked?.majorStage, "blocked");
   assert.equal(blocked?.review?.complete, true, "the saved Review enables the retry action");
@@ -77,12 +77,12 @@ async function main() {
   });
   assert.equal(generated.outcome, "ready");
   if (generated.outcome === "ready") {
-    assert.equal(generated.assignmentId, "older", "Generate resumes the older session");
+    assert.equal(generated.assignmentId, "newer", "the legacy resumable lookup uses the newest session");
     assert.equal(generated.reused, true);
   }
 
   olderStage = "specialist_lesson";
-  const lesson = await loadAdleTodaySessionR6(input);
+  const lesson = await loadAdleTodaySessionR6({...input,assignmentId:"older"});
   assert.equal(lesson?.assignmentId, "older", "the older lesson stays available while the later Review waits");
 
   olderStage = "session_complete";
@@ -92,8 +92,9 @@ async function main() {
   olderStage = "blocked";
   newerProgress = { ...untouched, writing_started_at: "2026-10-21T10:00:00Z" };
   const conflict = await loadAdleTodaySessionR6(input);
-  assert.equal(conflict?.assignmentId, null);
-  assert.equal(conflict?.blockerCode, "multiple_unfinished_adle_today_sessions");
+  assert.equal(conflict?.assignmentId, "newer", "newest open session is the default even when older work remains");
+  const selectedOlder = await loadAdleTodaySessionR6({...input, assignmentId:"older"});
+  assert.equal(selectedOlder?.assignmentId,"older", "an explicit older session remains resumable");
   console.log("ADLE R6 carry-over regression passed");
 }
 

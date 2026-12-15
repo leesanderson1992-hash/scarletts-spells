@@ -253,14 +253,15 @@ type AdleSessionRunnerProps = {
 
 function useR6SpecialistCheckpointWriter(props: AdleSessionRunnerProps) {
   const version = useRef(props.r6SpecialistCheckpoint?.stateVersion ?? 0);
+  const [saveError, setSaveError] = useState(false);
   const writer = useMemo(() => createSpecialistCheckpointAutosave({
     setTimer: callback => window.setTimeout(callback, 350),
     clearTimer: timer => window.clearTimeout(timer as number),
-    onError: error => console.error("[adle-session] specialist checkpoint failed", props.assignmentId, error),
+    onError: error => { setSaveError(true); console.error("[adle-session] specialist checkpoint failed", props.assignmentId, error); },
   }), [props.assignmentId]);
   useEffect(() => {
     writer.resume();
-    return () => { void writer.stopAndDrain(); };
+    return () => { void writer.flushAndStop(); };
   }, [writer]);
   const save = useCallback((adapterKey: string, checkpointSchemaVersion: string, state: unknown) => {
     if (!props.r6SpecialistCheckpoint && props.snapshotFingerprint === "compatibility") return;
@@ -274,9 +275,11 @@ function useR6SpecialistCheckpointWriter(props: AdleSessionRunnerProps) {
         expectedStateVersion: version.current,
       });
       version.current = result.stateVersion;
+      setSaveError(false);
     });
   }, [props.assignmentId, props.r6SpecialistCheckpoint, props.snapshotFingerprint, writer]);
-  return { save, beforeFinish: writer.stopAndDrain, finishFailed: writer.resume };
+  return { save, beforeFinish: writer.stopAndDrain, finishFailed: writer.resume,
+    notice: saveError ? <p role="alert" className="brand-card rounded-xl p-3 text-sm text-amber-950">Your latest progress could not be saved. Keep this page open and <button type="button" className="underline" onClick={() => writer.resume()}>retry saving</button>.</p> : null };
 }
 
 type NormalizedActivity = Extract<CanonicalActivityNormalizationResult, { status: "normalized" | "compatibility" }>;
@@ -369,7 +372,7 @@ function parseColdRecallResume(value: string | null): { attempts: Map<string, st
   }
 }
 
-function BaseWordFamilyPart(props: { childId: string; assignmentId: string; payload: BaseWordFamilyLessonSnapshotV1; durableResumeState?: unknown; onDurableResumeStateChange?: (state: unknown) => void }) {
+function BaseWordFamilyPart(props: { beforeFinish?: () => Promise<void>; finishFailed?: () => void; childId: string; assignmentId: string; payload: BaseWordFamilyLessonSnapshotV1; durableResumeState?: unknown; onDurableResumeStateChange?: (state: unknown) => void }) {
   const formRef = useRef<HTMLFormElement>(null);
   const controlledRef = useRef<HTMLInputElement>(null);
   const sentenceRef = useRef<HTMLInputElement>(null);
@@ -387,7 +390,7 @@ function BaseWordFamilyPart(props: { childId: string; assignmentId: string; payl
       sentenceRef.current.value = JSON.stringify(Object.entries(input.sentenceAttempts).map(([key, attemptText]) => ({ key, attemptText })));
       reflectionRef.current.value = input.reflection;
       setSubmitting(true);
-      requestAnimationFrame(() => formRef.current?.requestSubmit());
+      void (props.beforeFinish?.() ?? Promise.resolve()).then(() => formRef.current?.requestSubmit()).catch(() => { setSubmitting(false); props.finishFailed?.(); });
     }} />
   </form>;
 }
@@ -923,15 +926,16 @@ export function AdleSessionRunner(props: AdleSessionRunnerProps) {
   const durableState = props.r6SpecialistCheckpoint?.checkpointPayload.state;
 
   if (runtime.adapterKey === "compound_word_v2" && props.assignmentId && partTwo.present && !partTwo.complete) {
-    return <CompoundWordGuidedLesson childId={props.childId} assignmentId={props.assignmentId} items={partTwo.items} resolvedLesson={runtime.resolvedLesson} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint.save("compound_word_v2", "closed_compound_resume_v1", state)} />;
+    return <>{saveR6Checkpoint.notice}<CompoundWordGuidedLesson childId={props.childId} assignmentId={props.assignmentId} items={partTwo.items} resolvedLesson={runtime.resolvedLesson} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint.save("compound_word_v2", "closed_compound_resume_v1", state)} /></>;
   }
 
   if (runtime.adapterKey === "base_word_family_v1" && props.assignmentId) {
-    return <BaseWordFamilyPart childId={props.childId} assignmentId={props.assignmentId} payload={runtime.payload} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint.save("base_word_family_v1", "base_word_resume_v1", state)} />;
+    return <>{saveR6Checkpoint.notice}<BaseWordFamilyPart beforeFinish={saveR6Checkpoint.beforeFinish} finishFailed={saveR6Checkpoint.finishFailed} childId={props.childId} assignmentId={props.assignmentId} payload={runtime.payload} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint.save("base_word_family_v1", "base_word_resume_v1", state)} /></>;
   }
 
   return (
     <div className="adle-session-runner grid gap-4">
+      {saveR6Checkpoint.notice}
       {partOne.present && !partOne.complete ? (
         <ReviewPart childId={props.childId} assignmentId={props.assignmentId} items={partOne.items} />
       ) : null}

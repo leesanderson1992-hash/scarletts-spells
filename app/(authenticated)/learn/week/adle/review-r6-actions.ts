@@ -238,7 +238,7 @@ export async function continueAdleAfterReviewR6Action(formData: FormData): Promi
   });
   updateTag(adleReviewWorkCacheTag(context.userId, context.childId));
   revalidatePath("/learn/week/adle");
-  redirect(`/learn/week/adle?child=${encodeURIComponent(childId || context.childId)}&mode=child`);
+  redirect(`/learn/week/adle?child=${encodeURIComponent(childId || context.childId)}&mode=child&assignment=${encodeURIComponent(assignmentId)}`);
 }
 
 export async function persistAdleSpecialistCheckpointR6Action(request: {

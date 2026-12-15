@@ -97,17 +97,15 @@ export async function ensureReviewAssignmentR6(input: {
   parentUserId: string;
   childId: string;
   assignmentDate: string;
+  parentRequest?: { requestId: string; assignmentId: string };
 }): Promise<EnsureReviewAssignmentR6Result> {
-  const open = await input.client.from("adle_review_sessions")
+  const open = input.parentRequest ? { data: [], error: null } : await input.client.from("adle_review_sessions")
     .select("id,daily_assignment_id")
     .eq("child_id", input.childId)
     .is("completed_at", null)
     .order("created_at", { ascending: true })
-    .limit(2);
+    .limit(1);
   if (open.error) fail(open.error, "ensureReviewAssignmentR6:open");
-  if ((open.data ?? []).length > 1) {
-    return { outcome: "blocked", blockerCode: "multiple_incomplete_review_sessions" };
-  }
   if (open.data?.[0]) {
     return {
       outcome: "reused_incomplete",
@@ -143,7 +141,27 @@ export async function ensureReviewAssignmentR6(input: {
     return { outcome: "blocked", blockerCode: "active_review_policy_missing_or_ambiguous" };
   }
   const policy = policyResult.data![0] as { schedule_policy_version: string; session_cap: number };
-  const scheduleRows = (scheduleResult.data ?? []) as ScheduleRow[];
+  let reservedIds = new Set<string>();
+  const reservedPromptKeys = new Set<string>();
+  if (input.parentRequest) {
+    const openSessions = await input.client.from("adle_review_sessions").select("id,daily_assignment_id")
+      .eq("child_id", input.childId).is("completed_at", null);
+    if (openSessions.error) fail(openSessions.error,"ensureReviewAssignmentR6:reservedSessions");
+    const ids = (openSessions.data ?? []).map(row => row.id);
+    if (ids.length) {
+      const reserved = await input.client.from("adle_review_word_encounters").select("schedule_word_id").in("review_session_id", ids);
+      if (reserved.error) fail(reserved.error,"ensureReviewAssignmentR6:reservedWords");
+      reservedIds = new Set((reserved.data ?? []).map(row => row.schedule_word_id as string));
+      const snapshots = await input.client.from("daily_assignments").select("compiled_review_snapshot")
+        .eq("parent_user_id",input.parentUserId).eq("child_id",input.childId)
+        .in("id",(openSessions.data ?? []).map(row=>row.daily_assignment_id));
+      if(snapshots.error)fail(snapshots.error,"ensureReviewAssignmentR6:reservedPrompts");
+      for(const row of snapshots.data ?? [])for(const prompt of row.compiled_review_snapshot?.promptCandidates ?? []){
+        if(prompt.challengeType!=="reflection"&&typeof prompt.stablePromptKey==="string")reservedPromptKeys.add(prompt.stablePromptKey);
+      }
+    }
+  }
+  const scheduleRows = ((scheduleResult.data ?? []) as ScheduleRow[]).filter(row => !reservedIds.has(row.id));
   const targetRows = scheduleRows.filter((row) =>
     row.word_schedule_version === TARGET_PER_WORD_STATE_SHAPE_VERSION
     && row.word_schedule_policy_version === TARGET_REVIEW_POLICY_VERSION);
@@ -312,7 +330,7 @@ export async function ensureReviewAssignmentR6(input: {
   const selectedPrompts: ReviewR6PromptFact[] = [];
   for (const challengeType of ["conundrums", "stories", "fortunately_unfortunately", "persuasion"] as const) {
     const candidate = promptFacts.filter((prompt) =>
-      prompt.challengeType === challengeType && !completionsByKey.has(prompt.stablePromptKey)
+      prompt.challengeType === challengeType && !completionsByKey.has(prompt.stablePromptKey) && !reservedPromptKeys.has(prompt.stablePromptKey)
     ).sort((left, right) =>
       left.stablePromptKey.localeCompare(right.stablePromptKey) ||
       left.promptVersionId.localeCompare(right.promptVersionId)
@@ -327,10 +345,11 @@ export async function ensureReviewAssignmentR6(input: {
   const identitySeed = [
     input.childId,
     input.assignmentDate,
+    ...(input.parentRequest ? [input.parentRequest.requestId] : []),
     ...dueScheduleIds,
     ...selectedPrompts.map((prompt) => prompt.promptVersionId),
   ];
-  const assignmentId = deterministicReviewR6Uuid("adle_review_r6_assignment_v1", ...identitySeed);
+  const assignmentId = input.parentRequest?.assignmentId ?? deterministicReviewR6Uuid("adle_review_r6_assignment_v1", ...identitySeed);
   const reviewItemId = deterministicReviewR6Uuid("adle_review_r6_item_v1", ...identitySeed);
   const reviewSessionId = deterministicReviewR6Uuid("adle_review_r6_session_v1", ...identitySeed);
   const compiled = compileReviewSnapshotR6({
@@ -343,10 +362,11 @@ export async function ensureReviewAssignmentR6(input: {
   });
   if (!compiled.ok) return { outcome: "blocked", blockerCode: compiled.blockerCode };
   const persistence = await input.client.rpc(
-    due.some((item) => item.wordScheduleVersion === TARGET_PER_WORD_STATE_SHAPE_VERSION)
+    input.parentRequest ? "persist_parent_adle_review_session" : due.some((item) => item.wordScheduleVersion === TARGET_PER_WORD_STATE_SHAPE_VERSION)
       ? "persist_adle_review_assignment_c2b6"
       : "persist_adle_review_assignment_r6",
     {
+    ...(input.parentRequest ? { p_request_id: input.parentRequest.requestId } : {}),
     p_parent_user_id: input.parentUserId,
     p_child_id: input.childId,
     p_plan_date: input.assignmentDate,

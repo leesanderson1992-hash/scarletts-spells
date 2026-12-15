@@ -36,6 +36,8 @@ const atCap = calculateMixedReviewWorkload({ today: reviewDate, sessionCap: 10,
 assert.equal(atCap.dueCount, 10);
 assert.equal(atCap.lessonAllowed, true);
 assert.equal(isReviewOnlyR6Day({ ...frozen, due_count_at_start: 10, lesson_allowed_at_start: true }), false);
+assert.equal(isReviewOnlyR6Day({ ...frozen, due_count_at_start: 0, lesson_allowed_at_start: true }), false, "an empty unreserved Review cohort permits a lesson");
+assert.throws(() => isReviewOnlyR6Day({ ...frozen, due_count_at_start: -1 }), /invalid/);
 for (const [count, allowed] of [[0, true], [9, true], [11, false]] as const) {
   const boundary = calculateMixedReviewWorkload({ today: reviewDate, sessionCap: 10,
     currentWords: words.slice(0, count), targetWords: [] });

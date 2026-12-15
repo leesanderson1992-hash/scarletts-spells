@@ -55,7 +55,24 @@ async function main() {
   assert.equal(writes, 1);
   retry.writer.resume(); // React Strict Mode cleanup/setup remains usable
   await retry.tick(); await retry.writer.stopAndDrain();
-  assert.equal(writes, 2);
+  assert.equal(writes, 1);
+
+  const navigation = harness();
+  let saved = 0;
+  navigation.writer.schedule(async () => { saved++; });
+  await navigation.writer.flushAndStop();
+  assert.equal(saved, 1, "navigation flushes the latest debounce before it fires");
+  navigation.writer.resume(); await navigation.tick();
+  await navigation.writer.flushAndStop();
+  assert.equal(saved, 1, "remount does not replay a successful draft");
+
+  const failed = harness();
+  let attempts = 0;
+  failed.writer.schedule(async () => { if (++attempts === 1) throw Error("offline"); });
+  await failed.writer.flushAndStop();
+  assert.equal(failed.errors.length, 1);
+  failed.writer.resume(); await failed.tick(); await failed.writer.flushAndStop();
+  assert.equal(attempts, 2, "failed drafts survive navigation and can retry");
   console.log("PASS: Finish cancels pending autosaves, drains in-flight saves, blocks late renders and preserves failed-Finish recovery.");
 }
 void main();

@@ -1,9 +1,11 @@
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import Link from "next/link";
 import { cache, Suspense } from "react";
 
 import { buildReviewQueueThreads } from "@/app/courses/review/review-utils";
 import { DashboardCard, EmptyState, ErrorCard, ProgressBar, SkeletonCard } from "@/components/ui/parent-primitives";
-import { loadParentAdleTodayStatuses } from "@/lib/adle/today-assignment-service";
+import { loadParentAdleSessions } from "@/lib/adle/parent-session-service";
+import { randomUUID } from "node:crypto";
 import { buildScopedPath } from "@/lib/children";
 import { getCourseTaskProgressState } from "@/lib/courses/progress";
 import { getCoursesForChild } from "@/lib/courses/queries";
@@ -119,20 +121,10 @@ async function HeroMetrics({ parentId, ids, allChildren }: { parentId: string; i
 async function ReadyActions({ parentId, childOptions }: { parentId: string; childOptions: Child[] }) {
   const result = await loadSafely("ADLE actions", async () => {
     const supabase = await createClient();
-    const statuses = await loadParentAdleTodayStatuses({
-      userClient: supabase, parentUserId: parentId, childIds: childOptions.map((child) => child.id),
-    });
-    const byId = new Map(statuses.map((status) => [status.childId, status]));
-    const rows: TodayAdleChildRow[] = childOptions.map((child) => {
-      const status = byId.get(child.id);
-      return { childId: child.id, childName: name(child), initialState:
-        status?.state === "ready" && status.assignmentId && status.href
-          ? { state: "ready", assignmentId: status.assignmentId, href: status.href }
-          : status?.state === "completed" && status.assignmentId && status.href
-            ? { state: "completed", assignmentId: status.assignmentId, href: status.href }
-            : status?.state === "error" ? { state: "failed" } : { state: "empty" },
-      };
-    });
+    const sessions = await loadParentAdleSessions({ userClient: supabase, serviceClient: createServiceRoleClient(), parentUserId: parentId,
+      childIds: childOptions.map(child => child.id) });
+    const rows: TodayAdleChildRow[] = childOptions.map(child => ({ childId:child.id, childName:name(child),
+      initialState:{state:"empty"}, generationRequestId:randomUUID(), sessions:sessions.get(child.id) ?? [] }));
     return <div id="ready-for-you"><TodaysAdleSection rows={rows} /></div>;
   });
   return result ?? <ErrorCard title="Ready for you" />;

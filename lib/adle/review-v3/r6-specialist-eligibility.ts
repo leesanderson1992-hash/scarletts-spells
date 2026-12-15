@@ -12,7 +12,7 @@ export type FrozenReviewWorkloadR6 = {
 
 export function isReviewOnlyR6Day(workload: FrozenReviewWorkloadR6): boolean {
   if (workload.authority_version !== "adle_r6_mixed_per_word_due_v1"
-    || !Number.isInteger(workload.due_count_at_start) || workload.due_count_at_start < 1
+    || !Number.isInteger(workload.due_count_at_start) || workload.due_count_at_start < 0
     || !Number.isInteger(workload.session_cap_at_start)
     || workload.session_cap_at_start < 1 || workload.session_cap_at_start > 10
     || workload.lesson_allowed_at_start !==

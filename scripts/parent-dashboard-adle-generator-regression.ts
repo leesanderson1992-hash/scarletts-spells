@@ -30,7 +30,7 @@ assert.equal(findChildById(children, "child-b")?.id, "child-b");
 
 assert.equal(resolveParentManualAdleRoute("D4_MOR_PREFIXES_RE_PRE"), "dynamic_prefix_word_lab");
 assert.equal(resolveParentManualAdleRoute("D4_MOR_SUFFIXES_LY"), "dynamic_affix_word_lab");
-assert.equal(resolveParentManualAdleRoute("D4_MOR_BASE_WORDS_PRESERVE_BASE"), "base_word_lab");
+assert.equal(resolveParentManualAdleRoute("D4_MOR_BASE_WORDS_IDENTIFY_BASE"), "base_word_lab");
 assert.equal(resolveParentManualAdleRoute("D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS"), "compound_word_lab");
 assert.equal(resolveParentManualAdleRoute("D4_MOR_UNKNOWN"), null);
 
@@ -71,7 +71,7 @@ assert.match(action, /\.eq\("parent_user_id", user\.id\)/);
 assert.match(action, /\.eq\("is_archived", false\)/);
 assert.ok(action.indexOf("maybeSingle()") < action.indexOf("createServiceRoleClient()"));
 assert.doesNotMatch(ui, /Choose|Prefix lesson|Affix lesson|name="route"|name="word"/);
-assert.match(ui, /disabled=\{isPending\}/);
+assert.match(ui, /disabled=\{pending\}/);
 assert.match(service, /selectPartTwoSkill\(/);
 assert.match(service, /candidate\.routeId !== "generic_composer"/);
 assert.match(

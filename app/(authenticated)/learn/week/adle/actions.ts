@@ -144,7 +144,7 @@ async function resolveSessionContext(formData: FormData, assignmentKind: "standa
   const childId = readFormValue(formData, "childId");
   const assignmentId = readFormValue(formData, "assignmentId");
   const fallbackChildId = childId ?? (await getActiveChildIdFromCookies());
-  const sessionPath = buildScopedPath("/learn/week/adle", fallbackChildId, "child");
+  const sessionPath = buildScopedPath("/learn/week/adle", fallbackChildId, "child") + (assignmentId ? `&assignment=${encodeURIComponent(assignmentId)}` : "");
 
   if (mode !== "child" || !childId || !assignmentId) {
     redirect(sessionPath);
@@ -187,7 +187,7 @@ async function resolveSessionContext(formData: FormData, assignmentKind: "standa
     // time (Slice 6 pin: a session finished after midnight still writes to
     // its own day and keeps the idempotence keys stable).
     planDate: (header as { assignment_date: string }).assignment_date,
-    sessionPath: buildScopedPath("/learn/week/adle", selectedChild.id, "child"),
+    sessionPath,
   };
 }
 

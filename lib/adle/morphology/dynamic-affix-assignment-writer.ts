@@ -208,6 +208,7 @@ export async function prepareDynamicAffixAssignment(
     parentUserId: params.parentUserId,
     childId: params.childId,
     planDate: params.planDate,
+    assignmentId: params.r6AppendAssignmentId,
   });
   if (existingId && existingId !== params.r6AppendAssignmentId) {
     const existingProfile = await existingProfileKey(params.serviceClient, existingId);

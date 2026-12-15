@@ -282,3 +282,32 @@ Skip reasons explain absence. They do not create negative learner evidence.
    transition, Word Treasure, or currency.
 9. Word Treasure never selects or defines proficiency.
 10. Current and historical compatibility paths remain explicit and bounded.
+
+
+## Parent-requested sessions (15 December 2026)
+
+Review and Word Lab belong to one assignment. The session completes only when
+all required parts complete; the existing frozen due-workload cap still decides
+when a session is Review-only. A session with no unreserved due Review may start
+directly in Word Lab.
+
+Parents can explicitly generate another independent session, including on the
+same London date, while previous sessions stay saved and resumable. Each request
+has an idempotency UUID and a server-allocated assignment UUID and session number.
+Retries reuse that slot. Session links carry the assignment UUID and are checked
+against the authenticated parent and child. Without an explicit assignment, the
+newest unfinished session is shown. An older unfinished session never blocks
+opening a different valid session.
+
+New sessions exclude Review words and non-reusable prompts reserved by open
+Reviews, and lesson skills reserved by unfinished sessions or already assigned
+on the same date. Database locks and reservation checks protect concurrent
+requests. Existing curriculum approval, snapshot validation, schedule authority,
+credit and reward identities remain authoritative. If no approved unreserved
+content is available, preparation reports a recoverable reason; it must not
+auto-complete old work or fabricate a lesson. Stage and blocker transitions are
+retained for diagnosis.
+
+Draft checkpoint saves are serialized. Navigation flushes the latest pending
+save; Finish drains in-flight drafts before submitting the authoritative result.
+A failed save stays available for retry and shows a visible saving error.

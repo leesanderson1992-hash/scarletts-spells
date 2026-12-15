@@ -82,6 +82,7 @@ async function WithdrawnNeedsNotice({ childId }: { childId: string }) {
 type AdleSessionPageProps = {
   searchParams?: Promise<{
     child?: string;
+    assignment?: string;
     mode?: string;
     saved?: string;
     error?: string;
@@ -132,13 +133,21 @@ export default async function AdleSessionPage({ searchParams }: AdleSessionPageP
       parentUserId: user.id,
       childId: selectedChild.id,
       assignmentDate: planDate,
+      assignmentId: resolvedSearchParams?.assignment,
     });
   } catch (r6Error) {
     console.error("[adle-session] R6 session resolution failed", r6Error);
   }
 
+  if (resolvedSearchParams?.assignment && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(resolvedSearchParams.assignment)) notFound();
   let assignmentId: string | null = r6Session?.assignmentId ?? null;
-  const resolvedPlanDate = r6Session?.assignmentDate ?? planDate;
+  let resolvedPlanDate = r6Session?.assignmentDate ?? planDate;
+  if (resolvedSearchParams?.assignment && !r6Session) {
+    const header = await supabase.from("daily_assignments").select("id,assignment_date,assignment_generation_source")
+      .eq("id",resolvedSearchParams.assignment).eq("child_id",selectedChild.id).eq("parent_user_id",user.id).maybeSingle();
+    if(header.error||!header.data||!["adle_composer_v1","adle_base_word_family_pilot_v1"].includes(header.data.assignment_generation_source))notFound();
+    assignmentId=header.data.id;resolvedPlanDate=header.data.assignment_date;
+  }
   try {
     if (assignmentId === null) {
       assignmentId = await getExistingAdleSessionPlanId({

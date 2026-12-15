@@ -167,14 +167,17 @@ export async function getExistingAdleSessionPlanId(params: {
   parentUserId: string;
   childId: string;
   planDate: IsoDate;
+  assignmentId?: string;
 }): Promise<string | null> {
-  const { data, error } = await params.userClient
+  let query = params.userClient
     .from("daily_assignments")
     .select("id, title, assignment_generation_source")
     .eq("parent_user_id", params.parentUserId)
     .eq("child_id", params.childId)
-    .eq("assignment_date", params.planDate)
-    .limit(4);
+    .eq("assignment_date", params.planDate);
+  if (params.assignmentId) query = query.eq("id", params.assignmentId);
+  else query = query.is("parent_session_request_id", null);
+  const { data, error } = await query.limit(4);
   if (error) throw new Error(`getExistingAdleSessionPlanId: ${error.message}`);
   const rows = ((data ?? []) as { id: string; title: string | null; assignment_generation_source: string | null }[]).filter((row) =>
     (row.title === BASE_WORD_FAMILY_ASSIGNMENT_TITLE && row.assignment_generation_source === BASE_WORD_FAMILY_ASSIGNMENT_SOURCE)

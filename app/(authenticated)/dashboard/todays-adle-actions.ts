@@ -2,25 +2,34 @@
 
 import { revalidatePath } from "next/cache";
 
-import { ensureTodayAdleSession } from "@/lib/adle/today-assignment-service";
+import { generateParentAdleSession } from "@/lib/adle/parent-session-service";
+import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 export type TodayAdleActionState =
   | { state: "empty" }
-  | { state: "ready"; assignmentId: string; href: string }
+  | {
+      state: "ready";
+      assignmentId: string;
+      href: string;
+      nextRequestId?: string;
+      assignmentDate?: string;
+      sessionNumber?: number;
+    }
   | { state: "completed"; assignmentId: string; href: string }
   | { state: "no_eligible" }
   | { state: "rejected" }
-  | { state: "failed" };
+  | { state: "failed"; message?: string; requestId?: string };
 
 export async function generateTodayAdleAction(
   _previousState: TodayAdleActionState,
   formData: FormData,
 ): Promise<TodayAdleActionState> {
-  const childId = typeof formData.get("childId") === "string"
-    ? String(formData.get("childId")).trim()
-    : "";
+  const childId =
+    typeof formData.get("childId") === "string"
+      ? String(formData.get("childId")).trim()
+      : "";
   if (!childId) return { state: "rejected" };
 
   const userClient = await createClient();
@@ -40,30 +49,37 @@ export async function generateTodayAdleAction(
     .maybeSingle();
   if (error || !child) return { state: "rejected" };
 
-  const result = await ensureTodayAdleSession({
-    userClient,
-    serviceClient: createServiceRoleClient(),
-    parentUserId: user.id,
-    childId,
-  });
-
-  if (result.outcome === "ready") {
+  const requestId = String(formData.get("requestId") ?? "");
+  try {
+    const result = await generateParentAdleSession({
+      userClient,
+      serviceClient: createServiceRoleClient(),
+      parentUserId: user.id,
+      childId,
+      requestId,
+    });
     revalidatePath("/dashboard");
+    revalidatePath("/learn/week/adle");
+    if (result.outcome === "ready")
+      return {
+        state: "ready",
+        assignmentId: result.assignmentId,
+        href: result.href,
+        assignmentDate: result.assignmentDate,
+        sessionNumber: result.sessionNumber,
+        nextRequestId: randomUUID(),
+      };
+    return { state: "failed", message: result.message, requestId };
+  } catch (error) {
+    console.error(
+      "[adle-parent-session] preparation failed",
+      error instanceof Error ? error.message : "unknown",
+    );
     return {
-      state: "ready",
-      assignmentId: result.assignmentId,
-      href: result.href,
+      state: "failed",
+      requestId,
+      message:
+        "This session could not be prepared. Your saved sessions are still available. Retry preparation.",
     };
   }
-  if (result.outcome === "completed") {
-    revalidatePath("/dashboard");
-    return {
-      state: "completed",
-      assignmentId: result.assignmentId,
-      href: result.href,
-    };
-  }
-  if (result.outcome === "no_eligible") return { state: "no_eligible" };
-  if (result.outcome === "rejected") return { state: "rejected" };
-  return { state: "failed" };
 }

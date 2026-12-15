@@ -1,3 +1,4 @@
+import { readAllRows } from "../../supabase/read-all";
 import { prepareGreekRootAssignment } from "../loaders/greek-root-assignment-loader";
 import { GREEK_ROOT_SKILL } from "../morphology/greek-root-canonical";
 import { latinRootRouteSelectedForChild, prepareLatinRootAssignment } from "../loaders/latin-root-assignment-loader";
@@ -134,7 +135,7 @@ async function ensureSpecialistStageR6Internal(input: {
   assignmentDate: string;
 }): Promise<EnsureSpecialistStageR6Result> {
   const existing = await input.serviceClient.from("daily_assignments")
-    .select("compiled_lesson_snapshot")
+    .select("compiled_lesson_snapshot,parent_session_request_id")
     .eq("id", input.assignmentId)
     .eq("child_id", input.childId)
     .eq("parent_user_id", input.parentUserId)
@@ -184,6 +185,21 @@ async function ensureSpecialistStageR6Internal(input: {
     today: input.assignmentDate as IsoDate,
     wordReadMode: "scoped",
   });
+  if (existing.data.parent_session_request_id) {
+    const { data: reservedAssignments, error: reservationError } = await readAllRows<{id:string}>(() => input.userClient.from("daily_assignments")
+      .select("id,assignment_date,status").eq("child_id",input.childId).eq("parent_user_id",input.parentUserId)
+      .neq("id",input.assignmentId).in("assignment_generation_source",["adle_composer_v1","adle_base_word_family_pilot_v1"])
+      .or(`status.neq.completed,assignment_date.eq.${input.assignmentDate}`).order("id"));
+    if(reservationError)throw new Error("ADLE_LESSON_RESERVATIONS_UNAVAILABLE");
+    const reservedIds=reservedAssignments.map(row=>row.id);
+    if(reservedIds.length){
+      const reservationItems=await readAllRows<{metadata:{microSkillKey?:string}|null}>(() => input.userClient.from("assignment_items").select("metadata")
+        .eq("parent_user_id",input.parentUserId).in("daily_assignment_id",reservedIds).order("id"));
+      if(reservationItems.error)throw new Error("ADLE_LESSON_RESERVATIONS_UNAVAILABLE");
+      const reservedSkills=new Set((reservationItems.data ?? []).flatMap(row=>typeof row.metadata?.microSkillKey==="string"?[row.metadata.microSkillKey]:[]));
+      facts.learningItems=facts.learningItems.filter(item=>!reservedSkills.has(item.microSkillKey));
+    }
+  }
   const selectionFacts = {
     learningItems: facts.learningItems.filter((item) => item.childId === input.childId),
     skillFamilyKeyBySkill: facts.skillFamilyKeyBySkill,
@@ -195,6 +211,7 @@ async function ensureSpecialistStageR6Internal(input: {
   };
   const selection = selectPartTwoSkill(selectionFacts);
   if (!selection.microSkillKey) {
+    if (existing.data.parent_session_request_id) return { outcome: "blocked", assignmentId: input.assignmentId, blockerCode: "ADLE_PARENT_NO_UNRESERVED_READY_LESSON" };
     const completed = await input.serviceClient.rpc("complete_adle_review_only_session_r6", {
       p_daily_assignment_id: input.assignmentId,
     });
