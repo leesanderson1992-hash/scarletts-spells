@@ -275,8 +275,6 @@ function useR6SpecialistCheckpointWriter(props: AdleSessionRunnerProps) {
       });
       version.current = result.stateVersion;
     });
-      version.current = result.stateVersion;
-    });
   }, [props.assignmentId, props.r6SpecialistCheckpoint, props.snapshotFingerprint, writer]);
   return { save, beforeFinish: writer.stopAndDrain, finishFailed: writer.resume };
 }
