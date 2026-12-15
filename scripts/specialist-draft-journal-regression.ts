@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import { recoverSpecialistDraft } from "../lib/adle/specialist-draft-journal";
+const draft = { schema:1, adapterKey:"base_word_family_v1", checkpointSchemaVersion:"base_word_resume_v1", baseVersion:2, state:{stage:"reflect",reflectionText:"my newest draft"} };
+assert.deepEqual(recoverSpecialistDraft(JSON.stringify(draft),{stateVersion:2,state:{stage:"dictation"}}),draft);
+assert.equal(recoverSpecialistDraft(JSON.stringify(draft),{stateVersion:3,state:{stage:"reflect",reflectionText:"another device"}}),null);
+const lostAck={...draft,inFlight:{expectedVersion:2,state:{stage:"dictation",sentenceAttempts:{a:"saved"}}}};
+assert.equal(recoverSpecialistDraft(JSON.stringify(lostAck),{stateVersion:3,state:{sentenceAttempts:{a:"saved"},stage:"dictation"}})?.baseVersion,3);
+assert.equal(recoverSpecialistDraft(JSON.stringify(draft),{stateVersion:2,state:{},adapterKey:"other"}),null);
+assert.equal(recoverSpecialistDraft("broken",{stateVersion:2,state:{}}),null);
+console.log("PASS: newer unsynced drafts survive reload and lost acknowledgements; unrelated server progress is never overwritten.");

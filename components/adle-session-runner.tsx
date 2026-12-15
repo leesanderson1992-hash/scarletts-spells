@@ -16,7 +16,7 @@
  */
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   completeAdleLessonPartAction,
@@ -24,7 +24,8 @@ import {
   completeBaseWordFamilyLessonAction,
   recordGenericV3CheckpointAction,
 } from "@/app/learn/week/adle/actions";
-import { createSpecialistCheckpointAutosave } from "@/lib/adle/specialist-checkpoint-autosave";
+import { useSpecialistCheckpointWriter } from "@/components/adle/use-specialist-checkpoint-writer";
+import { unstable_rethrow } from "next/navigation";
 import { persistAdleSpecialistCheckpointR6Action } from "@/app/learn/week/adle/review-r6-actions";
 import type {
   CanonicalActivityNormalizationResult,
@@ -251,37 +252,6 @@ type AdleSessionRunnerProps = {
   >;
 };
 
-function useR6SpecialistCheckpointWriter(props: AdleSessionRunnerProps) {
-  const version = useRef(props.r6SpecialistCheckpoint?.stateVersion ?? 0);
-  const [saveError, setSaveError] = useState(false);
-  const writer = useMemo(() => createSpecialistCheckpointAutosave({
-    setTimer: callback => window.setTimeout(callback, 350),
-    clearTimer: timer => window.clearTimeout(timer as number),
-    onError: error => { setSaveError(true); console.error("[adle-session] specialist checkpoint failed", props.assignmentId, error); },
-  }), [props.assignmentId]);
-  useEffect(() => {
-    writer.resume();
-    return () => { void writer.flushAndStop(); };
-  }, [writer]);
-  const save = useCallback((adapterKey: string, checkpointSchemaVersion: string, state: unknown) => {
-    if (!props.r6SpecialistCheckpoint && props.snapshotFingerprint === "compatibility") return;
-    writer.schedule(async () => {
-      const result = await persistAdleSpecialistCheckpointR6Action({
-        assignmentId: props.assignmentId,
-        adapterKey,
-        checkpointSchemaVersion,
-        lessonSnapshotFingerprint: props.snapshotFingerprint,
-        checkpointPayload: { state },
-        expectedStateVersion: version.current,
-      });
-      version.current = result.stateVersion;
-      setSaveError(false);
-    });
-  }, [props.assignmentId, props.r6SpecialistCheckpoint, props.snapshotFingerprint, writer]);
-  return { save, beforeFinish: writer.stopAndDrain, finishFailed: writer.resume,
-    notice: saveError ? <p role="alert" className="brand-card rounded-xl p-3 text-sm text-amber-950">Your latest progress could not be saved. Keep this page open and <button type="button" className="underline" onClick={() => writer.resume()}>retry saving</button>.</p> : null };
-}
-
 type NormalizedActivity = Extract<CanonicalActivityNormalizationResult, { status: "normalized" | "compatibility" }>;
 
 function normalizedActivities(results: readonly CanonicalActivityNormalizationResult[]): NormalizedActivity[] {
@@ -378,19 +348,36 @@ function BaseWordFamilyPart(props: { beforeFinish?: () => Promise<void>; finishF
   const sentenceRef = useRef<HTMLInputElement>(null);
   const reflectionRef = useRef<HTMLInputElement>(null);
   const [submitting, setSubmitting] = useState(false);
-  return <form ref={formRef} action={completeBaseWordFamilyLessonAction}>
+  const submittingRef = useRef(false);
+  const [finishError, setFinishError] = useState(false);
+  return <form ref={formRef} action={async (formData: FormData) => {
+    try {
+      await props.beforeFinish?.();
+      await completeBaseWordFamilyLessonAction(formData);
+    } catch (error) {
+      unstable_rethrow(error);
+      submittingRef.current = false;
+      setSubmitting(false);
+      setFinishError(true);
+      props.finishFailed?.();
+    }
+  }}>
     <HiddenSessionFields childId={props.childId} assignmentId={props.assignmentId} />
     <input ref={controlledRef} type="hidden" name="baseWordControlledAttempts" />
     <input ref={sentenceRef} type="hidden" name="baseWordSentenceAttempts" />
     <input ref={reflectionRef} type="hidden" name="baseWordReflection" />
+    {finishError ? <p role="alert" className="brand-card rounded-xl p-3 text-sm text-amber-950">We couldn’t confirm that Word Lab finished saving. Your answers are still here. Please try Finish Word Lab again.</p> : null}
     {submitting ? <p role="status" aria-live="polite" className="brand-card rounded-2xl p-4 text-center">Saving your Word Lab…</p> : null}
     <BaseWordFamilyGuidedLesson assignmentId={props.assignmentId} payload={props.payload} submitting={submitting} durableResumeState={props.durableResumeState} onDurableResumeStateChange={props.onDurableResumeStateChange} onComplete={(input) => {
+      if (submittingRef.current) return;
       if (!controlledRef.current || !sentenceRef.current || !reflectionRef.current) return;
       controlledRef.current.value = JSON.stringify(Object.entries(input.controlledAttempts).map(([key, attemptText]) => ({ key, attemptText })));
       sentenceRef.current.value = JSON.stringify(Object.entries(input.sentenceAttempts).map(([key, attemptText]) => ({ key, attemptText })));
       reflectionRef.current.value = input.reflection;
+      submittingRef.current = true;
+      setFinishError(false);
       setSubmitting(true);
-      void (props.beforeFinish?.() ?? Promise.resolve()).then(() => formRef.current?.requestSubmit()).catch(() => { setSubmitting(false); props.finishFailed?.(); });
+      requestAnimationFrame(() => formRef.current?.requestSubmit());
     }} />
   </form>;
 }
@@ -922,8 +909,9 @@ function LessonPart(props: {
 export function AdleSessionRunner(props: AdleSessionRunnerProps) {
   const { partOne, partTwo } = props;
   const { runtime } = props.routeResolution;
-  const saveR6Checkpoint = useR6SpecialistCheckpointWriter(props);
-  const durableState = props.r6SpecialistCheckpoint?.checkpointPayload.state;
+  const saveR6Checkpoint = useSpecialistCheckpointWriter(props);
+  const durableState = saveR6Checkpoint.durableState;
+  if (!saveR6Checkpoint.ready) return <p role="status">Restoring saved progress…</p>;
 
   if (runtime.adapterKey === "compound_word_v2" && props.assignmentId && partTwo.present && !partTwo.complete) {
     return <>{saveR6Checkpoint.notice}<CompoundWordGuidedLesson childId={props.childId} assignmentId={props.assignmentId} items={partTwo.items} resolvedLesson={runtime.resolvedLesson} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint.save("compound_word_v2", "closed_compound_resume_v1", state)} /></>;

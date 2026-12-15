@@ -349,7 +349,7 @@ export default async function AdleSessionPage({ searchParams }: AdleSessionPageP
             </Link>
           </div>
         ) : routeResolution ? (
-          <AdleSessionRunner
+          <AdleSessionRunner key={readModel.assignmentId}
             childId={selectedChild.id}
             assignmentId={readModel.assignmentId ?? ""}
             planDate={readModel.planDate}

@@ -1,6 +1,8 @@
 "use server";
 import { loadLessonFinishClock } from "@/lib/adle/lesson-finish-clock";
 
+import { recordWordLabCompletion } from "@/lib/adle/word-lab-completion-diagnostics";
+import { unstable_rethrow } from "next/navigation";
 import { BASE_WORD_PRACTICE_FAMILY_POLICY } from "@/lib/adle/base-word-family-policy";
 
 import { revalidatePath } from "next/cache";
@@ -1003,6 +1005,28 @@ export async function completeAdleLessonPartAction(formData: FormData) {
 /** Separate from generic ADLE: transfer words must never reach its scheduler path. */
 export async function completeBaseWordFamilyLessonAction(formData: FormData) {
   const context = await resolveSessionContext(formData, "base_word_family");
+  const requestId = randomUUID();
+  const diagnostic = { client:context.serviceClient, assignmentId:context.assignmentId,
+    childId:context.childId, parentUserId:context.parentUserId, requestId };
+  await recordWordLabCompletion({ ...diagnostic, outcome:"started" });
+  try {
+    await completeBaseWordFamilyLesson(context, formData);
+  } catch (error) {
+    // Both a successful redirect and a recoverable validation redirect throw.
+    // Read the committed assignment to distinguish them without guessing.
+    let confirmed = false;
+    try {
+      const header = await context.serviceClient.from("daily_assignments").select("status")
+        .eq("id",context.assignmentId).eq("child_id",context.childId).eq("parent_user_id",context.parentUserId).maybeSingle();
+      confirmed = !header.error && header.data?.status === "completed";
+    } catch { /* An unavailable readback is unconfirmed, never success. */ }
+    await recordWordLabCompletion({ ...diagnostic, outcome:confirmed ? "confirmed" : "unconfirmed" });
+    unstable_rethrow(error);
+    throw error;
+  }
+}
+
+async function completeBaseWordFamilyLesson(context: SessionActionContext, formData: FormData) {
   if (!isBaseWordFamilyPilotEnabledForChild(context.childId)) {
     finishWith(context, "This Word Lab is not available right now.");
   }

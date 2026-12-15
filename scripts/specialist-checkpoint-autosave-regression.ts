@@ -13,7 +13,7 @@ function harness() {
   const tick = async () => {
     const batch = [...timers.values()]; timers.clear();
     batch.forEach(callback => callback());
-    await Promise.resolve();
+    await new Promise<void>(resolve => setImmediate(resolve));
   };
   return { writer, errors, tick };
 }
@@ -47,7 +47,8 @@ async function main() {
   // A failed draft save cannot block final saving. A failed Finish can resume
   // autosaving the latest state, preserving retry/resume behavior.
   const retry = harness();
-  retry.writer.schedule(async () => { throw new Error("network failure"); });
+  let retryAttempts = 0;
+  retry.writer.schedule(async () => { if (++retryAttempts === 1) throw new Error("network failure"); });
   await retry.tick(); await retry.writer.stopAndDrain();
   assert.equal(retry.errors.length, 1);
   retry.writer.schedule(async () => { writes++; });
@@ -73,6 +74,22 @@ async function main() {
   assert.equal(failed.errors.length, 1);
   failed.writer.resume(); await failed.tick(); await failed.writer.flushAndStop();
   assert.equal(attempts, 2, "failed drafts survive navigation and can retry");
+  const lostAck = harness();
+  const calls: string[] = [];
+  let serverVersion = 0;
+  let clientVersion = 0;
+  let lost = true;
+  lostAck.writer.schedule(async () => {
+    calls.push("first");
+    if (serverVersion === 0) serverVersion = 1;
+    if (lost) { lost = false; throw Error("acknowledgement lost"); }
+    clientVersion = serverVersion;
+  });
+  await lostAck.tick();
+  lostAck.writer.schedule(async () => { calls.push("newest"); assert.equal(clientVersion, 1); serverVersion++; clientVersion = serverVersion; });
+  await lostAck.writer.flushAndStop();
+  assert.deepEqual(calls, ["first", "first", "newest"], "retry the failed write before saving newer edits");
+  assert.equal(serverVersion, 2);
   console.log("PASS: Finish cancels pending autosaves, drains in-flight saves, blocks late renders and preserves failed-Finish recovery.");
 }
 void main();

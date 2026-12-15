@@ -311,3 +311,11 @@ retained for diagnosis.
 Draft checkpoint saves are serialized. Navigation flushes the latest pending
 save; Finish drains in-flight drafts before submitting the authoritative result.
 A failed save stays available for retry and shows a visible saving error.
+
+Specialist checkpoint transport retains a pending device journal before sending
+a save. An acknowledged server version is required before showing saved status.
+A lost acknowledgement may replay only an identical, owned checkpoint under the
+same frozen snapshot. Different or completed state remains protected. Base Word
+Finish keeps answers available after an unconfirmed save, and append-only
+completion diagnostics record started/confirmed/unconfirmed outcomes without
+storing raw writing. Diagnostics cannot grant completion or block its save.
