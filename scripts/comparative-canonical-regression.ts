@@ -128,6 +128,49 @@ async function main() {
       .dataValidation.formulae?.[0].includes("Reviewed"),
   );
   assert(book.getWorksheet("Supporting bases"));
+  const freshBook = new ExcelJS.Workbook();
+  const freshFacts = clever.words[1].facts!;
+  await freshBook.xlsx.load(
+    (await buildReviewWorkbook({
+      skill,
+      title: "New word spoken divisions",
+      bundles: [
+        {
+          wordId: "",
+          displayWord: "cleverer",
+          sourceSenseReviewedAt: "",
+          senseSet: {
+            senses: [
+              {
+                id: freshFacts.senseId,
+                definition: freshFacts.meaning,
+                partOfSpeech: "adjective",
+                pronunciationId: freshFacts.pronunciation.id,
+                dictationSentence: freshFacts.dictationSentence,
+                dictationTargetTokenIndex: freshFacts.dictationTargetTokenIndex,
+              },
+            ],
+            pronunciations: [freshFacts.pronunciation],
+          },
+          analyses: [],
+        },
+      ],
+      notes: new Map(),
+      families: new Map(),
+      dictionaryDivisions: new Map([["cleverer", "clev·er·er"]]),
+    })) as unknown as Parameters<typeof freshBook.xlsx.load>[0],
+  );
+  const freshSheet = freshBook.getWorksheet("Words to review")!;
+  const freshHeaders = freshSheet.getRow(3).values as string[];
+  assert.equal(
+    freshSheet
+      .getRow(4)
+      .getCell(freshHeaders.indexOf("Dictionary spoken syllable divisions"))
+      .text,
+    "clev·er·er",
+    "New words must retain prefilled spoken divisions before they have a Dictionary ID",
+  );
+
   console.log(
     JSON.stringify({
       passed: true,

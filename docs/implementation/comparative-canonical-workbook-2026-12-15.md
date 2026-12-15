@@ -93,3 +93,20 @@ glosses, confirm family memberships and approve paired sentences. Review
 dropdowns deliberately block publication; generation never grants approval.
 Supporting bases are not separate spelling/dictation targets. Withdrawals and
 other lesson assignments must remain untouched.
+
+## Owner approval: missing entries and stress
+
+On 15 December the owner approved all fifteen proposed missing-entry
+meanings, dictation sentences, British IPA, spoken divisions, stress and
+regular morphological analyses, explicitly requesting stress in the IPA.
+The private approval receipt preserves the exact proposed values. The
+workbook reuses that receipt and includes primary stress marks, plus one
+primary/unstressed value per spoken syllable. Approved Year 1/Year 2
+introduction is based on the adjective base; both map to early_primary.
+Existing approved lexical rows remain preserved. Other incomplete existing
+facts and family/paired-context decisions still need review before Publish.
+
+The approval update exposed a workbook prefill defect for new words without
+IDs: spoken divisions were looked up only by ID. The generator now uses the
+word spelling when the ID is absent, matching the existing band/lesson-choice
+prefill identity. A focused native-workbook regression checks cleverer.

@@ -1,4 +1,4 @@
-/** Read-only source snapshots -> native review workbook. Proposed facts never grant approval. */
+/** Read-only snapshots and explicit owner approvals -> native workbook; generation grants no new approval. */
 import fs from "node:fs";
 import { buildReviewWorkbook } from "../lib/teaching-dictionary-manager/review-workbook";
 import type { MultiSenseCsvBundle } from "../lib/teaching-dictionary-manager/multi-sense-csv";
@@ -29,6 +29,21 @@ const approvedExisting = JSON.parse(
   };
   paired_sentence: { segments: string[]; targets: { word: string }[] };
 }[];
+const approvalPath = `${directory}/owner-approved-missing-entries.json`;
+const ownerApproved = fs.existsSync(approvalPath)
+  ? (JSON.parse(fs.readFileSync(approvalPath, "utf8")) as {
+      words: {
+        word: string;
+        definition: string;
+        ipa: string;
+        divisions: string;
+        syllables: number;
+        stress: string;
+        sentence: string;
+        target: number;
+      }[];
+    })
+  : undefined;
 const skill = "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR";
 const bundles: MultiSenseCsvBundle[] = [],
   notes = new Map<string, string>(),
@@ -81,6 +96,7 @@ for (const row of rows) {
     base = row.base as string,
     baseRow = rows.find((r: typeof row) => r.word === base),
     baseMeaning =
+      ownerApproved?.words.find((w) => w.word === base)?.definition ??
       ownerMeanings[base]?.[0] ??
       baseRow.sense_set?.senses?.find(
         (s: { partOfSpeech: string }) => s.partOfSpeech === "adjective",
@@ -143,6 +159,23 @@ for (const row of rows) {
     };
     if (row.id) set.senses.push(proposed);
     else set.senses[0] = proposed;
+  }
+  const approvedWord = ownerApproved?.words.find((w) => w.word === word);
+  if (approvedWord) {
+    if (row.id)
+      throw new Error(
+        `Approval is for a new entry; refresh the snapshot for ${word}.`,
+      );
+    Object.assign(set.senses[0], {
+      definition: approvedWord.definition,
+      dictationSentence: approvedWord.sentence,
+      dictationTargetTokenIndex: approvedWord.target,
+    });
+    Object.assign(set.pronunciations[0], {
+      ipa: approvedWord.ipa,
+      spokenSyllableCount: approvedWord.syllables,
+      stressPattern: approvedWord.stress,
+    });
   }
   const analyses = set.senses.map((sense: { id: string }) => {
     const current = row.analyses?.find(
@@ -267,17 +300,31 @@ for (const row of rows) {
         : `The blue ${nouns[base]} is ${base}er than the red one, but the yellow one is the ${base}est of the three.`,
   });
   bands.set(key, {
-    age_band: row.age_band ?? "",
+    age_band: ownerApproved ? "early_primary" : (row.age_band ?? ""),
     frequency_band: row.frequency_band ?? "",
     complexity_band: row.complexity_band ?? "",
-    has_schwa:
-      row.metadata?.schwa === true
+    has_schwa: approvedWord
+      ? approvedWord.ipa.includes("ə")
+        ? "Yes"
+        : "No"
+      : row.metadata?.schwa === true
         ? "Yes"
         : row.metadata?.schwa === false
           ? "No"
           : "",
   });
-  if (row.metadata?.divisions) divisions.set(key, row.metadata.divisions);
+  if (approvedWord) divisions.set(key, approvedWord.divisions);
+  else if (row.metadata?.divisions) divisions.set(key, row.metadata.divisions);
+  if (approvedWord)
+    notes.set(
+      key,
+      `OWNER APPROVED 15 December: definition, sentence, British IPA with stress, spoken divisions and regular parts. Preserve this approval; resolve remaining bands/family/lesson dependencies before Publish.`,
+    );
+  if (ownerApproved)
+    notes.set(
+      key,
+      `${notes.get(key) ?? ""} Owner-approved introduction: ${base === "clever" ? "Year 2 (two-syllable adjective base)" : "Year 1 (one-syllable adjective base)"}; broad Dictionary band early_primary.`,
+    );
   for (const f of row.families ?? [])
     families.set(base, [
       ...(families.get(base) ?? []),
