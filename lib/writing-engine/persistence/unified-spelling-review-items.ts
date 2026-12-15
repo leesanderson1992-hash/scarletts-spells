@@ -1219,8 +1219,24 @@ export async function attachStage2aMicroSkillRecommendationsToUnifiedRows(input:
   canonicalExactPairLookup?: RecommendationCanonicalExactPairLookup;
   canonicalWordMapLookup?: RecommendationCanonicalWordMapLookup;
 }) {
+  const eligible = input.rows.filter(rowCanReceiveSuggestionOnlyPrefill);
+  if (!eligible.length) return input.rows;
+  // Keep PostgREST URLs and concurrent requests bounded for unusually large reviews.
+  if (eligible.length > 100) {
+    const attached = new Map<string, UnifiedSpellingReviewItem>();
+    for (let offset = 0; offset < eligible.length; offset += 100) {
+      const rows = await attachStage2aMicroSkillRecommendationsToUnifiedRows({ ...input, rows: eligible.slice(offset, offset + 100) });
+      for (const row of rows) attached.set(row.id, row);
+    }
+    return input.rows.map(row => attached.get(row.id) ?? row);
+  }
+  const batch = !input.canonicalExactPairLookup && !input.canonicalWordMapLookup
+    ? await (await import("./review-recommendation-batch")).loadReviewRecommendationBatch({
+        supabase: input.supabase as never, parentUserId: input.parentUserId, childId: input.childId,
+        pairs: eligible.map(row => ({ observed: row.observedText, correction: row.expectedCorrection! })),
+      }) : null;
   const canonicalExactPairLookup =
-    input.canonicalExactPairLookup ??
+    input.canonicalExactPairLookup ?? batch?.exactPairLookup ??
     (async (lookupInput) => {
       const { findRecommendationCanonicalExactPairMappings } = await import(
         "./spelling-canonical-mappings"
@@ -1229,7 +1245,7 @@ export async function attachStage2aMicroSkillRecommendationsToUnifiedRows(input:
       return findRecommendationCanonicalExactPairMappings(lookupInput);
     });
   const canonicalWordMapLookup =
-    input.canonicalWordMapLookup ??
+    input.canonicalWordMapLookup ?? batch?.wordMapLookup ??
     (async (lookupInput) => {
       const { createServiceRoleClient } = await import("../../supabase/service-role");
       const supabase = createServiceRoleClient();
@@ -1296,7 +1312,9 @@ export async function attachStage2aMicroSkillRecommendationsToUnifiedRows(input:
       const { findCurrentDeassignedMicroSkillKeysForWord } = await import(
         "./spelling-canonical-mappings"
       );
-      const deassignedMicroSkillKeys = await findCurrentDeassignedMicroSkillKeysForWord({
+      const deassignedMicroSkillKeys = batch
+        ? batch.deassignedByCorrection.get(row.expectedCorrection!.trim().toLowerCase()) ?? new Set<string>()
+        : await findCurrentDeassignedMicroSkillKeysForWord({
         correctSpellingNormalized: row.expectedCorrection,
       });
       const [trustedCanonicalMappings, trustedWordMapMetadataSignals] =
@@ -1312,7 +1330,7 @@ export async function attachStage2aMicroSkillRecommendationsToUnifiedRows(input:
           }),
         ]);
       const recommendationInput = await buildStage2aMicroSkillRecommendationReadModel({
-        sharedReads,
+        sharedReads, batchRows: batch?.recommendationRows,
         supabase: input.supabase as never,
         misspelling: row.observedText,
         correction: row.expectedCorrection,
@@ -1353,9 +1371,16 @@ export async function loadUnifiedSpellingReviewItemsForSubmission(input: {
   submissionId: string;
   parentUserId: string;
   childId: string;
+  /** Already ownership-checked by the review page; omitted by other callers. */
+  knownSubmission?: TaskSubmissionThreadRow;
+  includeRecommendations?: boolean;
+  knownFirstSubmission?: boolean;
+  writingSampleId?: string | null;
 }): Promise<UnifiedSpellingReviewItem[]> {
   const supabase = input.supabase as SupabaseServerClient;
-  const { data: linkedSample } = await supabase
+  const { data: linkedSample } = input.writingSampleId !== undefined
+    ? { data: input.writingSampleId ? { id: input.writingSampleId } : null }
+    : await supabase
     .from("writing_samples")
     .select("id")
     .eq("task_submission_id", input.submissionId)
@@ -1376,7 +1401,7 @@ export async function loadUnifiedSpellingReviewItemsForSubmission(input: {
     { data: catalogReviewCaseRows },
     { data: attemptRows },
   ] = await Promise.all([
-    supabase
+    input.knownSubmission ? Promise.resolve({ data: input.knownSubmission }) : supabase
       .from("task_submissions")
       .select("id, task_id")
       .eq("id", input.submissionId)
@@ -1449,6 +1474,7 @@ export async function loadUnifiedSpellingReviewItemsForSubmission(input: {
     (attemptRows ?? []) as unknown as UnifiedSpellingReviewCorrectionAttemptRow[];
   const currentSubmissionRow = currentSubmission as TaskSubmissionThreadRow | null;
   const { data: threadSubmissionRows } =
+    input.knownFirstSubmission ? { data: [currentSubmissionRow] } :
     typeof currentSubmissionRow?.task_id === "string" &&
     currentSubmissionRow.task_id.length > 0
       ? await supabase
@@ -1466,7 +1492,7 @@ export async function loadUnifiedSpellingReviewItemsForSubmission(input: {
     ),
   ];
   const { data: threadCorrectionAttemptRows } =
-    threadSubmissionIds.length > 0
+    input.knownFirstSubmission ? { data: attemptRows } : threadSubmissionIds.length > 0
       ? await supabase
           .from("writing_issue_correction_attempts")
           .select(
@@ -1501,7 +1527,7 @@ export async function loadUnifiedSpellingReviewItemsForSubmission(input: {
           .eq("child_id", input.childId)
           .in("id", returnedWritingIssueIds)
       : Promise.resolve({ data: [] }),
-    threadSubmissionIds.length > 0
+    input.knownFirstSubmission ? Promise.resolve({ data: writingIssueRows }) : threadSubmissionIds.length > 0
       ? supabase
           .from("writing_issues")
           .select(
@@ -1511,7 +1537,7 @@ export async function loadUnifiedSpellingReviewItemsForSubmission(input: {
           .eq("child_id", input.childId)
           .in("task_submission_id", threadSubmissionIds)
       : Promise.resolve({ data: [] }),
-    threadSubmissionIds.length > 0
+    input.knownFirstSubmission ? Promise.resolve({ data: verificationRows }) : threadSubmissionIds.length > 0
       ? supabase
           .from("parent_verifications")
           .select(
@@ -1632,6 +1658,8 @@ export async function loadUnifiedSpellingReviewItemsForSubmission(input: {
       (canonicalRecommendationRows ??
         []) as UnifiedSpellingReviewCanonicalRecommendationRow[],
   });
+
+  if (input.includeRecommendations === false) return unifiedRows;
 
   return attachStage2aMicroSkillRecommendationsToUnifiedRows({
     supabase,

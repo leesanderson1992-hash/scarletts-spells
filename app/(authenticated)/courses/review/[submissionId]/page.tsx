@@ -14,13 +14,13 @@ import {
 } from "@/lib/children";
 import {
   formatCourseDate,
-  getActiveChildrenForUser,
 } from "@/lib/courses/queries";
 import {
   getFreeWritingEvidenceCandidatesForReview,
   type FreeWritingEvidenceReviewCandidate,
 } from "@/lib/rewards/free-writing-evidence";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedContext } from "@/lib/authenticated-context";
+import type { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { loadAdleReviewWorkDetail } from "@/lib/adle/review-work/read-model";
 import { loadAdleContextReview } from "@/lib/adle/review-work/context-review";
@@ -30,6 +30,7 @@ import { loadAdleUnifiedSpellingReviewItems } from "@/lib/adle/review-work/unifi
 import { getReviewWorkCandidateCaptureMicroSkillProvider } from "@/lib/writing-engine/persistence/learning-items";
 import {
   loadUnifiedSpellingReviewItemsForSubmission,
+  attachStage2aMicroSkillRecommendationsToUnifiedRows,
   summarizeUnifiedSpellingReviewCompletion,
   type UnifiedSpellingReviewCompletionSummary,
   type UnifiedSpellingReviewItem,
@@ -177,14 +178,15 @@ async function loadParentIdentifiedOccurrenceCandidates(input: {
   parentUserId: string;
   childId: string;
   canIndex: boolean;
+  sourceRead?: Promise<{ data: SourceSnapshot | null; error: unknown }>;
 }) {
-  const { data: snapshot, error: snapshotError } = await input.supabase
+  const { data: snapshot, error: snapshotError } = await (input.sourceRead ?? input.supabase
     .from("writing_source_snapshots")
     .select("*")
     .eq("submission_id", input.submissionId)
     .eq("parent_user_id", input.parentUserId)
     .eq("child_id", input.childId)
-    .maybeSingle();
+    .maybeSingle());
 
   // The whole-writing migrations and cohort capture are independently
   // deployable. Review Work remains usable while either is unavailable.
@@ -435,17 +437,14 @@ export default async function CourseReviewDetailPage({
   const reviewEntry = parseReviewWorkEntryId(reviewEntryId);
   const resolvedSearchParams = await searchParams;
   const mode = normaliseAppMode(resolvedSearchParams?.mode ?? "parent");
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, children: childRows } = await getAuthenticatedContext();
 
   if (!user) {
     redirect("/login");
   }
 
   const activeChildIdFromCookie = await getActiveChildIdFromCookies();
-  const children = await getActiveChildrenForUser(supabase, user.id);
+  const children = childRows.filter((child) => !child.is_archived);
   const selectedChild = selectChildById(
     children,
     resolvedSearchParams?.child ?? activeChildIdFromCookie,
@@ -876,6 +875,12 @@ export default async function CourseReviewDetailPage({
     notFound();
   }
 
+  const reviewClient = createServiceRoleClient();
+  const sourceRead = Promise.resolve(reviewClient.from("writing_source_snapshots").select("*")
+    .eq("submission_id", submission.id).eq("parent_user_id", user.id)
+    .eq("child_id", submission.child_id).maybeSingle()).then(result => ({
+      data: result.data as SourceSnapshot | null, error: result.error,
+    }));
   const [
     { data: task },
     { data: course },
@@ -921,7 +926,7 @@ export default async function CourseReviewDetailPage({
       submissionId: submission.id,
       parentUserId: user.id,
       childId: submission.child_id,
-      canIndex: submission.parent_review_status === "pending",
+      canIndex: submission.parent_review_status === "pending", sourceRead,
     }),
     loadPendingContextReviewDeliveries({
       client: createServiceRoleClient(),
@@ -930,11 +935,11 @@ export default async function CourseReviewDetailPage({
       taskSubmissionId: submission.id,
     }),
     loadContextAdvisoryReview({
-      client: createServiceRoleClient(), submissionId: submission.id,
+      client: reviewClient, sourceRead, submissionId: submission.id,
       parentUserId: user.id, childId: submission.child_id,
     }),
     loadPassageContextReview({
-      client: createServiceRoleClient(), submissionId: submission.id,
+      client: reviewClient, sourceRead, submissionId: submission.id,
       parentUserId: user.id, childId: submission.child_id,
     }),
     supabase.from("task_submissions").select("id", { count: "exact", head: true })
@@ -943,9 +948,10 @@ export default async function CourseReviewDetailPage({
   ]);
   if (submittedPayloadError) throw new Error("SUBMITTED_ANSWER_READ_UNAVAILABLE");
   const parentIdentifiedOccurrences = parentOccurrenceIndex.rows;
-  const contextPairsPromise = loadLessonContextPairs();
   const unifiedRowsPromise = loadUnifiedSpellingReviewItemsForSubmission({
     supabase, submissionId: submission.id, parentUserId: user.id, childId: submission.child_id,
+    knownSubmission: { id: submission.id, task_id: submission.task_id }, writingSampleId: linkedSample?.id ?? null,
+    includeRecommendations: false, knownFirstSubmission: (previousSubmissionCount ?? 0) === 0,
   });
   const freeWritingEvidencePromise = getFreeWritingEvidenceCandidatesForReview({
     supabase, parentUserId: user.id, childId: submission.child_id, taskSubmissionId: submission.id,
@@ -960,6 +966,21 @@ export default async function CourseReviewDetailPage({
     parentReviewStatus: submission.parent_review_status,
     unifiedSpellingReviewItems,
   });
+  const initialSection = isResubmission
+    ? unifiedSpellingReviewItems.some(row => !row.terminalStatus) ? "words"
+      : contextReviewDeliveries.length ||
+        contextAdvisory.rows.some(row => row.parentClassification === null && row.sourceStatus === "ready") ||
+        passageReview.rows.some(row => !row.dismissed && !row.confirmed && row.sourceStatus === "ready") ? "context"
+      : authenticUse?.eligibleForAwards ? "authentic" : "feedback"
+    : "writing";
+  const selectedSection = resolvedSearchParams?.section ?? initialSection;
+  const contextLoaded = selectedSection === "context";
+  const wordsLoaded = selectedSection === "words";
+  const contextPairsPromise = contextLoaded || wordsLoaded ? loadLessonContextPairs() : Promise.resolve([]);
+  const recommendedRowsPromise = wordsLoaded ? unifiedRowsPromise.then(rows => attachStage2aMicroSkillRecommendationsToUnifiedRows({
+    supabase: supabase as unknown as Parameters<typeof attachStage2aMicroSkillRecommendationsToUnifiedRows>[0]["supabase"],
+    rows, parentUserId: user.id, childId: submission.child_id, submissionId: submission.id,
+  })) : unifiedRowsPromise;
   const parsedSubmission = parseSubmissionReview(submission.submission_text);
   const submissionStatus = getSubmissionStatusLabel(
     submission.parent_review_status,
@@ -1078,13 +1099,7 @@ export default async function CourseReviewDetailPage({
 
         <ReviewGuidedSections
           storageKey={`lesson-review-${submission.id}`}
-          initialSection={(previousSubmissionCount ?? 0) > 0
-            ? unifiedSpellingReviewItems.some((row) => !row.terminalStatus) ? "words"
-              : contextReviewDeliveries.length ||
-                contextAdvisory.rows.some((row) => row.parentClassification === null && row.sourceStatus === "ready") ||
-                passageReview.rows.some((row) => !row.dismissed && !row.confirmed && row.sourceStatus === "ready") ? "context"
-              : authenticUse?.eligibleForAwards ? "authentic" : "feedback"
-            : "writing"}
+          initialSection={initialSection}
           sections={[
             { id: "writing", title: "Original writing & Add Word", summary: "Select a word in the submitted writing", keepMounted: true, content: (
               <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
@@ -1114,7 +1129,7 @@ export default async function CourseReviewDetailPage({
                 {parentOccurrenceIndex.reason ? <p role="status" className="text-sm text-amber-900">{parentOccurrenceIndex.reason}</p> : null}
               </div>
             ) },
-            { id: "context", title: "Context analysis", summary: "AI and parent choices", content: (
+            { id: "context", title: "Context analysis", summary: "AI and parent choices", loaded: contextLoaded, content: contextLoaded ? (
               <div className="grid gap-4">
                 <ContextualUseSuggestionsPanel rows={contextReviewDeliveries}
                   redirectPath={buildScopedPath(`/courses/review/${reviewEntryId}`, selectedChild.id, mode)} />
@@ -1153,18 +1168,18 @@ export default async function CourseReviewDetailPage({
                     parentUserId={user.id} childId={submission.child_id} />
                 </Suspense>
               </div>
-            ) },
+            ) : null },
             { id: "words", title: "Added misspellings", summary: "Review spelling decisions",
-              count: isResubmission ? unifiedSpellingReviewItems.length : 0, content: (
+              count: isResubmission ? unifiedSpellingReviewItems.length : 0, loaded: wordsLoaded, content: wordsLoaded ? (
               <Suspense fallback={<p role="status" className="text-sm text-[var(--mid)]">Loading spelling decisions…</p>}>
-                <DeferredLessonSpellingReviewContent supabase={supabase} rowsPromise={unifiedRowsPromise}
+                <DeferredLessonSpellingReviewContent supabase={supabase} rowsPromise={recommendedRowsPromise}
                   contextPairsPromise={contextPairsPromise}
                   submissionId={submission.id}
                   parentUserId={user.id} childId={submission.child_id} taskId={submission.task_id}
                   redirectPath={buildScopedPath(`/courses/review/${reviewEntryId}`, selectedChild.id, mode)}
                   phase={reviewWorkflowPhase} />
               </Suspense>
-            ) },
+            ) : null },
             { id: "authentic", title: "Authentic use from original writing", summary: authenticUse?.eligibleForAwards ? "Confirmation needed" : "Review evidence", content: (
               <Suspense fallback={<p role="status" className="text-sm text-[var(--mid)]">Loading authentic-use evidence…</p>}>
                 <DeferredLessonAuthenticUse reviewPromise={authenticUsePromise} />

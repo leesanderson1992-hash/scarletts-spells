@@ -8,8 +8,8 @@ import {
   normaliseAppMode,
   selectChildById,
 } from "@/lib/children";
-import { getActiveChildrenForUser, getCoursesForChild } from "@/lib/courses/queries";
-import { createClient } from "@/lib/supabase/server";
+import { getCoursesForChild } from "@/lib/courses/queries";
+import { getAuthenticatedContext } from "@/lib/authenticated-context";
 
 import {
   deleteCourse,
@@ -46,10 +46,7 @@ function withQuery(path: string, updates: Record<string, string | null | undefin
 }
 
 export default async function CoursesPage({ searchParams }: CoursesPageProps) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, children: childRows } = await getAuthenticatedContext();
 
   if (!user) {
     redirect("/login");
@@ -58,7 +55,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
   const resolvedSearchParams = await searchParams;
   const mode = normaliseAppMode(resolvedSearchParams?.mode);
   const activeChildIdFromCookie = await getActiveChildIdFromCookies();
-  const children = await getActiveChildrenForUser(supabase, user.id);
+  const children = childRows.filter((child) => !child.is_archived);
   const selectedChild = selectChildById(
     children,
     resolvedSearchParams?.child ?? activeChildIdFromCookie,

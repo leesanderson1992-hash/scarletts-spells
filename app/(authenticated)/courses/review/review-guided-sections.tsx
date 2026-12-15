@@ -10,6 +10,8 @@ export type ReviewSection = {
   content: ReactNode;
   count?: number;
   keepMounted?: boolean;
+  /** False means the server will load this panel when it is selected. */
+  loaded?: boolean;
 };
 
 export function ReviewGuidedSections({
@@ -40,7 +42,20 @@ export function ReviewGuidedSections({
       ? candidate : initialSection;
   }, [storageKey, sections, initialSection]);
   const getServerSnapshot = useCallback(() => initialSection, [initialSection]);
-  const openSection = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const storedSection = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const [pendingPanel, setPendingPanel] = useState<{ sections: ReviewSection[]; id: string } | null>(null);
+  // A new server payload naturally retires the local pending selection.
+  const openSection = pendingPanel?.sections === sections ? pendingPanel.id : storedSection;
+  const requestedPanel = useRef<string | null>(null);
+  useEffect(() => {
+    const section = sections.find(section => section.id === openSection);
+    if (section?.loaded !== false) { requestedPanel.current = null; return; }
+    if (requestedPanel.current === openSection) return;
+    requestedPanel.current = openSection;
+    const url = new URL(window.location.href);
+    url.searchParams.set("section", openSection);
+    router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
+  }, [openSection, sections, router]);
 
   useEffect(() => {
     if (refreshRequested.current) {
@@ -64,11 +79,19 @@ export function ReviewGuidedSections({
     const url = new URL(window.location.href);
     if (next) url.searchParams.set("section", next);
     else url.searchParams.delete("section");
-    window.history.replaceState(window.history.state, "", url);
+    const needsLoad = next && sections.find(section => section.id === next)?.loaded === false;
+    if (needsLoad || pendingPanel?.sections === sections) {
+      requestedPanel.current = next;
+      setPendingPanel({ sections, id: next });
+      router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
+    } else {
+      window.history.replaceState(window.history.state, "", url);
+    }
     window.dispatchEvent(new Event("review-section-changed"));
     if (next && newCounts[next]) {
+      requestedPanel.current = next;
       refreshRequested.current = true;
-      router.refresh();
+      if (!needsLoad) router.refresh();
       setNewCounts((current) => ({ ...current, [next]: 0 }));
     }
   }
@@ -97,7 +120,9 @@ export function ReviewGuidedSections({
               </button>
             </h2>
             <div id={panelId} hidden={!open} className={open ? "border-t border-[var(--border)] p-4 md:p-5" : ""}>
-              {open || section.keepMounted ? section.content : null}
+              {open || section.keepMounted ? section.loaded === false
+                ? <p role="status" className="text-sm text-[var(--mid)]">Loading {section.title.toLowerCase()}…</p>
+                : section.content : null}
             </div>
           </section>
         );

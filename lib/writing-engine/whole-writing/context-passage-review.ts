@@ -17,10 +17,11 @@ export type PassageReview = { status: "unavailable" | "pending" | "complete" | "
   canRetry: boolean; errorCode: string | null; exceedsScanLimit: boolean; scanWindowLimit?: number; uncheckedFields?: { path: string; text: string }[]; processingPaused?: boolean };
 
 export async function loadPassageContextReview(input: { client: SupabaseClient; submissionId: string;
-  parentUserId: string; childId: string }): Promise<PassageReview> {
-  const loaded = await input.client.from("writing_source_snapshots").select("*")
+  parentUserId: string; childId: string;
+  sourceRead?: Promise<{ data: SourceSnapshot | null; error: unknown }> }): Promise<PassageReview> {
+  const loaded = await (input.sourceRead ?? input.client.from("writing_source_snapshots").select("*")
     .eq("submission_id", input.submissionId).eq("parent_user_id", input.parentUserId)
-    .eq("child_id", input.childId).maybeSingle();
+    .eq("child_id", input.childId).maybeSingle());
   if (loaded.error) return { status: "failed", rows: [], sourceFields: [], readError: true, canRetry: false, errorCode: null, exceedsScanLimit: false };
   if (!loaded.data) return { status: "unavailable", rows: [], sourceFields: [], readError: false, canRetry: false, errorCode: null, exceedsScanLimit: false };
   const snapshot = loaded.data as SourceSnapshot;

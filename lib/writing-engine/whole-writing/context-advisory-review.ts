@@ -33,11 +33,12 @@ export async function loadContextAdvisoryReview(input: {
   submissionId: string;
   parentUserId: string;
   childId: string;
+  sourceRead?: Promise<{ data: SourceSnapshot | null; error: unknown }>;
 }): Promise<{ enabled: boolean; sourceMissing: boolean; rows: ContextAdvisoryReviewRow[] }> {
   const [control, loaded] = await Promise.all([
     input.client.from("writing_context_advisory_control")
       .select("enabled,updated_at").eq("singleton", true).maybeSingle(),
-    input.client.from("writing_source_snapshots").select("*")
+    input.sourceRead ?? input.client.from("writing_source_snapshots").select("*")
       .eq("submission_id", input.submissionId).eq("parent_user_id", input.parentUserId)
       .eq("child_id", input.childId).maybeSingle(),
   ]);

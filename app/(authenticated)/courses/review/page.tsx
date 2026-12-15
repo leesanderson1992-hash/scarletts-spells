@@ -8,8 +8,8 @@ import {
   normaliseAppMode,
   selectChildById,
 } from "@/lib/children";
-import { formatCourseDate, getActiveChildrenForUser } from "@/lib/courses/queries";
-import { createClient } from "@/lib/supabase/server";
+import { formatCourseDate } from "@/lib/courses/queries";
+import { getAuthenticatedContext } from "@/lib/authenticated-context";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import {
   loadAdleReviewWorkSummaries,
@@ -37,7 +37,6 @@ import {
   getReturnedIssueHistorySummary,
   isSuppressedFalsePositivePair,
   normaliseWordForLookup,
-  parseSubmissionReview,
 } from "./review-utils";
 import type { ReviewQueueThreadInput } from "./review-utils";
 
@@ -47,6 +46,7 @@ type CourseReviewPageProps = {
     mode?: string;
     saved?: string;
     error?: string;
+    archive?: string;
   }>;
 };
 
@@ -64,16 +64,6 @@ type MisspellingReviewRow = {
     | "Irregular/tricky memory word"
     | "Careless performance error"
     | null;
-  secondary_error_type:
-    | "Phonic"
-    | "Pattern/rule"
-    | "Morphology"
-    | "Homophone"
-    | "Irregular/tricky memory word"
-    | "Careless performance error"
-    | null;
-  confidence_score: number | null;
-  is_parent_overridden: boolean | null;
   is_false_positive: boolean | null;
   notes: string | null;
   context_text: string | null;
@@ -106,16 +96,15 @@ type WritingSampleRow = {
   task_submission_id: string | null;
   title: string | null;
   source: string | null;
-  sample_text: string;
+  has_written_text: boolean;
   written_at: string | null;
   created_at: string;
   review_completed_at: string | null;
 };
 
 type ReviewQueueSubmissionSummary = ReviewQueueThreadInput & {
-  submission_text: string;
+  selected_option_count: number;
   course_id: string;
-  parent_review_note: string | null;
   parent_reviewed_at: string | null;
   courseTitle: string;
   task:
@@ -141,7 +130,7 @@ type ManualReviewSampleSummary = {
   id: string;
   title: string;
   source: string;
-  sample_text: string;
+  has_written_text: boolean;
   submitted_at: string;
   written_at: string | null;
   created_at: string;
@@ -191,17 +180,14 @@ export default async function CourseReviewPage({
 }: CourseReviewPageProps) {
   const resolvedSearchParams = await searchParams;
   const mode = normaliseAppMode(resolvedSearchParams?.mode ?? "parent");
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, children: childRows } = await getAuthenticatedContext();
 
   if (!user) {
     redirect("/login");
   }
 
   const activeChildIdFromCookie = await getActiveChildIdFromCookies();
-  const children = await getActiveChildrenForUser(supabase, user.id);
+  const children = childRows.filter((child) => !child.is_archived);
   const selectedChild = selectChildById(
     children,
     resolvedSearchParams?.child ?? activeChildIdFromCookie,
@@ -226,147 +212,30 @@ export default async function CourseReviewPage({
     childId: selectedChild.id,
   });
 
-  const [
-    { data: submissions },
-    { data: writingSamples },
-    { data: writingIssueRows },
-    { data: writingIssueSuggestionRows },
-    { data: parentVerificationRows },
-    { data: falsePositiveSuppressions },
-    { data: correctionAttemptRows },
-    { data: processingJobRows },
-  ] = await Promise.all([
-    supabase
-      .from("task_submissions")
-      .select("id, task_id, course_id, child_id, submission_text, submitted_at, created_at, parent_review_status, parent_review_note, parent_reviewed_at")
-      .eq("parent_user_id", user.id)
-      .eq("child_id", selectedChild.id)
-      .order("submitted_at", { ascending: false })
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("writing_samples")
-      .select(
-        "id, task_submission_id, title, source, sample_text, written_at, created_at, review_completed_at",
-      )
-      .eq("parent_user_id", user.id)
-      .eq("child_id", selectedChild.id)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("writing_issues")
-      .select("id, task_submission_id, source_misspelling_instance_id, issue_status, final_classification")
-      .eq("parent_user_id", user.id)
-      .eq("child_id", selectedChild.id),
-    supabase
-      .from("writing_issue_suggestions")
-      .select("id, task_submission_id, writing_sample_id, misspelling_instance_id, suggestion_status")
-      .eq("parent_user_id", user.id)
-      .eq("child_id", selectedChild.id),
-    supabase
-      .from("parent_verifications")
-      .select("source_entity_id, task_submission_id, writing_sample_id")
-      .eq("parent_user_id", user.id)
-      .eq("child_id", selectedChild.id),
-    supabase
-      .from("writing_false_positive_suppressions")
-      .select("misspelled_word, corrected_word")
-      .eq("parent_user_id", user.id)
-      .eq("child_id", selectedChild.id),
-    supabase
-      .from("writing_issue_correction_attempts")
-      .select("task_submission_id, writing_issue_id")
-      .eq("parent_user_id", user.id)
-      .eq("child_id", selectedChild.id),
-    supabase
-      .from("task_submission_processing_jobs")
-      .select("submission_id, status")
-      .eq("parent_user_id", user.id)
-      .eq("child_id", selectedChild.id),
-  ]);
-  const processingStatusBySubmissionId = new Map(
-    (processingJobRows ?? []).map((row) => [row.submission_id, row.status]),
-  );
-
-  const courseIds = Array.from(
-    new Set((submissions ?? []).map((submission) => submission.course_id)),
-  );
-  const taskIds = Array.from(
-    new Set((submissions ?? []).map((submission) => submission.task_id)),
-  );
-  const allWritingSamples = (writingSamples ?? []) as WritingSampleRow[];
-  const linkedSamples = allWritingSamples.filter(
-    (
-      sample,
-    ): sample is {
-      id: string;
-      task_submission_id: string;
-      title: string | null;
-      source: string | null;
-      sample_text: string;
-      written_at: string | null;
-      created_at: string;
-      review_completed_at: string | null;
-    } =>
-      typeof sample.task_submission_id === "string" &&
-      typeof sample.sample_text === "string",
-  );
-  const manualSamples = allWritingSamples.filter(
-    (
-      sample,
-    ): sample is {
-      id: string;
-      task_submission_id: null;
-      title: string | null;
-      source: string | null;
-      sample_text: string;
-      written_at: string | null;
-      created_at: string;
-      review_completed_at: string | null;
-    } => sample.task_submission_id === null && typeof sample.sample_text === "string",
-  );
-  const sampleIds = allWritingSamples.map((sample) => sample.id);
-
-  const [{ data: courses }, { data: tasks }, { data: misspellingRows }] =
-    await Promise.all([
-      courseIds.length > 0
-        ? supabase
-            .from("courses")
-            .select("id, title")
-            .in("id", courseIds)
-            .eq("parent_user_id", user.id)
-        : Promise.resolve({ data: [] }),
-      taskIds.length > 0
-        ? supabase
-            .from("course_tasks")
-            .select("id, title, module_id")
-            .in("id", taskIds)
-            .eq("parent_user_id", user.id)
-        : Promise.resolve({ data: [] }),
-      sampleIds.length > 0
-        ? supabase
-            .from("misspelling_instances")
-            .select(
-              "id, writing_sample_id, misspelled_word, corrected_word, suggested_word, error_type, secondary_error_type, confidence_score, is_parent_overridden, is_false_positive, notes, context_text, position_start, position_end",
-            )
-            .in("writing_sample_id", sampleIds)
-            .eq("parent_user_id", user.id)
-        : Promise.resolve({ data: [] }),
-    ]);
-
-  const moduleIds = Array.from(
-    new Set(
-      ((tasks ?? []) as Array<{ module_id: string | null }>)
-        .map((task) => task.module_id)
-        .filter((value): value is string => typeof value === "string"),
-    ),
-  );
-  const { data: modules } =
-    moduleIds.length > 0
-      ? await supabase
-          .from("course_modules")
-          .select("id, title")
-          .in("id", moduleIds)
-          .eq("parent_user_id", user.id)
-      : { data: [] };
+  const { data: queueData, error: queueError } = await supabase.rpc("load_review_queue_facts", {
+    p_child_id: selectedChild.id,
+  });
+  if (queueError || !queueData) throw new Error("The review queue could not be loaded. Please try again.");
+  const {
+    submissions, writingSamples, writingIssues: writingIssueRows,
+    suggestions: writingIssueSuggestionRows, verifications: parentVerificationRows,
+    suppressions: falsePositiveSuppressions, correctionAttempts: correctionAttemptRows,
+    processingJobs: processingJobRows, courses, tasks, modules, misspellings: misspellingRows,
+  } = queueData as {
+    submissions: Array<ReviewQueueThreadInput & { course_id: string; child_id: string;
+      selected_option_count: number; parent_reviewed_at: string | null }>;
+    writingSamples: WritingSampleRow[]; writingIssues: WritingIssueRow[];
+    suggestions: WritingIssueSuggestionRow[]; verifications: ParentVerificationRow[];
+    suppressions: WritingFalsePositiveSuppressionRow[];
+    correctionAttempts: WritingIssueCorrectionAttemptRow[];
+    processingJobs: Array<{ submission_id: string; status: string }>;
+    courses: Array<{ id: string; title: string }>;
+    tasks: Array<{ id: string; title: string; module_id: string | null }>;
+    modules: Array<{ id: string; title: string }>; misspellings: MisspellingReviewRow[];
+  };
+  const processingStatusBySubmissionId = new Map(processingJobRows.map(row => [row.submission_id, row.status]));
+  const linkedSamples = writingSamples.filter(sample => sample.task_submission_id !== null);
+  const manualSamples = writingSamples.filter(sample => sample.task_submission_id === null);
 
   const courseById = new Map((courses ?? []).map((course) => [course.id, course.title]));
   const taskById = new Map((tasks ?? []).map((task) => [task.id, task]));
@@ -463,7 +332,7 @@ export default async function CourseReviewPage({
     const task = taskById.get(submission.task_id) ?? null;
     const courseTitle = courseById.get(submission.course_id) ?? "Course";
     const sample = sampleBySubmissionId.get(submission.id) ?? null;
-    const hasWrittenText = Boolean(sample?.sample_text?.trim());
+    const hasWrittenText = sample?.has_written_text ?? false;
     const misspellings = sample ? misspellingsBySampleId.get(sample.id) ?? [] : [];
     const writingIssues = writingIssuesBySubmissionId.get(submission.id) ?? [];
     const writingIssueSuggestions =
@@ -562,7 +431,7 @@ export default async function CourseReviewPage({
         id: sample.id,
         title: sample.title?.trim() || "Manual writing sample",
         source: sample.source?.trim() || "Add Writing Sample",
-        sample_text: sample.sample_text,
+        has_written_text: sample.has_written_text,
         submitted_at: sample.written_at ?? sample.created_at,
         written_at: sample.written_at,
         created_at: sample.created_at,
@@ -649,6 +518,13 @@ export default async function CourseReviewPage({
       thread,
     })),
   ].sort((left, right) => right.submitted_at.localeCompare(left.submitted_at));
+  const archivePageSize = 20;
+  const requestedArchivePage = /^\d{1,6}$/.test(resolvedSearchParams?.archive ?? "")
+    ? Number(resolvedSearchParams!.archive) : 0;
+  const archivePageCount = Math.max(1, Math.ceil(archivedReviewEntries.length / archivePageSize));
+  const archivePage = requestedArchivePage > 0 ? Math.min(requestedArchivePage, archivePageCount) : 0;
+  const archiveEntries = archivePage ? archivedReviewEntries.slice((archivePage - 1) * archivePageSize, archivePage * archivePageSize) : [];
+  const archiveHref = (page: number) => `${buildScopedPath("/courses/review", selectedChild.id, mode)}&archive=${page}#review-archive`;
   const liveReviewCount = liveReviewEntries.length;
 
   return (
@@ -829,7 +705,6 @@ export default async function CourseReviewPage({
                   mode,
                 );
                 const queueStatus = submission.sharedQueueStatus;
-                const parsed = parseSubmissionReview(submission.submission_text);
                 const processingStatus = processingStatusBySubmissionId.get(submission.id);
                 const isPreparing = processingStatus === "pending" || processingStatus === "processing";
                 const preparationFailed = processingStatus === "failed";
@@ -924,10 +799,10 @@ export default async function CourseReviewPage({
                           {thread.historicalSubmissionCount === 1 ? "" : "s"}
                         </span>
                       ) : null}
-                      {parsed.selectedOptions.length > 0 ? (
+                      {submission.selected_option_count > 0 ? (
                         <span className="rounded-full border border-[var(--border)] bg-white px-3 py-1 text-[color:var(--ink)]">
-                          {parsed.selectedOptions.length} multiple-choice answer
-                          {parsed.selectedOptions.length === 1 ? "" : "s"}
+                          {submission.selected_option_count} multiple-choice answer
+                          {submission.selected_option_count === 1 ? "" : "s"}
                         </span>
                       ) : null}
                     </div>
@@ -942,8 +817,8 @@ export default async function CourseReviewPage({
           )}
         </section>
 
-        <details className="brand-card rounded-3xl p-4 md:p-5" open={false}>
-          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
+        <section id="review-archive" className="brand-card rounded-3xl p-4 md:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="brand-eyebrow">Archive</p>
               <h2 className="mt-1 text-lg font-semibold text-[color:var(--ink)]">
@@ -953,10 +828,10 @@ export default async function CourseReviewPage({
             <span className="rounded-full border border-[var(--border)] bg-white px-3 py-1 text-xs font-medium text-[color:var(--ink)]">
               {archivedReviewEntries.length} archived
             </span>
-          </summary>
-          {archivedReviewEntries.length > 0 ? (
+          </div>
+          {archivePage > 0 && archivedReviewEntries.length > 0 ? (
             <div className="mt-4 overflow-hidden rounded-3xl border border-[var(--border)] bg-[rgba(255,247,220,0.18)]">
-              {archivedReviewEntries.map((entry) => {
+              {archiveEntries.map((entry) => {
                 if (entry.sourceType === "adle_review_v3") {
                   const { review } = entry;
                   const reviewPath = buildScopedPath(
@@ -1063,10 +938,16 @@ export default async function CourseReviewPage({
             </div>
           ) : (
             <p className="mt-4 text-sm text-[color:var(--mid)]">
-              No completed review history has been archived yet.
+              {archivedReviewEntries.length > 0 ? <Link prefetch={false} href={archiveHref(1)} className="brand-secondary-btn">Load completed history</Link> : "No completed review history has been archived yet."}
             </p>
           )}
-        </details>
+          {archivePage > 0 ? <nav aria-label="Review history pages" className="mt-4 flex items-center gap-4 text-sm">
+            {archivePage > 1 ? <Link prefetch={false} href={archiveHref(archivePage - 1)}>Previous</Link> : null}
+            <span>Page {archivePage} of {archivePageCount}</span>
+            {archivePage < archivePageCount ? <Link prefetch={false} href={archiveHref(archivePage + 1)}>Next</Link> : null}
+            <Link prefetch={false} href={buildScopedPath("/courses/review", selectedChild.id, mode)}>Hide history</Link>
+          </nav> : null}
+        </section>
       </section>
       <AdlePausedWordsSection
         childId={selectedChild.id}

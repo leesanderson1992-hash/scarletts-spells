@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 import { LogoutButton } from "@/app/dashboard/logout-button";
 import { setActiveChildContext } from "@/app/children/actions";
+import { NavigationPending } from "@/components/navigation-pending";
 import { NavIcon, type NavIconName } from "@/components/ui/nav-icon";
 import { buildScopedPath, normaliseAppMode, type AppMode } from "@/lib/children-shared";
 import { CATALOGUE_PATH } from "@/lib/teaching-dictionary-manager/catalogue-navigation";
@@ -213,7 +214,7 @@ function AppShellFrame({
           item.icon === "course" || item.icon === "analytics" || item.icon === "settings" || item.icon === "review"
             ? <NavIcon name={item.icon} /> : item.icon
         }</span>
-        <span className="app-nav-label">{item.label}</span>
+        <span className="app-nav-label">{item.label}</span><NavigationPending />
       </Link>;
     });
   }

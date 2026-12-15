@@ -6,7 +6,7 @@ import {
   normaliseAppMode,
   selectChildById,
 } from "@/lib/children";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedContext } from "@/lib/authenticated-context";
 
 type SettingsPageProps = {
   searchParams?: Promise<{
@@ -16,10 +16,7 @@ type SettingsPageProps = {
 };
 
 export default async function SettingsPage({ searchParams }: SettingsPageProps) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, children: childRows } = await getAuthenticatedContext();
 
   if (!user) {
     redirect("/login");
@@ -29,13 +26,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   const mode = normaliseAppMode(resolvedSearchParams?.mode);
   const activeChildIdFromCookie = await getActiveChildIdFromCookies();
 
-  const { data: children } = await supabase
-    .from("children")
-    .select("id, first_name, last_name, is_archived")
-    .eq("parent_user_id", user.id)
-    .order("created_at", { ascending: true });
-
-  const activeChildren = (children ?? []).filter((child) => !child.is_archived);
+  const activeChildren = childRows.filter((child) => !child.is_archived);
   const selectedChild = selectChildById(
     activeChildren,
     resolvedSearchParams?.child ?? activeChildIdFromCookie,

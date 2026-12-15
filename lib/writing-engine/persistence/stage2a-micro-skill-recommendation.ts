@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { readAllRows } from "../../supabase/read-all";
 import type {
   WritingEngineStage2aAuditFrequencySignal,
   WritingEngineStage2aCanonicalMappingSignal,
@@ -76,6 +78,35 @@ type WordMapWordRow = {
   micro_skill_key: string;
 };
 
+export type Stage2aRecommendationBatch = {
+  catalogRows: CatalogRow[]; parentLocalRows: ParentLocalMappingRow[];
+  writingIssueRows: WritingIssueRow[]; frequencyRows: MisspellingFrequencyRow[];
+  wordMapDiagnosticRows: WordMapDiagnosticRow[]; wordMapWordRows: WordMapWordRow[];
+};
+
+export async function loadStage2aRecommendationBatch(input: {
+  supabase: SupabaseClient; parentUserId: string; childId: string;
+  misspellings: string[]; corrections: string[];
+}): Promise<Stage2aRecommendationBatch> {
+  const read = async <T,>(build: Parameters<typeof readAllRows<T>>[0]) => optionalSelect<T>(readAllRows<T>(build));
+  const [catalogRows, parentLocalRows, writingIssueRows, frequencyRows, wordMapDiagnosticRows, wordMapWordRows] = await Promise.all([
+    read<CatalogRow>(() => input.supabase.from("micro_skill_catalog").select("micro_skill_key,mastery_domain_key,skill_family_key,skill_cluster_key,practice_route,is_assignable,is_active,display_name,allowed_template_keys,metadata")
+      .eq("mastery_domain_key", "D4").eq("is_active", true).eq("is_assignable", true).order("micro_skill_key")),
+    read<ParentLocalMappingRow>(() => input.supabase.from("parent_verified_spelling_candidate_mappings")
+      .select("id,parent_user_id,child_id,misspelling_normalized,correct_spelling_normalized,micro_skill_key,candidate_status,promotion_scope")
+      .eq("parent_user_id",input.parentUserId).eq("child_id",input.childId).in("misspelling_normalized",input.misspellings).eq("candidate_status","parent_local_promoted").order("id")),
+    read<WritingIssueRow>(() => input.supabase.from("writing_issues").select("id,observed_text,suggested_replacement,approved_replacement,micro_skill_key,final_classification,issue_status,metadata")
+      .eq("parent_user_id",input.parentUserId).eq("child_id",input.childId).eq("issue_status","finalised").order("id")),
+    read<MisspellingFrequencyRow>(() => input.supabase.from("misspelling_instances").select("id,misspelled_word,corrected_word")
+      .in("misspelled_word",input.misspellings).order("id")),
+    read<WordMapDiagnosticRow>(() => input.supabase.from("canonical_spelling_word_map_diagnostic_examples")
+      .select("id,misspelling_normalised,correction_normalised,micro_skill_key,confidence").in("misspelling_normalised",input.misspellings).order("id")),
+    read<WordMapWordRow>(() => input.supabase.from("canonical_spelling_word_map_words")
+      .select("id,normalised_word,micro_skill_key").in("normalised_word",input.corrections).order("id")),
+  ]);
+  return { catalogRows,parentLocalRows,writingIssueRows,frequencyRows,wordMapDiagnosticRows,wordMapWordRows };
+}
+
 function normalizeWord(value: string | null | undefined) {
   const normalized = value?.trim().toLowerCase() ?? "";
   return normalized.length > 0 ? normalized : null;
@@ -134,6 +165,7 @@ export async function buildStage2aMicroSkillRecommendationReadModel(input: {
   trustedWordMapMetadataSignals?: WritingEngineStage2aWordMapMetadataSignal[];
   deassignedMicroSkillKeys?: ReadonlySet<string>;
   sharedReads?: Map<string, Promise<unknown[]>>;
+  batchRows?: Stage2aRecommendationBatch;
 }): Promise<WritingEngineStage2aRecommendationInput> {
   const misspellingNormalized = normalizeWord(input.misspelling);
   const correctionNormalized = normalizeWord(input.correction);
@@ -145,7 +177,14 @@ export async function buildStage2aMicroSkillRecommendationReadModel(input: {
     frequencyRows,
     wordMapDiagnosticRows,
     wordMapWordRows,
-  ] = await Promise.all([
+  ] = input.batchRows ? [
+    input.batchRows.catalogRows,
+    input.batchRows.parentLocalRows.filter(row => row.misspelling_normalized === misspellingNormalized),
+    input.batchRows.writingIssueRows,
+    input.batchRows.frequencyRows.filter(row => row.misspelled_word === misspellingNormalized),
+    input.batchRows.wordMapDiagnosticRows.filter(row => row.misspelling_normalised === misspellingNormalized),
+    input.batchRows.wordMapWordRows.filter(row => row.normalised_word === correctionNormalized),
+  ] : await Promise.all([
     optionalSelect<CatalogRow>(
       input.supabase
         .from("micro_skill_catalog")

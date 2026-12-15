@@ -491,6 +491,7 @@ export async function findRecommendationCanonicalExactPairMappings(input: {
   dialectCode?: string | null;
   normalizationVersion?: string | null;
   deassignedMicroSkillKeys?: ReadonlySet<string>;
+  preloaded?: { mappingRows: unknown[]; validMicroSkillKeys: ReadonlySet<string> };
 }): Promise<RecommendationCanonicalExactPairMappingSignal[]> {
   const misspellingNormalized = normalizeLookupText(input.misspellingNormalized);
   const correctSpellingNormalized = normalizeLookupText(
@@ -508,7 +509,10 @@ export async function findRecommendationCanonicalExactPairMappings(input: {
   );
   const supabase = input.supabase ?? createServiceRoleClient();
 
-  const { data: mappingRows, error: mappingError } = await supabase
+  const { data: mappingRows, error: mappingError } = input.preloaded
+    ? { data: input.preloaded.mappingRows.filter(raw => { const row = raw as RecommendationCanonicalExactPairMappingRow;
+        return row.misspelling_normalized === misspellingNormalized && row.correct_spelling_normalized === correctSpellingNormalized; }), error: null }
+    : await supabase
     .from("spelling_canonical_mappings")
     .select(
       [
@@ -554,7 +558,9 @@ export async function findRecommendationCanonicalExactPairMappings(input: {
     liveMappings.map((mapping) => mapping.micro_skill_key),
   );
 
-  const { data: microSkillRows, error: microSkillError } = await supabase
+  const { data: microSkillRows, error: microSkillError } = input.preloaded
+    ? { data: [...input.preloaded.validMicroSkillKeys].map(micro_skill_key => ({ micro_skill_key })), error: null }
+    : await supabase
     .from("micro_skill_catalog")
     .select("micro_skill_key")
     .in("micro_skill_key", candidateMicroSkillKeys)

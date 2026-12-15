@@ -1,4 +1,5 @@
 import "server-only";
+import { readAllRows } from "../../supabase/read-all";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- Review v3 additive tables precede generated database types. */
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -162,12 +163,20 @@ export async function loadAdleReviewWorkSummaries(input: {
   parentUserId: string;
   childId: string;
 }): Promise<AdleReviewWorkSummary[]> {
-  const assignmentsResult = await input.userClient
-    .from("daily_assignments")
-    .select("id,assignment_date,compiled_review_snapshot")
-    .eq("parent_user_id", input.parentUserId)
-    .eq("child_id", input.childId)
-    .not("compiled_review_snapshot", "is", null);
+  const sessionsResult = await readAllRows<any>(() => input.serviceClient
+    .from("adle_review_sessions")
+    .select("id,daily_assignment_id,parent_user_id,child_id,snapshot_fingerprint,selected_prompt_version_id,selected_challenge_type,completed_at")
+    .eq("parent_user_id", input.parentUserId).eq("child_id", input.childId)
+    .eq("stage", "completed").not("completed_at", "is", null)
+    .order("completed_at", { ascending: false }).order("id"));
+  assertQuery("ADLE Review Work sessions", sessionsResult.error);
+  const sessions = sessionsResult.data;
+  if (!sessions.length) return [];
+  const assignmentIds = [...new Set(sessions.map(row => row.daily_assignment_id as string))];
+  const assignmentsResult = await readAllRows<any>(() => input.userClient
+    .from("daily_assignments").select("id,assignment_date,compiled_review_snapshot")
+    .eq("parent_user_id", input.parentUserId).eq("child_id", input.childId)
+    .in("id", assignmentIds).not("compiled_review_snapshot", "is", null).order("id"));
   assertQuery("ADLE Review Work assignments", assignmentsResult.error);
 
   const ownedAssignments = (assignmentsResult.data ?? [])
@@ -193,36 +202,15 @@ export async function loadAdleReviewWorkSummaries(input: {
   const assignmentById = new Map(
     ownedAssignments.map((assignment) => [assignment.id, assignment]),
   );
-  const sessionsResult = await input.serviceClient
-    .from("adle_review_sessions")
-    .select(
-      "id,daily_assignment_id,parent_user_id,child_id,snapshot_fingerprint,selected_prompt_version_id,selected_challenge_type,completed_at",
-    )
-    .eq("parent_user_id", input.parentUserId)
-    .eq("child_id", input.childId)
-    .eq("stage", "completed")
-    .not("completed_at", "is", null)
-    .in(
-      "daily_assignment_id",
-      ownedAssignments.map((assignment) => assignment.id),
-    )
-    .order("completed_at", { ascending: false });
-  assertQuery("ADLE Review Work sessions", sessionsResult.error);
-  const sessions = sessionsResult.data ?? [];
-  if (sessions.length === 0) return [];
-
   const sessionIds = sessions.map((row: any) => row.id as string);
   const [receiptsResult, encountersResult] = await Promise.all([
-    input.serviceClient
-      .from("adle_review_parent_reviews")
-      .select("review_session_id")
-      .eq("parent_user_id", input.parentUserId)
-      .eq("child_id", input.childId)
-      .in("review_session_id", sessionIds),
-    input.serviceClient
-      .from("adle_review_word_encounters")
-      .select("review_session_id,original_outcome,repair_state")
-      .in("review_session_id", sessionIds),
+    readAllRows<any>(() => input.serviceClient
+      .from("adle_review_parent_reviews").select("review_session_id")
+      .eq("parent_user_id", input.parentUserId).eq("child_id", input.childId)
+      .in("review_session_id", sessionIds).order("id")),
+    readAllRows<any>(() => input.serviceClient
+      .from("adle_review_word_encounters").select("review_session_id,original_outcome,repair_state")
+      .in("review_session_id", sessionIds).order("id")),
   ]);
   assertQuery("ADLE Review Work receipts", receiptsResult.error);
   assertQuery("ADLE Review Work encounter summaries", encountersResult.error);
@@ -230,6 +218,12 @@ export async function loadAdleReviewWorkSummaries(input: {
     (receiptsResult.data ?? []).map((row: any) => row.review_session_id),
   );
 
+  const encountersBySession = new Map<string, any[]>();
+  for (const encounter of encountersResult.data) {
+    const group = encountersBySession.get(encounter.review_session_id) ?? [];
+    group.push(encounter);
+    encountersBySession.set(encounter.review_session_id, group);
+  }
   return sessions.flatMap((row: any) => {
     const assignment = assignmentById.get(row.daily_assignment_id);
     if (
@@ -246,9 +240,7 @@ export async function loadAdleReviewWorkSummaries(input: {
       row.selected_prompt_version_id,
     );
     if (!prompt) return [];
-    const encounters = (encountersResult.data ?? []).filter(
-      (encounter: any) => encounter.review_session_id === row.id,
-    );
+    const encounters = encountersBySession.get(row.id) ?? [];
     return [
       {
         sourceType: "adle_review_v3" as const,
