@@ -304,7 +304,7 @@ for (const row of rows) {
     frequency_band: row.frequency_band ?? "",
     complexity_band: row.complexity_band ?? "",
     has_schwa: approvedWord
-      ? approvedWord.ipa.includes("ə")
+      ? /ə(?!ʊ)/u.test(approvedWord.ipa)
         ? "Yes"
         : "No"
       : row.metadata?.schwa === true
