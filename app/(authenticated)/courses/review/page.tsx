@@ -12,9 +12,9 @@ import { formatCourseDate } from "@/lib/courses/queries";
 import { getAuthenticatedContext } from "@/lib/authenticated-context";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import {
-  loadAdleReviewWorkSummaries,
   type AdleReviewWorkSummary,
 } from "@/lib/adle/review-work/read-model";
+import { loadOwnedChildAdleReviewSummaries } from "@/lib/adle/review-work/cached-summaries";
 import { getCanonicalActivePracticeWordsForChild } from "@/lib/writing-practice/practice-runtime";
 import type {
   ReviewWritingIssueCorrectionAttemptProjection,
@@ -199,12 +199,7 @@ export default async function CourseReviewPage({
 
   const adleReviewSummariesPromise =
     mode === "parent"
-      ? loadAdleReviewWorkSummaries({
-          userClient: supabase,
-          serviceClient: createServiceRoleClient(),
-          parentUserId: user.id,
-          childId: selectedChild.id,
-        })
+      ? loadOwnedChildAdleReviewSummaries(user.id, selectedChild.id)
       : Promise.resolve([] as AdleReviewWorkSummary[]);
   const activeCanonicalWordsPromise = getCanonicalActivePracticeWordsForChild({
     supabase,

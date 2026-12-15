@@ -5,7 +5,8 @@ import { morphologyCheckpointReplayVersion } from "@/lib/adle/morphology/checkpo
 import { isLatinRootSnapshotV3, validateLatinRootSnapshotV3 } from "@/lib/adle/morphology/latin-root-snapshot";
 import { latinRootProgressTransitionValid } from "@/lib/adle/morphology/latin-root-progress";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { adleReviewWorkCacheTag } from "@/lib/adle/review-work/cache-tag";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
@@ -205,6 +206,7 @@ export async function reviewR6GatewayAction(request: ReviewR6GatewayRequest): Pr
         snapshotFingerprint: request.snapshotFingerprint,
         idempotencyKey: request.idempotencyKey,
       });
+      updateTag(adleReviewWorkCacheTag(context.userId, context.childId));
       const specialist = await ensureSpecialistStageR6({
         userClient: context.userClient,
         serviceClient: context.serviceClient,
@@ -234,6 +236,7 @@ export async function continueAdleAfterReviewR6Action(formData: FormData): Promi
     assignmentId,
     assignmentDate: context.assignmentDate,
   });
+  updateTag(adleReviewWorkCacheTag(context.userId, context.childId));
   revalidatePath("/learn/week/adle");
   redirect(`/learn/week/adle?child=${encodeURIComponent(childId || context.childId)}&mode=child`);
 }

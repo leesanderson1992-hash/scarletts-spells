@@ -5,7 +5,8 @@ import { loadAdleContextReview } from "@/lib/adle/review-work/context-review";
 import { loadAdleAuthenticUseReview } from "@/lib/authentic-use/adle-review";
 import { drainAuthenticUseDeliveries } from "@/lib/authentic-use/delivery";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { adleReviewWorkCacheTag } from "@/lib/adle/review-work/cache-tag";
 import { redirect } from "next/navigation";
 
 import { intakeApprovedAdleReviewCorrection } from "@/lib/adle/loaders/canonical-intake-live";
@@ -179,6 +180,7 @@ export async function submitAdleReviewWorkInspection(formData: FormData) {
     }, { onConflict: "review_session_id", ignoreDuplicates: true });
     if (error) redirectWithMessage(context.redirectPath, "error", "The parent review receipt could not be saved.");
   }
+  updateTag(adleReviewWorkCacheTag(context.detail.parentUserId, context.detail.childId));
   revalidatePath("/courses/review");
   revalidatePath(context.redirectPath.split("?")[0]);
   redirectWithMessage(
