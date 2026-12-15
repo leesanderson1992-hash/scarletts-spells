@@ -15,7 +15,20 @@ export type AdleContextReview = {
   findings: AdleContextFinding[];
 };
 
+/** AI context is an optional panel. Missing or invalid AI evidence must keep
+ * findings hidden without preventing the parent from reviewing saved work. */
 export async function loadAdleContextReview(input: {
+  client: SupabaseClient; reviewSessionId: string; parentUserId: string;
+  childId: string; submittedText: string;
+}): Promise<AdleContextReview> {
+  try { return await loadAdleContextReviewInternal(input); }
+  catch (error) {
+    console.error("[adle-context-review] results unavailable", error instanceof Error && /^ADLE_CONTEXT_[A-Z_]+$/.test(error.message) ? error.message : "ADLE_CONTEXT_READ_FAILED");
+    return { status:"unavailable", partial:true, reason:"AI context results could not be loaded. You can still review the original writing and add context words manually. Reload to try the AI results again.", findings:[] };
+  }
+}
+
+async function loadAdleContextReviewInternal(input: {
   client: SupabaseClient; reviewSessionId: string; parentUserId: string;
   childId: string; submittedText: string;
 }): Promise<AdleContextReview> {
@@ -48,7 +61,7 @@ export async function loadAdleContextReview(input: {
     return { status: "failed", reason: job.error_code ?? "AI_ADLE_WORKER_UNAVAILABLE", findings: [] };
   if (job.status !== "complete") return { status: "pending", reason: null, findings: [] };
   const attempts = await input.client.from("adle_review_context_attempts")
-    .select("window_fingerprint,result_status").eq("job_id", job.id);
+    .select("window_fingerprint,result_status").eq("source_id", source.id);
   if (attempts.error) throw new Error("ADLE_CONTEXT_COVERAGE_UNAVAILABLE");
   const scanned = new Set((attempts.data ?? []).filter(a => a.result_status === "SCANNED").map(a => a.window_fingerprint));
   const checkedCount = (prefix ?? []).filter(w => scanned.has(w.caseId) || scanned.has(w.windowFingerprint)).length;
