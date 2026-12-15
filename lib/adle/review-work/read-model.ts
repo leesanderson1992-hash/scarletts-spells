@@ -207,7 +207,7 @@ export async function loadAdleReviewWorkSummaries(input: {
     readAllRows<any>(() => input.serviceClient
       .from("adle_review_parent_reviews").select("review_session_id")
       .eq("parent_user_id", input.parentUserId).eq("child_id", input.childId)
-      .in("review_session_id", sessionIds).order("id")),
+      .in("review_session_id", sessionIds).order("review_session_id")),
     readAllRows<any>(() => input.serviceClient
       .from("adle_review_word_encounters").select("review_session_id,original_outcome,repair_state")
       .in("review_session_id", sessionIds).order("id")),
