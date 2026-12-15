@@ -55,10 +55,40 @@ checks must be recorded separately. No Production migration, publication or
 deployment is part of these proofs. Production requires completed editorial
 facts, exact native pool/export equality and the repository release gates.
 
+## Coverage at the staging checkpoint
+
+Application candidate: `a134aa8154cc0069c2ffb8afb305c5f5cdff457f`.
+Preview: `dpl_Hmd6wQXXn8t4gvrqZC22d8kbrQah`, staging database qkp,
+AI hold enabled. Production still points to `dpl_AptSkq3KvdcTaj3NpDiSmJTy9gw3`.
+
+| Area | Evidence / remaining work |
+| --- | --- |
+| Workbook | Native 48-form review workbook; authenticated Preview blank download |
+| Canonical targets, practice, examples | Frozen own-meaning/parts facts; actual staging compiler and desktop/mobile Preview Finish |
+| Lesson decisions | Typed base, selected sense, gradability and paired sentence; invalid/unreviewed choices blocked |
+| Families | Actual staging family resolution/creation; complete three-form requirement; 16-family/48-word package regression |
+| Unchanged import | Original workbook retry; unchanged Active import must retain shared review timestamps |
+| Partial upload / resume | Batches of three; saved facts retained while later family decisions resume |
+| Partial Publish / retry | Ready family can publish alongside another blocked family; retries reuse publication |
+| Rollback | Actual staging launch rollback and republish, followed by no-op retry |
+| Finish / retry | Actual authenticated application Finish; 21 attempts; retry/reload preserve count and immutable snapshot |
+| Resolver / levelling | Same skill and word identities; no retirement/migration in this change; practice adds no pending identities |
+| Production proof | Pending editorial approval and separate release; no Production mutation |
+| Editorial queue | Fifteen new entries plus incomplete existing facts, selected senses, family links and paired sentence review |
+
+The exact-SHA Preview browser proof uses a disposable local-storage lesson with
+the real learner components; its Finish persistence is the preview fixture's
+storage adapter. The separate staging proof uses actual database persistence
+and authenticated application Finish with Next hook adapters. Neither proof
+is a browser-driven end-to-end database learner session. Audible playback has
+not been human-reviewed. These limits must remain explicit at release review.
+
 ## Editorial decisions still required
 
-Choose consistent adjective senses (especially rich, hard, smart and strong),
-review genuinely missing British pronunciation/divisions/stress and part
+The owner confirmed rich = wealthy, hard = difficult, smart = clever, and
+strong = physically powerful on 15 December. The workbook preserves existing
+approved rows and proposes separate selected meanings where those are absent.
+Review genuinely missing British pronunciation/divisions/stress and part
 glosses, confirm family memberships and approve paired sentences. Review
 dropdowns deliberately block publication; generation never grants approval.
 Supporting bases are not separate spelling/dictation targets. Withdrawals and

@@ -120,7 +120,7 @@ test("cleaver demonstrates the actual target then retries one rule question", as
   await expect(firstGap.locator("svg").locator("..")).toHaveClass(/opacity-0/);
   await page.locator('[data-transform-target-state]').screenshot({ path: "/tmp/adle-cleaver-happier.png" });
   await rail.getByRole("button", { name: /^Split at boundary 1\./ }).press("Enter");
-  await expect(page.getByText("Try again. Find the ending -er or -est.", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Adie, your lesson guide").getByText("Try again. Find the ending -er or -est.", { exact: true })).toBeVisible();
   await rail.getByRole("button", { name: new RegExp(`^Split at boundary ${transformation.stem.length}\\.`) }).press("Enter");
   const reveal = page.locator('[data-transformation-kind="degree_to_base"]');
   await expect(reveal).toHaveAttribute("data-transformation-state", "restoring");
@@ -273,7 +273,7 @@ for (const entry of [...COMPARATIVE_MICRO_SKILLS.map(skill=>({skill, canonical:f
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors: string[] = []; page.on("pageerror", e => errors.push(e.message));
   await page.goto("/dev/adle/comparative-superlative");
-  if (!entry.canonical) await page.getByRole("combobox").first().selectOption(skill);
+  if (!entry.canonical) { await page.getByText("Comparative preview settings",{exact:true}).click(); await page.getByRole("combobox").first().selectOption(skill); }
   const lesson = await page.evaluate(() => JSON.parse(localStorage.getItem("adle:comparative:preview:v1")!).lesson) as ComparativeLessonV1;
   await page.getByRole("button", { name: "Next page", exact: true }).click();
   await page.getByRole("button", { name: "Next page", exact: true }).click();

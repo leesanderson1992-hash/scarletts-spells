@@ -1,3 +1,4 @@
+import { canonicalFixtureFamily } from "./helpers/comparative-canonical-fixture";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createDraftDegreeFamilies } from "../lib/adle/inflection/content";
@@ -89,6 +90,12 @@ check(adjectiveFamilyBlockers({...families[0],lexicalVerification:{...families[0
 check(adjectiveFamilyBlockers({...families[0],provenance:{...families[0].provenance,reviewerRef:true}}).length>0, "malformed reviewer is not approval");
 check(comparativeReleasePackageValid(pkg) && pkg.activation === "inactive", "checksummed inactive package");
 assert.throws(() => buildComparativeReleasePackage(createDraftDegreeFamilies(), "draft", ["test"])); checks++;
+const expandedRegular = ["fast","tall","small","long","old","cold","quick","loud","low","rich","slow","calm","hard","smart","strong","clever"].map(base=>canonicalFixtureFamily(base));
+const expandedPackage = buildComparativeReleasePackage([...families.filter(f=>f.microSkillKey!==COMPARATIVE_MICRO_SKILLS[0]),...expandedRegular],"synthetic-sixteen-family-package",["synthetic-test-only"]);
+assert(comparativeReleasePackageValid(expandedPackage)); checks++;
+assert.equal((expandedPackage.authorities.find(a=>a.authorityType==="adjective_degree_families"&&a.semanticProjection.microSkillKey===COMPARATIVE_MICRO_SKILLS[0])!.semanticProjection.families as unknown[]).length,16); checks++;
+assert.equal((expandedPackage.authorities.find(a=>a.authorityType==="teaching_dictionary_closure"&&a.semanticProjection.microSkillKey===COMPARATIVE_MICRO_SKILLS[0])!.semanticProjection.words as unknown[]).length,48); checks++;
+
 const selection = selectDegreeFamilies("child", families[0].microSkillKey, families, [item(families[0],1,0),item(families[1],1,1),item(families[0],2,2)]);
 assert.ok(selection.ok);
 const lesson = compileComparativeLesson(selection, "test");

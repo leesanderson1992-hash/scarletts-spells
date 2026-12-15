@@ -17,6 +17,18 @@ const rows = JSON.parse(
 const legacy = JSON.parse(
   fs.readFileSync(`${directory}/legacy-roster-parts.json`, "utf8"),
 );
+const approvedExisting = JSON.parse(
+  fs.readFileSync(`${directory}/approved-existing-lesson-choices.json`, "utf8"),
+) as {
+  base: string;
+  lexical_verification: {
+    adjective: boolean;
+    gradable: boolean;
+    acceptsErEst: boolean;
+    childSuitable: boolean;
+  };
+  paired_sentence: { segments: string[]; targets: { word: string }[] };
+}[];
 const skill = "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR";
 const bundles: MultiSenseCsvBundle[] = [],
   notes = new Map<string, string>(),
@@ -42,11 +54,34 @@ const nouns: Record<string, string> = {
   strong: "rope",
   clever: "robot",
 };
+const ownerMeanings: Record<string, [string, string, string]> = {
+  rich: [
+    "Having a lot of money.",
+    "Having more money than someone else.",
+    "Having the most money in a group.",
+  ],
+  hard: [
+    "Difficult to do or understand.",
+    "More difficult to do or understand.",
+    "The most difficult to do or understand.",
+  ],
+  smart: [
+    "Clever: good at thinking and learning.",
+    "More clever: better at thinking and learning than someone else.",
+    "The most clever: the best at thinking and learning in a group.",
+  ],
+  strong: [
+    "Having plenty of physical power.",
+    "Having more physical power than someone else.",
+    "Having the most physical power in a group.",
+  ],
+};
 for (const row of rows) {
   const word = row.word as string,
     base = row.base as string,
     baseRow = rows.find((r: typeof row) => r.word === base),
     baseMeaning =
+      ownerMeanings[base]?.[0] ??
       baseRow.sense_set?.senses?.find(
         (s: { partOfSpeech: string }) => s.partOfSpeech === "adjective",
       )?.definition ??
@@ -64,27 +99,51 @@ for (const row of rows) {
       : degree === 1
         ? `The blue ${nouns[base]} is ${word} than the red one.`
         : `The blue ${nouns[base]} is the ${word} of the three.`;
-  const set = row.sense_set ?? {
-    senses: [
-      {
-        id: `review:${word}`,
-        definition: row.legacy_definition ?? draftMeaning,
-        partOfSpeech: "adjective",
-        pronunciationId: `review-pronunciation:${word}`,
-        dictationSentence: row.dictation?.sentence ?? sentence,
-        dictationTargetTokenIndex:
-          row.dictation?.target ?? (degree === 0 ? 1 : degree === 1 ? 4 : 5),
-      },
-    ],
-    pronunciations: [
-      {
-        id: `review-pronunciation:${word}`,
-        ipa: row.metadata?.ipa ?? "",
-        spokenSyllableCount: Number(row.metadata?.count) || null,
-        stressPattern: row.metadata?.stress ?? "",
-      },
-    ],
-  };
+  const set = row.sense_set
+    ? structuredClone(row.sense_set)
+    : {
+        senses: [
+          {
+            id: `review:${word}`,
+            definition: row.legacy_definition ?? draftMeaning,
+            partOfSpeech: "adjective",
+            pronunciationId: `review-pronunciation:${word}`,
+            dictationSentence: row.dictation?.sentence ?? sentence,
+            dictationTargetTokenIndex:
+              row.dictation?.target ??
+              (degree === 0 ? 1 : degree === 1 ? 4 : 5),
+          },
+        ],
+        pronunciations: [
+          {
+            id: `review-pronunciation:${word}`,
+            ipa: row.metadata?.ipa ?? "",
+            spokenSyllableCount: Number(row.metadata?.count) || null,
+            stressPattern: row.metadata?.stress ?? "",
+          },
+        ],
+      };
+  if (ownerMeanings[base]) {
+    const phrase = base === "hard" ? "This puzzle is" : "Sam is";
+    const proposedSentence =
+      degree === 2
+        ? `${phrase} the ${word} of the three.`
+        : degree === 1
+          ? `${phrase} ${word} than ${base === "hard" ? "the other one" : "Alex"}.`
+          : `${phrase} ${word}.`;
+    const target =
+      base === "hard" ? (degree === 2 ? 4 : 3) : degree === 2 ? 3 : 2;
+    const proposed = {
+      id: row.id ? `owner-selected:${word}` : set.senses[0].id,
+      definition: ownerMeanings[base][degree],
+      partOfSpeech: "adjective",
+      pronunciationId: set.pronunciations[0].id,
+      dictationSentence: proposedSentence,
+      dictationTargetTokenIndex: target,
+    };
+    if (row.id) set.senses.push(proposed);
+    else set.senses[0] = proposed;
+  }
   const analyses = set.senses.map((sense: { id: string }) => {
     const current = row.analyses?.find(
         (a: { senseId: string }) => a.senseId === sense.id,
@@ -93,7 +152,7 @@ for (const row of rows) {
         (a: { senseId: string }) => a.senseId === sense.id,
       );
     let parts = current?.parts ??
-      old?.parts ?? [
+      (sense.id.startsWith("owner-selected:") ? undefined : old?.parts) ?? [
         {
           id: "base",
           kind: "base",
@@ -140,14 +199,12 @@ for (const row of rows) {
     });
     const joins =
       current?.joins ??
-      old?.joins ??
-      parts
-        .slice(1)
-        .map((part: CanonicalPart, i: number) => ({
-          afterPartId: parts[i].id,
-          beforePartId: part.id,
-          joinType: "none",
-        }));
+      (sense.id.startsWith("owner-selected:") ? undefined : old?.joins) ??
+      parts.slice(1).map((part: CanonicalPart, i: number) => ({
+        afterPartId: parts[i].id,
+        beforePartId: part.id,
+        joinType: "none",
+      }));
     return {
       senseId: sense.id,
       parts,
@@ -173,16 +230,41 @@ for (const row of rows) {
   });
   notes.set(
     key,
-    `${row.id ? "Existing Dictionary entry: approved values retained; review missing modern facts and lesson decisions." : "NEW ENTRY PROPOSAL: spelling approved for this roster; meaning, pronunciation and all facts require review."} ${!row.sense_set ? "Older facts and proposed missing fields are prefilled for review. " : ""}No approval is granted by this workbook. Choose the adjective meaning used consistently in all three forms.`,
+    `${row.id ? "Existing Dictionary entry: approved values retained; review missing modern facts and lesson decisions." : "NEW ENTRY PROPOSAL: spelling approved for this roster; meaning, pronunciation and all facts require review."} ${!row.sense_set ? "Older facts and proposed missing fields are prefilled for review. " : ""}No approval is granted by this workbook. ${ownerMeanings[base] ? "OWNER MEANING DECISION 15 Dec: " + ownerMeanings[base][0] + " The owner-selected meaning row is proposed separately; preserve existing approved meaning rows. " : ""}Choose the adjective meaning used consistently in all three forms.`,
   );
+  const approvedLesson = approvedExisting.find((f) => f.base === base);
+  const approvedEligibility =
+    approvedLesson &&
+    Object.values(approvedLesson.lexical_verification).filter((v) => v === true)
+      .length >= 4 &&
+    approvedLesson.lexical_verification.adjective &&
+    approvedLesson.lexical_verification.gradable &&
+    approvedLesson.lexical_verification.acceptsErEst &&
+    approvedLesson.lexical_verification.childSuitable;
   comparison.set(key, {
     comparison_base: base,
-    comparison_base_sense:
-      baseRow.sense_set?.senses?.length === 1
+    comparison_base_sense: ownerMeanings[base]
+      ? baseRow.id
+        ? `owner-selected:${base}`
+        : `review:${base}`
+      : baseRow.sense_set?.senses?.length === 1
         ? baseRow.sense_set.senses[0].id
         : "",
-    comparison_eligibility: COMPARATIVE_ELIGIBILITY[0],
-    comparison_paired_sentence: `The blue ${nouns[base]} is ${base}er than the red one, but the yellow one is the ${base}est of the three.`,
+    comparison_eligibility:
+      COMPARATIVE_ELIGIBILITY[approvedEligibility ? 1 : 0],
+    comparison_paired_sentence: ownerMeanings[base]
+      ? base === "hard"
+        ? `This puzzle is ${base}er than that one, but the last puzzle is the ${base}est of the three.`
+        : `Alex is ${base}er than Sam, but Jo is the ${base}est of the three.`
+      : approvedLesson
+        ? approvedLesson.paired_sentence.segments
+            .map(
+              (segment, i) =>
+                segment +
+                (approvedLesson.paired_sentence.targets[i]?.word ?? ""),
+            )
+            .join("")
+        : `The blue ${nouns[base]} is ${base}er than the red one, but the yellow one is the ${base}est of the three.`,
   });
   bands.set(key, {
     age_band: row.age_band ?? "",

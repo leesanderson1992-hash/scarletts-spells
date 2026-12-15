@@ -293,8 +293,49 @@ fs.mkdirSync(".tmp", { recursive: true });
     }
     const publish =
       require("../lib/teaching-dictionary-manager/comparative-publication").publishCanonicalComparativeFamily;
+    const {
+      loadReviewedMeaningBundles,
+    } = require("../lib/teaching-dictionary-manager/multi-sense-export");
+    const {
+      loadComparativeDrafts,
+      stageComparativeWorkbookDraft,
+    } = require("../lib/teaching-dictionary-manager/comparative-drafts");
+    const loudBase = review.families
+      .find((r) => r.family.words[0].word === "loud")
+      .selected.find((w) => w.payload.displayWord === "loud");
+    const [loudBundle] = await loadReviewedMeaningBundles(db, [loudBase.id]);
+    const loudDraft = (await loadComparativeDrafts(db, skill)).find(
+      (d) => d.canonical_word_id === loudBase.id,
+    );
+    const loudChoices = loudDraft.payload.routeContents[0].content.comparison;
+    await stageComparativeWorkbookDraft(
+      db,
+      actor,
+      loudBundle,
+      skill,
+      loudBase.senseId,
+      { ...loudChoices, comparison_eligibility: "Review" },
+    );
+    const blockedReview =
+      await require("../lib/teaching-dictionary-manager/comparative-review").loadComparativeReview(
+        db,
+        skill,
+      );
+    assert(
+      blockedReview.families.find((r) => r.family.words[0].word === "loud")
+        .blockers.length > 0,
+    );
     const publications = [];
     for (const base of bases) {
+      if (base === "loud")
+        await stageComparativeWorkbookDraft(
+          db,
+          actor,
+          loudBundle,
+          skill,
+          loudBase.senseId,
+          loudChoices,
+        );
       publications.push(await publish(db, actor, skill, base));
       console.log("Published disposable family " + base);
     }
@@ -303,6 +344,28 @@ fs.mkdirSync(".tmp", { recursive: true });
         (await publish(db, actor, skill, base)).alreadyPublished,
         "retry must be a no-op",
       );
+    const retainedBefore = await loadReviewedMeaningBundles(
+      db,
+      review.families
+        .filter((r) => bases.includes(r.family.words[0].word))
+        .flatMap((r) => r.selected.map((w) => w.id)),
+    );
+    const activeRetry = await importReviewedMultiSenseCsv({}, form);
+    assert(
+      !activeRetry.error && !activeRetry.issues?.length,
+      JSON.stringify(activeRetry),
+    );
+    const retainedAfter = await loadReviewedMeaningBundles(
+      db,
+      retainedBefore.map((w) => w.wordId),
+    );
+    assert.deepEqual(
+      retainedAfter.map((w) => [w.wordId, w.sourceSenseReviewedAt]).sort(),
+      retainedBefore.map((w) => [w.wordId, w.sourceSenseReviewedAt]).sort(),
+      "Unchanged Active import must reuse shared approvals",
+    );
+    for (const base of bases)
+      assert((await publish(db, actor, skill, base)).alreadyPublished);
     const rolledBack = await db.rpc("rollback_teaching_dictionary_launch_v2", {
       p_launch: publications[1].launchId,
       p_actor: actor,
@@ -343,6 +406,8 @@ fs.mkdirSync(".tmp", { recursive: true });
       passed: true,
       actualWorkbook: true,
       partialUploadResume: true,
+      blockedOtherFamilyRetained: true,
+      unchangedActiveImport: true,
       originalFileRetry: true,
       rollbackRepublish: true,
       actualImporter: true,
