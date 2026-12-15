@@ -14,7 +14,7 @@ import { contextShadowIdentity, contextShadowErrorCode, contextShadowPreviewHeld
   CONTEXT_SHADOW_TIMEOUT_MS, CONTEXT_SHADOW_WORKER_BUDGET_MS, CONTEXT_SHADOW_MAX_REQUEST_BYTES } from "./context-shadow-policy";
 import { emitPreReservationDiagnostic, preReservationIdentityChecks } from "./context-shadow-diagnostics";
 import { bindContextProofFault, ContextProofInterruption } from "./context-proof-fault";
-import { gatePassageFindings, passageFieldHashesMatch, passageRequestBody, planPassageWindows,
+import { PASSAGE_CONTEXT_MAX_WINDOWS, gatePassageFindings, passageFieldHashesMatch, passageRequestBody, planPassageWindows,
   type IndexedWord, type PassageWindow } from "./context-passage-scan";
 
 export const CONTEXT_CANDIDATE_DETECTOR_VERSION = "CONTEXT_ROUTING_FOUR_FAMILY_V1";
@@ -22,7 +22,7 @@ export const CONTEXT_FAMILY_REGISTRY_VERSION = "CONTEXT_FOUR_FAMILY_V1";
 export const PASSAGE_CANDIDATE_DETECTOR_VERSION = "CONTEXT_PASSAGE_WINDOW_V1";
 export const PASSAGE_FAMILY_REGISTRY_VERSION = "CONTEXT_PASSAGE_SCAN_V1";
 type ShadowJob = { id: string; snapshot_id: string; run_key: string; claim_token: string };
-type Summary = { indexed: number; governed: number; routing_excluded: number; attempts: number; provider_calls: number };
+type Summary = { indexed: number; governed: number; routing_excluded: number; attempts: number; provider_calls: number; partial?: boolean; scan_limit?: number };
 class ContextPassageRetryable extends Error {}
 class ContextPassageTooLong extends Error {}
 class ContextDailyCapDeferred extends Error {}
@@ -268,7 +268,9 @@ async function runAdultPassageJob(client: SupabaseClient, job: ShadowJob, snapsh
       throw new Error("CONTEXT_PASSAGE_SOURCE_MISMATCH");
     fields.set(occurrence.fieldKey, { path: occurrence.fieldKey, hash: occurrence.textHash, text });
   }
-  const windows = planPassageWindows({ fields: [...fields.values()] });
+  const windows = planPassageWindows({ fields: [...fields.values()], allowPartial: true });
+  summary.scan_limit = PASSAGE_CONTEXT_MAX_WINDOWS;
+  summary.partial = windows !== null && planPassageWindows({ fields: [...fields.values()] }) === null;
   if (windows === null) {
     if (passageFieldHashesMatch([...fields.values()])) throw new ContextPassageTooLong();
     throw new Error("CONTEXT_PASSAGE_SOURCE_HASH_MISMATCH");

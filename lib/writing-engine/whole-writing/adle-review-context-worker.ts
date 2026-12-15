@@ -58,7 +58,7 @@ export async function recoverAdleReviewContextJobs(reviewSessionId?: string, sup
       id: o.id, fieldKey: o.fieldKey, textHash: field.textHash,
       start: o.start, end: o.end, observedText: o.observedText, provenance: "learner_response",
     }));
-    const windows = planPassageWindows({ fields: [{ path: field.key, hash: field.textHash, text: field.rawText }] });
+    const windows = planPassageWindows({ fields: [{ path: field.key, hash: field.textHash, text: field.rawText }], allowPartial: true });
     if (windows === null) throw new ManualReview("AI_PASSAGE_TOO_LONG");
     if (!windows.length) {
       const done = await client.rpc("finish_adle_review_context_job", {

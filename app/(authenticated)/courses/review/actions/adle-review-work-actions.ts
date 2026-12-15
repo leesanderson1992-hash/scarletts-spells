@@ -107,6 +107,8 @@ export async function submitAdleReviewWorkInspection(formData: FormData) {
     parentUserId: context.detail.parentUserId, childId: context.detail.childId,
     submittedText: context.detail.submittedWritingText,
   });
+  if (contextReview.partial && formData.get("context_remainder_reviewed") !== "true")
+    redirectWithMessage(context.redirectPath, "error", "Manually review the unchecked remainder before submitting inspection.");
   if (contextReview.status === "pending") redirectWithMessage(context.redirectPath,
     "error", "Pending Context Analysis must finish before inspection can be submitted.");
   if (contextReview.status === "complete" && contextReview.findings.some(f =>

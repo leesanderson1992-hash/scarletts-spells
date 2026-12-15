@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { reconstructOccurrenceContext } from "./context-source";
-import { planPassageWindows } from "./context-passage-scan";
+import { PASSAGE_CONTEXT_MAX_WINDOWS, planPassageWindows } from "./context-passage-scan";
 import { sentenceContext } from "./sentence-context";
 import { extractWholeWriting, type SourceSnapshot } from "./source";
 
@@ -12,9 +12,9 @@ export type PassageReviewRow = {
   fieldHash: string; excerpt: string; dismissed: boolean; confirmed: boolean; sourceStatus: "ready" | "blocked";
   issueStatus: string | null; issueCorrection: string | null; issueSourceKind: string | null;
 };
-export type PassageReview = { status: "unavailable" | "pending" | "complete" | "failed";
+export type PassageReview = { status: "unavailable" | "pending" | "complete" | "partial" | "failed";
   rows: PassageReviewRow[]; sourceFields: { path: string; text: string }[]; readError: boolean;
-  canRetry: boolean; errorCode: string | null; exceedsScanLimit: boolean; processingPaused?: boolean };
+  canRetry: boolean; errorCode: string | null; exceedsScanLimit: boolean; scanWindowLimit?: number; uncheckedFields?: { path: string; text: string }[]; processingPaused?: boolean };
 
 export async function loadPassageContextReview(input: { client: SupabaseClient; submissionId: string;
   parentUserId: string; childId: string }): Promise<PassageReview> {
@@ -32,7 +32,7 @@ export async function loadPassageContextReview(input: { client: SupabaseClient; 
   const exceedsScanLimit = planPassageWindows({ fields: authoredFields.map((field) => ({
     path: field.key, hash: field.textHash, text: field.rawText })) }) === null;
   const [job, findings, control] = await Promise.all([
-    input.client.from("writing_context_shadow_jobs").select("status,error_code,claimed_at")
+    input.client.from("writing_context_shadow_jobs").select("status,error_code,claimed_at,summary")
       .eq("snapshot_id", snapshot.id).order("created_at", { ascending: false })
       .order("id", { ascending: false }).limit(1).maybeSingle(),
     input.client.from("writing_context_passage_findings").select("id,attempt_id,occurrence_id,field_hash,start_utf16,end_utf16,observed_text,correction")
@@ -43,13 +43,19 @@ export async function loadPassageContextReview(input: { client: SupabaseClient; 
   ]);
   if (job.error || findings.error || control.error || !control.data)
     return { status: "failed", rows: [], sourceFields, readError: true, canRetry: false, errorCode: null, exceedsScanLimit };
+  const storedLimit = job.data?.summary?.scan_limit;
+  const scanWindowLimit = typeof storedLimit === "number" && Number.isInteger(storedLimit) && storedLimit > 0 && storedLimit <= PASSAGE_CONTEXT_MAX_WINDOWS ? storedLimit : PASSAGE_CONTEXT_MAX_WINDOWS;
+  const prefix = planPassageWindows({ fields: authoredFields.map(f => ({path:f.key,hash:f.textHash,text:f.rawText})), maxWindows:scanWindowLimit,allowPartial:true });
+  const checkedEnds = new Map<string, number>();
+  for (const window of prefix ?? []) checkedEnds.set(window.fieldPath, window.endUtf16);
+  const uncheckedFields = sourceFields.map(f => ({path:f.path,text:f.text.slice(checkedEnds.get(f.path) ?? 0)})).filter(f => /\p{L}/u.test(f.text));
   const processingEnabled = control.data.enabled === false && control.data.ai_mode === "shadow";
   if (snapshot.envelope.contextAiShadowCapture !== true && !job.data)
     return { status: "unavailable", rows: [], sourceFields, readError: false, canRetry: false,
-      errorCode: null, exceedsScanLimit, processingPaused: !processingEnabled };
+      errorCode: null, exceedsScanLimit, processingPaused: !processingEnabled, scanWindowLimit, uncheckedFields };
   const leaseStale = typeof job.data?.claimed_at === "string" &&
     Date.parse(job.data.claimed_at) < Date.now() - 60000;
-  const status = job.data?.status === "complete" ? "complete" as const
+  const status = job.data?.status === "complete" ? (exceedsScanLimit || job.data.summary?.partial === true) ? "partial" as const : "complete" as const
     : !job.data ? "unavailable" as const
     : job.data.status === "failed" || (!processingEnabled &&
       (job.data?.status !== "processing" || leaseStale))
@@ -57,7 +63,7 @@ export async function loadPassageContextReview(input: { client: SupabaseClient; 
   const canRetry = processingEnabled && status === "failed" && job.data?.error_code === "AI_PROVIDER_UNAVAILABLE";
   const errorCode = status === "failed" ? job.data?.error_code ?? null : null;
   if (!findings.data?.length) return { status, rows: [], sourceFields, readError: false, canRetry, errorCode, exceedsScanLimit,
-    processingPaused: !processingEnabled };
+    processingPaused: !processingEnabled, scanWindowLimit, uncheckedFields };
   const ids = findings.data.map((f) => f.id);
   const occurrenceIds = findings.data.map((f) => f.occurrence_id);
   const [occurrences, events, issues] = await Promise.all([
@@ -102,5 +108,5 @@ export async function loadPassageContextReview(input: { client: SupabaseClient; 
       issueSourceKind: (issue.get(f.occurrence_id)?.metadata as Record<string, unknown> | null)?.source_kind as string ?? null };
   });
   return { status, rows, sourceFields, readError: false, canRetry, errorCode, exceedsScanLimit,
-    processingPaused: !processingEnabled };
+    processingPaused: !processingEnabled, scanWindowLimit, uncheckedFields };
 }

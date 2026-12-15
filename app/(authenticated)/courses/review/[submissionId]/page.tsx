@@ -291,6 +291,10 @@ function LessonReviewActionFooter(props: LessonReviewActionsProps) {
         <span>{candidate.matched_word} in {candidate.source_field_key}{candidate.would_award_golden_bar ? " · possible Gold Bar" : " · forge evidence"}</span>
       </label>)}
     </fieldset> : null}
+    {props.passageReview.status === "partial" ? <label className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+      <input type="checkbox" name="context_remainder_reviewed" value="true" required className="mt-1" />
+      <span>I manually reviewed the writing beyond the first {props.passageReview.scanWindowLimit ?? PASSAGE_CONTEXT_MAX_WINDOWS} scan windows.</span>
+    </label> : null}
     {props.authenticUse.eligibleForAwards ? <div className="grid gap-2 rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-950">
       <label className="flex items-start gap-2"><input type="checkbox" name="authentic_use_review_confirmed" value="true" required className="mt-1" />
         <span>I checked the original lesson writing and recorded any spelling or context errors.</span></label>
@@ -1118,6 +1122,9 @@ export default async function CourseReviewDetailPage({
                   Automatic context checking is currently paused for the site. You can review this work and add feedback manually.
                 </p> : null}
                 {passageReview.status === "pending" ? <p role="status" className="rounded-xl bg-sky-50 p-3 text-sm text-sky-900">Context checking is still running. Refresh before sending work back.</p> : null}
+                {passageReview.status === "partial" ? <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950"><p role="status">Partially checked: Luna checked the first {passageReview.scanWindowLimit ?? PASSAGE_CONTEXT_MAX_WINDOWS} windows. The remaining writing was not checked. Review it manually before returning or approving this work.</p>
+                  <details className="mt-2"><summary className="cursor-pointer font-semibold">Read unchecked writing</summary>{passageReview.uncheckedFields?.map((field, index) => <div key={field.path} className="mt-2 rounded-lg bg-white p-3"><p className="text-xs font-semibold">Remaining writing {index + 1}</p><p className="mt-1 whitespace-pre-wrap">{field.text}</p></div>)}</details>
+                </div> : null}
                 {passageReview.status === "complete" ? <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">AI context analysis is complete. {passageReview.rows.length ? "Review the findings below." : "No context choices were suggested."}</p> : null}
                 {passageReview.status === "unavailable" ? <p role="status" className="rounded-xl bg-slate-50 p-3 text-sm text-slate-800">{passageReview.exceedsScanLimit
                   ? `This writing exceeds Luna's ${PASSAGE_CONTEXT_MAX_WINDOWS}-window scan limit, so it was not sent to Luna. You can add a contextual word manually in Original writing.`

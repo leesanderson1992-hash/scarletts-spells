@@ -233,7 +233,7 @@ export function AdleReviewSections(props: {
           { id: "context", title: "Context analysis", summary: "Context choices", count: props.contextReview.findings.length + props.parentContext.length, content: (
             <div className="grid gap-3">
               {props.contextReview.status === "pending" ? <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">Context analysis is still running.</p> : null}
-              {props.contextReview.status === "complete" ? <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">AI context analysis is complete. {props.contextReview.findings.length ? "Review the findings below." : "No context choices were suggested."}</p> : null}
+              {props.contextReview.status === "complete" ? <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{props.contextReview.partial ? props.contextReview.reason : "AI context analysis is complete."} {props.contextReview.findings.length ? "Review the findings below." : "No context choices were suggested."}</p> : null}
               {props.contextReview.status === "failed" ? <p role="status" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-950">The scan could not finish ({props.contextReview.reason}). Continue with manual inspection.</p> : null}
               {props.contextReview.status === "unavailable" ? <p role="status" className="text-sm text-[var(--mid)]">{props.contextReview.reason ?? "This review has no AI context scan. You can inspect it manually."}</p> : null}
               {props.contextReview.findings.length + props.parentContext.length > 0 ?
@@ -253,7 +253,8 @@ export function AdleReviewSections(props: {
                         <td className="p-3">
                           {readOnly || finding.decision === "confirmed" || finding.decision === "dismissed" ? finding.decision :
                             <form action={recordAdleReviewContextDecision} className="grid gap-2">
-                              <HiddenContext detail={props.detail} redirectPath={props.redirectPath} />
+                              {props.contextReview.partial ? <label className="flex gap-2 rounded-xl bg-amber-50 p-3 text-sm"><input type="checkbox" name="context_remainder_reviewed" value="true" required /><span>I manually reviewed the writing beyond the first 40 scan windows.</span></label> : null}
+                  <HiddenContext detail={props.detail} redirectPath={props.redirectPath} />
                               <input type="hidden" name="finding_id" value={finding.id} />
                               <label className="sr-only" htmlFor={`intended-${finding.id}`}>Intended word</label>
                               <input id={`intended-${finding.id}`} name="intended_word" defaultValue={finding.intended} maxLength={60}
@@ -272,7 +273,8 @@ export function AdleReviewSections(props: {
                         <td className="p-3">{choice.intended}</td>
                         <td className="p-3">{readOnly || choice.decision !== "pending" ? choice.decision :
                           <form action={decideAdleReviewParentContextChoice} className="flex flex-wrap gap-2">
-                            <HiddenContext detail={props.detail} redirectPath={props.redirectPath} />
+                            {props.contextReview.partial ? <label className="flex gap-2 rounded-xl bg-amber-50 p-3 text-sm"><input type="checkbox" name="context_remainder_reviewed" value="true" required /><span>I manually reviewed the writing beyond the first 40 scan windows.</span></label> : null}
+                  <HiddenContext detail={props.detail} redirectPath={props.redirectPath} />
                             <input type="hidden" name="choice_id" value={choice.id} />
                             <button type="submit" name="decision" value="confirmed" className="brand-primary-btn">Confirm</button>
                             <button type="submit" name="decision" value="dismissed" className="brand-secondary-btn">Dismiss</button>
@@ -304,11 +306,12 @@ export function AdleReviewSections(props: {
         ]} />
       {!readOnly ? <section aria-label="Submit ADLE review" className="brand-card rounded-3xl p-4 md:p-5">
                 <form action={submitAdleReviewWorkInspection} className="grid gap-3">
+                  {props.contextReview.partial ? <label className="flex gap-2 rounded-xl bg-amber-50 p-3 text-sm"><input type="checkbox" name="context_remainder_reviewed" value="true" required /><span>I manually reviewed the writing beyond the first 40 scan windows.</span></label> : null}
                   <HiddenContext detail={props.detail} redirectPath={props.redirectPath} />
                   {props.authenticUse.enabled && !props.authenticUse.sourceMissing ? <div className="grid gap-2 rounded-xl bg-[var(--mist)] p-3 text-sm">
                     <label className="flex gap-2"><input type="checkbox" name="authentic_use_review_confirmed" value="true" required />
                       <span>I checked the child’s original Review writing and recorded any spelling or context errors.</span></label>
-                    {props.authenticUse.preview?.requiresManualReview ? <label className="flex gap-2"><input type="checkbox" name="authentic_use_manual_review" value="true" required />
+                    {(props.authenticUse.preview?.requiresManualReview || props.contextReview.partial) ? <label className="flex gap-2"><input type="checkbox" name="authentic_use_manual_review" value="true" required />
                       <span>I manually reviewed the whole writing because automatic checks are incomplete.</span></label> : null}
                   </div> : null}
                   <ReviewActionSubmitButton className="brand-primary-btn w-fit disabled:opacity-50"

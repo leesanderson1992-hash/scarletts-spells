@@ -1,3 +1,5 @@
+import { planPassageWindows, PASSAGE_CONTEXT_MAX_WINDOWS } from "@/lib/writing-engine/whole-writing/context-passage-scan";
+import { fingerprint } from "@/lib/writing-engine/baseline/source";
 import "server-only";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -8,6 +10,7 @@ export type AdleContextFinding = {
 };
 export type AdleContextReview = {
   status: "unavailable" | "pending" | "complete" | "failed";
+  partial?: boolean;
   reason: string | null;
   findings: AdleContextFinding[];
 };
@@ -38,9 +41,19 @@ export async function loadAdleContextReview(input: {
   if (!jobRead.data) return { status: "unavailable",
     reason: "No AI context scan was scheduled for this writing. You can inspect it manually.", findings: [] };
   const job = jobRead.data;
+  const scanFields = [{path: "/submittedWritingText", text: input.submittedText, hash: fingerprint(input.submittedText)}];
+  const expected = planPassageWindows({ fields: scanFields });
+  const prefix = expected ?? planPassageWindows({ fields: scanFields, allowPartial: true });
   if (job.status === "failed")
     return { status: "failed", reason: job.error_code ?? "AI_ADLE_WORKER_UNAVAILABLE", findings: [] };
   if (job.status !== "complete") return { status: "pending", reason: null, findings: [] };
+  const attempts = await input.client.from("adle_review_context_attempts")
+    .select("window_fingerprint,result_status").eq("job_id", job.id);
+  if (attempts.error) throw new Error("ADLE_CONTEXT_COVERAGE_UNAVAILABLE");
+  const scanned = new Set((attempts.data ?? []).filter(a => a.result_status === "SCANNED").map(a => a.window_fingerprint));
+  const checkedCount = (prefix ?? []).filter(w => scanned.has(w.caseId) || scanned.has(w.windowFingerprint)).length;
+  const partial = expected === null || checkedCount !== expected.length;
+  const reason = partial ? `Partially checked: Luna checked ${checkedCount} windows (up to ${PASSAGE_CONTEXT_MAX_WINDOWS}). The remaining writing needs manual review.` : null;
   const findingsRead = await input.client.from("adle_review_context_findings")
     .select("id,start_utf16,end_utf16,observed_text,correction,source_hash,prefix_text")
     .eq("source_id", source.id).order("start_utf16");
@@ -50,7 +63,7 @@ export async function loadAdleContextReview(input: {
     input.submittedText.slice(0, f.start_utf16) !== f.prefix_text ||
     input.submittedText.slice(f.start_utf16, f.end_utf16) !== f.observed_text))
     throw new Error("ADLE_CONTEXT_SPAN_MISMATCH");
-  if (!findings.length) return { status: "complete", reason: null, findings: [] };
+  if (!findings.length) return { status: "complete", partial, reason, findings: [] };
   const decisionsRead = await input.client.from("adle_review_context_decisions")
     .select("finding_id,action,intended_word,created_at,id")
     .in("finding_id", findings.map(f => f.id))
@@ -60,7 +73,7 @@ export async function loadAdleContextReview(input: {
   for (const decision of decisionsRead.data ?? []) {
     if (!latest.has(decision.finding_id)) latest.set(decision.finding_id, decision);
   }
-  return { status: "complete", reason: null, findings: findings.map(f => {
+  return { status: "complete", partial, reason, findings: findings.map(f => {
     const decision = latest.get(f.id);
     return { id: f.id, startUtf16: f.start_utf16, endUtf16: f.end_utf16,
       observed: f.observed_text, correction: f.correction,

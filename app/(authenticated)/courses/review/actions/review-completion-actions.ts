@@ -1069,10 +1069,11 @@ export async function returnSubmissionToChildImpl(formData: FormData) {
 
   const passagePrepared = await preparePassageContextReturn({
     submissionId: submission.id, parentUserId: user.id, childId: submission.child_id,
+    remainderReviewed: formData.get("context_remainder_reviewed") === "true",
   });
-  if (passagePrepared !== "ready" && !manualAuthenticReview) {
+  if (passagePrepared === "manual_required" || (passagePrepared !== "ready" && !manualAuthenticReview)) {
     redirect(buildRedirectWithMessage(safeRedirectPath, "error",
-      passagePrepared === "pending"
+      passagePrepared === "manual_required" ? "Confirm that you manually reviewed the unchecked remainder." : passagePrepared === "pending"
         ? "The context scan is still running. Reload before sending the work back."
         : "The context suggestions could not be linked to the original writing. The work was not sent back."));
   }
@@ -1359,6 +1360,8 @@ export async function approveSubmissionReviewImpl(formData: FormData) {
 
   const passageReview = await loadPassageContextReview({ client: createServiceRoleClient(),
     submissionId: submission.id, parentUserId: user.id, childId: submission.child_id });
+  if (passageReview.status === "partial" && formData.get("context_remainder_reviewed") !== "true")
+    redirect(buildRedirectWithMessage(safeRedirectPath, "error", "Review the unchecked remainder and confirm it before approving."));
   if (!manualAuthenticReview && (passageReview.readError || passageReview.status === "pending" ||
     passageReview.rows.some((row) => !row.dismissed && row.issueStatus === null))) {
     redirect(buildRedirectWithMessage(safeRedirectPath, "error",

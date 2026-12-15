@@ -1,3 +1,4 @@
+import { calculateAuthenticUseFromOccurrences } from "../lib/writing-engine/whole-writing/authentic-use-credit";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { PASSAGE_CONTEXT_MAX_WINDOWS, gatePassageFindings, indexedPassageWords, passageContextSchema, passageRequestBody, planPassageWindows } from
@@ -55,18 +56,18 @@ const laterIndex = indexedPassageWords(later[2], laterWords).findIndex(o => o.ob
 assert.equal(gatePassageFindings({ case_id: later[2].caseId, findings: [{ ...finding, word_index: laterIndex }] },
   later[2], laterWords).findings?.[0].startUtf16, longText.indexOf("threw"));
 assert.equal(planPassageWindows({ fields: [{ path: window.fieldPath, hash: "0".repeat(64), text }] }), null);
-assert.equal(PASSAGE_CONTEXT_MAX_WINDOWS, 30);
-const longFields = Array.from({ length: 30 }, (_, i) => ({ path: `/answer/${i}`, text: `Answer ${i} has words.` }));
+assert.equal(PASSAGE_CONTEXT_MAX_WINDOWS, 40);
+const longFields = Array.from({ length: 40 }, (_, i) => ({ path: `/answer/${i}`, text: `Answer ${i} has words.` }));
 const hashedFields = longFields.map(f => ({ ...f, hash: hash(JSON.stringify(f.text)) }));
-assert.equal(planPassageWindows({ fields: hashedFields })?.length, 30, "Thirty separate answers are covered");
+assert.equal(planPassageWindows({ fields: hashedFields })?.length, 40, "Forty separate answers are covered");
 assert.equal(planPassageWindows({ fields: hashedFields.slice(0, 21) })?.length, 21, "Previously blocked 21-window work is accepted");
 assert.equal(planPassageWindows({ fields: hashedFields.slice(0, 10) })?.length, 10,
   "The earlier ten-answer shape fits the new ceiling");
 assert.equal(planPassageWindows({ fields: hashedFields.slice(0, 16) })?.length, 16,
   "The linked sixteen-answer shape fits the new ceiling");
 assert.equal(planPassageWindows({ fields: [...hashedFields, {
-  path: "/answer/30", text, hash: fieldHash }] }), null,
-"Thirty-one windows fail closed without a partial scan");
+  path: "/answer/40", text, hash: fieldHash }] }), null,
+"Forty-one windows fail closed without a partial scan");
 const body = JSON.parse(passageRequestBody(window, occurrences));
 assert.equal(body.store, false); assert.equal(body.service_tier, "default");
 assert.deepEqual(body.text.format.schema.properties.case_id.enum, [window.caseId],
@@ -79,3 +80,14 @@ assert.deepEqual(request.indexed_words, words.map((o, i) => [i, o.observedText])
 assert(!JSON.stringify(body).includes("occurrence-"), "Database identities do not leave the server");
 assert(!JSON.stringify(body).includes("parent_user_id")); assert(!JSON.stringify(body).includes("child_id"));
 console.log("PASS: indexed passage references, repeated words, Unicode/global spans, source integrity, rejection and payload minimisation");
+
+const overflow = [...hashedFields, { path: "/overflow", text, hash: fieldHash }];
+const partial = planPassageWindows({ fields: overflow, allowPartial: true });
+assert.equal(partial?.length, 40);
+assert.deepEqual(partial, planPassageWindows({ fields: hashedFields }));
+assert(!partial?.some(window => window.fieldPath === "/overflow"));
+assert.equal(planPassageWindows({ fields: [...hashedFields, { path: "/tampered", text, hash: "bad" }], allowPartial: true }), null);
+
+const incomplete = calculateAuthenticUseFromOccurrences({ sourceId:"partial-test", fields:overflow.map(f => ({key:f.path,rawText:f.text,textHash:f.hash})), occurrences:[], findings:[], scannedWindows:partial!.map(w => ({windowFingerprint:w.windowFingerprint,status:"SCANNED"})), spellingComplete:true,suppliedWords:[] });
+assert.equal(incomplete.contextCoverage?.status,"incomplete");
+assert.equal(incomplete.requiresManualReview,true,"Scanning a prefix cannot imply full context coverage for rewards");

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { AI_CONTEXT_CONFIG_FINGERPRINT, AI_CONTEXT_GATE_VERSION, AI_CONTEXT_MODEL,
   AI_CONTEXT_PROMPT_FINGERPRINT, AI_CONTEXT_SCHEMA_FINGERPRINT } from "./context-ai-gate";
 
-export const CONTEXT_SHADOW_RUNTIME_VERSION = "CONTEXT_SHADOW_DISPATCH_V14_30_WINDOWS";
+export const CONTEXT_SHADOW_RUNTIME_VERSION = "CONTEXT_SHADOW_DISPATCH_V15_40_PARTIAL_WINDOWS";
 export const CONTEXT_SHADOW_TIMEOUT_MS = 15000;
 export const CONTEXT_SHADOW_WORKER_BUDGET_MS = 50000;
 export const CONTEXT_SHADOW_MAX_REQUEST_BYTES = 16000;
@@ -18,7 +18,7 @@ export function contextShadowPreviewHeld() {
 }
 export const CONTEXT_SHADOW_RUNTIME_FINGERPRINT = createHash("sha256").update(JSON.stringify({
   version: CONTEXT_SHADOW_RUNTIME_VERSION, config: AI_CONTEXT_CONFIG_FINGERPRINT,
-  timeout_ms: CONTEXT_SHADOW_TIMEOUT_MS, retries: 0, max_requests_per_submission: 32,
+  timeout_ms: CONTEXT_SHADOW_TIMEOUT_MS, retries: 0, max_requests_per_submission: 40,
   worker_budget_ms: CONTEXT_SHADOW_WORKER_BUDGET_MS, max_request_bytes: CONTEXT_SHADOW_MAX_REQUEST_BYTES, max_response_bytes: 64000,
   privacy: "STANDARD_API_ADULT_WRITING", source_scope: "PRODUCTION_PERSISTED_PROOF_V1", metadata: "NONE", prompt_cache: "EXPLICIT_NO_BREAKPOINTS",
   bootstrap: "DISPOSABLE_BOOTSTRAP_FAIL_STOP_V1", faults: "REGISTERED_ONE_SHOT_PROOF_FAULTS_V1",

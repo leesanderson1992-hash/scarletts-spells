@@ -65,11 +65,12 @@ export async function retryPassageContextScanImpl(formData: FormData) {
  * An issue is never created for a dismissed finding. A failed prepare leaves
  * the submission pending so the owner can reload and retry safely. */
 export async function preparePassageContextReturn(input: { submissionId: string;
-  parentUserId: string; childId: string }): Promise<"ready" | "pending" | "blocked"> {
+  parentUserId: string; childId: string; remainderReviewed?: boolean }): Promise<"ready" | "pending" | "blocked" | "manual_required"> {
   const service = createServiceRoleClient();
   const review = await loadPassageContextReview({ client: service, submissionId: input.submissionId,
     parentUserId: input.parentUserId, childId: input.childId });
   if (review.readError) return "blocked";
+  if (review.status === "partial" && !input.remainderReviewed) return "manual_required";
   if (review.status === "unavailable") return "ready";
   if (review.status === "pending") return "pending";
   for (const row of review.rows) {

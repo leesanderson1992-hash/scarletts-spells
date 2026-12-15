@@ -11,7 +11,7 @@ const finding = { id: "finding", occurrence_id: "occurrence", field_hash: fieldH
 type Event = { finding_id: string; action: string; correction: string | null };
 async function load(events: Event[], options: { proof?: boolean; corrupt?: boolean; issueStatus?: string;
   jobError?: string; uncapturedLong?: boolean; replayUncaptured?: boolean; processingEnabled?: boolean;
-  uncaptured?: boolean; controlError?: boolean } = {}) {
+  uncaptured?: boolean; controlError?: boolean; partial?: boolean; longPartial?: boolean } = {}) {
   const reads: string[] = [];
   const tables: Record<string, unknown> = {
     writing_source_snapshots: { id: "snapshot", submission_id: "submission", child_id: "writer",
@@ -20,13 +20,13 @@ async function load(events: Event[], options: { proof?: boolean; corrupt?: boole
       envelope: { rawSubmissionText: text,
         contextAiShadowCapture: !options.uncapturedLong && !options.replayUncaptured && !options.uncaptured,
         contextAiModeAtCapture: "shadow",
-        ...(options.uncapturedLong ? {
-          draftPayload: Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`answer-${i}`, "word"])),
-          taskContext: { lessonSchema: { blocks: Array.from({ length: 31 }, (_, i) =>
+        ...(options.uncapturedLong || options.longPartial ? {
+          draftPayload: Object.fromEntries(Array.from({ length: 41 }, (_, i) => [`answer-${i}`, "word"])),
+          taskContext: { lessonSchema: { blocks: Array.from({ length: 41 }, (_, i) =>
             ({ block_id: `answer-${i}`, block_type: "question_text" })) } },
         } : {}) } },
     writing_context_shadow_jobs: options.uncapturedLong || options.uncaptured ? null :
-      { status: options.jobError ? "failed" : "complete", error_code: options.jobError ?? null },
+      { status: options.jobError ? "failed" : "complete", error_code: options.jobError ?? null, summary: { partial: options.partial ?? false } },
     writing_context_advisory_control: { enabled: false, ai_mode: options.processingEnabled ? "shadow" : "disabled" },
     writing_context_passage_findings: [finding],
     writing_occurrences: [{ id: "occurrence", field_path: "/rawSubmissionText", field_hash: fieldHash,
@@ -63,7 +63,7 @@ async function main() {
   const uncapturedLong = await load([], { uncapturedLong: true });
   assert.equal(uncapturedLong.status, "unavailable");
   assert.equal(uncapturedLong.exceedsScanLimit, true,
-    "An uncaptured 31-window submission gets the length-specific Review message");
+    "An uncaptured 41-window submission gets the length-specific Review message");
   assert.equal((await load([], { uncaptured: true })).processingPaused, true,
     "Saved consent must not be presented as active processing when the global control is paused");
   assert.equal((await load([], { uncaptured: true, processingEnabled: true })).processingPaused, false);
@@ -79,6 +79,12 @@ async function main() {
   assert.equal(tooLong.errorCode, "AI_PASSAGE_TOO_LONG");
   assert.equal(tooLong.exceedsScanLimit, false);
   assert.equal(tooLong.canRetry, false);
+  const partiallyChecked = await load([], { partial: true });
+  assert.equal(partiallyChecked.status, "partial", "Historical partial scans never become complete when limits change");
+  const cappedRemainder = await load([], { longPartial: true, partial: true });
+  assert.equal(cappedRemainder.status, "partial");
+  assert.equal(cappedRemainder.uncheckedFields?.length, 1);
+  assert.equal(cappedRemainder.uncheckedFields?.[0].text, "word");
   const edit = { finding_id: "finding", action: "EDIT", correction: "through" };
   assert.equal((await load([])).rows[0].confirmed, false, "Unreviewed model output is only Suggested");
   const saved = (await load([edit])).rows[0];

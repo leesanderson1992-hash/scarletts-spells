@@ -398,10 +398,13 @@ async function main() {
     assert.equal(calls, before429 + 1);
     assert.equal(adult429.tables.writing_context_ai_attempts[0].result_status, "NOT_ASSESSED");
     assert(!adult429.stopped(), "definite 429 leaves the owner-controlled retry available");
-    const adultLong = fixture("Neighbourhood storytellers remembered extraordinary adventures. ".repeat(1500), { adult: true });
+    const adultLong = fixture("Neighbourhood storytellers remembered extraordinary adventures. ".repeat(1950), { adult: true });
     const beforeLong = calls;
-    assert.equal((await recoverContextShadowJobs(adultLong.snapshot.submission_id, adultLong.client)).status, "manual_review");
-    assert.equal(calls, beforeLong, "oversize writing is never sent or partially scanned");
+    globalThis.fetch = async (_url, options) => { calls++; const sent = JSON.parse(JSON.parse(String(options?.body)).input[1].content); return new Response(JSON.stringify({id:`partial-${calls}`,model:"gpt-6-luna",status:"completed",service_tier:"default",usage:{input_tokens:100,input_tokens_details:{cached_tokens:0},output_tokens:20,output_tokens_details:{reasoning_tokens:5}},output:[{type:"message",content:[{type:"output_text",text:JSON.stringify({case_id:sent.case_id,findings:[]})}]}]})); };
+    const partialOutcome = await recoverContextShadowJobs(adultLong.snapshot.submission_id, adultLong.client);
+    assert.equal(partialOutcome.status, "complete");
+    assert.equal(partialOutcome.partial, true);
+    assert.equal(calls, beforeLong + 40, "Only the first forty windows are sent");
     assert(!adultLong.stopped(), "a long passage leaves the release available for other submissions");
     for (const options of [{ deny: "AI_LEARNER_NOT_AUTHORISED" }, { badIdentity: true }, { orphan: true }, { authored: false }]) {
       const f = fixture("Their private-canary is here.", options); const before: number = calls;

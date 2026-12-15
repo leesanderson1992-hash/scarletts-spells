@@ -162,9 +162,10 @@ async function main() {
       assert.equal(long.calls(), 20);
       assert.equal((await recoverAdleReviewContextJobs(long.source.review_session_id, long.client)).status, "idle");
     } finally { Date.now = actualNow; }
-    const overLimit = fixture("Neighbourhood storytellers remembered extraordinary adventures. ".repeat(1500));
-    assert.equal((await recoverAdleReviewContextJobs(overLimit.source.review_session_id, overLimit.client)).status, "failed");
-    assert.equal(overLimit.tables.adle_review_context_attempts.length, 0);
+    const overLimit = fixture("Neighbourhood storytellers remembered extraordinary adventures. ".repeat(1950));
+    const overflowResult = await recoverAdleReviewContextJobs(overLimit.source.review_session_id, overLimit.client);
+    assert.equal(overflowResult.status, "complete");
+    assert.equal(overLimit.tables.adle_review_context_attempts.length, 40);
     assert.equal(overLimit.stopped(), false);
     const wrongOwner = fixture("I herd the bell at dawn.", { wrongOwner: true });
     assert.equal((await recoverAdleReviewContextJobs(wrongOwner.source.review_session_id, wrongOwner.client)).status, "failed");
