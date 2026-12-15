@@ -72,6 +72,8 @@ export interface AdjectiveFamilyV1 {
     gaps: readonly SentenceGap[];
     pairedSentence: PairedDegreeSentence;
     pairedSentenceVariants?: PairedDegreeSentence[];
+    /** Reviewed -er-first/-est-first pair; older snapshots retain their audio ordering. */
+    pairedContextOrderVersion?: 1;
     questions: readonly [DegreeQuestion, DegreeQuestion];
   };
   rowStatus: "active" | "draft" | "inactive";
@@ -213,6 +215,7 @@ function checkedFamilyBlockers(value: unknown, fixture: boolean): string[] {
       || f.content.pairedSentenceVariants.some(sentence=>!hasPairedSentenceShape(sentence)
         || sentence.targets.some(target=>!f.words.some(word=>word.canonicalWordId===target.canonicalWordId && word.word===target.word && word.degree===target.degree)))) errors.push("paired_dictation_variants_invalid");
   }
+  if (f.content.pairedContextOrderVersion !== undefined && (f.content.pairedContextOrderVersion !== 1 || f.content.pairedSentenceVariants?.length !== 2 || f.content.pairedSentenceVariants[0]?.targets[0]?.degree !== "comparative" || f.content.pairedSentenceVariants[1]?.targets[0]?.degree !== "superlative")) errors.push("paired_context_orders_missing");
   if (!hasPairedSentenceShape(f.content.pairedSentence)
     || f.content.pairedSentence.targets.some(t => !f.words.some(w => w.canonicalWordId === t.canonicalWordId && w.word === t.word && w.degree === t.degree))) errors.push("paired_dictation_invalid");
   if (!Array.isArray(f.content.questions) || f.content.questions.length !== 2

@@ -117,6 +117,7 @@ export function canonicalFixtureFamily(
       comparison_base_sense: "",
       comparison_eligibility: COMPARATIVE_ELIGIBILITY[1],
       comparison_paired_sentence: `This is ${forms[1]} than that, and this is the ${forms[2]} of the group.`,
+      comparison_paired_sentence_est_first: `This is the ${forms[2]} of the group, and that is ${forms[1]} than the other one.`,
     },
     reviewer: "synthetic-test",
     approval: "synthetic-test",

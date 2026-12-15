@@ -58,7 +58,7 @@ const label = (key: string) => ({
   prefix_origin_explanation: "Origin and meaning connection", prefix_parts_summary: "Parts proposed for teaching",
   prefix_parts_meaning_explanation: "Draft explanation: how the parts connect to the meaning", prefix_explanation_review: "Explanation review",
   prefix_sources: "Fact sources", prefix_review_note: "Review note",
-  comparison_base: "Complete adjective base", comparison_base_sense: "Base meaning ID (only if ambiguous)", comparison_eligibility: "Adjective eligibility", comparison_paired_sentence: "Paired comparison dictation sentence",
+  comparison_base: "Complete adjective base", comparison_base_sense: "Base meaning ID (only if ambiguous)", comparison_eligibility: "Adjective eligibility", comparison_paired_sentence: "Paired comparison dictation sentence", comparison_paired_sentence_est_first: "Paired dictation context (-est first)",
   meaning_activity: "Meaning activity",
   meaning_activity_revision: "Meaning activity revision (read only)",
   parts_meaning_explanation: "How the parts contribute to the meaning (optional)",
@@ -324,6 +324,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Existing facts", "Confirm any facts copied from older Dictionary or lesson records. Keep the hidden IDs and source revision supplied in the workbook."],
   ]);
   if (input.skill === OUS_SKILL) guide.addRow(["Meaning activity", OUS_MEANING_ACTIVITY_HELP]);
+  if(isComparativeReviewSkill(input.skill))guide.addRow(["Paired dictation contexts","Supply two reviewed contexts per family: the existing paired-context column has -er before -est, and Paired dictation context (-est first) has -est before -er. Each form occurs exactly once. One context is selected per family per lesson and remains frozen on reload. Existing issued lessons retain their original content."]);
   if (!isSchwaWorkbookSkill(input.skill) && !isRootReviewWorkbook(input.skill) && !prefixWorkbook) guide.addRow(["Dictionary spoken syllable divisions", "Review the split as the word is spoken, for example bed·room. Use ordinary spelling and middle dots, not word parts or IPA. Separator hyphens are normalised on upload. Choosing Yes under Use in lesson approves the supplied divisions and updates the Teaching Dictionary. A blank preserves the existing divisions."]);
   if (prefixWorkbook) guide.addRows([
     ["Dictionary spoken syllable divisions", "Enter the spoken divisions using ordinary letters and middle dots, for example im·port. Separator hyphens are converted on upload. The divisions must rejoin to the spelling and match Spoken syllable count. Choosing Yes approves the supplied Dictionary divisions for reuse across lessons; a blank preserves the saved divisions."],

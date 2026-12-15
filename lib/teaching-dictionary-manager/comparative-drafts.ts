@@ -148,6 +148,24 @@ export async function stageComparativeWorkbookDraft(
     .maybeSingle();
   if (previous.error)
     throw new Error("Could not read the saved comparison review.");
+  const priorChoices = previous.data?.payload.routeContents.find(
+    (route: { microSkillKey: string }) => route.microSkillKey === skill,
+  )?.content.comparison as ComparativeWorkbookFacts | undefined;
+  // An older workbook has no reverse-context column. It must not erase an
+  // already reviewed choice for the same meaning and unchanged primary context.
+  if (
+    choices.comparison_paired_sentence_est_first === undefined &&
+    priorChoices?.comparison_paired_sentence_est_first &&
+    priorChoices.comparison_base === choices.comparison_base &&
+    priorChoices.comparison_paired_sentence ===
+      choices.comparison_paired_sentence &&
+    previous.data?.payload.skillSenseIds?.[skill] === senseId
+  )
+    payload.routeContents[0].content.comparison = {
+      ...choices,
+      comparison_paired_sentence_est_first:
+        priorChoices.comparison_paired_sentence_est_first,
+    };
   let id =
     previous.data &&
     semanticJson(previous.data.payload) === semanticJson(payload)
@@ -216,6 +234,17 @@ export async function canonicalComparativeReview(
               (s, i) => s + (f.content.pairedSentence.targets[i]?.word ?? ""),
             )
             .join(""),
+          comparison_paired_sentence_est_first:
+            f.content.pairedSentenceVariants
+              ?.find((p) => p.targets[0].degree === "superlative")
+              ?.segments.map(
+                (s, i) =>
+                  s +
+                  (f.content.pairedSentenceVariants!.find(
+                    (p) => p.targets[0].degree === "superlative",
+                  )!.targets[i]?.word ?? ""),
+              )
+              .join("") ?? "",
         } as ComparativeWorkbookFacts,
       },
     ]),

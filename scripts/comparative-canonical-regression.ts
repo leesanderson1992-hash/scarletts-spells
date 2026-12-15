@@ -1,3 +1,4 @@
+import { comparativeWorkbookFacts } from "../lib/teaching-dictionary-manager/comparative-workbook";
 import assert from "node:assert/strict";
 import ExcelJS from "exceljs";
 import { selectDegreeFamilies } from "../lib/adle/inflection/selection";
@@ -18,6 +19,10 @@ async function main() {
   );
   assert.equal(clever.content.gaps[0].before, "This object is ");
   assert.equal(clever.content.pairedSentence.targets[0].word, "cleverer");
+  assert.equal(
+    clever.content.pairedSentenceVariants?.[1].targets[0].word,
+    "cleverest",
+  );
   const items = (ids: string[]) =>
     ids.map(
       (canonicalWordId, i) =>
@@ -98,7 +103,62 @@ async function main() {
         input.choices.comparison_paired_sentence =
           "This has no comparison forms.";
       }),
-    /paired sentence/,
+    /paired context/,
+  );
+  assert.throws(
+    () =>
+      canonicalFixtureFamily("clever", (input) => {
+        input.choices.comparison_paired_sentence_est_first = "";
+      }),
+    /-est-first/,
+  );
+  const selectedForOrders = selectDegreeFamilies(
+    "test",
+    skill,
+    [clever, loud],
+    items([clever.words[1].canonicalWordId, clever.words[2].canonicalWordId]),
+  );
+  assert(selectedForOrders.ok);
+  const firstOrder = compileComparativeLesson(selectedForOrders, "order:0");
+  const otherOrder = compileComparativeLesson(selectedForOrders, "order:1");
+  for (const lesson of [firstOrder, otherOrder]) {
+    assert(validateComparativeLesson(lesson));
+    assert.notEqual(
+      lesson.dictationTasks[0].targets[0].degree,
+      lesson.dictationTasks[1].targets[0].degree,
+    );
+  }
+  assert.notEqual(
+    firstOrder.dictationTasks[0].targets[0].degree,
+    otherOrder.dictationTasks[0].targets[0].degree,
+  );
+  assert.deepEqual(
+    compileComparativeLesson(selectedForOrders, "order:0"),
+    firstOrder,
+  );
+  assert.equal(
+    comparativeWorkbookFacts({ comparison_base: "clever" })
+      .comparison_paired_sentence_est_first,
+    undefined,
+  );
+  assert.equal(
+    comparativeWorkbookFacts({
+      comparison_base: "clever",
+      comparison_paired_sentence_est_first: "",
+    }).comparison_paired_sentence_est_first,
+    "",
+  );
+  const orderCombinations = new Set(
+    [0, 1, 2, 3].map((n) => {
+      const l = compileComparativeLesson(selectedForOrders, `audio-order:${n}`);
+      const task = l.dictationTasks[0];
+      return `${task.targets[0].degree}:${task.targets[task.audioOrder[0]].degree}`;
+    }),
+  );
+  assert.equal(
+    orderCombinations.size,
+    4,
+    "Text and word-audio order vary independently",
   );
   const book = new ExcelJS.Workbook();
   await book.xlsx.load(
@@ -116,6 +176,7 @@ async function main() {
     "Complete adjective base",
     "Adjective eligibility",
     "Paired comparison dictation sentence",
+    "Paired dictation context (-est first)",
     "Age band",
     "Frequency band",
     "Complexity band",

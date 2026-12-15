@@ -137,3 +137,28 @@ Native workbook readback: fourteen base approvals and fifteen missing-entry
 approvals verified; 48 forms / 49 meaning rows; thirteen existing adjective
 families available; old slow adverb family absent from choices; ten new
 contexts remain unapproved. Focused generator lint and diff checks pass.
+
+## Family/lesson approval and dictation order
+
+The owner approved the family-link plan, ten new eligibility/context decisions,
+and then required variation in whether -est or -er appears first, across every
+family. The workbook preserves the approved primary contexts and adds a typed
+-est-first context column. Sixteen alternate contexts preserve the relationships
+from the approved contexts under that explicit order-variation instruction.
+The minimum bank is two contexts per family, 32 across the regular roster;
+each assignment still uses one context from each of two families (four gaps).
+
+New canonical family publication requires both orders. Existing optional
+variant infrastructure selects opposite text orders for the two families and
+freezes the result in the assignment snapshot. A version marker decouples word
+audio order from text order for new families while preserving historical
+snapshot recompilation. An older workbook with no new column preserves a
+previously reviewed alternate context only for the same selected sense, base
+and unchanged primary context; an explicitly blank column requests review.
+
+Focused regressions cover both text orders, independent audio orders, missing
+alternate context, frozen retry, and prefilled native workbook columns. The
+actual staging proof also checks old-workbook context preservation before
+rollback/republish and authenticated Finish/retry/reload. The 19 existing er/est
+fact proposals remain awaiting owner review; no Production mutation is part
+of this work.

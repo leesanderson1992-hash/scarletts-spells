@@ -34,7 +34,8 @@ export function compileComparativeLesson(selection: Extract<DegreeFamilySelectio
       const seed = Array.from(assignmentKey).reduce((n, c) => n + c.charCodeAt(0), index);
       const variants=family.content.pairedSentenceVariants;
       const selected=variants?.length ? variants[seed % variants.length] : family.content.pairedSentence;
-      return { ...selected, audioOrder: seed % 2 ? [1, 0] : [0, 1] };
+      const audioVariant = family.content.pairedContextOrderVersion === 1 ? Math.floor(seed / 2) : seed;
+      return { ...selected, audioOrder: audioVariant % 2 ? [1, 0] : [0, 1] };
     }),
   };
   // JSON copy prevents mutable dictionary input from changing a compiled assignment.

@@ -85,6 +85,6 @@ export async function loadComparativeWorkbookFacts(db:Db,skill:ComparativeMicroS
   return new Map(bundles.map(bundle=>{
     const saved=drafts.find(d=>d.canonical_word_id===bundle.wordId)?.payload.routeContents.find(r=>r.microSkillKey===skill)?.content.comparison as ComparativeWorkbookFacts|undefined;
     const family=pool.status==="ready"?pool.families.find(f=>f.words.some(w=>w.canonicalWordId===bundle.wordId)):undefined;
-    return [bundle.wordId,saved??{comparison_base:family?.words[0].word??"",comparison_base_sense:"",comparison_eligibility:family?COMPARATIVE_ELIGIBILITY[1]:"Review",comparison_paired_sentence:family?.content.pairedSentence.segments.map((s,i)=>s+(family.content.pairedSentence.targets[i]?.word??"")).join("")??""}];
+    return [bundle.wordId,saved??{comparison_base:family?.words[0].word??"",comparison_base_sense:"",comparison_eligibility:family?COMPARATIVE_ELIGIBILITY[1]:"Review",comparison_paired_sentence:family?.content.pairedSentence.segments.map((s,i)=>s+(family.content.pairedSentence.targets[i]?.word??"")).join("")??"",comparison_paired_sentence_est_first: family?.content.pairedSentenceVariants?.find(p=>p.targets[0].degree==="superlative")?.segments.map((s,i)=>s+(family.content.pairedSentenceVariants!.find(p=>p.targets[0].degree==="superlative")!.targets[i]?.word??"")).join("")??""}];
   }));
 }

@@ -89,12 +89,26 @@ const familyCatalogue = fs.existsSync(familyCataloguePath)
       review_status: string;
     }[])
   : undefined;
-const lessonProposalPath = `${directory}/remaining-family-lesson-proposals.json`;
+const lessonProposalPath = fs.existsSync(
+  `${directory}/owner-approved-family-lesson-decisions.json`,
+)
+  ? `${directory}/owner-approved-family-lesson-decisions.json`
+  : `${directory}/remaining-family-lesson-proposals.json`;
 const lessonProposals = fs.existsSync(lessonProposalPath)
   ? (JSON.parse(fs.readFileSync(lessonProposalPath, "utf8")) as {
       newLessonContexts: { base: string; sentence: string }[];
+      status?: string;
+      families?: { base: string; currentFamilyKey: string | null }[];
     })
   : undefined;
+const reversedContextPath = `${directory}/paired-context-order-adaptations.json`;
+const reversedContexts = fs.existsSync(reversedContextPath)
+  ? (
+      JSON.parse(fs.readFileSync(reversedContextPath, "utf8")) as {
+        contexts: { base: string; estFirst: string }[];
+      }
+    ).contexts
+  : [];
 const skill = "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR";
 const bundles: MultiSenseCsvBundle[] = [],
   notes = new Map<string, string>(),
@@ -346,6 +360,18 @@ for (const row of rows) {
         beforePartId: part.id,
         joinType: "none",
       }));
+    const chosenLessonSense =
+      approvedBaseAnalysis ||
+      Boolean(approvedWord) ||
+      sense.id.startsWith("owner-selected:") ||
+      (!ownerMeanings[base] &&
+        set.senses.length === 1 &&
+        set.senses[0].partOfSpeech === "adjective");
+    const approvedFamilyPlan = lessonProposals?.status?.startsWith(
+      "owner approved",
+    )
+      ? lessonProposals.families?.find((f) => f.base === base)
+      : undefined;
     return {
       senseId: sense.id,
       parts,
@@ -356,10 +382,19 @@ for (const row of rows) {
         old?.word_sum ??
         `${parts.map((p: CanonicalPart) => p.sourceText).join(" + ")} → ${word}`,
       familyKey:
-        approvedBaseAnalysis && word === "slow" ? "" : (link?.familyKey ?? ""),
+        chosenLessonSense && approvedFamilyPlan
+          ? (approvedFamilyPlan.currentFamilyKey ?? "")
+          : approvedBaseAnalysis && word === "slow"
+            ? ""
+            : (link?.familyKey ?? ""),
       componentPartId: link?.componentPartId ?? parts[0].id,
       relationshipKind:
-        link?.relationshipKind ?? (degree ? "regular_inflection" : "free_base"),
+        chosenLessonSense && approvedFamilyPlan
+          ? degree
+            ? "regular_inflection"
+            : "free_base"
+          : (link?.relationshipKind ??
+            (degree ? "regular_inflection" : "free_base")),
       requestedSkillKeys: [],
     };
   });
@@ -376,13 +411,18 @@ for (const row of rows) {
   );
   const approvedLesson = approvedExisting.find((f) => f.base === base);
   const approvedEligibility =
-    approvedLesson &&
-    Object.values(approvedLesson.lexical_verification).filter((v) => v === true)
-      .length >= 4 &&
-    approvedLesson.lexical_verification.adjective &&
-    approvedLesson.lexical_verification.gradable &&
-    approvedLesson.lexical_verification.acceptsErEst &&
-    approvedLesson.lexical_verification.childSuitable;
+    (lessonProposals?.status?.startsWith("owner approved") &&
+      lessonProposals.newLessonContexts.some(
+        (context) => context.base === base,
+      )) ||
+    (approvedLesson &&
+      Object.values(approvedLesson.lexical_verification).filter(
+        (v) => v === true,
+      ).length >= 4 &&
+      approvedLesson.lexical_verification.adjective &&
+      approvedLesson.lexical_verification.gradable &&
+      approvedLesson.lexical_verification.acceptsErEst &&
+      approvedLesson.lexical_verification.childSuitable);
   comparison.set(key, {
     comparison_base: base,
     comparison_base_sense:
@@ -396,6 +436,8 @@ for (const row of rows) {
           : ""),
     comparison_eligibility:
       COMPARATIVE_ELIGIBILITY[approvedEligibility ? 1 : 0],
+    comparison_paired_sentence_est_first:
+      reversedContexts.find((c) => c.base === base)?.estFirst ?? "",
     comparison_paired_sentence:
       lessonProposals?.newLessonContexts.find(
         (context) => context.base === base,
@@ -449,6 +491,11 @@ for (const row of rows) {
     notes.set(
       key,
       `${notes.get(key) ?? ""} Owner-approved introduction: ${base === "clever" ? "Year 2 (two-syllable adjective base)" : "Year 1 (one-syllable adjective base)"}; broad Dictionary band early_primary.`,
+    );
+  if (lessonProposals?.status?.startsWith("owner approved"))
+    notes.set(
+      key,
+      `${notes.get(key) ?? ""} Owner-approved family plan, eligibility and primary paired context; alternate order is an authorised adaptation preserving those relationships. ${["faster", "fastest"].includes(word) ? "Select the adjective sense for this lesson; retain the existing adverb sense separately. " : ""}${row.id && word !== base ? "Existing comparative/superlative facts are awaiting the 19-entry review." : ""}`,
     );
   for (const f of row.families ?? [])
     families.set(base, [

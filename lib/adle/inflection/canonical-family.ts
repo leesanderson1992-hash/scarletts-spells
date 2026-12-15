@@ -123,28 +123,50 @@ export function canonicalDegreeFamily(input: {
       },
     };
   }) as unknown as AdjectiveFamilyV1["words"];
-  const sentence = input.choices.comparison_paired_sentence;
-  const positions = words
-    .slice(1)
-    .map((w) => targetOccurrences(sentence, w.word));
-  if (
-    positions.some((p) => p.length !== 1) ||
-    positions[0][0] >= positions[1][0]
-  )
-    throw new Error(
-      "The paired sentence must contain the comparative then the superlative, each exactly once.",
+  const pairedContext = (sentence: string, estFirst: boolean) => {
+    const ordered = estFirst ? [words[2], words[1]] : [words[1], words[2]];
+    const positions = ordered.map((word) =>
+      targetOccurrences(sentence, word.word),
     );
-  const pattern = new RegExp(
-    `\\b(${words[1].word}|${words[2].word})\\b`,
-    "giu",
+    if (
+      positions.some((p) => p.length !== 1) ||
+      positions[0][0] >= positions[1][0]
+    )
+      throw new Error(
+        `The ${estFirst ? "-est-first" : "-er-first"} paired context must contain each comparison form exactly once, in the indicated order.`,
+      );
+    const pattern = new RegExp(
+      `\\b(${words[1].word}|${words[2].word})\\b`,
+      "giu",
+    );
+    const segments = sentence.split(pattern).filter((_, i) => i % 2 === 0) as [
+      string,
+      string,
+      string,
+    ];
+    if (segments.length !== 3)
+      throw new Error("Review the paired dictation context.");
+    return {
+      id: `${input.familyKey}:canonical-paired${estFirst ? ":est-first" : ""}`,
+      segments,
+      targets: ordered.map((word) => ({
+        ...word,
+        audioText: word.word,
+      })) as unknown as AdjectiveFamilyV1["content"]["pairedSentence"]["targets"],
+    };
+  };
+  const primaryPair = pairedContext(
+    input.choices.comparison_paired_sentence,
+    false,
   );
-  const segments = sentence.split(pattern).filter((_, i) => i % 2 === 0) as [
-    string,
-    string,
-    string,
-  ];
-  if (segments.length !== 3)
-    throw new Error("Review the paired dictation sentence.");
+  if (!input.choices.comparison_paired_sentence_est_first?.trim())
+    throw new Error(
+      "Add a reviewed -est-first paired context for this family.",
+    );
+  const reversedPair = pairedContext(
+    input.choices.comparison_paired_sentence_est_first,
+    true,
+  );
   const rule = degreeRuleForSkill(input.skill),
     template = createDraftDegreeFamilies().find((f) => f.rule === rule)!;
   const gaps = words.slice(1).flatMap((w) => {
@@ -190,14 +212,9 @@ export function canonicalDegreeFamily(input: {
     },
     content: {
       gaps,
-      pairedSentence: {
-        id: `${input.familyKey}:canonical-paired`,
-        segments,
-        targets: [1, 2].map((i) => ({
-          ...words[i],
-          audioText: words[i].word,
-        })) as unknown as AdjectiveFamilyV1["content"]["pairedSentence"]["targets"],
-      },
+      pairedSentence: primaryPair,
+      pairedSentenceVariants: [primaryPair, reversedPair],
+      pairedContextOrderVersion: 1,
       questions: template.content.questions.map((q) => ({
         ...q,
         id: `${input.familyKey}:${q.kind}`,

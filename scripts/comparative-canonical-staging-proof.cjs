@@ -189,6 +189,7 @@ fs.mkdirSync(".tmp", { recursive: true });
           comparison_eligibility:
             "Reviewed gradable adjective accepting -er/-est",
           comparison_paired_sentence: `This character is ${base}er than that one, but this is the ${base}est of the three.`,
+          comparison_paired_sentence_est_first: `This character is the ${base}est of the three, and that one is ${base}er than the other.`,
         });
         notes.set(
           id || word,
@@ -223,6 +224,8 @@ fs.mkdirSync(".tmp", { recursive: true });
         "Base meaning ID (only if ambiguous)": f.comparison_base_sense,
         "Adjective eligibility": f.comparison_eligibility,
         "Paired comparison dictation sentence": f.comparison_paired_sentence,
+        "Paired dictation context (-est first)":
+          f.comparison_paired_sentence_est_first,
         "Dictionary spoken syllable divisions":
           base === "clever"
             ? "clev·er" + (word === base ? "" : "·" + word.slice(base.length))
@@ -366,6 +369,36 @@ fs.mkdirSync(".tmp", { recursive: true });
     );
     for (const base of bases)
       assert((await publish(db, actor, skill, base)).alreadyPublished);
+    for (const base of bases) {
+      const item = review.families.find((r) => r.family.words[0].word === base)
+        .selected[0];
+      const [bundle] = await loadReviewedMeaningBundles(db, [item.id]);
+      const prior = (await loadComparativeDrafts(db, skill)).find(
+        (d) => d.canonical_word_id === item.id,
+      );
+      const legacyChoices = {
+        ...prior.payload.routeContents[0].content.comparison,
+      };
+      delete legacyChoices.comparison_paired_sentence_est_first;
+      assert.equal(
+        await stageComparativeWorkbookDraft(
+          db,
+          actor,
+          bundle,
+          skill,
+          item.senseId,
+          legacyChoices,
+          {
+            age_band: prior.payload.ageBand,
+            frequency_band: prior.payload.frequencyBand,
+            complexity_band: prior.payload.complexityBand,
+            has_schwa: prior.payload.metadata.has_schwa ? "Yes" : "No",
+          },
+        ),
+        prior.id,
+        "Old workbook choices must retain the approved reverse context and draft identity",
+      );
+    }
     const rolledBack = await db.rpc("rollback_teaching_dictionary_launch_v2", {
       p_launch: publications[1].launchId,
       p_actor: actor,
@@ -408,6 +441,7 @@ fs.mkdirSync(".tmp", { recursive: true });
       partialUploadResume: true,
       blockedOtherFamilyRetained: true,
       unchangedActiveImport: true,
+      oldWorkbookRetainsReverseContext: true,
       originalFileRetry: true,
       rollbackRepublish: true,
       actualImporter: true,

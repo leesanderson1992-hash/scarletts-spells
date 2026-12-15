@@ -8,11 +8,17 @@ export const COMPARATIVE_FIELDS = [
   "comparison_base_sense",
   "comparison_eligibility",
   "comparison_paired_sentence",
+  "comparison_paired_sentence_est_first",
 ] as const;
 export type ComparativeWorkbookFacts = Record<
-  (typeof COMPARATIVE_FIELDS)[number],
+  Exclude<
+    (typeof COMPARATIVE_FIELDS)[number],
+    "comparison_paired_sentence_est_first"
+  >,
   string
->;
+> & {
+  comparison_paired_sentence_est_first?: string;
+};
 export const COMPARATIVE_ELIGIBILITY = [
   "Review",
   "Reviewed gradable adjective accepting -er/-est",
@@ -21,7 +27,11 @@ export function comparativeWorkbookFacts(
   row: Record<string, string>,
 ): ComparativeWorkbookFacts {
   const facts = Object.fromEntries(
-    COMPARATIVE_FIELDS.map((key) => [key, row[key]?.trim() ?? ""]),
+    COMPARATIVE_FIELDS.filter(
+      (key) =>
+        key !== "comparison_paired_sentence_est_first" ||
+        row[key] !== undefined,
+    ).map((key) => [key, row[key]?.trim() ?? ""]),
   ) as ComparativeWorkbookFacts;
   if (facts.comparison_base && !/^[a-z]+$/.test(facts.comparison_base))
     throw new Error(
@@ -34,7 +44,10 @@ export function comparativeWorkbookFacts(
     )
   )
     throw new Error("Choose a listed adjective eligibility decision.");
-  if (facts.comparison_paired_sentence.length > 2000)
+  if (
+    facts.comparison_paired_sentence.length > 2000 ||
+    (facts.comparison_paired_sentence_est_first?.length ?? 0) > 2000
+  )
     throw new Error("Use a paired comparison sentence under 2,000 characters.");
   return facts;
 }
