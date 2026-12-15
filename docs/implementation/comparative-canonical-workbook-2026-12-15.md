@@ -216,3 +216,14 @@ across six words, preserves pre-existing staging meanings, reproduces the
 failure before the repair and passes upload/resume, publication, rollback,
 republish and authenticated Finish/retry/reload after it. Production is outside
 this authorised staging programme.
+
+## Published meanings in the default review export
+
+Authenticated staging HTTP verification found that the Active export exactly
+matched all 48 native words, but the default review export reopened completed
+comparison forms with preserved older meaning bindings. The specialist pool
+adapter now carries the selected sense ID from each immutable published word
+fact into shared editorial auditing. A focused regression reproduces the false
+queue before the repair and checks both outcomes: the published selected sense
+needs no further review; a genuinely missing/ambiguous selection remains
+visible. Other meanings and their bindings are preserved.

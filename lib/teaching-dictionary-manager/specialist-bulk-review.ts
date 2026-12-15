@@ -37,7 +37,7 @@ import { canonicalPrefixRevalidationEnabled } from "./lesson-revalidation-scope"
 import { revalidateLessonFacts } from "./lesson-fact-revalidation";
 
 type Db = ReturnType<typeof createServiceRoleClient>;
-type PoolWord = { canonicalWordId: string; word: string; base: string; meaning: string; dictationSentence: string };
+type PoolWord = { canonicalWordId: string; word: string; base: string; meaning: string; dictationSentence: string; senseId?: string };
 export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: string, includeBundles = false) {
   if (isRootReviewSkill(skill)) return loadRootBulkReview(db,skill);
   if (isSchwaWorkbookSkill(skill)) return loadSchwaBulkReview(db, skill, includeBundles);
@@ -137,7 +137,7 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
       for (const family of pool.families) for (const word of family.words) words.set(word.canonicalWordId, word.word);
       for (const family of pool.selectableFamilies.length >= 2 ? pool.selectableFamilies : []) for (const word of family.words) current.push({
         canonicalWordId: word.canonicalWordId, word: word.word, base: family.words[0].word,
-        meaning: family.meaning, dictationSentence: "",
+        senseId: word.facts?.senseId, meaning: family.meaning, dictationSentence: "",
       });
     }
     const review = await loadComparativeReview(db, skill as ComparativeMicroSkill);
