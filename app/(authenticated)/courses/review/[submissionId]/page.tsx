@@ -951,7 +951,7 @@ export default async function CourseReviewDetailPage({
   const unifiedRowsPromise = loadUnifiedSpellingReviewItemsForSubmission({
     supabase, submissionId: submission.id, parentUserId: user.id, childId: submission.child_id,
     knownSubmission: { id: submission.id, task_id: submission.task_id }, writingSampleId: linkedSample?.id ?? null,
-    includeRecommendations: false, knownFirstSubmission: (previousSubmissionCount ?? 0) === 0,
+    includeRecommendations: false, knownFirstSubmission: previousSubmissionCount === 0,
   });
   const freeWritingEvidencePromise = getFreeWritingEvidenceCandidatesForReview({
     supabase, parentUserId: user.id, childId: submission.child_id, taskSubmissionId: submission.id,
