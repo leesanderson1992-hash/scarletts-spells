@@ -173,3 +173,33 @@ receipt and marks both contexts explicitly approved in the review notes.
 Workbook readback verifies all 32 texts and confirms the nineteen word-fact
 proposals remain awaiting approval. No application runtime or Production
 change is required for this approval-record update.
+
+## All nineteen existing comparison entries approved
+
+The owner approved the nineteen individual Dictionary entry proposals. The
+workbook selects one approved adjective meaning for each of 48 forms and
+preserves seven broader/adverb meaning rows (55 total). The native parser
+reports no issues. Three new adjective families (slow, smart, strong) account
+for nine visible family-resolution tasks. The remaining thirteen reuse
+approved adjective family keys. Complete pure compilation passes for all
+sixteen families and 32 paired contexts, with clearly labelled in-memory
+placeholder IDs for fifteen new words; this is not database/runtime proof.
+
+A suggested blanket medium-frequency/base-inherited-complexity default was
+withdrawn when the owner asked to reuse verified sources. The source audit
+reuses pinned wordfreq 3.1.1 and the existing Zipf thresholds (4/3), plus
+approved banding_v1.1_2026_07_04 and the established Level 1/2/3 to low/medium/
+high mapping used by build-d4-dynamic-prefix-reviewed-package.py. Only the
+fifteen missing band cells are filled; 33 existing reviewed bands stay intact.
+The source and structural inputs/results are retained in private audit JSON.
+The pinned frequency lookup yields seven high, six medium, two low; the
+structural calculation yields two low, twelve medium, one high. Frequency
+remains separate from teaching suitability, age and structural difficulty.
+
+A focused new-word selection repair makes requestedSenses use spelling when
+no Dictionary ID exists, consistently with the other native workbook maps.
+Native workbook regression covers the selected Yes value for a new entry.
+The full real-roster staging upload/publication, authoritative export/pool
+readbacks, learner browser-to-database Finish/retry and reviewed audio remain
+separate from read-only preflight and the existing disposable two-family
+proof. Production remains untouched.

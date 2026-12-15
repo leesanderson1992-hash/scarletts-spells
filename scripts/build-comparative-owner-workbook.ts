@@ -79,6 +79,65 @@ const approvedBaseSenseIds = new Map(
     ];
   }),
 );
+const degreeApprovalPath = `${directory}/owner-approved-existing-degree-entries.json`;
+const approvedDegrees = fs.existsSync(degreeApprovalPath)
+  ? (
+      JSON.parse(fs.readFileSync(degreeApprovalPath, "utf8")) as {
+        proposals: {
+          word: string;
+          proposedDefinition: string;
+          ipa: string;
+          spokenDivisions: string;
+          syllables: number;
+          stress: string;
+          hasSchwa: boolean;
+          dictationSentence: string;
+          targetTokenIndex: number;
+        }[];
+      }
+    ).proposals
+  : [];
+const separateDegreeSenses = new Set([
+  "faster",
+  "fastest",
+  "longer",
+  "smaller",
+  "smallest",
+  "richer",
+  "slower",
+]);
+const approvedDegreeSenseIds = new Map(
+  approvedDegrees.map((approval) => {
+    const source = rows.find(
+      (row: { word: string }) => row.word === approval.word,
+    );
+    const adjectives =
+      source.sense_set?.senses.filter(
+        (sense: { partOfSpeech: string }) => sense.partOfSpeech === "adjective",
+      ) ?? [];
+    return [
+      approval.word,
+      !separateDegreeSenses.has(approval.word) && adjectives.length === 1
+        ? (adjectives[0].id as string)
+        : `owner-selected:${approval.word}`,
+    ];
+  }),
+);
+const bandEvidencePath = `${directory}/source-derived-new-entry-bands.json`;
+const sourceBands = fs.existsSync(bandEvidencePath)
+  ? (
+      JSON.parse(fs.readFileSync(bandEvidencePath, "utf8")) as {
+        words: {
+          word: string;
+          frequencyBand: string;
+          complexityBand: string;
+          zipf: number;
+          structuralScore: number;
+          complexityLevel: number;
+        }[];
+      }
+    ).words
+  : [];
 const familyCataloguePath = `${directory}/current-family-candidates.json`;
 const familyCatalogue = fs.existsSync(familyCataloguePath)
   ? (JSON.parse(fs.readFileSync(familyCataloguePath, "utf8")) as {
@@ -123,7 +182,8 @@ const bundles: MultiSenseCsvBundle[] = [],
   families = new Map<string, string[]>(),
   comparison = new Map<string, ComparativeWorkbookFacts>(),
   bands = new Map<string, SuffixWorkbookFacts>(),
-  divisions = new Map<string, string>();
+  divisions = new Map<string, string>(),
+  requestedSenses = new Map<string, string>();
 const nouns: Record<string, string> = {
   fast: "runner",
   tall: "tree",
@@ -236,6 +296,7 @@ for (const row of rows) {
     else set.senses[0] = proposed;
   }
   const approvedWord = ownerApproved?.words.find((w) => w.word === word);
+  const sourceBand = sourceBands.find((value) => value.word === word);
   if (approvedWord) {
     if (row.id)
       throw new Error(
@@ -291,6 +352,55 @@ for (const row of rows) {
       stressPattern: approvedBase.stress,
     });
   }
+  const approvedDegree = approvedDegrees.find(
+    (approval) => approval.word === word,
+  );
+  const approvedDegreeSenseId = approvedDegreeSenseIds.get(word);
+  if (approvedDegree) {
+    if (!row.sense_set) {
+      set.senses = [];
+      set.pronunciations = [];
+    }
+    let selected = set.senses.find(
+      (sense: { id: string }) => sense.id === approvedDegreeSenseId,
+    );
+    if (!selected) {
+      selected = {
+        id: approvedDegreeSenseId,
+        pronunciationId: `owner-pronunciation:${word}`,
+      };
+      set.senses.push(selected);
+    }
+    if (
+      !row.sense_set?.senses.some(
+        (sense: { id: string }) => sense.id === approvedDegreeSenseId,
+      )
+    )
+      selected.pronunciationId = `owner-pronunciation:${word}`;
+    Object.assign(selected, {
+      definition: approvedDegree.proposedDefinition,
+      partOfSpeech: "adjective",
+      dictationSentence: approvedDegree.dictationSentence,
+      dictationTargetTokenIndex: approvedDegree.targetTokenIndex,
+    });
+    let pronunciation = set.pronunciations.find(
+      (value: { id: string }) => value.id === selected.pronunciationId,
+    );
+    if (!pronunciation) {
+      pronunciation = { id: selected.pronunciationId };
+      set.pronunciations.push(pronunciation);
+    }
+    Object.assign(pronunciation, {
+      ipa: approvedDegree.ipa,
+      spokenSyllableCount: approvedDegree.syllables,
+      stressPattern: approvedDegree.stress,
+    });
+  }
+  const selectedSenseId =
+    approvedBaseSenseId ??
+    approvedDegreeSenseId ??
+    (approvedWord ? (set.senses[0].id as string) : undefined);
+  if (selectedSenseId) requestedSenses.set(key, selectedSenseId);
   const analyses = set.senses.map((sense: { id: string }) => {
     const current = row.analyses?.find(
         (a: { senseId: string }) => a.senseId === sense.id,
@@ -300,6 +410,8 @@ for (const row of rows) {
       );
     const approvedBaseAnalysis =
       approvedBase && sense.id === approvedBaseSenseId;
+    const approvedDegreeAnalysis =
+      approvedDegree && sense.id === approvedDegreeSenseId;
     let parts = current?.parts ??
       (sense.id.startsWith("owner-selected:") ? undefined : old?.parts) ?? [
         {
@@ -338,6 +450,38 @@ for (const row of rows) {
           displayRange: { start: 0, end: word.length },
         },
       ];
+    if (approvedDegreeAnalysis)
+      parts = (
+        current?.parts ?? [
+          {
+            id: "base",
+            kind: "base",
+            sourceText: base,
+            surfaceText: base,
+            gloss: baseMeaning,
+            displayRange: { start: 0, end: base.length },
+          },
+          {
+            id: "suffix",
+            kind: "suffix",
+            sourceText: degree === 1 ? "er" : "est",
+            surfaceText: degree === 1 ? "er" : "est",
+            gloss:
+              degree === 1 ? "more of the quality" : "the most of the quality",
+            displayRange: { start: base.length, end: word.length },
+          },
+        ]
+      ).map((part: CanonicalPart) => ({
+        ...part,
+        gloss:
+          part.kind === "base"
+            ? baseMeaning
+            : part.kind === "suffix"
+              ? degree === 1
+                ? "more of the quality"
+                : "the most of the quality"
+              : part.gloss,
+      }));
     let start = 0;
     parts = parts.map((part: CanonicalPart, i: number) => {
       const legacyPart = part as CanonicalPart & {
@@ -370,6 +514,7 @@ for (const row of rows) {
       }));
     const chosenLessonSense =
       approvedBaseAnalysis ||
+      approvedDegreeAnalysis ||
       Boolean(approvedWord) ||
       sense.id.startsWith("owner-selected:") ||
       (!ownerMeanings[base] &&
@@ -385,10 +530,11 @@ for (const row of rows) {
       parts,
       joins,
       transformations: current?.transformations ?? old?.transformations ?? [],
-      wordSum:
-        current?.wordSum ??
-        old?.word_sum ??
-        `${parts.map((p: CanonicalPart) => p.sourceText).join(" + ")} → ${word}`,
+      wordSum: approvedDegreeAnalysis
+        ? `${base} + ${degree === 1 ? "er" : "est"} → ${word}`
+        : (current?.wordSum ??
+          old?.word_sum ??
+          `${parts.map((p: CanonicalPart) => p.sourceText).join(" + ")} → ${word}`),
       familyKey:
         chosenLessonSense && approvedFamilyPlan
           ? (approvedFamilyPlan.currentFamilyKey ?? "")
@@ -472,23 +618,28 @@ for (const row of rows) {
   });
   bands.set(key, {
     age_band: ownerApproved ? "early_primary" : (row.age_band ?? ""),
-    frequency_band: row.frequency_band ?? "",
-    complexity_band: row.complexity_band ?? "",
-    has_schwa: approvedBase
-      ? approvedBase.hasSchwa
+    frequency_band: row.frequency_band ?? sourceBand?.frequencyBand ?? "",
+    complexity_band: row.complexity_band ?? sourceBand?.complexityBand ?? "",
+    has_schwa: approvedDegree
+      ? approvedDegree.hasSchwa
         ? "Yes"
         : "No"
-      : approvedWord
-        ? /ə(?!ʊ)/u.test(approvedWord.ipa)
+      : approvedBase
+        ? approvedBase.hasSchwa
           ? "Yes"
           : "No"
-        : row.metadata?.schwa === true
-          ? "Yes"
-          : row.metadata?.schwa === false
-            ? "No"
-            : "",
+        : approvedWord
+          ? /ə(?!ʊ)/u.test(approvedWord.ipa)
+            ? "Yes"
+            : "No"
+          : row.metadata?.schwa === true
+            ? "Yes"
+            : row.metadata?.schwa === false
+              ? "No"
+              : "",
   });
-  if (approvedBase) divisions.set(key, approvedBase.spokenDivisions);
+  if (approvedDegree) divisions.set(key, approvedDegree.spokenDivisions);
+  else if (approvedBase) divisions.set(key, approvedBase.spokenDivisions);
   else if (approvedWord) divisions.set(key, approvedWord.divisions);
   else if (row.metadata?.divisions) divisions.set(key, row.metadata.divisions);
   if (approvedWord)
@@ -501,6 +652,11 @@ for (const row of rows) {
       key,
       `OWNER APPROVED: selected adjective meaning, sentence, IPA/stress, spoken divisions, complete-base parts and age. Selected meaning ID: ${approvedBaseSenseId}. Preserve unrelated meaning rows and existing approvals. ${word === "slow" ? "The adverb family is retained in history; choose/create a separate adjective family for this lesson." : "Reuse the matching approved adjective family; resolve its selected-sense binding and approved meaning revision."}`,
     );
+  if (approvedDegree)
+    notes.set(
+      key,
+      `OWNER APPROVED: existing comparison entry definition, adjective sense, sentence, IPA/stress, spoken divisions and regular-inflection analysis. Selected meaning ID: ${approvedDegreeSenseId}. Preserve separate adverb/broader approved meanings and history.`,
+    );
   if (ownerApproved)
     notes.set(
       key,
@@ -509,12 +665,17 @@ for (const row of rows) {
   if (lessonProposals?.status?.startsWith("owner approved"))
     notes.set(
       key,
-      `${notes.get(key) ?? ""} Owner-approved family plan, eligibility and primary paired context; alternate order is an authorised adaptation preserving those relationships. ${["faster", "fastest"].includes(word) ? "Select the adjective sense for this lesson; retain the existing adverb sense separately. " : ""}${row.id && word !== base ? "Existing comparative/superlative facts are awaiting the 19-entry review." : ""}`,
+      `${notes.get(key) ?? ""} Owner-approved family plan, eligibility and primary paired context; alternate order is an authorised adaptation preserving those relationships. ${["faster", "fastest"].includes(word) ? "Select the adjective sense for this lesson; retain the existing adverb sense separately. " : ""}${row.id && word !== base && !approvedDegree ? "Existing comparative/superlative facts are awaiting the 19-entry review." : ""}`,
     );
   if (approvedPair)
     notes.set(
       key,
       `${notes.get(key) ?? ""} OWNER EXPLICITLY APPROVED BOTH PAIRED SENTENCE OPTIONS, verbatim, in this chat. Reuse both approved contexts; no sentence approval remains outstanding.`,
+    );
+  if (sourceBand)
+    notes.set(
+      key,
+      `${notes.get(key) ?? ""} SOURCE-DERIVED BANDS: wordfreq 3.1.1 en Zipf ${sourceBand.zipf}; existing >=4 high / >=3 medium / <3 low policy. Complexity uses approved banding_v1.1 score ${sourceBand.structuralScore}, Level ${sourceBand.complexityLevel}, and existing 1=low/2=medium/3=high mapping. No default-medium or base-inheritance guess. Source evidence: source-derived-new-entry-bands.json.`,
     );
   for (const f of row.families ?? [])
     families.set(base, [
@@ -549,6 +710,7 @@ if (familyCatalogue) {
     comparativeFacts: comparison,
     suffixFacts: bands,
     dictionaryDivisions: divisions,
+    requestedSenses,
   });
   const file = `${directory}/regular-comparisons-16-families-review.xlsx`;
   fs.writeFileSync(file, bytes);
