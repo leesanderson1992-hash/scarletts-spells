@@ -159,12 +159,17 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     if (selectedSense?.partOfSpeech !== "adjective") return done("not_match");
     if (!selectedSense.dictationSentence) add("DICTATION", "Approve a dictation sentence for this adjective meaning.", "td-dictation");
     const rule = degreeRuleForSkill(input.skillKey);
-    if (rule === "regular" && parts.length > 2) {
+    if (["regular", "y_to_i"].includes(rule) && parts.length > 2) {
       const ending = parts.at(-1);
       if (ending?.kind !== "suffix" || !["er", "est"].includes(String(ending.sourceText))
         || ending.surfaceText !== ending.sourceText) return done("not_match");
+      const predecessorEnding = parts.at(-2);
+      if (rule === "y_to_i" && (predecessorEnding?.kind !== "suffix"
+        || predecessorEnding.sourceText !== "y" || predecessorEnding.surfaceText !== "i")) return done("not_match");
       if (!input.familyLinks.some(link => link.sense_id === input.senseId
-        && link.relationship_kind === "regular_inflection" && parts.some(part => part.id === link.component_part_id)))
+        && (rule === "y_to_i" ? link.relationship_kind === "derived"
+          : ["regular_inflection", "derived"].includes(link.relationship_kind))
+        && parts.some(part => part.id === link.component_part_id && ["base", "root"].includes(String(part.kind)))))
         add("FAMILY_LINK", "Link this adjective form to its approved complete predecessor family.", "td-base-family");
       evidence.push("Reviewed canonical parts retained; complete predecessor and lexical eligibility checked by the family publisher.");
       return done(issues.length ? "needs_facts" : "ready");
