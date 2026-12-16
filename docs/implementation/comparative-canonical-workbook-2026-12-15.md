@@ -65,6 +65,13 @@ workflow. The publisher retains its full compiler checks. The Active-workbook
 regression rejects any package preflight during this view, retains frozen Active
 words and keeps unpublished editorial blockers visible.
 
+Paired dictation now marks a correctly spelt word in the wrong box as an
+incorrect gap answer, with amber feedback in entered-gap order and the correct
+word for that box. Green success requires both correct spelling and placement.
+The separate spelling credit, immutable attempts and placement outcomes remain
+unchanged. A browser regression covers both sentence orders, correct placement
+and duplicate answers; the repaired Preview must repeat real Finish/reload/retry.
+
 Publishing requires all three forms of a family. Each ready family publishes
 independently; blocked families remain visible. Immutable family packages
 freeze the selected meanings and facts for targets, practice and introductory

@@ -277,6 +277,7 @@ function PairedWordGaps(props: PairedWordGapsProps) {
     finally { setSaving(false); }
   }
   const outcomes = props.checked ? gradePairedDegreeAttempt(props.sentence, props.values) : [];
+  const bothCorrect = outcomes.length === 2 && outcomes.every(outcome => outcome.spellingCorrect && outcome.placementCorrect);
   return <section className="grid gap-5" data-paired-dictation-state={props.checked ? "checked" : "writing"}>
     <p className="text-center text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
     <h2 className="text-center text-2xl font-black text-white">{LESSON_ACTIVITY_COPY.pairedDictation}</h2>
@@ -294,14 +295,24 @@ function PairedWordGaps(props: PairedWordGapsProps) {
       </> : null}</span>)}
     </div>
     {!props.checked ? <button type="button" disabled={saving || props.muted || !audioAvailable || props.values.some(v => !v.trim())} onClick={() => void check()} className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950 disabled:opacity-40">{saving ? "Freezing both answers…" : "Check both words"}</button> : <>
-      <div aria-live="polite" className="grid gap-3">{outcomes.map(outcome => {
+      <p role="status" className={`rounded-2xl p-4 font-bold ${bothCorrect ? "bg-emerald-100 text-emerald-950" : "bg-amber-100 text-amber-950"}`}>
+        {bothCorrect ? "Both words are correct and in the right gaps." : outcomes.every(outcome => outcome.spellingCorrect)
+          ? "Not correct: the words are in the wrong gaps." : "Not correct: check your spelling and gap choices."}
+      </p>
+      <div aria-live="polite" className="grid gap-3">{[...outcomes].sort((a, b) => a.attemptedSlot - b.attemptedSlot).map(outcome => {
         const target = props.sentence.targets[outcome.expectedSlot];
-        return <div key={outcome.expectedSlot} className="rounded-2xl bg-slate-950/30 p-4 text-cyan-100">
-          <p className="font-bold">{outcome.spellingCorrect ? "Spelling correct." : "Check this spelling."} {outcome.placementCorrect ? "Right gap." : `It belongs in gap ${outcome.expectedSlot + 1}.`}</p>
-          <DiffReveal attempt={outcome.attemptText} expected={target.word} mode="word" />
+        const gapTarget = props.sentence.targets[outcome.attemptedSlot];
+        const correct = outcome.spellingCorrect && outcome.placementCorrect;
+        return <div key={outcome.expectedSlot} data-gap-result={correct ? "correct" : outcome.spellingCorrect ? "wrong_gap" : "check_spelling"}
+          className={`rounded-2xl p-4 ${correct ? "bg-emerald-100 text-emerald-950" : "bg-amber-100 text-amber-950"}`}>
+          <p className="font-bold">Gap {outcome.attemptedSlot + 1}: {correct ? "Correct" : outcome.spellingCorrect ? "Wrong gap" : "Check this answer"}</p>
+          {outcome.spellingCorrect && !outcome.placementCorrect ? <>
+            <p>You wrote <strong>{outcome.attemptText}</strong>. This gap needs <strong>{gapTarget.word}</strong>.</p>
+            <p>Spelling correct. <strong>{target.word}</strong> belongs in gap {outcome.expectedSlot + 1}.</p>
+          </> : <DiffReveal attempt={outcome.attemptText} expected={gapTarget.word} mode="word" />}
         </div>;
       })}</div>
-      <p className="rounded-2xl bg-emerald-100 p-4 font-semibold text-emerald-950">{props.sentence.segments[0]}{props.sentence.targets[0].word}{props.sentence.segments[1]}{props.sentence.targets[1].word}{props.sentence.segments[2]}</p>
+      <p className="rounded-2xl bg-white p-4 font-semibold text-slate-950"><span className="mb-1 block text-sm font-bold">Correct sentence</span>{props.sentence.segments[0]}{props.sentence.targets[0].word}{props.sentence.segments[1]}{props.sentence.targets[1].word}{props.sentence.segments[2]}</p>
       <LessonFooterAction><button type="button" autoFocus onClick={props.onContinue} className="min-h-12 rounded-full bg-cyan-300 font-black text-slate-950">Continue</button></LessonFooterAction>
     </>}
     {error ? <p role="alert" className="text-rose-200">{error}</p> : null}
