@@ -280,7 +280,7 @@ function PairedWordGaps(props: PairedWordGapsProps) {
   return <section className="grid gap-5" data-paired-dictation-state={props.checked ? "checked" : "writing"}>
     <p className="text-center text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
     <h2 className="text-center text-2xl font-black text-white">{LESSON_ACTIVITY_COPY.pairedDictation}</h2>
-    <div className="flex flex-wrap justify-center gap-3 text-slate-950">{props.audioOrder.map((target, index) => <HearWordButton key={target} word={props.sentence.targets[target].audioText} label={`Hear word ${index + 1}`} kind="dictation" muted={props.muted} />)}</div>
+    <div className="flex flex-wrap justify-center gap-3 text-slate-950">{props.audioOrder.map((target, index) => <HearWordButton key={target} word={props.sentence.targets[target].audioText} label={`Hear word ${index + 1}`} kind="dictation" recordingKind="word" muted={props.muted} />)}</div>
     {props.muted ? <p role="status" className="text-center text-amber-100">Sound is off. Turn on sound to hear the words.</p> : null}
     {!audioAvailable ? <p role="alert" className="text-center text-amber-100">Word audio is unavailable in this browser. Dictation cannot be checked without audio.</p> : null}
     <div className="rounded-3xl bg-white p-5 text-xl font-bold leading-loose text-slate-950" aria-label="Sentence with two word gaps">
