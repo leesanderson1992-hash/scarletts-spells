@@ -4,6 +4,7 @@ import { ingReviewEnvironment } from "./ing-staging-scope";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { semanticJson } from "@/lib/adle/inflection/semantic-json";
 import { canonicalDegreeFamily } from "@/lib/adle/inflection/canonical-family";
+import { comparativeFamilyLinks } from "./comparative-family-links";
 import type {
   AdjectiveFamilyV1,
   ComparativeMicroSkill,
@@ -320,7 +321,7 @@ export async function canonicalComparativeReview(
       selected: { id: string; payload: WordDraftPayload; senseId: string }[] =
         [],
       senses: Record<string, string> = {};
-    let familyKey = "";
+    const selectedAnalyses: Parameters<typeof comparativeFamilyLinks>[1] = [];
     const involved = drafts.filter((d) =>
       forms.includes(d.payload.displayWord.toLowerCase()),
     );
@@ -363,19 +364,7 @@ export async function canonicalComparativeReview(
         blockers.push(
           `${form}: Dictionary facts changed after upload; re-export this review.`,
         );
-      const key = analysis.familyKey;
-      if (!key || (familyKey && key !== familyKey))
-        blockers.push(
-          `${form}: link all forms to the same approved adjective family.`,
-        );
-      familyKey ||= key;
-      if (
-        analysis.relationshipKind !==
-        (form === base ? "free_base" : "regular_inflection")
-      )
-        blockers.push(
-          `${form}: review its ${form === base ? "free base" : "regular inflection"} family relationship.`,
-        );
+      selectedAnalyses.push({ word: form, senseId, analysis });
       try {
         selected.push({
           id: word.id,
@@ -396,12 +385,15 @@ export async function canonicalComparativeReview(
       }
     }
     let compiled: AdjectiveFamilyV1 | undefined;
+    const links = comparativeFamilyLinks(base, selectedAnalyses);
+    blockers.push(...links.blockers);
     if (!blockers.length)
       try {
         compiled = canonicalDegreeFamily({
           skill,
           base,
-          familyKey,
+          familyKey: links.familyKey!,
+          dictionaryFamilyKey: links.dictionaryFamilyKey,
           words: selected,
           choices: hint.choices,
           reviewer:

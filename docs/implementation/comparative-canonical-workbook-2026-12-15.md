@@ -20,6 +20,43 @@ Shared meanings, pronunciation, spelling-preserving spoken divisions, stress,
 parts, joins, transformations, family links and each word's dictation sentence
 remain Dictionary facts. Existing approved deeper base analysis is retained.
 
+## Y-to-i programme — 16 December 2026
+
+The owner approved 17 comparison groups: happy, funny, busy, easy, heavy,
+pretty, windy, healthy, angry, lazy, lucky, tidy, messy, sunny, sleepy, tasty
+and crazy. Happy, tidy and crazy explicitly remain whole bases. Supporting
+anger/laze entries and noun meanings of sleep/taste are Dictionary facts,
+not additional comparison targets. Reuse matching approved supporting
+meanings/families already available in the selected environment.
+
+A comparison group is the complete adjective and selected meaning. Its
+Dictionary ancestry can instead be a noun/verb family, such as ease + y or
+sleep + y. These memberships remain derived relationships to the real
+canonical component; do not relabel them as direct noun/verb inflections.
+The compiled group retains `dictionaryFamilyKey` when that ancestry differs
+from its comparison identity. Distinct adjectives sharing one root remain
+distinct comparison groups. Whole-base group identities remain compatible
+with the regular programme.
+
+Canonical comparison forms must retain the predecessor's underlying parts
+before adding -er/-est. Reviewed spelling transformations change visible
+letters, not underlying identities. The native importer already permits
+noun/verb supporting meanings and stores them before resolving lesson rows.
+
+Focused regression:
+
+```sh
+NODE_OPTIONS=--conditions=react-server npx tsx scripts/comparative-derived-base-regression.ts
+```
+
+Owner approvals, workbook versions and staging receipts are local ignored
+evidence under `outputs/comparative-y-to-i-audit-20261216/` and
+`outputs/comparative-y-to-i-staging-20261216/`. Workbook/draft compilation is
+not runtime coverage: staging must exercise the real importer, publisher,
+authenticated exports, all activities, audio and Finish/reload/retry on the
+exact-SHA Preview. This programme's staging authority does not authorise a
+Production release.
+
 Publishing requires all three forms of a family. Each ready family publishes
 independently; blocked families remain visible. Immutable family packages
 freeze the selected meanings and facts for targets, practice and introductory

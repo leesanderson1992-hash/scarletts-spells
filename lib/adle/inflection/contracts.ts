@@ -54,6 +54,8 @@ export interface DegreeQuestion {
 export interface AdjectiveFamilyV1 {
   schemaVersion: 1;
   familyKey: string;
+  /** Canonical ancestry may differ from the complete adjective comparison group. */
+  dictionaryFamilyKey?: string;
   microSkillKey: ComparativeMicroSkill;
   dialect: "en-GB";
   meaning: string;

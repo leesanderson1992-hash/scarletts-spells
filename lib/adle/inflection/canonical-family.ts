@@ -24,6 +24,7 @@ export function canonicalDegreeFamily(input: {
   skill: ComparativeMicroSkill;
   base: string;
   familyKey: string;
+  dictionaryFamilyKey?: string;
   words: { id: string; payload: WordDraftPayload; senseId: string }[];
   choices: ComparativeWorkbookFacts;
   reviewer: string;
@@ -84,6 +85,11 @@ export function canonicalDegreeFamily(input: {
     )
       throw new Error(`${form}: the dictation target position does not match.`);
     const parts = p.canonicalMorphology.parts as CanonicalPart[];
+    const predecessor = input.words.find(item => item.payload.displayWord.toLowerCase() === input.base);
+    if (index && predecessor && JSON.stringify(parts.slice(0, -1).map(part => [part.kind, part.sourceText]))
+      !== JSON.stringify((predecessor.payload.canonicalMorphology.parts as CanonicalPart[])
+        .map(part => [part.kind, part.sourceText])))
+      throw new Error(`${form}: preserve the complete predecessor's canonical parts before adding the ending.`);
     if (
       index &&
       (parts.at(-1)?.kind !== "suffix" ||
@@ -186,6 +192,8 @@ export function canonicalDegreeFamily(input: {
   const family: AdjectiveFamilyV1 = {
     schemaVersion: 1,
     familyKey: input.familyKey,
+    ...(input.dictionaryFamilyKey && input.dictionaryFamilyKey !== input.familyKey
+      ? { dictionaryFamilyKey: input.dictionaryFamilyKey } : {}),
     microSkillKey: input.skill,
     dialect: "en-GB",
     meaning: words[0].facts!.meaning,

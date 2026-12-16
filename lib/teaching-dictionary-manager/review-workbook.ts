@@ -660,7 +660,8 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
       if(!row.relationship_kind&&isRootReviewWorkbook(skill))row.relationship_kind="derived";
       if (!row.relationship_kind && ING_RULE_FOR_SKILL[skill as IngMicroSkill]) row.relationship_kind = "regular_inflection";
       if (!row.relationship_kind && isComparativeReviewSkill(skill))
-        row.relationship_kind = row.part_2_kind ? "regular_inflection" : "free_base";
+        row.relationship_kind = base !== row.comparison_base?.toLocaleLowerCase("en-GB")
+          ? "derived" : row.part_2_kind ? "regular_inflection" : "free_base";
       if (!row.relationship_kind && isSchwaWorkbookSkill(skill)) row.relationship_kind = row.part_2_kind ? "derived" : "free_base";
       if (!row.relationship_kind && isCompoundWorkbookSkill(skill)) row.relationship_kind = "derived";
       if (!row.relationship_kind && isSuffixReviewSkill(skill)) row.relationship_kind = "derived";
