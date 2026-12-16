@@ -58,9 +58,11 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
     };
   }
   const [[lesson], requests] = await Promise.all([
-    // Canonical prefix status needs the native pool and editorial queue, not
-    // a complete compiler preflight. The publishing job performs that check.
-    routeId === "dynamic_prefix_word_lab" && prefixWorkbookEnabled(skill) && canonicalPrefixRevalidationEnabled(skill)
+    // Native comparison/prefix pools and their editorial queues determine this
+    // view. Package compilation and database hashing belong to Publish.
+    routeId === "comparative_superlative_word_lab"
+      ? Promise.resolve([{ words: [], title: "Comparative and superlative", activationEnabled: false }])
+      : routeId === "dynamic_prefix_word_lab" && prefixWorkbookEnabled(skill) && canonicalPrefixRevalidationEnabled(skill)
       ? Promise.resolve([{ words: [], title: prefixWorkbooks[skill].title, activationEnabled: false }])
       : loadLessonReadiness({ routeId, microSkillKey: skill }),
     loadLessonReviewRequests(db, skill),

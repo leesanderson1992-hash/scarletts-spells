@@ -57,6 +57,14 @@ authenticated exports, all activities, audio and Finish/reload/retry on the
 exact-SHA Preview. This programme's staging authority does not authorise a
 Production release.
 
+The complete Y-to-i roster also exposed an admin read-path defect: opening a
+comparison pool or workbook ran package compilation and database hashes before
+loading its native pool. Comparison Bulk review now reads the native published
+pool and canonical editorial review directly, following the existing prefix
+workflow. The publisher retains its full compiler checks. The Active-workbook
+regression rejects any package preflight during this view, retains frozen Active
+words and keeps unpublished editorial blockers visible.
+
 Publishing requires all three forms of a family. Each ready family publishes
 independently; blocked families remain visible. Immutable family packages
 freeze the selected meanings and facts for targets, practice and introductory
