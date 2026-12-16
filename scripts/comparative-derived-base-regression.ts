@@ -8,9 +8,9 @@ import { buildReviewWorkbook, readReviewWorkbook } from "../lib/teaching-diction
 type Analysis = MultiSenseCsvBundle["analyses"][number];
 const analysis = (prefix = ""): Analysis => ({
   senseId: "adjective", parts: [
-    ...(prefix ? [{ id: "prefix", kind: "prefix" as const, sourceText: prefix, surfaceText: prefix, gloss: "not" }] : []),
-    { id: "root", kind: "base", sourceText: "ease", surfaceText: "eas", gloss: "freedom from difficulty" },
-    { id: "y", kind: "suffix", sourceText: "y", surfaceText: "y", gloss: "having the quality of" },
+    ...(prefix ? [{ id: "prefix", kind: "prefix" as const, sourceText: prefix, surfaceText: prefix, gloss: "not", displayRange: { start: 0, end: prefix.length } }] : []),
+    { id: "root", kind: "base", sourceText: "ease", surfaceText: "eas", gloss: "freedom from difficulty", displayRange: { start: prefix.length, end: prefix.length + 3 } },
+    { id: "y", kind: "suffix", sourceText: "y", surfaceText: "y", gloss: "having the quality of", displayRange: { start: prefix.length + 3, end: prefix.length + 4 } },
   ], joins: [], transformations: [], wordSum: "", familyKey: "ease-noun", componentPartId: "root",
   relationshipKind: "derived", requestedSkillKeys: [],
 });
@@ -56,7 +56,7 @@ const compiled = canonicalFixtureFamily("easy", input => {
     const parts = analysis().parts.map(part => ({ ...part }));
     parts[1].surfaceText = i ? "i" : "y";
     if (i) parts.push({ id: "ending", kind: "suffix", sourceText: i === 1 ? "er" : "est",
-      surfaceText: i === 1 ? "er" : "est", gloss: i === 1 ? "more" : "most" });
+      surfaceText: i === 1 ? "er" : "est", gloss: i === 1 ? "more" : "most", displayRange: { start: 4, end: word.length } });
     p.canonicalMorphology.parts = parts;
     p.canonicalMorphology.joins = parts.slice(1).map((part, n) => ({ afterPartId: parts[n].id, beforePartId: part.id, joinType: "none" }));
     p.canonicalMorphology.transformations = [
@@ -83,15 +83,16 @@ async function nativeWorkbookDefaults() {
       dictationSentence: word.facts!.dictationSentence,
       dictationTargetTokenIndex: word.facts!.dictationTargetTokenIndex }], pronunciations: [word.facts!.pronunciation] },
     analyses: [{ ...analysis(), senseId: word.facts!.senseId, parts: word.facts!.parts,
-      joins: word.facts!.joins, transformations: word.facts!.transformations, wordSum: word.facts!.wordSum,
+      joins: word.facts!.joins as Analysis["joins"], transformations: word.facts!.transformations as Analysis["transformations"], wordSum: word.facts!.wordSum,
       relationshipKind: "", familyKey: "", requestedSkillKeys: [skill] }],
   }));
   const bytes = await buildReviewWorkbook({ skill, title: "Derived base upload regression", bundles,
     notes: new Map(), families: new Map(), requestedSenses: new Map(bundles.map(b => [b.wordId, b.analyses[0].senseId])),
     comparativeFacts: new Map(bundles.map(b => [b.wordId, { comparison_base: "easy", comparison_base_sense: bundles[0].analyses[0].senseId,
       comparison_eligibility: "Reviewed gradable adjective accepting -er/-est", comparison_paired_sentence: "This is easier than that, and the third is the easiest of the three." }])) });
-  const parsed = await readReviewWorkbook(bytes, skill, { decisions: [], resolve: async () => null });
-  const resolved = await readReviewWorkbook(bytes, skill, {
+  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  const parsed = await readReviewWorkbook(buffer, skill, { decisions: [], resolve: async () => null });
+  const resolved = await readReviewWorkbook(buffer, skill, {
     decisions: parsed.pendingFamilies.map(task => ({ row: task.row, familyKey: "ease-noun" })),
     resolve: async () => ({ key: "ease-noun", base: "ease", meaning: "Freedom from difficulty.", partOfSpeech: "noun", kind: "free_base" }),
   });
