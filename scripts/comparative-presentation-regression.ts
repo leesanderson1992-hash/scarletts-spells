@@ -32,6 +32,13 @@ display.meetWords.words.forEach((card, i) => {
 const facts = family.words[0].facts!;
 const html = renderToStaticMarkup(createElement(CanonicalWordFacts, { word: "clever", facts }));
 assert.equal(html.split(facts.meaning).length - 1, 1, "One whole-base meaning appears once");
+const big = structuredClone(canonicalFixtureFamily("big").words[0].facts!);
+big.meaning = "Having a large size.";
+big.parts[0].gloss = "large";
+const bigBefore = JSON.stringify(big);
+const bigHtml = renderToStaticMarkup(createElement(CanonicalWordFacts, { word: "big", facts: big }));
+assert(!bigHtml.includes('aria-label="Parts of big"'), "A complete base must not repeat its gloss when the definition uses different wording");
+assert.equal(JSON.stringify(big), bigBefore, "Display filtering preserves the canonical facts");
 const deeper = structuredClone(facts);
 deeper.parts = [
   { ...facts.parts[0], id: "first", sourceText: "clev", surfaceText: "clev", gloss: "Reviewed first part", displayRange: { start: 0, end: 4 } },

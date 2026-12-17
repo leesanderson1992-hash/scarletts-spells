@@ -32,3 +32,14 @@ activation heads, existing learning items, mappings and issued comparison
 snapshots. The workbook remaps identities only and preserves four other
 staging senses. Never rerun historical skill-specific mutation helpers without
 reviewing their environment, skill, word roster and SHA assertions.
+
+## Whole-base definition display and release authority
+
+The owner approved removing the redundant Cleaver definition and releasing the
+programme to Production for testing on 17 December 2026. The display now omits
+an additional part gloss whenever the sole part is the complete free base,
+regardless of whether that gloss has the same wording as the whole-word
+meaning. Multi-part analyses remain visible; canonical facts and issued
+snapshots are not edited. The regression reproduces big's differing "large"
+gloss and proves the view does not mutate its input. Affected Finish/reload/
+retry proof must be repeated on the exact new Preview SHA before release.

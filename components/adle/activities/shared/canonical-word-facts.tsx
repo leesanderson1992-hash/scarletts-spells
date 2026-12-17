@@ -3,12 +3,11 @@ import type { DegreeWord } from "@/lib/adle/inflection/contracts";
 type Facts = NonNullable<DegreeWord["facts"]>;
 const normalise = (text: string) => text.trim().toLocaleLowerCase("en-GB").replace(/[.!?]+$/, "");
 
-/** A complete base can have deeper parts; its identical single-part gloss adds no information. */
+/** A complete base's single-part gloss repeats the base definition, even with different wording. */
 export function additionalCanonicalParts(word: string, facts: Facts) {
   const [part] = facts.parts;
   return facts.parts.length === 1 && part.kind === "base"
-    && normalise(part.sourceText) === normalise(word)
-    && normalise(part.gloss) === normalise(facts.meaning) ? [] : facts.parts;
+    && normalise(part.sourceText) === normalise(word) ? [] : facts.parts;
 }
 
 export function CanonicalWordFacts({ word, facts }: { word: string; facts: Facts }) {
