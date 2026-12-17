@@ -3,6 +3,7 @@ import type {
   ComparativeMicroSkill,
   DegreeWord,
 } from "./contracts";
+import { hasDoublingSpelling, hasReviewedShortVowel } from './doubling';
 import { degreeRuleForSkill, adjectiveFamilyBlockers } from "./contracts";
 import { createDraftDegreeFamilies, DEGREE_RULE_COPY } from "./content";
 import type { WordDraftPayload } from "@/lib/teaching-dictionary-manager/contracts";
@@ -216,7 +217,9 @@ export function canonicalDegreeFamily(input: {
       childSuitable: true,
       oneSyllable: words[0].facts!.pronunciation.spokenSyllableCount === 1,
       shortVowelBeforeFinalConsonant:
-        rule === "double_final_consonant" ? true : null,
+        rule === "double_final_consonant"
+          ? hasDoublingSpelling(input.base) && hasReviewedShortVowel(words[0].facts!.pronunciation.ipa)
+          : null,
     },
     content: {
       gaps,

@@ -1,3 +1,4 @@
+import { hasDoublingSpelling } from './doubling';
 /** Governed degree families. Candidate discovery never grants learner or release authority. */
 export const COMPARATIVE_ROUTE_ID = "comparative_superlative_word_lab" as const;
 export const COMPARATIVE_ROUTE_KEY = "comparative_superlative_word_lab:v1" as const;
@@ -198,7 +199,7 @@ function checkedFamilyBlockers(value: unknown, fixture: boolean): string[] {
   if (!fixture && (f.lexicalVerification.adjective !== true || f.lexicalVerification.gradable !== true || f.lexicalVerification.acceptsErEst !== true || f.lexicalVerification.childSuitable !== true)) errors.push("lexical_eligibility_unverified");
   const base = f.words[0].word;
   if (f.rule === "double_final_consonant" && (f.lexicalVerification.oneSyllable !== true
-    || f.lexicalVerification.shortVowelBeforeFinalConsonant !== true || !/[aeiou][b-df-hj-np-tv-z]$/.test(base) || /[wxy]$/.test(base))) errors.push("doubling_condition_unverified");
+    || f.lexicalVerification.shortVowelBeforeFinalConsonant !== true || !hasDoublingSpelling(base))) errors.push("doubling_condition_unverified");
   if (f.rule === "drop_e" && !base.endsWith("e")) errors.push("drop_e_condition_invalid");
   if (f.rule === "y_to_i" && !/[^aeiou]y$/.test(base)) errors.push("y_to_i_condition_invalid");
   const stem = f.rule === "drop_e" ? base.slice(0, -1) : f.rule === "y_to_i" ? base.slice(0, -1) + "i"
