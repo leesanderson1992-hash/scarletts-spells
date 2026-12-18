@@ -71,6 +71,9 @@ async function main() {
     await db.exec(functionSql("supabase/migrations/20261015160000_scope_native_group_compiler_witnesses.sql","launch_teaching_dictionary_governed_package_v1"));
     await db.exec(functionSql("supabase/migrations/20261015152000_teaching_dictionary_governed_launch.sql","rollback_teaching_dictionary_launch_v2"));
     await db.exec(readFileSync("supabase/migrations/20261219100000_irregular_comparison_workbook_activity_support.sql","utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261218233922_restrict_comparative_native_publish_permissions.sql","utf8"));
+    const grants=await db.query("select has_function_privilege('anon','publish_adle_comparative_package_v1(jsonb,text,text)','execute') anon,has_function_privilege('authenticated','launch_teaching_dictionary_governed_package_v1(text,text,uuid[],jsonb,text,uuid,text,text,uuid,jsonb)','execute') authenticated,has_function_privilege('service_role','publish_adle_comparative_package_v1(jsonb,text,text)','execute') service");
+    assert.deepEqual(grants.rows[0],{anon:false,authenticated:false,service:true});
     const families=["good","bad","many","far"].map(base => irregularFixture(base));
     await db.query("insert into micro_skill_catalog values($1)",[skill]);
     for (const f of families) {
