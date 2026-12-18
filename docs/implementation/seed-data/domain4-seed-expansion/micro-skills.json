@@ -13073,7 +13073,7 @@
     "is_assignable": true,
     "mastery_domain_key": "D4",
     "metadata": {
-      "cluster_name": "Irregular inflected forms",
+      "cluster_name": "Comparative and superlative endings",
       "developmental_foundation": "Morphological / inflectional awareness",
       "example_words": [
         "good/better/best",
@@ -13101,7 +13101,7 @@
     },
     "micro_skill_key": "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS",
     "practice_route": "word_practice",
-    "skill_cluster_key": "D4_INF_IRREGULAR_INFLECTIONS",
+    "skill_cluster_key": "D4_INF_COMPARATIVE_SUPERLATIVE",
     "skill_family_key": "D4_INF"
   },
   {
