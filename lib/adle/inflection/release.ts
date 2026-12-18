@@ -14,10 +14,12 @@ export interface ComparativeReleasePackageV1 {
 /** Pure packaging only. A reviewer must resolve identities and approve every family. */
 export function buildComparativeReleasePackage(families: readonly AdjectiveFamilyV1[], releaseKey: string, approvalRefs: readonly string[]): ComparativeReleasePackageV1 {
   if (!releaseKey.trim() || !approvalRefs.length || approvalRefs.some(ref => !ref.trim())) throw new Error("comparative_release_approval_missing");
-  if (families.length < 8 || new Set(families.map(f => `${f.microSkillKey}:${f.familyKey}`)).size !== families.length
+  const skills = COMPARATIVE_MICRO_SKILLS.filter(skill => families.some(f => f.microSkillKey === skill));
+  if (!((skills.length === 1 && skills[0] === "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS") || (skills.length === 4 && !skills.some(s => s.includes("IRREGULAR_INFLECTIONS"))) || skills.length === 5)) throw new Error("comparative_release_skill_set_invalid");
+  if (families.length < 2 || new Set(families.map(f => `${f.microSkillKey}:${f.familyKey}`)).size !== families.length
     || families.some(f => adjectiveFamilyBlockers(f).length)) throw new Error("comparative_release_requires_reviewed_complete_families");
   const authorities: ComparativeReleasePackageV1["authorities"] = [];
-  for (const skill of COMPARATIVE_MICRO_SKILLS) {
+  for (const skill of skills) {
     const members = families.filter(f => f.microSkillKey === skill);
     if (members.length < 2 || members.length > 200 || new Set(members.flatMap(f => f.words.map(w => w.canonicalWordId))).size !== members.length * 3) throw new Error("comparative_release_pool_incomplete");
     const sample = { families: [members[0], members[1]] as const, words: members.slice(0, 2).flatMap(f => f.words.map(w => ({ ...w, familyKey: f.familyKey, learningItemId: null }))) };
@@ -25,13 +27,13 @@ export function buildComparativeReleasePackage(families: readonly AdjectiveFamil
     const projections = [
       { authorityType: "adjective_degree_families" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, families: members } },
       { authorityType: "teaching_content" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, sharedPage: teaching.pages[0], rulePage: teaching.pages[1], reflectionPrompt: DEGREE_RULE_COPY[members[0].rule].reflection } },
-      { authorityType: "teaching_dictionary_closure" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, capability: "paired_degree_word_audio", words: members.flatMap(f => f.words), pairedSentences: members.map(f => f.content.pairedSentence) } },
+      { authorityType: "teaching_dictionary_closure" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, capability: "paired_degree_word_audio", words: members.flatMap(f => f.words), ...(members.some(f => f.rule === "irregular") ? { supportingWords:members.flatMap(f => f.supportingWords ?? []) } : {}), pairedSentences: members.map(f => f.content.pairedSentence) } },
     ];
     for (const projection of projections) authorities.push({ ...projection, schemaVersion: 1, authorityKey: `${releaseKey}:${skill}:${projection.authorityType}`, semanticFingerprint: fingerprintSnapshotValue(projection.semanticProjection) });
   }
   const manifest: AdleCurriculumReleaseManifestV2 = { schemaVersion: 2, releaseKey,
     route: { routeId: "comparative_superlative_word_lab", routeVersion: "v1", activationRouteKey: COMPARATIVE_ROUTE_KEY, payloadVersion: 1 }, approvalRefs: [...approvalRefs],
-    microSkills: [...COMPARATIVE_MICRO_SKILLS].sort().map(microSkillKey => ({ microSkillKey, dependencies: authorities.filter(a => a.semanticProjection.microSkillKey === microSkillKey).map(a => ({ authorityKey: a.authorityKey, authorityType: a.authorityType, authoritySchemaVersion: a.schemaVersion, semanticFingerprint: a.semanticFingerprint })) })) };
+    microSkills: [...skills].sort().map(microSkillKey => ({ microSkillKey, dependencies: authorities.filter(a => a.semanticProjection.microSkillKey === microSkillKey).map(a => ({ authorityKey: a.authorityKey, authorityType: a.authorityType, authoritySchemaVersion: a.schemaVersion, semanticFingerprint: a.semanticFingerprint })) })) };
   const validation = validateAdleCurriculumReleaseManifestV2(manifest);
   if (!validation.valid) throw new Error(validation.errors.join(","));
   const body = { schemaVersion: 1 as const, activation: "inactive" as const, manifest, authorities };

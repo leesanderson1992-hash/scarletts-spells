@@ -14,7 +14,7 @@ import type {
   CanonicalActivityNormalizationBlocker,
   CanonicalActivitySpec,
 } from "@/lib/adle/canonical-activity-spec";
-import { sentenceSuffixPayloadValid, transformTargetPayloadValid, pairedWordGapsPayloadValid } from "@/lib/adle/inflection/activity-contracts";
+import { sentenceSuffixPayloadValid, irregularSentencePayloadValid, irregularMatchPayloadValid, transformTargetPayloadValid, pairedWordGapsPayloadValid } from "@/lib/adle/inflection/activity-contracts";
 import { TeachingPages } from "@/components/adle/first-impression/teaching-pages";
 import { parseDinnerActivityConfig } from "@/lib/adle/word-lab/call-it-to-dinner";
 import { parseDetectiveActivityConfig } from "@/lib/adle/word-lab/family-tree-detective";
@@ -342,7 +342,11 @@ export function canonicalActivityContractKey(identity: CanonicalActivityIdentity
   return `${identity.concept}.${identity.mode}@${identity.contractVersion}`;
 }
 
+const irregularSentenceLoader = moduleLoader(() => import("@/components/adle/activities/shared/irregular-comparison"), "IrregularSentenceChoice");
+const irregularMatchLoader = moduleLoader(() => import("@/components/adle/activities/shared/irregular-comparison"), "IrregularComparisonMatch");
 const registrations = [
+  registration("WORD_ASSEMBLY", "sentence_whole_word", "DefinitionWordBuilder", irregularSentenceLoader, props => isRecord(props) && irregularSentencePayloadValid(props) && functionValue(props.onContinue), "IrregularSentenceChoice"),
+  registration("MEANING_MATCH", "comparison_relationship", "MeaningConnectionActivity", irregularMatchLoader, props => isRecord(props) && irregularMatchPayloadValid(props) && functionValue(props.onContinue), "IrregularComparisonMatch"),
   registration("INTRODUCTION", "teaching_page", "TeachingPages", teachingPagesLoader, validateTeachingPages),
   registration("MEANING_DISCOVERY", "prefix", "Discovery", discoveryLoader, validateDiscovery),
   registration("MEANING_DISCOVERY", "suffix", "Discovery", discoveryLoader, validateDiscovery),

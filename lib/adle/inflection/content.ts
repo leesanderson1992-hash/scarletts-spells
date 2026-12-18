@@ -3,6 +3,7 @@ import { COMPARATIVE_MICRO_SKILLS, degreeRuleForSkill, type AdjectiveFamilyV1, t
 export const COMPARATIVE_REFLECTION_PROMPT = "Reflect on any questions that you got wrong. What is the one thing you would like to remember from this lesson? Write one memory cue sentence.";
 
 export const DEGREE_RULE_COPY: Record<DegreeRule, { title: string; explanation: string; reflection: string }> = {
+  irregular: { title: "Learn the whole comparison forms", explanation: "These comparison forms are irregular. Learn each whole word and its meaning rather than adding -er or -est to the base.", reflection: COMPARATIVE_REFLECTION_PROMPT },
   regular: { title: "Keep the base word", explanation: "For these adjectives, keep the base word and add -er or -est. No letters need to change.", reflection: COMPARATIVE_REFLECTION_PROMPT },
   drop_e: { title: "Drop the final e", explanation: "Drop the final e, then add -er or -est. You can also remember the same spelling as keeping e and adding -r or -st. Do not write two e letters.", reflection: COMPARATIVE_REFLECTION_PROMPT },
   y_to_i: { title: "Change y to i", explanation: "For these adjectives ending in a consonant + y, change y to i before adding -er or -est.", reflection: COMPARATIVE_REFLECTION_PROMPT },
@@ -10,13 +11,15 @@ export const DEGREE_RULE_COPY: Record<DegreeRule, { title: string; explanation: 
 };
 type Seed = readonly [base: string, meaning: string, noun: string, plural: string, people?: boolean, after?: string];
 export const DEGREE_FAMILY_SEEDS: Record<DegreeRule, readonly Seed[]> = {
+  irregular: [],
   regular: [["fast", "moving quickly", "runner", "runners"], ["tall", "having a large height", "tree", "trees"], ["small", "having a little size", "button", "buttons"], ["long", "having a large length", "ribbon", "ribbons"], ["old", "having existed for a long time", "toy", "toys"], ["cold", "having a low temperature", "drink", "drinks"]],
   drop_e: [["nice", "kind and pleasant", "friend", "friends", true], ["large", "having a big size", "box", "boxes"], ["brave", "ready to face something difficult", "explorer", "explorers", true], ["wide", "having a large distance from side to side", "path", "paths"], ["safe", "protected from danger", "path", "paths"], ["close", "nearby", "chair", "chairs", false, " to the desk"]],
   double_final_consonant: [["big", "having a large size", "box", "boxes"], ["hot", "having a high temperature", "drink", "drinks"], ["sad", "feeling unhappy", "friend", "friends", true], ["thin", "having a small thickness", "ribbon", "ribbons"], ["wet", "covered with water", "towel", "towels"], ["red", "having the colour red", "leaf", "leaves"]],
   y_to_i: [["happy", "feeling pleased", "friend", "friends", true], ["funny", "making people laugh", "friend", "friends", true], ["busy", "having many things to do", "friend", "friends", true], ["easy", "not difficult", "puzzle", "puzzles"], ["heavy", "having a large weight", "bag", "bags"], ["pretty", "pleasant to look at", "flower", "flowers"]],
 };
-function questionPair(rule: DegreeRule, key: string): readonly [DegreeQuestion, DegreeQuestion] {
+export function questionPair(rule: DegreeRule, key: string): readonly [DegreeQuestion, DegreeQuestion] {
   const banks: Record<DegreeRule, readonly [string, readonly string[], number, string, readonly string[], number]> = {
+    irregular: ["How is {word} related to {base}?", ["It is a whole irregular comparison form", "It is made by adding -er or -est to the base", "It has no comparison meaning"], 0, "When choosing an irregular comparison form, we…", ["always add -er", "choose the whole form for the comparison meaning", "always add -est"], 1],
     regular: ["Why can we make {word} by adding -{ending} to {base}? Because…", ["this adjective keeps its base spelling", "every adjective takes these endings", "we always remove the last letter"], 0, "For these regular adjectives, we…", ["change every final vowel", "keep the base and add -er or -est", "double every final consonant"], 1],
     drop_e: ["Why does {word} not have an extra e before -{ending}? Because…", ["the base already ends in e", "comparative words only use one e anywhere", "we remove every final vowel"], 0, "When the base already ends in e, we…", ["add another e before the ending", "drop the final e, then add -er or -est", "remove the whole ending"], 1],
     y_to_i: ["Why did the y change to i in {word}? Because…", ["the base ends in a consonant + y", "the base ends in any y", "it does that sometimes"], 0, "We change y to i before -er or -est when…", ["there is any final y", "there is a vowel + y", "these adjectives end in a consonant + y"], 2],

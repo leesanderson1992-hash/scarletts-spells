@@ -158,7 +158,8 @@ function SourceReveal(props: SourceRevealProps) {
 function ForwardTransformation(props: ForwardTransformationProps) {
   const reducedMotion = useReducedMotion();
   const t = props.transformation;
-  const actions = { regular: "Keep every base letter", drop_e: "Remove the final e", y_to_i: "Replace the final y with i", double_final_consonant: `Duplicate the final ${t.base.at(-1)}` };
+  const actions = {
+    irregular: "Learn the whole irregular form", regular: "Keep every base letter", drop_e: "Remove the final e", y_to_i: "Replace the final y with i", double_final_consonant: `Duplicate the final ${t.base.at(-1)}` };
   return <section className="grid gap-5 text-center" data-transformation-kind="base_to_degree" data-transformation-state={props.revealed ? "revealed" : "base"}>
     <p className="text-sm font-bold text-cyan-100">Use the cleaver to reveal the reviewed spelling change.</p>
     <h2 className="text-2xl font-black text-white">Watch {t.base} transform</h2>

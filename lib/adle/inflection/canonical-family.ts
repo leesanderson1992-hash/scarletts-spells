@@ -1,3 +1,4 @@
+import { irregularGroup, irregularPartOfSpeech } from "./irregular";
 import type {
   AdjectiveFamilyV1,
   ComparativeMicroSkill,
@@ -5,7 +6,7 @@ import type {
 } from "./contracts";
 import { hasDoublingSpelling, hasReviewedShortVowel } from './doubling';
 import { degreeRuleForSkill, adjectiveFamilyBlockers } from "./contracts";
-import { createDraftDegreeFamilies, DEGREE_RULE_COPY } from "./content";
+import { questionPair, DEGREE_RULE_COPY } from "./content";
 import type { WordDraftPayload } from "@/lib/teaching-dictionary-manager/contracts";
 import type { CanonicalPart } from "@/lib/teaching-dictionary-manager/canonical-morphology";
 import {
@@ -31,12 +32,13 @@ export function canonicalDegreeFamily(input: {
   reviewer: string;
   approval: string;
 }): AdjectiveFamilyV1 {
-  if (input.choices.comparison_eligibility !== COMPARATIVE_ELIGIBILITY[1])
+  const irregular = degreeRuleForSkill(input.skill) === "irregular";
+  if (input.choices.comparison_eligibility !== COMPARATIVE_ELIGIBILITY[irregular ? 2 : 1])
     throw new Error(
-      "Confirm that this meaning is a suitable gradable adjective accepting -er/-est.",
+      irregular ? "Confirm the reviewed irregular comparison group and teaching meaning." : "Confirm that this meaning is a suitable gradable adjective accepting -er/-est.",
     );
   const forms = comparativeForms(input.base, input.skill);
-  const words = forms.map((form, index): DegreeWord => {
+  const compileWord = (form: string, index: number): DegreeWord => {
     const item = input.words.find(
       (item) => item.payload.displayWord.toLowerCase() === form,
     );
@@ -49,13 +51,13 @@ export function canonicalDegreeFamily(input: {
     if (
       !sense ||
       !sense.definition.trim() ||
-      sense.partOfSpeech !== "adjective" ||
+      sense.partOfSpeech !== (irregular ? irregularPartOfSpeech(input.base) : "adjective") ||
       !pronunciation ||
       !sense.dictationSentence ||
       !Number.isInteger(sense.dictationTargetTokenIndex)
     )
       throw new Error(
-        `${form}: review the adjective meaning, pronunciation and dictation target.`,
+        `${form}: review the ${irregular ? irregularPartOfSpeech(input.base) : "adjective"} meaning, pronunciation and dictation target.`,
       );
     if (
       !pronunciation.ipa ||
@@ -86,13 +88,15 @@ export function canonicalDegreeFamily(input: {
     )
       throw new Error(`${form}: the dictation target position does not match.`);
     const parts = p.canonicalMorphology.parts as CanonicalPart[];
+    if (irregular && (parts.length !== 1 || parts[0].kind !== "base" || parts[0].sourceText !== form || parts[0].surfaceText !== form))
+      throw new Error(`${form}: use its reviewed whole-word analysis; the comparison relationship is not a spelling sum.`);
     const predecessor = input.words.find(item => item.payload.displayWord.toLowerCase() === input.base);
-    if (index && predecessor && JSON.stringify(parts.slice(0, -1).map(part => [part.kind, part.sourceText]))
+    if (!irregular && index && predecessor && JSON.stringify(parts.slice(0, -1).map(part => [part.kind, part.sourceText]))
       !== JSON.stringify((predecessor.payload.canonicalMorphology.parts as CanonicalPart[])
         .map(part => [part.kind, part.sourceText])))
       throw new Error(`${form}: preserve the complete predecessor's canonical parts before adding the ending.`);
     if (
-      index &&
+      !irregular && index &&
       (parts.at(-1)?.kind !== "suffix" ||
         parts.at(-1)?.sourceText !== ["", "er", "est"][index] ||
         parts.at(-1)?.surfaceText !== ["", "er", "est"][index])
@@ -103,7 +107,7 @@ export function canonicalDegreeFamily(input: {
         ? input.base
         : forms[1].slice(0, -2);
     if (
-      index &&
+      !irregular && index &&
       parts
         .slice(0, -1)
         .map((p) => p.surfaceText)
@@ -129,7 +133,9 @@ export function canonicalDegreeFamily(input: {
         dictationTargetTokenIndex: sense.dictationTargetTokenIndex!,
       },
     };
-  }) as unknown as AdjectiveFamilyV1["words"];
+  };
+  const words = forms.map(compileWord) as unknown as AdjectiveFamilyV1["words"];
+  const supportingWords = irregular ? irregularGroup(input.base)!.supporting.map(form => compileWord(form, form === "further" ? 1 : form === "furthest" ? 2 : 0)) : [];
   const pairedContext = (sentence: string, estFirst: boolean) => {
     const ordered = estFirst ? [words[2], words[1]] : [words[1], words[2]];
     const positions = ordered.map((word) =>
@@ -174,8 +180,7 @@ export function canonicalDegreeFamily(input: {
     input.choices.comparison_paired_sentence_est_first,
     true,
   );
-  const rule = degreeRuleForSkill(input.skill),
-    template = createDraftDegreeFamilies().find((f) => f.rule === rule)!;
+  const rule = degreeRuleForSkill(input.skill);
   const gaps = words.slice(1).flatMap((w) => {
     const text = w.facts!.dictationSentence,
       match = new RegExp(`\\b${w.word}\\b`, "iu").exec(text);
@@ -200,20 +205,21 @@ export function canonicalDegreeFamily(input: {
     meaning: words[0].facts!.meaning,
     rule,
     words,
+    ...(supportingWords.length ? { supportingWords } : {}),
     transformations: ([1, 2] as const).map((i) => ({
       rule,
       baseFacts: words[0].facts,
       targetFacts: words[i].facts,
       base: input.base,
-      stem: words[i].word.slice(0, i === 1 ? -2 : -3),
-      ending: i === 1 ? "er" : "est",
+      stem: irregular ? words[i].word : words[i].word.slice(0, i === 1 ? -2 : -3),
+      ending: irregular ? "" : i === 1 ? "er" : "est",
       result: words[i].word,
       explanation: DEGREE_RULE_COPY[rule].explanation,
     })) as unknown as AdjectiveFamilyV1["transformations"],
     lexicalVerification: {
-      adjective: true,
+      adjective: !irregular || irregularPartOfSpeech(input.base) === "adjective",
       gradable: true,
-      acceptsErEst: true,
+      acceptsErEst: !irregular,
       childSuitable: true,
       oneSyllable: words[0].facts!.pronunciation.spokenSyllableCount === 1,
       shortVowelBeforeFinalConsonant:
@@ -226,7 +232,7 @@ export function canonicalDegreeFamily(input: {
       pairedSentence: primaryPair,
       pairedSentenceVariants: [primaryPair, reversedPair],
       pairedContextOrderVersion: 1,
-      questions: template.content.questions.map((q) => ({
+      questions: questionPair(rule, input.familyKey).map((q) => ({
         ...q,
         id: `${input.familyKey}:${q.kind}`,
       })) as unknown as AdjectiveFamilyV1["content"]["questions"],

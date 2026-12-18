@@ -1,17 +1,19 @@
+import { irregularForms, IRREGULAR_COMPARISON_SKILL } from "./irregular";
 import { hasDoublingSpelling } from './doubling';
 /** Governed degree families. Candidate discovery never grants learner or release authority. */
 export const COMPARATIVE_ROUTE_ID = "comparative_superlative_word_lab" as const;
 export const COMPARATIVE_ROUTE_KEY = "comparative_superlative_word_lab:v1" as const;
-export const COMPARATIVE_MICRO_SKILLS = [
+export const REGULAR_COMPARATIVE_MICRO_SKILLS = [
   "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR",
   "D4_INF_COMPARATIVE_SUPERLATIVE_DROP_E",
   "D4_INF_COMPARATIVE_SUPERLATIVE_Y_TO_I",
   "D4_INF_COMPARATIVE_SUPERLATIVE_DOUBLE_FINAL_CONSONANT",
 ] as const;
+export const COMPARATIVE_MICRO_SKILLS = [...REGULAR_COMPARATIVE_MICRO_SKILLS, IRREGULAR_COMPARISON_SKILL] as const;
 export type ComparativeMicroSkill = typeof COMPARATIVE_MICRO_SKILLS[number];
 export type AdjectiveDegree = "base" | "comparative" | "superlative";
 export type DerivedDegree = Exclude<AdjectiveDegree, "base">;
-export type DegreeRule = "regular" | "drop_e" | "y_to_i" | "double_final_consonant";
+export type DegreeRule = "regular" | "drop_e" | "y_to_i" | "double_final_consonant" | "irregular";
 export interface DegreeWord {
   canonicalWordId: string;
   word: string;
@@ -29,7 +31,8 @@ export interface DegreeTransformation {
   rule: DegreeRule;
   base: string;
   stem: string;
-  ending: "er" | "est";
+  /** Empty only for whole-word irregular relationships; never cleave these. */
+  ending: "er" | "est" | "";
   result: string;
   explanation: string;
 }
@@ -62,6 +65,7 @@ export interface AdjectiveFamilyV1 {
   meaning: string;
   rule: DegreeRule;
   words: readonly [DegreeWord, DegreeWord, DegreeWord];
+  supportingWords?: readonly DegreeWord[];
   transformations: readonly [DegreeTransformation, DegreeTransformation];
   lexicalVerification: {
     adjective: boolean;
@@ -130,6 +134,7 @@ export const degreeRuleForSkill = (skill: ComparativeMicroSkill): DegreeRule => 
   D4_INF_COMPARATIVE_SUPERLATIVE_DROP_E: "drop_e",
   D4_INF_COMPARATIVE_SUPERLATIVE_Y_TO_I: "y_to_i",
   D4_INF_COMPARATIVE_SUPERLATIVE_DOUBLE_FINAL_CONSONANT: "double_final_consonant",
+  [IRREGULAR_COMPARISON_SKILL]: "irregular",
 } as const)[skill];
 export const normalizeDegreeAttempt = (value: string): string => value.normalize("NFKC").trim().toLocaleLowerCase("en-GB");
 export function gradePairedDegreeAttempt(sentence: PairedDegreeSentence, values: readonly [string, string]): PairedWordOutcome[] {
@@ -168,6 +173,9 @@ export function hasDegreeQuestionShape(value: unknown): value is DegreeQuestion 
 export function hasTransformationShape(value: unknown): value is DegreeTransformation {
   if (!value || typeof value !== "object") return false;
   const t = value as DegreeTransformation;
+  if (t.rule === "irregular") return typeof t.base === "string" && /^[a-z]+$/.test(t.base)
+    && typeof t.result === "string" && /^[a-z]+$/.test(t.result) && t.stem === t.result && t.ending === ""
+    && typeof t.explanation === "string" && !!t.explanation.trim();
   return ["regular", "drop_e", "y_to_i", "double_final_consonant"].includes(t.rule)
     && [t.base, t.stem, t.result, t.explanation].every(x => typeof x === "string" && x.length > 0)
     && (t.ending === "er" || t.ending === "est") && t.stem + t.ending === t.result;
@@ -196,7 +204,7 @@ function checkedFamilyBlockers(value: unknown, fixture: boolean): string[] {
   if (!Array.isArray(f.provenance.sourceRefs) || !f.provenance.sourceRefs.length
     || f.provenance.sourceRefs.some(x => typeof x !== "string" || !x)
     || typeof f.provenance.contentVersion !== "string" || !f.provenance.contentVersion) errors.push("source_provenance_missing");
-  if (!fixture && (f.lexicalVerification.adjective !== true || f.lexicalVerification.gradable !== true || f.lexicalVerification.acceptsErEst !== true || f.lexicalVerification.childSuitable !== true)) errors.push("lexical_eligibility_unverified");
+  if (!fixture && ((f.rule !== "irregular" && (f.lexicalVerification.adjective !== true || f.lexicalVerification.acceptsErEst !== true)) || f.lexicalVerification.gradable !== true || f.lexicalVerification.childSuitable !== true)) errors.push("lexical_eligibility_unverified");
   const base = f.words[0].word;
   if (f.rule === "double_final_consonant" && (f.lexicalVerification.oneSyllable !== true
     || f.lexicalVerification.shortVowelBeforeFinalConsonant !== true || !hasDoublingSpelling(base))) errors.push("doubling_condition_unverified");
@@ -205,8 +213,16 @@ function checkedFamilyBlockers(value: unknown, fixture: boolean): string[] {
   const stem = f.rule === "drop_e" ? base.slice(0, -1) : f.rule === "y_to_i" ? base.slice(0, -1) + "i"
     : f.rule === "double_final_consonant" ? base + base.at(-1) : base;
   if (!Array.isArray(f.transformations) || f.transformations.length !== 2
-    || f.transformations.some((t, i) => !hasTransformationShape(t) || t.base !== base || t.stem !== stem
-      || t.rule !== f.rule || t.ending !== ["er", "est"][i] || t.result !== f.words[i + 1].word)) errors.push("transformation_invalid");
+    || f.transformations.some((t, i) => !hasTransformationShape(t) || t.base !== base || t.stem !== (f.rule === "irregular" ? f.words[i + 1].word : stem)
+      || t.rule !== f.rule || t.ending !== (f.rule === "irregular" ? "" : ["er", "est"][i]) || t.result !== f.words[i + 1].word)) errors.push("transformation_invalid");
+  if (f.rule === "irregular") {
+    if (f.familyKey !== `comparison:en-GB:irregular:${base}` || JSON.stringify(f.words.map(w => w.word)) !== JSON.stringify(irregularForms(base))
+      || f.lexicalVerification.acceptsErEst !== false) errors.push("irregular_group_invalid");
+    if (base === "many" && (f.supportingWords?.length !== 1 || f.supportingWords[0].word !== "much"
+      || !f.supportingWords[0].facts || (!fixture && !/^[0-9a-f-]{36}$/i.test(f.supportingWords[0].canonicalWordId)))) errors.push("quantity_support_missing");
+    if (base === "far" && (f.supportingWords?.length !== 2 || f.supportingWords.some((w, i) => w.word !== ["further", "furthest"][i] || !w.facts || (!fixture && !/^[0-9a-f-]{36}$/i.test(w.canonicalWordId))))) errors.push("distance_alternative_facts_missing");
+    if (base !== "many" && base !== "far" && f.supportingWords?.length) errors.push("unexpected_irregular_support");
+  }
   if (!Array.isArray(f.content.gaps) || f.content.gaps.some(g => !g || typeof g.id !== "string" || !g.id
     || typeof g.before !== "string" || !g.before || typeof g.after !== "string" || !g.after
     || !["comparative", "superlative"].includes(g.degree))

@@ -136,17 +136,17 @@ export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: s
   } else if (routeId === "comparative_superlative_word_lab") {
     const pool = await loadComparativeSelectionPool({ client: db, environmentKey: environment, microSkillKey: skill as ComparativeMicroSkill });
     if (pool.status === "ready") {
-      for (const family of pool.families) for (const word of family.words) words.set(word.canonicalWordId, word.word);
-      for (const family of pool.selectableFamilies.length >= 2 ? pool.selectableFamilies : []) for (const word of family.words) current.push({
+      for (const family of pool.families) for (const word of [...family.words, ...(family.supportingWords ?? [])]) words.set(word.canonicalWordId, word.word);
+      for (const family of pool.selectableFamilies.length >= 2 ? pool.selectableFamilies : []) for (const word of [...family.words, ...(family.supportingWords ?? [])]) current.push({
         canonicalWordId: word.canonicalWordId, word: word.word, base: family.words[0].word,
         senseId: word.facts?.senseId, meaning: word.facts?.meaning ?? family.meaning, dictationSentence: word.facts?.dictationSentence ?? "",
       });
     }
     const review = await loadComparativeReview(db, skill as ComparativeMicroSkill);
     for (const row of review.families) {
-      for (const word of row.family.words) if (!word.canonicalWordId.startsWith("missing:")) words.set(word.canonicalWordId,word.word);
+      for (const word of [...row.family.words, ...(row.family.supportingWords ?? [])]) if (!word.canonicalWordId.startsWith("missing:")) words.set(word.canonicalWordId,word.word);
       if (row.active && !row.blockers.length) continue;
-      for (const word of row.family.words) comparativeNotes.set(word.canonicalWordId,
+      for (const word of [...row.family.words, ...(row.family.supportingWords ?? [])]) comparativeNotes.set(word.canonicalWordId,
         row.blockers.length ? row.blockers.join(" ") : "Publish the complete reviewed adjective set.");
     }
     blockedNote = "Confirm the reviewed base, comparative and superlative forms and publish approvals for all three forms.";

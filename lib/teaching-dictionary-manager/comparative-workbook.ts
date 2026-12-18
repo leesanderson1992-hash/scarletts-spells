@@ -1,3 +1,4 @@
+import { irregularForms } from "@/lib/adle/inflection/irregular";
 import {
   degreeRuleForSkill,
   type ComparativeMicroSkill,
@@ -22,6 +23,7 @@ export type ComparativeWorkbookFacts = Record<
 export const COMPARATIVE_ELIGIBILITY = [
   "Review",
   "Reviewed gradable adjective accepting -er/-est",
+  "Reviewed irregular comparison group",
 ] as const;
 export function comparativeWorkbookFacts(
   row: Record<string, string>,
@@ -35,7 +37,7 @@ export function comparativeWorkbookFacts(
   ) as ComparativeWorkbookFacts;
   if (facts.comparison_base && !/^[a-z]+$/.test(facts.comparison_base))
     throw new Error(
-      "Enter the complete adjective base using ordinary letters.",
+      "Enter the complete comparison base using ordinary letters.",
     );
   if (
     facts.comparison_eligibility &&
@@ -43,7 +45,7 @@ export function comparativeWorkbookFacts(
       facts.comparison_eligibility as (typeof COMPARATIVE_ELIGIBILITY)[number],
     )
   )
-    throw new Error("Choose a listed adjective eligibility decision.");
+    throw new Error("Choose a listed comparison eligibility decision.");
   if (
     facts.comparison_paired_sentence.length > 2000 ||
     (facts.comparison_paired_sentence_est_first?.length ?? 0) > 2000
@@ -56,6 +58,7 @@ export function comparativeForms(
   skill: ComparativeMicroSkill,
 ): [string, string, string] {
   const rule = degreeRuleForSkill(skill);
+  if (rule === "irregular") return irregularForms(base);
   const stem =
     rule === "drop_e"
       ? base.slice(0, -1)

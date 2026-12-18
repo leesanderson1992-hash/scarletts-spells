@@ -219,6 +219,8 @@ export function buildGovernedPackage(input: {
         closure.semanticProjection.words = source.families.flatMap(
           (entry: any) => entry.words,
         );
+        if (source.families.some((f: AdjectiveFamilyV1) => f.rule === "irregular"))
+          closure.semanticProjection.supportingWords = source.families.flatMap((f: AdjectiveFamilyV1) => f.supportingWords ?? []);
         closure.semanticProjection.pairedSentences = source.families.map(
           (entry: any) => entry.content.pairedSentence,
         );

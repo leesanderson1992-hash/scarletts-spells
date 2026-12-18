@@ -14,9 +14,9 @@ export async function publishedDictionaryDegreeFamilies(input: {
   const { client, skill, environmentKey = "staging" } = input;
   let families=input.families;
   const frozen = families.filter(f=>f.provenance.contentVersion === "canonical_comparison_v2" && f.words.every(w=>w.facts));
-  const frozenIds=frozen.flatMap(f=>f.words.map(w=>w.canonicalWordId));
+  const frozenIds=frozen.flatMap(f=>[...f.words,...(f.supportingWords??[])].map(w=>w.canonicalWordId));
   const vetoesFrozen=await loadCurrentPairDeassignments({client,environmentKey,pairs:frozenIds.map(canonicalWordId=>({canonicalWordId,microSkillKey:skill}))});
-  const liveFrozen=frozen.filter(f=>f.words.every(w=>!vetoesFrozen.has(canonicalPairKey(w.canonicalWordId,skill))));
+  const liveFrozen=frozen.filter(f=>[...f.words,...(f.supportingWords??[])].every(w=>!vetoesFrozen.has(canonicalPairKey(w.canonicalWordId,skill))));
   families=families.filter(f=>!frozen.includes(f));
   if(!families.length)return liveFrozen;
   const ids = [...new Set(families.flatMap(family => family.words.map(word => word.canonicalWordId)))];

@@ -1,3 +1,4 @@
+import { IRREGULAR_COMPARISON_SKILL } from "@/lib/adle/inflection/irregular";
 import { COMPARATIVE_FIELDS, COMPARATIVE_ELIGIBILITY, comparativeWorkbookFacts, type ComparativeWorkbookFacts } from "./comparative-workbook";
 import { OUS_SKILL, OUS_MEANING_ACTIVITIES, OUS_MEANING_ACTIVITY_HELP, parseOusMeaningActivity, ousMeaningActivityLabel, ousMeaningChoiceKey, type OusMeaningChoice } from "./ous-meaning-activity";
 import { workbookSourceCache } from "./workbook-source-cache";
@@ -69,7 +70,7 @@ const label = (key: string) => ({
   display_word: "Word", definition: "Meaning", family_key: "Word family",
   component_to_whole_relationship: "How the parts make the meaning", use_in_lesson: "Use in lesson", needs_review: "Needs review", ipa: "IPA",
 }[key] ?? key.replace(/^part_(\d+)_/, "Part $1 ").replaceAll("_", " ").replace(/^./, char => char.toUpperCase()));
-const workbookLabel = (skill: string, key: string) => key === prefixMeaningKey ? prefixWorkbookFieldLabel(skill) : label(key);
+const workbookLabel = (skill: string, key: string) => key === prefixMeaningKey ? prefixWorkbookFieldLabel(skill) : skill === IRREGULAR_COMPARISON_SKILL ? ({comparison_base:"Complete comparison base", comparison_eligibility:"Comparison eligibility", comparison_paired_sentence_est_first:"Paired dictation context (superlative first)"} as Record<string,string>)[key] ?? label(key) : label(key);
 
 export async function buildReviewWorkbook(input: { skill: string; title: string; bundles: MultiSenseCsvBundle[];
   greekRootChoices?: boolean;
@@ -115,7 +116,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   });
   const commonDropdowns: Record<string, ExcelJS.DataValidation> = {
     ...(input.skill === OUS_SKILL ? { meaning_activity: list(OUS_MEANING_ACTIVITIES) } : {}),
-    ...(isComparativeReviewSkill(input.skill) ? {comparison_eligibility: list(COMPARATIVE_ELIGIBILITY)} : {}),
+    ...(isComparativeReviewSkill(input.skill) ? {comparison_eligibility: list([COMPARATIVE_ELIGIBILITY[0], COMPARATIVE_ELIGIBILITY[input.skill === IRREGULAR_COMPARISON_SKILL ? 2 : 1]])} : {}),
     use_in_lesson: list(["Review", "Yes", "No"], false),
     part_of_speech: list(["verb", "noun", "adjective", "adverb", "pronoun", "preposition", "conjunction", "determiner", "interjection", "numeral", "contraction", "root"]),
   };
@@ -324,7 +325,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Existing facts", "Confirm any facts copied from older Dictionary or lesson records. Keep the hidden IDs and source revision supplied in the workbook."],
   ]);
   if (input.skill === OUS_SKILL) guide.addRow(["Meaning activity", OUS_MEANING_ACTIVITY_HELP]);
-  if(isComparativeReviewSkill(input.skill))guide.addRow(["Paired dictation contexts","Supply two reviewed contexts per family: the existing paired-context column has -er before -est, and Paired dictation context (-est first) has -est before -er. Each form occurs exactly once. One context is selected per family per lesson and remains frozen on reload. Existing issued lessons retain their original content."]);
+  if(isComparativeReviewSkill(input.skill))guide.addRow(["Paired dictation contexts","Supply two reviewed contexts per group: the first has the comparative before the superlative, and the second has the superlative before the comparative. Each form occurs exactly once. One context is selected per group per lesson and remains frozen on reload. Existing issued lessons retain their original content."]);
   if (!isSchwaWorkbookSkill(input.skill) && !isRootReviewWorkbook(input.skill) && !prefixWorkbook) guide.addRow(["Dictionary spoken syllable divisions", "Review the split as the word is spoken, for example bed·room. Use ordinary spelling and middle dots, not word parts or IPA. Separator hyphens are normalised on upload. Choosing Yes under Use in lesson approves the supplied divisions and updates the Teaching Dictionary. A blank preserves the existing divisions."]);
   if (prefixWorkbook) guide.addRows([
     ["Dictionary spoken syllable divisions", "Enter the spoken divisions using ordinary letters and middle dots, for example im·port. Separator hyphens are converted on upload. The divisions must rejoin to the spelling and match Spoken syllable count. Choosing Yes approves the supplied Dictionary divisions for reuse across lessons; a blank preserves the saved divisions."],
@@ -382,9 +383,9 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     ["Before publishing", isHomophoneReviewSkill(input.skill) ? "Choose the meaning taught by the contrast set. A reviewed workbook approves Dictionary facts; changed contrast-set teaching content still needs its own lesson release." : "Resolve the base family in Bulk review if needed. Open the saved lesson draft to complete any remaining lesson checks."],
   ]);
   if (isComparativeReviewSkill(input.skill)) guide.addRows([
-    ["Comparison decisions", "Enter the complete adjective base, select its meaning ID only when ambiguous, and confirm the reviewed gradable adjective decision. This lesson accepts suitable adjectives of any syllable count. The paired sentence must use the comparative then the superlative exactly once each. Existing approved facts are reused; missing base meanings can be saved on Supporting bases in this upload."],
-    ["Complete adjective sets", "Review the base, comparative and superlative together. All three must use the same adjective meaning and base family."],
-    ["Word parts", "Use one base part for the base word. For the other two forms, add er or est. Record the visible base letters and any spelling change."],
+    ["Comparison decisions", "Enter the complete comparison base, select its meaning ID only when ambiguous, and confirm the appropriate reviewed eligibility decision. Irregular groups use whole comparison forms; many and much share the many group. Suitable regular adjectives may have any syllable count. The paired sentence must use the comparative then the superlative exactly once each. Existing approved facts are reused; missing base meanings can be saved on Supporting bases in this upload."],
+    ["Complete adjective sets", "Review the base, comparative and superlative together. Use one coherent comparison meaning. Regular forms share their approved predecessor family. Irregular forms keep their own approved Dictionary ancestry; their comparison group does not invent a morphological base."],
+    ["Word parts", input.skill === IRREGULAR_COMPARISON_SKILL ? "Use each irregular word as its complete reviewed base. Keep its own Dictionary family and full selected meaning. The comparison relationship does not add an er or est part." : "Use one base part for the base word. For the other two forms, add er or est. Record the visible base letters and any spelling change."],
     ["Publish", "Upload saves reviewed Dictionary facts. Preview checks the complete three-word set before Publish makes it available in ADLE."],
   ]);
   if (suffixWorkbook) guide.addRows([
@@ -474,7 +475,7 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
     ? prefixKeys.filter(key => key !== "written_syllable_breakdown") : prefixKeys;
   // Existing -ment workbooks remain uploadable; absence preserves a saved explanation.
   const currentKeys = compatibleKeys.filter(key => ![...COMPARATIVE_FIELDS, ...(isComparativeReviewSkill(skill) ? suffixFields : []), "parts_meaning_explanation", "meaning_activity", "meaning_activity_revision", ...diaReviewKeys].includes(key)
-    || (sheet?.getRow(headerRow).values as unknown[])?.includes(label(key)));
+    || (sheet?.getRow(headerRow).values as unknown[])?.includes(workbookLabel(skill, key)));
   const legacySchwa = isSchwaWorkbookSkill(skill) && sheet?.getCell(headerRow, currentKeys.length).value !== workbookLabel(skill, "activity_cut_source");
   const keys = legacySchwa ? currentKeys.filter(key => !(SCHWA_SYLLABLE_FIELDS as readonly string[]).includes(key)) : currentKeys;
   const matchesHeader = (key: string, value: unknown) => value === workbookLabel(skill, key)
@@ -660,7 +661,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
       if(!row.relationship_kind&&isRootReviewWorkbook(skill))row.relationship_kind="derived";
       if (!row.relationship_kind && ING_RULE_FOR_SKILL[skill as IngMicroSkill]) row.relationship_kind = "regular_inflection";
       if (!row.relationship_kind && isComparativeReviewSkill(skill))
-        row.relationship_kind = base !== row.comparison_base?.toLocaleLowerCase("en-GB")
+        row.relationship_kind = skill === IRREGULAR_COMPARISON_SKILL ? (row.part_2_kind ? "derived" : "free_base") : base !== row.comparison_base?.toLocaleLowerCase("en-GB")
           ? "derived" : row.part_2_kind ? "regular_inflection" : "free_base";
       if (!row.relationship_kind && isSchwaWorkbookSkill(skill)) row.relationship_kind = row.part_2_kind ? "derived" : "free_base";
       if (!row.relationship_kind && isCompoundWorkbookSkill(skill)) row.relationship_kind = "derived";

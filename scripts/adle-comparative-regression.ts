@@ -2,7 +2,7 @@ import { canonicalFixtureFamily } from "./helpers/comparative-canonical-fixture"
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createDraftDegreeFamilies } from "../lib/adle/inflection/content";
-import { COMPARATIVE_MICRO_SKILLS, adjectiveFamilyBlockers, gradePairedDegreeAttempt, type AdjectiveFamilyV1 } from "../lib/adle/inflection/contracts";
+import { REGULAR_COMPARATIVE_MICRO_SKILLS as COMPARATIVE_MICRO_SKILLS, adjectiveFamilyBlockers, gradePairedDegreeAttempt, type AdjectiveFamilyV1 } from "../lib/adle/inflection/contracts";
 import { comparativePreviewFixture } from "../lib/adle/inflection/preview-fixture";
 import { selectDegreeFamilies } from "../lib/adle/inflection/selection";
 import { compileComparativeLesson, validateComparativeLesson } from "../lib/adle/inflection/lesson";

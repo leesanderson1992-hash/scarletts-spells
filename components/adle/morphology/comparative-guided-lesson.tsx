@@ -40,6 +40,7 @@ export function ComparativeGuidedLesson(props: ComparativeGuidedLessonProps) {
   const binding = (id: string, concept: string, mode: string, createProps: CanonicalActivityBinding["createProps"], renderKey?: string) => createCanonicalActivityBinding({ id, concept, mode, label: id, contractVersion: 1, createProps, renderKey });
   if (!validateComparativeLesson(lesson, props.fixtureMode === true)) return <p role="alert">This lesson is not ready. Approved word families and content are required.</p>;
   if (progress.finished) return <section className="brand-card grid gap-3 rounded-3xl p-8 text-center" data-comparative-finished="true"><h1 className="text-3xl font-bold">Lesson complete</h1><p>You practised two word families and six spellings.</p><p>{props.fixtureMode ? "Preview complete. No learner data, evidence or rewards were written." : "Your lesson has been saved."}</p></section>;
+  const irregular = lesson.families[0].rule === "irregular";
   const sentence = lesson.sentenceTasks[progress.sentenceIndex];
   const sentenceFamily = lesson.families.find(f => f.familyKey === sentence.familyKey)!;
   const cleaver = lesson.cleaverTasks[progress.cleaverIndex];
@@ -61,20 +62,20 @@ export function ComparativeGuidedLesson(props: ComparativeGuidedLessonProps) {
       initialTeachingPageIndex={progress.teachingPageIndex} onTeachingPageChange={index => change({ teachingPageIndex: index })}
       onStageChange={stageId => change({ stageId })}
       activities={[
-        { id: "sentence-build", type: "word_build", label: "Compare", binding: binding("sentence-build", "WORD_ASSEMBLY", "sentence_suffix", navigation => ({
+        { id: "sentence-build", type: "word_build", label: "Compare", binding: binding("sentence-build", "WORD_ASSEMBLY", irregular ? "sentence_whole_word" : "sentence_suffix", navigation => ({
           sentence, baseWord: sentenceFamily.words[0].word, baseFacts: sentenceFamily.words[0].facts, forms: sentenceFamily.words.slice(1), transformations: sentenceFamily.transformations, stepLabel: `Sentence ${progress.sentenceIndex + 1} of ${lesson.sentenceTasks.length}`,
           muted, initialProgress: progress.sentenceProgress[sentence.id], onProgress: (value: ComparativeProgressV1["sentenceProgress"][string]) => change({ sentenceProgress: { ...current.current.sentenceProgress, [sentence.id]: value } }),
           onContinue: () => progress.sentenceIndex + 1 < lesson.sentenceTasks.length ? change({ sentenceIndex: progress.sentenceIndex + 1 }) : navigation.complete(),
         }), sentence.id) },
         { id: "degree-sort", type: "meaning_sort", label: "Sort", render: navigation => progress.sortPreludeComplete ? <BinSort
           items={lesson.words.filter(w => w.degree !== "base").map(w => ({ id: w.canonicalWordId, text: w.word, destination: w.degree }))}
-          bins={[{ id: "comparative", label: "Comparative", description: "Compare two — -er" }, { id: "superlative", label: "Superlative", description: "Compare a group — -est" }]}
+          bins={[{ id: "comparative", label: "Comparative", description: "Compare two" }, { id: "superlative", label: "Superlative", description: "Compare a group" }]}
           instruction="Put each word into the right comparison bucket." muted={muted} initialComplete={progress.sortComplete} showBinDescriptions={false}
           onComplete={() => change({ sortComplete: true })} onContinue={() => navigation.complete()} /> : <section className="grid gap-5 text-center text-cyan-50">
-          <h2 className="text-2xl font-black">Two comparison buckets</h2><p>Comparative compares two things or people: -er.</p><p>Superlative compares a group of three or more: -est.</p>
+          <h2 className="text-2xl font-black">Two comparison buckets</h2><p>Comparative compares two things or people{irregular ? "." : ": -er."}</p><p>Superlative compares a group of three or more{irregular ? "." : ": -est."}</p>
           <button type="button" autoFocus onClick={() => change({ sortPreludeComplete: true })} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Let&apos;s go</button>
         </section> },
-        { id: "cleaver", type: "cleaver", label: "Cleaver", binding: binding("cleaver", "CLEAVER", "transform_target", navigation => ({
+        { id: "cleaver", type: irregular ? "meaning_match" : "cleaver", label: irregular ? "Match" : "Cleaver", binding: binding("cleaver", irregular ? "MEANING_MATCH" : "CLEAVER", irregular ? "comparison_relationship" : "transform_target", navigation => ({
           transformation: cleaver.transformation, question: cleaver.question, stepLabel: `Word ${progress.cleaverIndex + 1} of ${lesson.cleaverTasks.length}`, muted,
           initialProgress: progress.cleaverProgress[cleaver.target.canonicalWordId], onProgress: (value: ComparativeProgressV1["cleaverProgress"][string]) => change({ cleaverProgress: { ...current.current.cleaverProgress, [cleaver.target.canonicalWordId]: value } }),
           onContinue: () => progress.cleaverIndex + 1 < lesson.cleaverTasks.length ? change({ cleaverIndex: progress.cleaverIndex + 1 }) : navigation.complete(),

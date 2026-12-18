@@ -47,7 +47,7 @@ export function comparativeProgressValid(value: unknown, lesson: ComparativeLess
     || [p.sentenceProgress, p.cleaverProgress, p.coverProgress, p.coverAttempts, p.dictationValues, p.dictationChecked].some(x => !object(x))) return false;
   if (Object.entries(p.sentenceProgress).some(([id, s]) => !lesson.sentenceTasks.some(t => t.id === id)
     || !s || !s.rail || !Array.isArray(s.rail.placedIds) || s.rail.placedIds.length !== 1
-    || ![null, "er", "est"].includes(s.rail.placedIds[0]) || typeof s.placed !== "boolean" || typeof s.rail.completed !== "boolean")) return false;
+    || !(lesson.families[0].rule === "irregular" ? [null, ...lesson.families.find(f => f.familyKey === lesson.sentenceTasks.find(t => t.id === id)!.familyKey)!.words.slice(1).map(w => w.canonicalWordId)] : [null, "er", "est"]).includes(s.rail.placedIds[0]) || typeof s.placed !== "boolean" || typeof s.rail.completed !== "boolean")) return false;
   if (Object.entries(p.cleaverProgress).some(([id, s]) => !lesson.cleaverTasks.some(t => t.target.canonicalWordId === id)
     || !s || typeof s.revealed !== "boolean" || typeof s.questionShown !== "boolean" || (s.questionShown && !s.revealed)
     || (s.splitMisses !== undefined && (!Number.isInteger(s.splitMisses) || s.splitMisses < 0 || s.splitMisses > 2))
@@ -59,7 +59,7 @@ export function comparativeProgressValid(value: unknown, lesson: ComparativeLess
   return !p.finished || (p.stageId === "reflection" && !!p.reflection.trim()
     && p.sortPreludeComplete && p.sortComplete
     && lesson.sentenceTasks.every(t => p.sentenceProgress[t.id]?.placed
-      && p.sentenceProgress[t.id].rail.placedIds[0] === (t.degree === "comparative" ? "er" : "est"))
+      && p.sentenceProgress[t.id].rail.placedIds[0] === (lesson.families[0].rule === "irregular" ? lesson.families.find(f => f.familyKey === t.familyKey)!.words.find(w => w.degree === t.degree)!.canonicalWordId : t.degree === "comparative" ? "er" : "est"))
     && lesson.cleaverTasks.every(t => p.cleaverProgress[t.target.canonicalWordId]?.revealed
       && p.cleaverProgress[t.target.canonicalWordId]?.questionShown
       && p.cleaverProgress[t.target.canonicalWordId]?.selectedOptionId === t.question.correctOptionId)

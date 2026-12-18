@@ -4,7 +4,8 @@ import { ingReviewEnvironment } from "./ing-staging-scope";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { semanticJson } from "@/lib/adle/inflection/semantic-json";
 import { canonicalDegreeFamily } from "@/lib/adle/inflection/canonical-family";
-import { comparativeFamilyLinks } from "./comparative-family-links";
+import { IRREGULAR_COMPARISON_SKILL, IRREGULAR_GROUPS, irregularGroup } from "@/lib/adle/inflection/irregular";
+import { comparativeFamilyLinks, irregularComparisonLinks } from "./comparative-family-links";
 import type {
   AdjectiveFamilyV1,
   ComparativeMicroSkill,
@@ -116,6 +117,10 @@ export async function stageComparativeWorkbookDraft(
     has_schwa: string;
   },
 ) {
+  if (skill === IRREGULAR_COMPARISON_SKILL) {
+    comparativeForms(choices.comparison_base, skill);
+    choices = {...choices, comparison_base:irregularGroup(choices.comparison_base)!.base};
+  }
   const payload = await comparativePayload(db, bundle, senseId);
   if (details) {
     payload.ageBand = details.age_band || payload.ageBand;
@@ -229,7 +234,7 @@ export async function canonicalComparativeReview(
         choices: {
           comparison_base: f.words[0].word,
           comparison_base_sense: "",
-          comparison_eligibility: COMPARATIVE_ELIGIBILITY[1],
+          comparison_eligibility: COMPARATIVE_ELIGIBILITY[skill === IRREGULAR_COMPARISON_SKILL ? 2 : 1],
           comparison_paired_sentence: f.content.pairedSentence.segments
             .map(
               (s, i) => s + (f.content.pairedSentence.targets[i]?.word ?? ""),
@@ -250,18 +255,24 @@ export async function canonicalComparativeReview(
       },
     ]),
   );
+  if (skill === IRREGULAR_COMPARISON_SKILL) for (const group of IRREGULAR_GROUPS) {
+    if (!hints.has(group.base)) hints.set(group.base, {legacy: undefined as unknown as AdjectiveFamilyV1, choices: {
+      comparison_base: group.base, comparison_base_sense: "", comparison_eligibility: "Review",
+      comparison_paired_sentence: "", comparison_paired_sentence_est_first: "",
+    }});
+  }
   for (const draft of drafts) {
     const choices = draft.payload.routeContents.find(
       (r) => r.microSkillKey === skill,
     )?.content.comparison as ComparativeWorkbookFacts | undefined;
     if (choices?.comparison_base)
-      hints.set(choices.comparison_base, {
+      hints.set(skill === IRREGULAR_COMPARISON_SKILL ? irregularGroup(choices.comparison_base)!.base : choices.comparison_base, {
         legacy: hints.get(choices.comparison_base)?.legacy as AdjectiveFamilyV1,
         choices,
       });
   }
   const spellings = [
-    ...new Set([...hints.keys()].flatMap((b) => comparativeForms(b, skill))),
+    ...new Set([...hints.keys()].flatMap((b) => [...comparativeForms(b, skill), ...(skill === IRREGULAR_COMPARISON_SKILL ? irregularGroup(b)!.supporting : [])])),
   ];
   const words = spellings.length
     ? await db
@@ -317,13 +328,14 @@ export async function canonicalComparativeReview(
   const rows = [];
   for (const [base, hint] of hints) {
     const forms = comparativeForms(base, skill),
+      allForms: string[] = [...forms, ...(skill === IRREGULAR_COMPARISON_SKILL ? irregularGroup(base)!.supporting : [])],
       blockers: string[] = [],
       selected: { id: string; payload: WordDraftPayload; senseId: string }[] =
         [],
       senses: Record<string, string> = {};
     const selectedAnalyses: Parameters<typeof comparativeFamilyLinks>[1] = [];
     const involved = drafts.filter((d) =>
-      forms.includes(d.payload.displayWord.toLowerCase()),
+      allForms.includes(d.payload.displayWord.toLowerCase()),
     );
     for (const draft of involved) {
       const decision = draft.payload.routeContents.find(
@@ -334,7 +346,7 @@ export async function canonicalComparativeReview(
           "Use the same base, meaning selection, eligibility and paired sentence across this family.",
         );
     }
-    for (const form of forms) {
+    for (const form of allForms) {
       const word = words.data.find((w) => w.normalised_word === form),
         bundle = bundles.find((b) => b.wordId === word?.id),
         draft = involved.find((d) => d.canonical_word_id === word?.id);
@@ -385,7 +397,7 @@ export async function canonicalComparativeReview(
       }
     }
     let compiled: AdjectiveFamilyV1 | undefined;
-    const links = comparativeFamilyLinks(base, selectedAnalyses);
+    const links = skill === IRREGULAR_COMPARISON_SKILL ? irregularComparisonLinks(base, selectedAnalyses) : comparativeFamilyLinks(base, selectedAnalyses);
     blockers.push(...links.blockers);
     if (!blockers.length)
       try {
@@ -411,6 +423,7 @@ export async function canonicalComparativeReview(
       hint.legacy ??
       ({
         familyKey: `pending:${base}`,
+        supportingWords: allForms.slice(3).map(word => ({word, canonicalWordId:words.data.find(w => w.normalised_word === word)?.id ?? `missing:${word}`, degree:word === "further" ? "comparative" : word === "furthest" ? "superlative" : "base"})),
         words: forms.map((word, i) => ({
           word,
           canonicalWordId:

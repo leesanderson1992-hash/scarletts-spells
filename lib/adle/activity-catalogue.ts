@@ -200,7 +200,8 @@ export const ADLE_ACTIVITY_CATALOGUE: readonly ActivityCatalogueEntry[] = [
     activityKey: "WORD_ASSEMBLY", displayName: "Word assembly", interactionFamily: "tile_assembly",
     pedagogicalPurpose: "Build a word by selecting or dragging governed word-part tiles into order.",
     canonicalComponent: "DefinitionWordBuilder", canonicalComponentPath: "components/adle/activities/shared/definition-word-builder.tsx",
-    supportedModes: ["definition_word_builder", "manual_check", "fixed_prefix", "fixed_suffix", "governed_joins", "sentence_suffix"], modeDescriptions: {
+    supportedModes: ["definition_word_builder", "manual_check", "fixed_prefix", "fixed_suffix", "governed_joins", "sentence_suffix", "sentence_whole_word"], modeDescriptions: {
+      sentence_whole_word: "Choose an approved whole irregular comparison form for a sentence gap, without constructing an affix.",
       sentence_suffix: "Choose -er or -est, watch the reviewed family spelling change, then place the formed word in one sentence gap; reuses SnapRail, the shared letter-change presentation and DraggableTile.",
       definition_word_builder: "Shows meaning first, then candidate parts, manual construction, word sum and resulting meaning.", manual_check: "Lets the child rearrange then check.",
       fixed_prefix: "Places immutable parts before the selectable bank.", fixed_suffix: "Places immutable parts after the selectable bank.",
@@ -235,7 +236,7 @@ export const ADLE_ACTIVITY_CATALOGUE: readonly ActivityCatalogueEntry[] = [
     activityKey: "MEANING_MATCH", displayName: "Meaning match", interactionFamily: "meaning_match",
     pedagogicalPurpose: "Connect each word to its whole-word definition.",
     canonicalComponent: "MeaningConnectionActivity", canonicalComponentPath: "components/adle/morphology/meaning-connection-activity.tsx",
-    supportedModes: ["word_to_definition", "component_clues", "historical_free_response"], modeDescriptions: { word_to_definition: "Select a word then its definition.", component_clues: "Shows component meanings as clues.", historical_free_response: "Preserves a definition-less persisted typed-response contract without claiming a rich meaning interaction." },
+    supportedModes: ["word_to_definition", "component_clues", "comparison_relationship", "historical_free_response"], modeDescriptions: { word_to_definition: "Select a word then its definition.", component_clues: "Shows component meanings as clues.", historical_free_response: "Preserves a definition-less persisted typed-response contract without claiming a rich meaning interaction." },
     requiredInputs: ["words", "definitions"], optionalInputs: ["component meanings", "component-to-whole explanation"],
     supportsPointer: true, supportsAudio: true, usedByRoutes: [...COMPOUND_ROUTES, ...PREFIX_ROUTES, AFFIX_ROUTE, ING_ROUTE_KEY, GENERIC_ROUTE], usedByMicroSkills: [...COMPOUND_SKILLS, ...PREFIX_SKILLS, ...AFFIX_SKILLS, ...ING_MICRO_SKILLS, "generic homophone/morphology skills"],
     templateKeys: ["HOM_MEANING_MATCH", "MOR_MEANING_MATCH", "MOR_COMPOUND_MEANING_CONNECTION"], status: "CANONICAL",

@@ -37,3 +37,16 @@ export function comparativeFamilyLinks(base: string, selected: SelectedAnalysis[
     familyKey: wholeBase ? dictionaryFamilyKey
       : `comparison:en-GB:${base}:${encodeURIComponent(predecessor.senseId)}` };
 }
+
+/** Suppletive comparison groups do not share a fabricated morphological base. */
+export function irregularComparisonLinks(base: string, selected: SelectedAnalysis[]) {
+  const blockers: string[] = [];
+  for (const item of selected) {
+    const a = item.analysis;
+    const links = a.familyLinks?.length ? a.familyLinks : [{familyKey:a.familyKey, componentPartId:a.componentPartId, relationshipKind:a.relationshipKind}];
+    if (!links.some(link => link.familyKey && link.relationshipKind && a.parts.some(part =>
+      part.id === link.componentPartId && (part.kind === "base" || part.kind === "root"))))
+      blockers.push(`${item.word}: review its own Dictionary family relationship.`);
+  }
+  return {blockers, familyKey: `comparison:en-GB:irregular:${base}`, dictionaryFamilyKey: undefined};
+}

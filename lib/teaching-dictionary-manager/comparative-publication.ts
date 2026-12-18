@@ -1,3 +1,5 @@
+import { IRREGULAR_COMPARISON_SKILL } from "@/lib/adle/inflection/irregular";
+import { irregularBootstrapPackage } from "./comparative-bootstrap";
 import "server-only";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -48,27 +50,39 @@ export async function publishCanonicalComparativeFamily(
     microSkillKey: skill,
     environmentKey: environment,
   });
-  if (pool.status !== "ready") throw new Error(pool.reason);
-  const review = await canonicalComparativeReview(db, skill, pool.families);
+  if (pool.status !== "ready" && skill !== IRREGULAR_COMPARISON_SKILL) throw new Error(pool.reason);
+  const inactiveHead = pool.status !== "ready" ? await checked(db.from("adle_route_activation_heads")
+    .select("current_revision_id").eq("environment_key", environment).eq("route_id", "comparative_superlative_word_lab")
+    .eq("route_version", "v1").eq("micro_skill_key", skill).maybeSingle()) : null;
+  if (inactiveHead) {
+    const revision = await checked(db.from("adle_route_activation_revisions").select("activation_status")
+      .eq("id", inactiveHead.current_revision_id).single());
+    if (revision?.activation_status !== "paused") throw new Error("The current comparison release needs repair before publication; initial publication cannot replace an enabled or safety-revoked head.");
+  }
+  const expectedRevision = pool.status === "ready" ? pool.revision.id : inactiveHead?.current_revision_id ?? null;
+  const review = await canonicalComparativeReview(db, skill, pool.status === "ready" ? pool.families : []);
   const row = review.rows.find((r) => r.family.words[0].word === base);
   if (!row?.compiled || row.blockers.length)
     throw new Error(
       row?.blockers.join(" ") || "Complete this adjective family first.",
     );
   const family = row.compiled;
-  const published = pool.families.find((f) => f.words[0].word === base);
+  const published = pool.status === "ready" ? pool.families.find((f) => f.words[0].word === base) : undefined;
   if (
     published?.provenance.contentVersion === "canonical_comparison_v2" &&
     fingerprintSnapshotValue(published.words) ===
       fingerprintSnapshotValue(family.words) &&
-    fingerprintSnapshotValue(published.content) ===
-      fingerprintSnapshotValue(family.content)
+    fingerprintSnapshotValue({content:published.content, supportingWords:published.supportingWords}) ===
+      fingerprintSnapshotValue({content:family.content, supportingWords:family.supportingWords})
   )
     return { alreadyPublished: true };
+  const rows = pool.status === "ready" ? [row] : review.rows.filter(r => r.compiled && !r.blockers.length);
+  const bootstrap = pool.status !== "ready" ? irregularBootstrapPackage(rows.map(r => r.compiled!)) : null;
   const candidates: GovernedCandidate[] = [];
-  for (const item of row.selected.filter(
-    (w) => w.payload.displayWord.toLowerCase() !== base,
-  )) {
+  const targetItems = rows.flatMap(r => r.selected.filter(w => r.compiled!.words.slice(1).some(target => target.canonicalWordId === w.id)));
+  for (const item of targetItems) {
+    const owner = rows.find(r => r.selected.some(w => w.id === item.id))!;
+    const family = owner.compiled!;
     const payload = {
       ...item.payload,
       skillKeys: [skill],
@@ -88,7 +102,7 @@ export async function publishCanonicalComparativeFamily(
             pairedSentence: family.content.pairedSentence,
             sourceRefs: family.provenance.sourceRefs,
             groupFamily: family,
-            comparison: row.choices,
+            comparison: owner.choices,
           },
         },
       ],
@@ -121,7 +135,7 @@ export async function publishCanonicalComparativeFamily(
             ),
         );
         if (rolledBack?.length) {
-          source += `:republish:${pool.release.id}`;
+          source += `:republish:${pool.status === "ready" ? pool.release.id : expectedRevision ?? "initial"}`;
           draft = await checked(
             db
               .from("teaching_dictionary_manager_drafts")
@@ -177,13 +191,13 @@ export async function publishCanonicalComparativeFamily(
       reviewedBy: actor,
     });
   }
-  const dependencies = await checked(
+  const dependencies = pool.status === "ready" ? await checked(
     db
       .from("adle_curriculum_release_dependencies")
       .select("authority_id")
       .eq("release_manifest_id", pool.release.id),
-  );
-  const authorities = await checked(
+  ) : [];
+  const authorities = bootstrap ? bootstrap.authorities : await checked(
     db
       .from("adle_curriculum_dependency_authorities")
       .select("*")
@@ -194,7 +208,7 @@ export async function publishCanonicalComparativeFamily(
   );
   const result = buildGovernedPackage({
     routeId: "comparative_superlative_word_lab",
-    manifest: pool.release.manifest_payload,
+    manifest: pool.status === "ready" ? pool.release.manifest_payload : bootstrap!.manifest,
     authorities: authorities ?? [],
     candidates,
   });
@@ -226,21 +240,16 @@ export async function publishCanonicalComparativeFamily(
     );
     if (!validateComparativeLesson(lesson))
       throw new Error("The complete comparison lesson failed compilation.");
-    for (const word of lesson.words)
-      witnesses[word.canonicalWordId] = lesson.words.map(
-        (w) => w.canonicalWordId,
-      );
+    const compiledWords = [...lesson.words, ...lesson.families.flatMap(f => f.supportingWords ?? [])];
+    for (const word of compiledWords)
+      witnesses[word.canonicalWordId] = compiledWords.map(w => w.canonicalWordId);
   }
   const approvals = await saveBulkSkillApprovalsAsActor(
     {
       microSkillKey: skill,
-      applyWordIds: row.selected
-        .filter((w) => w.payload.displayWord.toLowerCase() !== base)
-        .map((w) => w.id),
+      applyWordIds: targetItems.map((w) => w.id),
       senseIds: Object.fromEntries(
-        row.selected
-          .filter((w) => w.payload.displayWord.toLowerCase() !== base)
-          .map((w) => [w.id, row.senses[w.id]]),
+        targetItems.map((w) => [w.id, w.senseId]),
       ),
       excludeWordIds: [],
       clearWordIds: [],
@@ -265,7 +274,7 @@ export async function publishCanonicalComparativeFamily(
       p_versions: candidates.map((c) => c.id),
       p_package: result.package,
       p_package_sha256: result.package.packageSha256,
-      p_expected_revision: pool.revision.id,
+      p_expected_revision: expectedRevision,
       p_environment: environment,
       p_preflight_fingerprint: fingerprintSnapshotValue({
         family,

@@ -39,7 +39,7 @@ export function ComparativePreview() {
       <p>Development fixture only. Candidate content is unapproved; no assignments, learner evidence, scheduling or rewards are written.</p>
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-sm">Micro-skill<select className="brand-input rounded-xl p-2" value={state.lesson.microSkillKey} onChange={e => save(fresh(e.target.value as ComparativeMicroSkill, state.lesson.queuedTargets.length as 2 | 3 | 4))}>
-          {COMPARATIVE_MICRO_SKILLS.map(skill => <option key={skill} value={skill}>{skill.replace("D4_INF_COMPARATIVE_SUPERLATIVE_", "").replaceAll("_", " ")}</option>)}
+          {COMPARATIVE_MICRO_SKILLS.filter(skill => !skill.includes("IRREGULAR_INFLECTIONS")).map(skill => <option key={skill} value={skill}>{skill.replace("D4_INF_COMPARATIVE_SUPERLATIVE_", "").replaceAll("_", " ")}</option>)}
         </select></label>
         <label className="grid gap-1 text-sm">Queued targets<select className="brand-input rounded-xl p-2" value={state.lesson.queuedTargets.length} onChange={e => save(fresh(state.lesson.microSkillKey, Number(e.target.value) as 2 | 3 | 4))}>
           {[2, 3, 4].map(count => <option key={count} value={count}>{count} targets · 2 families · 6 forms</option>)}

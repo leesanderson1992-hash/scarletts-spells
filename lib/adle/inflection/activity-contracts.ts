@@ -15,9 +15,19 @@ export function sentenceSuffixPayloadValid(x: unknown): boolean {
       && x.forms.every(f => (x.transformations as unknown[]).some(t => hasTransformationShape(t) && t.result === f.word && t.ending === (f.degree === "comparative" ? "er" : "est")))));
 }
 export function transformTargetPayloadValid(x: unknown): boolean {
-  return record(x) && hasTransformationShape(x.transformation) && hasDegreeQuestionShape(x.question);
+  return record(x) && hasTransformationShape(x.transformation) && x.transformation.rule !== "irregular" && hasDegreeQuestionShape(x.question);
 }
 export function pairedWordGapsPayloadValid(x: unknown): boolean {
   return record(x) && hasPairedSentenceShape(x.sentence) && Array.isArray(x.audioOrder)
     && x.audioOrder.length === 2 && new Set(x.audioOrder).size === 2 && x.audioOrder.every(i => i === 0 || i === 1);
+}
+
+export function irregularSentencePayloadValid(x: unknown): boolean {
+  if (!record(x) || !Array.isArray(x.transformations) || x.transformations.length !== 2
+    || !x.transformations.every(t => hasTransformationShape(t) && t.rule === "irregular")) return false;
+  return sentenceSuffixPayloadValid({...x, transformations:undefined}) && Array.isArray(x.forms)
+    && x.forms.every(f => record(f) && x.transformations instanceof Array && x.transformations.some(t => hasTransformationShape(t) && t.result === f.word && t.base === x.baseWord));
+}
+export function irregularMatchPayloadValid(x: unknown): boolean {
+  return record(x) && hasTransformationShape(x.transformation) && x.transformation.rule === "irregular" && hasDegreeQuestionShape(x.question);
 }
