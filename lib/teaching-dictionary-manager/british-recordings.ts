@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { britishPronunciationSample, hasBritishPronunciationSample, britishRecordingPronunciation } from "./pronunciation-playback";
+import { britishPronunciationSample, hasBritishPronunciationSample, britishRecordingPronunciation, pronunciationAudioKey } from "./pronunciation-playback";
 import type { DictionarySenseSet } from "./senses";
 
 export type BritishRecordingKind = "word" | "sentence";
@@ -9,7 +9,8 @@ export type BritishRecording = { src: string; sha256: string; source: "dictionar
 
 /** A pronunciation reference is not an approved recording. Only resolve it for
  * a single approved pronunciation; a spelling alone cannot select a sense. */
-export async function britishPronunciationReferenceForText(input: { client: SupabaseClient; text: string }) {
+export type BritishAudioSelection = { senseId: string; ipa: string };
+export async function britishPronunciationReferenceForText(input: { client: SupabaseClient; text: string; selection?: BritishAudioSelection }) {
   if (!hasBritishPronunciationSample(input.text)) return null;
   const words = await input.client.from("canonical_teaching_dictionary_words").select("id")
     .eq("normalised_word", input.text.trim().toLowerCase()).eq("row_status", "active")
@@ -19,6 +20,13 @@ export async function britishPronunciationReferenceForText(input: { client: Supa
     .eq("canonical_word_id", words.data[0].id).maybeSingle();
   if (reviewed.error || !reviewed.data) return null;
   const set = reviewed.data.sense_set as DictionarySenseSet;
+  if (input.selection) {
+    const sense = set.senses.find(row => row.id === input.selection!.senseId);
+    const pronunciation = set.pronunciations.find(row => row.id === sense?.pronunciationId);
+    if (!pronunciation || pronunciationAudioKey(pronunciation.ipa, pronunciation.spokenSyllableCount) !==
+        pronunciationAudioKey(input.selection.ipa, pronunciation.spokenSyllableCount)) return null;
+    return britishPronunciationSample(input.text, pronunciation.ipa, pronunciation.spokenSyllableCount);
+  }
   const used = new Set(set.senses.map(sense => sense.pronunciationId).filter(Boolean));
   const ipas = [...new Set(set.pronunciations.filter(row => used.has(row.id)).map(row => row.ipa))];
   return ipas.length === 1 ? britishPronunciationSample(input.text, ipas[0]) : null;

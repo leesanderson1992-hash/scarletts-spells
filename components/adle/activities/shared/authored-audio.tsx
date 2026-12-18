@@ -8,11 +8,13 @@ export function speakWord(word: string, rate = 0.8): void {
 }
 
 export function usePreferredBritishAudio(word: string, kind: NarrationKind = "word", deviceOnly = false,
-  recordingKind?: "word" | "sentence") {
+  recordingKind?: "word" | "sentence", selection?: { senseId: string; ipa: string }) {
   const [lookup, setLookup] = useState<{ key: string; src: string | null } | null>(null);
   const needsLookup = !deviceOnly && kind !== "guide" && Boolean(word.trim()) && word.length <= 500;
   const preferredKind = recordingKind ?? (kind === "dictation" ? "sentence" : "word");
-  const lookupKey = `${preferredKind}:${word}`;
+  const senseId = selection?.senseId;
+  const ipa = selection?.ipa;
+  const lookupKey = `${preferredKind}:${word}:${senseId ?? ""}:${ipa ?? ""}`;
   const lookingUp = needsLookup && lookup?.key !== lookupKey;
   const recordingSrc = !deviceOnly && lookup?.key === lookupKey ? lookup.src : null;
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -26,14 +28,14 @@ export function usePreferredBritishAudio(word: string, kind: NarrationKind = "wo
     }, 2000);
     void fetch("/api/teaching-dictionary/british-recording", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: word, kind: preferredKind }),
+      body: JSON.stringify({ text: word, kind: preferredKind, senseId, ipa }),
       signal: controller.signal,
     }).then(async response => response.ok ? await response.json() as { src: string | null } : { src: null })
       .then(result => { if (active && !controller.signal.aborted) setLookup({ key: lookupKey, src: result.src }); })
       .catch(() => { if (active) setLookup({ key: lookupKey, src: null }); })
       .finally(() => { window.clearTimeout(timeout); });
     return () => { active = false; window.clearTimeout(timeout); controller.abort(); };
-  }, [preferredKind, word, needsLookup, lookupKey]);
+  }, [preferredKind, word, needsLookup, lookupKey, senseId, ipa]);
   async function play() {
     if (lookingUp) return;
     if (recordingSrc) {
@@ -58,8 +60,9 @@ export function HearWordButton(props: {
   kind?: NarrationKind;
   recordingKind?: "word" | "sentence";
   deviceOnly?: boolean;
+  selection?: { senseId: string; ipa: string };
 }) {
-  const { play, lookingUp } = usePreferredBritishAudio(props.word, props.kind ?? "word", props.deviceOnly, props.recordingKind);
+  const { play, lookingUp } = usePreferredBritishAudio(props.word, props.kind ?? "word", props.deviceOnly, props.recordingKind, props.selection);
   return (
     <button
       type="button"

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {britishPronunciationSample,wordClipMatchesPronunciation} from '../lib/teaching-dictionary-manager/pronunciation-playback';
+import {britishPronunciationSample,wordClipMatchesPronunciation,pronunciationAudioKey} from '../lib/teaching-dictionary-manager/pronunciation-playback';
 import {approvedBritishRecording,britishPronunciationReferenceForText} from '../lib/teaching-dictionary-manager/british-recordings';
 import type {DictionarySenseSet} from '../lib/teaching-dictionary-manager/senses';
 import recordings from '../lib/teaching-dictionary-manager/pronunciation-recordings.json';
@@ -27,6 +27,20 @@ function mock(senseSet:DictionarySenseSet) {
 assert.equal((await britishPronunciationReferenceForText({client:mock(set) as never,text:'close'}))?.src,sample.src);
 assert.equal(await britishPronunciationReferenceForText({client:mock(multiple) as never,text:'close'}),null);
 assert.equal(await britishPronunciationReferenceForText({client:mock(set) as never,text:'wind'}),null);
+// A selected immutable lesson meaning can choose its pronunciation even for a homograph.
+const qualified = {client:mock(multiple) as never,text:'close',selection:{senseId:'near',ipa:'/ˈkləʊs/'}};
+assert.equal((await britishPronunciationReferenceForText(qualified))?.src,sample.src);
+assert.equal(await britishPronunciationReferenceForText({...qualified,selection:{senseId:'near',ipa:'/kləʊz/'}}),null);
+assert.equal(await britishPronunciationReferenceForText({...qualified,selection:{senseId:'missing',ipa:'/kləʊs/'}}),null);
+assert.equal(await britishPronunciationReferenceForText({...qualified,selection:{senseId:'shut',ipa:'/kləʊz/'}}),null);
+assert.equal(britishPronunciationSample('close','/ˈkləʊs/',1)?.src,sample.src);
+assert.equal(britishPronunciationSample('close','/ˈkləʊs/'),null);
+assert.notEqual(pronunciationAudioKey('/ˈkɒn.trækt/',2),pronunciationAudioKey('/kənˈtrækt/',2));
+const stressed = {...set,pronunciations:[{...set.pronunciations[0],ipa:'/ˈkləʊs/'}]};
+assert.equal((await britishPronunciationReferenceForText({...qualified,client:mock(stressed) as never}))?.src,sample.src);
+const pairedUi=readFileSync('components/adle/activities/shared/sentence-dictation.tsx','utf8');
+assert(pairedUi.includes('senseId: props.sentence.targets[target].facts!.senseId'));
+assert(pairedUi.includes('ipa: props.sentence.targets[target].facts!.pronunciation.ipa'));
 function recordingClient(senses:DictionarySenseSet|null,legacyIpa='/kləʊs/'){
  return {from(table:string){const data=table==='teaching_dictionary_british_recording_versions'?{recording_src:sample!.src,sha256:sample!.sha256}:table==='teaching_dictionary_reviewed_sense_sets'?(senses?{sense_set:senses}:null):{phoneme_hint:legacyIpa};const result={data,error:null};
  const query={select(){return query;},eq(){return query;},order(){return query;},limit(){return query;},maybeSingle(){return Promise.resolve(result);}};return query;}};
