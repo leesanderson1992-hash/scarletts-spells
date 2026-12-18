@@ -1,3 +1,5 @@
+import { resumeWorkbookFamilies } from "../lib/teaching-dictionary-manager/workbook-authority";
+import { prepareReviewedCsv } from "../lib/teaching-dictionary-manager/multi-sense-csv";
 import { evaluateLessonCandidate } from "../lib/teaching-dictionary-manager/lesson-candidate";
 /** Disposable synthetic facts only. No database connections or real approvals. */
 import assert from "node:assert/strict";
@@ -110,6 +112,13 @@ async function main() {
   assert.equal(roundTrip.comparativeFacts.get(4)?.comparison_base,"good");
   assert.ok(roundTrip.csv.includes("free_base"));
   assert.ok(roundTrip.csv.includes("better-own-lexical-family"));
+  const roundTripBundle=prepareReviewedCsv(roundTrip.csv)[0].bundle!;
+  const resumed=resumeWorkbookFamilies(roundTripBundle,roundTripBundle,new Set([facts.senseId]),new Set(["better-own-lexical-family"]));
+  assert.ok(resumed.resolvedSenseIds.has(facts.senseId),"A checkpoint already carrying the approved family must clear the original blank-family task");
+  const blank=structuredClone(roundTripBundle);blank.analyses[0].familyKey="";
+  assert.ok(resumeWorkbookFamilies(blank,roundTripBundle,new Set([facts.senseId]),new Set(["better-own-lexical-family"])).resolvedSenseIds.has(facts.senseId));
+  const changed=structuredClone(roundTripBundle);changed.senseSet.senses[0].definition="A different meaning";
+  assert.equal(resumeWorkbookFamilies(changed,roundTripBundle,new Set([facts.senseId]),new Set(["better-own-lexical-family"])).resolvedSenseIds.size,0);
   console.log("Irregular comparison: canonical groups, shared quantity, workbook round trip, frozen activities, Finish/reload/retry and placement regression passed (synthetic only).");
 }
 if (process.argv[1]?.endsWith("irregular-comparison-regression.ts")) void main();

@@ -39,11 +39,11 @@ export function resumeWorkbookFamilies(incoming: MultiSenseCsvBundle, current: M
   const resolvedSenseIds=new Set<string>();
   if (!current) return {bundle:incoming,resolvedSenseIds};
   const analyses=incoming.analyses.map(analysis=>{
-    if (analysis.familyKey || !pendingSenseIds.has(analysis.senseId)) return analysis;
+    if (!pendingSenseIds.has(analysis.senseId)) return analysis;
     const prior=current.analyses.find(item=>item.senseId===analysis.senseId);
     const sense=incoming.senseSet.senses.find(item=>item.id===analysis.senseId);
     const priorSense=current.senseSet.senses.find(item=>item.id===analysis.senseId);
-    if (!prior?.familyKey || !approvedFamilyKeys.has(prior.familyKey) || !sense || !priorSense
+    if (!prior?.familyKey || !approvedFamilyKeys.has(prior.familyKey) || (analysis.familyKey && analysis.familyKey !== prior.familyKey) || !sense || !priorSense
       || semanticJson(sense)!==semanticJson(priorSense)
       || semanticJson({parts:analysis.parts,joins:analysis.joins,transformations:analysis.transformations,wordSum:analysis.wordSum})
         !==semanticJson({parts:prior.parts,joins:prior.joins,transformations:prior.transformations,wordSum:prior.wordSum})) return analysis;
