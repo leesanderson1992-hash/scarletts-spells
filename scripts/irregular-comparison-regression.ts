@@ -1,3 +1,4 @@
+import { evaluateLessonCandidate } from "../lib/teaching-dictionary-manager/lesson-candidate";
 /** Disposable synthetic facts only. No database connections or real approvals. */
 import assert from "node:assert/strict";
 import ExcelJS from "exceljs";
@@ -39,6 +40,13 @@ export function irregularFixture(base: string, mutate?: (input: Parameters<typeo
 async function main() {
   const families = IRREGULAR_GROUPS.map(g => irregularFixture(g.base));
   assert.equal(families.length,4);
+  for(const f of families) for(const w of [...f.words,...(f.supportingWords??[])]) {
+    const facts=w.facts!;
+    const result=evaluateLessonCandidate({wordId:w.canonicalWordId,displayWord:w.word,skillKey:skill,senseId:facts.senseId,
+      senseSet:{pronunciations:[facts.pronunciation],senses:[{id:facts.senseId,definition:facts.meaning,partOfSpeech:irregularPartOfSpeech(f.words[0].word),pronunciationId:facts.pronunciation.id,dictationSentence:facts.dictationSentence,dictationTargetTokenIndex:facts.dictationTargetTokenIndex}]},
+      morphology:{analysisStatus:"approved",reviewStatus:"approved_for_first_exposure",parts:facts.parts,joins:[],wordSum:facts.wordSum},familyLinks:[{sense_id:facts.senseId,family_key:"own-family",component_part_id:"whole",relationship_kind:"free_base"}]});
+    assert.equal(result.status,f.words.slice(1).some(t=>t.word===w.word)?"ready":"not_match",w.word);
+  }
   families.forEach(f => {
     assert.deepEqual(adjectiveFamilyBlockers(f),[]);
     assert.ok(f.transformations.every(t => t.ending === "" && t.stem === t.result));

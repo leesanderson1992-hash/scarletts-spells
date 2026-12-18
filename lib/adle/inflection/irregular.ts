@@ -18,3 +18,7 @@ export function irregularForms(base: string): [string, string, string] {
 export function irregularPartOfSpeech(base: string) {
   return base === "many" || base === "much" ? "determiner" : base === "far" ? "adverb" : "adjective";
 }
+
+export function isIrregularComparisonTarget(word: string): boolean {
+  return IRREGULAR_GROUPS.some(group => group.forms.slice(1).some(form => form === word));
+}

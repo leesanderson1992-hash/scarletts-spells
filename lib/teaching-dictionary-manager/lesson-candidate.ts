@@ -1,3 +1,4 @@
+import { IRREGULAR_COMPARISON_SKILL, irregularGroup, irregularPartOfSpeech, isIrregularComparisonTarget } from "@/lib/adle/inflection/irregular";
 import { DIA_PREFIX_SKILL, diaSuffixOnlyRemainder } from "./dia-prefix";
 import { suffixLessonMorphology, nestedSuffixPartId, type NestedSuffixBase } from "./nested-suffix-base-facts";
 import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/morphology/suffix-curriculum";
@@ -153,6 +154,19 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
       part.id === link.component_part_id && ["derived", "free_base"].includes(link.relationship_kind))))
       add("FAMILY_LINK", "Link a component to its reviewed teaching family.", "td-base-family");
     evidence.push("Reviewed component words and joins reproduce the compound spelling.");
+    return done(issues.length ? "needs_facts" : "ready");
+  }
+  if (input.skillKey === IRREGULAR_COMPARISON_SKILL) {
+    const group = irregularGroup(spelling);
+    if (!group || !isIrregularComparisonTarget(spelling) || selectedSense?.partOfSpeech !== irregularPartOfSpeech(group.base))
+      return done("not_match");
+    const whole = parts[0];
+    if (parts.length !== 1 || whole.kind !== "base" || whole.sourceText !== spelling || whole.surfaceText !== spelling)
+      return done("not_match");
+    if (!selectedSense.dictationSentence) add("DICTATION", "Approve a dictation sentence for this comparison meaning.", "td-dictation");
+    if (!input.familyLinks.some(link => link.sense_id === input.senseId && link.component_part_id === whole.id && link.relationship_kind === "free_base"))
+      add("FAMILY_LINK", "Link this complete irregular form to its own approved Dictionary family.", "td-base-family");
+    evidence.push("Reviewed whole irregular comparison form; its comparison group is checked by the canonical family publisher.");
     return done(issues.length ? "needs_facts" : "ready");
   }
   if (isComparativeReviewSkill(input.skillKey)) {

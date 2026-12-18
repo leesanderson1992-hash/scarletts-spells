@@ -1,3 +1,4 @@
+import { IRREGULAR_COMPARISON_SKILL } from "@/lib/adle/inflection/irregular";
 import {isComparativeReviewSkill} from "./lesson-candidate";
 import {stageComparativeWorkbookDraft} from "./comparative-drafts";
 import type {ComparativeWorkbookFacts} from "./comparative-workbook";
@@ -147,7 +148,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
       if (bundle.senseSet.senses.find(sense => sense.id === row.sense_id)?.partOfSpeech === "root") {
         await finish("needs_review", "Root support entry linked. It is not an ordinary spelling or dictation target."); continue;
       }
-      if (hasCandidateRule(row.micro_skill_key)) {
+      if (hasCandidateRule(row.micro_skill_key) && row.micro_skill_key !== IRREGULAR_COMPARISON_SKILL) {
         const approval = await saveBulkSkillApprovalsAsActor({ microSkillKey: row.micro_skill_key,
           applyWordIds: [row.canonical_word_id], excludeWordIds: [], clearWordIds: [], deassignWordIds: [],
           senseIds: { [row.canonical_word_id]: row.sense_id }, requestId: randomUUID(), workbookReadback: true,
@@ -174,7 +175,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
         if (staged.error) throw new Error("Could not verify the staged word facts.");
         const payload = staged.data.payload as WordDraftPayload;
         const blockers = [...publicationBlockers(payload, bundle.displayWord.toLocaleLowerCase("en-GB")),
-          ...payload.routeContents.filter(route => route.microSkillKey === skill).flatMap(route => routeBlockers(route, payload))];
+          ...payload.routeContents.filter(route => route.microSkillKey === skill && !(skill === IRREGULAR_COMPARISON_SKILL && route.content.comparison)).flatMap(route => routeBlockers(route, payload))];
         if (blockers.length) { await finish("needs_review", `Family linked. ${[...new Set(blockers)].join(" ")}`); continue; }
       }
       await finish("ready", "Family linked and lesson checks rerun. Open Preview to review and publish; no automatic publication."); ready++;
