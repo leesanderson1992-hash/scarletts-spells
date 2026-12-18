@@ -1,3 +1,4 @@
+import { comparativeFamilyContentFingerprint } from "../lib/adle/inflection/family-fingerprint";
 import { resumeWorkbookFamilies } from "../lib/teaching-dictionary-manager/workbook-authority";
 import { prepareReviewedCsv } from "../lib/teaching-dictionary-manager/multi-sense-csv";
 import { evaluateLessonCandidate } from "../lib/teaching-dictionary-manager/lesson-candidate";
@@ -42,6 +43,9 @@ export function irregularFixture(base: string, mutate?: (input: Parameters<typeo
 async function main() {
   const families = IRREGULAR_GROUPS.map(g => irregularFixture(g.base));
   assert.equal(families.length,4);
+  assert.equal(comparativeFamilyContentFingerprint(families[0]),comparativeFamilyContentFingerprint({...families[0],supportingWords:[]}));
+  const changedSupport=structuredClone(families[2]);changedSupport.supportingWords![0].facts!.meaning="Changed support meaning";
+  assert.notEqual(comparativeFamilyContentFingerprint(families[2]),comparativeFamilyContentFingerprint(changedSupport));
   for(const f of families) for(const w of [...f.words,...(f.supportingWords??[])]) {
     const facts=w.facts!;
     const result=evaluateLessonCandidate({wordId:w.canonicalWordId,displayWord:w.word,skillKey:skill,senseId:facts.senseId,

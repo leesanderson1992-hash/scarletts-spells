@@ -1,3 +1,4 @@
+import { comparativeFamilyContentFingerprint } from "@/lib/adle/inflection/family-fingerprint";
 import { IRREGULAR_COMPARISON_SKILL, irregularGroup } from "@/lib/adle/inflection/irregular";
 import {canonicalComparativeReview, loadComparativeDrafts} from "./comparative-drafts";
 import {COMPARATIVE_ELIGIBILITY, type ComparativeWorkbookFacts} from "./comparative-workbook";
@@ -22,8 +23,7 @@ export async function loadComparativeReview(db: Db, skill: ComparativeMicroSkill
   const families = canonical.rows.map(row => {
     const published = publishedFamilies.find(f => f.words[0].word === row.family.words[0].word);
     const active = Boolean(row.compiled && published?.provenance.contentVersion === "canonical_comparison_v2"
-      && fingerprintSnapshotValue(published.words) === fingerprintSnapshotValue(row.compiled.words)
-      && fingerprintSnapshotValue({content:published.content, supportingWords:published.supportingWords}) === fingerprintSnapshotValue({content:row.compiled.content, supportingWords:row.compiled.supportingWords}));
+      && comparativeFamilyContentFingerprint(published) === comparativeFamilyContentFingerprint(row.compiled));
     return {...row, active};
   });
   return {families, fingerprint: fingerprintSnapshotValue({release:pool.status === "ready" ? pool.release.id : "inactive",

@@ -1,3 +1,4 @@
+import { comparativeFamilyContentFingerprint } from "@/lib/adle/inflection/family-fingerprint";
 import { IRREGULAR_COMPARISON_SKILL } from "@/lib/adle/inflection/irregular";
 import { irregularBootstrapPackage } from "./comparative-bootstrap";
 import "server-only";
@@ -70,10 +71,7 @@ export async function publishCanonicalComparativeFamily(
   const published = pool.status === "ready" ? pool.families.find((f) => f.words[0].word === base) : undefined;
   if (
     published?.provenance.contentVersion === "canonical_comparison_v2" &&
-    fingerprintSnapshotValue(published.words) ===
-      fingerprintSnapshotValue(family.words) &&
-    fingerprintSnapshotValue({content:published.content, supportingWords:published.supportingWords}) ===
-      fingerprintSnapshotValue({content:family.content, supportingWords:family.supportingWords})
+    comparativeFamilyContentFingerprint(published) === comparativeFamilyContentFingerprint(family)
   )
     return { alreadyPublished: true };
   const rows = pool.status === "ready" ? [row] : review.rows.filter(r => r.compiled && !r.blockers.length);
