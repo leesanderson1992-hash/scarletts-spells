@@ -65,10 +65,10 @@ export function validateComparativeLesson(value: unknown, allowFixture = false):
     const expectedWords = p.families.flatMap(f => f.words.map(w => ({ ...w, familyKey: f.familyKey, learningItemId: p.queuedTargets.find(t => t.canonicalWordId === w.canonicalWordId)?.learningItemId ?? null })));
     if (semanticJson(expectedWords) !== semanticJson(p.words)) return false;
     const overview = p.teaching?.comparisonOverviewVersion;
-    if (overview !== undefined && (overview !== 2 || p.families.some(f => f.rule !== "irregular") || !validIrregularComparisonOverviewPages(p.teaching.pages))) return false;
-    if (!p.teaching || !Array.isArray(p.teaching.pages) || p.teaching.pages.length !== (overview === 2 ? 3 : 2)
+    if (overview !== undefined && ((overview !== 2 && overview !== 3) || p.families.some(f => f.rule !== "irregular") || !validIrregularComparisonOverviewPages(p.teaching.pages,overview))) return false;
+    if (!p.teaching || !Array.isArray(p.teaching.pages) || p.teaching.pages.length !== (overview !== undefined ? 3 : 2)
       || p.teaching.pages.some(page => !page || typeof page.title !== "string" || !page.title.trim()
-        || !Array.isArray(page.paragraphs) || (!page.paragraphs.length && !(overview === 2 && page.sections?.length)) || page.paragraphs.some((text: unknown) => typeof text !== "string" || !text.trim()))
+        || !Array.isArray(page.paragraphs) || (!page.paragraphs.length && !(overview !== undefined && page.sections?.length)) || page.paragraphs.some((text: unknown) => typeof text !== "string" || !text.trim()))
       || !Array.isArray(p.teaching.meetWords?.words) || p.teaching.meetWords.words.length !== 6
       || p.teaching.meetWords.words.some((card, index) => card.id !== p.words[index].canonicalWordId || card.word !== p.words[index].word
         || typeof card.label !== "string" || !card.label.includes(p.words[index].degree))

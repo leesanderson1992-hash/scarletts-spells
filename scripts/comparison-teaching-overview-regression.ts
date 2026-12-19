@@ -17,10 +17,14 @@ function main(){
   const issued=compileComparativeLesson(selection,"synthetic-overview"),original=structuredClone(issued);
   const pages=irregularComparisonOverviewPages();
   assert.equal(pages.length,3);assert.equal(pages[0].callout,undefined);
-  assert.equal(pages[1].sections?.[1].comparisonFamilies?.length,5);
+  assert.equal(pages[1].sections?.[0].comparisonFamilies?.length,5);
   assert.equal(pages[2].sections?.length,3);
   assert(validIrregularComparisonOverviewPages(pages));
   assert(!validIrregularComparisonOverviewPages(pages.slice(0,2)));
+  assert.deepEqual(pages[0],irregularComparisonOverviewPages(2)[0]);
+  assert(pages[1].comparisonVersionsTable);assert(pages[2].comparisonVersionsTable);
+  assert.deepEqual(pages[2].sections!.map(s=>s.heading),["Rule 1: Short adjectives","Rule 2: Longer adjectives","Rule 3: Spelling changes"]);
+  const earlier=withIrregularComparisonOverview(issued,2);assert(validateComparativeLesson(earlier));
   const revised=withIrregularComparisonOverview(issued);
   assert(validateComparativeLesson(revised));assert(validateComparativeLesson(issued));assert.deepEqual(issued,original);
   assert.deepEqual(comparativeActivityDeclarations(revised).slice(1),comparativeActivityDeclarations(issued).slice(1));
@@ -34,11 +38,11 @@ function main(){
   for(const word of revised.words)progress.coverAttempts[word.canonicalWordId]=word.word;
   for(const task of revised.dictationTasks){progress.dictationValues[task.id]=task.targets.map(w=>w.word) as [string,string];progress.dictationChecked[task.id]=true;}
   assert(comparativeProgressValid(progress,revised));assert(comparativeProgressTransitionValid(progress,structuredClone(progress),revised));
-  const pkg=buildComparativeReleasePackage(families,"synthetic-overview",["synthetic-approval"],2);
+  const pkg=buildComparativeReleasePackage(families,"synthetic-overview",["synthetic-approval"],3);
   assert(comparativeReleasePackageValid(pkg));
   const teaching=pkg.authorities.find(a=>a.authorityType==="teaching_content")!.semanticProjection;
   const closure=pkg.authorities.find(a=>a.authorityType==="teaching_dictionary_closure")!.semanticProjection;
-  assert.equal(teaching.overviewVersion,2);
+  assert.equal(teaching.overviewVersion,3);
   assert.equal(closure.overviewReferences,undefined);
   assert.deepEqual(closure.words,families.flatMap(f=>f.words));
   assert.equal((teaching.overviewPages as unknown[]).length,3);

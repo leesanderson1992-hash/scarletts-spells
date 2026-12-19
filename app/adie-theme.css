@@ -1075,3 +1075,24 @@
 .word-lab-workspace .comparison-teaching-note { font-weight: 650; }
 :root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching] > section:nth-of-type(2) { background: #392f20; border-color: #947747; color: #fff0c4; }
 :root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching] > section:nth-of-type(3) { background: #203b48; border-color: #5a9daa; }
+
+/* Comparison reading v3: semantic form tables and pastel rule cards. */
+.word-lab-workspace [data-comparison-tables="true"] > section { background: #fff1f8; border-color: #e5bcd3; box-shadow: none; }
+.word-lab-workspace .comparison-versions-table-wrap { width: 100%; overflow-x: auto; }
+.word-lab-workspace .comparison-versions-table { width: 100%; border-collapse: collapse; text-align: center; font-size: .95rem; }
+.word-lab-workspace .comparison-versions-table :is(th,td) { padding: .65rem .45rem; border-bottom: 1px solid var(--adie-line); overflow-wrap: anywhere; }
+.word-lab-workspace .comparison-versions-table thead th { font-size: .8rem; font-weight: 800; }
+.word-lab-workspace .comparison-versions-table [data-comparison-degree="1"] { color: var(--adie-pink-strong); font-weight: 750; }
+.word-lab-workspace .comparison-versions-table [data-comparison-degree="2"] { color: var(--adie-cyan); font-weight: 750; }
+.word-lab-workspace .comparison-versions-table .comparison-rule-note { text-align: left; max-width: 24rem; }
+.word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] { grid-template-columns: minmax(0,1fr); }
+.word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > :is(header,div) { grid-column: 1 / -1; }
+.word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section:nth-of-type(1) { background: #fff0f7; border-color: #e8abc8; }
+.word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section:nth-of-type(2) { background: #f1edff; border-color: #c9b9ec; color: var(--adie-ink); }
+.word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section:nth-of-type(3) { grid-column: 1 / -1; background: #e9f9f3; border-color: #a6d7c9; }
+@media (min-width: 64rem) {
+  .word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+:root[data-theme="dark"] .word-lab-workspace [data-comparison-tables="true"] > section { background: #302337; border-color: #8a5a7c; }
+:root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section:nth-of-type(2) { background: #30273f; border-color: #8f7cad; }
+:root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section:nth-of-type(3) { background: #203c36; border-color: #709e92; }

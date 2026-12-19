@@ -2,7 +2,7 @@ import type { TeachingPageConfig } from "@/components/adle/first-impression/teac
 import type { ComparativeLessonV1 } from "./contracts";
 
 /** Owner-authored grammar examples are reading copy, not activity-word Dictionary facts. */
-export function irregularComparisonOverviewPages(): readonly TeachingPageConfig[] {
+function irregularComparisonOverviewPagesV2(): readonly TeachingPageConfig[] {
   return [
     { id:"comparison", type:"teaching", centered:true, title:"Comparative and superlative",
       paragraphs:["A comparative compares two things, people, quantities or distances.", "A superlative picks out the greatest degree in a group."],
@@ -26,15 +26,37 @@ export function irregularComparisonOverviewPages(): readonly TeachingPageConfig[
 }
 
 
-export function withIrregularComparisonOverview(lesson: ComparativeLessonV1): ComparativeLessonV1 {
+/** New authored layouts get a new version; existing issued v2 pages remain unchanged. */
+export function irregularComparisonOverviewPages(version: 2 | 3 = 3): readonly TeachingPageConfig[] {
+  const previous=irregularComparisonOverviewPagesV2();
+  if(version===2)return previous;
+  return [previous[0],
+    {id:"irregular-comparison-overview-v3",type:"teaching",centered:true,comparisonTeachingLayout:"overview",comparisonVersionsTable:true,title:"Irregular comparatives and superlatives",
+      paragraphs:["Most adjectives form the comparative and superlative with -er / -est (fast → faster → fastest) or more / most (beautiful → more beautiful → most beautiful).",
+        "A small group of common words does not follow these regular patterns. These are known as irregular comparatives and superlatives.",
+        "These forms are extremely common, so they are worth learning as complete comparison families rather than trying to apply the normal comparative rules."],
+      sections:[{heading:"Common irregular comparisons",paragraphs:[],comparisonFamilies:[["good","better","best"],["bad","worse","worst"],["far","farther / further","farthest / furthest"],["little","less","least"],["many / much","more","most"]],
+        afterParagraphs:["Here, little means a small amount. Many and much also compare quantities; far and its forms here compare physical distance."]}]},
+    {id:"comparison-rules-overview-v3",type:"teaching",centered:true,comparisonTeachingLayout:"rules",comparisonVersionsTable:true,title:"Comparative & Superlative rules",
+      paragraphs:["To decide which form to use, there are certain rules that can help you."],
+      sections:[
+        {heading:"Rule 1: Short adjectives",paragraphs:["Most one-syllable adjectives, and some two-syllable adjectives, use -er for the comparative and -est for the superlative."],comparisonFamilies:[["small","smaller","smallest"],["fast","faster","fastest"],["clever","cleverer","cleverest"]]},
+        {heading:"Rule 2: Longer adjectives",paragraphs:["Most adjectives with three or more syllables, and many two-syllable adjectives, use more and most."],comparisonFamilies:[["interesting","more interesting","most interesting"],["expensive","more expensive","most expensive"]]},
+        {heading:"Rule 3: Spelling changes",paragraphs:["Some regular adjectives need a spelling change before the ending."],comparisonFamilies:[["nice","nicer","nicest"],["big","bigger","biggest"],["happy","happier","happiest"]],comparisonNotes:["Drop the final e.","For these one-syllable adjectives, double the final consonant after one vowel letter for a short vowel. Final w, x and y do not double.","Change consonant + y to i."]},
+      ]},
+  ];
+}
+
+
+export function withIrregularComparisonOverview(lesson: ComparativeLessonV1, version: 2 | 3 = 3): ComparativeLessonV1 {
   if (lesson.families.some(f => f.rule !== "irregular")) throw new Error("The irregular overview belongs to the irregular micro-skill.");
-  return structuredClone({...lesson,teaching:{...lesson.teaching,comparisonOverviewVersion:2,pages:irregularComparisonOverviewPages()}});
+  return structuredClone({...lesson,teaching:{...lesson.teaching,comparisonOverviewVersion:version,pages:irregularComparisonOverviewPages(version)}});
 }
 
 /** Validate the frozen page shape; later authored copy must not rewrite issued lessons. */
-export function validIrregularComparisonOverviewPages(value: unknown): value is readonly TeachingPageConfig[] {
+export function validIrregularComparisonOverviewPages(value: unknown, version: 2 | 3 = 3): value is readonly TeachingPageConfig[] {
   if (!Array.isArray(value) || value.length !== 3) return false;
-  const ids=["comparison","irregular-comparison-overview-v2","comparison-rules-overview-v2"];
+  const ids=["comparison",`irregular-comparison-overview-v${version}`,`comparison-rules-overview-v${version}`];
   return value.every((page,i)=>page && page.type==="teaching" && page.id===ids[i] && typeof page.title==="string" && page.title.trim()
     && Array.isArray(page.paragraphs) && page.paragraphs.every((p:unknown)=>typeof p==="string" && p.trim())
     && (page.paragraphs.length || Array.isArray(page.sections) && page.sections.length));

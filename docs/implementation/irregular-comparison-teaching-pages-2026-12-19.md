@@ -13,3 +13,13 @@ The earlier catalogue move preserved the exact skill ID/key and the D4_INF famil
 Other irregular micro-skills remain untouched. Future mixed-cluster lessons need a separate recipe preserving each word's micro-skill identity and evidence rules. Cluster membership alone must not force a common activity sequence.
 
 The authorised release scope is staging only, with release hold enabled. Local checks cover application typecheck, changed-file lint, existing irregular/canonical regressions and the focused overview regression. Native package dry-run/retry and protected fact/snapshot checks precede activation. Actual exact-SHA Preview/browser Finish and reload evidence belongs in ignored `outputs/comparison-overview-approval-20261219/`; do not treat the earlier static HTML layout drafts as learner proof. Audible listening remains unverified in this model session. Production is untouched and requires separate release authority.
+
+## Table and pastel-card revision
+
+The owner approved page 1 and requested learning text followed by an example table on page 2. Page 3 now starts with a short decision-making introduction, then Rule 1 (short adjectives) and Rule 2 (longer adjectives) side by side on desktop, with Rule 3 (spelling changes) underneath. Each card uses a semantic table of base/comparative/superlative forms. The three cards use pastel pink, lilac and mint. They stack on narrow screens. A scoped card class avoids the shared theme's white-background override.
+
+This is reading version 3. Page 1 is byte-for-byte the same as reading version 2. Existing version-2 issued lessons keep their original pages. The shape/version checks support both; all non-reading activity contracts and target facts remain unchanged.
+
+The live Match screen was inspected read-only at the owner's question. It is not blank: it currently reveals the grammatical base and shows a three-choice question. The other four comparison micro-skills use Cleaver (split the suffix from the base) followed by the spelling-rule question. The irregular reveal/question interaction was labelled Match, but it has no matching action. An owner decision about replacing that first action with whole-form/base matching is pending; this reading revision does not silently change it.
+
+Local regression/typecheck/lint, native staging publication dry-run/retry and Chrome static layout review cover this revision. Exact-SHA staging browser proof receipts belong in `outputs/comparison-tables-staging-20261219/` when complete. Production remains outside scope.
