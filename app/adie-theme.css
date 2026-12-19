@@ -1051,3 +1051,27 @@
 .lesson-with-footer [data-paired-dictation-state] input { width:9rem; max-width:100%; }
 
 .word-lab-workspace .meet-word-card { border-color:var(--adie-line); box-shadow:var(--adie-glow); }
+
+/* Reviewed comparison overview; colours follow the existing Word Lab palette. */
+.word-lab-workspace [data-comparison-teaching] { max-width: 60rem; margin-inline: auto; }
+.word-lab-workspace [data-comparison-teaching] > section {
+  background: var(--adie-surface-soft); border: 2px solid var(--adie-line);
+  color: var(--adie-ink); text-align: center;
+}
+.word-lab-workspace [data-comparison-teaching] > section:nth-of-type(2) {
+  background: #fff4cb; border-color: #edc55d; color: #624414;
+}
+.word-lab-workspace [data-comparison-teaching] > section:nth-of-type(3) {
+  background: #e7faff; border-color: #51b7cb;
+}
+.word-lab-workspace .comparison-teaching-families { display: grid; gap: .65rem; list-style: none; margin: 0; padding: 0; }
+.word-lab-workspace .comparison-teaching-families > li { display: grid; gap: .35rem; }
+.word-lab-workspace .comparison-teaching-family { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; align-items: center; }
+.word-lab-workspace .comparison-teaching-form-with-arrow { display: inline-flex; gap: .45rem; align-items: center; }
+.word-lab-workspace .comparison-teaching-family strong { border-radius: .7rem; padding: .3rem .6rem; background: var(--adie-surface); color: var(--adie-ink); }
+.word-lab-workspace .comparison-teaching-family [data-comparison-degree="1"] { background: #fce4f2; color: #842354; }
+.word-lab-workspace .comparison-teaching-family [data-comparison-degree="2"] { background: #dff7fc; color: #15556c; }
+.word-lab-workspace .comparison-teaching-arrow { color: var(--adie-subtle); }
+.word-lab-workspace .comparison-teaching-note { font-weight: 650; }
+:root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching] > section:nth-of-type(2) { background: #392f20; border-color: #947747; color: #fff0c4; }
+:root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching] > section:nth-of-type(3) { background: #203b48; border-color: #5a9daa; }

@@ -24,6 +24,8 @@ export interface TeachingPageSection {
   examples?: readonly TeachingPageExample[];
   comparison?: { columns: readonly string[]; rows: readonly (readonly string[])[] };
   afterParagraphs?: readonly string[];
+  comparisonFamilies?: readonly (readonly [string, string, string])[];
+  comparisonNotes?: readonly string[];
 }
 
 export type WeakVowelSecretTipBlock =
@@ -38,6 +40,7 @@ export interface WeakVowelSecretTip {
 }
 
 export interface TeachingPageConfig {
+  comparisonTeachingLayout?: "overview" | "rules";
   morphologyLayout?: "intro" | "row" | "table" | "rules";
   titleSound?: TeachingSoundKey;
   sectionSounds?: Readonly<Record<string, TeachingSoundKey>>;
@@ -214,7 +217,7 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
   if (page.homophoneConcept) return <HomophoneConceptPage concept={page.homophoneConcept} pageNumber={props.pageNumber} pageCount={props.pageCount} />;
   const feature = page.weakVowelFeature;
   return (
-    <article className={`grid gap-5 text-left ${feature ? "weak-vowel-teaching-page" : ""} ${page.id === "base-word-intro-v1" ? "base-word-intro-page" : ""}`} data-teaching-page-type="reading" data-suffix-teaching={page.suffixTeachingLayout} data-suffix-wise={page.suffixWise || undefined} data-suffix-centered={page.centered || undefined} data-suffix-compact={page.suffixCompact} data-suffix-fit-above-fold={page.suffixFitAboveFold || undefined} data-suffix-intro-paragraphs={page.suffixFitAboveFold ? page.paragraphs.length : undefined} data-suffix-dense-intro={page.suffixDenseIntro || undefined} data-suffix-stacked-rules={page.suffixRulesStacked || undefined} data-suffix-coloured-rules={page.suffixColouredRules || undefined} aria-labelledby={`teaching-page-${page.id}`}>
+    <article className={`grid gap-5 text-left ${feature ? "weak-vowel-teaching-page" : ""} ${page.id === "base-word-intro-v1" ? "base-word-intro-page" : ""}`} data-comparison-teaching={page.comparisonTeachingLayout} data-teaching-page-type="reading" data-suffix-teaching={page.suffixTeachingLayout} data-suffix-wise={page.suffixWise || undefined} data-suffix-centered={page.centered || undefined} data-suffix-compact={page.suffixCompact} data-suffix-fit-above-fold={page.suffixFitAboveFold || undefined} data-suffix-intro-paragraphs={page.suffixFitAboveFold ? page.paragraphs.length : undefined} data-suffix-dense-intro={page.suffixDenseIntro || undefined} data-suffix-stacked-rules={page.suffixRulesStacked || undefined} data-suffix-coloured-rules={page.suffixColouredRules || undefined} aria-labelledby={`teaching-page-${page.id}`}>
       <header className="text-center">
         <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">
           {page.eyebrow ?? "Learn"} · Page {props.pageNumber} of {props.pageCount}
@@ -318,6 +321,15 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
             : <h2 className={section.tone === "gold" ? "text-xl font-black text-amber-950" : "text-xl font-black text-white"}>{section.heading}</h2> : null}
           {index === 0 && page.suffixChoiceCards ? <SuffixChoiceCards cards={page.suffixChoiceCards} /> : <>
           {section.paragraphs.map((paragraph) => <p key={paragraph} data-spelling-example={page.suffixWise ? paragraph.startsWith("Correct:") ? "correct" : paragraph.startsWith("Incorrect:") ? "incorrect" : undefined : undefined} className={section.tone === "gold" ? "leading-relaxed text-amber-950" : "leading-relaxed text-cyan-50"}><ExplanationCopy text={paragraph} emphasis={page.suffixExplanationEmphasis} /></p>)}
+          {section.comparisonFamilies ? <ul className="comparison-teaching-families" aria-label={`${section.heading} examples`}>
+            {section.comparisonFamilies.map((forms, row) => <li key={forms.join("→")}>
+              {section.comparisonNotes?.[row] ? <p className="comparison-teaching-note">{section.comparisonNotes[row]}</p> : null}
+              <p className="comparison-teaching-family">{forms.map((form, degree) => <span key={degree} className="comparison-teaching-form-with-arrow">
+                {degree ? <span aria-hidden="true" className="comparison-teaching-arrow">→</span> : null}
+                <strong data-comparison-degree={degree}>{form}</strong>
+              </span>)}</p>
+            </li>)}
+          </ul> : null}
           {section.examples?.length ? <ExampleGrid examples={section.examples} /> : null}
           {section.comparison ? <table className="w-full text-left" aria-label={section.heading}>
             <thead><tr>{section.comparison.columns.map(column => <th key={column} scope="col" className="p-2">{column}</th>)}</tr></thead>

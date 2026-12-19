@@ -13,6 +13,7 @@ import { compileComparativeLesson } from "./lesson";
 import { compileComparativeSnapshotV3 } from "./snapshot";
 import { semanticJson } from "./semantic-json";
 import { comparativeReadinessFacts } from "./readiness-facts";
+import { comparisonOverviewBlockers, irregularComparisonOverviewPages, withIrregularComparisonOverview } from "./teaching-overview";
 
 export async function loadComparativeSelectionPool(input: {
   client: SupabaseClient; microSkillKey: ComparativeMicroSkill; environmentKey: "local" | "staging" | "production";
@@ -41,7 +42,15 @@ export async function loadComparativeSelectionPool(input: {
   const closure = closureAuthority.semantic_projection;
   if (closure.capability !== "paired_degree_word_audio" || semanticJson(closure.words) !== semanticJson(families.flatMap(f => f.words)) || semanticJson(closure.pairedSentences) !== semanticJson(families.map(f => f.content.pairedSentence))) return blocked("comparative_audio_closure_incomplete");
   if (families.some(f => f.rule === "irregular") && semanticJson(closure.supportingWords) !== semanticJson(families.flatMap(f => f.supportingWords ?? []))) return blocked("comparative_support_closure_incomplete");
-  const allWords = families.flatMap(f => [...f.words, ...(f.supportingWords ?? [])]);
+  const overview = teachingAuthority.semantic_projection.overviewReferences;
+  if (overview === undefined && (teachingAuthority.semantic_projection.overviewPages !== undefined || closure.overviewReferences !== undefined))
+    return blocked("comparative_overview_facts_incomplete");
+  if (overview !== undefined && (input.microSkillKey !== "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS"
+    || !Array.isArray(overview) || comparisonOverviewBlockers(overview).length
+    || semanticJson(closure.overviewReferences) !== semanticJson(overview)
+    || semanticJson(teachingAuthority.semantic_projection.overviewPages) !== semanticJson(irregularComparisonOverviewPages(overview))))
+    return blocked("comparative_overview_facts_incomplete");
+  const allWords = [...families.flatMap(f => [...f.words, ...(f.supportingWords ?? [])]), ...(overview ?? [])];
   const wordRows: any[] = await read(input.client.from("canonical_teaching_dictionary_words").select("id,display_word,row_status,review_status,dialect_code").in("id", allWords.map(w => w.canonicalWordId)));
   if (allWords.some(w => !wordRows.some(r => r.id === w.canonicalWordId && r.display_word === w.word && r.row_status === "active" && r.review_status === "approved_for_first_exposure" && r.dialect_code === "en-GB"))) return blocked("comparative_canonical_word_not_ready");
   const dictionaryFamilies = input.environmentKey === "staging" || input.environmentKey === "production"
@@ -66,11 +75,12 @@ export async function prepareComparativeAssignment(input: { client: SupabaseClie
   if (!activationAllowsChild(revision.readiness_report, input.childId)) return blocked("comparative_activation_scope_not_ready");
   const selection = selectDegreeFamilies(input.childId, input.microSkillKey, selectableFamilies, input.learningItems);
   if (!selection.ok) return blocked(selection.blockers.join(","));
-  const lesson = compileComparativeLesson(selection, `adle:${input.childId}:${input.date}:${input.microSkillKey}`);
+  let lesson = compileComparativeLesson(selection, `adle:${input.childId}:${input.date}:${input.microSkillKey}`);
   const teaching = teachingAuthority.semantic_projection;
   if (!teaching.sharedPage || !teaching.rulePage || !teaching.reflectionPrompt) return blocked("comparative_teaching_missing");
   lesson.teaching.pages = [teaching.sharedPage, { ...teaching.rulePage, examples: lesson.families.map(f => ({ text: f.words.map(w => w.word).join(" → "), explanation: f.meaning })), ...(lesson.teaching.pages[1].sections ? {sections:lesson.teaching.pages[1].sections} : {}) }];
   lesson.reflectionPrompt = teaching.reflectionPrompt;
+  if (teaching.overviewReferences) lesson = withIrregularComparisonOverview(lesson, teaching.overviewReferences);
   const refs: PersistedCurriculumReleaseAuthorityV2 = { activationRevisionId: revision.id, releaseManifestId: release.id, releaseKey: release.release_key, releaseManifestSha256: release.release_manifest_sha256, dependencyFingerprint: release.dependency_fingerprint };
   const contentAuthorities: SpecialistSnapshotAuthorityV3[] = [
     { authorityType: "release_manifest", authorityId: release.id, version: "2", sourceHash: release.release_manifest_sha256 },
