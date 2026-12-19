@@ -1,6 +1,6 @@
 # Irregular comparisons — canonical proposals for owner approval
 
-Status: proposed; no new facts approved, uploaded or published. The workbook keeps all rows at Review. Eleven spellings already exist; far, farthest, further and furthest are missing entries. Better and farther retain their existing approved definitions. Their conventional British IPA normalisation is proposed explicitly.
+Status: all proposals approved by the owner and uploaded/published on staging, followed by browser activity proof on 19 December 2026. Production remains untouched. The original proposal roster below is retained as the approved editorial record. The initial Production audit had eleven existing spellings and four missing entries; staging initially contained only farther, so its approved upload created the other fourteen. Better and farther retain their approved definitions. See [staging completion record](irregular-comparison-workbook-2026-12-18.md).
 
 Use the quality adjective senses for good/better/best and bad/worse/worst; quantity determiner senses for many/much/more/most; physical-distance adverb senses for far and its forms. Further/furthest are recognition alternatives, not new spelling targets.
 
