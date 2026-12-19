@@ -1130,7 +1130,7 @@
 .comparison-rule-quiz-letter { display:grid; place-items:center; width:32px; height:32px; border-radius:11px; background:#fff1d7; color:#70471e; font-weight:850; }
 .comparison-rule-quiz-option:nth-child(2) .comparison-rule-quiz-letter { background:#f1edff; color:#593c7f; }
 .comparison-rule-quiz-option:nth-child(3) .comparison-rule-quiz-letter { background:#e4f6f0; color:#225d4c; }
-.word-lab-workspace .comparison-rule-quiz-option:hover:not(:disabled) { border-color:var(--adie-pink); background:var(--adie-surface-soft); }
+.word-lab-workspace .comparison-rule-quiz-option[data-answer-state="idle"]:hover:not(:disabled) { border-color:var(--adie-pink); background:var(--adie-surface-soft); }
 .word-lab-workspace .comparison-rule-quiz-option:focus-visible { outline:3px solid var(--adie-pink); outline-offset:3px; }
 .word-lab-workspace .comparison-rule-quiz-option[data-answer-state="retry"] { border-color:#bd5c3d; background:#fff0e6; color:#74351f; }
 .word-lab-workspace .comparison-rule-quiz-option[data-answer-state="correct"] { border-color:#368565; background:#e4f6eb; color:#1b593f; }
