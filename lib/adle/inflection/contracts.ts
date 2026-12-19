@@ -102,6 +102,8 @@ export interface ComparativeLessonV1 {
   taskSequenceVersion?: 2;
   /** Opt-in for distractor Compare and canonical meaning matching; old snapshots retain their flow. */
   irregularPracticeVersion?: 2;
+  /** Versioned role questions and a contextual more + base spelling trap. */
+  irregularQuestionVersion?: 2;
   routeKey: typeof COMPARATIVE_ROUTE_KEY;
   microSkillKey: ComparativeMicroSkill;
   assignmentKey: string;

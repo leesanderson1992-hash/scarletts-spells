@@ -26,6 +26,7 @@ export interface CoverShutterProps {
   maxAttemptLength?: number;
   muted?: boolean;
   feedbackIcons?: boolean;
+  answerSounds?: boolean;
   closePolicy?: CoverClosePolicy;
   stepLabel?: string;
   continueLabel?: string;
@@ -101,7 +102,7 @@ export function CoverShutter(props: CoverShutterProps) {
     try {
       await props.onComplete?.(attempt);
       change("check");
-      playInteractionSound("reveal", props.muted || props.feedbackIcons);
+      playInteractionSound(props.answerSounds ? attempt.trim().toLocaleLowerCase("en-GB")===props.word.toLocaleLowerCase("en-GB")?"snap":"resist" : "reveal", props.muted || props.feedbackIcons);
     } catch {
       checkRequested.current = false;
       setCheckpointError("We couldn't freeze that check yet. Please try again.");

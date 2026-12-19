@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import type { SentenceSuffixBuilderProps } from "./sentence-suffix-builder";
 import type { TransformTargetProps } from "./split-handle";
+import { playInteractionSound } from "./sound";
 import { CanonicalWordFacts } from "./canonical-word-facts";
 import { MeaningConnectionActivity } from "@/components/adle/morphology/meaning-connection-activity";
 import type { MeaningConnectionTarget } from "@/lib/adle/meaning-connection-contract";
@@ -21,6 +22,7 @@ function IrregularChallengeChoice(props: SentenceSuffixBuilderProps) {
   function choose(id:string){
     if(saved.placed)return;
     const correct=id===challenge.correctWordId;
+    playInteractionSound(correct?"snap":"resist",props.muted);
     const next={rail:{placedIds:[id],completed:correct},placed:correct};
     setSaved(next);props.onProgress?.(next);
   }
@@ -43,6 +45,7 @@ function LegacyIrregularSentenceChoice(props: SentenceSuffixBuilderProps) {
   function choose(id: string) {
     const word = props.forms.find(w => w.canonicalWordId === id)!;
     const correct = word.degree === props.sentence.degree;
+    playInteractionSound(correct?"snap":"resist",props.muted);
     const next = {rail:{placedIds:[id], completed:correct}, placed:correct};
     setSaved(next); props.onProgress?.(next);
     setMessage(correct ? "Correct. Notice the comparison meaning." : "Read the sentence again. Does it compare two, or pick one from a group?");
@@ -74,6 +77,11 @@ export function IrregularComparisonMatch(props: IrregularComparisonMatchProps) {
   const t = props.transformation;
   function change(next: typeof saved) {setSaved(next); props.onProgress?.(next);}
   const correct = saved.selectedOptionId === props.question.correctOptionId;
+  function chooseOption(id:string){
+    if(correct)return;
+    playInteractionSound(id===props.question.correctOptionId?"snap":"resist",props.muted);
+    change({...saved,selectedOptionId:id});
+  }
   if(props.matching && !props.matching.progress.complete) return <MeaningConnectionActivity
     title="Match each comparison word to its meaning" continueLabel="Continue" eyebrow="Comparison families"
     instruction="Choose a word, then choose its meaning. Use touch, pointer or keyboard."
@@ -92,14 +100,14 @@ export function IrregularComparisonMatch(props: IrregularComparisonMatchProps) {
         const selected=saved.selectedOptionId===option.id;
         const state=selected ? correct ? "correct" : "retry" : "idle";
         return <button key={option.id} type="button" className="comparison-rule-quiz-option" data-answer-state={state}
-          aria-pressed={selected} disabled={correct} onClick={()=>change({...saved,selectedOptionId:option.id})}>
+          aria-pressed={selected} disabled={correct} onClick={()=>chooseOption(option.id)}>
           <span className="comparison-rule-quiz-letter" aria-hidden="true">{String.fromCharCode(65+index)}</span>
           <span>{option.text}</span><span className="comparison-rule-quiz-result" aria-hidden="true">{selected ? correct ? "✓" : "↻" : ""}</span>
         </button>;
       })}
     </div>
     {saved.selectedOptionId!==null ? <div className="comparison-rule-quiz-feedback" data-answer-state={correct?"correct":"retry"}>
-      <p role="status" data-adie-inline="off">{correct ? "Correct! You spotted the rule breaker." : "Not quite. Learn the whole irregular form, then try another answer."}</p>
+      <p role="status" data-adie-inline="off">{correct ? `Correct! ${props.question.explanation}` : "Not quite. Learn the whole irregular form, then try another answer."}</p>
       {correct ? <button type="button" onClick={props.onContinue} className="comparison-rule-quiz-continue">Continue <span aria-hidden="true">→</span></button> : null}
     </div> : null}
   </section>;
@@ -110,7 +118,7 @@ export function IrregularComparisonMatch(props: IrregularComparisonMatchProps) {
       <p className="text-2xl font-black">{t.base} → {t.result}</p>
       <p>{t.explanation}</p>
       <h3 className="text-xl font-bold">{props.question.prompt}</h3>
-      <div className="grid gap-3">{props.question.options.map(option => <button key={option.id} type="button" disabled={correct} onClick={() => change({...saved, selectedOptionId:option.id})} className="min-h-12 rounded-xl border border-cyan-300 p-3">{option.text}</button>)}</div>
+      <div className="grid gap-3">{props.question.options.map(option => <button key={option.id} type="button" disabled={correct} onClick={() => chooseOption(option.id)} className="min-h-12 rounded-xl border border-cyan-300 p-3">{option.text}</button>)}</div>
       {saved.selectedOptionId !== null ? <p role="status">{correct ? "Correct." : "Try again. Learn the whole irregular form."}</p> : null}
       {correct ? <button type="button" onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Continue</button> : null}
     </>}

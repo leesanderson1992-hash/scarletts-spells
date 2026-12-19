@@ -89,7 +89,7 @@ export function ComparativeGuidedLesson(props: ComparativeGuidedLessonProps) {
         }), `${cleaver.target.canonicalWordId}:${lesson.irregularPracticeVersion===2?progress.meaningMatch?.complete:"legacy"}`) },
       ]}
       coverActivity={binding("cover", "COVER_CHECK", "whole_word", navigation => ({
-        word: cover.word, splitPoints: [], initialState: coverSaved?.state === "cover" ? "write" : coverSaved?.state, initialAttempt: coverSaved?.attempt,
+        answerSounds:irregular,word: cover.word, splitPoints: [], initialState: coverSaved?.state === "cover" ? "write" : coverSaved?.state, initialAttempt: coverSaved?.attempt,
         stepLabel: `Cover Check ${progress.coverIndex + 1} of 6`, muted, continueLabel: "Continue",
         onCovered: () => checkpoint({ coverProgress: { ...current.current.coverProgress, [cover.canonicalWordId]: { state: "write", attempt: "" } } }),
         onStateChange: (state: "look" | "cover" | "write" | "check", attempt: string) => change({ coverProgress: { ...current.current.coverProgress, [cover.canonicalWordId]: { state, attempt } } }),
@@ -97,7 +97,7 @@ export function ComparativeGuidedLesson(props: ComparativeGuidedLessonProps) {
         onContinue: () => progress.coverIndex < 5 ? change({ coverIndex: progress.coverIndex + 1 }) : navigation.complete(),
       }), cover.canonicalWordId)}
       dictationActivity={binding("dictation", "DICTATION", "paired_word_gaps", navigation => ({
-        mode: "paired_word_gaps", sentence: dictation, audioOrder: dictation.audioOrder, values: progress.dictationValues[dictation.id] ?? ["", ""], checked: progress.dictationChecked[dictation.id] ?? false,
+        answerSounds:irregular,mode: "paired_word_gaps", sentence: dictation, audioOrder: dictation.audioOrder, values: progress.dictationValues[dictation.id] ?? ["", ""], checked: progress.dictationChecked[dictation.id] ?? false,
         stepLabel: `Paired dictation ${progress.dictationIndex + 1} of 2`, muted,
         onValuesChange: (values: [string, string]) => change({ dictationValues: { ...current.current.dictationValues, [dictation.id]: values } }),
         onCheck: () => checkpoint({ dictationChecked: { ...current.current.dictationChecked, [dictation.id]: true } }),

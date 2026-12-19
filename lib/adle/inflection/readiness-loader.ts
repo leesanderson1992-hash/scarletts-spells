@@ -9,6 +9,7 @@ import type { SpecialistSnapshotAuthorityV3 } from "../composable-lesson/special
 import type { LearningItemFact } from "../learning-items";
 import { adjectiveFamilyBlockers, COMPARATIVE_MICRO_SKILLS, COMPARATIVE_ROUTE_KEY, type AdjectiveFamilyV1, type ComparativeMicroSkill } from "./contracts";
 import { selectDegreeFamilies } from "./selection";
+import { withIrregularQuestions } from "./irregular-questions";
 import { withIrregularPractice } from "./irregular-practice";
 import { compileComparativeLesson } from "./lesson";
 import { compileComparativeSnapshotV3 } from "./snapshot";
@@ -48,6 +49,7 @@ export async function loadComparativeSelectionPool(input: {
     || input.microSkillKey !== "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS" || !validIrregularComparisonOverviewPages(authoredOverview.overviewPages,authoredOverview.overviewVersion))) return blocked("comparative_teaching_missing");
   if ((authoredOverview.overviewVersion===4) !== (authoredOverview.irregularPracticeVersion===2)
     || (authoredOverview.irregularPracticeVersion!==undefined && authoredOverview.irregularPracticeVersion!==2)) return blocked("comparative_teaching_missing");
+  if(authoredOverview.irregularQuestionVersion!==undefined && (authoredOverview.irregularQuestionVersion!==2 || authoredOverview.irregularPracticeVersion!==2))return blocked("comparative_teaching_missing");
   const allWords = families.flatMap(f => [...f.words, ...(f.supportingWords ?? [])]);
   const wordRows: any[] = await read(input.client.from("canonical_teaching_dictionary_words").select("id,display_word,row_status,review_status,dialect_code").in("id", allWords.map(w => w.canonicalWordId)));
   if (allWords.some(w => !wordRows.some(r => r.id === w.canonicalWordId && r.display_word === w.word && r.row_status === "active" && r.review_status === "approved_for_first_exposure" && r.dialect_code === "en-GB"))) return blocked("comparative_canonical_word_not_ready");
@@ -79,6 +81,7 @@ export async function prepareComparativeAssignment(input: { client: SupabaseClie
   lesson.teaching.pages = [teaching.sharedPage, { ...teaching.rulePage, examples: lesson.families.map(f => ({ text: f.words.map(w => w.word).join(" → "), explanation: f.meaning })), ...(lesson.teaching.pages[1].sections ? {sections:lesson.teaching.pages[1].sections} : {}) }];
   if (teaching.overviewVersion === 2 || teaching.overviewVersion === 3 || teaching.overviewVersion === 4) lesson.teaching = {...lesson.teaching,comparisonOverviewVersion:teaching.overviewVersion,pages:teaching.overviewPages};
   if(teaching.irregularPracticeVersion===2) lesson=withIrregularPractice(lesson);
+  if(teaching.irregularQuestionVersion===2)lesson=withIrregularQuestions(lesson);
   lesson.reflectionPrompt = teaching.reflectionPrompt;
   const refs: PersistedCurriculumReleaseAuthorityV2 = { activationRevisionId: revision.id, releaseManifestId: release.id, releaseKey: release.release_key, releaseManifestSha256: release.release_manifest_sha256, dependencyFingerprint: release.dependency_fingerprint };
   const contentAuthorities: SpecialistSnapshotAuthorityV3[] = [

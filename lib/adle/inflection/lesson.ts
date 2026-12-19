@@ -3,6 +3,7 @@ import type { DegreeFamilySelection } from "./selection";
 import { comparativeTeachingPages } from "./presentation";
 import { DEGREE_RULE_COPY } from "./content";
 import { semanticJson } from "./semantic-json";
+import { withIrregularQuestions } from "./irregular-questions";
 import { withIrregularPractice } from "./irregular-practice";
 import { validIrregularComparisonOverviewPages } from "./teaching-overview";
 
@@ -76,8 +77,11 @@ export function validateComparativeLesson(value: unknown, allowFixture = false):
       || typeof p.reflectionPrompt !== "string" || !p.reflectionPrompt.trim()) return false;
     if (p.taskSequenceVersion !== undefined && p.taskSequenceVersion !== 2) return false;
     if(p.irregularPracticeVersion!==undefined && (p.irregularPracticeVersion!==2 || overview!==4 || p.taskSequenceVersion!==2 || p.families.some(f=>f.rule!=="irregular" || f.words.some(w=>!w.facts))))return false;
-    const expected = compileComparativeLesson({ ok: true, families: p.families, words: p.words, queuedTargets: p.queuedTargets, deferredLearningItemIds: p.deferredLearningItemIds, ...(oneFamilyPractice ? { practiceFamilyPolicy: p.practiceFamilyPolicy } : {}) }, p.assignmentKey, p.authority, p.taskSequenceVersion ?? 1);
+    if(p.irregularQuestionVersion!==undefined && (p.irregularQuestionVersion!==2 || p.irregularPracticeVersion!==2))return false;
+    let expected = compileComparativeLesson({ ok: true, families: p.families, words: p.words, queuedTargets: p.queuedTargets, deferredLearningItemIds: p.deferredLearningItemIds, ...(oneFamilyPractice ? { practiceFamilyPolicy: p.practiceFamilyPolicy } : {}) }, p.assignmentKey, p.authority, p.taskSequenceVersion ?? 1);
+    if(p.irregularPracticeVersion===2)expected=withIrregularPractice(expected);
+    if(p.irregularQuestionVersion===2)expected=withIrregularQuestions(expected);
     // Authored teaching is frozen; later copy edits must not rewrite saved assignments.
-    return semanticJson({ ...(p.irregularPracticeVersion===2?withIrregularPractice(expected):expected), teaching: p.teaching, reflectionPrompt: p.reflectionPrompt }) === semanticJson(p);
+    return semanticJson({ ...expected, teaching: p.teaching, reflectionPrompt: p.reflectionPrompt }) === semanticJson(p);
   } catch { return false; }
 }

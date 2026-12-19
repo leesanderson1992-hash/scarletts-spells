@@ -1,4 +1,5 @@
 "use client";
+import { playInteractionSound } from "./sound";
 import { AnswerFeedback } from "./answer-feedback";
 import { analyseDictationSentence } from "@/lib/adle/morphology/dictation-context";
 import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
@@ -35,6 +36,7 @@ export interface SentenceDictationProps {
 }
 
 export interface PairedWordGapsProps {
+  answerSounds?: boolean;
   mode: "paired_word_gaps";
   sentence: PairedDegreeSentence;
   audioOrder: readonly [0 | 1, 0 | 1];
@@ -272,7 +274,7 @@ function PairedWordGaps(props: PairedWordGapsProps) {
   async function check() {
     if (props.checked || saving || requested.current || props.muted || !audioAvailable || props.values.some(v => !v.trim())) return;
     requested.current = true; setSaving(true); setError(null);
-    try { await props.onCheck(); }
+    try { await props.onCheck(); if(props.answerSounds)playInteractionSound(gradePairedDegreeAttempt(props.sentence,props.values).every(o=>o.spellingCorrect&&o.placementCorrect)?"snap":"resist",props.muted); }
     catch { requested.current = false; setError("We couldn't freeze both answers. Please try again."); }
     finally { setSaving(false); }
   }
