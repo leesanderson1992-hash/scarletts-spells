@@ -1,52 +1,8 @@
 import type { TeachingPageConfig } from "@/components/adle/first-impression/teaching-pages";
-import type { DegreeWord } from "./contracts";
 import type { ComparativeLessonV1 } from "./contracts";
-import { canonicalStructureBlockers, parseSyllableBreakdown, targetOccurrences } from "@/lib/teaching-dictionary-manager/authoring";
-import { stressPatternErrors } from "@/lib/teaching-dictionary-manager/stress-pattern";
-import { emptyMorphology, type WordDraftPayload } from "@/lib/teaching-dictionary-manager/contracts";
 
-/** Introduction examples are frozen supporting facts, never additional queued targets. */
-export interface ComparisonTeachingReference {
-  canonicalWordId: string;
-  word: string;
-  partOfSpeech: "adjective" | "adverb" | "determiner";
-  facts: NonNullable<DegreeWord["facts"]>;
-}
-
-export const COMPARISON_OVERVIEW_WORDS = [
-  "good", "better", "best", "bad", "worse", "worst", "far", "farther", "further", "farthest", "furthest",
-  "little", "less", "least", "many", "much", "more", "most",
-  "fast", "faster", "fastest", "beautiful", "small", "smaller", "smallest", "clever", "cleverer", "cleverest",
-  "interesting", "expensive", "nice", "nicer", "nicest", "big", "bigger", "biggest", "happy", "happier", "happiest",
-] as const;
-
-export function comparisonOverviewBlockers(words: readonly ComparisonTeachingReference[]): string[] {
-  const blockers: string[] = [];
-  for (const spelling of COMPARISON_OVERVIEW_WORDS) {
-    const matches = words.filter(w => w.word === spelling);
-    if (matches.length !== 1) { blockers.push(`${spelling}: select one approved published teaching meaning.`); continue; }
-    const word = matches[0], f = word.facts;
-    const pos = ["little", "less", "least", "many", "much", "more", "most"].includes(spelling) ? "determiner"
-      : ["far", "farther", "further", "farthest", "furthest"].includes(spelling) ? "adverb" : "adjective";
-    if (!word.canonicalWordId || !f?.senseId || !f.meaning?.trim() || word.partOfSpeech !== pos
-      || !f.pronunciation?.ipa || !f.pronunciation.spokenSyllableCount || !f.pronunciation.stressPattern
-      || stressPatternErrors(f.pronunciation.stressPattern, f.pronunciation.spokenSyllableCount).length
-      || parseSyllableBreakdown(spelling, f.spokenDivisions)?.length !== f.pronunciation.spokenSyllableCount
-      || !f.parts?.length || !f.wordSum?.trim()
-      || canonicalStructureBlockers({...emptyMorphology(), analysisStatus:"approved", parts:f.parts, joins:f.joins,
-        transformations:f.transformations as WordDraftPayload["canonicalMorphology"]["transformations"], wordSum:f.wordSum}, spelling).length
-      || !f.dictationSentence || !targetOccurrences(f.dictationSentence, spelling).includes(f.dictationTargetTokenIndex))
-      blockers.push(`${spelling}: resolve the selected meaning, pronunciation/stress, divisions, parts and dictation facts.`);
-  }
-  if (new Set(words.map(w => w.canonicalWordId)).size !== words.length) blockers.push("Use one supporting reference per Dictionary word identity.");
-  if (words.some(w => !(COMPARISON_OVERVIEW_WORDS as readonly string[]).includes(w.word))) blockers.push("Keep the supporting closure scoped to the reviewed overview examples.");
-  return blockers;
-}
-
-/** Called only after the reviewed reference closure passes; does not grant approval. */
-export function irregularComparisonOverviewPages(words: readonly ComparisonTeachingReference[]): readonly TeachingPageConfig[] {
-  const blockers = comparisonOverviewBlockers(words);
-  if (blockers.length) throw new Error(blockers.join(" "));
+/** Owner-authored grammar examples are reading copy, not activity-word Dictionary facts. */
+export function irregularComparisonOverviewPages(): readonly TeachingPageConfig[] {
   return [
     { id:"comparison", type:"teaching", centered:true, title:"Comparative and superlative",
       paragraphs:["A comparative compares two things, people, quantities or distances.", "A superlative picks out the greatest degree in a group."],
@@ -69,9 +25,17 @@ export function irregularComparisonOverviewPages(words: readonly ComparisonTeach
   ];
 }
 
-/** Keep every activity, queued target and its selected facts intact. Issued input is never mutated. */
-export function withIrregularComparisonOverview(lesson: ComparativeLessonV1, words: readonly ComparisonTeachingReference[]): ComparativeLessonV1 {
+
+export function withIrregularComparisonOverview(lesson: ComparativeLessonV1): ComparativeLessonV1 {
   if (lesson.families.some(f => f.rule !== "irregular")) throw new Error("The irregular overview belongs to the irregular micro-skill.");
-  const pages = irregularComparisonOverviewPages(words);
-  return structuredClone({...lesson, teachingReferences:words, teaching:{...lesson.teaching,pages}});
+  return structuredClone({...lesson,teaching:{...lesson.teaching,comparisonOverviewVersion:2,pages:irregularComparisonOverviewPages()}});
+}
+
+/** Validate the frozen page shape; later authored copy must not rewrite issued lessons. */
+export function validIrregularComparisonOverviewPages(value: unknown): value is readonly TeachingPageConfig[] {
+  if (!Array.isArray(value) || value.length !== 3) return false;
+  const ids=["comparison","irregular-comparison-overview-v2","comparison-rules-overview-v2"];
+  return value.every((page,i)=>page && page.type==="teaching" && page.id===ids[i] && typeof page.title==="string" && page.title.trim()
+    && Array.isArray(page.paragraphs) && page.paragraphs.every((p:unknown)=>typeof p==="string" && p.trim())
+    && (page.paragraphs.length || Array.isArray(page.sections) && page.sections.length));
 }

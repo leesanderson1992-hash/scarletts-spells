@@ -3,7 +3,7 @@ import { validateAdleCurriculumReleaseManifestV2, type AdleCurriculumReleaseMani
 import { adjectiveFamilyBlockers, COMPARATIVE_MICRO_SKILLS, COMPARATIVE_ROUTE_KEY, type AdjectiveFamilyV1 } from "./contracts";
 import { comparativeTeachingPages } from "./presentation";
 import { DEGREE_RULE_COPY } from "./content";
-import { irregularComparisonOverviewPages, type ComparisonTeachingReference } from "./teaching-overview";
+import { irregularComparisonOverviewPages } from "./teaching-overview";
 
 export interface ComparativeReleasePackageV1 {
   schemaVersion: 1;
@@ -13,7 +13,7 @@ export interface ComparativeReleasePackageV1 {
   packageSha256: string;
 }
 /** Pure packaging only. A reviewer must resolve identities and approve every family. */
-export function buildComparativeReleasePackage(families: readonly AdjectiveFamilyV1[], releaseKey: string, approvalRefs: readonly string[], overviewReferences?: readonly ComparisonTeachingReference[]): ComparativeReleasePackageV1 {
+export function buildComparativeReleasePackage(families: readonly AdjectiveFamilyV1[], releaseKey: string, approvalRefs: readonly string[], overviewVersion?: 2): ComparativeReleasePackageV1 {
   if (!releaseKey.trim() || !approvalRefs.length || approvalRefs.some(ref => !ref.trim())) throw new Error("comparative_release_approval_missing");
   const skills = COMPARATIVE_MICRO_SKILLS.filter(skill => families.some(f => f.microSkillKey === skill));
   if (!((skills.length === 1 && skills[0] === "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS") || (skills.length === 4 && !skills.some(s => s.includes("IRREGULAR_INFLECTIONS"))) || skills.length === 5)) throw new Error("comparative_release_skill_set_invalid");
@@ -25,12 +25,10 @@ export function buildComparativeReleasePackage(families: readonly AdjectiveFamil
     if (members.length < 2 || members.length > 200 || new Set(members.flatMap(f => f.words.map(w => w.canonicalWordId))).size !== members.length * 3) throw new Error("comparative_release_pool_incomplete");
     const sample = { families: [members[0], members[1]] as const, words: members.slice(0, 2).flatMap(f => f.words.map(w => ({ ...w, familyKey: f.familyKey, learningItemId: null }))) };
     const teaching = comparativeTeachingPages(sample);
-    const overview = skill === "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS" && overviewReferences
-      ? {overviewReferences, overviewPages:irregularComparisonOverviewPages(overviewReferences)} : {};
     const projections = [
-      { authorityType: "adjective_degree_families" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, families: members } },
-      { authorityType: "teaching_content" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, sharedPage: teaching.pages[0], rulePage: teaching.pages[1], reflectionPrompt: DEGREE_RULE_COPY[members[0].rule].reflection, ...overview } },
-      { authorityType: "teaching_dictionary_closure" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, capability: "paired_degree_word_audio", words: members.flatMap(f => f.words), ...(members.some(f => f.rule === "irregular") ? { supportingWords:members.flatMap(f => f.supportingWords ?? []) } : {}), pairedSentences: members.map(f => f.content.pairedSentence), ...(overviewReferences && skill === "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS" ? {overviewReferences} : {}) } },
+      { authorityType: "adjective_degree_families" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, families: members, ...(overviewVersion === 2 ? {canonicalFactsRequired:true} : {}) } },
+      { authorityType: "teaching_content" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, sharedPage: teaching.pages[0], rulePage: teaching.pages[1], reflectionPrompt: DEGREE_RULE_COPY[members[0].rule].reflection, ...(overviewVersion === 2 && skill === "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS" ? {overviewVersion:2,overviewPages:irregularComparisonOverviewPages()} : {}) } },
+      { authorityType: "teaching_dictionary_closure" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, capability: "paired_degree_word_audio", words: members.flatMap(f => f.words), ...(members.some(f => f.rule === "irregular") ? { supportingWords:members.flatMap(f => f.supportingWords ?? []) } : {}), pairedSentences: members.map(f => f.content.pairedSentence) } },
     ];
     for (const projection of projections) authorities.push({ ...projection, schemaVersion: 1, authorityKey: `${releaseKey}:${skill}:${projection.authorityType}`, semanticFingerprint: fingerprintSnapshotValue(projection.semanticProjection) });
   }
@@ -47,7 +45,7 @@ export function comparativeReleasePackageValid(value: unknown): value is Compara
     const p = value as ComparativeReleasePackageV1;
     if (!p || p.schemaVersion !== 1 || p.activation !== "inactive" || !Array.isArray(p.authorities)) return false;
     const families = p.authorities.filter(a => a.authorityType === "adjective_degree_families").flatMap(a => a.semanticProjection.families as AdjectiveFamilyV1[]);
-    const overview = p.authorities.find(a => a.authorityType === "teaching_content" && a.semanticProjection.microSkillKey === "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS")?.semanticProjection.overviewReferences as readonly ComparisonTeachingReference[] | undefined;
-    return fingerprintSnapshotValue(buildComparativeReleasePackage(families, p.manifest.releaseKey, p.manifest.approvalRefs, overview)) === fingerprintSnapshotValue(p);
+    const overviewVersion = p.authorities.find(a=>a.authorityType==="teaching_content" && a.semanticProjection.microSkillKey==="D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS")?.semanticProjection.overviewVersion as 2 | undefined;
+    return fingerprintSnapshotValue(buildComparativeReleasePackage(families, p.manifest.releaseKey, p.manifest.approvalRefs, overviewVersion)) === fingerprintSnapshotValue(p);
   } catch { return false; }
 }

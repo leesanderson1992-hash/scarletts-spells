@@ -102,6 +102,7 @@ export interface MeetWordConfig {
 }
 
 export interface TeachingPagesConfig {
+  comparisonOverviewVersion?: 2;
   pageCountPolicy?: "four_reading_pages_v1";
   pages: readonly TeachingPageConfig[];
   homophone?: { presentation: "word_pages" | "pair_pages"; groups: HomophoneTeachingGroup[]; concept?: HomophoneConcept };

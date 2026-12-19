@@ -106,8 +106,6 @@ export interface ComparativeLessonV1 {
   /** Fixtures are never accepted by a released assignment writer. */
   authority: "reviewed_content" | "dev_fixture";
   teaching: import("../../../components/adle/first-impression/teaching-pages").TeachingPagesConfig;
-  /** Approved introduction examples have their own frozen closure, separate from activity targets. */
-  teachingReferences?: readonly import("./teaching-overview").ComparisonTeachingReference[];
   reflectionPrompt: string;
   families: readonly [AdjectiveFamilyV1, AdjectiveFamilyV1];
   words: readonly SelectedDegreeWord[];

@@ -3,7 +3,7 @@ import type { DegreeFamilySelection } from "./selection";
 import { comparativeTeachingPages } from "./presentation";
 import { DEGREE_RULE_COPY } from "./content";
 import { semanticJson } from "./semantic-json";
-import { irregularComparisonOverviewPages, comparisonOverviewBlockers } from "./teaching-overview";
+import { validIrregularComparisonOverviewPages } from "./teaching-overview";
 
 export function compileComparativeLesson(selection: Extract<DegreeFamilySelection, { ok: true }>, assignmentKey: string, authority: ComparativeLessonV1["authority"] = "reviewed_content", taskSequenceVersion: 1 | 2 = 2): ComparativeLessonV1 {
   if (!assignmentKey || selection.families.some(f => adjectiveFamilyBlockers(f, authority === "dev_fixture").length)) throw new Error("comparative_content_not_ready");
@@ -64,13 +64,11 @@ export function validateComparativeLesson(value: unknown, allowFixture = false):
       || p.words.some(w => w.learningItemId !== null && !p.queuedTargets.some(t => t.canonicalWordId === w.canonicalWordId))) return false;
     const expectedWords = p.families.flatMap(f => f.words.map(w => ({ ...w, familyKey: f.familyKey, learningItemId: p.queuedTargets.find(t => t.canonicalWordId === w.canonicalWordId)?.learningItemId ?? null })));
     if (semanticJson(expectedWords) !== semanticJson(p.words)) return false;
-    const hasOverview = p.teachingReferences !== undefined;
-    if (hasOverview && (p.families.some(f => f.rule !== "irregular") || !Array.isArray(p.teachingReferences)
-      || comparisonOverviewBlockers(p.teachingReferences).length
-      || semanticJson(p.teaching.pages) !== semanticJson(irregularComparisonOverviewPages(p.teachingReferences)))) return false;
-    if (!p.teaching || !Array.isArray(p.teaching.pages) || p.teaching.pages.length !== (hasOverview ? 3 : 2)
+    const overview = p.teaching?.comparisonOverviewVersion;
+    if (overview !== undefined && (overview !== 2 || p.families.some(f => f.rule !== "irregular") || !validIrregularComparisonOverviewPages(p.teaching.pages))) return false;
+    if (!p.teaching || !Array.isArray(p.teaching.pages) || p.teaching.pages.length !== (overview === 2 ? 3 : 2)
       || p.teaching.pages.some(page => !page || typeof page.title !== "string" || !page.title.trim()
-        || !Array.isArray(page.paragraphs) || (!page.paragraphs.length && !(hasOverview && page.sections?.length)) || page.paragraphs.some((text: unknown) => typeof text !== "string" || !text.trim()))
+        || !Array.isArray(page.paragraphs) || (!page.paragraphs.length && !(overview === 2 && page.sections?.length)) || page.paragraphs.some((text: unknown) => typeof text !== "string" || !text.trim()))
       || !Array.isArray(p.teaching.meetWords?.words) || p.teaching.meetWords.words.length !== 6
       || p.teaching.meetWords.words.some((card, index) => card.id !== p.words[index].canonicalWordId || card.word !== p.words[index].word
         || typeof card.label !== "string" || !card.label.includes(p.words[index].degree))
@@ -78,7 +76,6 @@ export function validateComparativeLesson(value: unknown, allowFixture = false):
     if (p.taskSequenceVersion !== undefined && p.taskSequenceVersion !== 2) return false;
     const expected = compileComparativeLesson({ ok: true, families: p.families, words: p.words, queuedTargets: p.queuedTargets, deferredLearningItemIds: p.deferredLearningItemIds, ...(oneFamilyPractice ? { practiceFamilyPolicy: p.practiceFamilyPolicy } : {}) }, p.assignmentKey, p.authority, p.taskSequenceVersion ?? 1);
     // Authored teaching is frozen; later copy edits must not rewrite saved assignments.
-    return semanticJson({ ...expected, teaching: p.teaching, reflectionPrompt: p.reflectionPrompt,
-      ...(hasOverview ? {teachingReferences:p.teachingReferences} : {}) }) === semanticJson(p);
+    return semanticJson({ ...expected, teaching: p.teaching, reflectionPrompt: p.reflectionPrompt }) === semanticJson(p);
   } catch { return false; }
 }
