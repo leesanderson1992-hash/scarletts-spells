@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { SentenceSuffixBuilderProps } from "./sentence-suffix-builder";
 import type { TransformTargetProps } from "./split-handle";
 import { CanonicalWordFacts } from "./canonical-word-facts";
@@ -60,6 +60,7 @@ function LegacyIrregularSentenceChoice(props: SentenceSuffixBuilderProps) {
 
 /** Relate complete forms and answer the reviewed rule question; there is nothing to cleave. */
 export interface IrregularComparisonMatchProps extends TransformTargetProps {
+  appearance?: "rule-breaker";
   matching?: {
     targets: readonly MeaningConnectionTarget[];
     progress: IrregularMeaningMatchProgress;
@@ -69,6 +70,7 @@ export interface IrregularComparisonMatchProps extends TransformTargetProps {
 }
 export function IrregularComparisonMatch(props: IrregularComparisonMatchProps) {
   const [saved, setSaved] = useState(props.initialProgress ?? {revealed:false, questionShown:false, selectedOptionId:null});
+  const questionId = useId();
   const t = props.transformation;
   function change(next: typeof saved) {setSaved(next); props.onProgress?.(next);}
   const correct = saved.selectedOptionId === props.question.correctOptionId;
@@ -78,6 +80,34 @@ export function IrregularComparisonMatch(props: IrregularComparisonMatchProps) {
     wrongFeedback="Try again. Think about the whole word and the comparison it describes."
     targets={props.matching.targets} muted={props.muted} initialConnected={props.matching.progress.connected}
     initialMisses={props.matching.progress.misses} onProgress={props.matching.onProgress} onComplete={props.matching.onComplete} />;
+  if(props.appearance === "rule-breaker" && saved.revealed) return <section className="comparison-rule-quiz" aria-labelledby={questionId}>
+    <header className="comparison-rule-quiz-header">
+      <p className="comparison-rule-quiz-eyebrow"><span aria-hidden="true">✦</span> Rule-breaker check</p>
+      <p className="comparison-rule-quiz-step">{props.stepLabel?.replace("Word ","Question ")}</p>
+    </header>
+    <div className="comparison-rule-quiz-family" aria-label={`${t.base} comparison family`}>
+      <span><small>Base</small><strong>{t.base}</strong></span>
+      <span className="comparison-rule-quiz-arrow" aria-hidden="true">→</span>
+      <span><small>Whole comparison form</small><strong>{t.result}</strong></span>
+    </div>
+    <p className="comparison-rule-quiz-reminder">{t.explanation}</p>
+    <div className="comparison-rule-quiz-question"><h2 id={questionId}>{props.question.prompt}</h2><p>Choose one answer.</p></div>
+    <div className="comparison-rule-quiz-options" role="group" aria-labelledby={questionId}>
+      {props.question.options.map((option,index)=>{
+        const selected=saved.selectedOptionId===option.id;
+        const state=selected ? correct ? "correct" : "retry" : "idle";
+        return <button key={option.id} type="button" className="comparison-rule-quiz-option" data-answer-state={state}
+          aria-pressed={selected} disabled={correct} onClick={()=>change({...saved,selectedOptionId:option.id})}>
+          <span className="comparison-rule-quiz-letter" aria-hidden="true">{String.fromCharCode(65+index)}</span>
+          <span>{option.text}</span><span className="comparison-rule-quiz-result" aria-hidden="true">{selected ? correct ? "✓" : "↻" : ""}</span>
+        </button>;
+      })}
+    </div>
+    <div className="comparison-rule-quiz-feedback" data-answer-state={saved.selectedOptionId===null?"idle":correct?"correct":"retry"}>
+      <p role="status">{saved.selectedOptionId===null ? "Take your time. Think about the whole comparison form." : correct ? "Correct! You spotted the rule breaker." : "Not quite. Learn the whole irregular form, then try another answer."}</p>
+      {correct ? <button type="button" onClick={props.onContinue} className="comparison-rule-quiz-continue">Continue <span aria-hidden="true">→</span></button> : null}
+    </div>
+  </section>;
   return <section className="grid gap-5 text-center text-cyan-50">
     <p className="text-xs font-black uppercase tracking-widest text-cyan-200">{props.stepLabel}</p>
     <h2 className="text-3xl font-black">{t.result}</h2>

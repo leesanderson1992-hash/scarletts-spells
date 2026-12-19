@@ -77,6 +77,7 @@ export function ComparativeGuidedLesson(props: ComparativeGuidedLessonProps) {
           <button type="button" autoFocus onClick={() => change({ sortPreludeComplete: true })} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Let&apos;s go</button>
         </section> },
         { id: "cleaver", type: irregular ? "meaning_match" : "cleaver", label: irregular ? "Match" : "Cleaver", binding: binding("cleaver", irregular ? "MEANING_MATCH" : "CLEAVER", irregular ? "comparison_relationship" : "transform_target", navigation => ({
+          ...(lesson.irregularPracticeVersion===2?{appearance:"rule-breaker"}:{}),
           ...(lesson.irregularPracticeVersion===2 && progress.cleaverIndex===0 ? {matching:{
             targets:irregularMeaningMatchTargets(lesson),progress:progress.meaningMatch!,
             onProgress:(value:Omit<IrregularMeaningMatchProgress,"complete">)=>change({meaningMatch:{...value,complete:false}}),
