@@ -82,7 +82,6 @@ export function IrregularComparisonMatch(props: IrregularComparisonMatchProps) {
     initialMisses={props.matching.progress.misses} onProgress={props.matching.onProgress} onComplete={props.matching.onComplete} />;
   if(props.appearance === "rule-breaker" && saved.revealed) return <section className="comparison-rule-quiz" aria-labelledby={questionId}>
     <header className="comparison-rule-quiz-header">
-      <p className="comparison-rule-quiz-eyebrow"><span aria-hidden="true">✦</span> Rule-breaker check</p>
       <p className="comparison-rule-quiz-step">{props.stepLabel?.replace("Word ","Question ")}</p>
     </header>
     <div className="comparison-rule-quiz-family" aria-label={`${t.base} comparison family`}>
@@ -91,7 +90,7 @@ export function IrregularComparisonMatch(props: IrregularComparisonMatchProps) {
       <span><small>Whole comparison form</small><strong>{t.result}</strong></span>
     </div>
     <p className="comparison-rule-quiz-reminder">{t.explanation}</p>
-    <div className="comparison-rule-quiz-question"><h2 id={questionId}>{props.question.prompt}</h2><p>Choose one answer.</p></div>
+    <div className="comparison-rule-quiz-question"><p className="comparison-rule-quiz-eyebrow"><span aria-hidden="true">✦</span> Rule-breaker check</p><h2 id={questionId}>{props.question.prompt}</h2><p>Choose one answer.</p></div>
     <div className="comparison-rule-quiz-options" role="group" aria-labelledby={questionId}>
       {props.question.options.map((option,index)=>{
         const selected=saved.selectedOptionId===option.id;
