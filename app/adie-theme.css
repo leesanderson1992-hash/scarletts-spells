@@ -1096,3 +1096,13 @@
 :root[data-theme="dark"] .word-lab-workspace [data-comparison-tables="true"] > section { background: #302337; border-color: #8a5a7c; }
 :root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section:nth-of-type(2) { background: #30273f; border-color: #8f7cad; }
 :root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section:nth-of-type(3) { background: #203c36; border-color: #709e92; }
+
+/* Versioned irregular rule-breaker card precedes the two regular rule cards. */
+.word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section[data-comparison-card="breaker"] { grid-column:1 / -1; background:#fff4cb; border-color:#edc55d; color:var(--adie-ink); }
+.word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section[data-comparison-card="rule1"] { grid-column:auto; background:#fff0f7; border-color:#e8abc8; }
+.word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section[data-comparison-card="rule2"] { grid-column:auto; background:#f1edff; border-color:#c9b9ec; }
+.word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section[data-comparison-card="rule3"] { grid-column:1 / -1; background:#e9f9f3; border-color:#a6d7c9; }
+:root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section[data-comparison-card="breaker"] { background:#392f20; border-color:#947747; }
+:root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section[data-comparison-card="rule1"] { background:#302337; border-color:#8a5a7c; }
+:root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section[data-comparison-card="rule2"] { background:#30273f; border-color:#8f7cad; }
+:root[data-theme="dark"] .word-lab-workspace [data-comparison-teaching="rules"][data-comparison-tables="true"] > section[data-comparison-card="rule3"] { background:#203c36; border-color:#709e92; }

@@ -3,6 +3,7 @@ import type { ShutterState } from "../../../components/adle/activities/shared/co
 import type { SnapRailProgress } from "../../../components/adle/activities/shared/snap-rail";
 import type { TransformTargetProps } from "../../../components/adle/activities/shared/split-handle";
 import type { ComparativeLessonV1 } from "./contracts";
+import { lessonIrregularCompareChallenge, irregularMeaningMatchTargets, type IrregularMeaningMatchProgress } from "./irregular-practice";
 import { semanticJson } from "./semantic-json";
 
 export interface ComparativeProgressV1 {
@@ -14,6 +15,7 @@ export interface ComparativeProgressV1 {
   sentenceProgress: Record<string, { rail: SnapRailProgress; placed: boolean }>;
   sortPreludeComplete: boolean;
   sortComplete: boolean;
+  meaningMatch?: IrregularMeaningMatchProgress;
   cleaverIndex: number;
   cleaverProgress: Record<string, NonNullable<TransformTargetProps["initialProgress"]>>;
   coverIndex: number;
@@ -26,7 +28,7 @@ export interface ComparativeProgressV1 {
   finished: boolean;
 }
 export function initialComparativeProgress(lesson: ComparativeLessonV1): ComparativeProgressV1 {
-  return { schemaVersion: 1, assignmentKey: lesson.assignmentKey, stageId: "teaching", teachingPageIndex: 0,
+  return { ...(lesson.irregularPracticeVersion===2?{meaningMatch:{connected:[],misses:{},complete:false}}:{}),schemaVersion: 1, assignmentKey: lesson.assignmentKey, stageId: "teaching", teachingPageIndex: 0,
     sentenceIndex: 0, sentenceProgress: {}, sortPreludeComplete: false, sortComplete: false, cleaverIndex: 0, cleaverProgress: {},
     coverIndex: 0, coverProgress: {}, coverAttempts: {}, dictationIndex: 0, dictationValues: {}, dictationChecked: {}, reflection: "", finished: false };
 }
@@ -45,9 +47,22 @@ export function comparativeProgressValid(value: unknown, lesson: ComparativeLess
     || [p.sortPreludeComplete, p.sortComplete, p.finished].some(x => typeof x !== "boolean")
     || typeof p.reflection !== "string" || p.reflection.length > 2000
     || [p.sentenceProgress, p.cleaverProgress, p.coverProgress, p.coverAttempts, p.dictationValues, p.dictationChecked].some(x => !object(x))) return false;
-  if (Object.entries(p.sentenceProgress).some(([id, s]) => !lesson.sentenceTasks.some(t => t.id === id)
-    || !s || !s.rail || !Array.isArray(s.rail.placedIds) || s.rail.placedIds.length !== 1
-    || !(lesson.families[0].rule === "irregular" ? [null, ...lesson.families.find(f => f.familyKey === lesson.sentenceTasks.find(t => t.id === id)!.familyKey)!.words.slice(1).map(w => w.canonicalWordId)] : [null, "er", "est"]).includes(s.rail.placedIds[0]) || typeof s.placed !== "boolean" || typeof s.rail.completed !== "boolean")) return false;
+  if(lesson.irregularPracticeVersion===2){
+    const m=p.meaningMatch,ids=irregularMeaningMatchTargets(lesson).map(t=>t.canonicalWordId);
+    if(!m || !Array.isArray(m.connected) || new Set(m.connected).size!==m.connected.length || m.connected.some(id=>!ids.includes(id))
+      || !object(m.misses) || Object.entries(m.misses).some(([id,n])=>!ids.includes(id) || !Number.isSafeInteger(n) || n<0 || n>10000)
+      || typeof m.complete!=="boolean" || (m.complete && m.connected.length!==ids.length))return false;
+    if(!m.complete && (p.cleaverIndex!==0 || Object.keys(p.cleaverProgress).length>0 || p.finished))return false;
+  }else if(p.meaningMatch!==undefined)return false;
+  if (Object.entries(p.sentenceProgress).some(([id, s]) => {
+    const index=lesson.sentenceTasks.findIndex(t=>t.id===id);if(index<0)return true;
+    const task=lesson.sentenceTasks[index],challenge=lesson.irregularPracticeVersion===2?lessonIrregularCompareChallenge(lesson,index):null;
+    const allowed:(string|null)[]=challenge?[null,...challenge.choices.map(c=>c.id)] : lesson.families[0].rule==="irregular"?
+      [null,...lesson.families.find(f=>f.familyKey===task.familyKey)!.words.slice(1).map(w=>w.canonicalWordId)]:[null,"er","est"];
+    return !s || !s.rail || !Array.isArray(s.rail.placedIds) || s.rail.placedIds.length!==1 || !allowed.includes(s.rail.placedIds[0])
+      || typeof s.placed!=="boolean" || typeof s.rail.completed!=="boolean"
+      || !!(challenge && (s.placed!==s.rail.completed || s.placed && s.rail.placedIds[0]!==challenge.correctWordId));
+  }))return false;
   if (Object.entries(p.cleaverProgress).some(([id, s]) => !lesson.cleaverTasks.some(t => t.target.canonicalWordId === id)
     || !s || typeof s.revealed !== "boolean" || typeof s.questionShown !== "boolean" || (s.questionShown && !s.revealed)
     || (s.splitMisses !== undefined && (!Number.isInteger(s.splitMisses) || s.splitMisses < 0 || s.splitMisses > 2))
@@ -72,6 +87,14 @@ export function comparativeProgressTransitionValid(previous: unknown, next: unkn
   if (previous == null) return true;
   if (!comparativeProgressValid(previous, lesson)) return false;
   if (previous.finished) return semanticJson(previous) === semanticJson(next);
+  if(lesson.irregularPracticeVersion===2){
+    const before=previous.meaningMatch!,after=next.meaningMatch!;
+    if(before.connected.some(id=>!after.connected.includes(id)) || before.complete && !after.complete
+      || Object.entries(before.misses).some(([id,n])=>(after.misses[id]??0)<n))return false;
+    if(Object.entries(previous.sentenceProgress).some(([id,s])=>s.placed && semanticJson(s)!==semanticJson(next.sentenceProgress[id])))return false;
+    if(lesson.cleaverTasks.some(t=>previous.cleaverProgress[t.target.canonicalWordId]?.selectedOptionId===t.question.correctOptionId
+      && semanticJson(previous.cleaverProgress[t.target.canonicalWordId])!==semanticJson(next.cleaverProgress[t.target.canonicalWordId])))return false;
+  }
   if (previous.sortComplete && !next.sortComplete) return false;
   if (Object.entries(previous.coverAttempts).some(([id, text]) => next.coverAttempts[id] !== text)) return false;
   if (lesson.dictationTasks.some(t => previous.dictationChecked[t.id]

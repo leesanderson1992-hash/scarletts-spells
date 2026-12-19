@@ -100,6 +100,8 @@ export interface ComparativeLessonV1 {
   schemaVersion: 1;
   /** Absent on lessons frozen before the four-question sequence was released. */
   taskSequenceVersion?: 2;
+  /** Opt-in for distractor Compare and canonical meaning matching; old snapshots retain their flow. */
+  irregularPracticeVersion?: 2;
   routeKey: typeof COMPARATIVE_ROUTE_KEY;
   microSkillKey: ComparativeMicroSkill;
   assignmentKey: string;

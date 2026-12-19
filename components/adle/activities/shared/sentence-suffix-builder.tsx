@@ -9,6 +9,7 @@ import { CanonicalWordFacts } from "./canonical-word-facts";
 import { AnimatedSpellingChange } from "./spelling-transformation-reveal";
 
 export interface SentenceSuffixBuilderProps {
+  challenge?: import("@/lib/adle/inflection/irregular-practice").IrregularCompareChallenge;
   sentence: SentenceGap;
   baseWord: string;
   baseFacts?: DegreeWord["facts"];

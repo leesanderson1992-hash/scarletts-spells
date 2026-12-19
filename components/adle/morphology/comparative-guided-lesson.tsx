@@ -8,6 +8,7 @@ import { validateComparativeLesson } from "@/lib/adle/inflection/lesson";
 import { comparativeProgressValid, initialComparativeProgress, type ComparativeProgressV1 } from "@/lib/adle/inflection/resume";
 import type { ComparativeLessonV1 } from "@/lib/adle/inflection/contracts";
 import { comparativeDisplayTeaching } from "@/lib/adle/inflection/presentation";
+import { lessonIrregularCompareChallenge, irregularMeaningMatchTargets, type IrregularMeaningMatchProgress } from "@/lib/adle/inflection/irregular-practice";
 import { comparativeReflectionModel } from "@/lib/adle/inflection/reflection";
 
 export interface ComparativeGuidedLessonProps {
@@ -63,7 +64,7 @@ export function ComparativeGuidedLesson(props: ComparativeGuidedLessonProps) {
       onStageChange={stageId => change({ stageId })}
       activities={[
         { id: "sentence-build", type: "word_build", label: "Compare", binding: binding("sentence-build", "WORD_ASSEMBLY", irregular ? "sentence_whole_word" : "sentence_suffix", navigation => ({
-          sentence, baseWord: sentenceFamily.words[0].word, baseFacts: sentenceFamily.words[0].facts, forms: sentenceFamily.words.slice(1), transformations: sentenceFamily.transformations, stepLabel: `Sentence ${progress.sentenceIndex + 1} of ${lesson.sentenceTasks.length}`,
+          sentence, ...(lesson.irregularPracticeVersion===2?{challenge:lessonIrregularCompareChallenge(lesson,progress.sentenceIndex)}:{}), baseWord: sentenceFamily.words[0].word, baseFacts: sentenceFamily.words[0].facts, forms: sentenceFamily.words.slice(1), transformations: sentenceFamily.transformations, stepLabel: `Sentence ${progress.sentenceIndex + 1} of ${lesson.sentenceTasks.length}`,
           muted, initialProgress: progress.sentenceProgress[sentence.id], onProgress: (value: ComparativeProgressV1["sentenceProgress"][string]) => change({ sentenceProgress: { ...current.current.sentenceProgress, [sentence.id]: value } }),
           onContinue: () => progress.sentenceIndex + 1 < lesson.sentenceTasks.length ? change({ sentenceIndex: progress.sentenceIndex + 1 }) : navigation.complete(),
         }), sentence.id) },
@@ -76,10 +77,15 @@ export function ComparativeGuidedLesson(props: ComparativeGuidedLessonProps) {
           <button type="button" autoFocus onClick={() => change({ sortPreludeComplete: true })} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Let&apos;s go</button>
         </section> },
         { id: "cleaver", type: irregular ? "meaning_match" : "cleaver", label: irregular ? "Match" : "Cleaver", binding: binding("cleaver", irregular ? "MEANING_MATCH" : "CLEAVER", irregular ? "comparison_relationship" : "transform_target", navigation => ({
+          ...(lesson.irregularPracticeVersion===2 && progress.cleaverIndex===0 ? {matching:{
+            targets:irregularMeaningMatchTargets(lesson),progress:progress.meaningMatch!,
+            onProgress:(value:Omit<IrregularMeaningMatchProgress,"complete">)=>change({meaningMatch:{...value,complete:false}}),
+            onComplete:(value:Omit<IrregularMeaningMatchProgress,"complete">)=>change({meaningMatch:{...value,complete:true},cleaverProgress:Object.fromEntries(lesson.cleaverTasks.map(t=>[t.target.canonicalWordId,current.current.cleaverProgress[t.target.canonicalWordId]??{revealed:true,questionShown:true,selectedOptionId:null}]))}),
+          }} : {}),
           transformation: cleaver.transformation, question: cleaver.question, stepLabel: `Word ${progress.cleaverIndex + 1} of ${lesson.cleaverTasks.length}`, muted,
           initialProgress: progress.cleaverProgress[cleaver.target.canonicalWordId], onProgress: (value: ComparativeProgressV1["cleaverProgress"][string]) => change({ cleaverProgress: { ...current.current.cleaverProgress, [cleaver.target.canonicalWordId]: value } }),
           onContinue: () => progress.cleaverIndex + 1 < lesson.cleaverTasks.length ? change({ cleaverIndex: progress.cleaverIndex + 1 }) : navigation.complete(),
-        }), cleaver.target.canonicalWordId) },
+        }), `${cleaver.target.canonicalWordId}:${lesson.irregularPracticeVersion===2?progress.meaningMatch?.complete:"legacy"}`) },
       ]}
       coverActivity={binding("cover", "COVER_CHECK", "whole_word", navigation => ({
         word: cover.word, splitPoints: [], initialState: coverSaved?.state === "cover" ? "write" : coverSaved?.state, initialAttempt: coverSaved?.attempt,

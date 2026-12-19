@@ -3,6 +3,7 @@ import type { DegreeFamilySelection } from "./selection";
 import { comparativeTeachingPages } from "./presentation";
 import { DEGREE_RULE_COPY } from "./content";
 import { semanticJson } from "./semantic-json";
+import { withIrregularPractice } from "./irregular-practice";
 import { validIrregularComparisonOverviewPages } from "./teaching-overview";
 
 export function compileComparativeLesson(selection: Extract<DegreeFamilySelection, { ok: true }>, assignmentKey: string, authority: ComparativeLessonV1["authority"] = "reviewed_content", taskSequenceVersion: 1 | 2 = 2): ComparativeLessonV1 {
@@ -65,7 +66,7 @@ export function validateComparativeLesson(value: unknown, allowFixture = false):
     const expectedWords = p.families.flatMap(f => f.words.map(w => ({ ...w, familyKey: f.familyKey, learningItemId: p.queuedTargets.find(t => t.canonicalWordId === w.canonicalWordId)?.learningItemId ?? null })));
     if (semanticJson(expectedWords) !== semanticJson(p.words)) return false;
     const overview = p.teaching?.comparisonOverviewVersion;
-    if (overview !== undefined && ((overview !== 2 && overview !== 3) || p.families.some(f => f.rule !== "irregular") || !validIrregularComparisonOverviewPages(p.teaching.pages,overview))) return false;
+    if (overview !== undefined && ((overview !== 2 && overview !== 3 && overview !== 4) || p.families.some(f => f.rule !== "irregular") || !validIrregularComparisonOverviewPages(p.teaching.pages,overview))) return false;
     if (!p.teaching || !Array.isArray(p.teaching.pages) || p.teaching.pages.length !== (overview !== undefined ? 3 : 2)
       || p.teaching.pages.some(page => !page || typeof page.title !== "string" || !page.title.trim()
         || !Array.isArray(page.paragraphs) || (!page.paragraphs.length && !(overview !== undefined && page.sections?.length)) || page.paragraphs.some((text: unknown) => typeof text !== "string" || !text.trim()))
@@ -74,8 +75,9 @@ export function validateComparativeLesson(value: unknown, allowFixture = false):
         || typeof card.label !== "string" || !card.label.includes(p.words[index].degree))
       || typeof p.reflectionPrompt !== "string" || !p.reflectionPrompt.trim()) return false;
     if (p.taskSequenceVersion !== undefined && p.taskSequenceVersion !== 2) return false;
+    if(p.irregularPracticeVersion!==undefined && (p.irregularPracticeVersion!==2 || overview!==4 || p.taskSequenceVersion!==2 || p.families.some(f=>f.rule!=="irregular" || f.words.some(w=>!w.facts))))return false;
     const expected = compileComparativeLesson({ ok: true, families: p.families, words: p.words, queuedTargets: p.queuedTargets, deferredLearningItemIds: p.deferredLearningItemIds, ...(oneFamilyPractice ? { practiceFamilyPolicy: p.practiceFamilyPolicy } : {}) }, p.assignmentKey, p.authority, p.taskSequenceVersion ?? 1);
     // Authored teaching is frozen; later copy edits must not rewrite saved assignments.
-    return semanticJson({ ...expected, teaching: p.teaching, reflectionPrompt: p.reflectionPrompt }) === semanticJson(p);
+    return semanticJson({ ...(p.irregularPracticeVersion===2?withIrregularPractice(expected):expected), teaching: p.teaching, reflectionPrompt: p.reflectionPrompt }) === semanticJson(p);
   } catch { return false; }
 }

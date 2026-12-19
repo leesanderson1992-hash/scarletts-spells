@@ -27,7 +27,18 @@ function irregularComparisonOverviewPagesV2(): readonly TeachingPageConfig[] {
 
 
 /** New authored layouts get a new version; existing issued v2 pages remain unchanged. */
-export function irregularComparisonOverviewPages(version: 2 | 3 = 3): readonly TeachingPageConfig[] {
+export function irregularComparisonOverviewPages(version: 2 | 3 | 4 = 3): readonly TeachingPageConfig[] {
+  if(version===4){
+    const pages=structuredClone(irregularComparisonOverviewPages(3));
+    pages[1].id="irregular-comparison-overview-v4";
+    pages[2].id="comparison-rules-overview-v4";
+    pages[2].sections=[{heading:"🌟 These are the rule breakers!",comparisonCard:"breaker",paragraphs:[
+      "Most comparison words follow a predictable pattern. But these familiar words like to do things their own way!"],
+      comparisonFamilies:[["good","better","best"],["bad","worse","worst"]],
+      afterParagraphs:["Simply adding -er or -est won’t work here. We learn their special forms as whole words.","Your mission: learn each trio together and become a rule-breaker expert!"]},
+      ...pages[2].sections!.map((s,i)=>({...s,comparisonCard:(["rule1","rule2","rule3"] as const)[i]}))];
+    return pages;
+  }
   const previous=irregularComparisonOverviewPagesV2();
   if(version===2)return previous;
   return [previous[0],
@@ -48,13 +59,13 @@ export function irregularComparisonOverviewPages(version: 2 | 3 = 3): readonly T
 }
 
 
-export function withIrregularComparisonOverview(lesson: ComparativeLessonV1, version: 2 | 3 = 3): ComparativeLessonV1 {
+export function withIrregularComparisonOverview(lesson: ComparativeLessonV1, version: 2 | 3 | 4 = 3): ComparativeLessonV1 {
   if (lesson.families.some(f => f.rule !== "irregular")) throw new Error("The irregular overview belongs to the irregular micro-skill.");
   return structuredClone({...lesson,teaching:{...lesson.teaching,comparisonOverviewVersion:version,pages:irregularComparisonOverviewPages(version)}});
 }
 
 /** Validate the frozen page shape; later authored copy must not rewrite issued lessons. */
-export function validIrregularComparisonOverviewPages(value: unknown, version: 2 | 3 = 3): value is readonly TeachingPageConfig[] {
+export function validIrregularComparisonOverviewPages(value: unknown, version: 2 | 3 | 4 = 3): value is readonly TeachingPageConfig[] {
   if (!Array.isArray(value) || value.length !== 3) return false;
   const ids=["comparison",`irregular-comparison-overview-v${version}`,`comparison-rules-overview-v${version}`];
   return value.every((page,i)=>page && page.type==="teaching" && page.id===ids[i] && typeof page.title==="string" && page.title.trim()

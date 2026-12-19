@@ -26,6 +26,7 @@ export interface TeachingPageSection {
   afterParagraphs?: readonly string[];
   comparisonFamilies?: readonly (readonly [string, string, string])[];
   comparisonNotes?: readonly string[];
+  comparisonCard?: "breaker" | "rule1" | "rule2" | "rule3";
 }
 
 export type WeakVowelSecretTipBlock =
@@ -103,7 +104,7 @@ export interface MeetWordConfig {
 }
 
 export interface TeachingPagesConfig {
-  comparisonOverviewVersion?: 2 | 3;
+  comparisonOverviewVersion?: 2 | 3 | 4;
   pageCountPolicy?: "four_reading_pages_v1";
   pages: readonly TeachingPageConfig[];
   homophone?: { presentation: "word_pages" | "pair_pages"; groups: HomophoneTeachingGroup[]; concept?: HomophoneConcept };
@@ -317,7 +318,7 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
       {page.baseWordFeature?.kind === "maths_table" ? <BaseWordMathsTable columns={page.baseWordFeature.columns} rows={page.baseWordFeature.rows} label={page.baseWordFeature.label} /> : null}
       {page.baseWordFeature?.kind === "long_word_tiles" ? <BaseWordLongWordTiles word={page.baseWordFeature.word} parts={page.baseWordFeature.parts} /> : null}
       {page.sections?.map((section, index) => (
-        <section key={section.heading ?? index} data-suffix-rule={page.suffixTeachingLayout === "rules" && section.heading?.startsWith("Rule ") ? index + 1 : undefined} className={page.comparisonVersionsTable ? "comparison-table-card grid content-start gap-3 rounded-3xl border-2 p-5" : section.tone === "gold" ? "teaching-gold-clue grid gap-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-200 p-5 text-amber-950 shadow-[0_8px_0_rgba(180,83,9,.42)]" : "grid gap-3 rounded-3xl border border-cyan-300/30 bg-slate-950/35 p-5"}>
+        <section key={section.heading ?? index} data-comparison-card={section.comparisonCard} data-suffix-rule={page.suffixTeachingLayout === "rules" && section.heading?.startsWith("Rule ") ? index + 1 : undefined} className={page.comparisonVersionsTable ? "comparison-table-card grid content-start gap-3 rounded-3xl border-2 p-5" : section.tone === "gold" ? "teaching-gold-clue grid gap-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-200 p-5 text-amber-950 shadow-[0_8px_0_rgba(180,83,9,.42)]" : "grid gap-3 rounded-3xl border border-cyan-300/30 bg-slate-950/35 p-5"}>
           {section.heading ? page.sectionSounds?.[section.heading]
             ? <div className="teaching-heading-with-sound"><h2 className="text-xl font-black">{section.heading}</h2><TeachingSoundButton sound={page.sectionSounds[section.heading]} /></div>
             : <h2 className={section.tone === "gold" ? "text-xl font-black text-amber-950" : "text-xl font-black text-white"}>{section.heading}</h2> : null}

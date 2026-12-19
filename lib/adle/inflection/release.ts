@@ -13,7 +13,7 @@ export interface ComparativeReleasePackageV1 {
   packageSha256: string;
 }
 /** Pure packaging only. A reviewer must resolve identities and approve every family. */
-export function buildComparativeReleasePackage(families: readonly AdjectiveFamilyV1[], releaseKey: string, approvalRefs: readonly string[], overviewVersion?: 2 | 3): ComparativeReleasePackageV1 {
+export function buildComparativeReleasePackage(families: readonly AdjectiveFamilyV1[], releaseKey: string, approvalRefs: readonly string[], overviewVersion?: 2 | 3 | 4): ComparativeReleasePackageV1 {
   if (!releaseKey.trim() || !approvalRefs.length || approvalRefs.some(ref => !ref.trim())) throw new Error("comparative_release_approval_missing");
   const skills = COMPARATIVE_MICRO_SKILLS.filter(skill => families.some(f => f.microSkillKey === skill));
   if (!((skills.length === 1 && skills[0] === "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS") || (skills.length === 4 && !skills.some(s => s.includes("IRREGULAR_INFLECTIONS"))) || skills.length === 5)) throw new Error("comparative_release_skill_set_invalid");
@@ -27,7 +27,7 @@ export function buildComparativeReleasePackage(families: readonly AdjectiveFamil
     const teaching = comparativeTeachingPages(sample);
     const projections = [
       { authorityType: "adjective_degree_families" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, families: members, ...(overviewVersion !== undefined ? {canonicalFactsRequired:true} : {}) } },
-      { authorityType: "teaching_content" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, sharedPage: teaching.pages[0], rulePage: teaching.pages[1], reflectionPrompt: DEGREE_RULE_COPY[members[0].rule].reflection, ...(overviewVersion !== undefined && skill === "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS" ? {overviewVersion,overviewPages:irregularComparisonOverviewPages(overviewVersion)} : {}) } },
+      { authorityType: "teaching_content" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, sharedPage: teaching.pages[0], rulePage: teaching.pages[1], reflectionPrompt: DEGREE_RULE_COPY[members[0].rule].reflection, ...(overviewVersion !== undefined && skill === "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS" ? {overviewVersion,...(overviewVersion===4?{irregularPracticeVersion:2}:{}),overviewPages:irregularComparisonOverviewPages(overviewVersion)} : {}) } },
       { authorityType: "teaching_dictionary_closure" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, capability: "paired_degree_word_audio", words: members.flatMap(f => f.words), ...(members.some(f => f.rule === "irregular") ? { supportingWords:members.flatMap(f => f.supportingWords ?? []) } : {}), pairedSentences: members.map(f => f.content.pairedSentence) } },
     ];
     for (const projection of projections) authorities.push({ ...projection, schemaVersion: 1, authorityKey: `${releaseKey}:${skill}:${projection.authorityType}`, semanticFingerprint: fingerprintSnapshotValue(projection.semanticProjection) });
@@ -45,7 +45,7 @@ export function comparativeReleasePackageValid(value: unknown): value is Compara
     const p = value as ComparativeReleasePackageV1;
     if (!p || p.schemaVersion !== 1 || p.activation !== "inactive" || !Array.isArray(p.authorities)) return false;
     const families = p.authorities.filter(a => a.authorityType === "adjective_degree_families").flatMap(a => a.semanticProjection.families as AdjectiveFamilyV1[]);
-    const overviewVersion = p.authorities.find(a=>a.authorityType==="teaching_content" && a.semanticProjection.microSkillKey==="D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS")?.semanticProjection.overviewVersion as 2 | 3 | undefined;
+    const overviewVersion = p.authorities.find(a=>a.authorityType==="teaching_content" && a.semanticProjection.microSkillKey==="D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS")?.semanticProjection.overviewVersion as 2 | 3 | 4 | undefined;
     return fingerprintSnapshotValue(buildComparativeReleasePackage(families, p.manifest.releaseKey, p.manifest.approvalRefs, overviewVersion)) === fingerprintSnapshotValue(p);
   } catch { return false; }
 }
