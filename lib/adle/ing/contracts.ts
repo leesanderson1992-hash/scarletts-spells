@@ -51,6 +51,7 @@ export interface IngLessonWordV1 extends IngDictionaryWordV1 {
 export interface IngLessonV1 {
   schemaVersion: 1;
   canonicalFactsVersion?: 1;
+  regularTeaching?: import("./regular-teaching").RegularIngTeachingV2;
   routeKey: typeof ING_ROUTE_KEY;
   assignmentKey: string;
   authority: "reviewed_content" | "dev_fixture";

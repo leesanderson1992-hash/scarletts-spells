@@ -42,6 +42,7 @@ export interface WeakVowelSecretTip {
 }
 
 export interface TeachingPageConfig {
+  ingTeaching?: boolean;
   comparisonTeachingLayout?: "overview" | "rules";
   comparisonVersionsTable?: boolean;
   morphologyLayout?: "intro" | "row" | "table" | "rules";
@@ -74,7 +75,7 @@ export interface TeachingPageConfig {
   model?: { first: string; second: string; result: string };
   examples?: readonly TeachingPageExample[];
   baseWordFeature?:
-    | { kind: "maths_table"; columns: readonly string[]; rows: readonly (readonly string[])[]; label?: string }
+    | { kind: "maths_table"; columns: readonly string[]; rows: readonly (readonly string[])[]; label?: string; emphasis?: readonly string[] }
     | { kind: "long_word_tiles"; word: string; parts: readonly { text: string; role: string }[] };
   sections?: readonly TeachingPageSection[];
   homophoneStandardIntro?: boolean;
@@ -223,7 +224,7 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
   if (page.homophoneConcept) return <HomophoneConceptPage concept={page.homophoneConcept} pageNumber={props.pageNumber} pageCount={props.pageCount} />;
   const feature = page.weakVowelFeature;
   return (
-    <article className={`grid gap-5 text-left ${feature ? "weak-vowel-teaching-page" : ""} ${page.id === "base-word-intro-v1" ? "base-word-intro-page" : ""}`} data-comparison-teaching={page.comparisonTeachingLayout} data-comparison-tables={page.comparisonVersionsTable || undefined} data-teaching-page-type="reading" data-suffix-teaching={page.suffixTeachingLayout} data-suffix-wise={page.suffixWise || undefined} data-suffix-centered={page.centered || undefined} data-suffix-compact={page.suffixCompact} data-suffix-fit-above-fold={page.suffixFitAboveFold || undefined} data-suffix-intro-paragraphs={page.suffixFitAboveFold ? page.paragraphs.length : undefined} data-suffix-dense-intro={page.suffixDenseIntro || undefined} data-suffix-stacked-rules={page.suffixRulesStacked || undefined} data-suffix-coloured-rules={page.suffixColouredRules || undefined} aria-labelledby={`teaching-page-${page.id}`}>
+    <article className={`grid gap-5 text-left ${feature ? "weak-vowel-teaching-page" : ""} ${page.id === "base-word-intro-v1" ? "base-word-intro-page" : ""}`} data-ing-teaching={page.ingTeaching || undefined} data-comparison-teaching={page.comparisonTeachingLayout} data-comparison-tables={page.comparisonVersionsTable || undefined} data-teaching-page-type="reading" data-suffix-teaching={page.suffixTeachingLayout} data-suffix-wise={page.suffixWise || undefined} data-suffix-centered={page.centered || undefined} data-suffix-compact={page.suffixCompact} data-suffix-fit-above-fold={page.suffixFitAboveFold || undefined} data-suffix-intro-paragraphs={page.suffixFitAboveFold ? page.paragraphs.length : undefined} data-suffix-dense-intro={page.suffixDenseIntro || undefined} data-suffix-stacked-rules={page.suffixRulesStacked || undefined} data-suffix-coloured-rules={page.suffixColouredRules || undefined} aria-labelledby={`teaching-page-${page.id}`}>
       <header className="text-center">
         <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">
           {page.eyebrow ?? "Learn"} · Page {props.pageNumber} of {props.pageCount}
@@ -318,7 +319,7 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
         {page.suffixCompact === "discovery" ? <h2 className="text-center font-bold">Watch the word and meaning change</h2> : null}
         <SuffixExampleCards examples={page.examples} emphasis={page.suffixExplanationEmphasis} />
       </div> : <ExampleGrid examples={page.examples} /> : null}
-      {page.baseWordFeature?.kind === "maths_table" ? <BaseWordMathsTable columns={page.baseWordFeature.columns} rows={page.baseWordFeature.rows} label={page.baseWordFeature.label} /> : null}
+      {page.baseWordFeature?.kind === "maths_table" ? <BaseWordMathsTable columns={page.baseWordFeature.columns} rows={page.baseWordFeature.rows} label={page.baseWordFeature.label} emphasis={page.baseWordFeature.emphasis} /> : null}
       {page.baseWordFeature?.kind === "long_word_tiles" ? <BaseWordLongWordTiles word={page.baseWordFeature.word} parts={page.baseWordFeature.parts} /> : null}
       {page.sections?.map((section, index) => (
         <section key={section.heading ?? index} data-comparison-card={section.comparisonCard} data-suffix-rule={page.suffixTeachingLayout === "rules" && section.heading?.startsWith("Rule ") ? index + 1 : undefined} className={page.comparisonVersionsTable ? "comparison-table-card grid content-start gap-3 rounded-3xl border-2 p-5" : section.tone === "gold" ? "teaching-gold-clue grid gap-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-200 p-5 text-amber-950 shadow-[0_8px_0_rgba(180,83,9,.42)]" : "grid gap-3 rounded-3xl border border-cyan-300/30 bg-slate-950/35 p-5"}>
@@ -387,11 +388,11 @@ function SuffixChoiceCards({ cards }: { cards: readonly SuffixChoiceCard[] }) {
   </div>;
 }
 
-function BaseWordMathsTable(props: { columns: readonly string[]; rows: readonly (readonly string[])[]; label?: string }) {
+function BaseWordMathsTable(props: { columns: readonly string[]; rows: readonly (readonly string[])[]; label?: string; emphasis?: readonly string[] }) {
   return <div className="base-word-maths-panel overflow-x-auto rounded-3xl border border-cyan-200/50 bg-cyan-950/40 p-2 sm:p-4">
     <table className="w-full table-fixed border-separate border-spacing-1 text-left text-slate-950 sm:border-spacing-2" aria-label={props.label ?? "Base-word spelling maths"}>
       <thead><tr>{props.columns.map((heading) => <th key={heading} scope="col" className="break-words rounded-xl bg-cyan-200 p-1 text-xs font-black sm:p-3 sm:text-sm">{heading}</th>)}</tr></thead>
-      <tbody>{props.rows.map((row) => <tr key={row[0]}>{row.map((word, index) => <td key={word} className={`break-words rounded-xl p-1 text-xs font-black sm:p-3 sm:text-lg ${index === 0 ? "bg-amber-100 text-amber-950" : "bg-white text-slate-950"}`}>{word}</td>)}</tr>)}</tbody>
+      <tbody>{props.rows.map((row) => <tr key={row[0]}>{row.map((word, index) => <td key={word} className={`break-words rounded-xl p-1 text-xs font-black sm:p-3 sm:text-lg ${index === 0 ? "bg-amber-100 text-amber-950" : "bg-white text-slate-950"}`}><ExplanationCopy text={word} emphasis={props.emphasis}/></td>)}</tr>)}</tbody>
     </table>
   </div>;
 }
@@ -506,11 +507,11 @@ export function MeetWords(props: { config: TeachingPagesConfig["meetWords"]; pag
   const card = (word: MeetWordConfig) => <li key={word.id} className={`meet-word-card rounded-2xl border border-white/25 bg-white p-4 text-slate-950 ${props.config.centered ? "text-center" : "text-left"} ${singleWord ? "mx-auto flex w-full max-w-2xl items-center gap-4 sm:gap-7 sm:p-6" : ""}`}>
     {word.imageSrc ? <Image src={word.imageSrc} alt={word.imageAlt ?? ""} width={320} height={220} className={singleWord ? "h-28 w-28 shrink-0 rounded-xl object-contain sm:h-40 sm:w-44" : "mx-auto mb-2 h-36 w-full rounded-xl object-contain"} /> : null}
     <div className={singleWord ? "min-w-0 flex-1" : ""}>
-      {word.label ? <p className="text-xs font-black uppercase tracking-[.14em] text-cyan-700">{word.label}</p> : null}
+      {word.label ? <div className="flex items-center gap-2" data-word-audio-placement={word.audioSelection ? "base-label" : undefined}><p className="text-xs font-black uppercase tracking-[.14em] text-cyan-700">{word.label}</p>{word.audioSelection ? <HearWordButton word={word.word} selection={word.audioSelection} muted={props.muted} iconOnly /> : null}</div> : null}
       {word.wordPartMeanings?.length ? <div className="mt-2 flex flex-wrap items-start gap-2" aria-label={`Parts of ${word.word}`}>{word.wordParts?.map((part, index) => <span key={`${part}-${index}`} className="contents">{index > 0 ? <span aria-hidden="true" className="text-xl font-black">+</span> : null}<span className="grid gap-1 text-center"><strong className="text-2xl text-cyan-800">{part}</strong><small className="max-w-28 text-xs font-semibold text-slate-600">{word.wordPartMeanings?.[index]}</small></span></span>)}</div> : null}
       <p className="mt-1 text-2xl font-black sm:text-3xl">{word.wordParts?.length && !word.wordPartMeanings?.length ? <><span className="text-cyan-800">{word.wordParts.join(" + ")}</span><span aria-hidden="true" className="mx-2 text-slate-400">→</span></> : null}{word.highlightStart !== undefined && word.highlightLength !== undefined ? <>{word.word.slice(0, word.highlightStart)}<span className="rounded bg-amber-200 px-0.5 text-amber-950">{word.word.slice(word.highlightStart, word.highlightStart + word.highlightLength)}</span>{word.word.slice(word.highlightStart + word.highlightLength)}</> : word.word}</p>
       {word.detail ? <p className="mt-1 text-sm font-semibold text-slate-600 sm:text-base">{word.detail}</p> : null}
-      {word.audioSelection ? <HearWordButton word={word.word} selection={word.audioSelection} muted={props.muted} /> : null}
+      {word.audioSelection && !word.label ? <HearWordButton word={word.word} selection={word.audioSelection} muted={props.muted} /> : null}
       {word.provenance ? <p className="mt-2 text-xs font-bold text-amber-700">{word.provenance}</p> : null}
     </div>
   </li>;

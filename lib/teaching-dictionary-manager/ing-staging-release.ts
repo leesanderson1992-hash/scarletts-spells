@@ -1,4 +1,6 @@
 import "server-only";
+import { loadRegularIngTeachingExamples } from "./ing-teaching-examples";
+import { regularIngTeachingPages, type RegularIngTeachingV2 } from "@/lib/adle/ing/regular-teaching";
 
 import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
 import { type IngDictionaryWordV1 } from "@/lib/adle/ing/contracts";
@@ -119,13 +121,20 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
   const words = [...released.filter(word => word.microSkillKey !== skill
     || (!byId.has(word.canonicalWordId) && !removed.has(word.canonicalWordId))), ...approved]
     .sort((a, b) => a.canonicalWordId.localeCompare(b.canonicalWordId));
+  const proposedTeaching = skill === "D4_INF_ING_ENDINGS_REGULAR" && detail === "full"
+    ? await loadRegularIngTeachingExamples(db, approved) : {regularTeaching: undefined, teachingBlockers: [] as string[]};
+  const activeTeaching = projections.get(`${skill}:teaching_content`);
+  const regularTeaching = proposedTeaching.regularTeaching ?? activeTeaching?.regularTeaching as RegularIngTeachingV2 | undefined;
+  const teachingChanged = Boolean(proposedTeaching.regularTeaching && (
+    semanticJson(proposedTeaching.regularTeaching) !== semanticJson(activeTeaching?.regularTeaching)
+    || semanticJson(regularIngTeachingPages(proposedTeaching.regularTeaching)) !== semanticJson([activeTeaching?.sharedPage, activeTeaching?.rulePage, activeTeaching?.additionalRulePage])));
   const meaningChoices = statuses.words.filter(row => row.multipleSenseChoices?.length).map(row => ({
     wordId: row.wordId, word: row.displayWord, options: row.multipleSenseChoices!,
     selectedSenseId: row.selectedSenseId, selectedMeaningReady: Boolean(row.approvedIngWord),
     activeMeaning: releasedById.get(row.wordId)?.meaning ?? null,
   }));
   return { revision, childIds, environment, projections, current, changes, retired, words, meaningChoices, reviewWords: statuses.words.filter(row => (!row.approvedIngWord || !currentIds.has(row.wordId)) && (row.reviewRequested || releasedById.has(row.wordId) || !otherPoolIds.has(row.wordId))),
-    skill, fingerprint: fingerprintSnapshotValue({ heads, words }) };
+    skill, regularTeaching, teachingChanged, teachingBlockers: proposedTeaching.teachingBlockers, fingerprint: fingerprintSnapshotValue({ heads, words, ...(regularTeaching ? {regularTeaching} : {}) }) };
 }
 
 /** Reuse the live pool and the lesson's selected approved sense for one word. */
@@ -146,6 +155,7 @@ export async function loadSingleStagingIngUpdate(db: StagingDb, skill: StagingIn
     .sort((a, b) => a.canonicalWordId.localeCompare(b.canonicalWordId));
   return { activeSenseId: member?.senseId, update: {
     ...live, skill, current, words, changes: [approved], retired: [], meaningChoices: [],
+    regularTeaching: live.projections.get(`${skill}:teaching_content`)?.regularTeaching as RegularIngTeachingV2 | undefined, teachingChanged: false, teachingBlockers: [],
     reviewWords: [], fingerprint: fingerprintSnapshotValue({ heads: live.heads, words }),
   } };
 }
@@ -182,7 +192,7 @@ async function prepareStagingIngUpdate(db: StagingDb, actorId: string, update: S
   if (!canUpdateIngLesson()) throw new Error("This lesson update is unavailable.");
   const { skill } = update;
   const pkg = buildIngReleasePackage(update.words, stagingIngReleaseKey(skill, update.fingerprint),
-    [...new Set(update.words.map(word => word.approvalRef).filter((ref): ref is string => Boolean(ref)))]);
+    [...new Set(update.words.map(word => word.approvalRef).filter((ref): ref is string => Boolean(ref)))], update.regularTeaching);
   const changedIds = new Set([...update.changes, ...update.retired].map(word => word.canonicalWordId));
   for (const authority of pkg.authorities) {
     const lessonSkill = authority.semanticProjection.microSkillKey;

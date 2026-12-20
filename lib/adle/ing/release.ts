@@ -1,3 +1,4 @@
+import type { RegularIngTeachingV2 } from "./regular-teaching";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import { validateAdleCurriculumReleaseManifestV2, type AdleCurriculumReleaseManifestV2 } from "../curriculum-release-authority";
 import { ING_MICRO_SKILLS, ING_ROUTE_KEY, ingWordBlockers, type IngDictionaryWordV1 } from "./contracts";
@@ -12,7 +13,7 @@ export interface IngReleasePackageV1 {
 }
 
 /** Package reviewed facts only. This function cannot publish or activate them. */
-export function buildIngReleasePackage(words: readonly IngDictionaryWordV1[], releaseKey: string, approvalRefs: readonly string[]): IngReleasePackageV1 {
+export function buildIngReleasePackage(words: readonly IngDictionaryWordV1[], releaseKey: string, approvalRefs: readonly string[], regularTeaching?: RegularIngTeachingV2): IngReleasePackageV1 {
   if (!releaseKey.trim() || !approvalRefs.length || approvalRefs.some(ref => !ref.trim())) throw new Error("ing_release_approval_missing");
   if (words.some(word => ingWordBlockers(word).length) || new Set(words.map(word => word.canonicalWordId)).size !== words.length || new Set(words.map(word => word.word)).size !== words.length) throw new Error("ing_release_words_not_reviewed_or_distinct");
   const authorities: IngReleasePackageV1["authorities"] = [];
@@ -20,10 +21,10 @@ export function buildIngReleasePackage(words: readonly IngDictionaryWordV1[], re
     const members = words.filter(word => word.microSkillKey === skill).sort((a, b) => a.word.localeCompare(b.word, "en-GB") || a.canonicalWordId.localeCompare(b.canonicalWordId));
     if (members.length < 6) throw new Error(`ing_release_six_reviewed_words_required:${skill}`);
     const sample = compileIngLesson({ ok: true, words: members.slice(0, 6).map((word, index) => ({ ...word, learningItemId: index === 0 ? "release:sample" : null })),
-      queuedTargets: [{ canonicalWordId: members[0].canonicalWordId, learningItemId: "release:sample" }], deferredLearningItemIds: [] }, `release:${skill}`);
+      queuedTargets: [{ canonicalWordId: members[0].canonicalWordId, learningItemId: "release:sample" }], deferredLearningItemIds: [] }, `release:${skill}`, "reviewed_content", skill === "D4_INF_ING_ENDINGS_REGULAR" ? regularTeaching : undefined);
     const projections = [
       { authorityType: "ing_word_members" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, words: members } },
-      { authorityType: "teaching_content" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, sharedPage: sample.teaching.pages[0], rulePage: sample.teaching.pages[1], reflectionPrompt: sample.reflectionPrompt } },
+      { authorityType: "teaching_content" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, sharedPage: sample.teaching.pages[0], rulePage: sample.teaching.pages[1], ...(sample.regularTeaching ? {regularTeaching: sample.regularTeaching, additionalRulePage: sample.teaching.pages[2]} : {}), reflectionPrompt: sample.reflectionPrompt } },
       { authorityType: "teaching_dictionary_closure" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, capability: "single_ing_word_audio", words: members.map(word => ({ canonicalWordId: word.canonicalWordId, word: word.word, sentence: word.dictationSentence, audioText: word.audioText })) } },
     ];
     for (const projection of projections) authorities.push({ ...projection, schemaVersion: 1, authorityKey: `${releaseKey}:${skill}:${projection.authorityType}`, semanticFingerprint: fingerprintSnapshotValue(projection.semanticProjection) });

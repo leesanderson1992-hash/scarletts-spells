@@ -1144,3 +1144,17 @@
 
 @media(min-width:1024px) { .comparison-rule-quiz-options { grid-template-columns:repeat(3,minmax(0,1fr)); } .word-lab-workspace .comparison-rule-quiz-option { grid-template-columns:minmax(0,1fr) 24px; grid-template-rows:26px 1fr; align-items:start; min-height:96px; padding:10px; } .comparison-rule-quiz-letter { grid-column:1; } .comparison-rule-quiz-option > span:nth-child(2) { grid-column:1 / -1; grid-row:2; } .comparison-rule-quiz-result { grid-column:2; grid-row:1; } }
 :root[data-theme="dark"] .word-lab-workspace .comparison-rule-quiz-option:not([data-answer-state="correct"]):not([data-answer-state="retry"]) { background:var(--adie-surface); border-color:var(--adie-line); }
+
+/* Regular -ing reading pages: retain the shared layout with compact pastel tables. */
+.word-lab-scene [data-ing-teaching] .base-word-maths-panel td { font-weight: 500; }
+.word-lab-scene [data-ing-teaching] .base-word-maths-panel td:first-child,
+.word-lab-scene [data-ing-teaching] .base-word-maths-panel strong { font-weight: 900; }
+.word-lab-scene [data-ing-teaching] > .teaching-gold-clue:nth-of-type(2) {
+  background: #f0eafa; border-color: #c9b6e9; box-shadow: none; color: #332449;
+}
+.word-lab-scene [data-ing-teaching] > .teaching-gold-clue:nth-of-type(3) {
+  background: #e7f6ee; border-color: #acd7c0; box-shadow: none; color: #183e2c;
+}
+@media (min-width: 1024px) {
+  .word-lab-scene [data-ing-teaching] > .teaching-gold-clue:nth-of-type(3) { grid-column: 1 / -1; }
+}

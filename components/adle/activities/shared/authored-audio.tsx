@@ -61,17 +61,20 @@ export function HearWordButton(props: {
   recordingKind?: "word" | "sentence";
   deviceOnly?: boolean;
   selection?: { senseId: string; ipa: string };
+  iconOnly?: boolean;
 }) {
   const { play, lookingUp } = usePreferredBritishAudio(props.word, props.kind ?? "word", props.deviceOnly, props.recordingKind, props.selection);
   return (
     <button
       type="button"
       onClick={() => { if (!props.muted) void play(); }}
+      aria-label={props.iconOnly ? props.label ?? `Hear ${props.word}` : undefined}
+      title={props.iconOnly ? props.label ?? `Hear ${props.word}` : undefined}
       aria-disabled={props.muted || lookingUp}
       disabled={lookingUp}
-      className="hear-word-button inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border)] bg-white px-4 text-sm font-semibold text-[color:var(--ink)] transition hover:border-[color:var(--scarlett)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(194,24,91,0.22)]"
+      className={`hear-word-button inline-flex items-center justify-center rounded-full border border-[var(--border)] bg-white text-sm font-semibold text-[color:var(--ink)] transition hover:border-[color:var(--scarlett)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(194,24,91,0.22)] ${props.iconOnly ? "h-8 w-8 shrink-0" : "min-h-11 gap-2 px-4"}`}
     >
-      <span aria-hidden="true">🔊</span> {props.label ?? "Hear the word"}
+      <span aria-hidden="true">🔊</span>{props.iconOnly ? null : props.label ?? "Hear the word"}
     </button>
   );
 }

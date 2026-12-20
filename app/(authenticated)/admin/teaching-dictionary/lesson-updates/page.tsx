@@ -164,7 +164,7 @@ export default async function LessonUpdates({ searchParams }: {
   const [children, prepared] = await Promise.all([
     update && view === "preview" && update.childIds.length ? db.from("children").select("id,first_name").in("id", update.childIds)
       .eq("parent_user_id", actor.id).eq("is_archived", false).order("first_name") : null,
-    update && view === "preview" && (update.changes.length || update.retired.length)
+    update && view === "preview" && (update.changes.length || update.retired.length || update.teachingChanged)
       ? findPreparedStagingIngRelease(db, update.skill, update.fingerprint) : null,
   ]);
   const learners = children?.data ?? [];
@@ -494,7 +494,9 @@ export default async function LessonUpdates({ searchParams }: {
           <li key={word.canonicalWordId}><Link prefetch={false} className="underline" href={`/admin/teaching-dictionary/${word.canonicalWordId}`}>{word.word}</Link> · {update.current.some(current => current.canonicalWordId === word.canonicalWordId) ? "Update" : "Add"} · {word.meaning}</li>)}</ul>}
         {update.retired.length > 0 && <p>Remove words whose approval is no longer current. {update.retired.map(word => word.word).join(", ")}.</p>}
         {prepared && <p role="status">The update has been validated and is waiting for activation.</p>}
-        {update.changes.length || update.retired.length ? <PublicationForm skill={selected} action={publishIngLesson}>
+        {update.teachingChanged && <p role="status">The approved teaching pages have an update. The activity word roster is unchanged.</p>}
+        {update.teachingBlockers.length > 0 && <ul className="list-disc pl-5">{update.teachingBlockers.map(reason => <li key={reason}>{reason}</li>)}</ul>}
+        {update.changes.length || update.retired.length || update.teachingChanged ? <PublicationForm skill={selected} action={publishIngLesson}>
           <input type="hidden" name="skill" value={selected} />
           <input type="hidden" name="fingerprint" value={update.fingerprint} />
           <ActionSubmitButton className={`${button} disabled:opacity-70`} pendingLabel={`Publishing ${lessonName} update…`}>

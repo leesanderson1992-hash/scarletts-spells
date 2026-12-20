@@ -46,7 +46,7 @@ export async function publishIngLesson(form: FormData) {
     if (typeof fingerprint !== "string" || !/^[0-9a-f]{64}$/.test(fingerprint))
       throw new Error("Open the latest lesson preview before publishing.");
     if (fingerprint === update.fingerprint) {
-      if (!update.changes.length && !update.retired.length)
+      if (!update.changes.length && !update.retired.length && !update.teachingChanged)
         throw new Error("The lesson pool is already current.");
       await publishStagingIngUpdate(db, actor.id, update);
     } else {

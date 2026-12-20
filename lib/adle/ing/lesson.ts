@@ -1,3 +1,4 @@
+import { regularIngTeachingPages, type RegularIngTeachingV2 } from "./regular-teaching";
 import { selectableLearningItems, type LearningItemFact } from "../learning-items";
 import { COMPARATIVE_REFLECTION_PROMPT } from "../inflection/content";
 import { semanticJson } from "../inflection/semantic-json";
@@ -28,7 +29,7 @@ export function selectIngWords(childId: string, microSkillKey: IngMicroSkill, po
   return { ok: true, words, queuedTargets: selectedQueue.map(item => ({ canonicalWordId: item.canonicalWordId, learningItemId: item.learningItemId })), deferredLearningItemIds: queue.slice(6).map(item => item.learningItemId) };
 }
 
-export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: true }>, assignmentKey: string, authority: IngLessonV1["authority"] = "reviewed_content"): IngLessonV1 {
+export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: true }>, assignmentKey: string, authority: IngLessonV1["authority"] = "reviewed_content", regularTeaching?: RegularIngTeachingV2): IngLessonV1 {
   if (!assignmentKey || selection.words.length !== 6 || !selection.queuedTargets.length) throw new Error("ing_lesson_selection_invalid");
   const microSkillKey = selection.words[0].microSkillKey;
   const rule = ING_RULE_FOR_SKILL[microSkillKey];
@@ -49,7 +50,8 @@ export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: tr
   };
   if(canonical){teaching.pages=[{...teaching.pages[0],paragraphs:["Verbs can describe actions or states. Adding -ing makes the -ing form of a verb.","Helper words such as am, is, are, was and were can show that an action is continuing. An -ing form does not tell us the time on its own."],callout:selection.words.slice(0,3).map(w=>w.facts!.dictationSentence).join(" "),sections:[]},
     {...teaching.pages[1],examples:selection.words.slice(0,3).map(w=>({text:`${w.base} → ${w.word}`,explanation:w.facts!.meaning}))}];}
-  return JSON.parse(JSON.stringify({ schemaVersion: 1, ...(canonical?{canonicalFactsVersion:1}:{}),routeKey: ING_ROUTE_KEY, assignmentKey, authority, microSkillKey, rule, words: selection.words, queuedTargets: selection.queuedTargets, deferredLearningItemIds: selection.deferredLearningItemIds, teaching, reflectionPrompt: COMPARATIVE_REFLECTION_PROMPT })) as IngLessonV1;
+  if (regularTeaching) { if (!canonical || rule !== "regular") throw Error("regular_ing_teaching_requires_canonical_regular_words"); teaching.pages = regularIngTeachingPages(regularTeaching); }
+  return JSON.parse(JSON.stringify({ schemaVersion: 1, ...(regularTeaching ? {regularTeaching} : {}), ...(canonical?{canonicalFactsVersion:1}:{}),routeKey: ING_ROUTE_KEY, assignmentKey, authority, microSkillKey, rule, words: selection.words, queuedTargets: selection.queuedTargets, deferredLearningItemIds: selection.deferredLearningItemIds, teaching, reflectionPrompt: COMPARATIVE_REFLECTION_PROMPT })) as IngLessonV1;
 }
 
 export function validateIngLesson(value: unknown, fixture = false): value is IngLessonV1 {
@@ -64,10 +66,10 @@ export function validateIngLesson(value: unknown, fixture = false): value is Ing
       || new Set(lesson.queuedTargets.map(t => t.canonicalWordId)).size !== lesson.queuedTargets.length
       || lesson.queuedTargets.some(t => !t.learningItemId || !lesson.words.some(w => w.canonicalWordId === t.canonicalWordId && w.learningItemId === t.learningItemId))
       || lesson.words.some(w => (w.learningItemId !== null) !== lesson.queuedTargets.some(t => t.canonicalWordId === w.canonicalWordId && t.learningItemId === w.learningItemId))
-      || !Array.isArray(lesson.deferredLearningItemIds) || !lesson.teaching || lesson.teaching.pages.length !== 2 || lesson.teaching.pages[0]?.id !== "why-ing" || lesson.teaching.pages[1]?.id !== "ing-rule" || lesson.teaching.meetWords.words.length !== 6
+      || !Array.isArray(lesson.deferredLearningItemIds) || !lesson.teaching || lesson.teaching.pages.length !== (lesson.regularTeaching ? 3 : 2) || lesson.teaching.pages[0]?.id !== "why-ing" || lesson.teaching.pages[1]?.id !== "ing-rule" || lesson.teaching.meetWords.words.length !== 6
       || !lesson.reflectionPrompt?.trim()) return false;
     const selected = { ok: true as const, words: lesson.words, queuedTargets: lesson.queuedTargets, deferredLearningItemIds: lesson.deferredLearningItemIds };
-    const expected = compileIngLesson(selected, lesson.assignmentKey, lesson.authority);
+    const expected = compileIngLesson(selected, lesson.assignmentKey, lesson.authority, lesson.regularTeaching);
     return semanticJson(lesson.teaching.meetWords) === semanticJson(expected.teaching.meetWords)
       && lesson.teaching.pages.every(page => !!page.title?.trim())
       && semanticJson({ ...expected, teaching: lesson.teaching, reflectionPrompt: lesson.reflectionPrompt }) === semanticJson(lesson);

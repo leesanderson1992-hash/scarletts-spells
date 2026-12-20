@@ -40,7 +40,7 @@ export function ingProgressValid(value: unknown, lesson: IngLessonV1): value is 
   const record = (input: unknown) => !!input && typeof input === "object" && !Array.isArray(input);
   if (p.schemaVersion !== 1 || p.assignmentKey !== lesson.assignmentKey
     || !["teaching", "activity:meaning-match", "activity:ing-scrabble", "activity:cleaver", "cover", "dictation", "reflection"].includes(p.stageId)
-    || !Number.isInteger(p.teachingPageIndex) || p.teachingPageIndex < 0 || p.teachingPageIndex > 2
+    || !Number.isInteger(p.teachingPageIndex) || p.teachingPageIndex < 0 || p.teachingPageIndex > lesson.teaching.pages.length
     || !Number.isInteger(p.scrabbleIndex) || p.scrabbleIndex < 0 || p.scrabbleIndex > 2
     || !Number.isInteger(p.cleaverIndex) || p.cleaverIndex < 0 || p.cleaverIndex >= lesson.queuedTargets.length
     || !Number.isInteger(p.coverIndex) || p.coverIndex < 0 || p.coverIndex > 5
