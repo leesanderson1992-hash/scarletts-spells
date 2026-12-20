@@ -116,7 +116,7 @@ export default async function LessonUpdates({ searchParams }: {
   const schwaSkill = isSchwaWorkbookSkill(selected) ? selected : null;
   const schwaQueue = schwaSkill && view === "preview" ? specialist && "queue" in specialist ? specialist.queue : await loadSchwaWorkbookQueue(db, schwaSkill, undefined, false) : null;
   const readySchwa = schwaQueue?.filter(row => !row.blockers.length && !row.published).slice(0, 200) ?? [];
-  const blankWorkbookSkill = prefixSkill ?? (latinRoots || suffixPilot || comparativeSkill || compoundSkill || schwaSkill || isHomophoneReviewSkill(selected) ? selected : null);
+  const blankWorkbookSkill = prefixSkill ?? (latinRoots || suffixPilot || comparativeSkill || compoundSkill || schwaSkill || isHomophoneReviewSkill(selected) || isStagingIngSkill(selected) ? selected : null);
   const prefixQueue = prefixSkill && view === "preview" && specialist
     ? "prefixQueue" in specialist ? specialist.prefixQueue : await loadPendingPrefixWorkbookQueue(db, prefixSkill) : null;
   const readyPrefixRows = prefixQueue?.filter(row => !row.blockers.length).slice(0, PREFIX_PUBLISH_BATCH_SIZE) ?? [];
