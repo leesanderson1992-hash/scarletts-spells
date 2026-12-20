@@ -1204,3 +1204,12 @@
 :root[data-theme="dark"] .word-lab-scene .ing-drop-e-formula > span:nth-child(3) { color:#ff9dce; }
 :root[data-theme="dark"] .word-lab-scene .ing-drop-e-formula > span:last-child { color:#d4b7ff; }
 @media(max-width:600px) { .word-lab-scene .ing-drop-e-steps { grid-template-columns:1fr; } }
+@media(min-width:768px) and (max-height:820px) {
+  .word-lab-scene :is([aria-labelledby="teaching-page-ing-drop-e-steps"],[aria-labelledby="teaching-page-ing-keep-e"]) { gap:.45rem; padding:.75rem; }
+  .word-lab-scene :is([aria-labelledby="teaching-page-ing-drop-e-steps"],[aria-labelledby="teaching-page-ing-keep-e"]) header h1 { font-size:1.6rem; }
+  .word-lab-scene :is([aria-labelledby="teaching-page-ing-drop-e-steps"],[aria-labelledby="teaching-page-ing-keep-e"]) > div:first-of-type { font-size:1rem; line-height:1.35; }
+  .word-lab-scene :is([aria-labelledby="teaching-page-ing-drop-e-steps"],[aria-labelledby="teaching-page-ing-keep-e"]) .base-word-maths-panel td { padding:.2rem .6rem; font-size:.95rem; line-height:1.25; }
+  .word-lab-scene :is([aria-labelledby="teaching-page-ing-drop-e-steps"],[aria-labelledby="teaching-page-ing-keep-e"]) .base-word-maths-panel th { padding:.3rem .6rem; }
+  .word-lab-scene [aria-labelledby="teaching-page-ing-keep-e"] > section { padding:.4rem .6rem; gap:.25rem; }
+  .word-lab-scene [aria-labelledby="teaching-page-ing-keep-e"] > section p { font-size:.9rem; line-height:1.3; }
+}
