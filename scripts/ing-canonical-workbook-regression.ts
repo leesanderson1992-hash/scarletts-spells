@@ -27,6 +27,23 @@ const blankBytes=await buildReviewWorkbook({skill,title:"Synthetic blank regular
 const blankBook=new ExcelJS.Workbook();await blankBook.xlsx.load(blankBytes as never);for(const name of ["Words to review","Supporting bases"]){const sheet=blankBook.getWorksheet(name)!;const headers=sheet.getRow(3).values as string[];assert(headers.includes("Age band"));assert(headers.includes("IPA"));assert(headers.includes("Dictionary spoken syllable divisions"));}
 const bytes=await buildReviewWorkbook({skill,title:"Synthetic -ing workbook regression; never publish",bundles:[target],notes:new Map(),families:new Map(),requestedSenses:new Map([[target.wordId,"test-target"]]),dictionaryDivisions:new Map([[target.wordId,"jump·ing"]]),suffixFacts:new Map([[target.wordId,{age_band:"early_primary",frequency_band:"high",complexity_band:"medium",has_schwa:"No"}]])});
 const parsed=await readReviewWorkbook(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer,skill);assert.equal(parsed.reviewSummary.selectedMeanings,1);assert.equal(parsed.suffixFacts.get(parsed.rowNumbers[0])?.age_band,"early_primary");
+const dropBase=structuredClone(base),dropTarget=structuredClone(target);
+dropBase.displayWord="bake";dropBase.analyses[0].parts[0]={...dropBase.analyses[0].parts[0],sourceText:"bake",surfaceText:"bake"};
+dropTarget.displayWord="baking";
+dropTarget.senseSet.senses[0].dictationSentence="The child is baking bread.";
+dropTarget.analyses[0].parts[0]={...dropTarget.analyses[0].parts[0],sourceText:"bake",surfaceText:"bak",displayRange:{start:0,end:3}};
+dropTarget.analyses[0].parts[1].displayRange={start:3,end:6};
+dropTarget.analyses[0].transformations=[{type:"drop_final_e",sourcePartId:"base",sourceText:"bake",surfaceText:"bak",explanation:"Drop final e before ing."}];
+dropTarget.analyses[0].requestedSkillKeys=["D4_INF_ING_ENDINGS_DROP_E"];
+dropTarget.analyses[0].wordSum="bake + ing → baking";
+const dropFacts=ingCanonicalFacts(dropTarget,"test-target","ba·king"),dropBaseFacts=ingCanonicalFacts(dropBase,"test-base","bake");
+assert(dropFacts&&dropBaseFacts,"a changed surface still retains its complete canonical base");
+const dropWord={...word,microSkillKey:"D4_INF_ING_ENDINGS_DROP_E" as const,base:"bake",word:"baking",dictationSentence:dropFacts.dictationSentence,audioText:dropFacts.dictationSentence,facts:dropFacts,baseFacts:dropBaseFacts};
+assert.deepEqual(ingWordBlockers(dropWord,true),[]);
+const dropBytes=await buildReviewWorkbook({skill:dropWord.microSkillKey,title:"Synthetic Drop-e regression",bundles:[dropTarget],notes:new Map(),families:new Map(),requestedSenses:new Map([[dropTarget.wordId,"test-target"]]),dictionaryDivisions:new Map([[dropTarget.wordId,"ba·king"]])});
+const dropParsed=await readReviewWorkbook(dropBytes.buffer.slice(dropBytes.byteOffset,dropBytes.byteOffset+dropBytes.byteLength) as ArrayBuffer,dropWord.microSkillKey);
+assert.equal(dropParsed.reviewSummary.selectedMeanings,1);
+assert(dropParsed.csv.includes("bake")&&dropParsed.csv.includes("bak"),"native Drop-e upload retains complete base and visible stem separately");
 const old=new ExcelJS.Workbook();await old.xlsx.load(bytes as never);for(const s of [old.getWorksheet("Words to review")!,old.getWorksheet("Supporting bases")!]){const headers=s.getRow(3).values as string[];for(const name of ["Has schwa","Complexity band","Frequency band","Age band"]){const at=headers.indexOf(name);if(at>0){s.spliceColumns(at,1);headers.splice(at,1);}}}
 const oldBytes=Buffer.from(await old.xlsx.writeBuffer());const legacy=await readReviewWorkbook(oldBytes.buffer.slice(oldBytes.byteOffset,oldBytes.byteOffset+oldBytes.byteLength) as ArrayBuffer,skill);assert.equal(legacy.reviewSummary.selectedMeanings,1,"original issued file without new bands remains readable");
 console.log("PASS: canonical -ing facts reject missing/mismatched data; native bands round-trip; legacy workbooks remain readable");

@@ -21,7 +21,7 @@ import { loadPublishedWritingAssociations } from "@/lib/writing-engine/whole-wri
 import { evaluateLessonCandidate, hasCandidateRule, type CandidateDecision,
   type CandidateFamilyLink } from "./lesson-candidate";
 import { approvedGeneratedIngWord, generateIngWordFromOverview, type IngRecipeResult } from "./ing-overview-recipe";
-import { ING_RULE_FOR_SKILL, type IngDictionaryWordV1 } from "@/lib/adle/ing/contracts";
+import { ING_RULE_FOR_SKILL, usesCanonicalIngFacts, type IngDictionaryWordV1 } from "@/lib/adle/ing/contracts";
 import { canUpdateIngLesson } from "./ing-staging-scope";
 import { attachIngCanonicalFacts } from "./ing-canonical-facts";
 import { loadCurrentLessonSenses } from "./lesson-sense-projection";
@@ -249,7 +249,7 @@ export async function loadApprovedIngWordsForIds(client: SupabaseClient, microSk
   const candidates = await loadRouteWordCandidates(client, { routeId: "ing_endings_word_lab", microSkillKey },
     [...new Set(ids)], candidate => candidate, selectedSenses);
   const words=candidates.flatMap(candidate => candidate.approvedIngWord ? [candidate.approvedIngWord] : []);
-  return microSkillKey==="D4_INF_ING_ENDINGS_REGULAR" ? (await attachIngCanonicalFacts(client,words)).words : words;
+  return usesCanonicalIngFacts(microSkillKey) ? (await attachIngCanonicalFacts(client,words)).words : words;
 }
 
 async function loadRouteWordCandidates<T extends Omit<Candidate, "status">>(

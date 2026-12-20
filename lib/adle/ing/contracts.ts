@@ -11,6 +11,10 @@ export const ING_MICRO_SKILLS = [
   "D4_INF_ING_ENDINGS_IE_TO_Y",
 ] as const;
 export type IngMicroSkill = typeof ING_MICRO_SKILLS[number];
+/** Lessons migrated to reviewed, selected-sense Dictionary facts. */
+export function usesCanonicalIngFacts(skill: string) {
+  return skill === "D4_INF_ING_ENDINGS_REGULAR" || skill === "D4_INF_ING_ENDINGS_DROP_E";
+}
 export type IngRule = "regular" | "drop_e" | "double_final_consonant" | "ie_to_y";
 export type IngDoublingPattern = "short_cvc" | "stressed_final_syllable";
 export const ING_RULE_FOR_SKILL: Record<IngMicroSkill, IngRule> = {

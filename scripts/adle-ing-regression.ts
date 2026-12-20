@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ING_MICRO_SKILLS, ingStem, ingWordBlockers } from "../lib/adle/ing/contracts";
+import { ING_MICRO_SKILLS, ingStem, ingWordBlockers, usesCanonicalIngFacts } from "../lib/adle/ing/contracts";
 import { ingPreviewPool } from "../lib/adle/ing/preview-fixture";
 import { compileIngLesson, selectIngWords, validateIngLesson } from "../lib/adle/ing/lesson";
 import { initialIngScrabbleBoard, ingScrabbleSpelling, moveIngTile, validIngScrabbleBoard } from "../lib/adle/ing/scrabble";
@@ -10,6 +10,10 @@ import type { LearningItemFact } from "../lib/adle/learning-items";
 import { isSpecialistSnapshotV3 } from "../lib/adle/composable-lesson/specialist-snapshot-v3-validator";
 
 assert(isSpecialistSnapshotV3({ snapshotSchemaVersion: 3, route: { routeId: "ing_endings_word_lab" } }));
+assert(usesCanonicalIngFacts("D4_INF_ING_ENDINGS_DROP_E"), "Drop-e requires selected-sense canonical facts for targets and practice");
+assert(usesCanonicalIngFacts("D4_INF_ING_ENDINGS_REGULAR"));
+assert(!usesCanonicalIngFacts("D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT"), "unmigrated lessons retain their current availability");
+assert(!usesCanonicalIngFacts("D4_INF_ING_ENDINGS_IE_TO_Y"));
 
 const sessionRunnerSource = readFileSync("components/adle-session-runner.tsx", "utf8");
 const rendererRegistrySource = readFileSync("components/adle/activities/canonical-renderer-registry.tsx", "utf8");

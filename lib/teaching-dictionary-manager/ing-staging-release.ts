@@ -4,7 +4,7 @@ import { loadRegularIngTeachingExamples } from "./ing-teaching-examples";
 import { regularIngTeachingPages, type RegularIngTeachingV2 } from "@/lib/adle/ing/regular-teaching";
 
 import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
-import { type IngDictionaryWordV1 } from "@/lib/adle/ing/contracts";
+import { usesCanonicalIngFacts, type IngDictionaryWordV1 } from "@/lib/adle/ing/contracts";
 import { buildIngReleasePackage } from "@/lib/adle/ing/release";
 import { semanticJson } from "@/lib/adle/inflection/semantic-json";
 import { canUpdateIngLesson, ingReviewEnvironment } from "./ing-staging-scope";
@@ -110,7 +110,7 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
   const generated = statuses.words.flatMap(row =>
     row.approvedIngWord && (releasedById.has(row.wordId) || !otherPoolIds.has(row.wordId))
       ? [row.approvedIngWord] : []);
-  const canonical = skill === "D4_INF_ING_ENDINGS_REGULAR" ? await attachIngCanonicalFacts(db,generated) : {words:generated,blocked:[]};
+  const canonical = usesCanonicalIngFacts(skill) ? await attachIngCanonicalFacts(db,generated) : {words:generated,blocked:[]};
   const approved = canonical.words;
   for(const block of canonical.blocked){const row=statuses.words.find(r=>r.wordId===block.wordId);if(row){row.approvedIngWord=null;row.generatedIng={status:"needs_facts",word:null,issues:[{code:"CANONICAL_BASE_FACTS",message:block.reason,href:`/admin/teaching-dictionary/${block.wordId}`} ]};}}
   const vetoes=await loadCurrentPairDeassignments({client:db,environmentKey:environment,pairs:[...releasedById.keys()].map(canonicalWordId=>({canonicalWordId,microSkillKey:skill}))});
