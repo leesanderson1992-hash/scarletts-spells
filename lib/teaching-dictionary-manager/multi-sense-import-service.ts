@@ -218,6 +218,7 @@ export async function importReviewedMultiSenseAsActor(
   let prefixMeanings = new Map<number, string>();
   let prefixOrigins = new Map<number, string>();
   let suffixFacts = new Map<number, SuffixWorkbookFacts>();
+  let supportingRevisionRows = new Set<number>();
   let entries: ReturnType<typeof prepareReviewedCsv>;
   let workbookSummary: MultiSenseImportState["workbookSummary"];
   try {
@@ -264,6 +265,7 @@ export async function importReviewedMultiSenseAsActor(
         suffixFacts: workbookSuffixFacts,
         prefixMeanings: workbookPrefixMeanings,
         prefixOrigins: workbookPrefixOrigins,
+        supportingRevisionRows: workbookSupportingRevisionRows,
       } = await readReviewWorkbook(bytes, skill, {
         targetRow,
         sourceCacheKey: actor.id + ":" + resolveAdleRouteActivationEnvironment(),
@@ -305,8 +307,10 @@ export async function importReviewedMultiSenseAsActor(
             : approvedWorkbookFamily(db, decision.familyKey ?? "", true);
         },
       });
+      supportingRevisionRows = workbookSupportingRevisionRows;
       dictionaryDivisions = workbookDivisions;
       workbookSummary = { fileName: file.name.slice(0, 120), ...reviewSummary };
+      supportingRevisionRows = workbookSupportingRevisionRows;
       dictionaryDivisions = workbookDivisions;
       schwaFacts = workbookSchwaFacts;
       compoundFacts = workbookCompoundFacts;
@@ -376,6 +380,7 @@ export async function importReviewedMultiSenseAsActor(
     for (const row of rows) attemptedRows.add(row);
     try {
       const dictionaryOnly = Boolean(workbook && rows.every(row => row > SUPPORTING_ROW_OFFSET));
+      const reviewedSupportRevision=dictionaryOnly && rows.some(row=>supportingRevisionRows.has(row));
       const referenceIssue =
         workbook && !dictionaryOnly && isGreekRootReviewSkill(skill)
           ? greekRootReferenceImportIssue(word)
@@ -587,8 +592,8 @@ export async function importReviewedMultiSenseAsActor(
       let reuseSupporting = false;
       if (workbook && bundle.wordId) {
         const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
-        if (dictionaryOnly && current) for (const row of rows) dictionaryDivisions.delete(row);
-        if (dictionaryOnly && !current) {
+        if (dictionaryOnly && current && !reviewedSupportRevision) for (const row of rows) dictionaryDivisions.delete(row);
+        if (dictionaryOnly && !current && !reviewedSupportRevision) {
           const stored = await db.from("canonical_teaching_dictionary_word_morphology").select("morphology_parts")
             .eq("canonical_word_id", bundle.wordId).eq("row_status", "active")
             .eq("review_status", "approved_for_first_exposure").eq("analysis_status", "approved").maybeSingle();
@@ -633,7 +638,7 @@ export async function importReviewedMultiSenseAsActor(
           );
         }
         if (!checkpoint?.data) {
-          const support = dictionaryOnly ? supportingWorkbookAuthority(bundle, current) : undefined;
+          const support = dictionaryOnly ? supportingWorkbookAuthority(bundle, current, reviewedSupportRevision) : undefined;
           if (support) { bundle = support.bundle; reuseSupporting = !support.addsFacts; }
           const authority = reviewedWorkbookAuthority(bundle, current);
           bundle = authority.bundle;

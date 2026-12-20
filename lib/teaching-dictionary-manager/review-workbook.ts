@@ -422,7 +422,9 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   support.getRow(headerRow).height = sheet.getRow(headerRow).height;
   support.getRow(headerRow).eachCell((cell, column) => { cell.style = sheet.getCell(headerRow, column).style; });
   support.autoFilter = { from: { row: headerRow, column: 1 }, to: { row: headerRow, column: keys.length } };
-  const supportGuide = guide.addRow(["Supporting bases", "Include only missing supporting Dictionary entries or meanings here. Approved adjective meanings and parts are reused automatically. Supporting rows cannot replace existing approved senses, pronunciations or parts; existing meanings need not be copied into this sheet. Every nonblank row is saved before the lesson words. Use in lesson is ignored: supporting entries are not assigned to this lesson. Remove rows you do not want to import. Resolve any remaining family choices in Bulk review."]);
+  if(input.skill in ING_RULE_FOR_SKILL){const col=keys.length+1;support.getCell(headerRow,col).value="Supporting fact action";support.getColumn(col).width=30;support.getCell(headerRow,col).style=sheet.getCell(headerRow,1).style;
+    for(let row=headerRow+1;row<=headerRow+100;row++)support.getCell(row,col).dataValidation={type:"list",allowBlank:true,formulae:['"Reuse approved facts,Save reviewed revisions"'],showErrorMessage:true};}
+  const supportGuide = guide.addRow(["Supporting bases", "Include only missing supporting Dictionary entries or meanings here. Approved adjective meanings and parts are reused automatically. Approved facts are reused by default. For -ing workbooks, explicitly choose Save reviewed revisions under Supporting fact action to save reviewed changes to existing supporting entries in the same upload. Every nonblank row is saved before the lesson words. Use in lesson is ignored: supporting entries are not assigned to this lesson. Remove rows you do not want to import. Resolve any remaining family choices in Bulk review."]);
   supportGuide.alignment = { wrapText: true, vertical: "middle" };
   supportGuide.height = 112;
   return Buffer.from(await workbook.xlsx.writeBuffer());
@@ -519,6 +521,9 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
       }
       entry.workbook_row = String(address);
       entry.dictionary_only = dictionaryOnly ? "Yes" : "No";
+      if(dictionaryOnly && skill in ING_RULE_FOR_SKILL){const at=(source.getRow(headerRow).values as unknown[]).indexOf("Supporting fact action"),action=at>0?row.getCell(at).text.trim():"";
+        if(action && !["Reuse approved facts","Save reviewed revisions"].includes(action))throw Error(`${workbookRowLabel(address)}: choose a Supporting fact action.`);
+        entry.supporting_reviewed_revision=action==="Save reviewed revisions"?"Yes":"No";}
       if (entry.display_word && !entry.canonical_word_id && !entry.source_sense_reviewed_at) {
         entry.sense_id ||= `meaning-${address}`;
         if (entry.part_of_speech !== "root") entry.pronunciation_id ||= `pronunciation-${address}`;
@@ -687,7 +692,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   const prefixMeanings = new Map<number, string>();
   if (hasPrefixChoice) for (const row of requestedRows)
     prefixMeanings.set(Number(row.workbook_row), row[prefixMeaningKey]);
-  return { dictionaryDivisions, comparativeFacts, prefixOrigins: new Map(requestedRows.filter(row => row.prefix_origin_explanation !== undefined)
+  return { supportingRevisionRows: new Set(requestedRows.filter(row=>row.supporting_reviewed_revision==="Yes").map(row=>Number(row.workbook_row))), dictionaryDivisions, comparativeFacts, prefixOrigins: new Map(requestedRows.filter(row => row.prefix_origin_explanation !== undefined)
     .map(row => [Number(row.workbook_row), prefixOriginExplanation(row.prefix_parts_meaning_explanation?.trim() || row.prefix_origin_explanation)])),
     reviewSummary: { meaningRows: [...groups.values()].reduce((count, rows) => count + rows.length, 0),
     selectedMeanings: allSelected.flat().filter(row => row.dictionary_only !== "Yes" && row.use_in_lesson === "Yes").length, selectedWords: allSelected.length,

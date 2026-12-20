@@ -1,9 +1,12 @@
 import type { MultiSenseCsvBundle } from "./multi-sense-csv";
+import {semanticJson} from "@/lib/adle/inflection/semantic-json";
 
 /** Supporting rows add missing meanings; they never replace an existing
  * approved sense, pronunciation or analysis. Changes belong in the word editor. */
-export function supportingWorkbookAuthority(incoming: MultiSenseCsvBundle, current?: MultiSenseCsvBundle) {
+export function supportingWorkbookAuthority(incoming: MultiSenseCsvBundle, current?: MultiSenseCsvBundle, reviewedRevision = false) {
   if (!current) return { bundle: incoming, addsFacts: true };
+  if(reviewedRevision){const facts=(b:MultiSenseCsvBundle)=>({senseSet:b.senseSet,analyses:b.analyses.map(a=>({senseId:a.senseId,parts:a.parts,joins:a.joins,transformations:a.transformations,wordSum:a.wordSum,familyKey:a.familyKey,componentPartId:a.componentPartId,relationshipKind:a.relationshipKind}))});
+    return {bundle:incoming,addsFacts:semanticJson(facts(incoming))!==semanticJson(facts(current))};}
   const newSenses = incoming.senseSet.senses.filter(sense => !current.senseSet.senses.some(saved => saved.id === sense.id));
   const newIds = new Set(newSenses.map(sense => sense.id));
   const pronunciations = incoming.senseSet.pronunciations.filter(pronunciation =>

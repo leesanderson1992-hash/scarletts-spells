@@ -8,6 +8,7 @@ import { ingWordBlockers } from "../lib/adle/ing/contracts";
 import { ingPreviewPool } from "../lib/adle/ing/preview-fixture";
 import { compileIngLesson, validateIngLesson } from "../lib/adle/ing/lesson";
 import type { MultiSenseCsvBundle } from "../lib/teaching-dictionary-manager/multi-sense-csv";
+import {supportingWorkbookAuthority} from '../lib/teaching-dictionary-manager/supporting-workbook-authority';
 
 async function main(){
 const skill="D4_INF_ING_ENDINGS_REGULAR";
@@ -46,6 +47,16 @@ assert.equal(dropParsed.reviewSummary.selectedMeanings,1);
 assert(dropParsed.csv.includes("bake")&&dropParsed.csv.includes("bak"),"native Drop-e upload retains complete base and visible stem separately");
 const old=new ExcelJS.Workbook();await old.xlsx.load(bytes as never);for(const s of [old.getWorksheet("Words to review")!,old.getWorksheet("Supporting bases")!]){const headers=s.getRow(3).values as string[];for(const name of ["Has schwa","Complexity band","Frequency band","Age band"]){const at=headers.indexOf(name);if(at>0){s.spliceColumns(at,1);headers.splice(at,1);}}}
 const oldBytes=Buffer.from(await old.xlsx.writeBuffer());const legacy=await readReviewWorkbook(oldBytes.buffer.slice(oldBytes.byteOffset,oldBytes.byteOffset+oldBytes.byteLength) as ArrayBuffer,skill);assert.equal(legacy.reviewSummary.selectedMeanings,1,"original issued file without new bands remains readable");
-console.log("PASS: canonical -ing facts reject missing/mismatched data; native bands round-trip; legacy workbooks remain readable");
+const supportingBytes=await buildReviewWorkbook({skill,title:'Synthetic supporting revision',bundles:[base,target],notes:new Map(),families:new Map(),requestedSenses:new Map([[target.wordId,'test-target']]),dictionaryDivisions:new Map([[base.wordId,'jump'],[target.wordId,'jump·ing']])});
+const supportingBook=new ExcelJS.Workbook();await supportingBook.xlsx.load(supportingBytes as never);const targetSheet=supportingBook.getWorksheet('Words to review')!,supportSheet=supportingBook.getWorksheet('Supporting bases')!,headers=targetSheet.getRow(3).values as string[];
+const wordColumn=headers.indexOf('Word'),useColumn=headers.indexOf('Use in lesson');let sourceRow=0;for(let i=4;i<=targetSheet.rowCount;i++)if(targetSheet.getRow(i).getCell(wordColumn).text==='jump')sourceRow=i;assert(sourceRow);
+const supportRow=supportSheet.addRow(targetSheet.getRow(sourceRow).values);supportRow.getCell(useColumn).value='No';targetSheet.spliceRows(sourceRow,1);const actionColumn=(supportSheet.getRow(3).values as string[]).indexOf('Supporting fact action');assert(actionColumn>0);
+let supportParsed=await readReviewWorkbook(Buffer.from(await supportingBook.xlsx.writeBuffer()),skill);assert.equal(supportParsed.supportingRevisionRows.size,0,'existing files reuse approved supporting facts by default');
+supportRow.getCell(actionColumn).value='Save reviewed revisions';supportParsed=await readReviewWorkbook(Buffer.from(await supportingBook.xlsx.writeBuffer()),skill);assert.equal(supportParsed.supportingRevisionRows.size,1,'explicit reviewed revisions survive native upload parsing');
+const revisedBase=structuredClone(base);revisedBase.senseSet.senses[0].definition='An explicitly reviewed revision.';
+assert.deepEqual(supportingWorkbookAuthority(revisedBase,base).bundle.senseSet,base.senseSet,'default supporting imports retain approved facts');
+assert.deepEqual(supportingWorkbookAuthority(revisedBase,base,true).bundle.senseSet,revisedBase.senseSet,'explicit reviewed supporting changes can be saved in the same upload');
+assert.equal(supportingWorkbookAuthority(base,base,true).addsFacts,false,'unchanged reviewed supporting facts do not create another approval');
+console.log("PASS: canonical -ing facts reject missing/mismatched data; native bands round-trip; legacy workbooks and explicit supporting revisions remain readable");
 }
 void main();
