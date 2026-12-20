@@ -110,15 +110,17 @@ async function main() {
     const retry = await db.query(publish, [pkg, fingerprintSnapshotValue(pkg)]);
     assert.equal(first.rows[0].id, retry.rows[0].id);
     assert.equal((await db.query("select count(*)::integer n from adle_route_activation_revisions")).rows[0].n, 0);
+    await db.exec(readFileSync('supabase/migrations/20261220224000_ing_selected_meaning_assignment.sql','utf8'));
     for (const skill of ING_MICRO_SKILLS) for (const queuedCount of [1, 6]) {
-      const pool = approved.filter(word => word.microSkillKey === skill);
+      const releaseId=skill==='D4_INF_ING_ENDINGS_IE_TO_Y'?variantRelease.rows[0].id:first.rows[0].id;
+      const pool = (skill==='D4_INF_ING_ENDINGS_IE_TO_Y'?variants.map(w=>{if(!('meaningVariants' in w))return w;const {meaningVariants,...primary}=w;return queuedCount===1?primary:meaningVariants[0];}):approved).filter(word => word.microSkillKey === skill);
       const child = randomUUID(), parent = randomUUID(), revision = randomUUID();
       const queue: LearningItemFact[] = pool.slice(0, queuedCount).map((word, index) => ({ learningItemId: randomUUID(), canonicalWordId: word.canonicalWordId, childId: child, microSkillKey: skill,
         itemStatus: "pending", sourceKind: "verified_misspelling", sourceRef: "sql-test-only", sourceAttemptText: null, reteachPriority: false, ejectedOn: null, intakeOn: `2026-09-${20 + index}`, rowStatus: "active" }));
       const selected = selectIngWords(child, skill, pool, queue); assert(selected.ok);
       const lesson = compileIngLesson(selected, `sql:${child}`);
-      const manifest = (await db.query("select * from adle_curriculum_release_manifests where id=$1", [first.rows[0].id])).rows[0];
-      const authorities = (await db.query("select a.* from adle_curriculum_dependency_authorities a join adle_curriculum_release_dependencies d on d.authority_id=a.id where d.micro_skill_key=$1 and d.release_manifest_id=$2", [skill,first.rows[0].id])).rows;
+      const manifest = (await db.query("select * from adle_curriculum_release_manifests where id=$1", [releaseId])).rows[0];
+      const authorities = (await db.query("select a.* from adle_curriculum_dependency_authorities a join adle_curriculum_release_dependencies d on d.authority_id=a.id where d.micro_skill_key=$1 and d.release_manifest_id=$2", [skill,releaseId])).rows;
       const refs = { activationRevisionId: revision, releaseManifestId: manifest.id, releaseKey: manifest.release_key, releaseManifestSha256: manifest.release_manifest_sha256, dependencyFingerprint: manifest.dependency_fingerprint };
       const teaching = authorities.find((authority: { authority_type: string }) => authority.authority_type === "teaching_content");
       const contentAuthorities = [
