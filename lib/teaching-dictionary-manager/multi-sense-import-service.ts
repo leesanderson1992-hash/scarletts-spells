@@ -729,7 +729,7 @@ export async function importReviewedMultiSenseAsActor(
       words += 1;
       const wordId = applied.data;
       if (!checkpoint?.data && !reuseSupporting) changedWords.add(wordId);
-      if (workbook && !checkpointId && !reuseSupporting) {
+      if (workbook && (!checkpointId || reviewedSupportRevision && reuseSupporting) && (!reuseSupporting || reviewedSupportRevision)) {
         if (new Set(divisions).size > 1) {
           issues.push({
             word,
@@ -762,7 +762,7 @@ export async function importReviewedMultiSenseAsActor(
             continue;
           }
       }
-      if(workbook && typeof skill === "string" && skill in ING_RULE_FOR_SKILL && !reuseSupporting){
+      if(workbook && typeof skill === "string" && skill in ING_RULE_FOR_SKILL && (!reuseSupporting || reviewedSupportRevision)){
         const selected=bundle.analyses.find(a=>a.requestedSkillKeys.includes(skill))??bundle.analyses[0];
         if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]));}
         catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:"Could not save -ing Dictionary metadata."});continue;}
