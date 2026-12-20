@@ -19,5 +19,5 @@ export async function saveIngWorkbookMetadata(db:SupabaseClient,actor:string,bun
   const draft=old.data??(await db.from("teaching_dictionary_manager_drafts").insert({canonical_word_id:bundle.wordId,normalised_word:bundle.displayWord.toLowerCase(),dialect_code:"en-GB",payload,source_kind:"manual",source_reference:source,created_by:actor}).select("id").single()).data;
   if(!draft)throw Error("Could not save the -ing Dictionary metadata review.");
   const review=await db.rpc("review_teaching_dictionary_overview",{p_draft:draft.id,p_actor:actor});if(review.error)throw Error("Could not approve the -ing Dictionary metadata.");
-  const published=await db.rpc("publish_teaching_dictionary_manager_draft",{p_draft:draft.id,p_actor:actor});if(published.error)throw Error(`Could not save the -ing Dictionary metadata: ${published.error.message}`);
+  const published=await db.rpc("publish_reviewed_dictionary_workbook_bands",{p_draft:draft.id,p_actor:actor});if(published.error)throw Error(`Could not save the -ing Dictionary metadata: ${published.error.message}`);
 }
