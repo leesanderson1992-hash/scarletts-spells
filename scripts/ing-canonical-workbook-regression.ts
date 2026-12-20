@@ -1,3 +1,4 @@
+import { ingActivityDeclarations } from "../lib/adle/ing/snapshot";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import ExcelJS from "exceljs";
@@ -20,6 +21,8 @@ const word={...ingPreviewPool(skill)[0],canonicalWordId:target.wordId,base:"jump
 assert.deepEqual(ingWordBlockers(word,true),[]);assert(ingWordBlockers({...word,baseFacts:undefined},true).includes("canonical_facts_incomplete"));
 const pool=ingPreviewPool(skill).slice(0,6).map((w,i)=>i===0?word:w);
 const historical=compileIngLesson({ok:true,words:pool.map((w,i)=>({...w,learningItemId:i?null:"test-learning"})),queuedTargets:[{canonicalWordId:word.canonicalWordId,learningItemId:"test-learning"}],deferredLearningItemIds:[]},"test-synthetic","dev_fixture");assert(validateIngLesson(historical,true));assert.equal(historical.canonicalFactsVersion,undefined);
+const declarations=ingActivityDeclarations({...historical,words:historical.words.map(w=>w.canonicalWordId===word.canonicalWordId?{...w,facts}:w)});
+assert.equal(declarations.find(a=>a.activityId===`dictation:${word.canonicalWordId}`)?.payload.targetTokenIndex,3,"issued activity freezes the approved sentence target position");
 const bytes=await buildReviewWorkbook({skill,title:"Synthetic -ing workbook regression; never publish",bundles:[target],notes:new Map(),families:new Map(),requestedSenses:new Map([[target.wordId,"test-target"]]),dictionaryDivisions:new Map([[target.wordId,"jump·ing"]]),suffixFacts:new Map([[target.wordId,{age_band:"early_primary",frequency_band:"high",complexity_band:"medium",has_schwa:"No"}]])});
 const parsed=await readReviewWorkbook(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer,skill);assert.equal(parsed.reviewSummary.selectedMeanings,1);assert.equal(parsed.suffixFacts.get(parsed.rowNumbers[0])?.age_band,"early_primary");
 const old=new ExcelJS.Workbook();await old.xlsx.load(bytes as never);for(const s of [old.getWorksheet("Words to review")!,old.getWorksheet("Supporting bases")!]){const headers=s.getRow(3).values as string[];for(const name of ["Has schwa","Complexity band","Frequency band","Age band"]){const at=headers.indexOf(name);if(at>0){s.spliceColumns(at,1);headers.splice(at,1);}}}

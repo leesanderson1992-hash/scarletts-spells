@@ -24,7 +24,7 @@ export function ingActivityDeclarations(lesson: IngLessonV1): Omit<SpecialistCan
   for (const word of lesson.words) add(`dictation:${word.canonicalWordId}`, "DICTATION", "single_word_gap", "lesson_dictation", { canonicalWordId: word.canonicalWordId, word: word.word, sentence: word.dictationSentence, audioText: word.audioText,
     ...(word.senseId ? { senseId: word.senseId, pronunciationId: word.pronunciationId,
       pronunciationIpa: word.pronunciationIpa } : {}),
-    ...(word.dictationVariant?{targetTokenIndex:word.dictationVariant.targetTokenIndex,dictationVariant:word.dictationVariant}:{}) }, [word.canonicalWordId]);
+    ...(word.dictationVariant?{targetTokenIndex:word.dictationVariant.targetTokenIndex,dictationVariant:word.dictationVariant}:word.facts?{targetTokenIndex:word.facts.dictationTargetTokenIndex}:{}) }, [word.canonicalWordId]);
   add("lesson-reflection", "LESSON_REFLECTION", "standard_lesson_reflection", "lesson_reflection", { promptKey: `ing:${lesson.microSkillKey}:reflection:v1`, promptText: lesson.reflectionPrompt }, lesson.words.map(w => w.canonicalWordId));
   return list.map((entry, index) => ({ ...entry, contractVersion: 3, order: index + 1 }));
 }
