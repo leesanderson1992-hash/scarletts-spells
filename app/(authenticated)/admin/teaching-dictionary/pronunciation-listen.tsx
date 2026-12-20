@@ -17,6 +17,7 @@ export function PronunciationListen(props: {
   const text = props.word;
   return <div className="mt-2 space-y-1">
     <DictationListen key={`${props.word}:${props.ipa}:${text}:${src ?? "device"}`} sentence={text} kind="word"
+      pronunciation={{word:props.word,ipa:props.ipa}}
       recordingSrc={src} label="Listen to word"
       recordingDescription="✓ British recording available"
       fallbackDescription="British word recording missing · Device voice may guess pronunciation" />

@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { speakAuthoredNarration } from "@/components/adle/activities/shared/narration";
+import type { DevicePronunciation } from "@/lib/adle/device-pronunciation";
 
-export function DictationListen({ sentence, recordingSrc, label = "Listen to sentence", kind = "dictation", recordingDescription = "✓ British recording available", fallbackDescription = "British recording missing · Device voice" }: {
+export function DictationListen({ sentence, recordingSrc, pronunciation, label = "Listen to sentence", kind = "dictation", recordingDescription = "✓ British recording available", fallbackDescription = "British recording missing · Device voice" }: {
   sentence: string; recordingSrc?: string; label?: string; kind?: "word" | "dictation";
+  pronunciation?: DevicePronunciation;
   recordingDescription?: string; fallbackDescription?: string;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
@@ -34,7 +36,7 @@ export function DictationListen({ sentence, recordingSrc, label = "Listen to sen
         return;
       }
       playing.current = true;
-      speakAuthoredNarration(sentence, kind);
+      speakAuthoredNarration(sentence, kind, pronunciation);
     }
   }
 

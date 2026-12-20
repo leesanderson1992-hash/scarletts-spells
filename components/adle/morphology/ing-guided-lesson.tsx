@@ -103,6 +103,7 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
         onContinue: () => progress.coverIndex < 5 ? change({ coverIndex: progress.coverIndex + 1 }) : navigation.complete(),
       }), cover.canonicalWordId)}
       dictationActivity={binding("dictation", "DICTATION", "single_word_gap", navigation => ({
+        ...(dictation.facts ? {fallbackPronunciation:{word:dictation.word,ipa:dictation.facts.pronunciation.ipa}} : {}),
         mode: "single_word_gap", feedbackIcons: true, answerSounds:true,targetTokenIndex: dictation.dictationVariant?.targetTokenIndex??dictation.facts?.dictationTargetTokenIndex, word: dictation.word, sentence: dictation.dictationSentence, audioText: ingDictationAudioText(dictation), value: progress.dictationValues[dictation.canonicalWordId] ?? "",
         checked: progress.dictationChecked.includes(dictation.canonicalWordId), stepLabel: `Dictation ${progress.dictationIndex + 1} of 6`, muted,
         onValueChange: (value: string) => change({ dictationValues: { ...current.current.dictationValues, [dictation.canonicalWordId]: value } }),

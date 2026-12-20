@@ -1,13 +1,15 @@
 "use client";
 
+import { deviceSpeechText, type DevicePronunciation } from "@/lib/adle/device-pronunciation";
+
 export type NarrationKind = "guide" | "word" | "dictation";
 
 /**
  * Use the learner's device-selected system voice. This keeps voice choice with
  * the family and never sends child-specific text to a TTS vendor.
  */
-export function speakAuthoredNarration(text: string, kind: NarrationKind = "word"): void {
-  speakWithBrowserVoice(text, kind);
+export function speakAuthoredNarration(text: string, kind: NarrationKind = "word", pronunciation?: DevicePronunciation): void {
+  speakWithBrowserVoice(deviceSpeechText(text, pronunciation), kind);
 }
 
 function speakWithBrowserVoice(text: string, kind: NarrationKind): void {
