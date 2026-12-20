@@ -73,13 +73,13 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
       onTeachingPageChange={teachingPageIndex => change({ teachingPageIndex })} onStageChange={stageId => change({ stageId })}
       activities={[
         { id: "meaning-match", type: "meaning_match", label: "Meaning Match", binding: binding("meaning-match", "MEANING_MATCH", "word_to_definition", navigation => ({
-          targets: meaningWords.map(word => ({ canonicalWordId: word.canonicalWordId, word: word.word, definition: word.meaning })), muted,
+          targets: meaningWords.map(word => ({ canonicalWordId: word.canonicalWordId, word: word.word, definition: word.meaning })), muted, feedbackIcons: true,
           initialConnected: progress.meaningConnected, initialMisses: progress.meaningMisses,
           onProgress: (value: { connected: string[]; misses: Record<string, number> }) => change({ meaningConnected: value.connected, meaningMisses: value.misses }),
           onComplete: () => navigation.complete(),
         })) },
         { id: "ing-scrabble", type: "word_build", label: "Scrabble", binding: binding("ing-scrabble", "SCRABBLE", "ing_tiles", navigation => ({
-          word: scrabble, stepLabel: `Word ${progress.scrabbleIndex + 1} of 3`, muted,
+          word: scrabble, stepLabel: `Word ${progress.scrabbleIndex + 1} of 3`, muted, feedbackIcons: true,
           initialBoard: progress.scrabbleBoards[scrabble.canonicalWordId] ?? initialIngScrabbleBoard(scrabble),
           initialComplete: progress.scrabbleComplete.includes(scrabble.canonicalWordId),
           onProgress: (board: IngProgressV1["scrabbleBoards"][string]) => change({ scrabbleBoards: { ...current.current.scrabbleBoards, [scrabble.canonicalWordId]: board } }),
@@ -87,14 +87,14 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
           onContinue: () => progress.scrabbleIndex < 2 ? change({ scrabbleIndex: progress.scrabbleIndex + 1 }) : navigation.complete(),
         }), scrabble.canonicalWordId) },
         { id: "cleaver", type: "cleaver", label: "Cleaver", binding: binding("cleaver", "CLEAVER", "ing_transform_target", navigation => ({
-          transformation: ingTransformation(cleaverWord), question, stepLabel: `Queued word ${progress.cleaverIndex + 1} of ${lesson.queuedTargets.length}`, muted,
+          transformation: ingTransformation(cleaverWord), question, stepLabel: `Queued word ${progress.cleaverIndex + 1} of ${lesson.queuedTargets.length}`, muted, feedbackIcons: true,
           initialProgress: progress.cleaverProgress[cleaverWord.canonicalWordId],
           onProgress: (value: IngProgressV1["cleaverProgress"][string]) => change({ cleaverProgress: { ...current.current.cleaverProgress, [cleaverWord.canonicalWordId]: value } }),
           onContinue: () => progress.cleaverIndex + 1 < lesson.queuedTargets.length ? change({ cleaverIndex: progress.cleaverIndex + 1 }) : navigation.complete(),
         }), cleaverWord.canonicalWordId) },
       ]}
       coverActivity={binding("cover", "COVER_CHECK", "whole_word", navigation => ({
-        word: cover.word, splitPoints: [], stepLabel: `Cover Check ${progress.coverIndex + 1} of 6`, muted, answerSounds:lesson.canonicalFactsVersion===1,
+        word: cover.word, splitPoints: [], stepLabel: `Cover Check ${progress.coverIndex + 1} of 6`, muted, feedbackIcons: true, answerSounds:true,
         initialState: progress.coverProgress[cover.canonicalWordId]?.state === "cover" ? "write" : progress.coverProgress[cover.canonicalWordId]?.state,
         initialAttempt: progress.coverProgress[cover.canonicalWordId]?.attempt,
         onCovered: () => checkpoint({ coverProgress: { ...current.current.coverProgress, [cover.canonicalWordId]: { state: "write", attempt: "" } } }),
@@ -103,7 +103,7 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
         onContinue: () => progress.coverIndex < 5 ? change({ coverIndex: progress.coverIndex + 1 }) : navigation.complete(),
       }), cover.canonicalWordId)}
       dictationActivity={binding("dictation", "DICTATION", "single_word_gap", navigation => ({
-        mode: "single_word_gap", answerSounds:lesson.canonicalFactsVersion===1,targetTokenIndex: dictation.dictationVariant?.targetTokenIndex??dictation.facts?.dictationTargetTokenIndex, word: dictation.word, sentence: dictation.dictationSentence, audioText: ingDictationAudioText(dictation), value: progress.dictationValues[dictation.canonicalWordId] ?? "",
+        mode: "single_word_gap", feedbackIcons: true, answerSounds:true,targetTokenIndex: dictation.dictationVariant?.targetTokenIndex??dictation.facts?.dictationTargetTokenIndex, word: dictation.word, sentence: dictation.dictationSentence, audioText: ingDictationAudioText(dictation), value: progress.dictationValues[dictation.canonicalWordId] ?? "",
         checked: progress.dictationChecked.includes(dictation.canonicalWordId), stepLabel: `Dictation ${progress.dictationIndex + 1} of 6`, muted,
         onValueChange: (value: string) => change({ dictationValues: { ...current.current.dictationValues, [dictation.canonicalWordId]: value } }),
         onCheck: () => checkpoint({ dictationChecked: [...new Set([...current.current.dictationChecked, dictation.canonicalWordId])] }),

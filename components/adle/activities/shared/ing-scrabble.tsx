@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
+import { AnswerFeedback } from "./answer-feedback";
 import { playInteractionSound } from "./sound";
 import { useReducedMotion } from "./motion";
 import { CanonicalWordFacts } from "./canonical-word-facts";
@@ -10,6 +11,7 @@ export interface IngScrabbleProps {
   word: { canonicalWordId: string; base: string; word: string; baseFacts?: import("@/lib/adle/inflection/contracts").DegreeWord["facts"] };
   stepLabel: string;
   muted?: boolean;
+  feedbackIcons?: boolean;
   initialBoard?: IngScrabbleBoard;
   initialComplete?: boolean;
   onProgress?: (board: IngScrabbleBoard) => void;
@@ -23,6 +25,8 @@ export function IngScrabble(props: IngScrabbleProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [complete, setComplete] = useState(props.initialComplete === true);
   const [feedback, setFeedback] = useState("");
+  const [answerResult, setAnswerResult] = useState<boolean | null>(props.initialComplete ? true : null);
+  const [answerAttempt, setAnswerAttempt] = useState(0);
   const gesture = useRef<{ tileId: string; x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
   const reducedMotion = useReducedMotion();
@@ -32,7 +36,7 @@ export function IngScrabble(props: IngScrabbleProps) {
     if (complete) return;
     const next = moveIngTile(board, tileId, destination);
     if (next === board) return;
-    setBoard(next); props.onProgress?.(next); setSelected(null); setFeedback("");
+    setBoard(next); props.onProgress?.(next); setSelected(null); setFeedback(""); setAnswerResult(null);
     playInteractionSound("snap", props.muted);
   }
   function start(event: PointerEvent<HTMLButtonElement>, tileId: string) {
@@ -64,12 +68,15 @@ export function IngScrabble(props: IngScrabbleProps) {
   }
   function check() {
     if (complete || board.slots.some(id => id === null)) return;
+    setAnswerAttempt(value => value + 1);
+    setAnswerResult(ingScrabbleSpelling(board) === props.word.word);
     if (ingScrabbleSpelling(board) === props.word.word) {
       setComplete(true); setFeedback(`Yes — ${props.word.base} becomes ${props.word.word}.`); props.onComplete(board); playInteractionSound("complete", props.muted);
     } else { setFeedback("That is not the -ing spelling yet. Move the tiles and try again."); playInteractionSound("resist", props.muted); }
   }
   const tileClass = `scrabble-tile relative inline-grid min-h-14 min-w-12 place-items-center rounded-lg border-2 border-amber-900/50 bg-gradient-to-br from-amber-100 via-amber-200 to-amber-400 px-2 text-2xl font-black text-amber-950 shadow-[0_7px_0_#92400e,0_11px_12px_rgba(0,0,0,.3)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 ${reducedMotion ? "" : "transition-transform hover:-translate-y-1"}`;
   return <section className="grid gap-5 text-center" data-ing-scrabble-state={complete ? "complete" : "building"}>
+    <AnswerFeedback enabled={props.feedbackIcons} correct={answerResult} attemptKey={answerAttempt} sound={false} />
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
     <h2 className="text-2xl font-black text-white">{props.word.baseFacts?"Build the -ing word":"Build the action happening now"}</h2>
     {props.word.baseFacts?<CanonicalWordFacts word={props.word.base} facts={props.word.baseFacts}/>:null}

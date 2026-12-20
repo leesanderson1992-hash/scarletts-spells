@@ -50,6 +50,7 @@ export interface PairedWordGapsProps {
 }
 export interface SingleWordGapProps {
   answerSounds?: boolean;
+  feedbackIcons?: boolean;
   targetTokenIndex?: number;
   mode: "single_word_gap";
   word: string;
@@ -255,6 +256,7 @@ function SingleWordGap(props: SingleWordGapProps) {
     finally { setSaving(false); }
   }
   return <section className="grid gap-5" data-single-word-dictation-state={props.checked ? "checked" : "writing"}>
+    <AnswerFeedback enabled={props.feedbackIcons} correct={props.checked ? props.value.trim().toLocaleLowerCase("en-GB") === target : null} sound={false} />
     <p className="text-center text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
     <h2 className="text-center text-2xl font-black text-white">{LESSON_ACTIVITY_COPY.actionDictation}</h2>
     <div className="flex justify-center"><HearWordButton word={props.audioText} label="Hear sentence" kind="dictation" muted={props.muted} /></div>

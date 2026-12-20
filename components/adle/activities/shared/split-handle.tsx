@@ -35,14 +35,15 @@ export function TransformTarget(props: TransformTargetProps) {
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
     {!progress.revealed ? <BoundarySplitHandle
       word={t.result} splitPoints={[t.stem.length]} components={[t.stem, t.ending]}
-      misses={progress.splitMisses ?? 0} correct={false} muted={props.muted}
+      misses={progress.splitMisses ?? 0} correct={false} muted={props.muted} feedbackIcons={props.feedbackIcons}
       prompt={`Find where the base spelling ends and ${endingLabel} begins.`}
       missMessage={`Try again. Find the ending ${endingLabel}.`}
       repeatedMissMessage="Strike the glowing gap before the ending."
       onMiss={splitMisses => change({ ...progress, splitMisses })}
       onCorrect={() => change({ ...progress, revealed: true })} onContinue={() => undefined}
-    /> : !progress.questionShown ? <SpellingTransformationReveal mode="degree_to_base" transformation={t}
-      onContinue={() => change({ ...progress, questionShown: true })} /> : <>
+    /> : !progress.questionShown ? <><AnswerFeedback enabled={props.feedbackIcons} correct={true} sound={false} /><SpellingTransformationReveal mode="degree_to_base" transformation={t}
+      onContinue={() => change({ ...progress, questionShown: true })} /></> : <>
+      <AnswerFeedback enabled={props.feedbackIcons} correct={progress.selectedOptionId === null ? null : correct} attemptKey={progress.selectedOptionId ?? undefined} sound={false} />
       <p className="text-3xl font-black text-white">{props.transformation.result}</p>
       <h2 className="text-xl font-bold text-cyan-100">{props.question.prompt}</h2>
       <div role="group" aria-label="Choose the spelling rule" className="grid gap-3">
