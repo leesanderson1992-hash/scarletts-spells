@@ -62,9 +62,9 @@ export async function prepareIngAssignment(input: { client: SupabaseClient; chil
   if (!selection.ok) return blocked(selection.blockers.join(","));
   const teaching = teachingAuthority.semantic_projection;
   if (teaching.regularTeaching && (!teaching.additionalRulePage || teaching.regularTeaching.version !== 2)) return blocked("ing_teaching_missing");
-  const lesson = compileIngLesson(selection, `adle:${input.childId}:${input.date}:${input.microSkillKey}`, "reviewed_content", teaching.regularTeaching);
+  const lesson = compileIngLesson(selection, `adle:${input.childId}:${input.date}:${input.microSkillKey}`, "reviewed_content", teaching.regularTeaching, teaching.teachingPagesVersion);
   if (!teaching.sharedPage || !teaching.rulePage || !teaching.reflectionPrompt) return blocked("ing_teaching_missing");
-  lesson.teaching.pages = [teaching.sharedPage, teaching.rulePage, ...(teaching.regularTeaching ? [teaching.additionalRulePage] : [])];
+  lesson.teaching.pages = [teaching.sharedPage, teaching.rulePage, ...(teaching.teachingPagesVersion === 3 ? teaching.additionalRulePages ?? [] : teaching.regularTeaching ? [teaching.additionalRulePage] : [])];
   lesson.reflectionPrompt = teaching.reflectionPrompt;
   if (!validateIngLesson(lesson)) return blocked("ing_teaching_content_invalid");
   const refs: PersistedCurriculumReleaseAuthorityV2 = { activationRevisionId: revision.id, releaseManifestId: release.id, releaseKey: release.release_key, releaseManifestSha256: release.release_manifest_sha256, dependencyFingerprint: release.dependency_fingerprint };

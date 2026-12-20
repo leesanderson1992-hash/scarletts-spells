@@ -43,6 +43,8 @@ export interface WeakVowelSecretTip {
 
 export interface TeachingPageConfig {
   ingTeaching?: boolean;
+  ingDropEFormula?: boolean;
+  ingDropESteps?: boolean;
   comparisonTeachingLayout?: "overview" | "rules";
   comparisonVersionsTable?: boolean;
   morphologyLayout?: "intro" | "row" | "table" | "rules";
@@ -239,6 +241,11 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
           {page.paragraphs.map((paragraph, index) => <p key={paragraph}>{page.highlightFocusWords?.length && index === page.paragraphs.length - 1 ? <HighlightedFocusWords text={paragraph} words={page.highlightFocusWords} /> : <ExplanationCopy text={paragraph} emphasis={page.suffixExplanationEmphasis} />}</p>)}
         </div>
       ) : null}
+      {page.ingDropEFormula ? <div className="ing-drop-e-formula-panel">
+        <p className="ing-drop-e-formula" aria-label="Make: remove the final e and add ing to make making"><span>mak<del>e</del></span><span>+</span><span>ing</span><span>→</span><span>making</span></p>
+        <p className="ing-drop-e-instruction">Remove the silent <strong>e</strong> before adding <strong>-ing</strong>.</p>
+      </div> : null}
+      {page.ingDropESteps ? <ol className="ing-drop-e-steps"><li>Identify the silent <strong>e</strong> at the end of the base word.</li><li>Remove the <strong>e</strong>.</li><li>Add the suffix <strong>-ing</strong>.</li></ol> : null}
       {feature?.kind === "sound_contrast" ? <div className="grid gap-3">
         <div className="weak-vowel-panel-grid grid gap-3 sm:grid-cols-2">
           <section className="weak-vowel-panel weak-vowel-panel-strong rounded-2xl p-4"><h2 className="font-black">Stressed vowels and syllables</h2><p>{feature.stress[0]}</p></section>

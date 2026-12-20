@@ -1,3 +1,4 @@
+import { sharedIngIntroduction } from "./shared-teaching";
 import type { TeachingPageConfig } from "@/components/adle/first-impression/teaching-pages";
 import type { DegreeWord } from "../inflection/contracts";
 
@@ -27,14 +28,7 @@ export function regularIngTeachingPages(review: RegularIngTeachingV2): TeachingP
   const arrows = (bases: string[]) => bases.map(base => { const [b, , w] = forms(base); return `${b} → ${w}`; }).join(" · ");
   const common = { type: "teaching" as const, ingTeaching: true, suffixExplanationEmphasis: ["-ing", "final y", "an i"] };
   return [
-    { ...common, id: "why-ing", title: "Why do we add -ing?", paragraphs: [
-      "We add the suffix -ing to verbs to show an action in progress, name an activity or describe someone or something.",
-      "The basic meaning of the word stays the same, but its job in the sentence can change.",
-    ], baseWordFeature: { kind: "maths_table", label: "How an -ing word works in a sentence", columns: ["Word type", "What it does", "Example"], emphasis: ["barking"], rows: [
-      ["Verb", "Shows an action in progress.", "The dog is barking."],
-      ["Noun (gerund)", "Names an action or activity.", "Barking is noisy."],
-      ["Adjective", "Describes someone or something.", "The barking dog woke me up."],
-    ] } },
+    { ...sharedIngIntroduction(), suffixExplanationEmphasis: common.suffixExplanationEmphasis },
     { ...common, id: "ing-rule", title: "Keeping the base word the same", paragraphs: [
       "For many verbs, we simply add -ing to the end of the base word without changing its spelling.",
     ], baseWordFeature: { kind: "maths_table", label: "Add -ing without changing the base", columns: ["Base word", "Add -ing", "New word"], rows: ["jump", "help", "read", "look", "play", "carry"].map(forms) },

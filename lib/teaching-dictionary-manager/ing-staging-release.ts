@@ -1,4 +1,5 @@
 import "server-only";
+import { sharedIngIntroduction } from "@/lib/adle/ing/shared-teaching";
 import { groupIngReviewWords } from "./ing-review-scope";
 import { loadRegularIngTeachingExamples } from "./ing-teaching-examples";
 import { regularIngTeachingPages, type RegularIngTeachingV2 } from "@/lib/adle/ing/regular-teaching";
@@ -131,7 +132,7 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
   const regularTeaching = proposedTeaching.regularTeaching ?? activeTeaching?.regularTeaching as RegularIngTeachingV2 | undefined;
   const teachingChanged = Boolean(proposedTeaching.regularTeaching && (
     semanticJson(proposedTeaching.regularTeaching) !== semanticJson(activeTeaching?.regularTeaching)
-    || semanticJson(regularIngTeachingPages(proposedTeaching.regularTeaching)) !== semanticJson([activeTeaching?.sharedPage, activeTeaching?.rulePage, activeTeaching?.additionalRulePage])));
+    || semanticJson(regularIngTeachingPages(proposedTeaching.regularTeaching).map((page, index) => index === 0 && activeTeaching?.teachingPagesVersion === 3 ? sharedIngIntroduction() : page)) !== semanticJson([activeTeaching?.sharedPage, activeTeaching?.rulePage, ...(activeTeaching?.teachingPagesVersion === 3 ? activeTeaching.additionalRulePages : [activeTeaching?.additionalRulePage])])));
   const meaningChoices = statuses.words.filter(row => row.multipleSenseChoices?.length).map(row => ({
     wordId: row.wordId, word: row.displayWord, options: row.multipleSenseChoices!,
     selectedSenseId: row.selectedSenseId, selectedMeaningReady: Boolean(row.approvedIngWord),
@@ -211,7 +212,7 @@ async function prepareStagingIngUpdate(db: StagingDb, actorId: string, update: S
   if (!canUpdateIngLesson()) throw new Error("This lesson update is unavailable.");
   const { skill } = update;
   const pkg = buildIngReleasePackage(update.words, stagingIngReleaseKey(skill, update.fingerprint),
-    [...new Set(update.words.map(word => word.approvalRef).filter((ref): ref is string => Boolean(ref)))], update.regularTeaching);
+    [...new Set(update.words.map(word => word.approvalRef).filter((ref): ref is string => Boolean(ref)))], update.regularTeaching, update.projections.get(`${skill}:teaching_content`)?.teachingPagesVersion);
   const changedIds = new Set([...update.changes, ...update.retired].map(word => word.canonicalWordId));
   for (const authority of pkg.authorities) {
     const lessonSkill = authority.semanticProjection.microSkillKey;

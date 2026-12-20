@@ -1185,3 +1185,22 @@
 .meet-word-parts tbody th { font-size: .95rem; font-weight: 850; line-height: 1.2; }
 .meet-word-parts tbody td { font-size: .75rem; font-weight: 500; line-height: 1.35; }
 .meet-word-parts-summary { margin: 0; border-radius: .75rem; background: #e0f7f7; padding: .6rem; font-weight: 800; }
+
+/* Drop-e reading pages reuse the regular -ing pastel table renderer. */
+.word-lab-scene .ing-drop-e-formula-panel { display:grid; gap:1rem; justify-items:center; padding:1.5rem; border:1px solid #85d1e4; border-radius:1.5rem; background:#dff5fb; }
+.word-lab-scene .ing-drop-e-formula { display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:1rem; font-size:clamp(1.75rem,4vw,3.25rem); font-weight:900; color:#087586; }
+.word-lab-scene .ing-drop-e-formula del { color:#ad1265; text-decoration-thickness:.2rem; }
+.word-lab-scene .ing-drop-e-formula > span:nth-child(3) { color:#ad1265; }
+.word-lab-scene .ing-drop-e-formula > span:last-child { color:#674b9c; }
+.word-lab-scene .ing-drop-e-instruction { padding:.65rem 1rem; border:1px solid #e2ce99; border-radius:.85rem; background:#fff5df; color:#332449; text-align:center; }
+.word-lab-scene .ing-drop-e-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; counter-reset:ing-step; padding:0; margin:0; list-style:none; }
+.word-lab-scene .ing-drop-e-steps li { counter-increment:ing-step; padding:.75rem; border-radius:.85rem; background:#fff5df; color:#332449; }
+.word-lab-scene .ing-drop-e-steps li::before { content:counter(ing-step) ". "; font-weight:900; }
+.word-lab-scene .ing-drop-e-steps li:nth-child(2) { background:#f0eafa; }
+.word-lab-scene .ing-drop-e-steps li:nth-child(3) { background:#e7f6ee; }
+:root[data-theme="dark"] .word-lab-scene .ing-drop-e-formula-panel { background:#173b4b; border-color:#67d5e8; }
+:root[data-theme="dark"] .word-lab-scene .ing-drop-e-formula { color:#93e0ee; }
+:root[data-theme="dark"] .word-lab-scene .ing-drop-e-formula del,
+:root[data-theme="dark"] .word-lab-scene .ing-drop-e-formula > span:nth-child(3) { color:#ff9dce; }
+:root[data-theme="dark"] .word-lab-scene .ing-drop-e-formula > span:last-child { color:#d4b7ff; }
+@media(max-width:600px) { .word-lab-scene .ing-drop-e-steps { grid-template-columns:1fr; } }
