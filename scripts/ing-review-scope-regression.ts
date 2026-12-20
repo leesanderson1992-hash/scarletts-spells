@@ -31,5 +31,10 @@ const activeExample = groupIngReviewWords({ rows: [row("barking")],
   targets: [{ canonicalWordId: "barking", base: "bark" }], examples: [{ canonicalWordId: "barking" }] });
 assert.equal(activeExample.targets.length, 1);
 assert.equal(activeExample.supporting.length, 0);
+const rejected = groupIngReviewWords({ rows: [row("travelling", false, true)], targets: [], examples: [], excludedIds: new Set(["travelling"]) });
+assert.equal(rejected.outsideRoster.length, 0, "A saved exclusion must win over an older review request");
+const reconsidered = groupIngReviewWords({ rows: [row("travelling", false, true)], targets: [], examples: [], excludedIds: new Set() });
+assert.equal(reconsidered.outsideRoster.length, 1, "Clearing Doesn't Apply must allow review again");
+assert.equal(groupIngReviewWords({ rows: [row("carrying")], targets: [{canonicalWordId:"carrying",base:"carry"}], examples: [], excludedIds:new Set(["carrying"]) }).targets.length, 1);
 assert.deepEqual(groupIngReviewWords({ rows: [], targets: [], examples: [] }), { targets: [], supporting: [], outsideRoster: [] });
 console.log("PASS: supporting facts are separate; outside candidates, explicit requests and blocked targets remain reviewable");

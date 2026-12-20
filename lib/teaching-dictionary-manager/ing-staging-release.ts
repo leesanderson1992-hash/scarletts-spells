@@ -137,9 +137,18 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
     selectedSenseId: row.selectedSenseId, selectedMeaningReady: Boolean(row.approvedIngWord),
     activeMeaning: releasedById.get(row.wordId)?.meaning ?? null,
   }));
+  const excludedIds = new Set<string>();
+  const reviewIds = [...new Set(statuses.words.map(row => row.wordId))];
+  for (let offset = 0; offset < reviewIds.length; offset += 100) {
+    const exclusions = await db.from("teaching_dictionary_bulk_review_exclusions").select("canonical_word_id")
+      .eq("environment_key", environment).eq("micro_skill_key", skill)
+      .in("canonical_word_id", reviewIds.slice(offset, offset + 100));
+    if (exclusions.error) throw new Error("Could not read the saved Doesn't Apply choices.");
+    for (const row of exclusions.data) excludedIds.add(row.canonical_word_id);
+  }
   const reviewScope = groupIngReviewWords({
     rows: statuses.words.filter(row => (!row.approvedIngWord || !currentIds.has(row.wordId)) && (row.reviewRequested || releasedById.has(row.wordId) || !otherPoolIds.has(row.wordId))),
-    targets: [...releasedById.values(), ...changes], examples: regularTeaching?.examples ?? [],
+    targets: [...releasedById.values(), ...changes], examples: regularTeaching?.examples ?? [], excludedIds,
   });
   return { revision, childIds, environment, projections, current, changes, retired, words, meaningChoices,
     reviewWords: [...reviewScope.targets, ...reviewScope.outsideRoster],
