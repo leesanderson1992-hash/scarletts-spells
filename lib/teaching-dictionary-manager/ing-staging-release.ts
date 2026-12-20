@@ -1,4 +1,5 @@
 import "server-only";
+import { groupIngReviewWords } from "./ing-review-scope";
 import { loadRegularIngTeachingExamples } from "./ing-teaching-examples";
 import { regularIngTeachingPages, type RegularIngTeachingV2 } from "@/lib/adle/ing/regular-teaching";
 
@@ -52,7 +53,10 @@ export async function loadActiveIngRelease(db: ReturnType<typeof createServiceRo
   if (dependencies.error) throw new Error("Could not read the active lesson pools.");
   const bindings = dependencies.data.filter(row => releases.get(row.micro_skill_key) === row.release_manifest_id);
   if (bindings.length !== 12) throw new Error("Could not read the released lesson content.");
-  const requestedBindings = detail === "pool" ? bindings.filter(row => row.authority_type === "ing_word_members") : bindings;
+  // Review exports also need this lesson's published example identities, so
+  // supporting content is not mistaken for an unapproved practice target.
+  const requestedBindings = detail === "pool" ? bindings.filter(row => row.authority_type === "ing_word_members"
+    || row.micro_skill_key === skill && row.authority_type === "teaching_content") : bindings;
   const authorities = await db.from("adle_curriculum_dependency_authorities").select("id,semantic_projection")
     .in("id", requestedBindings.map(row => row.authority_id));
   if (authorities.error || authorities.data.length !== requestedBindings.length)
@@ -133,7 +137,13 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
     selectedSenseId: row.selectedSenseId, selectedMeaningReady: Boolean(row.approvedIngWord),
     activeMeaning: releasedById.get(row.wordId)?.meaning ?? null,
   }));
-  return { revision, childIds, environment, projections, current, changes, retired, words, meaningChoices, reviewWords: statuses.words.filter(row => (!row.approvedIngWord || !currentIds.has(row.wordId)) && (row.reviewRequested || releasedById.has(row.wordId) || !otherPoolIds.has(row.wordId))),
+  const reviewScope = groupIngReviewWords({
+    rows: statuses.words.filter(row => (!row.approvedIngWord || !currentIds.has(row.wordId)) && (row.reviewRequested || releasedById.has(row.wordId) || !otherPoolIds.has(row.wordId))),
+    targets: [...releasedById.values(), ...changes], examples: regularTeaching?.examples ?? [],
+  });
+  return { revision, childIds, environment, projections, current, changes, retired, words, meaningChoices,
+    reviewWords: [...reviewScope.targets, ...reviewScope.outsideRoster],
+    outsideRosterWords: reviewScope.outsideRoster, supportingWords: reviewScope.supporting,
     skill, regularTeaching, teachingChanged, teachingBlockers: proposedTeaching.teachingBlockers, fingerprint: fingerprintSnapshotValue({ heads, words, ...(regularTeaching ? {regularTeaching} : {}) }) };
 }
 
@@ -156,7 +166,7 @@ export async function loadSingleStagingIngUpdate(db: StagingDb, skill: StagingIn
   return { activeSenseId: member?.senseId, update: {
     ...live, skill, current, words, changes: [approved], retired: [], meaningChoices: [],
     regularTeaching: live.projections.get(`${skill}:teaching_content`)?.regularTeaching as RegularIngTeachingV2 | undefined, teachingChanged: false, teachingBlockers: [],
-    reviewWords: [], fingerprint: fingerprintSnapshotValue({ heads: live.heads, words }),
+    reviewWords: [], outsideRosterWords: [], supportingWords: [], fingerprint: fingerprintSnapshotValue({ heads: live.heads, words }),
   } };
 }
 

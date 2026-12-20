@@ -17,9 +17,11 @@ export function ingReviewExportRows(update: {
   current: IngDictionaryWordV1[];
   reviewWords: IngReviewCandidate[];
   changes?: IngDictionaryWordV1[];
+  outsideRosterWords?: readonly { wordId: string }[];
 }) {
   const activeById = new Map(update.current.map(word => [word.canonicalWordId, word]));
   const pending = new Set(update.changes?.map(word => word.canonicalWordId));
+  const outside = new Set(update.outsideRosterWords?.map(word => word.wordId));
   return update.reviewWords.flatMap(candidate => {
     const active = activeById.get(candidate.wordId);
     const wordIssues = candidate.status.blockerDetails.filter(({ code }) =>
@@ -39,7 +41,8 @@ export function ingReviewExportRows(update: {
     return [{
       wordId: candidate.wordId, displayWord: candidate.displayWord, active,
       reviewRequested: Boolean(candidate.reviewRequested),
-      note: active ? `Active in the live lesson pool. ${reason}` : reason,
+      note: active ? `Active in the live lesson pool. ${reason}`
+        : outside.has(candidate.wordId) ? `Outside the current lesson roster. ${reason}` : reason,
     }];
   }).sort((a, b) => a.displayWord.localeCompare(b.displayWord, "en-GB") || a.wordId.localeCompare(b.wordId));
 }

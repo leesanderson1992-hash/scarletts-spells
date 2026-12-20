@@ -149,10 +149,13 @@ export default async function LessonUpdates({ searchParams }: {
     ?? review?.map(row => ({ id: row.wordId, word: row.displayWord, note: row.note,
       href: `/admin/teaching-dictionary/${row.wordId}` }))
     ?? [];
+  const outsideRosterIds = new Set(update?.outsideRosterWords.map(row => row.wordId));
+  const outsideRosterReview = initialReview.filter(row => outsideRosterIds.has(row.id));
+  const lessonTargetReview = initialReview.filter(row => !outsideRosterIds.has(row.id));
   const compoundGroups = compoundSkill && specialist ? compoundReviewStatusGroups(specialist.rows) : null;
   const activeWords = specialist?.current ?? base?.current ?? suffix?.current ?? update?.current ?? [];
-  const wordsToReview = view === "export" && !latinGroups ? await includeActiveWorkbookReview(db, selected, activeWords, initialReview,
-    specialistRoute !== "weak_vowel_word_lab") : initialReview;
+  const wordsToReview = view === "export" && !latinGroups ? await includeActiveWorkbookReview(db, selected, activeWords, lessonTargetReview,
+    specialistRoute !== "weak_vowel_word_lab") : lessonTargetReview;
   const ationMeaningIds = selected === "D4_MOR_SUFFIXES_ATION"
     ? [...new Set([...initialReview.map(row => row.id), ...activeWords.map(row => row.canonicalWordId)])] : [];
   const ationMeaningBundles = await loadAtionMeaningBundles(db, ationMeaningIds.slice(0, 100));
@@ -220,6 +223,21 @@ export default async function LessonUpdates({ searchParams }: {
             <p className="text-sm">{base && <strong>{baseReady.some(ready => ready.id === row.id) ? 'Ready to publish: ' : 'Needs information: '}</strong>}{row.note}</p>
           </li>)}</ul>
         </section>}
+        {update && wordsToReview.length === 0 && <p role="status">All current lesson targets are resolved.</p>}
+        {outsideRosterReview.length > 0 && <section className={card} aria-label="Outside-roster candidates">
+          <h2 className="text-xl font-semibold">Outside-roster candidates ({outsideRosterReview.length})</h2>
+          <p className="text-sm">These words are not in the current lesson roster. Review their suitability separately before adding them to the lesson roster.</p>
+          <ul className="divide-y divide-[var(--border)]">{outsideRosterReview.map(row => <li key={row.id} className="py-2">
+            <Link prefetch={false} className="font-semibold underline" href={row.href}>{row.word}</Link><p className="text-sm">{row.note}</p>
+          </li>)}</ul>
+        </section>}
+        {!!update?.supportingWords.length && <details className={card}>
+          <summary className="cursor-pointer font-semibold">Supporting bases and examples ({update.supportingWords.length})</summary>
+          <p className="text-sm">Used to explain the lesson. These are supporting Dictionary entries, not pending practice targets.</p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">{update.supportingWords.map(row => <li key={row.wordId}>
+            <Link prefetch={false} className="underline" href={`/admin/teaching-dictionary/${row.wordId}`}>{row.displayWord}</Link>
+          </li>)}</ul>
+        </details>}
         <details className={card}>
           <summary className="cursor-pointer font-semibold">{compoundSkill ? "Active words" : "Resolved words"} ({resolvedWords.length})</summary>
           {resolvedWords.length ? <ul className="flex flex-wrap gap-x-5 gap-y-2">
@@ -229,7 +247,7 @@ export default async function LessonUpdates({ searchParams }: {
           </ul> : <p className="text-sm">No resolved words for this lesson yet.</p>}
         </details>
       </> : null}
-      batches={specialist || base || suffix || review ? Math.ceil(wordsToReview.length / ING_REVIEW_BATCH_SIZE) : null}>
+      batches={specialist || base || suffix || review ? Math.ceil((wordsToReview.length + outsideRosterReview.length) / ING_REVIEW_BATCH_SIZE) : null}>
     {latinRoots && <p className="my-4"><Link prefetch={false} className="font-semibold underline" href="/admin/teaching-dictionary/root-review">Review dictionary candidates for your 18 roots</Link>{" · "}<Link prefetch={false} className="font-semibold underline" href="/admin/teaching-dictionary/root-review/other">Review other assigned root families</Link></p>}
     {specialist && view === "preview" && <section className={card}>
       <h2 className="text-xl font-semibold">{specialist.title} publish status</h2>
