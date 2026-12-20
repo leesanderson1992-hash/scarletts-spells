@@ -1,5 +1,6 @@
 import { regularIngTeachingPages, type RegularIngTeachingV2 } from "./regular-teaching";
 import { dropEIngTeachingPages, sharedIngIntroduction } from "./shared-teaching";
+import { validTeachingPageCount } from "../teaching-page-policy";
 import { selectableLearningItems, type LearningItemFact } from "../learning-items";
 import { COMPARATIVE_REFLECTION_PROMPT } from "../inflection/content";
 import { semanticJson } from "../inflection/semantic-json";
@@ -54,6 +55,7 @@ export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: tr
   if (regularTeaching) { if (!canonical || rule !== "regular") throw Error("regular_ing_teaching_requires_canonical_regular_words"); teaching.pages = regularIngTeachingPages(regularTeaching); }
   if (teachingPagesVersion === 3) {
     teaching.pages = rule === "drop_e" ? dropEIngTeachingPages() : [sharedIngIntroduction(), ...teaching.pages.slice(1)];
+    if (rule === "drop_e") teaching.pageCountPolicy = "four_reading_pages_v1";
   }
   return JSON.parse(JSON.stringify({ schemaVersion: 1, ...(teachingPagesVersion ? { teachingPagesVersion } : {}), ...(regularTeaching ? {regularTeaching} : {}), ...(canonical?{canonicalFactsVersion:1}:{}),routeKey: ING_ROUTE_KEY, assignmentKey, authority, microSkillKey, rule, words: selection.words, queuedTargets: selection.queuedTargets, deferredLearningItemIds: selection.deferredLearningItemIds, teaching, reflectionPrompt: COMPARATIVE_REFLECTION_PROMPT })) as IngLessonV1;
 }
@@ -73,6 +75,7 @@ export function validateIngLesson(value: unknown, fixture = false): value is Ing
       || lesson.words.some(w => (w.learningItemId !== null) !== lesson.queuedTargets.some(t => t.canonicalWordId === w.canonicalWordId && t.learningItemId === w.learningItemId))
       || !Array.isArray(lesson.deferredLearningItemIds) || !lesson.teaching || lesson.teaching.pages.length !== (lesson.teachingPagesVersion === 3 && lesson.rule === "drop_e" ? 4 : lesson.regularTeaching ? 3 : 2) || lesson.teaching.pages[0]?.id !== "why-ing" || lesson.teaching.pages[1]?.id !== "ing-rule" || lesson.teaching.meetWords.words.length !== 6
       || !lesson.reflectionPrompt?.trim()) return false;
+    if (!validTeachingPageCount(lesson.teaching.pages.length, lesson.teaching.pageCountPolicy)) return false;
     const selected = { ok: true as const, words: lesson.words, queuedTargets: lesson.queuedTargets, deferredLearningItemIds: lesson.deferredLearningItemIds };
     const expected = compileIngLesson(selected, lesson.assignmentKey, lesson.authority, lesson.regularTeaching, lesson.teachingPagesVersion);
     return semanticJson(lesson.teaching.meetWords) === semanticJson(expected.teaching.meetWords)
