@@ -1166,3 +1166,22 @@
 .word-lab-scene [data-ing-teaching] > section:not(.teaching-gold-clue) { padding: .5rem .75rem; gap: .35rem; }
 .word-lab-scene [data-ing-teaching] > section:not(.teaching-gold-clue) h2 { font-size: 1.125rem; }
 .word-lab-scene [data-ing-teaching] > section:not(.teaching-gold-clue) p { line-height: 1.35; }
+
+/* Meet the Words: approved compact table card; facts and playback stay unchanged. */
+.word-lab-workspace .meet-word-card { text-align: center; }
+.meet-word-content { display: grid; align-content: start; gap: .65rem; min-width: 0; }
+.meet-word-origin { display: flex; align-items: center; justify-content: flex-start; gap: .4rem; text-align: left; }
+.meet-word-origin > p { margin: 0; color: #087586; font-size: .625rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+.word-lab-scene .meet-word-origin .hear-word-button { width: 1.5rem; height: 1.5rem; min-height: 1.5rem; padding: 0; font-size: .7rem; }
+.word-lab-workspace .meet-word-card .meet-word-title { margin: 0; color: #111b3d; font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; text-align: center; }
+.word-lab-workspace .meet-word-card .meet-word-definition { margin: 0; color: #45536b; font-size: .875rem; font-weight: 550; line-height: 1.4; text-align: center; }
+.meet-word-parts-wrap { overflow: hidden; border: 1.5px solid #159b9d; border-radius: .85rem; }
+.meet-word-parts { width: 100%; table-layout: fixed; border-collapse: collapse; color: #14203f; text-align: center; }
+.meet-word-parts th, .meet-word-parts td { padding: .45rem .4rem; overflow-wrap: anywhere; vertical-align: middle; }
+.meet-word-parts thead th { background: #fff; font-size: .7rem; font-weight: 800; }
+.meet-word-parts tr > :first-child { width: 30%; padding-inline: .25rem; border-right: 1px solid #159b9d; }
+.meet-word-parts tbody tr { border-top: 1px solid #159b9d; background: #e0f7f7; }
+.meet-word-parts tbody tr:nth-child(even) { background: #eee3fa; }
+.meet-word-parts tbody th { font-size: .95rem; font-weight: 850; line-height: 1.2; }
+.meet-word-parts tbody td { font-size: .75rem; font-weight: 500; line-height: 1.35; }
+.meet-word-parts-summary { margin: 0; border-radius: .75rem; background: #e0f7f7; padding: .6rem; font-weight: 800; }

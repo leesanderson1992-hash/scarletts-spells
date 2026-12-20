@@ -504,13 +504,20 @@ export function MeetWords(props: { config: TeachingPagesConfig["meetWords"]; pag
       </article>
     </section>;
   }
-  const card = (word: MeetWordConfig) => <li key={word.id} className={`meet-word-card rounded-2xl border border-white/25 bg-white p-4 text-slate-950 ${props.config.centered ? "text-center" : "text-left"} ${singleWord ? "mx-auto flex w-full max-w-2xl items-center gap-4 sm:gap-7 sm:p-6" : ""}`}>
+  const card = (word: MeetWordConfig) => <li key={word.id} className={`meet-word-card rounded-2xl border border-white/25 bg-white p-4 text-center text-slate-950 ${singleWord ? "mx-auto flex w-full max-w-2xl items-center gap-4 sm:gap-7 sm:p-6" : ""}`}>
     {word.imageSrc ? <Image src={word.imageSrc} alt={word.imageAlt ?? ""} width={320} height={220} className={singleWord ? "h-28 w-28 shrink-0 rounded-xl object-contain sm:h-40 sm:w-44" : "mx-auto mb-2 h-36 w-full rounded-xl object-contain"} /> : null}
-    <div className={singleWord ? "min-w-0 flex-1" : ""}>
-      {word.label ? <div className="flex items-center gap-2" data-word-audio-placement={word.audioSelection ? "base-label" : undefined}><p className="text-xs font-black uppercase tracking-[.14em] text-cyan-700">{word.label}</p>{word.audioSelection ? <HearWordButton word={word.word} selection={word.audioSelection} muted={props.muted} iconOnly /> : null}</div> : null}
-      {word.wordPartMeanings?.length ? <div className="mt-2 flex flex-wrap items-start gap-2" aria-label={`Parts of ${word.word}`}>{word.wordParts?.map((part, index) => <span key={`${part}-${index}`} className="contents">{index > 0 ? <span aria-hidden="true" className="text-xl font-black">+</span> : null}<span className="grid gap-1 text-center"><strong className="text-2xl text-cyan-800">{part}</strong><small className="max-w-28 text-xs font-semibold text-slate-600">{word.wordPartMeanings?.[index]}</small></span></span>)}</div> : null}
-      <p className="mt-1 text-2xl font-black sm:text-3xl">{word.wordParts?.length && !word.wordPartMeanings?.length ? <><span className="text-cyan-800">{word.wordParts.join(" + ")}</span><span aria-hidden="true" className="mx-2 text-slate-400">→</span></> : null}{word.highlightStart !== undefined && word.highlightLength !== undefined ? <>{word.word.slice(0, word.highlightStart)}<span className="rounded bg-amber-200 px-0.5 text-amber-950">{word.word.slice(word.highlightStart, word.highlightStart + word.highlightLength)}</span>{word.word.slice(word.highlightStart + word.highlightLength)}</> : word.word}</p>
-      {word.detail ? <p className="mt-1 text-sm font-semibold text-slate-600 sm:text-base">{word.detail}</p> : null}
+    <div className={`meet-word-content ${singleWord ? "min-w-0 flex-1" : ""}`}>
+      {word.label ? <div className="meet-word-origin" data-word-audio-placement={word.audioSelection ? "base-label" : undefined}><p>{word.label}</p>{word.audioSelection ? <HearWordButton word={word.word} selection={word.audioSelection} muted={props.muted} iconOnly /> : null}</div> : null}
+      <h2 className="meet-word-title">{word.highlightStart !== undefined && word.highlightLength !== undefined ? <>{word.word.slice(0, word.highlightStart)}<span className="rounded bg-amber-200 px-0.5 text-amber-950">{word.word.slice(word.highlightStart, word.highlightStart + word.highlightLength)}</span>{word.word.slice(word.highlightStart + word.highlightLength)}</> : word.word}</h2>
+      {word.detail ? <p className="meet-word-definition">{word.detail}</p> : null}
+      {word.wordParts?.length && word.wordPartMeanings?.length ? <div className="meet-word-parts-wrap">
+        <table className="meet-word-parts" aria-label={`Word parts and meanings for ${word.word}`}>
+          <thead><tr><th scope="col">Word part</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>{word.wordParts.map((part, index) => <tr key={`${part}-${index}`}>
+            <th scope="row">{part}</th><td>{word.wordPartMeanings?.[index]}</td>
+          </tr>)}</tbody>
+        </table>
+      </div> : word.wordParts?.length ? <p className="meet-word-parts-summary" aria-label={`Parts of ${word.word}`}>{word.wordParts.join(" + ")}</p> : null}
       {word.audioSelection && !word.label ? <HearWordButton word={word.word} selection={word.audioSelection} muted={props.muted} /> : null}
       {word.provenance ? <p className="mt-2 text-xs font-bold text-amber-700">{word.provenance}</p> : null}
     </div>
