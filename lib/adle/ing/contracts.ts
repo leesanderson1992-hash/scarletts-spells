@@ -1,6 +1,7 @@
 import type { LearningItemFact } from "../learning-items";
 import { auditCanonicalMorphology } from "@/lib/teaching-dictionary-manager/canonical-morphology";
 import { parseSyllableBreakdown } from "@/lib/teaching-dictionary-manager/authoring";
+import { ingPredecessorMatches } from "./complete-base";
 
 export const ING_ROUTE_ID = "ing_endings_word_lab" as const;
 export const ING_ROUTE_KEY = "ing_endings_word_lab:v1" as const;
@@ -13,7 +14,7 @@ export const ING_MICRO_SKILLS = [
 export type IngMicroSkill = typeof ING_MICRO_SKILLS[number];
 /** Lessons migrated to reviewed, selected-sense Dictionary facts. */
 export function usesCanonicalIngFacts(skill: string) {
-  return skill === "D4_INF_ING_ENDINGS_REGULAR" || skill === "D4_INF_ING_ENDINGS_DROP_E";
+  return skill === "D4_INF_ING_ENDINGS_REGULAR" || skill === "D4_INF_ING_ENDINGS_DROP_E" || skill === "D4_INF_ING_ENDINGS_IE_TO_Y";
 }
 export type IngRule = "regular" | "drop_e" | "double_final_consonant" | "ie_to_y";
 export type IngDoublingPattern = "short_cvc" | "stressed_final_syllable";
@@ -26,6 +27,8 @@ export const ING_RULE_FOR_SKILL: Record<IngMicroSkill, IngRule> = {
 
 /** A governed derived word. The base is retained as a spelling fact, not a lesson word. */
 export interface IngDictionaryWordV1 {
+  /** Additional reviewed senses of this spelling; never extra spelling slots. */
+  meaningVariants?: readonly IngDictionaryWordV1[];
   /** Frozen reviewed facts; historical releases intentionally omit these. */
   facts?: import("../inflection/contracts").DegreeWord["facts"];
   baseFacts?: import("../inflection/contracts").DegreeWord["facts"];
@@ -56,6 +59,7 @@ export interface IngLessonV1 {
   schemaVersion: 1;
   canonicalFactsVersion?: 1;
   teachingPagesVersion?: 3;
+  ieToYTeachingVersion?: 1;
   regularTeaching?: import("./regular-teaching").RegularIngTeachingV2;
   routeKey: typeof ING_ROUTE_KEY;
   assignmentKey: string;
@@ -79,11 +83,14 @@ export function ingStem(base: string, rule: IngRule): string {
 }
 export function ingWordBlockers(value: IngDictionaryWordV1, fixture = false): string[] {
   const errors: string[] = [];
+  if(value.meaningVariants?.some(v=>v.meaningVariants?.length || v.canonicalWordId!==value.canonicalWordId || v.word!==value.word
+    ||v.microSkillKey!==value.microSkillKey||!v.senseId||v.senseId===value.senseId||ingWordBlockers(v,fixture).length)
+    ||new Set(value.meaningVariants?.map(v=>v.senseId)).size!==(value.meaningVariants?.length??0))errors.push("meaning_variants_invalid");
   const rule = ING_RULE_FOR_SKILL[value.microSkillKey];
   if(value.facts||value.baseFacts){
     if(!value.facts||!value.baseFacts||value.facts.senseId!==value.senseId||value.facts.meaning!==value.meaning
       || value.facts.pronunciation.ipa!==value.pronunciationIpa
-      || value.facts.parts.find(p=>p.kind==="base"&&p.sourceText===value.base)?.gloss!==value.baseFacts.meaning)
+      || !ingPredecessorMatches(value.facts.parts,value.baseFacts))
       errors.push("canonical_facts_incomplete");
     for(const [spelling,facts] of [[value.word,value.facts],[value.base,value.baseFacts]] as const)if(facts &&
       (!facts.meaning.trim()||!facts.pronunciation.ipa.trim()||!facts.pronunciation.spokenSyllableCount

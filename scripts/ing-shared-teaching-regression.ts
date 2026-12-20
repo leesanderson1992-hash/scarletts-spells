@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { ING_MICRO_SKILLS } from '../lib/adle/ing/contracts';
 import { ingPreviewPool } from '../lib/adle/ing/preview-fixture';
 import { compileIngLesson, validateIngLesson } from '../lib/adle/ing/lesson';
-import { sharedIngIntroduction, dropEIngTeachingPages } from '../lib/adle/ing/shared-teaching';
+import { sharedIngIntroduction, dropEIngTeachingPages, ieToYIngTeachingPages } from '../lib/adle/ing/shared-teaching';
 import { ingActivityDeclarations } from '../lib/adle/ing/snapshot';
 import { validTeachingPageCount } from '../lib/adle/teaching-page-policy';
 for (const skill of ING_MICRO_SKILLS) {
@@ -24,5 +24,12 @@ for (const skill of ING_MICRO_SKILLS) {
     assert.equal(revised.teaching.pages[2].baseWordFeature?.kind,'maths_table');
     const bad = structuredClone(revised); bad.teaching.pages.pop(); assert(!validateIngLesson(bad,true));
   } else assert.deepEqual(revised.teaching.pages.slice(1),legacy.teaching.pages.slice(1));
+  if(skill.endsWith('IE_TO_Y')) {
+    const updated=compileIngLesson(selection,'fixture','dev_fixture',undefined,3,1);
+    assert(validateIngLesson(updated,true));
+    assert.deepEqual(updated.teaching.pages,ieToYIngTeachingPages());
+    assert.equal(updated.teaching.pages.length,3);
+    assert.equal(revised.teaching.pages.length,2,'previously issued shared-intro IE lessons retain two pages');
+  }
 }
 console.log('Shared -ing intro, Drop-e pages, legacy snapshots and unchanged activity declarations passed.');

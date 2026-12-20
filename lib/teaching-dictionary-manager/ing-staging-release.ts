@@ -108,11 +108,12 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
   const releasedById = releasedIngWordsById(released, skill);
   const otherPoolIds = new Set(released.filter(word => word.microSkillKey !== skill)
     .map(word => word.canonicalWordId));
-  const generated = statuses.words.flatMap(row =>
+  const generated = skill === "D4_INF_ING_ENDINGS_IE_TO_Y" ? await loadApprovedIngWordsForIds(db,skill,statuses.words.map(row=>row.wordId)) : statuses.words.flatMap(row =>
     row.approvedIngWord && (releasedById.has(row.wordId) || !otherPoolIds.has(row.wordId))
       ? [row.approvedIngWord] : []);
   const canonical = usesCanonicalIngFacts(skill) ? await attachIngCanonicalFacts(db,generated) : {words:generated,blocked:[]};
   const approved = canonical.words;
+  if(skill==="D4_INF_ING_ENDINGS_IE_TO_Y")for(const word of approved){const row=statuses.words.find(r=>r.wordId===word.canonicalWordId);if(row&&word.senseId&&word.pronunciationId&&word.pronunciationIpa){row.approvedIngWord=word;row.generatedIng={status:"ready",word:{...word,senseId:word.senseId,pronunciationId:word.pronunciationId,pronunciationIpa:word.pronunciationIpa},issues:[]};}}
   for(const block of canonical.blocked){const row=statuses.words.find(r=>r.wordId===block.wordId);if(row){row.approvedIngWord=null;row.generatedIng={status:"needs_facts",word:null,issues:[{code:"CANONICAL_BASE_FACTS",message:block.reason,href:`/admin/teaching-dictionary/${block.wordId}`} ]};}}
   const vetoes=await loadCurrentPairDeassignments({client:db,environmentKey:environment,pairs:[...releasedById.keys()].map(canonicalWordId=>({canonicalWordId,microSkillKey:skill}))});
   const byId = new Map(approved.map(word => [word.canonicalWordId, word]));
@@ -136,6 +137,7 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
   const meaningChoices = statuses.words.filter(row => row.multipleSenseChoices?.length).map(row => ({
     wordId: row.wordId, word: row.displayWord, options: row.multipleSenseChoices!,
     selectedSenseId: row.selectedSenseId, selectedMeaningReady: Boolean(row.approvedIngWord),
+    includedMeanings: row.approvedIngWord?.meaningVariants?.length ? [row.approvedIngWord.meaning,...row.approvedIngWord.meaningVariants.map(w=>w.meaning)] : [],
     activeMeaning: releasedById.get(row.wordId)?.meaning ?? null,
   }));
   const excludedIds = new Set<string>();

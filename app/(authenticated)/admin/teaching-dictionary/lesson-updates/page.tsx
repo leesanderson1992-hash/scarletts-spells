@@ -465,7 +465,7 @@ export default async function LessonUpdates({ searchParams }: {
       {update.meaningChoices.length > 0 && <section className={card}>
         <h2 className="text-xl font-semibold">Choose lesson meanings</h2>
         <p>Choose which approved meaning ADLE should teach for this micro-skill. Publish the update to use that meaning in new lessons.</p>
-        {update.meaningChoices.map(choice => <form key={choice.wordId} action={chooseIngLessonMeaning}
+        {update.meaningChoices.map(choice => choice.includedMeanings.length ? <div key={choice.wordId} className="space-y-2 rounded-lg border border-[var(--border)] p-3"><strong>Included meanings for {choice.word}</strong><ul className="list-disc pl-5">{choice.includedMeanings.map(meaning=><li key={meaning}>{meaning}</li>)}</ul><p>ADLE selects one reviewed meaning and its matching sentence per lesson. Both meanings remain available.</p></div> : <form key={choice.wordId} action={chooseIngLessonMeaning}
           className="space-y-2 rounded-lg border border-[var(--border)] p-3">
           <input type="hidden" name="skill" value={selected} />
           <input type="hidden" name="word_id" value={choice.wordId} />

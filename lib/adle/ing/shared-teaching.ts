@@ -30,3 +30,17 @@ export function dropEIngTeachingPages(): TeachingPageConfig[] {
       { tone: "gold", paragraphs: ["Remember: We usually drop the silent e before adding -ing, but not every word ending in e follows this rule."] }] },
   ];
 }
+
+export function ieToYIngTeachingPages(): TeachingPageConfig[] {
+  const common = { type: "teaching" as const, ingTeaching: true, suffixExplanationEmphasis: ["-ie", "-y", "-ing"] };
+  return [sharedIngIntroduction(),
+    { ...common, id: "ing-rule", title: "Changing -ie to -y", paragraphs: [
+      "When a verb ends in -ie, we change the -ie to a -y before adding the suffix -ing.",
+      "This prevents two letter i’s from appearing next to each other and preserves the vowel sound of the base word.",
+    ], ingIeToYFormula: true },
+    { ...common, id: "ing-ie-to-y-steps", title: "Applying the spelling rule", paragraphs: [], ingIeToYSteps: true,
+      baseWordFeature: { kind: "maths_table", label: "Replace -ie with -y and add -ing", columns: ["Base word", "Replace -ie with -y", "Add -ing"],
+        rows: ["tie", "lie", "die", "untie", "retie"].map(base => [base, base.slice(0, -2) + "y", base.slice(0, -2) + "ying"]) },
+ },
+  ];
+}

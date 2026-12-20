@@ -25,8 +25,9 @@ export async function currentReleasedIngWordIds(input: {
     return result.data ?? [];
   };
   const rows = await read<ReleasedWordSource>(input.client.from("canonical_teaching_dictionary_words").select("id,display_word,row_status,review_status,dialect_code,source_name,source_url").in("id", words.map(word => word.canonicalWordId)));
-  const overviewWords = words.filter(word => word.senseId !== undefined || word.pronunciationId !== undefined);
+  const overviewWords = words.flatMap(word=>[word,...word.meaningVariants??[]]).filter(word => word.senseId !== undefined || word.pronunciationId !== undefined);
   const currentOverviewIds = new Set<string>();
+  const invalid = new Set<string>();
   if (overviewWords.length) {
     const ids = overviewWords.map(word => word.canonicalWordId);
     const activeApprovals = input.environmentKey === "staging" && process.env.ADLE_ING_DICTIONARY_ONLY === "enabled"
@@ -84,8 +85,10 @@ export async function currentReleasedIngWordIds(input: {
         sourceName: source?.source_name ?? null, sourceUrl: source?.source_url ?? null });
       if (matches && (!activeApprovals || activeApprovals.has(word.canonicalWordId)) && !vetoes.has(canonicalPairKey(word.canonicalWordId,input.microSkillKey)))
         currentOverviewIds.add(word.canonicalWordId);
+      else invalid.add(word.canonicalWordId);
 
     }
   }
+  for(const id of invalid)currentOverviewIds.delete(id);
   return currentOverviewIds;
 }

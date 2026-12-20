@@ -44,8 +44,9 @@ export function generateIngWordFromOverview(input: CandidateInput & {
   if (!source) issues.push({ code: "LESSON_SOURCE", message: "Add reviewed Overview provenance.",
     href: `${href}#td-source` });
   const parts = Array.isArray(input.morphology?.parts) ? input.morphology.parts as Record<string, unknown>[] : [];
+  const prefixed = parts.length > 2 && parts.slice(0,-2).every(p=>p.kind === "prefix");
   const link = input.familyLinks.find(item => item.sense_id === input.senseId
-    && item.relationship_kind === "regular_inflection");
+    && item.relationship_kind === (prefixed ? "derived" : "regular_inflection"));
   const base = parts.find(part => part.kind === "base" && part.id === link?.component_part_id);
   if (!base) issues.push({ code: "LESSON_BASE", message: "Choose the reviewed free-base family part.",
     href: `${href}#td-base-family` });
@@ -58,7 +59,7 @@ export function generateIngWordFromOverview(input: CandidateInput & {
     canonicalWordId: input.wordId, microSkillKey: input.skillKey as IngMicroSkill,
     senseId: sense.id, pronunciationId: sense.pronunciationId!, pronunciationIpa: pronunciation!.ipa,
     ...(decision.doublingPattern ? { doublingPattern: decision.doublingPattern } : {}),
-    base: String(base.sourceText).toLocaleLowerCase("en-GB"),
+    base: (prefixed ? parts.slice(0,-1).map(p=>String(p.sourceText)).join("") : String(base.sourceText)).toLocaleLowerCase("en-GB"),
     word: input.displayWord.toLocaleLowerCase("en-GB"), meaning: sense.definition,
     dictationSentence: sentence, audioText: sentence, sourceRefs: [source],
   };

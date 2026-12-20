@@ -268,7 +268,8 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     || ["D4_MOR_SUFFIXES_MENT", "D4_MOR_SUFFIXES_AL", "D4_MOR_SUFFIXES_ABLY_IBLY", "D4_MOR_SUFFIXES_LY_ALLY", "D4_MOR_SUFFIXES_ATION", "D4_MOR_SUFFIXES_ION_NOUNS", "D4_MOR_SUFFIXES_CIAN_PEOPLE", "D4_MOR_SUFFIXES_OUS_IOUS_EOUS", "D4_MOR_SUFFIXES_ANT_ENT", "D4_MOR_SUFFIXES_AGENT_ER_OR_AR"].includes(input.skillKey) || Boolean(acceptedPrefixes);
   const bases = parts.filter(part => part.kind === "base" || (allowsRoot && part.kind === "root"));
   const links = input.familyLinks.filter(row => row.sense_id === input.senseId);
-  const expectedRelationship = curriculumPattern?.endingOnly ? "free_base" : ingKeys.has(input.skillKey) ? "regular_inflection" : "derived";
+  const prefixedIng = ingKeys.has(input.skillKey) && parts.length > 2 && parts.slice(0, -2).every(p => p.kind === "prefix");
+  const expectedRelationship = curriculumPattern?.endingOnly ? "free_base" : ingKeys.has(input.skillKey) && !prefixedIng ? "regular_inflection" : "derived";
   const base = bases.find(part => links.some(link => (nested ? part.id === nestedSuffixPartId(nested) && link.component_part_id === nested.parentPartId && link.family_key === nested.parentFamilyKey : link.component_part_id === part.id)
     && link.relationship_kind === expectedRelationship));
   if ((acceptedSuffixes || acceptedPrefixes) && !bases.length && parts.some(part => part.kind === "root"))
@@ -276,7 +277,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   if (!base) add("FAMILY_LINK", `Review a ${expectedRelationship.replaceAll("_", " ")} link to this meaning's ${allowsRoot ? "base or root family" : "free-base family"}.`, "td-base-family");
   else evidence.push(`Base ${String(base.sourceText)} linked to a reviewed family`);
   if (ingKeys.has(input.skillKey) && base) {
-    const baseText = String(base.sourceText).toLocaleLowerCase("en-GB");
+    const baseText = (prefixedIng ? parts.slice(0, -1).map(p => String(p.sourceText)).join("") : String(base.sourceText)).toLocaleLowerCase("en-GB");
     const rule = ING_RULE_FOR_SKILL[input.skillKey as IngMicroSkill];
     const expected = `${ingStem(baseText, rule)}ing`;
     if (expected !== spelling) return done("not_match");

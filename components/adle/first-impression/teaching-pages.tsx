@@ -45,6 +45,8 @@ export interface TeachingPageConfig {
   ingTeaching?: boolean;
   ingDropEFormula?: boolean;
   ingDropESteps?: boolean;
+  ingIeToYFormula?: boolean;
+  ingIeToYSteps?: boolean;
   comparisonTeachingLayout?: "overview" | "rules";
   comparisonVersionsTable?: boolean;
   morphologyLayout?: "intro" | "row" | "table" | "rules";
@@ -246,6 +248,8 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
         <p className="ing-drop-e-instruction">Remove the silent <strong>e</strong> before adding <strong>-ing</strong>.</p>
       </div> : null}
       {page.ingDropESteps ? <ol className="ing-drop-e-steps"><li>Identify the silent <strong>e</strong> at the end of the base word.</li><li>Remove the <strong>e</strong>.</li><li>Add the suffix <strong>-ing</strong>.</li></ol> : null}
+      {page.ingIeToYFormula ? <div className="ing-drop-e-formula-panel"><p className="ing-drop-e-formula" aria-label="Tie: replace ie with y, then add ing to make tying"><span>t<del>ie</del></span><span>→</span><span>ty</span><span>+</span><span>ing</span><span>→</span><span>tying</span></p></div> : null}
+      {page.ingIeToYSteps ? <ol className="ing-drop-e-steps"><li>Identify the <strong>-ie</strong> at the end of the base word.</li><li>Replace the <strong>-ie</strong> with <strong>-y</strong>.</li><li>Add the suffix <strong>-ing</strong>.</li></ol> : null}
       {feature?.kind === "sound_contrast" ? <div className="grid gap-3">
         <div className="weak-vowel-panel-grid grid gap-3 sm:grid-cols-2">
           <section className="weak-vowel-panel weak-vowel-panel-strong rounded-2xl p-4"><h2 className="font-black">Stressed vowels and syllables</h2><p>{feature.stress[0]}</p></section>
@@ -328,6 +332,7 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
       </div> : <ExampleGrid examples={page.examples} /> : null}
       {page.baseWordFeature?.kind === "maths_table" ? <BaseWordMathsTable columns={page.baseWordFeature.columns} rows={page.baseWordFeature.rows} label={page.baseWordFeature.label} emphasis={page.baseWordFeature.emphasis} /> : null}
       {page.baseWordFeature?.kind === "long_word_tiles" ? <BaseWordLongWordTiles word={page.baseWordFeature.word} parts={page.baseWordFeature.parts} /> : null}
+      {page.ingIeToYSteps ? <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950"><h2 className="text-xl font-black">Remember</h2><p>We must change both letters, not just remove the final <strong>e</strong>.</p><ul><li>tie → <del>tiing</del> → <strong>tying</strong></li><li>lie → <del>liing</del> → <strong>lying</strong></li></ul></section> : null}
       {page.sections?.map((section, index) => (
         <section key={section.heading ?? index} data-comparison-card={section.comparisonCard} data-suffix-rule={page.suffixTeachingLayout === "rules" && section.heading?.startsWith("Rule ") ? index + 1 : undefined} className={page.comparisonVersionsTable ? "comparison-table-card grid content-start gap-3 rounded-3xl border-2 p-5" : section.tone === "gold" ? "teaching-gold-clue grid gap-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-200 p-5 text-amber-950 shadow-[0_8px_0_rgba(180,83,9,.42)]" : "grid gap-3 rounded-3xl border border-cyan-300/30 bg-slate-950/35 p-5"}>
           {section.heading ? page.sectionSounds?.[section.heading]

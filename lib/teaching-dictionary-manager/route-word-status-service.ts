@@ -249,7 +249,19 @@ export async function loadApprovedIngWordsForIds(client: SupabaseClient, microSk
   const candidates = await loadRouteWordCandidates(client, { routeId: "ing_endings_word_lab", microSkillKey },
     [...new Set(ids)], candidate => candidate, selectedSenses);
   const words=candidates.flatMap(candidate => candidate.approvedIngWord ? [candidate.approvedIngWord] : []);
-  return usesCanonicalIngFacts(microSkillKey) ? (await attachIngCanonicalFacts(client,words)).words : words;
+  const ready=usesCanonicalIngFacts(microSkillKey) ? (await attachIngCanonicalFacts(client,words)).words : words;
+  if(selectedSenses || microSkillKey!=="D4_INF_ING_ENDINGS_IE_TO_Y")return ready;
+  const environment=process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT;
+  const bindings=await client.from("teaching_dictionary_effective_lesson_sense_bindings").select("canonical_word_id,sense_id")
+    .eq("environment_key",environment).eq("micro_skill_key",microSkillKey).in("canonical_word_id",[...new Set(ids)]);
+  if(bindings.error)throw Error("Could not verify approved -ing meanings.");
+  const grouped=new Map<string,string[]>();for(const row of bindings.data)grouped.set(row.canonical_word_id,[...grouped.get(row.canonical_word_id)??[],row.sense_id]);
+  for(const [id,senses]of grouped){if(senses.length<2)continue;const variants:IngDictionaryWordV1[]=[];
+    for(const sense of [...new Set(senses)].sort()){const selected=await loadApprovedIngWordsForIds(client,microSkillKey,[id],new Map([[id,sense]]));if(selected[0])variants.push(selected[0]);}
+    const index=ready.findIndex(w=>w.canonicalWordId===id);if(index>=0)ready.splice(index,1);
+    if(variants.length===senses.length)ready.push({...variants[0],meaningVariants:variants.slice(1)});
+  }
+  return ready;
 }
 
 async function loadRouteWordCandidates<T extends Omit<Candidate, "status">>(

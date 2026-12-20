@@ -150,7 +150,7 @@ export async function GET(request: Request) {
   if (!isStagingIngSkill(skill)) return new Response("Workbook review is unavailable for this lesson.", { status: 404 });
   if (scope === "pool") {
     const { current } = await loadStagingIngUpdate(db, skill, "pool");
-    const bytes = await buildLessonPoolWorkbook(STAGING_ING_LESSONS[skill], current);
+    const bytes = await buildLessonPoolWorkbook(STAGING_ING_LESSONS[skill], current.flatMap(word=>[word,...word.meaningVariants??[]]));
     return downloadWorkbook(bytes, `teaching-dictionary-active-pool-${skill}.xlsx`);
   }
 

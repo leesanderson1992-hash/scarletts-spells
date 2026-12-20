@@ -8,7 +8,7 @@ import { generatedWordSum } from "./authoring";
 
 type Db = ReturnType<typeof createServiceRoleClient>;
 export type WorkbookFamily = { key: string; base: string; meaning: string; partOfSpeech: string; kind: "free_base" | "bound_root" };
-export type WorkbookBaseChoice = { wordId: string; senseId: string; partId: string; meaning: string; partOfSpeech: string };
+export type WorkbookBaseChoice = { wordId: string; senseId: string; partId: string; meaning: string; partOfSpeech: string; completeDerived?: boolean };
 
 export async function approvedWorkbookFamily(db: Db, key: string, includeRoots = false): Promise<WorkbookFamily | null> {
   const result = await db.from("teaching_dictionary_families_with_current_meaning")
@@ -42,8 +42,10 @@ async function loadWorkbookBases(db: Db, base: string, partOfSpeech: WorkbookBas
       const parts = analyses.data.find(row => row.sense_id === sense.id)?.morphology_parts as CanonicalPart[] | undefined;
       const part = parts?.find(item => item.kind === "base" && item.sourceText.toLowerCase() === base
         && item.surfaceText === word.data?.display_word);
-      if ((!parts || parts.length === 1 && part) && sense.partOfSpeech !== "root" && (partOfSpeech === null || sense.partOfSpeech === partOfSpeech))
-        bases.push({ wordId, senseId: sense.id, partId: part?.id ?? "base", meaning: sense.definition, partOfSpeech: sense.partOfSpeech });
+      const completeDerived=sense.partOfSpeech==="verb" && Boolean(parts && parts.length>1 && parts.every(p=>["prefix","base"].includes(p.kind)&&p.gloss)
+        && parts.map(p=>p.surfaceText).join("")===word.data.display_word);
+      if ((!parts || parts.length === 1 && part || completeDerived) && sense.partOfSpeech !== "root" && (partOfSpeech === null || sense.partOfSpeech === partOfSpeech))
+        bases.push({ wordId, senseId: sense.id, partId: part?.id ?? "base", meaning: sense.definition, partOfSpeech: sense.partOfSpeech, ...(completeDerived?{completeDerived:true}:{}) });
     }
   }
   return { bases, baseWordId: word.data?.id ?? null };
@@ -74,6 +76,16 @@ export async function createWorkbookFamily(db: Db, actor: string, base: string, 
   const { bases } = await loadWorkbookBases(db, base, basePartOfSpeech);
   const choice = bases.find(item => item.senseId === senseId);
   if (!choice) throw new Error(`Choose a reviewed ${basePartOfSpeech ? basePartOfSpeech + " " : ""}meaning for the base.`);
+  if(choice.completeDerived){
+    const existing=await db.from("teaching_dictionary_families_with_current_meaning").select("family_key,canonical_base_sense_id,base_meaning")
+      .eq("base_lemma",base).eq("is_current_family",true).eq("review_status","approved");
+    if(existing.error)throw Error("Could not check the complete verb family.");
+    const same=existing.data.filter(f=>f.canonical_base_sense_id===senseId||!f.canonical_base_sense_id&&f.base_meaning===choice.meaning);
+    if(same.length>1)throw Error("Choose the exact reviewed complete verb family.");
+    const saved=await db.rpc("review_complete_verb_base_family",{p_word:choice.wordId,p_sense:senseId,p_existing_family:same[0]?.family_key??null,p_actor:actor,p_source:"Owner-approved complete verb base; preserve deeper canonical morphology"});
+    if(saved.error)throw Error("Could not approve the complete verb family: "+saved.error.message);
+    const family=await approvedWorkbookFamily(db,saved.data);if(!family)throw Error("Complete verb family readback failed.");return family;
+  }
   const currentParts = await db.from("teaching_dictionary_current_sense_morphology").select("id")
     .eq("canonical_word_id", choice.wordId).eq("sense_id", choice.senseId).maybeSingle();
   if (currentParts.error) throw new Error("Could not check the base parts.");

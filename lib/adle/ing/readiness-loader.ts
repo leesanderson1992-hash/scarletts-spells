@@ -13,6 +13,7 @@ import { compileIngSnapshotV3 } from "./snapshot";
 import { ingReadinessFacts } from "./readiness-facts";
 import { semanticJson } from "../inflection/semantic-json";
 import { currentReleasedIngWordIds } from "./current-released-pool";
+import { selectIngMeaningVariants } from "./meaning-variants";
 
 /** Activated, reviewed content and the current release head are mandatory. */
 export async function prepareIngAssignment(input: { client: SupabaseClient; childId: string; parentUserId: string; date: string; microSkillKey: IngMicroSkill; learningItems: readonly LearningItemFact[]; environmentKey: "local" | "staging" | "production" }) {
@@ -58,11 +59,11 @@ export async function prepareIngAssignment(input: { client: SupabaseClient; chil
   const selectableWords = dictionaryOnly ? words.filter(word => currentOverviewIds.has(word.canonicalWordId)) : words;
   if (selectableWords.length < 6) return blocked("six_published_teaching_dictionary_words_required");
   const variedWords = applyIngDictationVariants(selectableWords, wordAuthority.semantic_projection.dictationSets, `${input.childId}:${input.date}:${input.microSkillKey}`, wordAuthority.semantic_fingerprint);
-  const selection = selectIngWords(input.childId, input.microSkillKey, variedWords, input.learningItems);
+  const selection = selectIngWords(input.childId, input.microSkillKey, selectIngMeaningVariants(variedWords,`${input.childId}:${input.date}:${input.microSkillKey}`), input.learningItems);
   if (!selection.ok) return blocked(selection.blockers.join(","));
   const teaching = teachingAuthority.semantic_projection;
   if (teaching.regularTeaching && (!teaching.additionalRulePage || teaching.regularTeaching.version !== 2)) return blocked("ing_teaching_missing");
-  const lesson = compileIngLesson(selection, `adle:${input.childId}:${input.date}:${input.microSkillKey}`, "reviewed_content", teaching.regularTeaching, teaching.teachingPagesVersion);
+  const lesson = compileIngLesson(selection, `adle:${input.childId}:${input.date}:${input.microSkillKey}`, "reviewed_content", teaching.regularTeaching, teaching.teachingPagesVersion, teaching.ieToYTeachingVersion);
   if (!teaching.sharedPage || !teaching.rulePage || !teaching.reflectionPrompt) return blocked("ing_teaching_missing");
   lesson.teaching.pages = [teaching.sharedPage, teaching.rulePage, ...(teaching.teachingPagesVersion === 3 ? teaching.additionalRulePages ?? [] : teaching.regularTeaching ? [teaching.additionalRulePage] : [])];
   lesson.reflectionPrompt = teaching.reflectionPrompt;

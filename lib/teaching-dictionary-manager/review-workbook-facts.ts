@@ -21,7 +21,7 @@ type Db = ReturnType<typeof createServiceRoleClient>;
 
 export async function prefillReviewWorkbookFacts(db: Db, bundles: MultiSenseCsvBundle[], skill: string,
   publishedBases: ReadonlyMap<string, string> = new Map()) {
-  const singles = bundles.filter(bundle => bundle.senseSet.senses.length === 1);
+  const singles = bundles.filter(bundle => bundle.wordId && bundle.senseSet.senses.length === 1);
   const ids = singles.filter(bundle => !bundle.sourceSenseReviewedAt || !bundle.senseSet.senses[0].dictationSentence?.trim() || !bundle.analyses.length)
     .map(bundle => bundle.wordId);
   const legacy = new Set(singles.filter(bundle => !bundle.sourceSenseReviewedAt).map(bundle => bundle.wordId));
@@ -189,11 +189,11 @@ export async function prefillReviewWorkbookFacts(db: Db, bundles: MultiSenseCsvB
     const batch = bundles.slice(offset, offset + 75);
     const [result, words] = await Promise.all([
       db.from("canonical_teaching_dictionary_word_metadata")
-        .select("canonical_word_id,written_syllable_breakdown,has_schwa").in("canonical_word_id", batch.map(bundle => bundle.wordId))
+        .select("canonical_word_id,written_syllable_breakdown,has_schwa").in("canonical_word_id", batch.map(bundle => bundle.wordId).filter(Boolean))
         .eq("row_status", "active").eq("review_status", "approved_for_first_exposure")
         .order("created_at", { ascending: false }).order("id", { ascending: false }),
       db.from("canonical_teaching_dictionary_words").select("id,age_band,frequency_band,complexity_band")
-        .in("id", batch.map(bundle => bundle.wordId)).eq("row_status", "active"),
+        .in("id", batch.map(bundle => bundle.wordId).filter(Boolean)).eq("row_status", "active"),
     ]);
     if (result.error || words.error) throw new Error("Could not load Dictionary syllables and levelling for the review workbook.");
     for (const word of words.data) {
