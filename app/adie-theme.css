@@ -1150,11 +1150,19 @@
 .word-lab-scene [data-ing-teaching] .base-word-maths-panel td:first-child,
 .word-lab-scene [data-ing-teaching] .base-word-maths-panel strong { font-weight: 900; }
 .word-lab-scene [data-ing-teaching] > .teaching-gold-clue:nth-of-type(2) {
-  background: #f0eafa; border-color: #c9b6e9; box-shadow: none; color: #332449;
+  background-image: none !important; background-color: #f0eafa !important; border-color: #c9b6e9; box-shadow: none; color: #332449;
 }
 .word-lab-scene [data-ing-teaching] > .teaching-gold-clue:nth-of-type(3) {
-  background: #e7f6ee; border-color: #acd7c0; box-shadow: none; color: #183e2c;
+  background-image: none !important; background-color: #e7f6ee !important; border-color: #acd7c0; box-shadow: none; color: #183e2c;
 }
 @media (min-width: 1024px) {
   .word-lab-scene [data-ing-teaching] > .teaching-gold-clue:nth-of-type(3) { grid-column: 1 / -1; }
 }
+
+.word-lab-scene [data-ing-teaching] .base-word-maths-panel { padding: .4rem; }
+.word-lab-scene [data-ing-teaching] .base-word-maths-panel table { border-spacing: .3rem; }
+.word-lab-scene [data-ing-teaching] .base-word-maths-panel td { padding: .35rem .6rem; font-size: 1rem; line-height: 1.3; }
+.word-lab-scene [data-ing-teaching] .base-word-maths-panel th { padding: .4rem .6rem; }
+.word-lab-scene [data-ing-teaching] > section:not(.teaching-gold-clue) { padding: .5rem .75rem; gap: .35rem; }
+.word-lab-scene [data-ing-teaching] > section:not(.teaching-gold-clue) h2 { font-size: 1.125rem; }
+.word-lab-scene [data-ing-teaching] > section:not(.teaching-gold-clue) p { line-height: 1.35; }
