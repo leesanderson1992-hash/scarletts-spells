@@ -245,7 +245,7 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
     if (routeId === "ing_endings_word_lab") {
       const source = exact[0].semantic_projection;
       const closure = exact[2].semantic_projection;
-      if (closure.capability !== "single_ing_word_audio" || semanticJson(closure.words) !== semanticJson(source.words.map((word: any) =>
+      if (closure.capability !== "single_ing_word_audio" || semanticJson(closure.words) !== semanticJson(source.words.flatMap((word: any) => [word, ...word.meaningVariants ?? []]).map((word: any) =>
         ({ canonicalWordId: word.canonicalWordId, word: word.word, sentence: word.dictationSentence, audioText: word.audioText }))) ||
         !exact[1].semantic_projection.sharedPage || !exact[1].semantic_projection.rulePage || !exact[1].semantic_projection.reflectionPrompt) {
         const result = fail("reviewed_audio_or_teaching_incomplete"); authorityCache.set(cacheKey, result); return result;

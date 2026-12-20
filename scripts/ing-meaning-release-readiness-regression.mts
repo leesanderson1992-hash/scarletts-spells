@@ -1,0 +1,24 @@
+/** Read-only check against an already published disposable staging fixture. */
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {createClient} from '@supabase/supabase-js';
+import {loadSpecialistReleaseIntakeFacts} from '../lib/adle/canonical-intake/specialist-release-facts';
+import {preflightGovernedRelease} from '../lib/teaching-dictionary-manager/governed-preflight';
+const skill='D4_INF_ING_ENDINGS_IE_TO_Y';
+assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL,'https://qkpjbajicacbrphthibk.supabase.co');
+const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false}});
+const fixture=JSON.parse(fs.readFileSync('outputs/ing-ie-to-y-staging-20261220/speech-browser-fixtures.private.json','utf8')).fixtures[0];
+const head=await db.from('adle_route_activation_heads').select('current_revision_id').eq('environment_key','staging').eq('micro_skill_key',skill).single();assert.ifError(head.error);
+const rev=await db.from('adle_route_activation_revisions').select('*').eq('id',head.data!.current_revision_id).single();assert.ifError(rev.error);
+const release=await db.from('adle_curriculum_release_manifests').select('*').eq('id',rev.data.release_manifest_id).single();assert.ifError(release.error);
+const deps=await db.from('adle_curriculum_release_dependencies').select('authority_id').eq('release_manifest_id',release.data.id).eq('micro_skill_key',skill);assert.ifError(deps.error);
+const auth=await db.from('adle_curriculum_dependency_authorities').select('*').in('id',deps.data!.map(d=>d.authority_id));assert.ifError(auth.error);
+const words=auth.data!.find(a=>a.authority_type==='ing_word_members').semantic_projection.words;
+assert(words.some((w:{meaningVariants?:unknown[]})=>w.meaningVariants?.length));
+const input={db,routeId:'ing_endings_word_lab',skill,release:release.data,revision:rev.data,authorities:auth.data!,environment:'staging' as const};
+const preflight=await preflightGovernedRelease(input);assert(preflight.ready,JSON.stringify(preflight.blockers));
+const altered=structuredClone(auth.data!);altered.find(a=>a.authority_type==='teaching_dictionary_closure').semantic_projection.words.pop();
+assert.equal((await preflightGovernedRelease({...input,authorities:altered})).ready,false,'missing alternate sentence must block release');
+const intake=await loadSpecialistReleaseIntakeFacts({client:db,childId:fixture.child,environmentKey:'staging',targets:words.map((w:{canonicalWordId:string})=>({canonicalWordId:w.canonicalWordId,microSkillKey:skill}))});
+assert.equal(intake.readyPairs.size,9,JSON.stringify(intake.routeReadiness));
+console.log('PASS both reviewed meanings accepted by governed preflight and all nine resolver intake pairs; incomplete alternate audio closure rejected. Read-only.');

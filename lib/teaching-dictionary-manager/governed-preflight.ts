@@ -194,7 +194,7 @@ async function preflightGovernedReleaseCore(input: {
         closure?.capability !== "single_ing_word_audio" ||
         fingerprintSnapshotValue(closure.words) !==
           fingerprintSnapshotValue(
-            words.map((w) => ({
+            words.flatMap(w => [w, ...w.meaningVariants ?? []]).map((w) => ({
               canonicalWordId: w.canonicalWordId,
               word: w.word,
               sentence: w.dictationSentence,
