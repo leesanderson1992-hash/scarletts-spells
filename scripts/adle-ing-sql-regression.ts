@@ -84,6 +84,26 @@ async function main() {
       { ...approved[0], dictationSentence: "The child jumps.", audioText: "The child jumps." },
       { ...approved[0], sourceRefs: [] },
     ]) assert.equal((await db.query("select adle_ing_word_valid_v1($1) ok", [invalid])).rows[0].ok, false);
+    // Browser-reproduced failure: SQL previously expected only the primary sentence.
+    const variantAnchor = approved.find(w=>w.microSkillKey==='D4_INF_ING_ENDINGS_IE_TO_Y')!;
+    const variants = approved.map(w=>w===variantAnchor?{...w,senseId:'primary',pronunciationId:'p',pronunciationIpa:'/ˈlaɪɪŋ/',meaningVariants:[{...w,senseId:'alternate',pronunciationId:'p',pronunciationIpa:'/ˈlaɪɪŋ/',meaning:'An approved alternate meaning.',dictationSentence:`We saw ${w.word} today.`,audioText:`We saw ${w.word} today.`}]}:w);
+    const variantPackage=buildIngReleasePackage(variants,'sql-reviewed-variants',['sql-test-only']);
+    const publishVariant=()=>db.query("select publish_adle_ing_package_v1($1,$2,'sql-test-only') id",[variantPackage,fingerprintSnapshotValue(variantPackage)]);
+    await assert.rejects(publishVariant(),/ing audio closure mismatch/);
+    await db.exec(readFileSync('supabase/migrations/20261220223000_ing_meaning_variant_audio_closure.sql','utf8'));
+    const variantRelease=await publishVariant();
+    assert.equal((await publishVariant()).rows[0].id,variantRelease.rows[0].id);
+    // Rehash through the governed builder would correctly reject this. Exercise SQL independently.
+    const invalidPackage=structuredClone(variantPackage);
+    const member=invalidPackage.authorities.find(a=>a.authorityType==='ing_word_members' && a.semanticProjection.microSkillKey==='D4_INF_ING_ENDINGS_IE_TO_Y')!;
+    (member.semanticProjection.words as typeof variants).find(w=>'meaningVariants' in w)!.meaningVariants![0].senseId='primary';
+    member.semanticFingerprint=fingerprintSnapshotValue(member.semanticProjection);
+    for(const skill of invalidPackage.manifest.microSkills) for(const dep of skill.dependencies) if(dep.authorityKey===member.authorityKey)dep.semanticFingerprint=member.semanticFingerprint;
+    invalidPackage.manifest.releaseKey='sql-invalid-variants';
+    for(const authority of invalidPackage.authorities)authority.authorityKey=authority.authorityKey.replace('sql-reviewed-variants','sql-invalid-variants');
+    for(const skill of invalidPackage.manifest.microSkills)for(const dep of skill.dependencies)dep.authorityKey=dep.authorityKey.replace('sql-reviewed-variants','sql-invalid-variants');
+    invalidPackage.packageSha256=fingerprintSnapshotValue({schemaVersion:invalidPackage.schemaVersion,activation:invalidPackage.activation,manifest:invalidPackage.manifest,authorities:invalidPackage.authorities});
+    await assert.rejects(db.query("select publish_adle_ing_package_v1($1,$2,'sql-test-only')",[invalidPackage,fingerprintSnapshotValue(invalidPackage)]),/ing meaning variants invalid/);
     const pkg = buildIngReleasePackage(approved, "sql-test-only", ["sql-test-only"]);
     const publish = "select publish_adle_ing_package_v1($1,$2,'sql-test-only') id";
     const first = await db.query(publish, [pkg, fingerprintSnapshotValue(pkg)]);
@@ -98,7 +118,7 @@ async function main() {
       const selected = selectIngWords(child, skill, pool, queue); assert(selected.ok);
       const lesson = compileIngLesson(selected, `sql:${child}`);
       const manifest = (await db.query("select * from adle_curriculum_release_manifests where id=$1", [first.rows[0].id])).rows[0];
-      const authorities = (await db.query("select * from adle_curriculum_dependency_authorities where semantic_projection->>'microSkillKey'=$1", [skill])).rows;
+      const authorities = (await db.query("select a.* from adle_curriculum_dependency_authorities a join adle_curriculum_release_dependencies d on d.authority_id=a.id where d.micro_skill_key=$1 and d.release_manifest_id=$2", [skill,first.rows[0].id])).rows;
       const refs = { activationRevisionId: revision, releaseManifestId: manifest.id, releaseKey: manifest.release_key, releaseManifestSha256: manifest.release_manifest_sha256, dependencyFingerprint: manifest.dependency_fingerprint };
       const teaching = authorities.find((authority: { authority_type: string }) => authority.authority_type === "teaching_content");
       const contentAuthorities = [
