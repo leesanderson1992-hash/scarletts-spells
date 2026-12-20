@@ -25,7 +25,7 @@ export function buildIngReleasePackage(words: readonly IngDictionaryWordV1[], re
     const projections = [
       { authorityType: "ing_word_members" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, words: members } },
       { authorityType: "teaching_content" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, ...(sample.ieToYTeachingVersion ? {ieToYTeachingVersion:sample.ieToYTeachingVersion}:{}), ...(teachingPagesVersion ? { teachingPagesVersion, additionalRulePages: sample.teaching.pages.slice(2) } : {}), sharedPage: sample.teaching.pages[0], rulePage: sample.teaching.pages[1], ...(sample.regularTeaching ? {regularTeaching: sample.regularTeaching, additionalRulePage: sample.teaching.pages[2]} : {}), reflectionPrompt: sample.reflectionPrompt } },
-      { authorityType: "teaching_dictionary_closure" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, capability: "single_ing_word_audio", words: members.map(word => ({ canonicalWordId: word.canonicalWordId, word: word.word, sentence: word.dictationSentence, audioText: word.audioText })) } },
+      { authorityType: "teaching_dictionary_closure" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, capability: "single_ing_word_audio", words: members.flatMap(word=>[word,...word.meaningVariants??[]]).map(word => ({ canonicalWordId: word.canonicalWordId, word: word.word, sentence: word.dictationSentence, audioText: word.audioText })) } },
     ];
     for (const projection of projections) authorities.push({ ...projection, schemaVersion: 1, authorityKey: `${releaseKey}:${skill}:${projection.authorityType}`, semanticFingerprint: fingerprintSnapshotValue(projection.semanticProjection) });
   }
