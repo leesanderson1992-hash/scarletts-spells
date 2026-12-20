@@ -80,6 +80,8 @@ import {
   loadStagingIngWordReleaseStatuses,
 } from "@/lib/teaching-dictionary-manager/ing-staging-release";
 import { type SuffixWorkbookFacts } from "@/lib/teaching-dictionary-manager/able-ible-workbook";
+import { ING_RULE_FOR_SKILL } from "@/lib/adle/ing/contracts";
+import { saveIngWorkbookMetadata } from "./ing-workbook-metadata";
 import {
   isSuffixWorkbookPilot,
   isIdentifyBaseReview,
@@ -755,6 +757,11 @@ export async function importReviewedMultiSenseAsActor(
             continue;
           }
       }
+      if(workbook && typeof skill === "string" && skill in ING_RULE_FOR_SKILL && !reuseSupporting){
+        const selected=bundle.analyses.find(a=>a.requestedSkillKeys.includes(skill))??bundle.analyses[0];
+        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]));}
+        catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:"Could not save -ing Dictionary metadata."});continue;}
+      }
       completedWords += 1;
       if (workbook && waiting.length) {
         const synced = await db.rpc("sync_dictionary_family_components", {
@@ -994,7 +1001,7 @@ export async function importReviewedMultiSenseAsActor(
                 requestId: randomUUID(),
                 sourceKind: "teaching_dictionary_import",
                 workbookReadback: Boolean(workbook),
-                allowReassignment: isSuffixWorkbookPilot(skillKey)
+                allowReassignment: isSuffixWorkbookPilot(skillKey) || skillKey in ING_RULE_FOR_SKILL
                   ? false
                   : undefined,
               },

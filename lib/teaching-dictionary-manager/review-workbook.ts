@@ -53,7 +53,7 @@ const latinGuidanceKeys = ["lesson_review_status", "spreadsheet_fixes", "lesson_
 const partSummaryKey = "word_parts_summary";
 const workbookKeys = (skill: string) => isRootReviewWorkbook(skill) ? [...reviewKeys.slice(0,4), ...(isGreekRootReviewSkill(skill) ? [partSummaryKey] : []), "root_family_root", "root_family_origin", "root_family_meaning", ...latinGuidanceKeys, ...reviewKeys.slice(4), "written_syllable_breakdown"] : isSchwaWorkbookSkill(skill) ? [...reviewKeys.slice(0, 3), "written_syllable_breakdown", ...reviewKeys.slice(3), ...SCHWA_WORKBOOK_FIELDS, "activity_cut_source"] : isCompoundWorkbookSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, "component_to_whole_relationship"]
   : isSuffixReviewSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, ...(skill === MENT_SKILL ? ["parts_meaning_explanation"] : []), ...(skill === OUS_SKILL ? ["meaning_activity", "meaning_activity_revision"] : [])]
-  : isPrefixWorkbookSkill(skill) ? [...reviewKeys.slice(0, 4), prefixMeaningKey, ...reviewKeys.slice(4).flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, ...(skill === DIA_PREFIX_SKILL ? diaReviewKeys : [])] : isComparativeReviewSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, ...COMPARATIVE_FIELDS] : reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]);
+  : isPrefixWorkbookSkill(skill) ? [...reviewKeys.slice(0, 4), prefixMeaningKey, ...reviewKeys.slice(4).flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, ...(skill === DIA_PREFIX_SKILL ? diaReviewKeys : [])] : isComparativeReviewSkill(skill) ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields, ...COMPARATIVE_FIELDS] : skill in ING_RULE_FOR_SKILL ? [...reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]), ...suffixFields] : reviewKeys.flatMap(key => key === "ipa" ? [key, "written_syllable_breakdown"] : [key]);
 const hidden = new Set(["meaning_activity_revision", "canonical_word_id", "source_sense_reviewed_at", "sense_id", "pronunciation_id"]);
 const label = (key: string) => ({
   prefix_origin_explanation: "Origin and meaning connection", prefix_parts_summary: "Parts proposed for teaching",
@@ -120,7 +120,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     use_in_lesson: list(["Review", "Yes", "No"], false),
     part_of_speech: list(["verb", "noun", "adjective", "adverb", "pronoun", "preposition", "conjunction", "determiner", "interjection", "numeral", "contraction", "root"]),
   };
-  if (suffixWorkbook || prefixWorkbook || isComparativeReviewSkill(input.skill) || isCompoundWorkbookSkill(input.skill) || isSchwaWorkbookSkill(input.skill)) {
+  if (suffixWorkbook || prefixWorkbook || input.skill in ING_RULE_FOR_SKILL || isComparativeReviewSkill(input.skill) || isCompoundWorkbookSkill(input.skill) || isSchwaWorkbookSkill(input.skill)) {
     Object.assign(commonDropdowns, {
       age_band: list(DICTIONARY_BANDS.ageBand),
       frequency_band: list(DICTIONARY_BANDS.frequencyBand),
@@ -474,7 +474,7 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
     value === label("written_syllable_breakdown") || value === "Dictionary written syllable divisions")
     ? prefixKeys.filter(key => key !== "written_syllable_breakdown") : prefixKeys;
   // Existing -ment workbooks remain uploadable; absence preserves a saved explanation.
-  const currentKeys = compatibleKeys.filter(key => ![...COMPARATIVE_FIELDS, ...(isComparativeReviewSkill(skill) ? suffixFields : []), "parts_meaning_explanation", "meaning_activity", "meaning_activity_revision", ...diaReviewKeys].includes(key)
+  const currentKeys = compatibleKeys.filter(key => ![...COMPARATIVE_FIELDS, ...(isComparativeReviewSkill(skill) || skill in ING_RULE_FOR_SKILL ? suffixFields : []), "parts_meaning_explanation", "meaning_activity", "meaning_activity_revision", ...diaReviewKeys].includes(key)
     || (sheet?.getRow(headerRow).values as unknown[])?.includes(workbookLabel(skill, key)));
   const legacySchwa = isSchwaWorkbookSkill(skill) && sheet?.getCell(headerRow, currentKeys.length).value !== workbookLabel(skill, "activity_cut_source");
   const keys = legacySchwa ? currentKeys.filter(key => !(SCHWA_SYLLABLE_FIELDS as readonly string[]).includes(key)) : currentKeys;
@@ -683,7 +683,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     return MULTI_SENSE_CSV_COLUMNS.map(key => key === "requested_micro_skills"
       ? row.dictionary_only !== "Yes" && row.use_in_lesson === "Yes" ? skill : "" : row[key] ?? "");
   })].map(row => row.map(value => `"${value.replaceAll('"', '""')}"`).join(",")).join("\r\n");
-  const requestedRows = records.filter(row => row.dictionary_only !== "Yes" && row.use_in_lesson === "Yes");
+  const requestedRows = records.filter(row => skill in ING_RULE_FOR_SKILL ? row.dictionary_only === "Yes" || row.use_in_lesson === "Yes" : row.dictionary_only !== "Yes" && row.use_in_lesson === "Yes");
   const prefixMeanings = new Map<number, string>();
   if (hasPrefixChoice) for (const row of requestedRows)
     prefixMeanings.set(Number(row.workbook_row), row[prefixMeaningKey]);

@@ -49,6 +49,7 @@ export interface PairedWordGapsProps {
   onContinue: () => void;
 }
 export interface SingleWordGapProps {
+  answerSounds?: boolean;
   targetTokenIndex?: number;
   mode: "single_word_gap";
   word: string;
@@ -249,7 +250,7 @@ function SingleWordGap(props: SingleWordGapProps) {
   async function check() {
     if (props.checked || requested.current || saving || !props.value.trim() || !audioAvailable || props.muted) return;
     requested.current = true; setSaving(true); setError(null);
-    try { await props.onCheck(); }
+    try { await props.onCheck(); if(props.answerSounds)playInteractionSound(props.value.trim().toLocaleLowerCase("en-GB")===target?"snap":"resist",props.muted); }
     catch { requested.current = false; setError("We couldn't save this word yet. Please try again."); }
     finally { setSaving(false); }
   }

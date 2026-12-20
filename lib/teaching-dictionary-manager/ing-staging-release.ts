@@ -8,6 +8,9 @@ import { canUpdateIngLesson, ingReviewEnvironment } from "./ing-staging-scope";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 import { loadApprovedIngWordsForIds, loadRouteWordStatuses } from "./route-word-status-service";
+import { attachIngCanonicalFacts } from "./ing-canonical-facts";
+import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
+import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 
 export const STAGING_ING_LESSONS = {
   D4_INF_ING_ENDINGS_REGULAR: "Regular -ing",
@@ -98,16 +101,20 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
   const releasedById = releasedIngWordsById(released, skill);
   const otherPoolIds = new Set(released.filter(word => word.microSkillKey !== skill)
     .map(word => word.canonicalWordId));
-  const approved = statuses.words.flatMap(row =>
+  const generated = statuses.words.flatMap(row =>
     row.approvedIngWord && (releasedById.has(row.wordId) || !otherPoolIds.has(row.wordId))
       ? [row.approvedIngWord] : []);
+  const canonical = skill === "D4_INF_ING_ENDINGS_REGULAR" ? await attachIngCanonicalFacts(db,generated) : {words:generated,blocked:[]};
+  const approved = canonical.words;
+  for(const block of canonical.blocked){const row=statuses.words.find(r=>r.wordId===block.wordId);if(row){row.approvedIngWord=null;row.generatedIng={status:"needs_facts",word:null,issues:[{code:"CANONICAL_BASE_FACTS",message:block.reason,href:`/admin/teaching-dictionary/${block.wordId}`} ]};}}
+  const vetoes=await loadCurrentPairDeassignments({client:db,environmentKey:environment,pairs:[...releasedById.keys()].map(canonicalWordId=>({canonicalWordId,microSkillKey:skill}))});
   const byId = new Map(approved.map(word => [word.canonicalWordId, word]));
   const currentIds = new Set(approved.filter(word => matchesReleasedWord(word, releasedById)).map(word => word.canonicalWordId));
   const dictionaryOnly = environment === "staging" && process.env.ADLE_ING_DICTIONARY_ONLY === "enabled";
   const current = [...releasedById.values()].filter(word => !dictionaryOnly || currentIds.has(word.canonicalWordId));
   const changes = approved.filter(word => !currentIds.has(word.canonicalWordId));
-  const retired = [...releasedById.values()].filter(word => environment === "staging" && (word.senseId !== undefined || word.pronunciationId !== undefined)
-    && !byId.has(word.canonicalWordId));
+  const retired = [...releasedById.values()].filter(word => environment === "staging" && (vetoes.has(canonicalPairKey(word.canonicalWordId,skill)) || (word.senseId !== undefined || word.pronunciationId !== undefined)
+    && !byId.has(word.canonicalWordId)));
   const removed = new Set(retired.map(word => word.canonicalWordId));
   const words = [...released.filter(word => word.microSkillKey !== skill
     || (!byId.has(word.canonicalWordId) && !removed.has(word.canonicalWordId))), ...approved]
@@ -180,7 +187,7 @@ async function prepareStagingIngUpdate(db: StagingDb, actorId: string, update: S
   for (const authority of pkg.authorities) {
     const lessonSkill = authority.semanticProjection.microSkillKey;
     const current = update.projections.get(`${lessonSkill}:${authority.authorityType}`);
-    if (lessonSkill !== skill || authority.authorityType === "teaching_content") {
+    if (lessonSkill !== skill || authority.authorityType === "teaching_content" && !update.words.filter(w=>w.microSkillKey===skill).every(w=>w.facts&&w.baseFacts)) {
       authority.semanticProjection = current;
     } else if (authority.authorityType === "ing_word_members" && current?.dictationSets) {
       authority.semanticProjection.dictationSets = Object.fromEntries(

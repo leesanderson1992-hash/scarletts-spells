@@ -32,6 +32,7 @@ export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: tr
   if (!assignmentKey || selection.words.length !== 6 || !selection.queuedTargets.length) throw new Error("ing_lesson_selection_invalid");
   const microSkillKey = selection.words[0].microSkillKey;
   const rule = ING_RULE_FOR_SKILL[microSkillKey];
+  const canonical = selection.words.every(word=>word.facts&&word.baseFacts);
   if (selection.words.some(word => word.microSkillKey !== microSkillKey || ingWordBlockers(word, authority === "dev_fixture").length)) throw new Error("ing_lesson_content_invalid");
   const teaching: IngLessonV1["teaching"] = {
     pages: [
@@ -43,9 +44,12 @@ export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: tr
         ] }
         : { id: "ing-rule", type: "teaching", title: ING_RULE_COPY[rule].title, paragraphs: [ING_RULE_COPY[rule].explanation], callout: ING_RULE_COPY[rule].example, examples: selection.words.slice(0, 3).map(word => ({ text: `${word.base} → ${word.word}`, explanation: word.meaning })) },
     ],
-    meetWords: { title: "Today's six words", introduction: "Read each action word and its base verb.", words: selection.words.map(word => ({ id: word.canonicalWordId, word: word.word, label: `from ${word.base}`, detail: word.meaning })) },
+    meetWords: { title: "Today's six words", introduction: "Read each action word and its base verb.", words: selection.words.map(word => ({ id: word.canonicalWordId, word: word.word, label: `from ${word.base}`, detail: word.facts?.meaning??word.meaning,
+      ...(word.facts?{wordParts:word.facts.parts.map(p=>p.sourceText),wordPartMeanings:word.facts.parts.map(p=>p.gloss),audioSelection:{senseId:word.facts.senseId,ipa:word.facts.pronunciation.ipa}}:{}) })) },
   };
-  return JSON.parse(JSON.stringify({ schemaVersion: 1, routeKey: ING_ROUTE_KEY, assignmentKey, authority, microSkillKey, rule, words: selection.words, queuedTargets: selection.queuedTargets, deferredLearningItemIds: selection.deferredLearningItemIds, teaching, reflectionPrompt: COMPARATIVE_REFLECTION_PROMPT })) as IngLessonV1;
+  if(canonical){teaching.pages=[{...teaching.pages[0],paragraphs:["Verbs can describe actions or states. Adding -ing makes the -ing form of a verb.","Helper words such as am, is, are, was and were can show that an action is continuing. An -ing form does not tell us the time on its own."],callout:selection.words.slice(0,3).map(w=>w.facts!.dictationSentence).join(" "),sections:[]},
+    {...teaching.pages[1],examples:selection.words.slice(0,3).map(w=>({text:`${w.base} → ${w.word}`,explanation:w.facts!.meaning}))}];}
+  return JSON.parse(JSON.stringify({ schemaVersion: 1, ...(canonical?{canonicalFactsVersion:1}:{}),routeKey: ING_ROUTE_KEY, assignmentKey, authority, microSkillKey, rule, words: selection.words, queuedTargets: selection.queuedTargets, deferredLearningItemIds: selection.deferredLearningItemIds, teaching, reflectionPrompt: COMPARATIVE_REFLECTION_PROMPT })) as IngLessonV1;
 }
 
 export function validateIngLesson(value: unknown, fixture = false): value is IngLessonV1 {
@@ -72,5 +76,5 @@ export function validateIngLesson(value: unknown, fixture = false): value is Ing
 
 export function ingTransformation(word: IngLessonV1["words"][number]) {
   const rule = ING_RULE_FOR_SKILL[word.microSkillKey];
-  return { base: word.base, stem: ingStem(word.base, rule), ending: "ing" as const, result: word.word, explanation: ING_RULE_COPY[rule].explanation };
+  return { base: word.base, stem: ingStem(word.base, rule), ending: "ing" as const, result: word.word, explanation: ING_RULE_COPY[rule].explanation, ...(word.baseFacts?{baseFacts:word.baseFacts}:{}) };
 }

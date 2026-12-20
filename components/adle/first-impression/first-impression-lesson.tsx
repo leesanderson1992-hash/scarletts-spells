@@ -103,6 +103,7 @@ export function FirstImpressionLesson(props: {
     label: "Teaching",
     createProps: () => ({
       config: props.teaching,
+      muted: props.scene.muted,
       initialPageIndex: props.initialTeachingPageIndex,
       onPageChange: props.onTeachingPageChange,
       completionLabel: returnStageId ? "Return to the activity" : undefined,

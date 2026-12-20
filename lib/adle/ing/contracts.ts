@@ -1,4 +1,6 @@
 import type { LearningItemFact } from "../learning-items";
+import { auditCanonicalMorphology } from "@/lib/teaching-dictionary-manager/canonical-morphology";
+import { parseSyllableBreakdown } from "@/lib/teaching-dictionary-manager/authoring";
 
 export const ING_ROUTE_ID = "ing_endings_word_lab" as const;
 export const ING_ROUTE_KEY = "ing_endings_word_lab:v1" as const;
@@ -20,6 +22,9 @@ export const ING_RULE_FOR_SKILL: Record<IngMicroSkill, IngRule> = {
 
 /** A governed derived word. The base is retained as a spelling fact, not a lesson word. */
 export interface IngDictionaryWordV1 {
+  /** Frozen reviewed facts; historical releases intentionally omit these. */
+  facts?: import("../inflection/contracts").DegreeWord["facts"];
+  baseFacts?: import("../inflection/contracts").DegreeWord["facts"];
   dictationVariant?: { id: string; targetTokenIndex: number; authorityFingerprint: string };
   canonicalWordId: string;
   microSkillKey: IngMicroSkill;
@@ -45,6 +50,7 @@ export interface IngLessonWordV1 extends IngDictionaryWordV1 {
 }
 export interface IngLessonV1 {
   schemaVersion: 1;
+  canonicalFactsVersion?: 1;
   routeKey: typeof ING_ROUTE_KEY;
   assignmentKey: string;
   authority: "reviewed_content" | "dev_fixture";
@@ -68,6 +74,17 @@ export function ingStem(base: string, rule: IngRule): string {
 export function ingWordBlockers(value: IngDictionaryWordV1, fixture = false): string[] {
   const errors: string[] = [];
   const rule = ING_RULE_FOR_SKILL[value.microSkillKey];
+  if(value.facts||value.baseFacts){
+    if(!value.facts||!value.baseFacts||value.facts.senseId!==value.senseId||value.facts.meaning!==value.meaning
+      || value.facts.pronunciation.ipa!==value.pronunciationIpa
+      || value.facts.parts.find(p=>p.kind==="base"&&p.sourceText===value.base)?.gloss!==value.baseFacts.meaning)
+      errors.push("canonical_facts_incomplete");
+    for(const [spelling,facts] of [[value.word,value.facts],[value.base,value.baseFacts]] as const)if(facts &&
+      (!facts.meaning.trim()||!facts.pronunciation.ipa.trim()||!facts.pronunciation.spokenSyllableCount
+        ||facts.pronunciation.stressPattern.split("-").length!==facts.pronunciation.spokenSyllableCount
+        ||parseSyllableBreakdown(spelling,facts.spokenDivisions)?.length!==facts.pronunciation.spokenSyllableCount
+        ||auditCanonicalMorphology({displayWord:spelling,parts:facts.parts,joins:facts.joins,linkedToFamily:true}).status!=="canonical"))errors.push("canonical_facts_invalid");
+  }
   if (!rule || !/^[a-z]+$/.test(value.base) || !/^[a-z]+$/.test(value.word)) return ["word_shape_invalid"];
   if ((value.senseId !== undefined || value.pronunciationId !== undefined || value.pronunciationIpa !== undefined)
     && (!value.senseId?.trim() || !value.pronunciationId?.trim() || !value.pronunciationIpa?.trim()))

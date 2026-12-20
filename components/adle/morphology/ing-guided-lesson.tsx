@@ -94,7 +94,7 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
         }), cleaverWord.canonicalWordId) },
       ]}
       coverActivity={binding("cover", "COVER_CHECK", "whole_word", navigation => ({
-        word: cover.word, splitPoints: [], stepLabel: `Cover Check ${progress.coverIndex + 1} of 6`, muted,
+        word: cover.word, splitPoints: [], stepLabel: `Cover Check ${progress.coverIndex + 1} of 6`, muted, answerSounds:lesson.canonicalFactsVersion===1,
         initialState: progress.coverProgress[cover.canonicalWordId]?.state === "cover" ? "write" : progress.coverProgress[cover.canonicalWordId]?.state,
         initialAttempt: progress.coverProgress[cover.canonicalWordId]?.attempt,
         onCovered: () => checkpoint({ coverProgress: { ...current.current.coverProgress, [cover.canonicalWordId]: { state: "write", attempt: "" } } }),
@@ -103,7 +103,7 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
         onContinue: () => progress.coverIndex < 5 ? change({ coverIndex: progress.coverIndex + 1 }) : navigation.complete(),
       }), cover.canonicalWordId)}
       dictationActivity={binding("dictation", "DICTATION", "single_word_gap", navigation => ({
-        mode: "single_word_gap", targetTokenIndex: dictation.dictationVariant?.targetTokenIndex, word: dictation.word, sentence: dictation.dictationSentence, audioText: ingDictationAudioText(dictation), value: progress.dictationValues[dictation.canonicalWordId] ?? "",
+        mode: "single_word_gap", answerSounds:lesson.canonicalFactsVersion===1,targetTokenIndex: dictation.dictationVariant?.targetTokenIndex??dictation.facts?.dictationTargetTokenIndex, word: dictation.word, sentence: dictation.dictationSentence, audioText: ingDictationAudioText(dictation), value: progress.dictationValues[dictation.canonicalWordId] ?? "",
         checked: progress.dictationChecked.includes(dictation.canonicalWordId), stepLabel: `Dictation ${progress.dictationIndex + 1} of 6`, muted,
         onValueChange: (value: string) => change({ dictationValues: { ...current.current.dictationValues, [dictation.canonicalWordId]: value } }),
         onCheck: () => checkpoint({ dictationChecked: [...new Set([...current.current.dictationChecked, dictation.canonicalWordId])] }),

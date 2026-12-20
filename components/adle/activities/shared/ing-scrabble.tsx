@@ -3,10 +3,11 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { playInteractionSound } from "./sound";
 import { useReducedMotion } from "./motion";
+import { CanonicalWordFacts } from "./canonical-word-facts";
 import { ingScrabbleSpelling, initialIngScrabbleBoard, moveIngTile, validIngScrabbleBoard, type IngScrabbleBoard } from "@/lib/adle/ing/scrabble";
 
 export interface IngScrabbleProps {
-  word: { canonicalWordId: string; base: string; word: string };
+  word: { canonicalWordId: string; base: string; word: string; baseFacts?: import("@/lib/adle/inflection/contracts").DegreeWord["facts"] };
   stepLabel: string;
   muted?: boolean;
   initialBoard?: IngScrabbleBoard;
@@ -70,7 +71,8 @@ export function IngScrabble(props: IngScrabbleProps) {
   const tileClass = `scrabble-tile relative inline-grid min-h-14 min-w-12 place-items-center rounded-lg border-2 border-amber-900/50 bg-gradient-to-br from-amber-100 via-amber-200 to-amber-400 px-2 text-2xl font-black text-amber-950 shadow-[0_7px_0_#92400e,0_11px_12px_rgba(0,0,0,.3)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 ${reducedMotion ? "" : "transition-transform hover:-translate-y-1"}`;
   return <section className="grid gap-5 text-center" data-ing-scrabble-state={complete ? "complete" : "building"}>
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
-    <h2 className="text-2xl font-black text-white">Build the action happening now</h2>
+    <h2 className="text-2xl font-black text-white">{props.word.baseFacts?"Build the -ing word":"Build the action happening now"}</h2>
+    {props.word.baseFacts?<CanonicalWordFacts word={props.word.base} facts={props.word.baseFacts}/>:null}
     <p className="text-cyan-100">Move, remove, and replace the base-word tiles. Add letters from the box to make the -ing word.</p>
     <div className="scrabble-slots flex flex-wrap justify-center gap-2 rounded-3xl border border-cyan-300/30 bg-slate-950/40 p-5" aria-label="Word building slots">
       {board.slots.map((id, index) => <button key={index} type="button" data-ing-slot={index} data-ing-tile-id={id ?? undefined} disabled={complete} aria-label={`Slot ${index + 1}${id ? `: ${tiles.get(id)?.letter}` : ": empty"}`} aria-pressed={!!id && selected === id}

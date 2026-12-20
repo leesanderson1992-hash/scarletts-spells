@@ -5,6 +5,7 @@ import Image from "next/image";
 import { MorphologyReadingPage } from "./morphology-reading-page";
 import { LessonFooterAction } from "./lesson-footer";
 import { TeachingSoundButton } from "@/components/adle/activities/shared/teaching-sound-button";
+import { HearWordButton } from "@/components/adle/activities/shared/authored-audio";
 import type { TeachingSoundKey } from "@/lib/adle/teaching-sounds";
 import type { SuffixChoiceCard } from "@/lib/adle/morphology/suffix-choice-cards";
 import { PrefixShapeShifters } from "@/components/adle/morphology/prefix-shape-shifters";
@@ -90,6 +91,7 @@ export interface TeachingPageConfig {
 }
 
 export interface MeetWordConfig {
+  audioSelection?: {senseId:string;ipa:string};
   id: string;
   word: string;
   label?: string;
@@ -129,6 +131,7 @@ export function validateTeachingPagesConfig(config: TeachingPagesConfig): boolea
 }
 
 export function TeachingPages(props: {
+  muted?: boolean;
   config: TeachingPagesConfig;
   initialPageIndex?: number;
   onPageChange?: (pageIndex: number) => void;
@@ -182,7 +185,7 @@ export function TeachingPages(props: {
             ? <HomophonePairPage groups={homophone.groups.slice(homophoneIndex * 2, homophoneIndex * 2 + 2)} concept={homophone.concept} pageNumber={pageIndex + 1} pageCount={total} />
             : <HomophoneCheatPage word={homophoneWords[homophoneIndex]} pageNumber={pageIndex + 1} pageCount={total} />
         : isMeetWords ? (
-          <MeetWords config={props.config.meetWords} pageNumber={pageIndex + 1} pageCount={total} wordIndex={oneWordPerPage ? pageIndex - props.config.pages.length : undefined} />
+          <MeetWords config={props.config.meetWords} muted={props.muted} pageNumber={pageIndex + 1} pageCount={total} wordIndex={oneWordPerPage ? pageIndex - props.config.pages.length : undefined} />
         ) : page ? (
           <TeachingPage page={page} pageNumber={pageIndex + 1} pageCount={total} />
         ) : null}
@@ -476,7 +479,7 @@ function ExampleGrid(props: { examples: readonly TeachingPageExample[] }) {
   ))}</ul>;
 }
 
-export function MeetWords(props: { config: TeachingPagesConfig["meetWords"]; pageNumber: number; pageCount: number; wordIndex?: number }) {
+export function MeetWords(props: { config: TeachingPagesConfig["meetWords"]; pageNumber: number; pageCount: number; wordIndex?: number; muted?:boolean }) {
   const words = props.wordIndex === undefined ? props.config.words : [props.config.words[props.wordIndex]];
   const familyColumns = words.length === 6 && [0, 3].every(start =>
     ["base", "comparative", "superlative"].every((degree, offset) => words[start + offset].label?.startsWith(`${degree} · `)));
@@ -507,6 +510,7 @@ export function MeetWords(props: { config: TeachingPagesConfig["meetWords"]; pag
       {word.wordPartMeanings?.length ? <div className="mt-2 flex flex-wrap items-start gap-2" aria-label={`Parts of ${word.word}`}>{word.wordParts?.map((part, index) => <span key={`${part}-${index}`} className="contents">{index > 0 ? <span aria-hidden="true" className="text-xl font-black">+</span> : null}<span className="grid gap-1 text-center"><strong className="text-2xl text-cyan-800">{part}</strong><small className="max-w-28 text-xs font-semibold text-slate-600">{word.wordPartMeanings?.[index]}</small></span></span>)}</div> : null}
       <p className="mt-1 text-2xl font-black sm:text-3xl">{word.wordParts?.length && !word.wordPartMeanings?.length ? <><span className="text-cyan-800">{word.wordParts.join(" + ")}</span><span aria-hidden="true" className="mx-2 text-slate-400">→</span></> : null}{word.highlightStart !== undefined && word.highlightLength !== undefined ? <>{word.word.slice(0, word.highlightStart)}<span className="rounded bg-amber-200 px-0.5 text-amber-950">{word.word.slice(word.highlightStart, word.highlightStart + word.highlightLength)}</span>{word.word.slice(word.highlightStart + word.highlightLength)}</> : word.word}</p>
       {word.detail ? <p className="mt-1 text-sm font-semibold text-slate-600 sm:text-base">{word.detail}</p> : null}
+      {word.audioSelection ? <HearWordButton word={word.word} selection={word.audioSelection} muted={props.muted} /> : null}
       {word.provenance ? <p className="mt-2 text-xs font-bold text-amber-700">{word.provenance}</p> : null}
     </div>
   </li>;
