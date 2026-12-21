@@ -10,7 +10,7 @@ const seeds:readonly [string,string,EdSound,string,string,string,number,EdFuncti
  ['look','looked','t','ˈlʊkt','Used the eyes to see.','We looked at the bird.',1,'past_tense'],
  ['need','needed','id','ˈniːdɪd','Required something.','We needed some help.',2,'past_tense'],
  ['play','played','d','ˈpleɪd','Took part in a game.','We played in the garden.',1,'past_tense'],
- ['wash','washed','t','ˈwɒʃt','Made something clean with water.','We washed our hands.',1,'past_tense'],
+ ['miss','missed','t','ˈmɪst','Failed to hit or catch something.','We missed the ball.',1,'past_tense'],
  ['call','called','d','ˈkɔːld','Said something loudly to someone.','We called for help.',1,'past_tense'],
  ['start','started','id','ˈstɑːtɪd','Began doing something.','We started the game.',2,'past_tense'],
 ];

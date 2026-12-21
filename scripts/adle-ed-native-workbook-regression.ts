@@ -21,7 +21,7 @@ async function main(){
  assert.equal(workbookRequestedSkill(ED_SOUND_SKILLS[0],{ipa:'ˈveərɪd',part_1_kind:'base',part_1_underlying_form:'vary'}),ED_SOUND_SKILLS[1],'Reviewed happy-vowel IPA keeps varied in /d/');
  assert.throws(()=>workbookRequestedSkill(ED_SOUND_SKILLS[0],{ipa:'ˈfɑː',workbook_row:'4'}));
  assert.equal(edFunctionFromContext('verb','We have just cleaned the room.',3),'past_participle');assert.equal(edFunctionFromContext('adjective','The frightened child smiled.',1),'adjective');assert.equal(edFunctionFromContext('verb','The child was sad and jumped.',5),null,'ambiguous auxiliary context needs editorial review');
- const lesson=edPreviewFixture();for(const word of lesson.words){const q=edFunctionQuestion(word);assert(q.options.some(o=>o.id===word.grammaticalFunction));}
+ const lesson=edPreviewFixture();assert(lesson.teaching.pages.flatMap(p=>p.edSoundExamples??[]).flatMap(g=>g.words).some(w=>w.word==='missed'));assert(!lesson.teaching.pages.flatMap(p=>p.edSoundExamples??[]).flatMap(g=>g.words).some(w=>w.word==='washed'));for(const word of lesson.words){const q=edFunctionQuestion(word);assert(q.options.some(o=>o.id===word.grammaticalFunction));}
  const questions=edSpellingQuestions(lesson);assert(questions.every(q=>q.options.some(o=>o.id===q.answer)&&q.options.every(o=>!o.text.includes('+'))));
  const pool=edPreviewPool().map(w=>({id:w.canonicalWordId,word:w.word,sound:w.sound}));
  for(const [round,sound]of ED_ROUND_SOUNDS.entries()){const wave=soundBalloonWave(pool,lesson.words.map(w=>w.canonicalWordId),round);assert.equal(wave.length,6);assert(wave.filter(w=>w.sound===sound).length>=2);assert(wave.filter(w=>w.sound!==sound).length>=2);}

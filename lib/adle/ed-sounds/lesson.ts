@@ -50,7 +50,7 @@ export function edTeachingPages(pool: readonly EdLessonWord[]): TeachingPageConf
   return [sharedEdIntroduction(), {id:'ed-sounds',type:'teaching',centered:true,title:'Three sounds, one spelling!',
     paragraphs:["The suffix -ed can be tricky because it doesn't always sound the way it is spelt!",'Sometimes our ears hear /d/, /t/ or /ɪd/, even though our eyes see -ed.'],
     edSoundExamples: ED_SOUND_SKILLS.map(skill=>({sound:skill===ED_SOUND_SKILLS[0]?'t' as const:skill===ED_SOUND_SKILLS[1]?'d' as const:'id' as const,
-      words:(skill===ED_SOUND_SKILLS[0]?['jumped','washed','looked']:skill===ED_SOUND_SKILLS[1]?['played','called','cleaned']:['wanted','needed','started']).map(word=>{const w=pool.find(w=>w.word===word&&w.microSkillKey===skill);if(!w)throw Error('ed_teaching_example_not_published:'+word);return {word:w.word,senseId:w.senseId,ipa:w.pronunciationIpa};})})),
+      words:(skill===ED_SOUND_SKILLS[0]?['jumped','missed','looked']:skill===ED_SOUND_SKILLS[1]?['played','called','cleaned']:['wanted','needed','started']).map(word=>{const w=pool.find(w=>w.word===word&&w.microSkillKey===skill);if(!w)throw Error('ed_teaching_example_not_published:'+word);return {word:w.word,senseId:w.senseId,ipa:w.pronunciationIpa};})})),
     callout:'So how do we know when to choose -ed instead of spelling the sound we hear?'},
     {id:'ed-detective',type:'teaching',centered:true,morphologyLayout:'rules',title:'Become a spelling detective!',
       paragraphs:["Don't let your ears trick you! Luckily, there are some brilliant clues to help you work out whether a word contains the suffix -ed."],sections:[
