@@ -39,3 +39,5 @@
 
 .cellLine { display: block; }
 .cellLine strong { font-weight: 900; }
+.examples { display: grid; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.examples li { padding: .55rem .75rem; border-radius: .65rem; background: rgba(255,255,255,.65); }

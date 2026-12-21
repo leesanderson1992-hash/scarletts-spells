@@ -27,6 +27,9 @@ export function MorphologyReadingPage({ page, pageNumber, pageCount }: {
       {page.sections?.map((section, index) => <section key={section.heading ?? index} className={styles.panel} data-tone={index % 3}>
         {section.heading && <h2>{section.heading}</h2>}
         {section.paragraphs.map(text => <p key={text}>{text}</p>)}
+        {section.examples?.length ? <ul className={styles.examples}>{section.examples.map(example=><li key={example.text}>
+          <strong>{example.text}</strong>{example.explanation?<p>{example.explanation}</p>:null}
+        </li>)}</ul>:null}
         {section.comparison && <table aria-label={section.heading ?? page.title}>
           <thead><tr>{section.comparison.columns.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
           <tbody>{section.comparison.rows.map((row, i) => <tr key={i}>{row.map((text, j) => <td key={j}><MeaningTableCell text={text} column={j} /></td>)}</tr>)}</tbody>
