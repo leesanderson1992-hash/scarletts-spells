@@ -1268,3 +1268,8 @@
 .ed-balloon-scene .word-lab-task { flex:1; min-height:0; margin-block:0; padding:0; }
 .ed-balloon-task { height:100%; min-height:0; grid-template-rows:auto minmax(240px,1fr) auto; }
 .ed-balloon-sky { height:100%; }
+/* The themed activity deliberately keeps its space backdrop in either site theme. */
+:root .word-lab-scene.ed-rocket-scene .word-lab-workspace { background:radial-gradient(circle at 16% 24%,#ffffffab 0 1px,transparent 2px),radial-gradient(circle at 74% 16%,#ffffff80 0 2px,transparent 3px),linear-gradient(145deg,#262253,#463276 60%,#203b60); background-size:93px 119px,173px 139px,auto; }
+:root .ed-rocket-scene .ed-rocket-task { background:transparent; }
+:root .ed-rocket-scene .ed-rocket-task > p, :root .ed-rocket-scene .ed-rocket-panel p, :root .ed-rocket-scene [data-multiple-choice] h2 { color:#fff !important; }
+.ed-rocket-scene .ed-rocket-panel { background:#ffffff12; border:1px solid #ffffff30; }
