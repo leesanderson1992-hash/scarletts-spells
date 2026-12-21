@@ -10,10 +10,20 @@ import { suffixWorkbookIssues } from "./able-ible-review";
 export async function saveIngWorkbookMetadata(db:SupabaseClient,actor:string,bundle:MultiSenseCsvBundle,senseId:string,facts:SuffixWorkbookFacts|undefined,endingLabel:'-ing'|'-ed'='-ing'){
   if(!facts||Object.values(facts).every(v=>!v))return; // Issued workbooks retain their existing metadata.
   const issues=suffixWorkbookIssues(facts);if(issues.length)throw Error(issues.join(" "));
+  const [word,metadata]=await Promise.all([
+    db.from('canonical_teaching_dictionary_words').select('age_band,frequency_band,complexity_band').eq('id',bundle.wordId).single(),
+    db.from('canonical_teaching_dictionary_word_metadata').select('has_schwa').eq('canonical_word_id',bundle.wordId).eq('row_status','active').order('created_at',{ascending:false}).limit(1).maybeSingle(),
+  ]);
+  if(word.error||metadata.error)throw Error('Could not check the current inflection Dictionary metadata.');
+  if(word.data?.age_band===facts.age_band&&word.data.frequency_band===facts.frequency_band
+    &&word.data.complexity_band===facts.complexity_band&&metadata.data?.has_schwa===(facts.has_schwa==='Yes'))return;
   const payload=await comparativePayload(db,bundle,senseId);
   payload.ageBand=facts.age_band;payload.frequencyBand=facts.frequency_band;payload.complexityBand=facts.complexity_band;
   payload.metadata.has_schwa=facts.has_schwa==="Yes";
-  const source=`Reviewed ${endingLabel} workbook metadata:`+createHash("sha256").update(JSON.stringify(payload)).digest("hex");
+  // A review of an older Dictionary revision cannot authorise a newer one.
+  const fingerprint=await db.rpc('teaching_dictionary_route_dictionary_fingerprint',{p_word:bundle.wordId});
+  if(fingerprint.error||!fingerprint.data)throw Error('Could not check the Dictionary revision for metadata review.');
+  const source=`Reviewed ${endingLabel} workbook metadata:`+createHash("sha256").update(JSON.stringify({payload,dictionaryFingerprint:fingerprint.data})).digest("hex");
   const old=await db.from("teaching_dictionary_manager_drafts").select("id").eq("canonical_word_id",bundle.wordId).eq("source_reference",source).limit(1).maybeSingle();
   if(old.error)throw Error("Could not resume the inflection Dictionary metadata review.");
   const draft=old.data??(await db.from("teaching_dictionary_manager_drafts").insert({canonical_word_id:bundle.wordId,normalised_word:bundle.displayWord.toLowerCase(),dialect_code:"en-GB",payload,source_kind:"manual",source_reference:source,created_by:actor}).select("id").single()).data;
