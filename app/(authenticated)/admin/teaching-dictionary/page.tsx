@@ -16,7 +16,8 @@ type Word = { id: string; normalised_word: string; display_word: string; age_ban
 type SearchParams = CatalogueQuery & { saved?: string; error?: string; resume?: string };
 
 type Metadata = { canonical_word_id: string; row_status: string; review_status: string; syllables: string | null; written_syllable_breakdown: string | null; phoneme_hint: string | null; stress_pattern: string | null; has_schwa: boolean | null; morphemes: string | null; morphology_notes: string | null };
-type PageFacts = { metadata: Metadata[]; dictation: { canonical_word_id: string; row_status: string; review_status: string }[]; route_members: { canonical_word_id: string; micro_skill_key: string }[]; route_content: { canonical_word_id: string; micro_skill_key: string }[] };
+type CoreFacts = { canonical_word_id: string; present: boolean; source: string; missing: string[]; syllables?: string; ipa?: string; divisions?: string };
+type PageFacts = { core_facts: CoreFacts[]; metadata: Metadata[]; dictation: { canonical_word_id: string; row_status: string; review_status: string }[]; route_members: { canonical_word_id: string; micro_skill_key: string }[]; route_content: { canonical_word_id: string; micro_skill_key: string }[] };
 
 function displayRouteFacts(facts: PageFacts) {
   const routeMembers = new Set(facts.route_members.map(row => `${row.canonical_word_id}:${row.micro_skill_key}`));
@@ -78,7 +79,7 @@ export default async function TeachingDictionaryPage({ searchParams }: { searchP
   const [authority, pageFactsResult, reviewedWords] = await Promise.all([
     authorityPromise,
     wordIds.length ? db.rpc("teaching_dictionary_admin_page_facts", { p_word_ids: wordIds })
-      : Promise.resolve({ data: { metadata: [], dictation: [], route_members: [], route_content: [] }, error: null }),
+      : Promise.resolve({ data: { core_facts: [], metadata: [], dictation: [], route_members: [], route_content: [] }, error: null }),
     wordIds.length ? db.from("teaching_dictionary_reviewed_sense_sets")
       .select("canonical_word_id").in("canonical_word_id", wordIds)
       : Promise.resolve({ data: [], error: null }),
@@ -87,18 +88,15 @@ export default async function TeachingDictionaryPage({ searchParams }: { searchP
   const csvWordIds = new Set(reviewedWords.data?.map(row => row.canonical_word_id));
   if (pageFactsResult.error || !pageFactsResult.data) throw new Error("TEACHING_DICTIONARY_PAGE_FACTS_READ_FAILED");
   const facts = pageFactsResult.data as PageFacts;
-  const { metadata, dictation } = facts;
+  const { metadata } = facts;
   const skillsByWord = new Map<string, string[]>();
   for (const relationship of authority?.relationships ?? []) {
     skillsByWord.set(relationship.canonicalWordId, [...(skillsByWord.get(relationship.canonicalWordId) ?? []), relationship.microSkillKey]);
   }
   const { routeKeysByWord, routeMembers } = displayRouteFacts(facts);
-  const metadataReady = new Set(metadata.filter((row) => row.row_status === "active" && row.review_status === "approved_for_first_exposure"
-    && row.syllables?.trim() && row.phoneme_hint?.trim() && row.stress_pattern?.trim()
-    && typeof row.has_schwa === "boolean" && row.morphemes?.trim() && row.morphology_notes != null).map((row) => row.canonical_word_id));
+  const coreByWord = new Map(facts.core_facts.map(row => [row.canonical_word_id, row]));
   const metadataByWord = new Map(metadata.filter((row) => row.row_status === "active")
     .map((row) => [row.canonical_word_id, row]));
-  const dictationReady = new Set(dictation.filter((row) => row.row_status === "active" && row.review_status === "approved_for_first_exposure").map((row) => row.canonical_word_id));
   const pageCount = Math.max(1, Math.ceil(total / CATALOGUE_PAGE_SIZE));
   const pageHref = (next: number) => catalogueHref({ ...location, page: next });
   const resetHref = catalogueHref(readCatalogueQuery({ child }));
@@ -156,20 +154,23 @@ export default async function TeachingDictionaryPage({ searchParams }: { searchP
           <tbody className="divide-y divide-[var(--border)]">
             {shown.map((word) => {
               const keys = skillsByWord.get(word.id) ?? [];
-              const missing = !metadataReady.has(word.id) || !dictationReady.has(word.id) || !word.age_band || !word.frequency_band;
+              const core = coreByWord.get(word.id);
+              const missing = core?.present !== true;
               const routeKeys = routeKeysByWord.get(word.id) ?? [];
               const missingRoute = [...new Set([...keys, ...routeKeys])].some((key) => memberMissing(word.id, key, routeMembers));
               const fact = metadataByWord.get(word.id);
+              const divisions = core?.divisions || fact?.written_syllable_breakdown;
               return <tr key={word.id} className="align-top">
                 <td className="p-2">
                   <Link id={`catalogue-word-${word.id}`} className="scroll-mt-16 font-semibold underline" prefetch={false}
                     href={catalogueWordHref(word.id, location)}>{word.display_word}</Link>
-                  <p className="mt-1 text-xs">Written: {fact?.written_syllable_breakdown ? normaliseWrittenSyllableBreakdown(fact.written_syllable_breakdown, word.display_word) : "No reviewed split"}</p>
-                  <p className="text-xs">Phoneme: {fact?.phoneme_hint || "Unknown"}</p>
+                  <p className="mt-1 text-xs">Written: {divisions ? normaliseWrittenSyllableBreakdown(divisions, word.display_word) : "No reviewed split"}</p>
+                  <p className="text-xs">Phoneme: {core?.ipa || fact?.phoneme_hint || "Unknown"}</p>
                 </td>
                 <td className="p-2">
                   <span className={missing ? "font-semibold text-[color:var(--warning)]" : undefined}>{missing ? "Needs facts" : "Present"}</span>
-                  <p className="text-xs">{fact?.syllables || "Unknown"} spoken syllables</p>
+                  {missing && core?.missing.length ? <p className="text-xs">{core.missing.join(" · ")}</p> : null}
+                  <p className="text-xs">{core?.syllables || fact?.syllables || "Unknown"} spoken syllables</p>
                 </td>
                 <td className="p-2">
                   {missingRoute && <span className="mr-1 font-semibold text-[color:var(--warning)]">Member missing ·</span>}
