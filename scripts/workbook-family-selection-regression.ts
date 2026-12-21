@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {workbookFamilyTaskKey,selectedWorkbookFamilyTask} from '../lib/teaching-dictionary-manager/workbook-family-selection';
+import type {WorkbookFamilyTask} from '../lib/teaching-dictionary-manager/review-workbook';
+const task=(row:number,word:string,senseId='verb'):WorkbookFamilyTask=>({row,word,senseId,componentPartId:'base',base:word.replace(/ed$/,''),meaning:'Approved meaning',sentence:'Approved context'});
+const before=[task(1,'banned'),task(2,'bullied'),task(3,'cooled')];const key=workbookFamilyTaskKey(before[1]);
+assert.equal(selectedWorkbookFamilyTask([task(1,'cooled'),task(2,'banned'),task(3,'bullied')],key)?.word,'bullied','Refreshing/reindexing must retain the selected word');
+assert.equal(selectedWorkbookFamilyTask([task(1,'bullied','noun'),task(2,'bullied')],key)?.senseId,'verb','A different meaning must not reuse the open form');
+assert.equal(selectedWorkbookFamilyTask([task(1,'cooled')],key)?.word,'cooled','A completed choice can move to the remaining task');
+assert.equal(selectedWorkbookFamilyTask([],key),undefined);
+console.log('Family selection survives queue refresh/reordering and keeps meanings separate.');
