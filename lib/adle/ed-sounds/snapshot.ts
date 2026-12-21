@@ -80,7 +80,7 @@ export function validateEdSoundsSnapshotV3(value: unknown, context: { lessonRout
     if (snapshot.compilerVersion !== SPECIALIST_SNAPSHOT_V3_COMPILER_VERSION || snapshot.validatorVersion !== SPECIALIST_SNAPSHOT_V3_VALIDATOR_VERSION || snapshot.canonicalContractRegistryVersion !== SPECIALIST_SNAPSHOT_V3_REGISTRY_VERSION
       || snapshot.route.routeVersion !== "v1" || snapshot.recipe.recipeKey !== "ed_ending_sounds_word_lab" || snapshot.recipe.recipeVersion !== "v1" || snapshot.payload.kind !== "ed_ending_sounds_lesson_v1" || snapshot.payload.version !== 1
       || !validateEdLesson(snapshot.payload.resolvedLesson) || snapshot.runtime.adapterKey !== "ed_ending_sounds_v1" || snapshot.runtime.rendererKey !== "ed_ending_sounds_guided"
-      || snapshot.assignment.generationSource !== "adle_composer_v1" || snapshot.assignment.itemCount !== 16 + edSpellingQuestions(snapshot.payload.resolvedLesson).length
+      || snapshot.assignment.generationSource !== "adle_composer_v1" || snapshot.assignment.itemCount !== 4 + 3 * snapshot.payload.resolvedLesson.words.length + edSpellingQuestions(snapshot.payload.resolvedLesson).length
       || snapshot.taxonomy.microSkillKey !== snapshot.payload.resolvedLesson.microSkillKey || (context.assignmentGenerationSource !== undefined && context.assignmentGenerationSource !== "adle_composer_v1")) return bad("specialist_payload_mismatch");
     const metadata = context.lessonRouteMetadata as AssignmentHeaderDraft["lessonRouteMetadata"];
     if (context.lessonRouteMetadata !== undefined && (!metadata || metadata.metadataSchemaVersion !== 2 || metadata.route.routeId !== snapshot.route.routeId || metadata.route.routeVersion !== "v1"
