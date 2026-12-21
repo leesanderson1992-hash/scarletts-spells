@@ -26,11 +26,11 @@ const sourceRows = [
   release_manifest_id: "release", release_key: "release", release_manifest_sha256: "manifest-hash",
   authority_id: "authority", authority_fingerprint: "authority-hash", family_key: null }));
 let enabled = true;
-const calls: { environment: string; wordIds: string[] | null }[] = [];
-const client = { async rpc(name: string, params: { p_environment_key: string; p_word_ids: string[] | null }) {
-  assert.equal(name, "adle_released_inflection_memberships_v1");
-  calls.push({ environment: params.p_environment_key, wordIds: params.p_word_ids });
-  return { data: sourceRows.filter(row => (enabled || row.micro_skill_key !== ingSkill) &&
+const calls: { environment: string; wordIds: string[] | null; skill?: string }[] = [];
+const client = { async rpc(name: string, params: { p_environment_key: string; p_word_ids: string[] | null; p_micro_skill_key?: string }) {
+  assert.equal(name, params.p_micro_skill_key ? "adle_released_inflection_memberships_v2" : "adle_released_inflection_memberships_v1");
+  calls.push({ environment: params.p_environment_key, wordIds: params.p_word_ids, skill: params.p_micro_skill_key });
+  return { data: sourceRows.filter(row => (!params.p_micro_skill_key || row.micro_skill_key === params.p_micro_skill_key) && (enabled || row.micro_skill_key !== ingSkill) &&
     (!params.p_word_ids || params.p_word_ids.includes(row.canonical_word_id))), error: null };
 } } as any;
 async function main() {
@@ -40,6 +40,12 @@ assert.equal(calls[0].wordIds, null, "complete reads use one compact projection"
 const scoped = await loadReleasedInflectionMemberships(client, "staging", [ing[0].canonicalWordId]);
 assert.equal(scoped.length, 1, "word detail reads only its requested identity");
 assert.deepEqual(calls[1].wordIds, [ing[0].canonicalWordId]);
+const lessonScoped = await loadReleasedInflectionMemberships(client, "staging", undefined, ingSkill);
+assert.deepEqual(lessonScoped, rows.filter(row => row.microSkillKey === ingSkill), "scope preserves membership facts while avoiding unrelated release validation");
+assert.equal(calls[2].skill, ingSkill);
+assert.equal(calls[2].wordIds, null);
+const wrongSkill = await loadReleasedInflectionMemberships(client, "staging", [ing[0].canonicalWordId], degreeSkill);
+assert.deepEqual(wrongSkill, [], "word and lesson scope intersect");
 const facts = adaptSpecialistMemberships(rows);
 const words = [...ing, ...family.words].map(word => ({ canonicalWordId: word.canonicalWordId, normalisedWord: word.word, state: "active" as const, identityStable: true }));
 const microSkills = [ingSkill, degreeSkill].map(microSkillKey => ({ microSkillKey, state: "active" as const, identityStable: true }));

@@ -26,6 +26,7 @@ export async function loadReleasedInflectionMemberships(
   client: SupabaseClient,
   environmentKey: "local" | "staging" | "production",
   canonicalWordIds?: readonly string[],
+  microSkillKey?: string,
 ): Promise<SpecialistMembershipAdapterRow[]> {
   if (canonicalWordIds && canonicalWordIds.length === 0) return [];
   const output: MembershipRow[] = [];
@@ -34,11 +35,13 @@ export async function loadReleasedInflectionMemberships(
     : [null];
   for (const batch of batches) {
     const started = performance.now();
-    const { data, error } = await client.rpc("adle_released_inflection_memberships_v1", {
+    const projection = microSkillKey ? "adle_released_inflection_memberships_v2" : "adle_released_inflection_memberships_v1";
+    const { data, error } = await client.rpc(projection, {
       p_environment_key: environmentKey,
       p_word_ids: batch,
+      ...(microSkillKey ? { p_micro_skill_key: microSkillKey } : {}),
     });
-    recordAdleReadPage("adle_released_inflection_memberships_v1", data ?? [], performance.now() - started);
+    recordAdleReadPage(projection, data ?? [], performance.now() - started);
     if (error) throw new Error(`inflection relationship projection: ${error.message}`);
     output.push(...(data ?? []) as MembershipRow[]);
   }

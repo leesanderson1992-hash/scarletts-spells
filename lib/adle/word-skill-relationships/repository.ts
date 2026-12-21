@@ -263,7 +263,7 @@ async function loadCanonicalWordSkillRelationshipAuthorityUnmeasured(params: {
     }),
     !skill || COMPOUND_SKILLS.some(key => key === skill) ? loadCompoundRouteContent(client, params.environmentKey) : [],
     !skill || ING_MICRO_SKILLS.some(key => key === skill) || COMPARATIVE_MICRO_SKILLS.some(key => key === skill)
-      ? loadReleasedInflectionMemberships(client, params.environmentKey, scopedIds) : [],
+      ? loadReleasedInflectionMemberships(client, params.environmentKey, scopedIds, skill) : [],
     params.explicitReviewedAssociations,
   ]);
   const batchById = new Map(batchRows.map((batch) => [batch.id as string, batch]));
