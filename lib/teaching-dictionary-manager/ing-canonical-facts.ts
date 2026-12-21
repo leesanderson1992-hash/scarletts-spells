@@ -41,7 +41,7 @@ export async function attachIngCanonicalFacts(db: SupabaseClient, words: readonl
     const base=bundles.find(b=>b.displayWord===word.base),matching=base?.senseSet.senses.filter(s=>s.partOfSpeech==="verb"&&(basePart ? s.definition===basePart.gloss : analysis && base.analyses.some(a=>a.senseId===s.id&&ingPredecessorMatches(analysis.parts,{meaning:s.definition,parts:a.parts}))))??[];
     const facts=ingCanonicalFacts(bundle,word.senseId,divisions(word.canonicalWordId));
     const baseFacts=matching.length===1?ingCanonicalFacts(base,matching[0].id,divisions(base!.wordId)):null;
-    if(word.microSkillKey==="D4_INF_ING_ENDINGS_IE_TO_Y" && baseFacts && !families.data.some(f=>f.canonical_base_word_id===base!.wordId&&f.canonical_base_sense_id===baseFacts.senseId&&f.base_meaning===baseFacts.meaning)){
+    if(["D4_INF_ING_ENDINGS_IE_TO_Y","D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT"].includes(word.microSkillKey) && baseFacts && !families.data.some(f=>f.canonical_base_word_id===base!.wordId&&f.canonical_base_sense_id===baseFacts.senseId&&f.base_meaning===baseFacts.meaning)){
       blocked.push({wordId:word.canonicalWordId,reason:"Resolve the approved complete verb base's exact sense-linked family."});continue;
     }
     if(!facts||!baseFacts){blocked.push({wordId:word.canonicalWordId,reason:!facts?"Review the selected word's canonical pronunciation, parts and spoken divisions.":"Review the complete verb base's exact approved meaning, pronunciation, parts and spoken divisions."});continue;}

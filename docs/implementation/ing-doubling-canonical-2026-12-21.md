@@ -1,0 +1,11 @@
+# Canonical final-consonant doubling programme
+
+Owner-approved roster: 37 verb spellings, including restored hitting and British travelling. Preserve the separate admitting allow-entry meaning in Dictionary without selecting it for this lesson. All base and target editorial details, selected families and lesson decisions were approved in the current programme. Age placement is early_primary for the 27 one-syllable-base families and middle_primary for the other ten, by explicit owner instruction. Frequency and complexity retain existing approved values or use the established wordfreq/structural banding method for missing values.
+
+Dictionary owns the selected meaning, pronunciation/stress, spoken divisions, complete base, parts, transformations, family links, sentence and target position. Doubling now joins the other canonical -ing lessons. The reviewed target pronunciation determines short-base, stressed-final-syllable or British-final-l classification; letter length is not a substitute for syllable count. The doubled letter is orthographic, not another lexical morpheme.
+
+New canonical doubling lessons carry a versioned `doublingTeaching` object containing approved published hopping, admitting and travelling facts and complete base facts. These supply three reading pages, including the shared approved introduction. The matching pattern supplies the Cleaver explanation and rule answer. Legacy snapshots without the teaching object retain their two-page shape and original question explanation.
+
+The additive SQL validator migration recognises the three reviewed patterns, retains the historical validation contract for legacy snapshots and does not change access privileges. Existing learner snapshots, scoring and resolver history must be preserved.
+
+Release status: staging work authorised, Production explicitly excluded. A workbook alone is not runtime proof. Complete the actual browser upload, Publish, all activities/audio controls, named Finish, reload and retry on the exact committed Preview; verify native pool/export equality, word facts and stable attempts. Keep synthetic fixture evidence private and report audible-listening limitations honestly. Do not use Production mutation helpers for this programme.

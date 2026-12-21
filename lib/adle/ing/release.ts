@@ -2,6 +2,7 @@ import type { RegularIngTeachingV2 } from "./regular-teaching";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import { validateAdleCurriculumReleaseManifestV2, type AdleCurriculumReleaseManifestV2 } from "../curriculum-release-authority";
 import { ING_MICRO_SKILLS, ING_ROUTE_KEY, ingWordBlockers, type IngDictionaryWordV1 } from "./contracts";
+import { reviewedDoublingTeaching } from "./doubling-teaching";
 import { compileIngLesson } from "./lesson";
 
 export interface IngReleasePackageV1 {
@@ -21,10 +22,10 @@ export function buildIngReleasePackage(words: readonly IngDictionaryWordV1[], re
     const members = words.filter(word => word.microSkillKey === skill).sort((a, b) => a.word.localeCompare(b.word, "en-GB") || a.canonicalWordId.localeCompare(b.canonicalWordId));
     if (members.length < 6) throw new Error(`ing_release_six_reviewed_words_required:${skill}`);
     const sample = compileIngLesson({ ok: true, words: members.slice(0, 6).map((word, index) => ({ ...word, learningItemId: index === 0 ? "release:sample" : null })),
-      queuedTargets: [{ canonicalWordId: members[0].canonicalWordId, learningItemId: "release:sample" }], deferredLearningItemIds: [] }, `release:${skill}`, "reviewed_content", skill === "D4_INF_ING_ENDINGS_REGULAR" ? regularTeaching : undefined, teachingPagesVersion, skill === "D4_INF_ING_ENDINGS_IE_TO_Y" && teachingPagesVersion===3 && members.every(w=>w.facts&&w.baseFacts)?1:undefined);
+      queuedTargets: [{ canonicalWordId: members[0].canonicalWordId, learningItemId: "release:sample" }], deferredLearningItemIds: [] }, `release:${skill}`, "reviewed_content", skill === "D4_INF_ING_ENDINGS_REGULAR" ? regularTeaching : undefined, teachingPagesVersion, skill === "D4_INF_ING_ENDINGS_IE_TO_Y" && teachingPagesVersion===3 && members.every(w=>w.facts&&w.baseFacts)?1:undefined, skill==="D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT"&&teachingPagesVersion===3&&members.every(w=>w.facts&&w.baseFacts)?reviewedDoublingTeaching(members):undefined);
     const projections = [
       { authorityType: "ing_word_members" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, words: members } },
-      { authorityType: "teaching_content" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, ...(sample.ieToYTeachingVersion ? {ieToYTeachingVersion:sample.ieToYTeachingVersion}:{}), ...(teachingPagesVersion ? { teachingPagesVersion, additionalRulePages: sample.teaching.pages.slice(2) } : {}), sharedPage: sample.teaching.pages[0], rulePage: sample.teaching.pages[1], ...(sample.regularTeaching ? {regularTeaching: sample.regularTeaching, additionalRulePage: sample.teaching.pages[2]} : {}), reflectionPrompt: sample.reflectionPrompt } },
+      { authorityType: "teaching_content" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, ...(sample.doublingTeaching?{doublingTeaching:sample.doublingTeaching}:{}), ...(sample.ieToYTeachingVersion ? {ieToYTeachingVersion:sample.ieToYTeachingVersion}:{}), ...(teachingPagesVersion ? { teachingPagesVersion, additionalRulePages: sample.teaching.pages.slice(2) } : {}), sharedPage: sample.teaching.pages[0], rulePage: sample.teaching.pages[1], ...(sample.regularTeaching ? {regularTeaching: sample.regularTeaching, additionalRulePage: sample.teaching.pages[2]} : {}), reflectionPrompt: sample.reflectionPrompt } },
       { authorityType: "teaching_dictionary_closure" as const, semanticProjection: { schemaVersion: 1, microSkillKey: skill, capability: "single_ing_word_audio", words: members.flatMap(word=>[word,...word.meaningVariants??[]]).map(word => ({ canonicalWordId: word.canonicalWordId, word: word.word, sentence: word.dictationSentence, audioText: word.audioText })) } },
     ];
     for (const projection of projections) authorities.push({ ...projection, schemaVersion: 1, authorityKey: `${releaseKey}:${skill}:${projection.authorityType}`, semanticFingerprint: fingerprintSnapshotValue(projection.semanticProjection) });

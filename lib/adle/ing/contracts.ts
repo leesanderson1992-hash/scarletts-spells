@@ -2,6 +2,7 @@ import type { LearningItemFact } from "../learning-items";
 import { auditCanonicalMorphology } from "@/lib/teaching-dictionary-manager/canonical-morphology";
 import { parseSyllableBreakdown } from "@/lib/teaching-dictionary-manager/authoring";
 import { ingPredecessorMatches } from "./complete-base";
+import { reviewedIngDoublingPattern } from "./doubling";
 
 export const ING_ROUTE_ID = "ing_endings_word_lab" as const;
 export const ING_ROUTE_KEY = "ing_endings_word_lab:v1" as const;
@@ -14,10 +15,10 @@ export const ING_MICRO_SKILLS = [
 export type IngMicroSkill = typeof ING_MICRO_SKILLS[number];
 /** Lessons migrated to reviewed, selected-sense Dictionary facts. */
 export function usesCanonicalIngFacts(skill: string) {
-  return skill === "D4_INF_ING_ENDINGS_REGULAR" || skill === "D4_INF_ING_ENDINGS_DROP_E" || skill === "D4_INF_ING_ENDINGS_IE_TO_Y";
+  return (ING_MICRO_SKILLS as readonly string[]).includes(skill);
 }
 export type IngRule = "regular" | "drop_e" | "double_final_consonant" | "ie_to_y";
-export type IngDoublingPattern = "short_cvc" | "stressed_final_syllable";
+export type IngDoublingPattern = "short_cvc" | "stressed_final_syllable" | "british_final_l";
 export const ING_RULE_FOR_SKILL: Record<IngMicroSkill, IngRule> = {
   D4_INF_ING_ENDINGS_REGULAR: "regular",
   D4_INF_ING_ENDINGS_DROP_E: "drop_e",
@@ -60,6 +61,7 @@ export interface IngLessonV1 {
   canonicalFactsVersion?: 1;
   teachingPagesVersion?: 3;
   ieToYTeachingVersion?: 1;
+  doublingTeaching?: import("./doubling-teaching").DoublingIngTeachingV1;
   regularTeaching?: import("./regular-teaching").RegularIngTeachingV2;
   routeKey: typeof ING_ROUTE_KEY;
   assignmentKey: string;
@@ -108,8 +110,10 @@ export function ingWordBlockers(value: IngDictionaryWordV1, fixture = false): st
   if (rule === "double_final_consonant") {
     const cvcEnding = /[aeiou][b-df-hj-np-tv-z]$/.test(value.base);
     if (!value.doublingPattern || !cvcEnding) errors.push("doubling_condition_invalid");
-    if (value.doublingPattern === "short_cvc" && (value.base.length > 4 || (value.base.match(/[aeiou]/g) ?? []).length !== 1)) errors.push("short_cvc_condition_invalid");
-    if (value.doublingPattern === "stressed_final_syllable" && value.base.length <= 4) errors.push("stressed_final_syllable_condition_invalid");
+    if (value.facts && reviewedIngDoublingPattern(value.base,value.facts.pronunciation)!==value.doublingPattern) errors.push("doubling_stress_invalid");
+    if (value.doublingPattern === "british_final_l" && !/[aeiou]l$/.test(value.base)) errors.push("british_final_l_condition_invalid");
+    if (!value.senseId && value.doublingPattern === "short_cvc" && (value.base.length > 4 || (value.base.match(/[aeiou]/g) ?? []).length !== 1)) errors.push("short_cvc_condition_invalid");
+    if (!value.senseId && value.doublingPattern === "stressed_final_syllable" && value.base.length <= 4) errors.push("stressed_final_syllable_condition_invalid");
   } else if (value.doublingPattern !== undefined) errors.push("unexpected_doubling_pattern");
   const tokens = value.dictationSentence?.toLocaleLowerCase("en-GB").match(/[a-z]+(?:'[a-z]+)*/g) ?? [];
   if (!value.meaning?.trim() || !value.dictationSentence?.trim() || !value.audioText?.trim() || (value.dictationVariant ? !Number.isInteger(value.dictationVariant.targetTokenIndex) || tokens[value.dictationVariant.targetTokenIndex]!==value.word : tokens.filter(token => token === value.word).length !== 1)) errors.push("content_missing");

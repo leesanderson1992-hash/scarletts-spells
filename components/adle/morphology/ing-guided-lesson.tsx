@@ -4,7 +4,7 @@ import { ingChangeQuestion } from "@/lib/adle/lesson-activity-copy";
 import { useRef, useState } from "react";
 import { FirstImpressionLesson, type FirstImpressionStageId } from "@/components/adle/first-impression/first-impression-lesson";
 import { createCanonicalActivityBinding, type CanonicalActivityBinding } from "@/components/adle/activities/canonical-renderer-registry";
-import { ING_RULE_COPY, ingTransformation, validateIngLesson } from "@/lib/adle/ing/lesson";
+import { ingRuleExplanation, ingTransformation, validateIngLesson } from "@/lib/adle/ing/lesson";
 import { ingProgressValid, initialIngProgress, type IngProgressV1 } from "@/lib/adle/ing/progress";
 import { initialIngScrabbleBoard } from "@/lib/adle/ing/scrabble";
 import type { IngLessonV1 } from "@/lib/adle/ing/contracts";
@@ -48,10 +48,10 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
   const dictation = lesson.words[progress.dictationIndex];
   const question = { id: `ing:${cleaverWord.canonicalWordId}:rule`, kind: "why" as const,
     prompt: ingChangeQuestion(cleaverWord.base, cleaverWord.word), options: [
-      { id: "0", text: ING_RULE_COPY[lesson.rule].explanation },
+      { id: "0", text: ingRuleExplanation(cleaverWord) },
       { id: "1", text: "Every verb doubles its final letter before -ing." },
       { id: "2", text: "Every verb loses its last letter before -ing." },
-    ], correctOptionId: "0", explanation: ING_RULE_COPY[lesson.rule].explanation };
+    ], correctOptionId: "0", explanation: ingRuleExplanation(cleaverWord) };
   const mistakes: NormalizedLessonReflectionMistake[] = lesson.words.flatMap(word => {
     const entries: NormalizedLessonReflectionMistake[] = [];
     for (const [kind, attempt] of [["cover", progress.coverAttempts[word.canonicalWordId]], ["dictation", progress.dictationChecked.includes(word.canonicalWordId) ? progress.dictationValues[word.canonicalWordId] : undefined]] as const) {

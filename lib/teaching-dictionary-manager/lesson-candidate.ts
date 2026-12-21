@@ -16,7 +16,8 @@ import { SHARED_AFFIX_PROFILE_REGISTRY } from "@/lib/adle/morphology/shared-affi
 import { generatedWordSum } from "./authoring";
 import { bulkSenseChoiceError } from "./bulk-sense-approval";
 import { auditCanonicalMorphology } from "./canonical-morphology";
-import type { DictionaryPronunciation, DictionarySenseSet } from "./senses";
+import type { DictionarySenseSet } from "./senses";
+import { reviewedIngDoublingPattern } from "@/lib/adle/ing/doubling";
 
 // Root-prefix support widens eligibility without invalidating existing approvals.
 export const LESSON_CANDIDATE_RULE_REVISION = "reviewed_overview_candidate_v4";
@@ -287,9 +288,9 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     if (rule === "double_final_consonant") {
       if (!/[aeiou][b-df-hj-np-tv-z]$/.test(baseText)) return done("not_match");
       const pronunciation = input.senseSet?.pronunciations.find(item => item.id === selectedSense?.pronunciationId);
-      doublingPattern = reviewedDoublingPattern(baseText, pronunciation);
+      doublingPattern = reviewedIngDoublingPattern(baseText, pronunciation);
       if (!doublingPattern) add("DOUBLING_STRESS",
-        "Check the reviewed stress. The -ing syllable must be unstressed and the syllable before it must have primary stress.",
+        "Check the reviewed stress and doubling pattern: short stressed base, stressed final syllable, or British final l. The -ing syllable must be unstressed.",
         "td-pronunciation");
     }
     evidence.push(`${String(base.sourceText)} + ing → ${spelling}`);
@@ -297,16 +298,4 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   if (acceptedSuffixes && suffix && curriculumPattern === undefined && suffixSource !== spelling.slice(-suffixSource.length))
     return done("not_match");
   return done(issues.length ? "needs_facts" : "ready");
-}
-
-
-function reviewedDoublingPattern(base: string, pronunciation: DictionaryPronunciation | undefined): IngDoublingPattern | undefined {
-  // In these regular inflections, syllabic -ing adds an unstressed syllable
-  // and preserves the base stress. The preceding syllable is the base's last.
-  const stress = pronunciation?.stressPattern.split("-") ?? [];
-  if (stress.length !== pronunciation?.spokenSyllableCount
-    || stress.at(-1) !== "unstressed" || stress.at(-2) !== "primary") return undefined;
-  if (stress.length === 2 && base.length <= 4 && (base.match(/[aeiou]/g) ?? []).length === 1) return "short_cvc";
-  if (stress.length >= 3 && base.length > 4) return "stressed_final_syllable";
-  return undefined;
 }
