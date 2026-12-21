@@ -1,5 +1,5 @@
 import { isEdSoundSkill, ED_SKILL_FOR_SOUND } from "@/lib/adle/ed-sounds/contracts";
-import { edSoundFromIpa } from "./ed-overview-recipe";
+import { edSoundFromIpa, edVerbPartOfSpeech } from "./ed-overview-recipe";
 import { IRREGULAR_COMPARISON_SKILL, irregularGroup, irregularPartOfSpeech, isIrregularComparisonTarget } from "@/lib/adle/inflection/irregular";
 import { DIA_PREFIX_SKILL, diaSuffixOnlyRemainder } from "./dia-prefix";
 import { suffixLessonMorphology, nestedSuffixPartId, type NestedSuffixBase } from "./nested-suffix-base-facts";
@@ -302,7 +302,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   if(isEdSoundSkill(input.skillKey)){
     const pronunciation=input.senseSet?.pronunciations.find(p=>p.id===selectedSense?.pronunciationId);
     const sound=pronunciation?edSoundFromIpa(pronunciation.ipa,String(base?.sourceText??"")):null;
-    if(!spelling.endsWith("ed")||parts.at(-1)?.kind!=="suffix"||parts.at(-1)?.sourceText!=="ed"||!selectedSense||!["verb","adjective"].includes(selectedSense.partOfSpeech))return done("not_match");
+    if(!spelling.endsWith("ed")||parts.at(-1)?.kind!=="suffix"||parts.at(-1)?.sourceText!=="ed"||!selectedSense||!(edVerbPartOfSpeech(selectedSense.partOfSpeech)||selectedSense.partOfSpeech==='adjective'))return done("not_match");
     if(!sound||ED_SKILL_FOR_SOUND[sound]!==input.skillKey){add("ED_SOUND","Review the selected meaning's -ed pronunciation and sound micro-skill.","td-pronunciation");return done("needs_facts");}
   }
   return done(issues.length ? "needs_facts" : "ready");

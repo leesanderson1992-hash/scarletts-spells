@@ -5,9 +5,11 @@ import {ED_SKILL_FOR_SOUND,edSoundFromIpa,type EdFunction,type EdSoundSkill} fro
 import {auditCanonicalMorphology} from './canonical-morphology';
 import {parseSyllableBreakdown} from './authoring';
 export {edSoundFromIpa};
+export const edVerbPartOfSpeech=(pos:string)=>['verb','verb past tense','verb past participle'].includes(pos);
 /** This is grammatical context, not an additional Dictionary definition. */
 export function edFunctionFromContext(pos:string,sentence:string,targetIndex:number):EdFunction|null{
- if(pos==='adjective')return 'adjective';if(pos!=='verb')return null;
+ if(pos==='adjective')return 'adjective';if(!edVerbPartOfSpeech(pos))return null;
+ if(pos==='verb past tense')return 'past_tense';if(pos==='verb past participle')return 'past_participle';
  if(!sentence.trim()||targetIndex<0)return null;
  const before=sentence.toLowerCase().trim().split(/\s+/).slice(0,targetIndex).map(w=>w.replace(/^[^a-z]+|[^a-z]+$/g,''));
  const auxiliary=['have','has','had','been','is','am','are','was','were','be','being'];

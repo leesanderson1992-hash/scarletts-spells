@@ -7,6 +7,8 @@ import {edFunctionQuestion,edSpellingQuestions} from '../lib/adle/ed-sounds/less
 import {edFunctionFromContext} from '../lib/teaching-dictionary-manager/ed-overview-recipe';
 import {soundBalloonWave,ED_ROUND_SOUNDS} from '../lib/adle/ed-sounds/balloons';
 async function main(){
+ assert.equal(edFunctionFromContext('verb past tense','She guessed the answer.',1),'past_tense');
+ assert.equal(edFunctionFromContext('verb past participle','She has guessed the answer.',2),'past_participle');
  const words=edPreviewPool().slice(0,3);
  const bundles:MultiSenseCsvBundle[]=words.map(w=>({wordId:w.canonicalWordId,displayWord:w.word,sourceSenseReviewedAt:'',senseSet:{senses:[{id:w.senseId,definition:w.meaning,partOfSpeech:'verb',pronunciationId:w.pronunciationId,dictationSentence:w.dictationSentence,dictationTargetTokenIndex:w.dictationTargetTokenIndex}],pronunciations:[w.facts.pronunciation]},analyses:[{senseId:w.senseId,parts:[...w.facts.parts],joins:[...w.facts.joins],transformations:[...w.facts.transformations],wordSum:w.facts.wordSum,familyKey:'',componentPartId:w.facts.parts[0].id,relationshipKind:'regular_inflection',requestedSkillKeys:[]}]}));
  const original=JSON.stringify(bundles);
