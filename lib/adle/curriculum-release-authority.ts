@@ -154,6 +154,8 @@ export function validateAdleCurriculumReleaseManifestV2(
           Number(input.route.payloadVersion) === 1
         : route.routeId === "comparative_superlative_word_lab"
           ? route.routeVersion === "v1" && input.route.activationRouteKey === "comparative_superlative_word_lab:v1" && Number(input.route.payloadVersion) === 1
+          : route.routeId === "ed_ending_sounds_word_lab"
+            ? route.routeVersion === "v1" && input.route.activationRouteKey === "ed_ending_sounds_word_lab:v1" && Number(input.route.payloadVersion) === 1
           : route.routeId === "ing_endings_word_lab"
             ? route.routeVersion === "v1" && input.route.activationRouteKey === "ing_endings_word_lab:v1" && Number(input.route.payloadVersion) === 1
           : route.routeId === "homophone_word_lab"
@@ -238,6 +240,8 @@ export function validateAdleCurriculumReleaseManifestV2(
           ? ["adjective_degree_families", "teaching_content", "teaching_dictionary_closure"]
         : isRecord(input.route) && input.route.routeId === "ing_endings_word_lab"
           ? ["ing_word_members", "teaching_content", "teaching_dictionary_closure"]
+        : isRecord(input.route) && input.route.routeId === "ed_ending_sounds_word_lab"
+          ? ["ed_sound_word_members", "teaching_content", "teaching_dictionary_closure"]
         : isRecord(input.route) && input.route.routeId === "homophone_word_lab"
           ? ["homophone_lesson_content"]
         : isRecord(input.route) && input.route.routeId === "weak_vowel_word_lab"

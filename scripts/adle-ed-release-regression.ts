@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {edPreviewPool} from '../lib/adle/ed-sounds/preview-fixture';
+import {buildEdSoundsReleasePackage} from '../lib/adle/ed-sounds/release';
+import {validateAdleCurriculumReleaseManifestV2} from '../lib/adle/curriculum-release-authority';
+const pool=edPreviewPool();const contrasts=['mist','guest','band','solid'].map((word,i)=>({word,canonicalWordId:`20000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,facts:{...pool[0].baseFacts,senseId:'synthetic-contrast',meaning:'Synthetic contrast definition.',dictationSentence:`The ${word} is here.`,dictationTargetTokenIndex:1},approvalRef:'SYNTHETIC_ONLY'}));
+const pkg=buildEdSoundsReleasePackage(pool,contrasts,'synthetic-ed-release',['SYNTHETIC_ONLY','SYNTHETIC_ONLY']);
+assert.equal(pkg.authorities.length,9);assert.deepEqual(validateAdleCurriculumReleaseManifestV2(pkg.manifest),{valid:true,errors:[]});
+const wrong=structuredClone(pkg.manifest);wrong.microSkills[0].dependencies[0].authorityType='family_membership';assert(!validateAdleCurriculumReleaseManifestV2(wrong).valid,'Legacy family membership cannot replace ED word-member authority');
+const unsorted=structuredClone(pkg.manifest);unsorted.microSkills.reverse();assert(validateAdleCurriculumReleaseManifestV2(unsorted).errors.includes('micro_skills_not_unique_sorted'));
+const incompatible=structuredClone(pkg.manifest);incompatible.route.activationRouteKey='ing_endings_word_lab:v1';assert(validateAdleCurriculumReleaseManifestV2(incompatible).errors.includes('route_activation_compatibility_mismatch'));
+console.log('Shared ED release accepts its nine exact authorities, sorts sound keys, and rejects legacy or incompatible contracts.');
