@@ -17,7 +17,7 @@ export function doublingIngTeachingPages(teaching: DoublingIngTeachingV1): Teach
   if(teaching.version!==1||teaching.examples.length!==3||teaching.examples.some(w=>!w.facts||!w.baseFacts))throw Error("doubling_teaching_facts_missing");
   const [short,stressed,british]=teaching.examples;
   const example=(w:typeof short)=>({text:`${w.base} → ${w.word}`,explanation:w.facts!.meaning});
-  const common={type:"teaching" as const,ingTeaching:true,suffixExplanationEmphasis:["-ing","final consonant","stressed","l"]};
+  const common={type:"teaching" as const,ingTeaching:true,suffixExplanationEmphasis:["-ing","final consonant","final syllable is stressed","last base syllable is unstressed","final l"]};
   return [sharedIngIntroduction(),
     {...common,id:"ing-rule",title:"Doubling the final consonant",paragraphs:["Some verbs need an extra copy of their final consonant before we add -ing."],sections:[
       {tone:"gold",heading:"Short stressed bases",paragraphs:["After a short vowel in a one-syllable base ending in one consonant, double the final consonant. Do not double w, x or y."],examples:[example(short)]},
