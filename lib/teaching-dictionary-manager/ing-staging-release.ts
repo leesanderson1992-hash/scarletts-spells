@@ -3,6 +3,7 @@ import { sharedIngIntroduction } from "@/lib/adle/ing/shared-teaching";
 import { groupIngReviewWords } from "./ing-review-scope";
 import { loadRegularIngTeachingExamples } from "./ing-teaching-examples";
 import { regularIngTeachingPages, type RegularIngTeachingV2 } from "@/lib/adle/ing/regular-teaching";
+import { doublingIngTeachingPages, reviewedDoublingTeaching } from "@/lib/adle/ing/doubling-teaching";
 
 import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
 import { usesCanonicalIngFacts, type IngDictionaryWordV1 } from "@/lib/adle/ing/contracts";
@@ -131,9 +132,21 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
     ? await loadRegularIngTeachingExamples(db, approved) : {regularTeaching: undefined, teachingBlockers: [] as string[]};
   const activeTeaching = projections.get(`${skill}:teaching_content`);
   const regularTeaching = proposedTeaching.regularTeaching ?? activeTeaching?.regularTeaching as RegularIngTeachingV2 | undefined;
-  const teachingChanged = Boolean(proposedTeaching.regularTeaching && (
+  const regularTeachingChanged = Boolean(proposedTeaching.regularTeaching && (
     semanticJson(proposedTeaching.regularTeaching) !== semanticJson(activeTeaching?.regularTeaching)
     || semanticJson(regularIngTeachingPages(proposedTeaching.regularTeaching).map((page, index) => index === 0 && activeTeaching?.teachingPagesVersion === 3 ? sharedIngIntroduction() : page)) !== semanticJson([activeTeaching?.sharedPage, activeTeaching?.rulePage, ...(activeTeaching?.teachingPagesVersion === 3 ? activeTeaching.additionalRulePages : [activeTeaching?.additionalRulePage])])));
+  const doublingMembers = words.filter(word => word.microSkillKey === skill);
+  const doublingTeaching = skill === "D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT" && detail === "full"
+    && activeTeaching?.teachingPagesVersion === 3 && doublingMembers.every(word => word.facts && word.baseFacts)
+    && ["hopping", "admitting", "travelling"].every(spelling => doublingMembers.some(word => word.word === spelling))
+    ? reviewedDoublingTeaching(doublingMembers) : null;
+  const doublingPages = doublingTeaching ? doublingIngTeachingPages(doublingTeaching) : null;
+  const doublingTeachingChanged = Boolean(doublingTeaching && (
+    semanticJson(doublingTeaching) !== semanticJson(activeTeaching?.doublingTeaching)
+    || semanticJson(doublingPages) !== semanticJson([
+      activeTeaching?.sharedPage, activeTeaching?.rulePage, ...(activeTeaching?.additionalRulePages ?? []),
+    ])));
+  const teachingChanged = regularTeachingChanged || doublingTeachingChanged;
   const meaningChoices = statuses.words.filter(row => row.multipleSenseChoices?.length).map(row => ({
     wordId: row.wordId, word: row.displayWord, options: row.multipleSenseChoices!,
     selectedSenseId: row.selectedSenseId, selectedMeaningReady: Boolean(row.approvedIngWord),
@@ -156,7 +169,7 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
   return { revision, childIds, environment, projections, current, changes, retired, words, meaningChoices,
     reviewWords: [...reviewScope.targets, ...reviewScope.outsideRoster],
     outsideRosterWords: reviewScope.outsideRoster, supportingWords: reviewScope.supporting,
-    skill, regularTeaching, teachingChanged, teachingBlockers: proposedTeaching.teachingBlockers, fingerprint: fingerprintSnapshotValue({ heads, words, ...(regularTeaching ? {regularTeaching} : {}) }) };
+    skill, regularTeaching, teachingChanged, teachingBlockers: proposedTeaching.teachingBlockers, fingerprint: fingerprintSnapshotValue({ heads, words, ...(regularTeaching ? {regularTeaching} : {}), ...(doublingTeaching ? {doublingTeaching, doublingPages} : {}) }) };
 }
 
 /** Reuse the live pool and the lesson's selected approved sense for one word. */
