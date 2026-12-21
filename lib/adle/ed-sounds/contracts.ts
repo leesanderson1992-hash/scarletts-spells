@@ -10,7 +10,7 @@ export const ED_SOUND_SKILLS = [
 export type EdSoundSkill = typeof ED_SOUND_SKILLS[number];
 export type EdSound = "t" | "d" | "id";
 export type EdFunction = "past_tense" | "past_participle" | "adjective";
-export const ED_SOUNDS_WORD_COUNT = 4;
+export const ED_SOUNDS_WORD_COUNT = 6;
 export const ED_SKILL_FOR_SOUND: Record<EdSound, EdSoundSkill> = {
   t: ED_SOUND_SKILLS[0], d: ED_SOUND_SKILLS[1], id: ED_SOUND_SKILLS[2],
 };

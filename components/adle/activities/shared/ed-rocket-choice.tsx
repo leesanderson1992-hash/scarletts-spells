@@ -3,13 +3,13 @@ import { useState } from 'react';
 import type { EdSpellingQuestion } from '@/lib/adle/ed-sounds/lesson';
 import { MultipleChoice } from './multiple-choice';
 import { HearWordButton } from './authored-audio';
-export interface EdRocketChoiceProps {question:EdSpellingQuestion;energy:number;selectedOptionId:string|null;muted:boolean;onSelected:(id:string)=>void;onContinue:()=>void;last:boolean}
+export interface EdRocketChoiceProps {question:EdSpellingQuestion;energy:number;stageCount:number;selectedOptionId:string|null;muted:boolean;onSelected:(id:string)=>void;onContinue:()=>void;last:boolean}
 /** The rocket is presentation. The shared MultipleChoice owns answers and retry. */
 export function EdRocketChoice(p:EdRocketChoiceProps){
  const [launched,setLaunched]=useState(false);const position=p.question.sentence.toLocaleLowerCase('en-GB').indexOf(p.question.answer);
  const before=p.question.sentence.slice(0,position),after=p.question.sentence.slice(position+p.question.answer.length);
- return <section className="grid gap-4 text-cyan-50" data-ed-rocket-energy={p.energy}>
-  <p className="text-center text-sm font-black uppercase tracking-widest">Charging stage {p.question.stage+1} of 4</p>
+ return <section className="ed-rocket-task grid gap-4 text-cyan-50" data-ed-rocket-energy={p.energy}>
+  <p className="text-center text-sm font-black uppercase tracking-widest">Charging stage {p.question.stage+1} of {p.stageCount}</p>
   <div className="grid items-start gap-5 lg:grid-cols-[1.5fr_1fr]"><div className="grid gap-4">
    <p className="rounded-3xl bg-white p-5 text-center text-xl font-bold text-slate-950">{before}________{after}</p>
    <div className="flex flex-wrap justify-center gap-3"><HearWordButton word={p.question.sentence} label="Hear sentence" kind="dictation" muted={p.muted}/><HearWordButton word={p.question.answer} selection={{senseId:p.question.senseId,ipa:p.question.ipa}} fallbackPronunciation={{word:p.question.answer,ipa:p.question.ipa}} label="Hear word" muted={p.muted}/></div>

@@ -17,7 +17,7 @@ export function edProgressValid(value:unknown,l:EdLessonV1):value is EdProgressV
  try{const p=value as EdProgressV1,ids=new Set(l.words.map(w=>w.canonicalWordId)),questions=edSpellingQuestions(l),records=(v:unknown)=>!!v&&typeof v==='object'&&!Array.isArray(v);
  if(!p||p.schemaVersion!==1||p.assignmentKey!==l.assignmentKey||!['teaching','activity:cleaver','activity:balloons','activity:rocket','cover','dictation','reflection'].includes(p.stageId)
   ||!Number.isInteger(p.teachingPageIndex)||p.teachingPageIndex<0||p.teachingPageIndex>3
-  ||[p.cleaverIndex,p.coverIndex,p.dictationIndex].some(n=>!Number.isInteger(n)||n<0||n>3)
+  ||[p.cleaverIndex,p.coverIndex,p.dictationIndex].some(n=>!Number.isInteger(n)||n<0||n>=l.words.length)
   ||!Number.isInteger(p.rocketIndex)||p.rocketIndex<0||p.rocketIndex>=questions.length
   ||!Array.isArray(p.balloonRounds)||!soundBalloonRoundsValid(p.balloonRounds,l.balloonPool.map(w=>({id:w.canonicalWordId,word:w.word,sound:w.sound})))
   ||!records(p.cleaverProgress)||Object.entries(p.cleaverProgress).some(([id,s])=>!ids.has(id)||!s||typeof s.revealed!=='boolean'||typeof s.questionShown!=='boolean'||(s.questionShown&&!s.revealed)||![null,'past_tense','past_participle','adjective','plural'].includes(s.selectedOptionId)||![null,'past_tense','past_participle','adjective','plural'].includes(s.firstSelectedOptionId)||(s.selectedOptionId!==null&&s.firstSelectedOptionId===null))

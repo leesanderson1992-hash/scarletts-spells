@@ -1246,3 +1246,21 @@
   .word-lab-scene .ing-double-main, .word-lab-scene .ing-double-bottom, .word-lab-scene .ing-double-keep, .word-lab-scene .ing-double-solo .ing-double-examples { grid-template-columns: 1fr; }
   .word-lab-scene .ing-double-box { padding: .85rem; }
 }
+
+/* Keep ED games inside the established ADLE guide and controls. */
+.ed-balloon-scene .word-lab-task { padding:12px; }
+.ed-balloon-task { min-height: min(650px, calc(100dvh - 210px)); }
+.ed-balloon-topbar { padding:10px 16px; border:1px solid #c8dce9; border-radius:16px; background:#fff; color:#172039; }
+.ed-balloon-sky { height:clamp(360px,calc(100dvh - 310px),700px); }
+.ed-balloon-target { position:absolute; top:12px; left:50%; transform:translateX(-50%); z-index:3; width:max-content; max-width:95%; padding:10px 20px; border:2px solid #9c81db; border-radius:16px; background:#fff; color:#33205d; font-size:clamp(.9rem,1.5vw,1.2rem); font-weight:800; text-align:center; box-shadow:0 3px 12px #6345aa18; }
+.ed-balloon-task .balloon-pop-starter { padding:24px; }
+.ed-balloon-task .balloon-pop-starter p { font-size:1rem; line-height:1.5; max-width:48ch; }
+.ed-balloon-task .balloon-pop-start-button { font-size:1rem; }
+.ed-rocket-scene .word-lab-workspace { background:radial-gradient(circle at 16% 24%,#ffffffab 0 1px,transparent 2px),radial-gradient(circle at 74% 16%,#ffffff80 0 2px,transparent 3px),linear-gradient(145deg,#262253,#463276 60%,#203b60); background-size:93px 119px,173px 139px,auto; border-color:#8174b1; }
+.ed-rocket-scene .word-lab-task { background:transparent; }
+.ed-rocket-task { min-height:min(600px,calc(100dvh - 250px)); padding:14px; border-radius:24px; background:#201c4b40; }
+.ed-rocket-scene .word-lab-toolbar { background:transparent; }
+.ed-sound-teaching { color:#172039; }
+.ed-sound-teaching .hear-word-button { height:28px; width:28px; min-height:28px; padding:4px; }
+.ed-sound-teaching .hear-word-button svg { height:15px; width:15px; }
+@media(max-width:640px) { .ed-balloon-target { font-size:.85rem; padding:8px; } .ed-sound-balloon { height:80px; font-size:.8rem; } }

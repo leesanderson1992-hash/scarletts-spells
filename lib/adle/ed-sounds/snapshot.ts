@@ -40,7 +40,7 @@ export function edSoundsAssignmentItems(lesson: EdLessonV1, childId: string, par
           canonicalWordId, ...(word?.senseId ? { senseId: word.senseId,
             pronunciationId: word.pronunciationId, pronunciationIpa: word.pronunciationIpa } : {}),
           expectedEvidenceKind: activity.sectionKey === "lesson_production" || activity.sectionKey === "lesson_dictation" ? "controlled_word" : null,
-          adleLearningItemRef: word?.learningItemId ?? null, composerPolicyVersion: "ed_four_word_v1", schedulePolicyVersion: "review_policy_v1_2026-07-04" } });
+          adleLearningItemRef: word?.learningItemId ?? null, composerPolicyVersion: lesson.words.length===4?"ed_four_word_v1":"ed_six_word_v1", schedulePolicyVersion: "review_policy_v1_2026-07-04" } });
     });
   }
   return items;

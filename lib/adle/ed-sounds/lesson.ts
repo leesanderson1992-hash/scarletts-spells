@@ -75,12 +75,12 @@ export function compileEdLesson(input: {selection:EdSoundsLesson;pool:readonly E
   const words=input.selection.words.map(w=>{const source=input.pool.flatMap(p=>[p,...p.meaningVariants??[]]).find(p=>p.canonicalWordId===w.canonicalWordId&&p.senseId===w.senseId);if(!source)throw Error('ed_selected_sense_missing');return {...source,learningItemId:input.selection.targets.find(t=>t.canonicalWordId===w.canonicalWordId)?.learningItemId??null};});
   if(input.pool.some(w=>edLessonWordIssues(w).length)||input.contrasts.some(w=>!w.approvalRef||!w.facts?.meaning||!w.facts.dictationSentence))throw Error('ed_published_facts_incomplete');
   return {...input.selection,authority:input.authority??'reviewed_content',microSkillKey:input.selection.targets[0].microSkillKey,words,
-    balloonPool:input.pool,contrasts:input.contrasts,teaching:{pages:edTeachingPages(input.pool),meetWords:{title:"Today's four words",words:words.map(w=>({id:w.canonicalWordId,word:w.word,detail:w.meaning,label:`from ${w.base}`,audioSelection:{senseId:w.senseId,ipa:w.pronunciationIpa},wordParts:w.facts.parts.map(p=>p.sourceText),wordPartMeanings:w.facts.parts.map(p=>p.gloss)}))}},
+    balloonPool:input.pool,contrasts:input.contrasts,teaching:{pages:edTeachingPages(input.pool),meetWords:{title:words.length===4?"Today's four words":"Today's six words",words:words.map(w=>({id:w.canonicalWordId,word:w.word,detail:w.meaning,label:`from ${w.base}`,audioSelection:{senseId:w.senseId,ipa:w.pronunciationIpa},wordParts:w.facts.parts.map(p=>p.sourceText),wordPartMeanings:w.facts.parts.map(p=>p.gloss)}))}},
     reflectionPrompt:'What will you remember about choosing -ed?'};
 }
 export function validateEdLesson(value:unknown,fixture=false): value is EdLessonV1 {
   try{const l=value as EdLessonV1;if(!l||l.schemaVersion!==1||l.routeId!==ED_SOUNDS_ROUTE||l.clusterKey!==ED_SOUNDS_CLUSTER||!l.assignmentKey||!['reviewed_content',...(fixture?['dev_fixture']:[])].includes(l.authority)
-    ||l.words.length!==4||!l.targets.length||l.targets.length>4||new Set(l.words.map(w=>w.canonicalWordId)).size!==4||l.words.some(w=>edLessonWordIssues(w).length)
+    ||![4,6].includes(l.words.length)||!l.targets.length||l.targets.length>l.words.length||new Set(l.words.map(w=>w.canonicalWordId)).size!==l.words.length||l.words.some(w=>edLessonWordIssues(w).length)
     ||ED_SOUND_SKILLS.some(s=>!l.balloonPool.some(w=>w.microSkillKey===s))||l.microSkillKey!==l.targets[0].microSkillKey
     ||l.targets.some(t=>!t.learningItemId||!l.words.some(w=>w.canonicalWordId===t.canonicalWordId&&w.senseId===t.senseId&&w.microSkillKey===t.microSkillKey&&w.learningItemId===t.learningItemId))
     ||l.words.some(w=>(w.learningItemId!==null)!==l.targets.some(t=>t.learningItemId===w.learningItemId))||new Set(l.targets.map(t=>t.learningItemId)).size!==l.targets.length)return false;

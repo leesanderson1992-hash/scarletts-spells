@@ -41,3 +41,17 @@
 .cellLine strong { font-weight: 900; }
 .examples { display: grid; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .examples li { padding: .55rem .75rem; border-radius: .65rem; background: rgba(255,255,255,.65); }
+
+/* ED layouts are scoped: other approved reading pages keep their layout. */
+.page[data-ed-reading] table { width:100%; border-collapse:collapse; table-layout:fixed; margin-top:10px; font-size:.95rem; }
+.page[data-ed-reading] :is(th,td) { text-align:left; vertical-align:top; padding:9px 10px; border-bottom:1px solid #ad91b34d; line-height:1.4; }
+.page[data-ed-reading] th { font-weight:850; background:#ffffff70; }
+.page[data-ed-reading] td:first-child { font-weight:800; }
+.page[data-ed-reading="ed-detective"] .row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.page[data-ed-reading="ed-detective"] .panel:last-child { grid-column:1 / -1; }
+.clueArrows { display:grid; gap:10px; margin-top:12px; }
+.clueArrows > div { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,.85fr); align-items:center; gap:10px; border-radius:10px; padding:10px; background:#ffffff85; font-size:.93rem; }
+.clueArrows b { color:#9d174d; font-size:1.3rem; }
+.edCallout { border:2px solid #ed8b16; background:#ffed8c; color:#653009; padding:12px 18px; border-radius:16px; line-height:1.45; }
+.edCallout > strong { display:block; font-size:.8rem; letter-spacing:.1em; margin-bottom:4px; }
+@media(max-width:700px) { .page[data-ed-reading] .row { grid-template-columns:1fr; } }

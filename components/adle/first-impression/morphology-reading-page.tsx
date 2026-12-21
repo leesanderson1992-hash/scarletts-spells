@@ -14,7 +14,7 @@ function MeaningTableCell({ text, column }: { text: string; column: number }) {
 export function MorphologyReadingPage({ page, pageNumber, pageCount }: {
   page: TeachingPageConfig; pageNumber: number; pageCount: number;
 }) {
-  return <article className={styles.page} data-teaching-page-type="reading" aria-labelledby={`teaching-page-${page.id}`}>
+  return <article className={styles.page} data-ed-reading={page.id === "why-ed" || page.id === "ed-detective" ? page.id : undefined} data-teaching-page-type="reading" aria-labelledby={`teaching-page-${page.id}`}>
     <header><p className={styles.eyebrow}>Learn · Page {pageNumber} of {pageCount}</p>
       <h1 id={`teaching-page-${page.id}`}>{page.title}</h1></header>
     {page.paragraphs.length > 0 && <div className={styles.intro}>{page.paragraphs.map(text => <p key={text}>{text}</p>)}</div>}
@@ -30,14 +30,14 @@ export function MorphologyReadingPage({ page, pageNumber, pageCount }: {
         {section.examples?.length ? <ul className={styles.examples}>{section.examples.map(example=><li key={example.text}>
           <strong>{example.text}</strong>{example.explanation?<p>{example.explanation}</p>:null}
         </li>)}</ul>:null}
-        {section.comparison && <table aria-label={section.heading ?? page.title}>
+        {section.comparison && page.id === "ed-detective" && index === 1 ? <div className={styles.clueArrows}>{section.comparison.rows.map(([question, example]) => <div key={question}><span>{question}</span><b aria-hidden="true">→</b><strong>{example}</strong></div>)}</div> : section.comparison && <table aria-label={section.heading ?? page.title}>
           <thead><tr>{section.comparison.columns.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
           <tbody>{section.comparison.rows.map((row, i) => <tr key={i}>{row.map((text, j) => <td key={j}><MeaningTableCell text={text} column={j} /></td>)}</tr>)}</tbody>
         </table>}
         {section.afterParagraphs?.map(text => <p key={text}>{text}</p>)}
       </section>)}
     </div>
-    {page.callout && ((page.morphologyLayout === "rules" || page.morphologyLayout === "table")
+    {page.callout && ((page.id === "why-ed" || page.id === "ed-detective") ? <aside className={styles.edCallout}><strong>{page.id === "why-ed" ? "REMEMBER" : "TOP TIP"}</strong><p>{page.callout.replace(/^(Remember|Top tip):\s*/, "")}</p></aside> : (page.morphologyLayout === "rules" || page.morphologyLayout === "table")
       ? <details className={styles.callout}><summary>{page.morphologyLayout === "rules" ? "Teacher’s note · using the clues" : "About word history"}</summary><p>{page.callout}</p></details>
       : <p className={styles.callout}>{page.callout}</p>)}
   </article>;

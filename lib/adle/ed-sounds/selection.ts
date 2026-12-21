@@ -49,7 +49,7 @@ export function selectEdSoundsLesson(input: {
   if (valid.length < (input.allowOneWordBackup ? 1 : 2))
     return { ok: false, blockers: ["insufficient_distinct_published_targets", ...blocked.map(id => `blocked_target:${id}`)] };
   const chosen: LearningItemFact[] = [];
-  // Sound contrasts belong to the separate published balloon pool. Four
+  // Sound contrasts belong to the separate published balloon pool. Six
   // pending words of the same sound must remain eligible together.
   chosen.push(...valid.slice(0, ED_SOUNDS_WORD_COUNT));
   const targets = chosen.map(item => ({ canonicalWordId: item.canonicalWordId,
@@ -64,7 +64,7 @@ export function selectEdSoundsLesson(input: {
     words.push(remaining.splice(next, 1)[0]);
   }
   if (words.length !== ED_SOUNDS_WORD_COUNT)
-    return { ok: false, blockers: ["four_published_words_required"] };
+    return { ok: false, blockers: ["six_published_words_required"] };
   return { ok: true, lesson: { schemaVersion: 1, routeId: ED_SOUNDS_ROUTE, clusterKey: ED_SOUNDS_CLUSTER,
     assignmentKey: input.assignmentKey, words, targets, microSkillKeys: ED_SOUND_SKILLS.filter(skill => targets.some(target => target.microSkillKey === skill)),
     deferredLearningItemIds: [...blocked, ...valid.filter(item => !chosen.includes(item)).map(item => item.learningItemId)] } };

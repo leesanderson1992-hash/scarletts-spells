@@ -213,22 +213,23 @@ function SoundSortBalloonPop(props:SoundSortBalloonProps){
     // A round freezes its pool/sound; callbacks are called only once at expiry.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[active]);
-  return <section className="grid gap-4 text-cyan-50" data-balloon-sound-phase={active?'active':rounds.length===3?'complete':'ready'}>
-    <header className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-black">{rounds.length===3?'Balloon Burst complete':`Pop words ending in /${sound==='id'?'ɪd':sound}/!`}</h2>
+  return <section className="ed-balloon-task grid gap-3 text-slate-950" data-balloon-sound-phase={active?'active':rounds.length===3?'complete':'ready'}>
+    <header className="ed-balloon-topbar flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-black">{rounds.length===3?'Balloon Burst complete':'Balloon Burst'}</h2>
       <p className="font-bold" aria-live="off">Time: {Math.ceil(remaining/1000)}s · Score: {score} · Best: {Math.max(props.initialBest,score)}</p></header>
-    {active?<div className="balloon-pop-sky relative h-80 overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-b from-sky-200 via-cyan-100 to-emerald-100" aria-label="Rising word balloons">
+    {active?<div className="ed-balloon-sky relative overflow-hidden rounded-3xl border-2 border-sky-200 bg-gradient-to-b from-sky-100 via-cyan-50 to-pink-50" aria-label="Rising word balloons">
+      <div className="ed-balloon-target">Pop the balloons that make the final sound <strong>/{sound==='id'?'ɪd':sound}/</strong></div>
       {wave.map((w,i)=>{const popped=selected.includes(w.id);return <button type="button" key={w.id} disabled={popped} aria-label={`Pop ${w.word}`} onClick={()=>{
         if(selections.current.includes(w.id)||Date.now()>=deadline.current)return;
         selections.current=[...selections.current,w.id];setSelected([...selections.current]);
         const correct=w.sound===sound;playInteractionSound(correct?'snap':'resist',props.muted);
         if(!correct)deadline.current=Math.max(Date.now(),deadline.current-2000);
         setMessage(correct?`✓ ★ ${w.word} ends in /${sound==='id'?'ɪd':sound}/.`:`✕ ${w.word} ends in /${w.sound==='id'?'ɪd':w.sound}/. Two-second penalty.`);
-      }} className={`absolute grid h-28 w-[27%] max-w-32 place-items-center rounded-full border-4 px-1 text-sm font-black text-slate-950 shadow-lg focus-visible:outline-4 focus-visible:outline-slate-900 ${popped?(w.sound===sound?'border-green-900 bg-green-200':'border-red-900 bg-red-200'):['border-white bg-pink-200','border-white bg-violet-200','border-white bg-amber-100'][i%3]}`}
-        style={{left:`${[17,50,83][i%3]}%`,bottom:i<3?10:155,transform:'translateX(-50%)',...(reducedMotion?{}:{animation:'ed-balloon-rise 10s linear forwards'})}}><span>{w.word}{popped?<span className="block text-xl">{w.sound===sound?'✓ ★':'✕'}</span>:null}</span><span aria-hidden="true" className="absolute -bottom-7 h-7 w-px bg-slate-700"/></button>;})}
-      <style>{'@keyframes ed-balloon-rise{from{translate:0 0}to{translate:0 -150px}}'}</style>
-    </div>:<div className="balloon-pop-starter grid gap-4 rounded-3xl p-6 text-center"><p>{rounds.length===3?'You practised all three ending sounds.':'All balloons rise together. Pop the words with the target sound. Each round lasts 10 seconds. A wrong pop removes 2 seconds.'}</p>
+      }} className={`absolute grid ed-sound-balloon h-24 w-[23%] max-w-28 place-items-center rounded-full border-4 px-1 text-sm font-black text-slate-950 shadow-lg focus-visible:outline-4 focus-visible:outline-slate-900 ${popped?(w.sound===sound?'border-green-900 bg-green-200':'border-red-900 bg-red-200'):['border-white bg-pink-200','border-white bg-violet-200','border-white bg-amber-100'][i%3]}`}
+        style={{left:`${[13,43,77,27,59,88][i%6]}%`,bottom:`${[4,19,7,46,39,51][i%6]}%`,transform:'translateX(-50%)',...(reducedMotion?{}:{animation:'ed-balloon-rise 10s linear forwards'})}}><span>{w.word}{popped?<span className="block text-xl">{w.sound===sound?'✓ ★':'✕'}</span>:null}</span><span aria-hidden="true" className="absolute -bottom-7 h-7 w-px bg-slate-700"/></button>;})}
+      <style>{'@keyframes ed-balloon-rise{from{translate:0 0}to{translate:0 -90px}}'}</style>
+    </div>:<div className="balloon-pop-starter grid gap-4 rounded-3xl p-6 text-center"><h2 className="text-2xl font-black">Balloon Burst</h2><p>{rounds.length===3?'You practised all three ending sounds.':'All balloons rise together. Pop the words with the target sound. Each round lasts 10 seconds. A wrong pop removes 2 seconds.'}</p>
       {saving?<p role="status">Saving your round…</p>:saveError?<><p role="alert">Your round is kept. Retry saving it.</p><button type="button" onClick={()=>pendingRound.current&&void saveRound(pendingRound.current)} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Retry save</button></>:rounds.length===3?<button type="button" onClick={props.onContinue} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Continue</button>:<button type="button" onClick={()=>{started.current=Date.now();deadline.current=started.current+10_000;setRemaining(10_000);setMessage('');setSelected([]);selections.current=[];setActive(true);}} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Start round {rounds.length+1} of 3</button>}
     </div>}
-    <p role="status" className="min-h-6 rounded-2xl bg-slate-950/30 p-3 font-bold">{message}</p>
+    <p role="status" className="min-h-6 rounded-2xl bg-white/90 px-3 py-2 text-sm font-bold">{message}</p>
   </section>;
 }

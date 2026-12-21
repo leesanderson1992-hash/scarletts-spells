@@ -17,7 +17,7 @@ for(const indices of [[0,2],[0,4],[2,4],[0,2,4],[0,1]]){
  const items=indices.map(i=>item(i)),original=JSON.stringify(items);
  const selected=selectWithEdSoundsGroup(facts(items)); assert.equal(selected.sharedRouteId,ED_SOUNDS_ROUTE);
  const result=selectEdSoundsLesson({childId:'child',assignmentKey:'fixture',pool,learningItems:items,allowOneWordBackup:false});
- assert(result.ok); assert.equal(result.lesson.words.length,4); assert.deepEqual(result.lesson.targets.map(t=>t.microSkillKey),items.map(t=>t.microSkillKey)); assert.equal(JSON.stringify(items),original);
+ assert(result.ok); assert.equal(result.lesson.words.length,6); assert.deepEqual(result.lesson.targets.map(t=>t.microSkillKey),items.map(t=>t.microSkillKey)); assert.equal(JSON.stringify(items),original);
 }
 assert(!selectEdSoundsLesson({childId:'child',assignmentKey:'fixture',pool,learningItems:[item(0)],allowOneWordBackup:false}).ok);
 assert(selectEdSoundsLesson({childId:'child',assignmentKey:'fixture',pool,learningItems:[item(0)],allowOneWordBackup:true}).ok);
