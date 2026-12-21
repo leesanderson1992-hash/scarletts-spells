@@ -18,6 +18,7 @@ import { loadCanonicalWordSkillRelationshipAuthority } from "../word-skill-relat
 import { loadPublishedWritingAssociations } from "../../writing-engine/whole-writing/knowledge-repository";
 import { loadPublishedWeakVowelWords } from "../weak-vowel/governed-content-loader";
 import { publishedWeakVowelWordBlockers } from "../weak-vowel/governed-content";
+import {edLessonWordIssues} from "../ed-sounds/lesson";
 import { ingWordBlockers } from "../ing/contracts";
 import { adjectiveFamilyBlockers } from "../inflection/contracts";
 import { semanticJson } from "../inflection/semantic-json";
@@ -40,6 +41,7 @@ type Environment = "local" | "staging" | "production";
 const requirements: Record<string, readonly string[]> = {
   weak_vowel_word_lab: ["weak_vowel_lesson_content"],
   homophone_word_lab: ["homophone_lesson_content"],
+  ed_ending_sounds_word_lab:["ed_sound_word_members","teaching_content","teaching_dictionary_closure"],
   ing_endings_word_lab: ["ing_word_members", "teaching_content", "teaching_dictionary_closure"],
   comparative_superlative_word_lab: ["adjective_degree_families", "teaching_content", "teaching_dictionary_closure"],
   greek_root_word_lab: ["family_membership", "teaching_content", "teaching_dictionary_closure"],
@@ -58,6 +60,10 @@ function membersFor(routeId: string, projection: any, microSkillKey: string): Ar
     if (!lesson || !Array.isArray(projection?.canonicalWords) || projection.canonicalWords.length !== lesson.words.length ||
       projection.canonicalWords.some((word: any, index: number) => word.word !== lesson.words[index].word || !word.canonicalWordId)) return [];
     return projection.canonicalWords.map((word: any) => ({ id: word.canonicalWordId, spelling: word.word }));
+  }
+  if(routeId==="ed_ending_sounds_word_lab"){
+    if(!Array.isArray(projection?.words)||projection.words.length<4||projection.words.some((w:any)=>w.microSkillKey!==microSkillKey||edLessonWordIssues(w).length))return [];
+    return projection.words.map((w:any)=>({id:w.canonicalWordId,spelling:w.word}));
   }
   if (routeId === "ing_endings_word_lab") {
     if (!Array.isArray(projection?.words) || projection.words.length < 6 ||
@@ -241,6 +247,11 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
     if (members.some((member) => !dictionary.some((word) => word.id === member.id && word.display_word === member.spelling &&
       word.row_status === "active" && word.review_status === "approved_for_first_exposure" && word.dialect_code === "en-GB"))) {
       const result = fail("released_dictionary_member_changed"); authorityCache.set(cacheKey, result); return result;
+    }
+    if(routeId==="ed_ending_sounds_word_lab"){
+      const source=exact[0].semantic_projection,closure=exact[2].semantic_projection,ids=new Set(source.words.map((w:any)=>w.canonicalWordId));
+      const expected=source.words.flatMap((w:any)=>[w,...w.meaningVariants??[]]).map((w:any)=>({canonicalWordId:w.canonicalWordId,senseId:w.senseId,word:w.word,ipa:w.pronunciationIpa,sentence:w.dictationSentence,targetTokenIndex:w.dictationTargetTokenIndex}));
+      if(closure.capability!=="ed_selected_sense_word_and_sentence_audio"||semanticJson(closure.words.filter((w:any)=>ids.has(w.canonicalWordId)))!==semanticJson(expected)||exact[1].semantic_projection.pages?.length!==3){const result=fail("reviewed_audio_or_teaching_incomplete");authorityCache.set(cacheKey,result);return result;}
     }
     if (routeId === "ing_endings_word_lab") {
       const source = exact[0].semantic_projection;

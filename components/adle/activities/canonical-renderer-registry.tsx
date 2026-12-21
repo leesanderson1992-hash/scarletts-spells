@@ -344,7 +344,12 @@ export function canonicalActivityContractKey(identity: CanonicalActivityIdentity
 
 const irregularSentenceLoader = moduleLoader(() => import("@/components/adle/activities/shared/irregular-comparison"), "IrregularSentenceChoice");
 const irregularMatchLoader = moduleLoader(() => import("@/components/adle/activities/shared/irregular-comparison"), "IrregularComparisonMatch");
+const edCleaverLoader = moduleLoader(() => import("@/components/adle/activities/shared/ed-cleaver"), "EdCleaver");
+const edRocketLoader = moduleLoader(() => import("@/components/adle/activities/shared/ed-rocket-choice"), "EdRocketChoice");
 const registrations = [
+  registration("WORD_ASSEMBLY", "ed_spelling_choice", "MultipleChoice", edRocketLoader, props => isRecord(props) && isRecord(props.question) && Array.isArray(props.question.options) && functionValue(props.onSelected) && functionValue(props.onContinue)),
+  registration("BALLOON_POP", "ending_sound", "BalloonPop", balloonPopLoader, props => isRecord(props) && props.soundRounds === true && Array.isArray(props.pool) && Array.isArray(props.initialRounds) && functionValue(props.onRound) && functionValue(props.onContinue)),
+  registration("CLEAVER", "ed_transform_target", "SplitHandle", edCleaverLoader, props => isRecord(props) && isRecord(props.word) && isRecord(props.word.facts) && Array.isArray(props.word.facts.parts) && functionValue(props.onProgress) && functionValue(props.onContinue)),
   registration("WORD_ASSEMBLY", "sentence_whole_word", "DefinitionWordBuilder", irregularSentenceLoader, props => isRecord(props) && irregularSentencePayloadValid(props) && functionValue(props.onContinue), "IrregularSentenceChoice"),
   registration("MEANING_MATCH", "comparison_relationship", "MeaningConnectionActivity", irregularMatchLoader, props => isRecord(props) && irregularMatchPayloadValid(props) && functionValue(props.onContinue), "IrregularComparisonMatch"),
   registration("INTRODUCTION", "teaching_page", "TeachingPages", teachingPagesLoader, validateTeachingPages),

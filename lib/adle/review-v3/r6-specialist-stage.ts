@@ -1,3 +1,6 @@
+import {selectWithEdSoundsGroup} from "../ed-sounds/selection";
+import {prepareEdSoundsAssignment} from "../ed-sounds/readiness-loader";
+import type {EdSoundSkill} from "../ed-sounds/contracts";
 import { readAllRows } from "../../supabase/read-all";
 import { prepareGreekRootAssignment } from "../loaders/greek-root-assignment-loader";
 import { GREEK_ROOT_SKILL } from "../morphology/greek-root-canonical";
@@ -16,7 +19,6 @@ import type { IngMicroSkill } from "../ing/contracts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { planAssignmentPersistence } from "../assignment-persistence";
-import { selectPartTwoSkill } from "../composer-skill-selection";
 import { baseWordFamilyDemandUnavailable, prepareWeakVowelFallbackAfterBaseWordBlock } from "../base-word-weak-vowel-fallback";
 import { composeDailyPlan } from "../daily-assignment-composer";
 import {
@@ -114,7 +116,7 @@ async function append(input: {
     };
   }
   const routeId = (input.snapshot as { route?: { routeId?: string } })?.route?.routeId;
-  const rpc = routeId === "greek_root_word_lab" ? "append_adle_greek_root_stage_r6" : routeId === "latin_root_word_lab" ? "append_adle_latin_root_stage_r6" : routeId === "homophone_contextual_choice" ? "append_adle_homophone_contextual_stage_r6" : routeId === "comparative_superlative_word_lab" ? "append_adle_comparative_stage_r6" : routeId === "ing_endings_word_lab" ? "append_adle_ing_stage_r6" : routeId === "homophone_word_lab" ? "append_adle_homophone_stage_r6" : routeId === "weak_vowel_word_lab" ? "append_adle_weak_vowel_stage_r6" : "append_adle_specialist_stage_r6";
+  const rpc = routeId === "greek_root_word_lab" ? "append_adle_greek_root_stage_r6" : routeId === "latin_root_word_lab" ? "append_adle_latin_root_stage_r6" : routeId === "homophone_contextual_choice" ? "append_adle_homophone_contextual_stage_r6" : routeId === "comparative_superlative_word_lab" ? "append_adle_comparative_stage_r6" : routeId === "ed_ending_sounds_word_lab" ? "append_adle_ed_sounds_stage_r6" : routeId === "ing_endings_word_lab" ? "append_adle_ing_stage_r6" : routeId === "homophone_word_lab" ? "append_adle_homophone_stage_r6" : routeId === "weak_vowel_word_lab" ? "append_adle_weak_vowel_stage_r6" : "append_adle_specialist_stage_r6";
   const result = await input.client.rpc(rpc, {
     p_daily_assignment_id: input.assignmentId,
     p_snapshot: input.snapshot,
@@ -209,7 +211,7 @@ async function ensureSpecialistStageR6Internal(input: {
     previousLessonFamilyKey: facts.previousLessonFamilyKey,
     homophoneThresholdMetSkillKeys: facts.homophoneThresholdMetSkillKeys,
   };
-  const selection = selectPartTwoSkill(selectionFacts);
+  const selection = selectWithEdSoundsGroup(selectionFacts);
   if (!selection.microSkillKey) {
     if (existing.data.parent_session_request_id) return { outcome: "blocked", assignmentId: input.assignmentId, blockerCode: "ADLE_PARENT_NO_UNRESERVED_READY_LESSON" };
     const completed = await input.serviceClient.rpc("complete_adle_review_only_session_r6", {
@@ -222,7 +224,7 @@ async function ensureSpecialistStageR6Internal(input: {
 
   const environmentKey = process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT === "staging" ? "staging"
     : process.env.NODE_ENV === "production" ? "production" : "local";
-  let routeId = await resolveSpecialistRouteR6({ client: input.serviceClient, childId: input.childId,
+  let routeId = selection.sharedRouteId ?? await resolveSpecialistRouteR6({ client: input.serviceClient, childId: input.childId,
     microSkillKey: selectedMicroSkillKey, environmentKey });
   const allowStagingProfiles = process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT === "staging";
   let baseReadiness: Awaited<ReturnType<typeof loadBaseWordFamilyPilotReadiness>> | null = null;
@@ -285,6 +287,11 @@ async function ensureSpecialistStageR6Internal(input: {
     if (prepared.status !== "ready") return { outcome: "blocked", assignmentId: input.assignmentId, blockerCode: prepared.reason };
     return append({ client: input.serviceClient, assignmentId: input.assignmentId, snapshot: prepared.snapshot,
       items: prepared.items, lessonRouteMetadata: prepared.header.lessonRouteMetadata });
+  }
+  if(routeId==="ed_ending_sounds_word_lab"){
+    const prepared=await prepareEdSoundsAssignment({client:input.serviceClient,childId:input.childId,parentUserId:input.parentUserId,date:input.assignmentDate,microSkillKey:selectedMicroSkillKey as EdSoundSkill,learningItems:facts.learningItems,environmentKey,allowOneWordBackup:selection.sharedWordBackup});
+    if(prepared.status!=="ready")return {outcome:"blocked",assignmentId:input.assignmentId,blockerCode:prepared.reason};
+    return append({client:input.serviceClient,assignmentId:input.assignmentId,snapshot:prepared.snapshot,items:prepared.items,lessonRouteMetadata:prepared.header.lessonRouteMetadata});
   }
   if (routeId === "ing_endings_word_lab") {
     const environmentKey = process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT === "staging" ? "staging" : process.env.NODE_ENV === "production" ? "production" : "local";

@@ -1,3 +1,5 @@
+import { isEdSoundSkill, ED_SKILL_FOR_SOUND } from "@/lib/adle/ed-sounds/contracts";
+import { edSoundFromIpa } from "./ed-overview-recipe";
 import { IRREGULAR_COMPARISON_SKILL, irregularGroup, irregularPartOfSpeech, isIrregularComparisonTarget } from "@/lib/adle/inflection/irregular";
 import { DIA_PREFIX_SKILL, diaSuffixOnlyRemainder } from "./dia-prefix";
 import { suffixLessonMorphology, nestedSuffixPartId, type NestedSuffixBase } from "./nested-suffix-base-facts";
@@ -67,7 +69,7 @@ function expectedInForm(base: string): "in" | "im" | "il" | "ir" {
 export const IDENTIFY_BASE_SKILL = "D4_MOR_BASE_WORDS_IDENTIFY_BASE";
 export const isComparativeReviewSkill = (skill: unknown): skill is ComparativeMicroSkill =>
   COMPARATIVE_MICRO_SKILLS.some(key => key === skill);
-export const hasCandidateRule = (skillKey: string) => isHomophoneReviewSkill(skillKey) || isCompoundWorkbookSkill(skillKey) || isComparativeReviewSkill(skillKey) || ingKeys.has(skillKey)
+export const hasCandidateRule = (skillKey: string) => isEdSoundSkill(skillKey) || isHomophoneReviewSkill(skillKey) || isCompoundWorkbookSkill(skillKey) || isComparativeReviewSkill(skillKey) || ingKeys.has(skillKey)
   || Object.hasOwn(suffixForms, skillKey) || Object.hasOwn(prefixForms, skillKey);
 
 /** Rules are evaluated from approved facts. A skill choice is never evidence by itself. */
@@ -105,7 +107,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     return done("not_match");
   }
   if (ingKeys.has(input.skillKey) && !spelling.endsWith("ing")) return done("not_match");
-  const acceptedSuffixes = suffixForms[input.skillKey];
+  const acceptedSuffixes = isEdSoundSkill(input.skillKey) ? ["ed"] : suffixForms[input.skillKey];
   const acceptedPrefixes = prefixForms[input.skillKey];
   const typedParts = parts.every(p=>typeof p.sourceText === "string" && typeof p.surfaceText === "string" && typeof p.gloss === "string" && p.displayRange);
   const curriculumPattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(input.skillKey) && typedParts
@@ -272,7 +274,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   const prefixedIng = ingKeys.has(input.skillKey) && parts.length > 2 && parts.slice(0, -2).every(p => p.kind === "prefix");
   const expectedRelationship = curriculumPattern?.endingOnly ? "free_base" : ingKeys.has(input.skillKey) && !prefixedIng ? "regular_inflection" : "derived";
   const base = bases.find(part => links.some(link => (nested ? part.id === nestedSuffixPartId(nested) && link.component_part_id === nested.parentPartId && link.family_key === nested.parentFamilyKey : link.component_part_id === part.id)
-    && link.relationship_kind === expectedRelationship));
+    && (isEdSoundSkill(input.skillKey) ? ["regular_inflection","derived"].includes(link.relationship_kind) : link.relationship_kind === expectedRelationship)));
   if ((acceptedSuffixes || acceptedPrefixes) && !bases.length && parts.some(part => part.kind === "root"))
     return done("not_match");
   if (!base) add("FAMILY_LINK", `Review a ${expectedRelationship.replaceAll("_", " ")} link to this meaning's ${allowsRoot ? "base or root family" : "free-base family"}.`, "td-base-family");
@@ -297,5 +299,11 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   }
   if (acceptedSuffixes && suffix && curriculumPattern === undefined && suffixSource !== spelling.slice(-suffixSource.length))
     return done("not_match");
+  if(isEdSoundSkill(input.skillKey)){
+    const pronunciation=input.senseSet?.pronunciations.find(p=>p.id===selectedSense?.pronunciationId);
+    const sound=pronunciation?edSoundFromIpa(pronunciation.ipa):null;
+    if(!spelling.endsWith("ed")||parts.at(-1)?.kind!=="suffix"||parts.at(-1)?.sourceText!=="ed"||!selectedSense||!["verb","adjective"].includes(selectedSense.partOfSpeech))return done("not_match");
+    if(!sound||ED_SKILL_FOR_SOUND[sound]!==input.skillKey){add("ED_SOUND","Review the selected meaning's -ed pronunciation and sound micro-skill.","td-pronunciation");return done("needs_facts");}
+  }
   return done(issues.length ? "needs_facts" : "ready");
 }

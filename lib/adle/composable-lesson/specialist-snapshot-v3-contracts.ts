@@ -12,6 +12,7 @@ import type { ResolvedBaseWordFamilyLessonV2 } from "../morphology/resolved-base
 import type { ActivatedBaseWordReleaseAuthority } from "../curriculum-release-activation";
 import type { CompiledLessonSnapshotV3 } from "./generic-snapshot-v3-contracts";
 import type { ComparativeLessonV1 } from "../inflection/contracts";
+import type { EdLessonV1 } from "../ed-sounds/lesson";
 import type { IngLessonV1 } from "../ing/contracts";
 import type { HomophoneLessonSnapshotV1 } from "../homophone/lesson";
 import type { LatinRootCanonicalLessonV1 } from "../morphology/latin-root-canonical";
@@ -50,6 +51,7 @@ export type SpecialistSnapshotAuthorityV3 = {
     | "dependency_set"
     | "compound_structure"
     | "adjective_degree_families"
+    | "ed_sound_word_members"
     | "ing_word_members"
     | "teaching_content"
     | "teaching_dictionary_closure"
@@ -164,6 +166,7 @@ export type CompiledSpecialistSnapshotV3 =
   | CompiledDynamicPrefixSpecialistSnapshotV3
   | CompiledBaseWordSpecialistSnapshotV3
   | CompiledComparativeSpecialistSnapshotV3
+  | CompiledEdSoundsSpecialistSnapshotV3
   | CompiledIngSpecialistSnapshotV3
   | CompiledHomophoneSpecialistSnapshotV3
   | CompiledWeakVowelSpecialistSnapshotV3
@@ -280,3 +283,8 @@ export type SpecialistSnapshotV3BlockerCode = typeof SPECIALIST_SNAPSHOT_V3_BLOC
 export type SpecialistSnapshotV3ValidationResult =
   | { ok: true; snapshot: CompiledSpecialistSnapshotV3 }
   | { ok: false; blockers: readonly { code: SpecialistSnapshotV3BlockerCode; detail?: string }[] };
+
+export type CompiledEdSoundsSpecialistSnapshotV3 = Omit<CompiledIngSpecialistSnapshotV3,"route"|"recipe"|"payload"|"runtime"> & {
+ route:{routeId:"ed_ending_sounds_word_lab";routeVersion:"v1"};recipe:{recipeKey:"ed_ending_sounds_word_lab";recipeVersion:"v1"};
+ payload:{kind:"ed_ending_sounds_lesson_v1";version:1;resolvedLesson:EdLessonV1};runtime:{adapterKey:"ed_ending_sounds_v1";rendererKey:"ed_ending_sounds_guided"};
+};

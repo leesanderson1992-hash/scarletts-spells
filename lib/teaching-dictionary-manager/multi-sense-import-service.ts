@@ -1,3 +1,5 @@
+import {saveEdWorkbookChoice} from './ed-workbook-choices';
+import type {EdWorkbookChoice} from './ed-workbook-contract';
 import {stageComparativeWorkbookDraft} from "./comparative-drafts";
 import type {ComparativeWorkbookFacts} from "./comparative-workbook";
 import { OUS_SKILL, parseOusMeaningActivity } from "./ous-meaning-activity";
@@ -80,6 +82,7 @@ import {
   loadStagingIngWordReleaseStatuses,
 } from "@/lib/teaching-dictionary-manager/ing-staging-release";
 import { type SuffixWorkbookFacts } from "@/lib/teaching-dictionary-manager/able-ible-workbook";
+import {isEdSoundSkill} from "@/lib/adle/ed-sounds/contracts";
 import { ING_RULE_FOR_SKILL } from "@/lib/adle/ing/contracts";
 import { saveIngWorkbookMetadata } from "./ing-workbook-metadata";
 import {
@@ -188,6 +191,7 @@ export async function importReviewedMultiSenseAsActor(
   form: FormData,
 ): Promise<MultiSenseImportState> {
   const actor = { id: actorId };
+  let edFacts=new Map<number,EdWorkbookChoice>();
   const workbook = form.get("review_workbook");
   const originalSkill = form.get("workbook_skill");
   const skill =
@@ -255,6 +259,7 @@ export async function importReviewedMultiSenseAsActor(
         throw new Error("Choose a valid family decision.");
       const {
         csv,
+        edFacts:workbookEdFacts,
         rowNumbers,
         pendingFamilies,
         reviewSummary,
@@ -307,6 +312,7 @@ export async function importReviewedMultiSenseAsActor(
             : approvedWorkbookFamily(db, decision.familyKey ?? "", true);
         },
       });
+      edFacts=workbookEdFacts;
       supportingRevisionRows = workbookSupportingRevisionRows;
       dictionaryDivisions = workbookDivisions;
       workbookSummary = { fileName: file.name.slice(0, 120), ...reviewSummary };
@@ -648,6 +654,7 @@ export async function importReviewedMultiSenseAsActor(
       const waiting = (familyTasks ?? []).filter((task) =>
         rows.includes(task.row),
       );
+      const wordSkill=isEdSoundSkill(skill)?bundle.analyses.flatMap(a=>a.requestedSkillKeys).find(isEdSoundSkill)??skill:skill;
       const importFacts = {
         p_request_id: checkpointId ?? randomUUID(),
         p_word_id: bundle.wordId || null,
@@ -695,7 +702,7 @@ export async function importReviewedMultiSenseAsActor(
                     }
                   : {}),
                 p_environment: resolveAdleRouteActivationEnvironment(),
-                p_skill: skill,
+                p_skill: wordSkill,
                 p_dependencies: waiting.map((task) => ({
                   senseId: task.senseId,
                   componentPartId: task.componentPartId,
@@ -706,6 +713,7 @@ export async function importReviewedMultiSenseAsActor(
                     compoundFacts: compoundFacts.get(task.row),
                     comparativeFacts: comparativeFacts.get(task.row),
                     schwaFacts: schwaFacts.get(task.row),
+                    edFacts:edFacts.get(task.row),
                   },
                 })),
               },
@@ -762,9 +770,9 @@ export async function importReviewedMultiSenseAsActor(
             continue;
           }
       }
-      if(workbook && typeof skill === "string" && skill in ING_RULE_FOR_SKILL && (!reuseSupporting || reviewedSupportRevision)){
+      if(workbook && typeof skill === "string" && (skill in ING_RULE_FOR_SKILL || isEdSoundSkill(skill)) && (!reuseSupporting || reviewedSupportRevision)){
         const selected=bundle.analyses.find(a=>a.requestedSkillKeys.includes(skill))??bundle.analyses[0];
-        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]));}
+        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isEdSoundSkill(skill)?"-ed":"-ing");}
         catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:"Could not save -ing Dictionary metadata."});continue;}
       }
       completedWords += 1;
@@ -772,7 +780,7 @@ export async function importReviewedMultiSenseAsActor(
         const synced = await db.rpc("sync_dictionary_family_components", {
           p_environment: resolveAdleRouteActivationEnvironment(),
           p_word: wordId,
-          p_skill: skill,
+          p_skill: wordSkill,
         });
         if (synced.error)
           issues.push({
@@ -825,6 +833,10 @@ export async function importReviewedMultiSenseAsActor(
               lesson.release = reason; issues.push({ word, wordId, rows: [rows[index]], reason });
               continue;
             }
+          }
+          if(workbook && isEdSoundSkill(skillKey)){
+            try{const [current]=await loadReviewedMeaningBundles(db,[wordId]);if(!current)throw Error('The reviewed -ed meaning could not be read back.');await saveEdWorkbookChoice(db,actor.id,current,skillKey,analysis.senseId,edFacts.get(rows[index])??{ed_teaching_base:'',ed_base_sense:'',ed_grammatical_function:'Use canonical context'});}
+            catch(error){const reason=error instanceof Error?error.message:'Review the -ed lesson choices.';issues.push({word,wordId,rows:[rows[index]],reason});continue;}
           }
           if (
             !isSchwaWorkbookSkill(skillKey) &&
@@ -1006,13 +1018,14 @@ export async function importReviewedMultiSenseAsActor(
                 requestId: randomUUID(),
                 sourceKind: "teaching_dictionary_import",
                 workbookReadback: Boolean(workbook),
-                allowReassignment: isSuffixWorkbookPilot(skillKey) || skillKey in ING_RULE_FOR_SKILL
+                allowReassignment: isSuffixWorkbookPilot(skillKey) || skillKey in ING_RULE_FOR_SKILL || isEdSoundSkill(skillKey)
                   ? false
                   : undefined,
               },
               actor.id,
             );
             if (result.ok) {
+              if(workbook&&isEdSoundSkill(skillKey))lesson.release='Ready for the shared -ed Publish preview.';
               if (workbook && isSuffixWorkbookPilot(skillKey)) {
                 await stageAbleIbleWord(
                   db,

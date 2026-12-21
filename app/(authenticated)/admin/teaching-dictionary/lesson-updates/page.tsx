@@ -1,3 +1,5 @@
+import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
+import {EdPublishPanel} from './ed-publish-panel';
 import { Suspense } from "react";
 import { DIA_PREFIX_SKILL, DIA_PREFIX_MEANINGS } from "@/lib/teaching-dictionary-manager/dia-prefix";
 import { PublicationForm } from "./publication-form";
@@ -116,7 +118,7 @@ export default async function LessonUpdates({ searchParams }: {
   const schwaSkill = isSchwaWorkbookSkill(selected) ? selected : null;
   const schwaQueue = schwaSkill && view === "preview" ? specialist && "queue" in specialist ? specialist.queue : await loadSchwaWorkbookQueue(db, schwaSkill, undefined, false) : null;
   const readySchwa = schwaQueue?.filter(row => !row.blockers.length && !row.published).slice(0, 200) ?? [];
-  const blankWorkbookSkill = prefixSkill ?? (latinRoots || suffixPilot || comparativeSkill || compoundSkill || schwaSkill || isHomophoneReviewSkill(selected) || isStagingIngSkill(selected) ? selected : null);
+  const blankWorkbookSkill = prefixSkill ?? (latinRoots || suffixPilot || comparativeSkill || compoundSkill || schwaSkill || isHomophoneReviewSkill(selected) || isStagingIngSkill(selected) || isEdSoundSkill(selected) ? selected : null);
   const prefixQueue = prefixSkill && view === "preview" && specialist
     ? "prefixQueue" in specialist ? specialist.prefixQueue : await loadPendingPrefixWorkbookQueue(db, prefixSkill) : null;
   const readyPrefixRows = prefixQueue?.filter(row => !row.blockers.length).slice(0, PREFIX_PUBLISH_BATCH_SIZE) ?? [];
@@ -234,6 +236,7 @@ export default async function LessonUpdates({ searchParams }: {
     {latinRoots && <p className="my-4"><Link prefetch={false} className="font-semibold underline" href="/admin/teaching-dictionary/root-review">Review dictionary candidates for your 18 roots</Link>{" · "}<Link prefetch={false} className="font-semibold underline" href="/admin/teaching-dictionary/root-review/other">Review other assigned root families</Link></p>}
     {specialist && view === "preview" && <section className={card}>
       <h2 className="text-xl font-semibold">{specialist.title} publish status</h2>
+      {isEdSoundSkill(selected)&&resolveAdleRouteActivationEnvironment()==="staging"&&<EdPublishPanel skill={selected}/>}
       {isHomophoneReviewSkill(selected) && <p>Review and approve the Dictionary facts for every word in the contrast set. Family assignment is not required for this lesson.</p>}
       {homophoneRelease && <div className="space-y-3 rounded-lg border p-4">
         {params.published && <p role="status">{params.published} words are Active with the approved Dictionary facts.</p>}
@@ -256,7 +259,7 @@ export default async function LessonUpdates({ searchParams }: {
           </form>}
         </>}
       </div>}
-      {latinGroups ? <LatinRootReviewGroups groups={latinGroups} skill={selected} /> : <p>{new Set([...specialist.current.map(word => word.canonicalWordId), ...specialist.rows.map(word => word.id)]).size} words in this flow · {specialist.current.length} Active in ADLE · {compoundGroups ? `${compoundGroups.ready.length} ready to publish · ${compoundGroups.needsInformation.length} need information` : prefixQueue ? `${readyPrefixIds.size} ready to publish · ${specialist.rows.filter(row => !readyPrefixIds.has(row.id)).length} need information` : `${specialist.rows.length} need information`}</p>}
+      {latinGroups ? <LatinRootReviewGroups groups={latinGroups} skill={selected} /> : <p>{new Set([...specialist.current.map(word => word.canonicalWordId), ...specialist.rows.map(word => word.id)]).size} words in this flow · {isEdSoundSkill(selected)?new Set(specialist.current.map(word=>word.canonicalWordId)).size:specialist.current.length} Active in ADLE · {compoundGroups ? `${compoundGroups.ready.length} ready to publish · ${compoundGroups.needsInformation.length} need information` : prefixQueue ? `${readyPrefixIds.size} ready to publish · ${specialist.rows.filter(row => !readyPrefixIds.has(row.id)).length} need information` : `${specialist.rows.length} need information`}</p>}
       {compoundGroups && compoundGroups.needsInformation.length > 0 && <details className="rounded-lg border p-3" open>
         <summary className="cursor-pointer font-semibold">Needs information ({compoundGroups.needsInformation.length})</summary>
         <ul className="divide-y">{compoundGroups.needsInformation.map(row => <li key={row.id} className="py-2">

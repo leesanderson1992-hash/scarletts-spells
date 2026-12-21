@@ -1,4 +1,5 @@
 "use client";
+import { MultipleChoice } from "./multiple-choice";
 import { AnswerFeedback } from "./answer-feedback";
 import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
 
@@ -30,7 +31,6 @@ export function TransformTarget(props: TransformTargetProps) {
   function change(next: typeof progress) { setProgress(next); props.onProgress?.(next); }
   const t = props.transformation;
   const endingLabel = t.ending === "ing" ? "-ing" : "-er or -est";
-  const correct = progress.selectedOptionId === props.question.correctOptionId;
   return <section className="grid gap-5 text-center" data-transform-target-state={progress.questionShown ? "question" : "demonstration"}>
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
     {!progress.revealed ? <BoundarySplitHandle
@@ -43,16 +43,10 @@ export function TransformTarget(props: TransformTargetProps) {
       onCorrect={() => change({ ...progress, revealed: true })} onContinue={() => undefined}
     /> : !progress.questionShown ? <><AnswerFeedback enabled={props.feedbackIcons} correct={true} sound={false} /><SpellingTransformationReveal mode="degree_to_base" transformation={t}
       onContinue={() => change({ ...progress, questionShown: true })} /></> : <>
-      <AnswerFeedback enabled={props.feedbackIcons} correct={progress.selectedOptionId === null ? null : correct} attemptKey={progress.selectedOptionId ?? undefined} sound={false} />
       <p className="text-3xl font-black text-white">{props.transformation.result}</p>
-      <h2 className="text-xl font-bold text-cyan-100">{props.question.prompt}</h2>
-      <div role="group" aria-label="Choose the spelling rule" className="grid gap-3">
-        {props.question.options.map(option => <button key={option.id} type="button" disabled={correct} aria-pressed={progress.selectedOptionId === option.id}
-          onClick={() => { playInteractionSound(option.id === props.question.correctOptionId ? "snap" : "resist", props.muted); change({ ...progress, selectedOptionId: option.id }); }}
-          className={`min-h-16 rounded-2xl border p-4 text-left font-bold focus-visible:ring-4 focus-visible:ring-cyan-300 ${progress.selectedOptionId === option.id ? correct ? "bg-emerald-100 text-emerald-950" : "bg-rose-100 text-rose-950" : "border-cyan-300/40 bg-white/10 text-white"}`}>{option.text}</button>)}
-      </div>
-      <p aria-live="polite" className="min-h-6 text-cyan-100">{progress.selectedOptionId === null ? "Choose one answer." : `${correct ? "Correct." : "Not quite. Try again."} ${props.question.explanation}`}</p>
-      {correct ? <LessonFooterAction><button type="button" autoFocus onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Continue</button></LessonFooterAction> : null}
+      <MultipleChoice question={props.question} muted={props.muted} feedbackIcons={props.feedbackIcons}
+        selectedOptionId={progress.selectedOptionId} onSelected={selectedOptionId=>change({...progress,selectedOptionId})} onContinue={props.onContinue}/>
+
     </>}
   </section>;
 }

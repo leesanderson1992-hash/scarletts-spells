@@ -1,3 +1,4 @@
+import {isEdSoundSkill,ED_SOUND_SKILLS} from '@/lib/adle/ed-sounds/contracts';
 import Link from "next/link";
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { loadSavedFamilyReviews } from "@/lib/teaching-dictionary-manager/family-dependencies";
@@ -13,7 +14,7 @@ import { familyDisplayName, lexicalFamilyDisplayName } from "@/lib/teaching-dict
 export async function SavedFamilyReviews({ db, environment, skill }: {
   db: ReturnType<typeof createServiceRoleClient>; environment: string; skill: string;
 }) {
-  const rows = await loadSavedFamilyReviews(db, environment, skill);
+  const rows = isEdSoundSkill(skill)?(await Promise.all(ED_SOUND_SKILLS.map(key=>loadSavedFamilyReviews(db,environment,key)))).flat():await loadSavedFamilyReviews(db, environment, skill);
   if (!rows.length) return <p>No saved family assignments for this lesson. Upload a reviewed workbook to add words.</p>;
   const bundles = await loadReviewedMeaningBundles(db, [...new Set(rows.map(row => row.canonical_word_id))]);
   const multiple = bundles.filter(bundle => bundle.analyses.some(analysis => (analysis.familyLinks?.length ?? 0) > 1));

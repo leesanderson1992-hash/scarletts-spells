@@ -1,12 +1,12 @@
 import { selectableLearningItems, type LearningItemFact } from "../learning-items";
 import { selectPartTwoSkill, type SkillSelectionFacts } from "../composer-skill-selection";
-import { ED_SOUND_SKILLS, ED_SOUNDS_CLUSTER, ED_SOUNDS_ROUTE, edSoundWordIssues, isEdSoundSkill,
+import { ED_SOUND_SKILLS, ED_SOUNDS_CLUSTER, ED_SOUNDS_ROUTE, ED_SOUNDS_WORD_COUNT, edSoundWordIssues, isEdSoundSkill,
   type EdSoundWord, type EdSoundsLesson } from "./contracts";
 
 /** Group only ranking inputs. Original learning-item and resolver identities are immutable. */
 export function selectWithEdSoundsGroup(facts: SkillSelectionFacts) {
   const sounds = selectableLearningItems(facts.learningItems).filter(item => isEdSoundSkill(item.microSkillKey) && item.sourceKind !== "stretch_selection");
-  if (!sounds.length) return { ...selectPartTwoSkill(facts), sharedRouteId: null };
+  if (!sounds.length) return { ...selectPartTwoSkill(facts), sharedRouteId: null, sharedWordBackup:false };
   const representative = sounds[0].microSkillKey;
   const seen = new Set<string>();
   const rankingItems = [...facts.learningItems.filter(item => !isEdSoundSkill(item.microSkillKey)), ...sounds].flatMap(item => {
@@ -26,7 +26,7 @@ export function selectWithEdSoundsGroup(facts: SkillSelectionFacts) {
   if (ED_SOUND_SKILLS.some(skill => notYetSecure.has(skill))) notYetSecure.add(representative);
   const selected = selectPartTwoSkill({ ...facts, learningItems: rankingItems,
     prerequisiteKeysBySkill: prerequisites, notYetSecureSkillKeys: notYetSecure });
-  return { ...selected, sharedRouteId: selected.microSkillKey === representative ? ED_SOUNDS_ROUTE : null };
+  return { ...selected, sharedRouteId: selected.microSkillKey === representative ? ED_SOUNDS_ROUTE : null, sharedWordBackup:selected.microSkillKey===representative&&seen.size===1 };
 }
 
 export function selectEdSoundsLesson(input: {
@@ -49,23 +49,22 @@ export function selectEdSoundsLesson(input: {
   if (valid.length < (input.allowOneWordBackup ? 1 : 2))
     return { ok: false, blockers: ["insufficient_distinct_published_targets", ...blocked.map(id => `blocked_target:${id}`)] };
   const chosen: LearningItemFact[] = [];
-  for (const item of valid) {
-    const groups = new Set([...chosen, item].map(target => target.microSkillKey));
-    if (chosen.length + 1 + (3 - groups.size) <= 6) chosen.push(item);
-  }
+  // Sound contrasts belong to the separate published balloon pool. Four
+  // pending words of the same sound must remain eligible together.
+  chosen.push(...valid.slice(0, ED_SOUNDS_WORD_COUNT));
   const targets = chosen.map(item => ({ canonicalWordId: item.canonicalWordId,
     senseId: byId.get(item.canonicalWordId)!.senseId, microSkillKey: item.microSkillKey as typeof ED_SOUND_SKILLS[number], learningItemId: item.learningItemId }));
   const words = targets.map(target => byId.get(target.canonicalWordId)!);
   const remaining = input.pool.filter(word => !words.some(selected => selected.canonicalWordId === word.canonicalWordId))
     .sort((a, b) => a.word.localeCompare(b.word, "en-GB") || a.canonicalWordId.localeCompare(b.canonicalWordId));
-  while (words.length < 6 && remaining.length) {
+  while (words.length < ED_SOUNDS_WORD_COUNT && remaining.length) {
     const counts = ED_SOUND_SKILLS.map(skill => ({ skill, count: words.filter(word => word.microSkillKey === skill).length }));
     counts.sort((a, b) => a.count - b.count);
     const next = remaining.findIndex(word => word.microSkillKey === counts.find(entry => remaining.some(word => word.microSkillKey === entry.skill))!.skill);
     words.push(remaining.splice(next, 1)[0]);
   }
-  if (words.length !== 6 || ED_SOUND_SKILLS.some(skill => !words.some(word => word.microSkillKey === skill)))
-    return { ok: false, blockers: ["six_published_words_and_three_sound_groups_required"] };
+  if (words.length !== ED_SOUNDS_WORD_COUNT)
+    return { ok: false, blockers: ["four_published_words_required"] };
   return { ok: true, lesson: { schemaVersion: 1, routeId: ED_SOUNDS_ROUTE, clusterKey: ED_SOUNDS_CLUSTER,
     assignmentKey: input.assignmentKey, words, targets, microSkillKeys: ED_SOUND_SKILLS.filter(skill => targets.some(target => target.microSkillKey === skill)),
     deferredLearningItemIds: [...blocked, ...valid.filter(item => !chosen.includes(item)).map(item => item.learningItemId)] } };

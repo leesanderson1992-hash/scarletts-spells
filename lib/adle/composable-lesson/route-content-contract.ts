@@ -63,6 +63,7 @@ function readinessForRoute(routeId: string): RouteContentContract["readiness"] {
       return { releasePreflight: "teaching_template", selectedWordValidation: "published_word_and_family" };
     case "homophone_contextual_choice":
       return { releasePreflight: "contextual_set_compiler", selectedWordValidation: "contextual_set_and_queue" };
+    case "ed_ending_sounds_word_lab":
     case "ing_endings_word_lab":
     case "comparative_superlative_word_lab":
     case "homophone_word_lab":

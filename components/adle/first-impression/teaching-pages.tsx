@@ -43,6 +43,7 @@ export interface WeakVowelSecretTip {
 }
 
 export interface TeachingPageConfig {
+  edSoundExamples?: readonly {sound:"t"|"d"|"id";words:readonly {word:string;senseId:string;ipa:string}[]}[];
   ingTeaching?: boolean;
   ingDoublingLayout?: "double-v1" | "keep-v1";
   ingDropEFormula?: boolean;
@@ -194,7 +195,7 @@ export function TeachingPages(props: {
         : isMeetWords ? (
           <MeetWords config={props.config.meetWords} muted={props.muted} pageNumber={pageIndex + 1} pageCount={total} wordIndex={oneWordPerPage ? pageIndex - props.config.pages.length : undefined} />
         ) : page ? (
-          <TeachingPage page={page} pageNumber={pageIndex + 1} pageCount={total} />
+          <TeachingPage muted={props.muted} page={page} pageNumber={pageIndex + 1} pageCount={total} />
         ) : null}
       </div>
       <LessonFooterAction><nav className={`flex items-center justify-between ${compactHomophonePage ? "flex-nowrap gap-2" : "flex-wrap gap-3"}`} aria-label="Teaching page navigation">
@@ -220,8 +221,16 @@ export function TeachingPages(props: {
   );
 }
 
-function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pageCount: number }) {
+function TeachingPage(props: { muted?: boolean; page: TeachingPageConfig; pageNumber: number; pageCount: number }) {
   const { page } = props;
+  if(page.edSoundExamples)return <section className="grid gap-5 text-center">
+    <h1 className="text-3xl font-black text-white">{page.title}</h1>
+    {page.paragraphs.map(text=><p key={text} className="text-cyan-100">{text}</p>)}
+    <div className="grid gap-4 md:grid-cols-3">{page.edSoundExamples.map((group,index)=><section key={group.sound} className={`rounded-3xl p-5 text-slate-950 ${['bg-amber-50','bg-violet-50','bg-emerald-50'][index]}`}>
+      <p className="text-sm font-black">We read <strong>-ed</strong> · We hear</p><h2 className="my-3 text-4xl font-black">/{group.sound==='id'?'ɪd':group.sound}/</h2>
+      {group.words.map(word=><div key={word.word} className="flex items-center justify-between gap-3 py-2 text-xl font-black"><span>{word.word.slice(0,-2)}<strong className="text-pink-700">ed</strong></span><HearWordButton muted={props.muted} word={word.word} selection={{senseId:word.senseId,ipa:word.ipa}} fallbackPronunciation={{word:word.word,ipa:word.ipa}} label={`Hear ${word.word}`}/></div>)}
+    </section>)}</div><p className="rounded-2xl bg-amber-50 p-4 font-bold text-slate-950">{page.callout}</p>
+  </section>;
   if (page.morphologyLayout) return <MorphologyReadingPage {...props} />;
   if (page.prefixShapeShifters) return <PrefixShapeShifters pageNumber={props.pageNumber} pageCount={props.pageCount} />;
   if (page.homophoneStandardIntro) return <HomophoneStandardIntroPage title={page.title} paragraphs={page.paragraphs}

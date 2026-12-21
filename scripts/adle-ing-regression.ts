@@ -12,7 +12,7 @@ import { isSpecialistSnapshotV3 } from "../lib/adle/composable-lesson/specialist
 assert(isSpecialistSnapshotV3({ snapshotSchemaVersion: 3, route: { routeId: "ing_endings_word_lab" } }));
 assert(usesCanonicalIngFacts("D4_INF_ING_ENDINGS_DROP_E"), "Drop-e requires selected-sense canonical facts for targets and practice");
 assert(usesCanonicalIngFacts("D4_INF_ING_ENDINGS_REGULAR"));
-assert(!usesCanonicalIngFacts("D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT"), "unmigrated lessons retain their current availability");
+assert(usesCanonicalIngFacts("D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT"), "the released doubling lesson requires canonical facts");
 assert(usesCanonicalIngFacts("D4_INF_ING_ENDINGS_IE_TO_Y"));
 
 const sessionRunnerSource = readFileSync("components/adle-session-runner.tsx", "utf8");

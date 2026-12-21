@@ -41,6 +41,8 @@ import type { CompiledReviewSnapshotV3, ReviewChallengeType } from "@/lib/adle/r
 import { ensureSpecialistStageR6 } from "@/lib/adle/review-v3/r6-specialist-stage";
 import { isComparativeSnapshotV3, validateComparativeSnapshotV3 } from "@/lib/adle/inflection/snapshot";
 import { comparativeProgressTransitionValid, comparativeCheckpointReplayVersion } from "@/lib/adle/inflection/resume";
+import { isEdSoundsSnapshotV3,validateEdSoundsSnapshotV3 } from "@/lib/adle/ed-sounds/snapshot";
+import {edProgressTransitionValid} from "@/lib/adle/ed-sounds/progress";
 import { isIngSnapshotV3, validateIngSnapshotV3 } from "@/lib/adle/ing/snapshot";
 import { ingProgressTransitionValid, ingCheckpointReplayVersion } from "@/lib/adle/ing/progress";
 import { isHomophoneSnapshotV3, validateHomophoneSnapshotV3 } from "@/lib/adle/homophone/snapshot";
@@ -327,6 +329,17 @@ export async function persistAdleSpecialistCheckpointR6Action(request: {
     if (previous.error || !homophoneProgressTransitionValid(previous.data?.checkpoint_payload?.state, request.checkpointPayload.state, validated.snapshot.payload.resolvedLesson.lesson)) throw new Error("homophone_checkpoint_answer_lock_conflict");
     if (previous.data?.adapter_key === request.adapterKey && previous.data.checkpoint_schema_version === request.checkpointSchemaVersion && previous.data.lesson_snapshot_fingerprint === request.lessonSnapshotFingerprint) {
       const replayVersion = homophoneCheckpointReplayVersion(previous.data.checkpoint_payload, request.checkpointPayload, previous.data.state_version, request.expectedStateVersion);
+      if (replayVersion !== null) return { stateVersion: replayVersion };
+    }
+  }
+  if (isEdSoundsSnapshotV3(header.data.compiled_lesson_snapshot) || request.adapterKey === "ed_ending_sounds_v1") {
+    const validated = validateEdSoundsSnapshotV3(header.data.compiled_lesson_snapshot);
+    if (!validated.ok || !isEdSoundsSnapshotV3(validated.snapshot) || request.adapterKey !== "ed_ending_sounds_v1"
+      || request.checkpointSchemaVersion !== "ed_sounds_progress_v1" || request.lessonSnapshotFingerprint !== validated.snapshot.provenance.sourceFingerprint) throw new Error("ed_checkpoint_contract_invalid");
+    const previous = await serviceClient.from("adle_specialist_stage_checkpoints").select("checkpoint_payload,state_version,adapter_key,checkpoint_schema_version,lesson_snapshot_fingerprint").eq("daily_assignment_id", request.assignmentId).maybeSingle();
+    if (previous.error || !edProgressTransitionValid(previous.data?.checkpoint_payload?.state, request.checkpointPayload.state, validated.snapshot.payload.resolvedLesson)) throw new Error("ed_checkpoint_answer_lock_conflict");
+    if (previous.data?.adapter_key === request.adapterKey && previous.data.checkpoint_schema_version === request.checkpointSchemaVersion && previous.data.lesson_snapshot_fingerprint === request.lessonSnapshotFingerprint) {
+      const replayVersion = ingCheckpointReplayVersion(previous.data.checkpoint_payload, request.checkpointPayload, previous.data.state_version, request.expectedStateVersion);
       if (replayVersion !== null) return { stateVersion: replayVersion };
     }
   }

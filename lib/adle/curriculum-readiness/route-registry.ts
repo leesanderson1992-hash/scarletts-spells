@@ -86,6 +86,13 @@ export interface CurriculumRouteDefinition {
 
 export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[] = [
   {
+    routeId:"ed_ending_sounds_word_lab",routeVersion:"v1",supportedMicroSkillKeys:["D4_INF_PAST_TENSE_ED_T_SOUND","D4_INF_PAST_TENSE_ED_D_SOUND","D4_INF_PAST_TENSE_ED_ID_SOUND"],
+    routeOwnership:{kind:"skill_clusters",skillClusterKeys:["D4_INF_ED_ENDING_SOUNDS"]},implementationState:"registered",newAssignmentCapable:true,requiresAuthenticSelectableItem:true,
+    payloadKind:"ed_ending_sounds_lesson_v1",payloadVersions:[1],activationAuthority:"database_route_activation",wordSupportAuthority:"route_content",canonicalContentAuthority:"route_content",
+    compatibilityScope:{kind:"declared_micro_skills"},recipes:[{recipeKey:"ed_ending_sounds_word_lab",recipeVersion:"v1"}],runtimeAdapterKey:"ed_ending_sounds_v1",rendererKey:"ed_ending_sounds_guided",legacyDetectionRules:[],
+    requiredActivities:["introduction","cleaver","word_build","cover_check","dictation","reflection"],intentionalItemCounts:[20,21,22,23,24],wordCounts:{lesson:[4,4],authentic:[1,4],transfer:[0,3]},coverageRequirements:["unique_dictation_sentences"],
+  },
+  {
     routeId: "greek_root_word_lab", routeVersion: "v1", supportedMicroSkillKeys: ["D4_MOR_ROOTS_COMMON_GREEK_ROOTS"],
     routeOwnership: { kind: "declared_micro_skills" }, implementationState: "registered", newAssignmentCapable: true,
     requiresAuthenticSelectableItem: true, payloadKind: "greek_root_lesson_v1", payloadVersions: [1],

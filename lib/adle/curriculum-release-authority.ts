@@ -11,6 +11,7 @@ export const ADLE_CURRICULUM_DEPENDENCY_TYPES = [
   "family_membership",
   "compound_structure",
   "adjective_degree_families",
+  "ed_sound_word_members",
   "ing_word_members",
   "teaching_content",
   "teaching_dictionary_closure",

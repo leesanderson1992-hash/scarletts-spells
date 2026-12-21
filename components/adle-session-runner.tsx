@@ -1,4 +1,8 @@
 "use client";
+import {EdSoundsGuidedLesson} from "@/components/adle/morphology/ed-sounds-guided-lesson";
+import type {EdLessonV1} from "@/lib/adle/ed-sounds/lesson";
+import {edProgressValid,type EdProgressV1} from "@/lib/adle/ed-sounds/progress";
+import {getEdBalloonBestAction,completeEdSoundsLessonAction} from "@/app/(authenticated)/learn/week/adle/ed-sounds-actions";
 
 /**
  * ADLE Slice 7a (7a-A): the child session runner is now an orchestrator. It
@@ -161,6 +165,31 @@ function HomophonePart({ session, snapshot }: { session: AdleSessionRunnerProps;
     onCheckpoint={save} onFinish={async progress => {
       try { await save({ ...progress, completed: false }); } catch { /* Finish requires the frozen checkpoint. */ }
       await completeHomophoneLessonAction({ assignmentId: session.assignmentId, snapshotFingerprint: session.snapshotFingerprint, progress });
+    }} />;
+}
+
+function EdSoundsPart({ session, lesson }: { session: AdleSessionRunnerProps; lesson: EdLessonV1 }) {
+  const [balloonBest,setBalloonBest]=useState(0);
+  useEffect(()=>{let mounted=true;void getEdBalloonBestAction(session.assignmentId).then(score=>{if(mounted)setBalloonBest(score);}).catch(()=>{});return()=>{mounted=false;};},[session.assignmentId]);
+  const version = useRef(session.r6SpecialistCheckpoint?.stateVersion ?? 0);
+  const chain = useRef<Promise<void>>(Promise.resolve());
+  const timer = useRef<number | null>(null);
+  useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
+  function save(progress: EdProgressV1) {
+    if (timer.current !== null) { window.clearTimeout(timer.current); timer.current = null; }
+    const next = chain.current.catch(() => undefined).then(async () => {
+      const result = await persistAdleSpecialistCheckpointR6Action({ assignmentId: session.assignmentId, adapterKey: "ed_ending_sounds_v1", checkpointSchemaVersion: "ed_sounds_progress_v1", lessonSnapshotFingerprint: session.snapshotFingerprint, checkpointPayload: { state: progress }, expectedStateVersion: version.current });
+      version.current = result.stateVersion;
+    });
+    chain.current = next;
+    return next;
+  }
+  const restored = session.r6SpecialistCheckpoint?.checkpointPayload.state;
+  return <EdSoundsGuidedLesson lesson={lesson} balloonBest={balloonBest} initialProgress={edProgressValid(restored, lesson) ? restored : undefined}
+    onProgress={progress => { if (progress.finished) return; if (timer.current !== null) window.clearTimeout(timer.current); timer.current = window.setTimeout(() => { void save(progress).catch(() => console.error("[adle-ed] progress save failed")); }, 350); }}
+    onCheckpoint={save} onFinish={async progress => {
+      try { await save({ ...progress, finished: false }); } catch { /* Finish requires the frozen checkpoint. */ }
+      await completeEdSoundsLessonAction({ assignmentId: session.assignmentId, snapshotFingerprint: session.snapshotFingerprint, progress });
     }} />;
 }
 
@@ -936,7 +965,7 @@ export function AdleSessionRunner(props: AdleSessionRunnerProps) {
       ) : null}
 
       {partTwo.present && (partOne.complete || !partOne.present) && !partTwo.complete ? (
-        runtime.adapterKey === "greek_root_v1" ? <GreekRootNativeLesson key={props.assignmentId} assignmentId={props.assignmentId} /> : runtime.adapterKey === "latin_root_v1" ? <LatinRootPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "weak_vowel_v1" ? <WeakVowelPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "homophone_v2" ? <HomophonePart key={props.assignmentId} session={props} snapshot={runtime.payload} /> : runtime.adapterKey === "homophone_contextual_v1" ? <ContextualChoiceLesson key={props.assignmentId} assignmentId={props.assignmentId} childId={props.childId} snapshot={runtime.payload} snapshotFingerprint={props.snapshotFingerprint} checkpoint={props.r6SpecialistCheckpoint} /> : runtime.adapterKey === "ing_endings_v1" ? <IngPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "comparative_superlative_v1" ? <ComparativePart session={props} lesson={runtime.payload} /> : runtime.rendererKey === "morphology_guided" ? (
+        runtime.adapterKey === "greek_root_v1" ? <GreekRootNativeLesson key={props.assignmentId} assignmentId={props.assignmentId} /> : runtime.adapterKey === "latin_root_v1" ? <LatinRootPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "weak_vowel_v1" ? <WeakVowelPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "homophone_v2" ? <HomophonePart key={props.assignmentId} session={props} snapshot={runtime.payload} /> : runtime.adapterKey === "homophone_contextual_v1" ? <ContextualChoiceLesson key={props.assignmentId} assignmentId={props.assignmentId} childId={props.childId} snapshot={runtime.payload} snapshotFingerprint={props.snapshotFingerprint} checkpoint={props.r6SpecialistCheckpoint} /> : runtime.adapterKey === "ed_ending_sounds_v1" ? <EdSoundsPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "ing_endings_v1" ? <IngPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "comparative_superlative_v1" ? <ComparativePart session={props} lesson={runtime.payload} /> : runtime.rendererKey === "morphology_guided" ? (
           <MorphologyGuidedLesson onBeforeFinish={saveR6Checkpoint.beforeFinish} onFinishFailed={saveR6Checkpoint.finishFailed} childId={props.childId} assignmentId={props.assignmentId} items={partTwo.items} payload={runtime.payload} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint.save(runtime.adapterKey, "morphology_resume_v1", state)} />
         ) : (
           <LessonPart childId={props.childId} assignmentId={props.assignmentId} snapshotFingerprint={props.snapshotFingerprint} durableGenericV3Enabled={props.durableGenericV3Enabled} durableGenericV3Checkpoints={props.durableGenericV3Checkpoints} items={partTwo.items} />

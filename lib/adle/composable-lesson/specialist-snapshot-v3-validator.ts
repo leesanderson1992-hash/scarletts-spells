@@ -23,6 +23,7 @@ import { resolveDynamicAffixLessonAuthorityV3 } from "../morphology/dynamic-affi
 import { resolveDynamicPrefixLessonAuthorityV2 } from "../morphology/dynamic-prefix-runtime";
 import { resolveBaseWordFamilyLessonAuthorityV2 } from "../morphology/resolved-base-word-family-lesson-v2";
 import { isComparativeSnapshotV3, validateComparativeSnapshotV3 } from "../inflection/snapshot";
+import { isEdSoundsSnapshotV3, validateEdSoundsSnapshotV3 } from "../ed-sounds/snapshot";
 import { isIngSnapshotV3, validateIngSnapshotV3 } from "../ing/snapshot";
 import { isHomophoneSnapshotV3, validateHomophoneSnapshotV3 } from "../homophone/snapshot";
 import { isWeakVowelSnapshotV3, validateWeakVowelSnapshotV3 } from "../weak-vowel/snapshot";
@@ -374,6 +375,7 @@ export function validateCompiledSpecialistSnapshotV3(
   context: SpecialistSnapshotV3ValidationContext = {},
 ): SpecialistSnapshotV3ValidationResult {
   if (isComparativeSnapshotV3(value)) return validateComparativeSnapshotV3(value, context);
+  if (isEdSoundsSnapshotV3(value)) return validateEdSoundsSnapshotV3(value, context);
   if (isIngSnapshotV3(value)) return validateIngSnapshotV3(value, context);
   if (isHomophoneSnapshotV3(value)) return validateHomophoneSnapshotV3(value, context);
   if (isGreekRootSnapshotV3(value)) return validateGreekRootRuntimeSnapshotV3(value, context);
@@ -481,5 +483,5 @@ export function isBaseWordSpecialistSnapshotV3(value: unknown): value is Compile
 }
 
 export function isSpecialistSnapshotV3(value: unknown): value is CompiledSpecialistSnapshotV3 {
-  return isGreekRootSnapshotV3(value) || isLatinRootSnapshotV3(value) || isCompoundWordSpecialistSnapshotV3(value) || isDynamicAffixSpecialistSnapshotV3(value) || isDynamicPrefixSpecialistSnapshotV3(value) || isBaseWordSpecialistSnapshotV3(value) || isComparativeSnapshotV3(value) || isIngSnapshotV3(value) || isHomophoneSnapshotV3(value) || isWeakVowelSnapshotV3(value);
+  return isEdSoundsSnapshotV3(value) || isGreekRootSnapshotV3(value) || isLatinRootSnapshotV3(value) || isCompoundWordSpecialistSnapshotV3(value) || isDynamicAffixSpecialistSnapshotV3(value) || isDynamicPrefixSpecialistSnapshotV3(value) || isBaseWordSpecialistSnapshotV3(value) || isComparativeSnapshotV3(value) || isIngSnapshotV3(value) || isHomophoneSnapshotV3(value) || isWeakVowelSnapshotV3(value);
 }

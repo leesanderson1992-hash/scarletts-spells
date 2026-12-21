@@ -1,3 +1,6 @@
+import {selectWithEdSoundsGroup} from "./ed-sounds/selection";
+import {prepareEdSoundsAssignment} from "./ed-sounds/readiness-loader";
+import type {EdSoundSkill} from "./ed-sounds/contracts";
 import { prepareGreekRootAssignment } from "./loaders/greek-root-assignment-loader";
 import { GREEK_ROOT_SKILL } from "./morphology/greek-root-canonical";
 import { latinRootRouteSelectedForChild, prepareLatinRootAssignment } from "./loaders/latin-root-assignment-loader";
@@ -15,7 +18,6 @@ import {
   planAssignmentPersistence,
   type ExistingAssignmentHeaderFact,
 } from "./assignment-persistence";
-import { selectPartTwoSkill } from "./composer-skill-selection";
 import { baseWordFamilyDemandUnavailable, prepareWeakVowelFallbackAfterBaseWordBlock } from "./base-word-weak-vowel-fallback";
 import { reconcilePendingContextualHandoffs } from "./contextual-handoff-reconciliation";
 import { ADLE_CURRICULUM_ROUTE_REGISTRY } from "./curriculum-readiness/route-registry";
@@ -423,7 +425,7 @@ export async function ensureParentAdleTodayAssignment(params: {
       previousLessonFamilyKey: facts.previousLessonFamilyKey,
       homophoneThresholdMetSkillKeys: facts.homophoneThresholdMetSkillKeys,
     };
-    const selection = selectPartTwoSkill(selectionFacts);
+    const selection = selectWithEdSoundsGroup(selectionFacts);
     if (!selection.microSkillKey) {
       const result = {
         outcome: "no_eligible" as const,
@@ -443,7 +445,7 @@ export async function ensureParentAdleTodayAssignment(params: {
       : process.env.NODE_ENV === "production" ? "production" : "local";
     // Reserve the selected Greek demand for its native admission boundary.
     // An inactive or unready pilot must not become the old generic lesson.
-    routeId = selection.microSkillKey === GREEK_ROOT_SKILL ? "greek_root_word_lab"
+    routeId = selection.sharedRouteId ?? (selection.microSkillKey === GREEK_ROOT_SKILL ? "greek_root_word_lab"
       : await latinRootRouteSelectedForChild({ client: params.serviceClient, childId: params.childId, microSkillKey: selection.microSkillKey, environmentKey }) ? "latin_root_word_lab"
       : await contextualHomophoneRouteSelectedForChild({ client: params.serviceClient, childId: params.childId,
       microSkillKey: selection.microSkillKey, environmentKey }) ? "homophone_contextual_choice"
@@ -451,7 +453,7 @@ export async function ensureParentAdleTodayAssignment(params: {
       microSkillKey: selection.microSkillKey, environmentKey }) ? "weak_vowel_word_lab"
       : await homophoneRouteSelectedForChild({ client: params.serviceClient, childId: params.childId,
         microSkillKey: selection.microSkillKey, environmentKey }) ? "homophone_word_lab"
-        : resolveParentManualAdleRoute(selection.microSkillKey) ?? undefined;
+        : resolveParentManualAdleRoute(selection.microSkillKey) ?? undefined);
     if (!routeId) {
       const composed = composeDailyPlan(facts, practiceDate as IsoDate);
       const genericFacts = {
@@ -590,6 +592,10 @@ export async function ensureParentAdleTodayAssignment(params: {
       else generatedAssignmentId = await persistSpecialistSnapshotV3(supabaseSpecialistSnapshotV3PersistencePort(params.serviceClient), {
         parentUserId: params.parentUserId, childId: params.childId, planDate: practiceDate,
         header: prepared.header, items: prepared.items, snapshot: prepared.snapshot, intakes: [] });
+    } else if (routeId === "ed_ending_sounds_word_lab") {
+      const prepared=await prepareEdSoundsAssignment({client:params.serviceClient,childId:params.childId,parentUserId:params.parentUserId,date:practiceDate,microSkillKey:selection.microSkillKey as EdSoundSkill,learningItems:facts.learningItems,environmentKey,allowOneWordBackup:selection.sharedWordBackup});
+      if(prepared.status!=="ready")blockerCode=prepared.reason;
+      else generatedAssignmentId=await persistSpecialistSnapshotV3(supabaseSpecialistSnapshotV3PersistencePort(params.serviceClient),{parentUserId:params.parentUserId,childId:params.childId,planDate:practiceDate,header:prepared.header,items:prepared.items,snapshot:prepared.snapshot,intakes:[]});
     } else if (routeId === "ing_endings_word_lab") {
       const prepared = await prepareIngAssignment({ client: params.serviceClient, childId: params.childId, parentUserId: params.parentUserId, date: practiceDate,
         microSkillKey: selection.microSkillKey as IngMicroSkill, learningItems: facts.learningItems,

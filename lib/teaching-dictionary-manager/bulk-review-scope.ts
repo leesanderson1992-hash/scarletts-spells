@@ -1,6 +1,7 @@
 import { isSchwaWorkbookSkill } from "./weak-vowel-workbook";
 import { homophoneReviewRoute } from "./homophone-review-contract";
 import { isCompoundWorkbookSkill, COMPOUND_WORKBOOK_ROUTE } from "./compound-workbook";
+import {ED_SOUND_SKILLS} from "@/lib/adle/ed-sounds/contracts";
 import { COMPARATIVE_MICRO_SKILLS } from "@/lib/adle/inflection/contracts";
 import { prefixWorkbookEnabled, PREFIX_WORKBOOK_ROUTE } from "./prefix-workbook";
 import { ingReviewEnvironment } from "./ing-staging-scope";
@@ -26,6 +27,7 @@ const specialistRoutes: Readonly<Record<string, string>> = {
   D4_SCHWA_FINAL_AL: "weak_vowel_word_lab",
   D4_SCHWA_INITIAL_A_INITIAL: "weak_vowel_word_lab",
   D4_SCHWA_MEDIAL_COMMON_WEAK_VOWELS: "weak_vowel_word_lab",
+  ...Object.fromEntries(ED_SOUND_SKILLS.map(skill=>[skill,"ed_ending_sounds_word_lab"])),
   ...Object.fromEntries(COMPARATIVE_MICRO_SKILLS.map(skill => [skill, "comparative_superlative_word_lab"])),
 };
 

@@ -1,3 +1,4 @@
+import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
 import { IRREGULAR_COMPARISON_SKILL } from "@/lib/adle/inflection/irregular";
 import {isComparativeReviewSkill} from "./lesson-candidate";
 import {stageComparativeWorkbookDraft} from "./comparative-drafts";
@@ -152,7 +153,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
         const approval = await saveBulkSkillApprovalsAsActor({ microSkillKey: row.micro_skill_key,
           applyWordIds: [row.canonical_word_id], excludeWordIds: [], clearWordIds: [], deassignWordIds: [],
           senseIds: { [row.canonical_word_id]: row.sense_id }, requestId: randomUUID(), workbookReadback: true,
-          sourceKind: "teaching_dictionary_import" }, row.reviewed_by);
+          sourceKind: "teaching_dictionary_import", ...(isEdSoundSkill(row.micro_skill_key)?{allowReassignment:false}:{}) }, row.reviewed_by);
         if (!approval.ok) {
           await finish("needs_review", approval.blocked[0]?.reason ?? approval.error ?? "Family linked; complete the remaining lesson facts."); continue;
         }

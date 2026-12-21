@@ -1,3 +1,5 @@
+import {edProgressValid} from "./progress";
+import {analyseDictationSentence} from "../morphology/dictation-context";
 import { onLessonCompleted, type ProducedWordAttempt } from "../composer-completions";
 import type { LearningItemFact } from "../learning-items";
 import type { ReviewPolicy } from "../review-scheduler";
@@ -7,6 +9,7 @@ import { edSoundWordIssues, type EdSoundsLesson } from "./contracts";
 export function edSoundsCompletionPartitions(input: {
   lesson: EdSoundsLesson; childId: string; completedOn: string; sourceRef: string;
   bundleIdsBySkill: ReadonlyMap<string, string>; policy: ReviewPolicy;
+  scheduleExcludedWordIds?:ReadonlySet<string>;
   attempts: readonly ProducedWordAttempt[]; learningItems: readonly LearningItemFact[];
 }) {
   const { lesson } = input;
@@ -40,6 +43,13 @@ export function edSoundsCompletionPartitions(input: {
       completion: onLessonCompleted(input.policy, { childId: input.childId, microSkillKey,
         completedOn: input.completedOn, sourceRef: `${input.sourceRef}:${microSkillKey}`, bundleId,
         producedWords: targets.map(target => attempts.get(target.canonicalWordId)!),
+        wordPolicies:targets.map(target=>({canonicalWordId:target.canonicalWordId,evidenceEligible:true,scheduleEligible:!input.scheduleExcludedWordIds?.has(target.canonicalWordId),learningItemTransitionEligible:true,rewardEligible:true})),
         learningItems: input.learningItems.filter(item => targets.some(target => target.learningItemId === item.learningItemId)) }) };
   });
+}
+
+export function edCompletionFacts(lesson:import('./lesson').EdLessonV1,progress:import('./progress').EdProgressV1){
+ if(!edProgressValid(progress,lesson)||!progress.finished)throw Error('ed_completion_incomplete');
+ const producedWords=lesson.words.map(w=>{const result=analyseDictationSentence(w.dictationSentence,progress.dictationValues[w.canonicalWordId],w.dictationTargetTokenIndex);return {canonicalWordId:w.canonicalWordId,attemptText:result.targetAttemptedToken??'',correct:result.targetCorrect};});
+ return {producedWords,controlledAttempts:new Map(Object.entries(progress.coverAttempts)),dictationAttempts:new Map(producedWords.map(w=>[w.canonicalWordId,w.attemptText])),dictationRawAttempts:new Map(Object.entries(progress.dictationValues))};
 }

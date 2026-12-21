@@ -9,11 +9,18 @@ export const ED_SOUND_SKILLS = [
 ] as const;
 export type EdSoundSkill = typeof ED_SOUND_SKILLS[number];
 export type EdSound = "t" | "d" | "id";
+export type EdFunction = "past_tense" | "past_participle" | "adjective";
+export const ED_SOUNDS_WORD_COUNT = 4;
 export const ED_SKILL_FOR_SOUND: Record<EdSound, EdSoundSkill> = {
   t: ED_SOUND_SKILLS[0], d: ED_SOUND_SKILLS[1], id: ED_SOUND_SKILLS[2],
 };
-export function isEdSoundSkill(key: string): key is EdSoundSkill {
-  return (ED_SOUND_SKILLS as readonly string[]).includes(key);
+export function isEdSoundSkill(key: unknown): key is EdSoundSkill {
+  return typeof key === "string" && (ED_SOUND_SKILLS as readonly string[]).includes(key);
+}
+/** Keep the final vowel separate from /eɪ/, /aɪ/ and /ɔɪ/ diphthongs. */
+export function edSoundFromIpa(ipa:string):EdSound|null {
+  const spoken=ipa.replaceAll("/", "").replaceAll(".", "").trim();
+  return /(?:^|[^aeɔ])ɪd$/u.test(spoken)?"id":spoken.endsWith("t")?"t":spoken.endsWith("d")?"d":null;
 }
 export function edSoundForSkill(key: EdSoundSkill): EdSound {
   return key === ED_SOUND_SKILLS[0] ? "t" : key === ED_SOUND_SKILLS[1] ? "d" : "id";
@@ -26,6 +33,11 @@ export interface EdSoundWord {
   pronunciationIpa: string;
   spokenSyllableCount: number;
   baseSpokenSyllableCount: number;
+  /** Syllables of the reviewed inflection host, including its own prefixes.
+   * A later prefix (un- in unsolved) is not part of this comparison. */
+  endingSyllableCount?: 0 | 1;
+  inflectionHostSyllableCount?: number;
+  inflectedHostSyllableCount?: number;
   word: string;
   meaning: string;
   sound: EdSound;
@@ -57,10 +69,13 @@ export function edSoundWordIssues(word: EdSoundWord): string[] {
     || !word.meaning.trim() || !word.approvalRef.trim()) issues.push("reviewed_selected_sense_required");
   if (!isEdSoundSkill(word.microSkillKey) || ED_SKILL_FOR_SOUND[word.sound] !== word.microSkillKey)
     issues.push("reviewed_sound_skill_mismatch");
+  if(edSoundFromIpa(word.pronunciationIpa)!==word.sound)issues.push("reviewed_pronunciation_sound_mismatch");
   const ipa = word.pronunciationIpa.replaceAll("/", "").trim();
-  if (!Number.isInteger(word.spokenSyllableCount) || !Number.isInteger(word.baseSpokenSyllableCount)
-    || word.baseSpokenSyllableCount < 1
-    || word.spokenSyllableCount !== word.baseSpokenSyllableCount + (word.sound === "id" ? 1 : 0)
+  const hostCount = word.inflectionHostSyllableCount ?? word.baseSpokenSyllableCount;
+  const inflectedCount = word.inflectedHostSyllableCount ?? word.spokenSyllableCount;
+  if (!Number.isInteger(word.spokenSyllableCount) || word.spokenSyllableCount < 1
+    || !Number.isInteger(hostCount) || hostCount < 1 || !Number.isInteger(inflectedCount)
+    || (word.endingSyllableCount === undefined ? inflectedCount !== hostCount + (word.sound === "id" ? 1 : 0) : word.endingSyllableCount !== (word.sound === "id" ? 1 : 0))
     || !ipa.endsWith(word.sound === "t" ? "t" : "d"))
     issues.push("reviewed_pronunciation_sound_mismatch");
   const tokens = word.dictationSentence.trim().split(/\s+/u);

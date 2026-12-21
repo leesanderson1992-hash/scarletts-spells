@@ -55,6 +55,8 @@ import { isCompoundWordSpecialistSnapshotV3, isDynamicAffixSpecialistSnapshotV3,
 import { isComparativeSnapshotV3, validateComparativeSnapshotV3 } from "../inflection/snapshot";
 import type { ComparativeLessonV1 } from "../inflection/contracts";
 import { isIngSnapshotV3, validateIngSnapshotV3 } from "../ing/snapshot";
+import { isEdSoundsSnapshotV3,validateEdSoundsSnapshotV3 } from "../ed-sounds/snapshot";
+import type { EdLessonV1 } from "../ed-sounds/lesson";
 import type { IngLessonV1 } from "../ing/contracts";
 import { isHomophoneSnapshotV3, validateHomophoneSnapshotV3 } from "../homophone/snapshot";
 import type { HomophoneLessonSnapshotV1 } from "../homophone/lesson";
@@ -92,6 +94,7 @@ export const ADLE_IMPLEMENTED_RUNTIME_ADAPTER_KEYS = [
   "compound_word_v2",
   "base_word_family_v1",
   "comparative_superlative_v1",
+  "ed_ending_sounds_v1",
   "ing_endings_v1",
   "homophone_v2",
   "homophone_contextual_v1",
@@ -102,6 +105,7 @@ export type ResolvedLessonRuntime =
   | { adapterKey: "latin_root_v1"; rendererKey: "latin_root_guided"; payload: LatinRootCanonicalLessonV1 }
   | { adapterKey: "weak_vowel_v1"; rendererKey: "weak_vowel_guided"; payload: WeakVowelLessonV1 }
   | { adapterKey: "comparative_superlative_v1"; rendererKey: "comparative_superlative_guided"; payload: ComparativeLessonV1 }
+  | { adapterKey: "ed_ending_sounds_v1"; rendererKey: "ed_ending_sounds_guided"; payload: EdLessonV1 }
   | { adapterKey: "ing_endings_v1"; rendererKey: "ing_endings_guided"; payload: IngLessonV1 }
   | { adapterKey: "homophone_v2"; rendererKey: "homophone_guided"; payload: HomophoneLessonSnapshotV1 }
   | { adapterKey: "homophone_contextual_v1"; rendererKey: "homophone_contextual_guided"; payload: FrozenConvergenceAssignment }
@@ -267,6 +271,7 @@ function runAdapter(
       // no mutable item fallback for this route.
       return { ok: false, blocker: "persisted_payload_missing" };
     case "comparative_superlative_v1":
+    case "ed_ending_sounds_v1":
     case "ing_endings_v1":
     case "homophone_v2":
     case "homophone_contextual_v1":
@@ -531,6 +536,15 @@ export function resolvePersistedLessonRoute(input: {
     if (!validation.ok) return blocked("persisted_metadata", "persisted_payload_malformed");
     return { status: "resolved_explicit", source: "persisted_metadata", route: parsed.metadata.route, recipe: parsed.metadata.recipe, payloadRef: parsed.metadata.payload,
       runtime: { adapterKey: "comparative_superlative_v1", rendererKey: "comparative_superlative_guided", payload: input.compiledLessonSnapshot.payload.resolvedLesson } };
+  }
+  if (route.routeId === "ed_ending_sounds_word_lab") {
+    if (parsed.metadata.metadataSchemaVersion !== 2 || !isEdSoundsSnapshotV3(input.compiledLessonSnapshot)) return blocked("persisted_metadata", "persisted_payload_missing");
+    const validation = validateEdSoundsSnapshotV3(input.compiledLessonSnapshot, { lessonRouteMetadata,
+      assignmentGenerationSource: "adle_composer_v1", items: items.map(i => ({ sourceEntityId: i.sourceEntityId ?? "", position: i.position ?? 0, sectionKey: i.sectionKey,
+        canonicalWordId: i.canonicalWordId, templateKey: i.templateKey, targetWord: i.targetWord, promptData: i.promptData, metadata: i.itemMetadata })) });
+    if (!validation.ok) return blocked("persisted_metadata", "persisted_payload_malformed");
+    return { status: "resolved_explicit", source: "persisted_metadata", route: parsed.metadata.route, recipe: parsed.metadata.recipe, payloadRef: parsed.metadata.payload,
+      runtime: { adapterKey: "ed_ending_sounds_v1", rendererKey: "ed_ending_sounds_guided", payload: input.compiledLessonSnapshot.payload.resolvedLesson } };
   }
   if (route.routeId === "ing_endings_word_lab") {
     if (parsed.metadata.metadataSchemaVersion !== 2 || !isIngSnapshotV3(input.compiledLessonSnapshot)) return blocked("persisted_metadata", "persisted_payload_missing");

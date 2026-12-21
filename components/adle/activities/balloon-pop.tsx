@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ED_ROUND_SOUNDS, soundBalloonScore, soundBalloonWave } from "@/lib/adle/ed-sounds/balloons";
 import { RestorableUntimedArchery } from "./restorable-untimed-archery";
 import type { UntimedRoundProgress } from "@/lib/adle/morphology/greek-activity-progress";
 import { ArcheryArena } from "./shared/archery-arena";
@@ -61,7 +62,8 @@ const FLIGHT_MS = 10_000;
 const FEEDBACK_MS = 5_000;
 const START: State = { phase: "ready", roundEnd: 0, promptStart: 0, promptNumber: 0, promptOrder: [], score: 0, feedback: null };
 
-export function BalloonPop(props: BalloonPopProps) {
+export function BalloonPop(props: BalloonPopProps | SoundSortBalloonProps) {
+  if ("soundRounds" in props) return <SoundSortBalloonPop {...props}/>;
   if (props.roundProgress) {
     if (!props.roundProgress.contentId || !props.untimed || props.appearance !== "archery") throw new Error("round_progress_requires_untimed_archery");
     return <RestorableUntimedArchery key={props.roundProgress.contentId} {...props} roundProgress={props.roundProgress} />;
@@ -180,5 +182,53 @@ function LegacyBalloonPop(props: BalloonPopProps) {
       {feedback && archery ? <ActivityResultPopup correct={Boolean(feedback.correct)} message={feedback.correct ? `${feedback.answer} is correctly spelt.` : `Use ${feedback.answer}. ${correct?.feedbackReason ?? "Look carefully at every part."}`} /> : feedback ? <div role="status" aria-live="assertive" className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-amber-950"><Image src="/adie/adie-head.png" width={64} height={64} alt="Adie" className="h-16 w-16 shrink-0 object-contain" /><div className="relative rounded-2xl bg-white p-3 text-sm font-semibold shadow-sm"><span aria-hidden="true" className="absolute left-[-5px] top-6 h-3 w-3 rotate-45 bg-white" />{feedback.selected ? archery ? `${feedback.selected} is not the correct spelling. ` : `${feedback.selected} is not the word for this sentence. ` : (archery ? "The target round ended. " : "That balloon floated away. ")}Remember, we use <strong>{feedback.answer}</strong> {archery ? " — " : "because "}{correct?.feedbackReason}.</div></div> : null}
     </> : null}
     {state.phase === "done" ? <div className="grid gap-4 rounded-3xl bg-white/10 p-6 text-center"><p className="text-2xl font-black">{archery ? `You hit ${state.score} correct targets!` : <>You popped {state.score} correct {state.score === 1 ? "balloon" : "balloons"}!</>}</p><p>Personal best for these words: {best}</p>{saving ? <p role="status">Saving your best score…</p> : null}{saveError ? <p role="alert">Your best score could not be saved. <button type="button" className="underline" onClick={saveScore}>Try saving again</button>.</p> : null}<div className="flex justify-center gap-3"><button type="button" disabled={saving} className="min-h-12 rounded-full bg-cyan-300 px-6 font-black text-slate-950 disabled:opacity-40" onClick={props.onContinue}>Continue lesson</button></div></div> : null}
+  </section>;
+}
+
+export interface SoundSortBalloonProps {
+  soundRounds: true;
+  pool: readonly import('@/lib/adle/ed-sounds/balloons').SoundBalloonWord[];
+  targetIds: readonly string[];
+  initialRounds: readonly import('@/lib/adle/ed-sounds/balloons').SoundBalloonRound[];
+  initialBest: number;
+  muted?: boolean;
+  onRound: (rounds:readonly import('@/lib/adle/ed-sounds/balloons').SoundBalloonRound[])=>Promise<void>;
+  onContinue:()=>void;
+}
+function SoundSortBalloonPop(props:SoundSortBalloonProps){
+  const [rounds,setRounds]=useState([...props.initialRounds]);
+  const [active,setActive]=useState(false),[remaining,setRemaining]=useState(10_000),[selected,setSelected]=useState<string[]>([]);
+  const [message,setMessage]=useState(''),[saving,setSaving]=useState(false),[saveError,setSaveError]=useState(false);
+  const deadline=useRef(0),started=useRef(0),selections=useRef<string[]>([]),pendingRound=useRef<import('@/lib/adle/ed-sounds/balloons').SoundBalloonRound|null>(null);
+  const reducedMotion=useReducedMotion();
+  const sound=ED_ROUND_SOUNDS[rounds.length];
+  const wave=soundBalloonWave(props.pool,props.targetIds,rounds.length);
+  const score=rounds.reduce((total,r)=>total+soundBalloonScore(r,props.pool),0)+selected.filter(id=>props.pool.find(w=>w.id===id)?.sound===sound).length*10;
+  async function saveRound(round:import('@/lib/adle/ed-sounds/balloons').SoundBalloonRound){
+    setSaving(true);setSaveError(false);pendingRound.current=round;
+    try{await props.onRound([...rounds,round]);setRounds(previous=>[...previous,round]);pendingRound.current=null;setSelected([]);selections.current=[];}
+    catch{setSaveError(true);}finally{setSaving(false);}
+  }
+  useEffect(()=>{if(!active)return;const timer=setInterval(()=>{const left=Math.max(0,deadline.current-Date.now());setRemaining(left);if(left===0){setActive(false);void saveRound({sound,selections:[...selections.current],elapsedMs:Math.min(10_000,Date.now()-started.current)});}},40);return()=>clearInterval(timer);
+    // A round freezes its pool/sound; callbacks are called only once at expiry.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[active]);
+  return <section className="grid gap-4 text-cyan-50" data-balloon-sound-phase={active?'active':rounds.length===3?'complete':'ready'}>
+    <header className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-black">{rounds.length===3?'Balloon Burst complete':`Pop words ending in /${sound==='id'?'ɪd':sound}/!`}</h2>
+      <p className="font-bold" aria-live="off">Time: {Math.ceil(remaining/1000)}s · Score: {score} · Best: {Math.max(props.initialBest,score)}</p></header>
+    {active?<div className="balloon-pop-sky relative h-80 overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-b from-sky-200 via-cyan-100 to-emerald-100" aria-label="Rising word balloons">
+      {wave.map((w,i)=>{const popped=selected.includes(w.id);return <button type="button" key={w.id} disabled={popped} aria-label={`Pop ${w.word}`} onClick={()=>{
+        if(selections.current.includes(w.id)||Date.now()>=deadline.current)return;
+        selections.current=[...selections.current,w.id];setSelected([...selections.current]);
+        const correct=w.sound===sound;playInteractionSound(correct?'snap':'resist',props.muted);
+        if(!correct)deadline.current=Math.max(Date.now(),deadline.current-2000);
+        setMessage(correct?`✓ ★ ${w.word} ends in /${sound==='id'?'ɪd':sound}/.`:`✕ ${w.word} ends in /${w.sound==='id'?'ɪd':w.sound}/. Two-second penalty.`);
+      }} className={`absolute grid h-28 w-[27%] max-w-32 place-items-center rounded-full border-4 px-1 text-sm font-black text-slate-950 shadow-lg focus-visible:outline-4 focus-visible:outline-slate-900 ${popped?(w.sound===sound?'border-green-900 bg-green-200':'border-red-900 bg-red-200'):['border-white bg-pink-200','border-white bg-violet-200','border-white bg-amber-100'][i%3]}`}
+        style={{left:`${[17,50,83][i%3]}%`,bottom:i<3?10:155,transform:'translateX(-50%)',...(reducedMotion?{}:{animation:'ed-balloon-rise 10s linear forwards'})}}><span>{w.word}{popped?<span className="block text-xl">{w.sound===sound?'✓ ★':'✕'}</span>:null}</span><span aria-hidden="true" className="absolute -bottom-7 h-7 w-px bg-slate-700"/></button>;})}
+      <style>{'@keyframes ed-balloon-rise{from{translate:0 0}to{translate:0 -150px}}'}</style>
+    </div>:<div className="balloon-pop-starter grid gap-4 rounded-3xl p-6 text-center"><p>{rounds.length===3?'You practised all three ending sounds.':'All balloons rise together. Pop the words with the target sound. Each round lasts 10 seconds. A wrong pop removes 2 seconds.'}</p>
+      {saving?<p role="status">Saving your round…</p>:saveError?<><p role="alert">Your round is kept. Retry saving it.</p><button type="button" onClick={()=>pendingRound.current&&void saveRound(pendingRound.current)} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Retry save</button></>:rounds.length===3?<button type="button" onClick={props.onContinue} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Continue</button>:<button type="button" onClick={()=>{started.current=Date.now();deadline.current=started.current+10_000;setRemaining(10_000);setMessage('');setSelected([]);selections.current=[];setActive(true);}} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Start round {rounds.length+1} of 3</button>}
+    </div>}
+    <p role="status" className="min-h-6 rounded-2xl bg-slate-950/30 p-3 font-bold">{message}</p>
   </section>;
 }
