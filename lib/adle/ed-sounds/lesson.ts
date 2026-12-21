@@ -23,6 +23,7 @@ export interface EdContrastWord {
   approvalRef: string;
 }
 export interface EdLessonV1 extends EdSoundsLesson {
+  contrastQuestionPolicy?: 'one_rotating_v1';
   authority: 'reviewed_content' | 'dev_fixture';
   microSkillKey: typeof ED_SOUND_SKILLS[number];
   words: readonly EdLessonWord[];
@@ -71,10 +72,11 @@ export function edLessonWordIssues(w: EdLessonWord): string[] {
   if(!w.word.endsWith('ed')||w.stem!==w.word.slice(0,-2))errors.push('reviewed_suffix_boundary_required');
   return errors;
 }
-export function compileEdLesson(input: {selection:EdSoundsLesson;pool:readonly EdLessonWord[];contrasts:readonly EdContrastWord[];authority?:EdLessonV1['authority']}): EdLessonV1 {
+export function compileEdLesson(input: {selection:EdSoundsLesson;pool:readonly EdLessonWord[];contrasts:readonly EdContrastWord[];authority?:EdLessonV1['authority'];contrastQuestionPolicy?:'one_rotating_v1'|'legacy_all_v1'}): EdLessonV1 {
   const words=input.selection.words.map(w=>{const source=input.pool.flatMap(p=>[p,...p.meaningVariants??[]]).find(p=>p.canonicalWordId===w.canonicalWordId&&p.senseId===w.senseId);if(!source)throw Error('ed_selected_sense_missing');return {...source,learningItemId:input.selection.targets.find(t=>t.canonicalWordId===w.canonicalWordId)?.learningItemId??null};});
   if(input.pool.some(w=>edLessonWordIssues(w).length)||input.contrasts.some(w=>!w.approvalRef||!w.facts?.meaning||!w.facts.dictationSentence))throw Error('ed_published_facts_incomplete');
-  return {...input.selection,authority:input.authority??'reviewed_content',microSkillKey:input.selection.targets[0].microSkillKey,words,
+  const selection={...input.selection};delete (selection as Partial<EdLessonV1>).contrastQuestionPolicy;
+  return {...selection,...(input.contrastQuestionPolicy==='legacy_all_v1'?{}:{contrastQuestionPolicy:'one_rotating_v1' as const}),authority:input.authority??'reviewed_content',microSkillKey:input.selection.targets[0].microSkillKey,words,
     balloonPool:input.pool,contrasts:input.contrasts,teaching:{pages:edTeachingPages(input.pool),meetWords:{title:words.length===4?"Today's four words":"Today's six words",words:words.map(w=>({id:w.canonicalWordId,word:w.word,detail:w.meaning,label:`from ${w.base}`,audioSelection:{senseId:w.senseId,ipa:w.pronunciationIpa},wordParts:w.facts.parts.map(p=>p.sourceText),wordPartMeanings:w.facts.parts.map(p=>p.gloss)}))}},
     reflectionPrompt:'What will you remember about choosing -ed?'};
 }
@@ -84,15 +86,18 @@ export function validateEdLesson(value:unknown,fixture=false): value is EdLesson
     ||ED_SOUND_SKILLS.some(s=>!l.balloonPool.some(w=>w.microSkillKey===s))||l.microSkillKey!==l.targets[0].microSkillKey
     ||l.targets.some(t=>!t.learningItemId||!l.words.some(w=>w.canonicalWordId===t.canonicalWordId&&w.senseId===t.senseId&&w.microSkillKey===t.microSkillKey&&w.learningItemId===t.learningItemId))
     ||l.words.some(w=>(w.learningItemId!==null)!==l.targets.some(t=>t.learningItemId===w.learningItemId))||new Set(l.targets.map(t=>t.learningItemId)).size!==l.targets.length)return false;
-    const rebuilt=compileEdLesson({selection:l,pool:l.balloonPool,contrasts:l.contrasts,authority:l.authority});return semanticJson(rebuilt)===semanticJson(l);
+    const rebuilt=compileEdLesson({selection:l,pool:l.balloonPool,contrasts:l.contrasts,authority:l.authority,contrastQuestionPolicy:l.contrastQuestionPolicy??'legacy_all_v1'});return semanticJson(rebuilt)===semanticJson(l);
   }catch{return false;}
 }
 export function edFunctionQuestion(w:EdLessonWord){const answers=Object.entries(ED_FUNCTION_COPY).map(([id,text])=>({id,text}));return {id:`ed-function:${w.canonicalWordId}`,kind:'why' as const,prompt:'What has -ed done to this word?',options:[...answers,{id:'plural',text:'It makes the word plural.'}],correctOptionId:w.grammaticalFunction,explanation:ED_FUNCTION_COPY[w.grammaticalFunction]};}
 export interface EdSpellingQuestion {id:string;stage:number;wordId:string;sentence:string;answer:string;options:readonly {id:string;text:string}[];explanation:string;ipa:string;senseId:string;practice:boolean}
 /** Wrong spellings are orthographic choices, never fabricated Dictionary entries. */
 export function edSpellingQuestions(l:EdLessonV1): EdSpellingQuestion[] {
+  const seed=[...l.assignmentKey].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);
+  const selectedContrast=l.contrasts.length?l.contrasts[seed%l.contrasts.length]:undefined;
+  const contrastStage=seed%l.words.length;
   return l.words.flatMap((w,stage)=>[{id:`target:${w.canonicalWordId}`,stage,wordId:w.canonicalWordId,sentence:w.dictationSentence,answer:w.word,
     options:['t','ed','id'].map(ending=>{const host=w.facts.parts.slice(0,-1).map(p=>p.sourceText).join('');const form=ending==='ed'?w.word:`${host}${ending}`;return {id:form,text:form};}),explanation:`${w.meaning} ${ED_FUNCTION_COPY[w.grammaticalFunction]}`,ipa:w.pronunciationIpa,senseId:w.senseId,practice:false},
-    ...l.contrasts.slice(stage,stage+1).map(c=>({id:`contrast:${c.canonicalWordId}`,stage,wordId:c.canonicalWordId,sentence:c.facts.dictationSentence,answer:c.word,
+    ...(l.contrastQuestionPolicy==='one_rotating_v1'?(stage===contrastStage&&selectedContrast?[selectedContrast]:[]):l.contrasts.slice(stage,stage+1)).map(c=>({id:`contrast:${c.canonicalWordId}`,stage,wordId:c.canonicalWordId,sentence:c.facts.dictationSentence,answer:c.word,
       options:[{id:c.word,text:c.word},{id:({mist:'missed',guest:'guessed',band:'banned'} as Record<string,string>)[c.word]??(c.word.endsWith('id')?`${c.word.slice(0,-2)}ed`:`${c.word}ed`),text:({mist:'missed',guest:'guessed',band:'banned'} as Record<string,string>)[c.word]??(c.word.endsWith('id')?`${c.word.slice(0,-2)}ed`:`${c.word}ed`)}],explanation:`${c.facts.meaning} This word does not contain the suffix -ed.`,ipa:c.facts.pronunciation.ipa,senseId:c.facts.senseId,practice:true}))]);
 }

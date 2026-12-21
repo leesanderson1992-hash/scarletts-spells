@@ -74,3 +74,12 @@ export function governedAffixForms(
     return position === "before" ? `${bare}-` : `-${bare}`;
   }));
 }
+
+/** Typography reminders are feedback only and never contribute spelling evidence. */
+export function sentencePresentationReminders(attempt:string,correct:string):string[]{
+ const messages:string[]=[],first=attempt.trim().match(/\p{L}/u)?.[0],expected=correct.trim().match(/\p{L}/u)?.[0];
+ if(first&&expected&&expected===expected.toLocaleUpperCase('en-GB')&&first!==first.toLocaleUpperCase('en-GB'))messages.push('A sentence starts with a capital letter.');
+ const ending=correct.trim().match(/[.!?]$/)?.[0];
+ if(ending&&!attempt.trim().endsWith(ending))messages.push(ending==='.'?'Remember the full stop at the end.':ending==='?'?'Remember the question mark at the end.':'Remember the exclamation mark at the end.');
+ return messages;
+}
