@@ -5,6 +5,7 @@ import {ingWordBlockers,usesCanonicalIngFacts} from '../lib/adle/ing/contracts';
 import {compileIngLesson,validateIngLesson} from '../lib/adle/ing/lesson';
 import {reviewedDoublingTeaching} from '../lib/adle/ing/doubling-teaching';
 import {randomUUID} from 'node:crypto';
+import {sharedIngIntroduction} from '../lib/adle/ing/shared-teaching';
 const skill='D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT';
 const short='beg chat clap cut dip drop drum get grab hit hop jog nod pat plan put run shop sit skip slip spin stop swim tap win wrap'.split(' ');
 const long='admit begin commit forget occur permit prefer refer transfer'.split(' ');
@@ -31,6 +32,8 @@ const words=['hop','admit','travel','run','sit','stop'].map(base=>{
 const selection={ok:true as const,words,queuedTargets:[{canonicalWordId:words[2].canonicalWordId,learningItemId:'queued'}],deferredLearningItemIds:[]};
 const teaching=reviewedDoublingTeaching(words),lesson=compileIngLesson(selection,'canonical','reviewed_content',undefined,3,undefined,teaching);
 assert(validateIngLesson(lesson));assert.equal(lesson.teaching.pages.length,3);assert.equal(teaching.examples[2].facts?.meaning,'Synthetic travelling');
+assert.deepEqual(lesson.teaching.pages[0],sharedIngIntroduction());
+assert.deepEqual(lesson.teaching.pages.slice(1).map(page=>page.ingDoublingLayout),['double-v1','keep-v1']);
 assert.match(ingDoublingExplanation('travel','british_final_l'),/British/);
 assert(ingWordBlockers({...words[2],doublingPattern:'stressed_final_syllable'}).includes('doubling_stress_invalid'));
 const legacy=words.map(({facts,baseFacts,...w})=>{void facts;void baseFacts;return w;}).filter(w=>w.word!=='travelling');

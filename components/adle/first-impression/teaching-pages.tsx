@@ -2,6 +2,7 @@
 import { validTeachingPageCount } from "@/lib/adle/teaching-page-policy";
 
 import Image from "next/image";
+import { IngDoublingTeaching } from "./ing-doubling-teaching";
 import { MorphologyReadingPage } from "./morphology-reading-page";
 import { LessonFooterAction } from "./lesson-footer";
 import { TeachingSoundButton } from "@/components/adle/activities/shared/teaching-sound-button";
@@ -43,6 +44,7 @@ export interface WeakVowelSecretTip {
 
 export interface TeachingPageConfig {
   ingTeaching?: boolean;
+  ingDoublingLayout?: "double-v1" | "keep-v1";
   ingDropEFormula?: boolean;
   ingDropESteps?: boolean;
   ingIeToYFormula?: boolean;
@@ -333,6 +335,7 @@ function TeachingPage(props: { page: TeachingPageConfig; pageNumber: number; pag
       {page.baseWordFeature?.kind === "maths_table" ? <BaseWordMathsTable columns={page.baseWordFeature.columns} rows={page.baseWordFeature.rows} label={page.baseWordFeature.label} emphasis={page.baseWordFeature.emphasis} /> : null}
       {page.baseWordFeature?.kind === "long_word_tiles" ? <BaseWordLongWordTiles word={page.baseWordFeature.word} parts={page.baseWordFeature.parts} /> : null}
       {page.ingIeToYSteps ? <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950"><h2 className="text-xl font-black">Remember</h2><p>We must change both letters, not just remove the final <strong>e</strong>.</p><ul><li>tie → <del>tiing</del> → <strong>tying</strong></li><li>lie → <del>liing</del> → <strong>lying</strong></li></ul></section> : null}
+      {page.ingDoublingLayout ? <IngDoublingTeaching layout={page.ingDoublingLayout} /> : null}
       {page.sections?.map((section, index) => (
         <section key={section.heading ?? index} data-comparison-card={section.comparisonCard} data-suffix-rule={page.suffixTeachingLayout === "rules" && section.heading?.startsWith("Rule ") ? index + 1 : undefined} className={page.comparisonVersionsTable ? "comparison-table-card grid content-start gap-3 rounded-3xl border-2 p-5" : section.tone === "gold" ? "teaching-gold-clue grid gap-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-200 p-5 text-amber-950 shadow-[0_8px_0_rgba(180,83,9,.42)]" : "grid gap-3 rounded-3xl border border-cyan-300/30 bg-slate-950/35 p-5"}>
           {section.heading ? page.sectionSounds?.[section.heading]
