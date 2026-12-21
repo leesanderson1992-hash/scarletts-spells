@@ -7,6 +7,8 @@ import type { LearningItemFact } from '../lib/adle/learning-items';
 import type { SkillSelectionFacts } from '../lib/adle/composer-skill-selection';
 // Disposable fixtures: not Dictionary approvals or a proposed published roster.
 for(const [ipa,sound] of [['/ˈpleɪd/','d'],['/ˈtraɪd/','d'],['/ˈsætɪsfaɪd/','d'],['/ˈwɒnt.ɪd/','id'],['/ˈdʒʌmpt/','t']] as const)assert.equal(edSoundFromIpa(ipa),sound,'Diphthongs are not an extra -ed syllable');
+assert.equal(edSoundFromIpa('ˈveərɪd','vary'),'d','The base vowel in varied is not an added -ed syllable');
+assert.equal(edSoundFromIpa('ˈwɒntɪd','want'),'id');
 const samples = [ ['jumped','t','dʒʌmpt'],['looked','t','lʊkt'],['played','d','pleɪd'],['cleaned','d','kliːnd'],['wanted','id','ˈwɒntɪd'],['needed','id','ˈniːdɪd'] ] as const;
 const pool: EdSoundWord[] = samples.map(([word,sound,ipa],i)=>({canonicalWordId:`word${i}`,senseId:`sense${i}`,pronunciationId:`pron${i}`,pronunciationIpa:ipa,spokenSyllableCount:sound==='id'?2:1,baseSpokenSyllableCount:1,word,meaning:'Disposable fixture',sound,microSkillKey:ED_SOUND_SKILLS[sound==='t'?0:sound==='d'?1:2],dictationSentence:`We ${word} yesterday.`,dictationTargetTokenIndex:1,approvalRef:'fixture-only'}));
 const item=(i:number,skill=pool[i].microSkillKey): LearningItemFact=>({learningItemId:`item${i}`,childId:'child',canonicalWordId:pool[i].canonicalWordId,microSkillKey:skill,itemStatus:'pending',sourceKind:'verified_misspelling',sourceRef:`source${i}`,sourceAttemptText:null,reteachPriority:false,ejectedOn:null,intakeOn:`2026-12-${10+i}`,rowStatus:'active'});

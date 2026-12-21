@@ -16,6 +16,7 @@ async function main(){
  const parsed=parseMultiSenseCsv(a.csv);assert.equal(parsed.length,3);
  for(const word of words){const bundle=parsed.find(b=>b.displayWord===word.word)!;assert.deepEqual(bundle.analyses[0].requestedSkillKeys,[ED_SKILL_FOR_SOUND[word.sound]],'each word keeps its actual sound allocation');assert.equal(bundle.senseSet.senses[0].definition,word.meaning);}
  assert.equal(a.edFacts.size,3);assert([...a.edFacts.values()].every(v=>['Past action','Completed action'].includes(v.ed_grammatical_function)));
+ assert.equal(workbookRequestedSkill(ED_SOUND_SKILLS[0],{ipa:'ˈveərɪd',part_1_kind:'base',part_1_underlying_form:'vary'}),ED_SOUND_SKILLS[1],'Reviewed happy-vowel IPA keeps varied in /d/');
  assert.throws(()=>workbookRequestedSkill(ED_SOUND_SKILLS[0],{ipa:'ˈfɑː',workbook_row:'4'}));
  assert.equal(edFunctionFromContext('verb','We have just cleaned the room.',3),'past_participle');assert.equal(edFunctionFromContext('adjective','The frightened child smiled.',1),'adjective');assert.equal(edFunctionFromContext('verb','The child was sad and jumped.',5),null,'ambiguous auxiliary context needs editorial review');
  const lesson=edPreviewFixture();for(const word of lesson.words){const q=edFunctionQuestion(word);assert(q.options.some(o=>o.id===word.grammaticalFunction));}

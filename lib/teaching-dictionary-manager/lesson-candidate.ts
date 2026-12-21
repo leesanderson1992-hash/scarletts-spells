@@ -301,7 +301,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     return done("not_match");
   if(isEdSoundSkill(input.skillKey)){
     const pronunciation=input.senseSet?.pronunciations.find(p=>p.id===selectedSense?.pronunciationId);
-    const sound=pronunciation?edSoundFromIpa(pronunciation.ipa):null;
+    const sound=pronunciation?edSoundFromIpa(pronunciation.ipa,String(base?.sourceText??"")):null;
     if(!spelling.endsWith("ed")||parts.at(-1)?.kind!=="suffix"||parts.at(-1)?.sourceText!=="ed"||!selectedSense||!["verb","adjective"].includes(selectedSense.partOfSpeech))return done("not_match");
     if(!sound||ED_SKILL_FOR_SOUND[sound]!==input.skillKey){add("ED_SOUND","Review the selected meaning's -ed pronunciation and sound micro-skill.","td-pronunciation");return done("needs_facts");}
   }

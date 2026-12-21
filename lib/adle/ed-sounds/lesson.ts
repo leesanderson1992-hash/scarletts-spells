@@ -61,6 +61,7 @@ export function edTeachingPages(pool: readonly EdLessonWord[]): TeachingPageConf
 }
 export function edLessonWordIssues(w: EdLessonWord): string[] {
   const errors=edSoundWordIssues(w);
+  if(w.baseSource!==w.facts?.parts.filter(p=>p.kind==='base').at(-1)?.sourceText)errors.push('canonical_base_context_required');
   if(w.meaningVariants?.some(v=>v.meaningVariants?.length||v.canonicalWordId!==w.canonicalWordId||v.word!==w.word||v.microSkillKey!==w.microSkillKey||v.senseId===w.senseId||edLessonWordIssues(v).length))errors.push("invalid_meaning_variant");
   if(!w.facts||!w.baseFacts||!w.baseCanonicalWordId||!w.base||!w.stem||!(w.grammaticalFunction in ED_FUNCTION_COPY)
     || w.facts.senseId!==w.senseId||w.facts.meaning!==w.meaning||w.facts.pronunciation.id!==w.pronunciationId

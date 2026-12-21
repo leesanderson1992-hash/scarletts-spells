@@ -37,7 +37,8 @@ import { MULTI_SENSE_CSV_COLUMNS, renderMultiSenseCsvBundles, type MultiSenseCsv
 /** A shared -ed workbook routes each selected meaning by its approved IPA. */
 export function workbookRequestedSkill(skill:string,row:Record<string,string>):string {
  if(!isEdSoundSkill(skill))return skill;
- const sound=edSoundFromIpa(row.ipa??'');
+ const baseSource=Array.from({length:FLAT_IMPORT_PART_LIMIT},(_,i)=>i+1).filter(i=>row[`part_${i}_kind`]==='base').map(i=>row[`part_${i}_underlying_form`]).at(-1);
+ const sound=edSoundFromIpa(row.ipa??'',baseSource);
  if(!sound)throw Error(`Row ${row.workbook_row??''}: the selected British pronunciation must end in /t/, /d/ or /ɪd/.`);
  return ED_SKILL_FOR_SOUND[sound];
 }

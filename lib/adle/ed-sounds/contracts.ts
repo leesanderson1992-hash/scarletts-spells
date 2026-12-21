@@ -18,19 +18,21 @@ export function isEdSoundSkill(key: unknown): key is EdSoundSkill {
   return typeof key === "string" && (ED_SOUND_SKILLS as readonly string[]).includes(key);
 }
 /** Keep the final vowel separate from /eɪ/, /aɪ/ and /ɔɪ/ diphthongs. */
-export function edSoundFromIpa(ipa:string):EdSound|null {
+export function edSoundFromIpa(ipa:string,baseSource?:string):EdSound|null {
   const spoken=ipa.replaceAll("/", "").replaceAll(".", "").trim();
-  return /(?:^|[^aeɔ])ɪd$/u.test(spoken)?"id":spoken.endsWith("t")?"t":spoken.endsWith("d")?"d":null;
+  return /(?:^|[^aeɔ])ɪd$/u.test(spoken)?(/[yi]$/iu.test(baseSource??"")?"d":"id"):spoken.endsWith("t")?"t":spoken.endsWith("d")?"d":null;
 }
 export function edSoundForSkill(key: EdSoundSkill): EdSound {
   return key === ED_SOUND_SKILLS[0] ? "t" : key === ED_SOUND_SKILLS[1] ? "d" : "id";
 }
-/** A reviewed pronunciation supplies this decision. Never infer it from letters. */
+/** Reviewed pronunciation and canonical base context distinguish the suffix from a base vowel. */
 export interface EdSoundWord {
   canonicalWordId: string;
   senseId: string;
   pronunciationId: string;
   pronunciationIpa: string;
+  /** Approved underlying base from the canonical word parts; not a new lexical entry. */
+  baseSource?: string;
   spokenSyllableCount: number;
   baseSpokenSyllableCount: number;
   /** Syllables of the reviewed inflection host, including its own prefixes.
@@ -69,7 +71,7 @@ export function edSoundWordIssues(word: EdSoundWord): string[] {
     || !word.meaning.trim() || !word.approvalRef.trim()) issues.push("reviewed_selected_sense_required");
   if (!isEdSoundSkill(word.microSkillKey) || ED_SKILL_FOR_SOUND[word.sound] !== word.microSkillKey)
     issues.push("reviewed_sound_skill_mismatch");
-  if(edSoundFromIpa(word.pronunciationIpa)!==word.sound)issues.push("reviewed_pronunciation_sound_mismatch");
+  if(edSoundFromIpa(word.pronunciationIpa,word.baseSource)!==word.sound)issues.push("reviewed_pronunciation_sound_mismatch");
   const ipa = word.pronunciationIpa.replaceAll("/", "").trim();
   const hostCount = word.inflectionHostSyllableCount ?? word.baseSpokenSyllableCount;
   const inflectedCount = word.inflectedHostSyllableCount ?? word.spokenSyllableCount;

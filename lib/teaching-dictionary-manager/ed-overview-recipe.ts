@@ -32,10 +32,11 @@ export function edCanonicalFacts(bundle:MultiSenseCsvBundle,senseId:string,divis
 }
 export function generateEdWord(input:{bundle:MultiSenseCsvBundle;senseId:string;divisions:string;baseBundle:MultiSenseCsvBundle;baseSenseId:string;baseDivisions:string;skill:EdSoundSkill;approvalRef:string;grammaticalFunction?:EdFunction}):EdLessonWord|null{
  const facts=edCanonicalFacts(input.bundle,input.senseId,input.divisions),baseFacts=edCanonicalFacts(input.baseBundle,input.baseSenseId,input.baseDivisions);
- const sense=input.bundle.senseSet.senses.find(s=>s.id===input.senseId),sound=facts?edSoundFromIpa(facts.pronunciation.ipa):null;
+ const baseSource=facts?.parts.filter(p=>p.kind==='base').at(-1)?.sourceText;
+ const sense=input.bundle.senseSet.senses.find(s=>s.id===input.senseId),sound=facts?edSoundFromIpa(facts.pronunciation.ipa,baseSource):null;
  if(!facts||!baseFacts||!sense||!sound||ED_SKILL_FOR_SOUND[sound]!==input.skill||!facts.parts.some(p=>p.kind==='suffix'&&p.sourceText==='ed')||facts.parts.at(-1)?.sourceText!=='ed')return null;
  const grammaticalFunction=input.grammaticalFunction??edFunctionFromContext(sense.partOfSpeech,facts.dictationSentence,facts.dictationTargetTokenIndex);if(!grammaticalFunction)return null;
- const word:EdLessonWord={canonicalWordId:input.bundle.wordId,senseId:facts.senseId,pronunciationId:facts.pronunciation.id,pronunciationIpa:facts.pronunciation.ipa,spokenSyllableCount:facts.pronunciation.spokenSyllableCount!,baseSpokenSyllableCount:baseFacts.pronunciation.spokenSyllableCount!,
+ const word:EdLessonWord={canonicalWordId:input.bundle.wordId,baseSource,senseId:facts.senseId,pronunciationId:facts.pronunciation.id,pronunciationIpa:facts.pronunciation.ipa,spokenSyllableCount:facts.pronunciation.spokenSyllableCount!,baseSpokenSyllableCount:baseFacts.pronunciation.spokenSyllableCount!,
  endingSyllableCount:sound==='id'?1:0,word:input.bundle.displayWord.toLowerCase(),meaning:facts.meaning,sound,microSkillKey:input.skill,dictationSentence:facts.dictationSentence,dictationTargetTokenIndex:facts.dictationTargetTokenIndex,approvalRef:input.approvalRef,facts,baseFacts,baseCanonicalWordId:input.baseBundle.wordId,base:input.baseBundle.displayWord.toLowerCase(),stem:input.bundle.displayWord.toLowerCase().slice(0,-2),grammaticalFunction,learningItemId:null};
  return edLessonWordIssues(word).length?null:word;
 }

@@ -29,7 +29,7 @@ export async function loadEdReviewedPool(db:SupabaseClient){
   const selected=bindings.data.filter(b=>b.canonical_word_id===pair.wordId&&b.micro_skill_key===pair.microSkillKey);
   const senseIds=[...new Set(selected.map(b=>b.sense_id))];if(!senseIds.length){reject('Approve a selected Dictionary meaning for this sound micro-skill.');continue;}
   const variants:EdLessonWord[]=[],reasons:string[]=[];
-  for(const senseId of senseIds){const analysis=bundle.analyses.find(a=>a.senseId===senseId),sense=bundle.senseSet.senses.find(s=>s.id===senseId),pron=bundle.senseSet.pronunciations.find(p=>p.id===sense?.pronunciationId),sound=pron?edSoundFromIpa(pron.ipa):null;
+  for(const senseId of senseIds){const analysis=bundle.analyses.find(a=>a.senseId===senseId),sense=bundle.senseSet.senses.find(s=>s.id===senseId),pron=bundle.senseSet.pronunciations.find(p=>p.id===sense?.pronunciationId),sound=pron?edSoundFromIpa(pron.ipa,analysis?.parts.filter(p=>p.kind==='base').at(-1)?.sourceText):null;
    if(!sound||ED_SKILL_FOR_SOUND[sound]!==pair.microSkillKey){reasons.push('The selected pronunciation does not match this ending-sound skill.');continue;}
    const choice=choices.data.find(c=>c.canonical_word_id===pair.wordId&&c.micro_skill_key===pair.microSkillKey&&c.sense_id===senseId);if(!choice||choice.sense_fingerprint!==fingerprintSnapshotValue(sense)){reasons.push('Review the grammatical function and complete teaching base for the current selected meaning in the workbook.');continue;}
    const links=analysis?.familyLinks?.length?analysis.familyLinks:[{familyKey:analysis?.familyKey??'',componentPartId:analysis?.componentPartId??''}];
