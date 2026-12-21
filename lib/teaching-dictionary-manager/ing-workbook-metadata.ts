@@ -5,6 +5,12 @@ import type { MultiSenseCsvBundle } from "./multi-sense-csv";
 import type { SuffixWorkbookFacts } from "./able-ible-workbook";
 import { comparativePayload } from "./comparative-drafts";
 import { suffixWorkbookIssues } from "./able-ible-review";
+import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
+
+/** The shared -ed workbook can select a different sound than its anchor tab. */
+export function workbookMetadataAnalysis(bundle:MultiSenseCsvBundle,skill:string){
+  return bundle.analyses.find(a=>a.requestedSkillKeys.some(key=>isEdSoundSkill(skill)?isEdSoundSkill(key):key===skill))??bundle.analyses[0];
+}
 
 /** Reuse the reviewed Dictionary publisher; no route publication or assignment here. */
 export async function saveIngWorkbookMetadata(db:SupabaseClient,actor:string,bundle:MultiSenseCsvBundle,senseId:string,facts:SuffixWorkbookFacts|undefined,endingLabel:'-ing'|'-ed'='-ing'){

@@ -84,7 +84,7 @@ import {
 import { type SuffixWorkbookFacts } from "@/lib/teaching-dictionary-manager/able-ible-workbook";
 import {isEdSoundSkill} from "@/lib/adle/ed-sounds/contracts";
 import { ING_RULE_FOR_SKILL } from "@/lib/adle/ing/contracts";
-import { saveIngWorkbookMetadata } from "./ing-workbook-metadata";
+import { saveIngWorkbookMetadata,workbookMetadataAnalysis } from "./ing-workbook-metadata";
 import {
   isSuffixWorkbookPilot,
   isIdentifyBaseReview,
@@ -771,7 +771,7 @@ export async function importReviewedMultiSenseAsActor(
           }
       }
       if(workbook && typeof skill === "string" && (skill in ING_RULE_FOR_SKILL || isEdSoundSkill(skill)) && (!reuseSupporting || reviewedSupportRevision)){
-        const selected=bundle.analyses.find(a=>a.requestedSkillKeys.includes(skill))??bundle.analyses[0];
+        const selected=workbookMetadataAnalysis(bundle,skill);
         if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isEdSoundSkill(skill)?"-ed":"-ing");}
         catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:"Could not save -ing Dictionary metadata."});continue;}
       }
