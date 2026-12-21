@@ -80,7 +80,7 @@ export function WorkbookUpload({ skill, onResult, onPending, onFileChange }: {
   }
   const progress = saved?.result.progress;
   return <div className="space-y-3">
-    <p className="text-sm">Approved supporting Dictionary facts are reused by default. Missing supporting entries and meanings save first. In -ing workbooks, choose “Save reviewed revisions” under Supporting fact action to save reviewed changes to existing bases in the same upload. Supporting entries are not lesson targets. Publish ready words from Preview.</p>
+    <p className="text-sm">Approved supporting Dictionary facts are reused by default. Missing supporting entries and meanings save first. In -ing and -ed workbooks, choose “Save reviewed revisions” under Supporting fact action to save reviewed changes to existing bases in the same upload. Supporting entries are not lesson targets. Publish ready words from Preview.</p>
     <form onSubmit={event => {
       event.preventDefault();
       const file = new FormData(event.currentTarget).get("review_workbook");

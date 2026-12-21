@@ -453,7 +453,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     }
     for(const row of moved.reverse())sheet.spliceRows(row,1);
   }
-  const supportGuide = guide.addRow(["Supporting bases", "Include only missing supporting Dictionary entries or meanings here. Approved adjective meanings and parts are reused automatically. Approved facts are reused by default. For -ing workbooks, explicitly choose Save reviewed revisions under Supporting fact action to save reviewed changes to existing supporting entries in the same upload. Every nonblank row is saved before the lesson words. Use in lesson is ignored: supporting entries are not assigned to this lesson. Remove rows you do not want to import. Resolve any remaining family choices in Bulk review."]);
+  const supportGuide = guide.addRow(["Supporting bases", "Include only missing supporting Dictionary entries or meanings here. Approved adjective meanings and parts are reused automatically. Approved facts are reused by default. For -ing and -ed workbooks, explicitly choose Save reviewed revisions under Supporting fact action to save reviewed changes to existing supporting entries in the same upload. Every nonblank row is saved before the lesson words. Use in lesson is ignored: supporting entries are not assigned to this lesson. Remove rows you do not want to import. Resolve any remaining family choices in Bulk review."]);
   supportGuide.alignment = { wrapText: true, vertical: "middle" };
   supportGuide.height = 112;
   return Buffer.from(await workbook.xlsx.writeBuffer());
