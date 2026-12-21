@@ -1273,3 +1273,4 @@
 :root .ed-rocket-scene .ed-rocket-task { background:transparent; }
 :root .ed-rocket-scene .ed-rocket-task > p, :root .ed-rocket-scene .ed-rocket-panel p, :root .ed-rocket-scene [data-multiple-choice] h2 { color:#fff !important; }
 .ed-rocket-scene .ed-rocket-panel { background:#ffffff12; border:1px solid #ffffff30; }
+:root[data-theme] .word-lab-scene.ed-rocket-scene [data-multiple-choice] h2 { color:#fff !important; }
