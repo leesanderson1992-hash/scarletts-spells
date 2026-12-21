@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ED_ROUND_SOUNDS, soundBalloonScore, soundBalloonWave } from "@/lib/adle/ed-sounds/balloons";
+import { ED_ROUND_SOUNDS, soundBalloonScore, soundBalloonWave, createSoundRoundExpiryLatch } from "@/lib/adle/ed-sounds/balloons";
 import { RestorableUntimedArchery } from "./restorable-untimed-archery";
 import type { UntimedRoundProgress } from "@/lib/adle/morphology/greek-activity-progress";
 import { ArcheryArena } from "./shared/archery-arena";
@@ -199,6 +199,7 @@ function SoundSortBalloonPop(props:SoundSortBalloonProps){
   const [rounds,setRounds]=useState([...props.initialRounds]);
   const [active,setActive]=useState(false),[remaining,setRemaining]=useState(10_000),[selected,setSelected]=useState<string[]>([]);
   const [message,setMessage]=useState(''),[saving,setSaving]=useState(false),[saveError,setSaveError]=useState(false);
+  const expiryLatch=useRef(createSoundRoundExpiryLatch());
   const deadline=useRef(0),started=useRef(0),selections=useRef<string[]>([]),pendingRound=useRef<import('@/lib/adle/ed-sounds/balloons').SoundBalloonRound|null>(null);
   const reducedMotion=useReducedMotion();
   const sound=ED_ROUND_SOUNDS[rounds.length];
@@ -209,7 +210,7 @@ function SoundSortBalloonPop(props:SoundSortBalloonProps){
     try{await props.onRound([...rounds,round]);setRounds(previous=>[...previous,round]);pendingRound.current=null;setSelected([]);selections.current=[];}
     catch{setSaveError(true);}finally{setSaving(false);}
   }
-  useEffect(()=>{if(!active)return;const timer=setInterval(()=>{const left=Math.max(0,deadline.current-Date.now());setRemaining(left);if(left===0){setActive(false);void saveRound({sound,selections:[...selections.current],elapsedMs:Math.min(10_000,Date.now()-started.current)});}},40);return()=>clearInterval(timer);
+  useEffect(()=>{if(!active)return;const timer=setInterval(()=>{const left=Math.max(0,deadline.current-Date.now());setRemaining(left);if(expiryLatch.current.claim(Date.now(),deadline.current)){setActive(false);void saveRound({sound,selections:[...selections.current],elapsedMs:Math.min(10_000,Date.now()-started.current)});}},40);return()=>clearInterval(timer);
     // A round freezes its pool/sound; callbacks are called only once at expiry.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[active]);
@@ -228,7 +229,7 @@ function SoundSortBalloonPop(props:SoundSortBalloonProps){
         style={{left:`${[13,43,77,27,59,88][i%6]}%`,bottom:`${[4,19,7,46,39,51][i%6]}%`,transform:'translateX(-50%)',...(reducedMotion?{}:{animation:'ed-balloon-rise 10s linear forwards'})}}><span>{w.word}{popped?<span className="block text-xl">{w.sound===sound?'✓ ★':'✕'}</span>:null}</span><span aria-hidden="true" className="absolute -bottom-7 h-7 w-px bg-slate-700"/></button>;})}
       <style>{'@keyframes ed-balloon-rise{from{translate:0 0}to{translate:0 -90px}}'}</style>
     </div>:<div className="balloon-pop-starter grid gap-4 rounded-3xl p-6 text-center"><h2 className="text-2xl font-black">Balloon Burst</h2><p>{rounds.length===3?'You practised all three ending sounds.':'All balloons rise together. Pop the words with the target sound. Each round lasts 10 seconds. A wrong pop removes 2 seconds.'}</p>
-      {saving?<p role="status">Saving your round…</p>:saveError?<><p role="alert">Your round is kept. Retry saving it.</p><button type="button" onClick={()=>pendingRound.current&&void saveRound(pendingRound.current)} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Retry save</button></>:rounds.length===3?<button type="button" onClick={props.onContinue} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Continue</button>:<button type="button" onClick={()=>{started.current=Date.now();deadline.current=started.current+10_000;setRemaining(10_000);setMessage('');setSelected([]);selections.current=[];setActive(true);}} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Start round {rounds.length+1} of 3</button>}
+      {saving?<p role="status">Saving your round…</p>:saveError?<><p role="alert">Your round is kept. Retry saving it.</p><button type="button" onClick={()=>pendingRound.current&&void saveRound(pendingRound.current)} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Retry save</button></>:rounds.length===3?<button type="button" onClick={props.onContinue} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Continue</button>:<button type="button" onClick={()=>{expiryLatch.current.reset();started.current=Date.now();deadline.current=started.current+10_000;setRemaining(10_000);setMessage('');setSelected([]);selections.current=[];setActive(true);}} className="balloon-pop-start-button min-h-12 rounded-full px-7 font-black">Start round {rounds.length+1} of 3</button>}
     </div>}
     <p role="status" className="min-h-6 rounded-2xl bg-white/90 px-3 py-2 text-sm font-bold">{message}</p>
   </section>;

@@ -25,3 +25,9 @@ export function soundBalloonWave(pool:readonly SoundBalloonWord[],targetIds:read
   for(const word of rotated)if(selected.length<6&&!selected.some(w=>w.id===word.id))selected.push(word);
   return selected.slice(0,6);
 }
+
+/** Claim expiry synchronously: another timer callback cannot submit the same round. */
+export function createSoundRoundExpiryLatch(){
+ let claimed=false;
+ return {reset(){claimed=false;},claim(now:number,deadline:number){if(claimed||now<deadline)return false;claimed=true;return true;}};
+}
