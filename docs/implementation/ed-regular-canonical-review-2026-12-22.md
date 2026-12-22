@@ -166,3 +166,27 @@ The previously approved browser Finish/reload proof remains the activity proof
 for identical learner source. The audit repair additionally requires a fresh
 exact-SHA Preview, native staging upload/retry, authenticated Finish retry and
 Production rollback-only workbook proof before the new candidate is promoted.
+
+### Final Production release — 22 December 2026
+
+Released application SHA `ca7d1335cb78114439c6df65d433a545f76fcb45`, deployment
+`dpl_AeenpB6ybFPn98kBBqrgqajsXTJ3`. All 51 words are Active with zero blocked
+and no pending lesson targets; authenticated public Active export equals the
+native pool. All 24 withdrawals, 106 other lesson heads, existing assignments,
+scoring/attempt history and resolver allocations/events are preserved.
+
+The repaired original workbook retry passed all 51 words with all 57 scoped
+Dictionary tables and activation unchanged: zero duplicate approvals. All three
+migrations are recorded. Canonical compiler coverage passed 102 target/practice
+cases, and the 116 existing -ing members remain valid. Security advisor findings
+did not increase. Public identity, exact-SHA provider approval, policy/scheduler
+cutover, a fresh natural scheduler delivery, safety monitor and send ledger
+passed. The future hold remains enabled and automatic main deployment disabled.
+
+The learner code is identical to the approved browser Finish/reload proof.
+After the SQL-only audit repair, actual authenticated staging upload/retry and
+Finish retries passed; the follow-up browser connection was unavailable.
+Agent audible playback remains unassessed. One candidate HTTP request timed out;
+subsequent authenticated candidate and public page/workbook checks passed.
+Evidence: `outputs/ed-regular-production-20261222/release-summary.md` and `.json`,
+with the native publication, runtime, unchanged-retry, HTTP and safety receipts.
