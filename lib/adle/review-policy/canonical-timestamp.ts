@@ -9,9 +9,12 @@ export function canonicalUtcTimestampMilliseconds(value: string): string {
     throw new Error("adle_canonical_timestamp_invalid");
   }
   const iso = instant.toISOString();
-  return iso.endsWith(".000Z")
-    ? `${iso.slice(0, -5)}+00:00`
-    : `${iso.slice(0, -1)}+00:00`;
+  // PostgreSQL JSON omits trailing fractional zeros, including partial ones:
+  // .120 -> .12 and .100 -> .1. Fixed-width JS fractions otherwise disagree
+  // with the exact same database instant in roughly one in ten completions.
+  const [seconds, fraction] = iso.slice(0, -1).split(".");
+  const significantFraction = fraction.replace(/0+$/, "");
+  return `${seconds}${significantFraction ? `.${significantFraction}` : ""}+00:00`;
 }
 
 /**

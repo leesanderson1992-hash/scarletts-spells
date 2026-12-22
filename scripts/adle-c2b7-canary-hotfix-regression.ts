@@ -20,6 +20,9 @@ const MILLISECOND = "2026-09-01T12:04:44.123+00:00";
 assert.equal(canonicalUtcTimestampMilliseconds(MICROSECOND), MILLISECOND);
 assert.equal(canonicalUtcTimestampMilliseconds(MILLISECOND), MILLISECOND);
 assert.equal(canonicalUtcTimestampMilliseconds("2026-09-01T12:04:44Z"), "2026-09-01T12:04:44+00:00");
+assert.equal(canonicalUtcTimestampMilliseconds("2026-09-01T12:04:44.100Z"), "2026-09-01T12:04:44.1+00:00");
+assert.equal(canonicalUtcTimestampMilliseconds("2026-09-01T12:04:44.010Z"), "2026-09-01T12:04:44.01+00:00");
+assert.equal(canonicalUtcTimestampMilliseconds("2026-09-01T12:04:44.120Z"), "2026-09-01T12:04:44.12+00:00");
 assert.throws(() => canonicalUtcTimestampMilliseconds("not-an-instant"), /adle_canonical_timestamp_invalid/);
 
 const ids = {

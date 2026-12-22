@@ -20,6 +20,12 @@ adds a Review-specific serializer with explicit `C` ordering and changes only
 the two Review completion/retirement writers. It preserves the shared serializer,
 existing receipts, ownership/security settings and all completion guards.
 
+The same proof also caught PostgreSQL trimming partial fractional zeros in
+timestamps (`.120` becomes `.12`), while the app previously removed only `.000`.
+The Review timestamp boundary now uses PostgreSQL's representation for all
+millisecond values; a read-only interoperability test checks all 1,000 cases.
+Exact historical timestamp comparison retains its separate full precision path.
+
 Verification uses disposable staging data, seven governed original attempts,
 six current-policy words, one final-rung target-policy word and 1,001 valid but
 nonqualifying supplied-spelling records. The old code reproduces the first

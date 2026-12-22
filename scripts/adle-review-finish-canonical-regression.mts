@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { parseEnv } from "node:util";
 import pg from "pg";
 import { canonicalSnapshotJson, fingerprintSnapshotValue } from "../lib/adle/composable-lesson/canonical-fingerprint";
+import { canonicalUtcTimestampMilliseconds } from "../lib/adle/review-policy/canonical-timestamp";
 
 // Explicit staging-only, read-only interoperability proof against real locale
 // ordering. In-memory PostgreSQL emulators need not use the hosted DB locale.
@@ -30,6 +31,11 @@ try {
     has_function_privilege('authenticated','public.adle_review_finish_json_sha256_v1(jsonb)','execute') authenticated,
     has_function_privilege('service_role','public.adle_review_finish_json_sha256_v1(jsonb)','execute') service`);
   assert.deepEqual(access.rows[0], { anon: false, authenticated: false, service: true });
+  const times = await db.query(`select n,jsonb_build_object('occurredAt',
+    '2026-12-22T09:00:00Z'::timestamptz+n*interval '1 millisecond')->>'occurredAt' value
+    from generate_series(0,999) n`);
+  for (const row of times.rows) assert.equal(canonicalUtcTimestampMilliseconds(
+    `2026-12-22T09:00:00.${String(row.n).padStart(3, "0")}Z`), row.value);
   console.log("Review Finish canonical receipts: hosted locale reproduced, TypeScript/SQL parity and restricted access passed.");
 } finally {
   await db.query("rollback");
