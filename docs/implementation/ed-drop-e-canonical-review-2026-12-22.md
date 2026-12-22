@@ -1,0 +1,70 @@
+# Drop-e -ed: approved roster and canonical proposals
+
+Owner approved the nine current words, 18 existing Dictionary additions and six
+Recommended Dictionary Entry pairs. Scope: 33 lesson targets. Production remains
+untouched. Main/origin/main baseline was 8953795b; work uses the same single
+checkout on work/ed-drop-e-workbook-20261222. No additional worktree was created.
+
+## Workbook and review evidence
+
+Ignored local evidence is under outputs/ed-drop-e-workbook-20261222:
+
+- drop-e-ed-review.xlsx: native editable workbook, 33 targets and ten supporting
+  spellings (12 supporting meaning rows), including prepare as legacy approved
+  representation carry-forward.
+- canonical-proposals.json and canonical-review.md: 24 entry proposals. Eight
+  existing unstructured past forms, exploded's missing analysis only, three
+  supporting bases, and twelve entirely new entries in the six approved pairs.
+- proposed-bands.json: existing bands retained; new frequency values use
+  wordfreq 3.1.1 (mixed English, not British-only). New age/complexity bands are
+  proposals, not approvals. Complexity uses the existing project formula.
+- dictionary-detail.private.json, build-input.private.json and verification.json
+  preserve the bounded read-only source evidence, native writer input and proof.
+
+Read-only inspection of approved whole-word facts found exploded has an approved
+meaning, pronunciation and sentence but no structured morphology. These facts
+are retained; explode + ed and its final-e transformation are proposed. Eight
+other legacy targets need structured review: arrived, named, noticed, prepared,
+raced, rated, shaped and used. Name and shape retain existing noun definitions
+as separate senses while proposing verb senses. Rate proposes its verb meaning.
+
+The entirely new pairs are challenge/challenged, date/dated, fire/fired,
+release/released, square/squared and trade/traded. Proposed whole bases retain
+meaningful complete words; no unsupported re + lease analysis is introduced.
+All past-form proposals select Past action in their proposed sentences and use
+suffix gloss "this action happened in the past". Canonical suffix remains ed;
+visible base drops final e. Used selects ordinary use /juːz/ → /juːzd/, not used to.
+British non-rhotic IPA is proposed, with explicit primary stress even for
+one-syllable words. Fire/fired and square/squared use a one-syllable teaching
+model; reviewed recordings must match the eventually approved model.
+
+## Source preparation and checks
+
+The local shared workbook contract recognises Drop-e for canonical metadata,
+supporting rows, teaching-base choices and grammatical-function dropdowns.
+Read-only prefill eligibility recognises final-e bases across /t/, /d/ and /ɪd/,
+including longer bases. Only sound workbooks route by IPA; Drop-e identities stay
+Drop-e. This is workbook preparation, not a live lesson implementation.
+
+Actual delivered XLSX round-tripped through readReviewWorkbook and
+parseMultiSenseCsv: exactly 33 selected target spellings, 33 ed choices, no
+supporting target assignments, and eight outstanding family tasks. Eighteen
+existing target bundles remain byte-for-byte unchanged in the writer input.
+New Drop-e workbook regression, existing Regular workbook regression, full
+typecheck and focused ESLint passed. No browser upload, DB save, staging Publish,
+learner Finish, audio playback or deployment is claimed for this preparation.
+
+## Next reviews and implementation gates
+
+Canonical proposals await owner approval. Then review existing base details,
+family links/lesson decisions and the 18 existing structured target bundles.
+Lied's untruth family, solved's whole-word analysis, surprised's type/meaning
+alignment and replaced's substitution meaning versus its current put-back base
+remain visible review items. Do not replace approved facts silently. Prepare's
+existing legacy pronunciation is retained for the existing-base review.
+
+Native admin scope, import choice storage constraints, strict Drop-e compiler,
+release validation and runtime/publisher integration remain to be completed and
+proved on staging before upload/publication. Keep existing lesson availability
+and scoring/resolver identities. The new workbook is for review, not ready to
+upload. Production authority for Regular does not authorise Drop-e publication.

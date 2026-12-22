@@ -2,9 +2,10 @@ import {isEdSoundSkill,type EdSoundSkill} from "@/lib/adle/ed-sounds/contracts";
 
 import { ED_REGULAR_SKILL } from "@/lib/adle/ing/contracts";
 export { ED_REGULAR_SKILL };
+export const ED_DROP_E_SKILL = "D4_INF_PAST_TENSE_ED_DROP_E";
 /** Workbook fields are shared; only sound workbooks redirect rows by IPA. */
-export type EdWorkbookSkill = EdSoundSkill | typeof ED_REGULAR_SKILL;
-export const isEdWorkbookSkill = (skill: unknown): skill is EdWorkbookSkill => skill === ED_REGULAR_SKILL || isEdSoundSkill(skill);
+export type EdWorkbookSkill = EdSoundSkill | typeof ED_REGULAR_SKILL | typeof ED_DROP_E_SKILL;
+export const isEdWorkbookSkill = (skill: unknown): skill is EdWorkbookSkill => skill === ED_REGULAR_SKILL || skill === ED_DROP_E_SKILL || isEdSoundSkill(skill);
 
 export type EdWorkbookChoice={ed_teaching_base:string;ed_base_sense:string;ed_grammatical_function:string};
 export const ED_WORKBOOK_FIELDS=['ed_teaching_base','ed_base_sense','ed_grammatical_function'] as const;

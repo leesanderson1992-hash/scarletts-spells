@@ -1,4 +1,4 @@
-import {ED_REGULAR_SKILL,type EdWorkbookSkill} from "./ed-workbook-contract";
+import {ED_REGULAR_SKILL,ED_DROP_E_SKILL,type EdWorkbookSkill} from "./ed-workbook-contract";
 import type {MultiSenseCsvBundle} from './multi-sense-csv';
 import {edCanonicalFactIssues,edFunctionFromContext,edSoundFromIpa,edVerbPartOfSpeech} from './ed-overview-recipe';
 import {ED_SKILL_FOR_SOUND,type EdFunction} from '@/lib/adle/ed-sounds/contracts';
@@ -22,7 +22,11 @@ export function edEligibleSenseIds(bundle:MultiSenseCsvBundle,skill:EdWorkbookSk
   if(!edVerbPartOfSpeech(s.partOfSpeech)&&s.partOfSpeech!=='adjective')return false;
   const a=bundle.analyses.find(a=>a.senseId===s.id),p=bundle.senseSet.pronunciations.find(p=>p.id===s.pronunciationId);
   const sound=p&&edSoundFromIpa(p.ipa,a?.parts.filter(p=>p.kind==='base').at(-1)?.sourceText);
-  return !!sound&&(skill===ED_REGULAR_SKILL?bundle.displayWord===edCompleteBaseSpelling(bundle,s.id)+"ed":ED_SKILL_FOR_SOUND[sound]===skill)&&!!edCompleteBaseSpelling(bundle,s.id)&&edCanonicalFactIssues(bundle,s.id,divisions).length===0;
+  const base=edCompleteBaseSpelling(bundle,s.id);
+  const fits=skill===ED_REGULAR_SKILL?bundle.displayWord===base+"ed"
+    :skill===ED_DROP_E_SKILL?!!base&&base.endsWith('e')&&bundle.displayWord===base.slice(0,-1)+'ed'
+    :!!sound&&ED_SKILL_FOR_SOUND[sound]===skill;
+  return !!sound&&fits&&!!base&&edCanonicalFactIssues(bundle,s.id,divisions).length===0;
  }).map(s=>s.id);
 }
 
