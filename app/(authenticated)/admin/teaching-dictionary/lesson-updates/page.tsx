@@ -224,7 +224,7 @@ export default async function LessonUpdates({ searchParams }: {
         </section>}
         {update && wordsToReview.length === 0 && <p role="status">All current lesson targets are resolved.</p>}
         <details className={card}>
-          <summary className="cursor-pointer font-semibold">{compoundSkill ? "Active words" : "Resolved words"} ({resolvedWords.length})</summary>
+          <summary className="cursor-pointer font-semibold">{isEdSoundSkill(selected) ? "Resolved meanings" : compoundSkill ? "Active words" : "Resolved words"} ({resolvedWords.length})</summary>
           {resolvedWords.length ? <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {resolvedWords.map(word => <li key={word.canonicalWordId}>
               <Link prefetch={false} className="underline" href={`/admin/teaching-dictionary/${word.canonicalWordId}`}>{word.word}</Link>
