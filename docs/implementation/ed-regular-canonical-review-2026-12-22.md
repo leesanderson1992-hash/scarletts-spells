@@ -54,3 +54,42 @@ Read-only family review found existing families for seven of the nine reviewed t
 The selected existing laugh, look and watch family definitions need reviewed revisions matching the approved refinements; retain their selected keys and distinguish alternative senses/families. Unlock remains in its approved lock family; changing unlock's whole-word meaning does not redefine lock.
 
 Lesson decisions proposed for owner review: use complete unchanged base + ed for all 51; retain 46 past-action, allowed as completed-action/participle and four adjectives (attached, focused, limited, annoyed). Reuse Meaning Match, Build, normal Cleaver and generated rule/function questions, standard Cover Check, dictation and reflection. Use six distinct words with queued targets first and published approved practice fillers as the -ing selector does. Keep all sound-microskill allocations, scoring, withdrawals and other lesson assignments separate. No extra correct-answer fields or handwritten per-word rule answers are needed.
+
+## Family and lesson decisions approved; teaching copy supplied
+
+Owner approved the family links and lesson decisions. The local workbook now selects the proposed turn noun family key as an approved creation request; question/treat verb keys are likewise approved creation requests. Existing family bindings/revisions are approved for staging resolution. These are workbook decisions, not completed database operations. The roster remains 51 targets; native parsing/retry and approved-base repair checks pass.
+
+Use the shared “What is the suffix -ed?” slide 1 from the existing -ed lessons. Owner supplied Regular pages 2 and 3:
+
+### Slide 2 — Keep the base word!
+
+When adding the suffix **-ed**, we can often keep the base word exactly as it is.
+
+We don't need to remove, change or double any letters. We simply add **-ed** to the end.
+
+| Base | Suffix | New word | Sound |
+| --- | --- | --- | --- |
+| jump | ed | jumped | /t/ |
+| clean | ed | cleaned | /d/ |
+| want | ed | wanted | /id/ |
+| play | ed | played | /d/ |
+
+Did you notice? The suffix **-ed** can sound like /d/, /t/ or /id/. Even though the sound changes, the spelling stays the same!
+
+**Keep it. Add it. Done!**
+
+### Slide 3 — When can we keep the base word?
+
+Look carefully at the letters at the end of the base word. There are some useful clues that tell us we can simply add **-ed**.
+
+- **Two consonant letters at the end:** jump → jumped; wash → washed; land → landed.
+- **Two vowel letters before the final consonant:** rain → rained; need → needed; look → looked.
+- **A vowel letter followed by y:** play → played; stay → stayed; enjoy → enjoyed.
+
+**Top tip:** Before adding -ed, check whether you need to drop an e, change a y to an i or double a consonant.
+
+If no spelling change is needed, **keep the base word exactly as it is and add -ed!**
+
+This copy is recorded for staged implementation using the existing lesson branding. Static examples do not add lesson assignments. Canonical pronunciation uses /ɪd/ independently of the owner's child-facing /id/ label. Do not manufacture Dictionary facts or approvals for static teaching copy. Any dynamically selected or playable example must use approved published facts/audio.
+
+Prepared a complete 42-entry review in ignored outputs/ed-regular-workbook-20261222/existing-target-review.md and .json. Seven proposed definition refinements and seven target IPA standardisations remain unapproved; they were not applied to the workbook. Existing target meanings, dictation sentences, positions and analyses are available for review. The nine previously approved target entries are excluded from this batch. No upload, publication or deployment occurred.
