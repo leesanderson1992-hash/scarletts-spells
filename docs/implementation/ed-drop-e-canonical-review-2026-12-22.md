@@ -157,3 +157,48 @@ Frequency reuses recorded wordfreq 3.1.1 evidence. Existing approved bands remai
 unchanged. Corrected project-formula values are in local checked-bands.json;
 the staging workbook includes these values and all 33 previously approved bases
 as supporting entries to bridge the older staging Dictionary, never as targets.
+
+## Staging browser proof passed; owner listening review remains
+
+Application SHA 55c885ee946bac1d3651dae20d0d4d1d7d152411 was deployed as a
+Preview against staging qkpjbajicacbrphthibk with the AI release hold enabled.
+Browser upload saved all 33 targets and their 33 previously approved complete
+bases. A supplementary browser upload reused approved place facts to preserve
+replace/replaced's deeper morphology. No supporting entry became a target.
+Bands use verified existing wordfreq evidence and corrected project-formula IPA
+inputs. Native family functions resolved approved families; target selections
+were confirmed through Bulk review browser controls.
+
+Browser pause/resume and original-file retry passed. The immutable candidate
+approval ledger has exactly 33 approval events and zero duplicate groups.
+Partial Publish released 30 ready targets; retry resolved three interrupted
+approvals and final browser Publish released the full 33-word roster. Native
+compiler and browser Active export agree on all IDs, meanings, bases, IPA and
+sentences. The blank native workbook download parsed. Bulk review shows 33
+resolved targets and none pending. A staging PostgREST schema-cache failure
+interrupted some intermediate rechecks; refreshing the staging API cache and
+retrying recovered saved work without replacing editorial facts.
+
+The browser exercised all reading pages, Meet the Words, three Meaning Matches,
+three Builds, two normal Cleavers and generated grammatical-function questions,
+six Cover Checks, six Dictations, standard Reflection and named Finish. Wrong
+and correct feedback icons were verified. Finish saved 20 activity records and
+one reflection. Reload and reopening preserved identical database evidence.
+Two supplementary actual authenticated Finish-action retries returned
+already_completed without duplicate records; those calls used CLI Next cache
+stubs with actual staging DB/auth, not browser interaction. Staging rollback to
+the previous partial manifest and restoration of the full manifest passed
+inside one transaction, preserving other heads and both issued snapshots.
+
+Audio buttons and all six sentence controls were exercised; no new browser
+errors occurred during that lesson. Audible listening was not verified because
+the computer audio recorder is unsupported by this model. A fresh six-word
+owner review lesson is open, including lied and tied. Owner visual/listening
+review is the next step. Any Production release still requires separate owner
+authority and all exact-SHA release checks. Production remains untouched.
+
+Ignored receipts are in outputs/ed-drop-e-staging-20261222, including
+staging-proof-summary.md/.json, published-verification.json,
+browser-export-verification.json, approval-idempotency-audit.json,
+finish-retry-receipt.json and rollback-republish.json. Earlier preparation
+statuses in this document are historical checkpoints, not outstanding reviews.
