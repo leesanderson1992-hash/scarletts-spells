@@ -202,3 +202,50 @@ staging-proof-summary.md/.json, published-verification.json,
 browser-export-verification.json, approval-idempotency-audit.json,
 finish-retry-receipt.json and rollback-republish.json. Earlier preparation
 statuses in this document are historical checkpoints, not outstanding reviews.
+
+
+## Production release completed
+
+Owner approved Production release of D4_INF_PAST_TENSE_ED_DROP_E. Application
+SHA f305250e5b2a915221c3fdc01de359017954571e is live as deployment
+dpl_41i5z4mVrWAbiP1WovNQMndHRb1E. The exact-SHA Preview passed authenticated
+checks and has identical application code to the complete staging browser
+proof. The Production candidate passed identity, authenticated admin pages,
+blank workbook and full Active export checks before promotion.
+
+The guarded native publication committed all 33 approved targets, reusing
+approved shared facts and resolving the approved support/family changes.
+Atomic rollback and unchanged original-workbook retry were rehearsed first.
+A further Production unchanged-file retry left all 57 scoped Dictionary tables,
+facts, approvals, links, lesson choices, checkpoints and activation unchanged.
+The native pool and public full Active export agree on all 33 IDs and facts;
+no lesson targets need review. All 33 words compiled as target and practice
+(66 cases), and three read-only six-word assignment preparations passed.
+
+Full preservation checks retained assignments, scoring/attempt evidence,
+resolver mappings and allocation history, progress, issued snapshots and all
+107 unrelated activation heads. Shared-base changes preserved native
+eligibility for all four released -ing lessons and Regular -ed. All 116
+published -ing words remain database-valid. No withdrawals were revived and
+supporting bases were not added as lesson targets.
+
+The required Drop-e schema extension was registered as 20261222190614.
+Publisher execution remains restricted to service_role. Writing-context AI
+terms and limits are unchanged; the fresh exact-SHA provider approval cites
+the owner's 2026-10-09 standing permission. Public identity, policy/scheduler
+cutover, fresh safety monitor, natural five-minute scheduler delivery and send
+ledger passed, with zero unrecorded sends. Bounded candidate/public runtime
+error-log checks found no errors. Future project release hold remains enabled;
+main automatic deployment remains disabled.
+
+Staging browser activity/Finish/reload/retry evidence remains the human-facing
+interaction proof. Audio controls were exercised without reported errors;
+audible listening was not independently verified because this model cannot
+record computer audio. Owner separately approved the release.
+
+Ignored release receipts are in outputs/ed-drop-e-production-20261222:
+production-release-summary.md/.json, publication.private.json,
+runtime-verification.json, candidate-http.json, public-http.json,
+unchanged-retry-verification.json, shared-base-pool-preservation.json,
+rehearsal.private.json, live-safety.json and future-release-guards.json.
+This documentation-only receipt does not change the deployed application SHA.
