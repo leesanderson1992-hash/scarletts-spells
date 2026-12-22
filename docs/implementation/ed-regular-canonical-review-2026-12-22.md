@@ -1,0 +1,36 @@
+# Regular -ed: roster and native workbook preparation
+
+Owner approved the 31 current words, 20 additions and the existing -ing lesson structure on 2026-12-22. Canonical proposals remain unapproved. Production remains untouched.
+
+## Baseline and scope
+
+Inspected main/origin/main and live Production at d05378dc5d123d5d801c5ac1364dfe374129c389. Only the existing comparative-canonical checkout is used. No additional worktree, staging upload, assignment, publication or deployment was made.
+
+Roster and scoped read-only receipts are in ignored outputs/ed-regular-readonly-audit-20261222. The final native XLSX, proposal inventory and verification receipt are in ignored outputs/ed-regular-workbook-20261222. Do not commit private database snapshots or authentic resolver evidence.
+
+Workbook contains exactly 51 selected target spellings. Seven supporting spellings occupy ten supporting meaning rows: annoy, check, finish, question, treat, climb and turn. Supporting rows never assign targets. Climb carries existing approvals forward without new editorial facts. Question/treat retain existing legacy meanings alongside proposed separate verb meanings. Turn retains its existing combined approved wording alongside a proposed direction-only verb sense. Existing bands are preserved; do not replace approved bands by inference.
+
+Nine targets need structured canonical review: annoyed, checked, climbed, expected, finished, pushed, questioned, treated and turned. Six supporting entries need review: annoy, check, finish, question, treat and the additional turn sense. All these spellings already exist; do not create duplicate Dictionary words. Do not treat legacy values as new approvals.
+
+Annoyed keeps its adjective meaning and adjective function. The other eight proposed targets use past-action meanings. The proposed -ed gloss is “this happened in the past” for these verbs and “feeling this way after something has bothered you” for annoyed. No spelling transformation is needed: retain each complete base and append ed. Reuse approved deeper analyses such as re + port + ed in reported, and complete teaching base report. Canonical analysis need not contain a literal base-kind part for the complete teaching base.
+
+Questioned and treated currently use noun-base glosses. Their proposed analyses use the matching verb senses and verb families. These choices require approval and later staged family resolution; workbook preparation does not create those families. Preserve withdrawals and all three sound-microskill allocations.
+
+## Bounded source preparation
+
+The native review workbook contract now recognises D4_INF_PAST_TENSE_ED_REGULAR for ED teaching-base/function fields, supporting revisions and Dictionary bands. IPA-based routing remains restricted to the three sound workbooks. Regular words of every ending sound remain Regular. Existing sound routing and shared sound lesson behavior are unchanged. Regular review-note row heights are expanded without changing other workbook layouts.
+
+This is workbook preparation, not a complete Regular publishing/runtime integration. Bulk review support, safe choices storage/prefill, compiler/native target/practice/example coverage, activation and browser upload/publish/Finish proof remain later work after canonical review.
+
+Approved activity direction: reuse shared -ed introduction, Regular rule pages, Meet the Words, meaning work, Build, Cleaver with generated rule/function questions, standard Cover Check, dictation and reflection. Reuse existing components. Correct answers derive from approved selected senses, spelling, parts, complete base and grammatical function; only genuinely ambiguous lesson choices require owner input. Do not substitute Balloon/Rocket from the separate sound lesson.
+
+## Verification
+
+- New Regular workbook regression: all three ending sounds retain Regular; supporting rows remain unassigned; supporting revisions roundtrip; approved input bundles remain unchanged; original-file retry is stable.
+- Existing native shared ED workbook/answer generation/balloon regression passed.
+- Full typecheck and focused lint passed; diff whitespace check passed.
+- Actual delivered XLSX parsed with native readReviewWorkbook/parseMultiSenseCsv: 51 distinct selected targets, 58 spelling bundles, nine supporting revision rows, 4,746 dropdown cells retained, original retry stable.
+- Artifact Tool import/render reviewed target, supporting and guide views. Artifact export used namespace prefixes unsupported by the application's existing ExcelJS reader. The delivered file therefore retains the actual native application writer output, rather than shipping an incompatible rewritten file. No ZIP patch or third-party rewrite was used.
+- No browser upload, staging publish, learner completion or audio verification is claimed in this preparation phase.
+
+Before staging upload, obtain explicit approval for proposals, review remaining existing base details and lesson/family decisions, complete native Regular integration, and run the owner-authorised staged browser proof. Production requires a separate release authorization and all AGENTS checks.
