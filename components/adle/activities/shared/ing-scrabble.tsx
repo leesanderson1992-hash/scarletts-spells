@@ -73,7 +73,7 @@ export function IngScrabble(props: IngScrabbleProps) {
     setAnswerResult(ingScrabbleSpelling(board) === props.word.word);
     if (ingScrabbleSpelling(board) === props.word.word) {
       setComplete(true); setFeedback(`Yes — ${props.word.base} becomes ${props.word.word}.`); props.onComplete(board); playInteractionSound("complete", props.muted);
-    } else { setFeedback("That is not the -ing spelling yet. Move the tiles and try again."); playInteractionSound("resist", props.muted); }
+    } else { setFeedback(`That is not the -${ending} spelling yet. Move the tiles and try again.`); playInteractionSound("resist", props.muted); }
   }
   const tileClass = `scrabble-tile relative inline-grid min-h-14 min-w-12 place-items-center rounded-lg border-2 border-amber-900/50 bg-gradient-to-br from-amber-100 via-amber-200 to-amber-400 px-2 text-2xl font-black text-amber-950 shadow-[0_7px_0_#92400e,0_11px_12px_rgba(0,0,0,.3)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 ${reducedMotion ? "" : "transition-transform hover:-translate-y-1"}`;
   return <section className="grid gap-5 text-center" data-ing-scrabble-state={complete ? "complete" : "building"}>
