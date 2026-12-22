@@ -56,7 +56,7 @@ learner Finish, audio playback or deployment is claimed for this preparation.
 
 ## Next reviews and implementation gates
 
-Canonical proposals await owner approval. Then review existing base details,
+Owner approved all 24 canonical entries; the native workbook records that approval locally. No upload or database approval has occurred. Next review existing base details,
 family links/lesson decisions and the 18 existing structured target bundles.
 Lied's untruth family, solved's whole-word analysis, surprised's type/meaning
 alignment and replaced's substitution meaning versus its current put-back base
@@ -68,3 +68,26 @@ release validation and runtime/publisher integration remain to be completed and
 proved on staging before upload/publication. Keep existing lesson availability
 and scoring/resolver identities. The new workbook is for review, not ready to
 upload. Production authority for Regular does not authorise Drop-e publication.
+
+
+## Existing-base review after canonical approval
+
+A fresh scoped read-only Production check confirms 24 selected existing bases;
+none of their saved bundles changed since workbook preparation. The other nine
+supporting base entries were included in the owner's 24-entry approval. Proposed
+existing-base changes are in the local existing-base-proposals.json and
+existing-base-review.md: refine arrive's selected definition; add distinct
+firm-decision determine and substitution replace meanings while retaining the
+current meanings; correct five selected IPA notations (lie, love, notice,
+prepare, race). These new proposals are not approved or applied. Race's verb
+pronunciation must be detached from the shared record before changing it, so
+its other approved meaning remains unchanged.
+
+Reuse existing approved untruth lie for lied, the clearer existing use verb
+meaning, and the verb pronunciation/meaning of separate. Agree has two approved
+family links to review at the family stage. Prepare's approved legacy facts
+remain a representation carry-forward, with its IPA notation repair pending
+approval. Preserve re + place and all other approved analyses. The updated XLSX
+again round-tripped with 33 targets, ten supporting spellings, 33 ed choices,
+18 existing target bundles unchanged and eight pending family tasks. Production
+writes, assignments, publications and deployments remain zero for this programme.
