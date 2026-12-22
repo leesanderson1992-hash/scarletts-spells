@@ -32,6 +32,39 @@ Existing approved bands are preserved.
 
 Focused doubling and Drop-e regressions, typecheck and focused lint passed.
 Staging migration validation retained all 200 previously released ending
-words. Browser upload, family confirmation, publication, all activities,
-audio, Finish and reload/retry remain required before this programme is
-complete. No Production release is authorised.
+words. The browser exposed two bounded guards during proof: target-only
+approval reused an -ing recipe, and SQL counted only three Build bindings.
+Both were repaired and proved before restarting on exact-SHA Preview
+`bcb8e3db4e676896d264acf024899dda3b362930`.
+
+The native 66-entry workbook (33 targets, 33 supporting bases; 85 meaning
+rows) was uploaded in bounded batches through the browser, paused, reloaded,
+and resumed. Cancel and model families were created and assigned through
+the browser. All 33 targets were then approved and published there. Retrying
+the same original workbook retained the family decisions and showed 33 live
+words with zero additions, updates or removals. No target needs review.
+The browser-downloaded Active snapshot exactly matches published spellings,
+word IDs, selected senses, meanings, bases and dictation sentences. This
+snapshot is read-only; the native review workbook is the editable upload.
+
+A disposable, persisted six-target lesson completed teaching, Meet the Words,
+six Meaning Matches, six Builds, six Cleavers and grammatical-function
+questions, six Cover Checks, six sentence gaps, reflection and the named
+Finish action through browser controls. Wrong and correct answers were
+exercised in every answer activity. Equipped's deliberately incorrect Cover
+and dictation answers remained frozen and appeared in reflection. Finish
+saved 28 items, 27 attempt events, six taught words, five scheduled correct
+targets and one reflection. Two browser reloads retained completion. Two
+additional authenticated application Finish retries returned already_completed;
+a read-only database comparison verified no duplicate records. These latter
+retries used CLI Next cache hooks with actual staging auth and persistence.
+
+Word and sentence playback controls were exercised for all six words. This
+session could not record system audio, so audible quality and feedback sounds
+remain an owner listening check. A separate uncompleted lesson is open for
+that review. The fixture bypasses ordinary parent review and does not prove
+the Golden Nugget journey. No Production release is authorised.
+
+Local ignored evidence: `outputs/ed-doubling-staging-20261223/`, including
+browser-proof-summary.json, verification.json, export-equality.json,
+sql-snapshot-proof.json and finish-retry-receipt.json.
