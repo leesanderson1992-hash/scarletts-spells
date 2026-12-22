@@ -1,5 +1,34 @@
 # Drop-e -ed: approved roster and canonical proposals
 
+## Current checkpoint: family and lesson approval
+
+Owner approved the existing-base details, two additional meanings and five
+selected IPA corrections, followed by family links, lesson decisions and the
+two noun-definition cleanups. All are applied to the ignored local workbook;
+no database upload, publication or deployment has occurred. Historical review
+statuses below describe the earlier checkpoints, not outstanding approvals.
+
+The latest native writer/parser round-trip contains 33 targets, 17 supporting
+spellings and 33 grammatical-function choices. Eight new verb families have
+approved creation decisions (challenge, date, fire, release, square, trade,
+shape and firm-decision determine). Their database creation remains for the
+later staging workflow; no fictional family IDs were inserted. Existing
+meaning-specific families are reused, five legacy families have approved
+anchoring decisions, and replace retains re + place. All pronunciation records
+are unchanged by this family/lesson update. Name/shape noun definitions are
+separated from their verbs. Solved has solve + ed and an attributive adjective
+context; surprised is an adjective in its approved feeling context. The lesson
+selects 29 past-action contexts and four describing contexts.
+
+Local receipts: approved-base-details.json,
+approved-family-and-lesson-decisions.json and verification.json. The current
+18-entry target review is existing-target-review.md/.json. Proposed target
+refinements (baked, liked, smiled and loved wording; loved stress notation and
+matching dictation context) are not applied or approved. Other existing target
+facts are retained. Remaining work includes that target review, genuinely
+unresolved bands, staging runtime integration and authorised browser proof.
+Production mutations remain zero. No runtime or audio verification is claimed.
+
 Owner approved the nine current words, 18 existing Dictionary additions and six
 Recommended Dictionary Entry pairs. Scope: 33 lesson targets. Production remains
 untouched. Main/origin/main baseline was 8953795b; work uses the same single
