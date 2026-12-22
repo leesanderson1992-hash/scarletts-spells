@@ -1,7 +1,7 @@
 -- Preserve explicit complete-base choices and support Regular -ed meaning selection.
 begin;
-alter table public.teaching_dictionary_staging_ing_meaning_choices drop constraint teaching_dictionary_staging_ing_meaning_choices_micro_skill_key_check;
-alter table public.teaching_dictionary_staging_ing_meaning_choices add constraint teaching_dictionary_staging_ing_meaning_choices_micro_skill_key_check check (micro_skill_key in ('D4_INF_PAST_TENSE_ED_REGULAR','D4_INF_ING_ENDINGS_REGULAR','D4_INF_ING_ENDINGS_DROP_E','D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT','D4_INF_ING_ENDINGS_IE_TO_Y'));
+alter table public.teaching_dictionary_staging_ing_meaning_choices drop constraint teaching_dictionary_staging_ing_meaning_c_micro_skill_key_check;
+alter table public.teaching_dictionary_staging_ing_meaning_choices add constraint td_staging_ending_choice_skill_check check (micro_skill_key in ('D4_INF_PAST_TENSE_ED_REGULAR','D4_INF_ING_ENDINGS_REGULAR','D4_INF_ING_ENDINGS_DROP_E','D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT','D4_INF_ING_ENDINGS_IE_TO_Y'));
 CREATE OR REPLACE FUNCTION public.adle_ing_word_valid_v1(w jsonb)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -48,12 +48,7 @@ begin
   end if;
   expected:=case rule when 'drop_e' then left(base,-1)||'ing' when 'ie_to_y' then left(base,-2)||'ying'
     when 'double_final_consonant' then base||right(base,1)||'ing' else base||case when w->>'microSkillKey'='D4_INF_PAST_TENSE_ED_REGULAR' then 'ed' else 'ing' end end;
-  if w->>'microSkillKey'='D4_INF_PAST_TENSE_ED_REGULAR' and (not (w ? 'facts') or not (w ? 'baseFacts') or jsonb_typeof(w->'completeBaseChoice') is distinct from 'object' or w#>>'{completeBaseChoice,senseId}' is distinct from w#>>'{baseFacts,senseId}' or coalesce(w#>>'{completeBaseChoice,canonicalWordId}','')!~'^[0-9a-fA-F-]{36} or coalesce(w->>'grammaticalFunction','') not in ('past_tense','past_participle','adjective')) then return false; end if;
-  if spelling<>expected or (select count(*) from regexp_matches(lower(w->>'dictationSentence'),'\m'||spelling||'\M','g'))<>1 then return false; end if;
-  return true;
-exception when others then return false;
-end $function$
-; or coalesce(w->>'grammaticalFunction','') not in ('past_tense','past_participle','adjective')) then return false; end if;
+  if w->>'microSkillKey'='D4_INF_PAST_TENSE_ED_REGULAR' and (not (w ? 'facts') or not (w ? 'baseFacts') or jsonb_typeof(w->'completeBaseChoice') is distinct from 'object' or w#>>'{completeBaseChoice,senseId}' is distinct from w#>>'{baseFacts,senseId}' or coalesce(w#>>'{completeBaseChoice,canonicalWordId}','')!~'^[0-9a-fA-F-]{36}$' or coalesce(w->>'grammaticalFunction','') not in ('past_tense','past_participle','adjective')) then return false; end if;
   if spelling<>expected or (select count(*) from regexp_matches(lower(w->>'dictationSentence'),'\m'||spelling||'\M','g'))<>1 then return false; end if;
   return true;
 exception when others then return false;
