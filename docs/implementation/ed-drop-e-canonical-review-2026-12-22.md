@@ -1,5 +1,11 @@
 # Drop-e -ed: approved roster and canonical proposals
 
+Current status (22 December 2026): the six-word Drop-e update is live in
+Production. New lessons use six Meaning Match words, six Cleavers, three Build
+words and at most four pending targets. Application SHA
+37db4ea6bdc778c9d4ebe484511762fe6770ec29. The preparation and staging statements
+below are historical checkpoints; the final release receipt records completion.
+
 ## Current checkpoint: family and lesson approval
 
 Owner approved the existing-base details, two additional meanings and five
@@ -301,3 +307,64 @@ Ignored evidence is in outputs/ed-drop-e-six-word-staging-20261222:
 staging-proof-summary.json, verification.json, learner-proof.private.json,
 browser-finished.private.json, browser-reloaded.private.json and
 finish-retry-receipt.json. Production remains on the earlier approved release.
+
+
+## Six-word Drop-e Production release completed
+
+Owner explicitly authorised the six-word Drop-e release with a maximum of four
+pending targets, preserving assignments, scoring and resolver allocations.
+Application SHA 37db4ea6bdc778c9d4ebe484511762fe6770ec29 is live as deployment
+dpl_9fRyUmCoQMxB1tFyqDFgs9to3Bfz. The original 33-word roster and all approved
+canonical facts remain unchanged. Dictionary practice fills the six-word lesson;
+extra pending targets are deferred and practice words receive no target credit.
+Already-issued assignments retain their frozen activity counts.
+
+The guarded schema/activity-projection transaction and actual rollback/restore
+were rehearsed before commit. Migration 20261222211000 was registered once.
+Checks preserved 11 assignment, scoring, resolver and progress tables, 57 scoped
+Dictionary tables and their fingerprints, all six existing ending snapshots
+and 107 other activation heads. No real learner records were created for the
+Production proof. Publisher/Finish service permissions remain unchanged.
+
+The first unpromoted candidate exposed an admin preflight defect: compiler
+coverage still treated all six lesson words as pending targets. With the new
+four-target policy, it rejected every trial and searched word combinations
+until the review export timed out. A focused test reproduced this failure.
+Runtime selection and governed preflight now share ingTargetLimit; new
+preflight witnesses use four targets plus approved practice, while historical
+six-target behavior remains valid. This was one bounded repair; the rejected
+ed77f464 candidate was never promoted and its evidence remains archived.
+
+After that repair, a fresh exact-SHA staging Preview completed the entire
+browser lesson from its first page through named Finish: six Meaning Matches,
+three Builds, six Cleavers/questions, six Cover Checks, six dictations and the
+standard reflection. Finish saved 24 activity records and one reflection.
+Browser reload and two additional actual authenticated Finish-action retries
+retained identical records without duplicates. The additional action retries
+used CLI Next cache hooks with actual staging auth/DB. Four targets received
+taught-word credit; two deferred items remained pending; practice words did
+not receive target credit. Audio controls were exercised without browser
+errors; audible listening was not independently verified. No audio facts were
+changed. The normal parent-review journey was outside this disposable proof.
+
+The final Production candidate passed identity and authenticated admin, blank
+workbook, exact 33-word Active export, default review and existing issued learner
+page checks before promotion. The previously failing review export now returns
+its expected empty-review response promptly. Native Production verification
+compiled every roster word as target and practice (66 cases), and proved
+one/two/four/six-pending-word selections with a maximum of four targets, six total
+words and SQL-valid 25-item snapshots. Public HTTP checks repeated successfully.
+
+Fresh exact-SHA provider approval preserved existing AI terms and limits under
+the owner's 2026-10-09 standing permission. Public HEAD identity, policy/scheduler
+cutover, fresh safety monitor, the natural 22:00 UTC scheduler delivery and send
+ledger passed, with zero unrecorded sends. Bounded candidate/public runtime
+error-log checks found no errors. The future Production release hold remains
+enabled and main automatic deployment remains disabled.
+
+Ignored release evidence is in outputs/ed-drop-e-six-word-production-20261222,
+including production-release-summary.md/.json, before.private.json,
+rehearsal.private.json, publication.private.json, runtime-verification.json,
+candidate-http.json, public-http.json and live-safety.json. Repaired staging
+proof is in outputs/ed-drop-e-six-word-staging-20261222/preflight-repair.
+This documentation-only receipt does not change the deployed application SHA.
