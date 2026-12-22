@@ -181,7 +181,8 @@ function evidenceConflict(evidence: readonly RetirementAuthenticUseEvidence[]): 
       || !validIsoDate(fact.occurredOn)
       || !["authentic_correct_use", "self_correction_in_writing"].includes(fact.useKind)
       || typeof fact.parentVerified !== "boolean"
-      || !["independent_or_parent_verified_application", "prompted_review_writing_application"].includes(fact.provenanceKind)
+      || !["independent_or_parent_verified_application", "prompted_review_writing_application",
+        "parent_verified_supplied_spelling_application"].includes(fact.provenanceKind)
       || typeof fact.rowStatus !== "string") return true;
     const normalized = canonical(fact);
     const previous = byId.get(fact.eventId);

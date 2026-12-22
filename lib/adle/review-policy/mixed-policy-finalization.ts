@@ -28,6 +28,7 @@ import {
   buildTargetRuntimeTransitionPlan,
 } from "../review-retirement/runtime-integration";
 import type { RetirementAuthenticUseEvidence } from "../review-retirement/contracts";
+import { isQualifyingIndependentUse, loadFinalizationAuthenticEvidence } from "./finalization-authentic-evidence";
 
 type Client = SupabaseClient;
 
@@ -243,9 +244,11 @@ export async function finalizeMixedPolicyReviewSessionC2B6(input: {
     input.client.from("adle_review_policy_versions")
       .select("schedule_policy_version,interval_ladder_days,catch_up_offsets_days,session_cap,pre_retirement_check_gap_days,completion_grace_minutes")
       .eq("schedule_policy_version", CURRENT_REVIEW_POLICY_VERSION).maybeSingle(),
-    input.client.from("adle_authentic_use_events")
-      .select("id,child_id,canonical_word_id,occurred_on,use_kind,parent_verified,provenance_kind,row_status")
-      .eq("child_id", session.child_id).eq("row_status", "active").eq("parent_verified", true),
+    loadFinalizationAuthenticEvidence({
+      client: input.client,
+      childId: session.child_id,
+      canonicalWordIds: validated.snapshot.targets.map((target) => target.canonicalWordId),
+    }),
     input.client.rpc("prepare_adle_review_finalization_c2b6", {
       p_review_session_id: input.reviewSessionId,
       p_snapshot_fingerprint: input.snapshotFingerprint,
@@ -293,9 +296,7 @@ export async function finalizeMixedPolicyReviewSessionC2B6(input: {
       const currentSchedule = loaded.schedule;
       const hasAuthentic = (authenticResult.data ?? []).some((row) =>
         row.canonical_word_id === currentSchedule.canonicalWordId
-        && row.provenance_kind !== "prompted_review_writing_application"
-        && currentSchedule.state.last28DayReviewOn !== null
-        && row.occurred_on >= currentSchedule.state.last28DayReviewOn);
+        && isQualifyingIndependentUse(row, currentSchedule.state.last28DayReviewOn, preparation.reviewCompletedOn));
       const transition = transitionPerWordScheduleV1({
         policy: currentPolicy,
         word: currentSchedule.state,
@@ -336,6 +337,7 @@ export async function finalizeMixedPolicyReviewSessionC2B6(input: {
       throw new Error(`finalizeMixedPolicyReviewSessionC2B6:${retirement.reason}`);
     }
     const authenticUseEvidence: RetirementAuthenticUseEvidence[] = (authenticResult.data ?? [])
+      .filter((row) => row.canonical_word_id === loaded.schedule.canonicalWordId)
       .map((row) => ({
         eventId: row.id as string,
         childId: row.child_id as string,

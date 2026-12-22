@@ -178,6 +178,7 @@ const authenticRetirement = retirementApplied(reduceFinalRungRetirementV1(initia
     authentic({ eventId: "authentic-later", occurredOn: "2025-12-25" }),
     authentic({ eventId: "authentic-b", occurredOn: "2025-12-20" }),
     authentic({ eventId: "authentic-a", occurredOn: "2025-12-20" }),
+    authentic({ eventId: "supplied-earlier", occurredOn: "2025-12-19", provenanceKind: "parent_verified_supplied_spelling_application" }),
   ],
 })));
 record("day56-authentic-retirement", authenticRetirement);
@@ -192,6 +193,7 @@ assert.equal(authenticRetirement.requiredProvenance.appliedStateRevision, 8);
 // Every non-qualifying authentic evidence class routes to one governed check.
 const nonQualifyingEvidence: RetirementAuthenticUseEvidence[] = [
   authentic({ eventId: "prompted", provenanceKind: "prompted_review_writing_application" }),
+  authentic({ eventId: "supplied-spelling", provenanceKind: "parent_verified_supplied_spelling_application" }),
   authentic({ eventId: "unverified", parentVerified: false }),
   authentic({ eventId: "rejected", rowStatus: "rejected" }),
   authentic({ eventId: "self-correction", useKind: "self_correction_in_writing" }),
@@ -435,6 +437,10 @@ rejected("authentic-evidence-malformed", reduceFinalRungRetirementV1(initial, de
   state: initial,
   evidence: [authentic({ occurredOn: "not-a-date" })],
 })), "AUTHENTIC_EVIDENCE_CONFLICT");
+rejected("authentic-evidence-unknown-provenance", reduceFinalRungRetirementV1(initial, delegated({
+  state: initial,
+  evidence: [authentic({ provenanceKind: "unknown" as RetirementAuthenticUseEvidence["provenanceKind"] })],
+})), "AUTHENTIC_EVIDENCE_CONFLICT");
 rejected("authentic-evidence-duplicate-id", reduceFinalRungRetirementV1(initial, delegated({
   state: initial,
   evidence: [authentic({ eventId: "duplicate-auth" }), authentic({ eventId: "duplicate-auth", occurredOn: "2025-12-21" })],
@@ -528,7 +534,7 @@ assert.doesNotMatch(retirementSource + orchestratorSource, /Supabase|\.from\(|\.
 assert.doesNotMatch(retirementSource, /DAY_3\s*.*DAY_1|DAY_7\s*.*DAY_3|catch_up_stage|next_retest_due_on/);
 
 const fixtureFingerprint = fingerprintSnapshotValue(matrix);
-const EXPECTED_FIXTURE_FINGERPRINT = "f9b09aef49e1acfdbf4eef766e75a5e94076659551cef9af6b378c2fcdd8107e";
+const EXPECTED_FIXTURE_FINGERPRINT = "2d7bbf0ab10c8edb3f43f3df473efdf25ac752f1e1a37104d3d085a81a8ff797";
 assert.equal(fixtureFingerprint, EXPECTED_FIXTURE_FINGERPRINT);
 
 console.log(JSON.stringify({

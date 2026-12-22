@@ -16,6 +16,7 @@ export type RetirementAuthenticUseEvidence = {
   parentVerified: boolean;
   provenanceKind:
     | "independent_or_parent_verified_application"
+    | "parent_verified_supplied_spelling_application"
     | "prompted_review_writing_application";
   rowStatus: string;
 };
