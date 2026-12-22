@@ -120,3 +120,18 @@ approval. Preserve re + place and all other approved analyses. The updated XLSX
 again round-tripped with 33 targets, ten supporting spellings, 33 ed choices,
 18 existing target bundles unchanged and eight pending family tasks. Production
 writes, assignments, publications and deployments remain zero for this programme.
+
+## All 18 existing targets approved
+
+Owner approved all 18 existing target entries and proposed refinements. Applied
+four definition refinements, loved's stress-marker notation and matching puppy
+sentence to the local native workbook. No additional morphology or family
+changes in this step. Native writer/parser checks passed: 33 targets, 17
+supporting spellings, 33 choices, 29 past-action/four adjective contexts, and
+eight approved family creations to execute later. Sentence target positions
+checked; unrelated entries unchanged. Local existing-target-owner-approval.json
+records authority and before/after details. staging-readiness.md records the
+remaining metadata, integration and browser/runtime proof work. Twelve new-entry
+bands still need verification; inspect the draft complexity calculation's
+contiguous-IPA phoneme-count interpretation before treating it as final.
+Production writes, uploads, publication and deployments remain zero in this step.
