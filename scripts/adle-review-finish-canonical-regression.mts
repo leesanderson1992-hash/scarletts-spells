@@ -31,6 +31,14 @@ try {
     has_function_privilege('authenticated','public.adle_review_finish_json_sha256_v1(jsonb)','execute') authenticated,
     has_function_privilege('service_role','public.adle_review_finish_json_sha256_v1(jsonb)','execute') service`);
   assert.deepEqual(access.rows[0], { anon: false, authenticated: false, service: true });
+  const writers = await db.query(`select role,
+    has_function_privilege(role,'public.finalize_adle_review_c2b6(uuid,text,text,timestamptz,date,jsonb,text)','execute') finish,
+    has_function_privilege(role,'public.persist_adle_final_rung_retirement_decision_fr2(uuid,uuid,uuid,uuid,uuid,text,bigint,jsonb,jsonb,text,text,jsonb,timestamptz,text,text)','execute') retirement
+    from unnest(array['anon','authenticated','service_role']) role`);
+  for (const row of writers.rows) {
+    assert.equal(row.finish, row.role === "service_role");
+    assert.equal(row.retirement, row.role === "service_role");
+  }
   const times = await db.query(`select n,jsonb_build_object('occurredAt',
     '2026-12-22T09:00:00Z'::timestamptz+n*interval '1 millisecond')->>'occurredAt' value
     from generate_series(0,999) n`);

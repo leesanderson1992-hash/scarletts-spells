@@ -49,4 +49,12 @@ begin
       'public.adle_review_finish_json_sha256_v1(');
   end loop;
 end $$;
+-- Explicitly reassert the privileged writer boundary after replacing their
+-- definitions; do not rely on installed or platform default ACLs.
+revoke all on function public.finalize_adle_review_c2b6(uuid,text,text,timestamptz,date,jsonb,text),
+  public.persist_adle_final_rung_retirement_decision_fr2(uuid,uuid,uuid,uuid,uuid,text,bigint,jsonb,jsonb,text,text,jsonb,timestamptz,text,text)
+  from public,anon,authenticated;
+grant execute on function public.finalize_adle_review_c2b6(uuid,text,text,timestamptz,date,jsonb,text),
+  public.persist_adle_final_rung_retirement_decision_fr2(uuid,uuid,uuid,uuid,uuid,text,bigint,jsonb,jsonb,text,text,jsonb,timestamptz,text,text)
+  to service_role;
 commit;

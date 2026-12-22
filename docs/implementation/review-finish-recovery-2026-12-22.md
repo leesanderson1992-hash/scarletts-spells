@@ -26,6 +26,12 @@ The Review timestamp boundary now uses PostgreSQL's representation for all
 millisecond values; a read-only interoperability test checks all 1,000 cases.
 Exact historical timestamp comparison retains its separate full precision path.
 
+Final access verification found the hosted Review writers executable by client
+roles. Both migrations explicitly reassert the intended server-only grants;
+the follow-up migration covers staging installations with the initial receipt
+repair already applied. The regression verifies writer and helper privileges
+for anonymous, authenticated and service roles. No learner records change.
+
 Verification uses disposable staging data, seven governed original attempts,
 six current-policy words, one final-rung target-policy word and 1,001 valid but
 nonqualifying supplied-spelling records. The old code reproduces the first
