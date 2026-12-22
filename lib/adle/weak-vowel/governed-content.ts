@@ -14,8 +14,6 @@ export interface PublishedWeakVowelWord {
   canonicalWordId: string;
   microSkillKey: WeakVowelMicroSkill;
   spelling: string;
-  /** Selection uses reviewed published bands, not newer unpublished metadata. */
-  selectionBands?: { ageBand: string; frequencyBand: string };
   sourceFingerprint: string;
   contentSha256AtPublication: string;
   dictionaryFingerprintAtReview: string;

@@ -2,22 +2,21 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { publishedAssociationsToPhaseB, type PublishedAssociation } from "./knowledge";
 
-export async function loadPublishedWritingAssociations(client: SupabaseClient, environment: "local" | "staging" | "production", canonicalWordId?: string | readonly string[], scope?: {microSkillKey:string}) {
+export async function loadPublishedWritingAssociations(client: SupabaseClient, environment: "local" | "staging" | "production", canonicalWordId?: string | readonly string[]) {
   const releases: { id: string; release_key: string; reviewed_by: string }[] = [];
   const pairs: PublishedAssociation[] = [];
   const withdrawn = new Set<string>();
-  if (canonicalWordId || scope) {
+  if (canonicalWordId) {
     // Find this word's pair rows first; historical releases can be large while
     // only a handful ever mention one word. Keep withdrawn releases so the
     // governed interpreter can report their inactive evidence.
-    const wordIds = canonicalWordId === undefined ? null : typeof canonicalWordId === "string" ? [canonicalWordId] : [...new Set(canonicalWordId)];
-    const batches = wordIds === null ? [null] : Array.from({length:Math.ceil(wordIds.length/100)},(_,index)=>wordIds.slice(index*100,index*100+100));
-    for (const ids of batches) {
+    const wordIds = typeof canonicalWordId === "string" ? [canonicalWordId] : [...new Set(canonicalWordId)];
+    for (let start = 0; start < wordIds.length; start += 100) {
+      const ids = wordIds.slice(start, start + 100);
       for (let offset = 0; ; offset += 500) {
-        let query = client.from("adle_reviewed_word_skill_pairs").select("*");
-        if (scope) query = query.eq("micro_skill_key",scope.microSkillKey);
-        if (ids) query = ids.length === 1 ? query.eq("canonical_word_id",ids[0]) : query.in("canonical_word_id",ids);
-        const response = await query.order("id").range(offset, offset + 499);
+        const query = client.from("adle_reviewed_word_skill_pairs").select("*");
+        const response = await (ids.length === 1 ? query.eq("canonical_word_id", ids[0])
+          : query.in("canonical_word_id", ids)).order("id").range(offset, offset + 499);
         if (response.error) throw new Error("WRITING_KNOWLEDGE_PAIR_READ_FAILED");
         pairs.push(...response.data as PublishedAssociation[]);
         if (response.data.length < 500) break;
