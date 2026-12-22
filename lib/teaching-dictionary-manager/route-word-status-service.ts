@@ -1,3 +1,4 @@
+import {discoverLessonWordIds as discoverWordIds} from "./lesson-word-scope";
 import {ED_REGULAR_SKILL} from "@/lib/adle/ing/contracts";
 import {loadRegularEdWords} from "./ed-regular-words";
 import { loadNestedSuffixBases, nestedSuffixKey, type NestedSuffixInput } from "./nested-suffix-base";
@@ -133,29 +134,6 @@ async function loadOverviewCandidateFacts(client: SupabaseClient, ids: readonly 
     senseAnalysesByWord, senseLinksByWord, decisionsByWordSense, familyMeaningChanges, familyMembershipHistory };
 }
 
-/** Discover possible relationships by one micro-skill, without treating a
- * source row as approval. The governed interpreter makes that decision. */
-async function discoverWordIds(client: SupabaseClient, skill: string): Promise<string[]> {
-  const [reviewed, support, mappings, prefixProfiles, suffixProfiles] = await Promise.all([
-    readPages(client, "adle_reviewed_word_skill_pairs", "id,canonical_word_id", (query) => query.in("micro_skill_key", suffixSkillReadKeys(skill))),
-    readPages(client, "canonical_teaching_dictionary_word_support", "id,canonical_word_id", (query) => query.in("micro_skill_key", suffixSkillReadKeys(skill))),
-    readPages(client, "spelling_canonical_mappings", "id,correct_spelling_normalized", (query) => query.in("micro_skill_key", suffixSkillReadKeys(skill)).eq("mapping_status", "active").eq("resolver_visibility_status", "visible")),
-    readPages(client, "canonical_teaching_dictionary_prefix_profiles", "id", (query) => query.in("micro_skill_key", suffixSkillReadKeys(skill))),
-    readPages(client, "canonical_teaching_dictionary_suffix_profiles", "id", (query) => query.in("micro_skill_key", suffixSkillReadKeys(skill))),
-  ]);
-  const [mappedWords, prefixMembers, suffixMembers] = await Promise.all([
-    readByIds(client, "canonical_teaching_dictionary_words", "id", "normalised_word", mappings.map((row) => row.correct_spelling_normalized)),
-    readByIds(client, "canonical_teaching_dictionary_prefix_members", "id,canonical_word_id", "prefix_profile_id", prefixProfiles.map((row) => row.id)),
-    readByIds(client, "canonical_teaching_dictionary_suffix_members", "id,canonical_word_id", "suffix_profile_id", suffixProfiles.map((row) => row.id)),
-  ]);
-  return [...new Set<string>([
-    ...support.map((row) => row.canonical_word_id),
-    ...mappedWords.map((row) => row.id),
-    ...prefixMembers.map((row) => row.canonical_word_id),
-    ...suffixMembers.map((row) => row.canonical_word_id),
-    ...reviewed.map((row) => row.canonical_word_id),
-  ].filter(Boolean))];
-}
 
 export async function loadRouteWordStatuses(input: {
   routeId: string;

@@ -1,3 +1,4 @@
+import {compileReleasedIngLesson} from "./released-teaching";
 import "server-only";
 import { applyIngDictationVariants } from "./reviewed-dictation";
 /* eslint-disable @typescript-eslint/no-explicit-any -- database ledger rows are checked at the boundary */
@@ -8,7 +9,7 @@ import type { PersistedCurriculumReleaseAuthorityV2 } from "../composable-lesson
 import type { SpecialistSnapshotAuthorityV3 } from "../composable-lesson/specialist-snapshot-v3-contracts";
 import type { LearningItemFact } from "../learning-items";
 import { ENDING_MICRO_SKILLS, ING_ROUTE_KEY, ingWordBlockers, type IngDictionaryWordV1, type IngMicroSkill } from "./contracts";
-import { selectIngWords, compileIngLesson, validateIngLesson } from "./lesson";
+import { selectIngWords } from "./lesson";
 import { compileIngSnapshotV3 } from "./snapshot";
 import { ingReadinessFacts } from "./readiness-facts";
 import { semanticJson } from "../inflection/semantic-json";
@@ -62,12 +63,9 @@ export async function prepareIngAssignment(input: { client: SupabaseClient; chil
   const selection = selectIngWords(input.childId, input.microSkillKey, selectIngMeaningVariants(variedWords,`${input.childId}:${input.date}:${input.microSkillKey}`), input.learningItems);
   if (!selection.ok) return blocked(selection.blockers.join(","));
   const teaching = teachingAuthority.semantic_projection;
-  if (teaching.regularTeaching && (!teaching.additionalRulePage || teaching.regularTeaching.version !== 2)) return blocked("ing_teaching_missing");
-  const lesson = compileIngLesson(selection, `adle:${input.childId}:${input.date}:${input.microSkillKey}`, "reviewed_content", teaching.regularTeaching, teaching.teachingPagesVersion, teaching.ieToYTeachingVersion, teaching.doublingTeaching);
   if (!teaching.sharedPage || !teaching.rulePage || !teaching.reflectionPrompt) return blocked("ing_teaching_missing");
-  lesson.teaching.pages = [teaching.sharedPage, teaching.rulePage, ...(teaching.teachingPagesVersion === 3 ? teaching.additionalRulePages ?? [] : teaching.regularTeaching ? [teaching.additionalRulePage] : [])];
-  lesson.reflectionPrompt = teaching.reflectionPrompt;
-  if (!validateIngLesson(lesson)) return blocked("ing_teaching_content_invalid");
+  const lesson=compileReleasedIngLesson(selection,`adle:${input.childId}:${input.date}:${input.microSkillKey}`,teaching);
+  if(!lesson)return blocked("ing_teaching_content_invalid");
   const refs: PersistedCurriculumReleaseAuthorityV2 = { activationRevisionId: revision.id, releaseManifestId: release.id, releaseKey: release.release_key, releaseManifestSha256: release.release_manifest_sha256, dependencyFingerprint: release.dependency_fingerprint };
   const contentAuthorities: SpecialistSnapshotAuthorityV3[] = [
     { authorityType: "release_manifest", authorityId: release.id, version: "2", sourceHash: release.release_manifest_sha256 },

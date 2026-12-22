@@ -1,8 +1,9 @@
+import {discoverLessonWordIds} from "./lesson-word-scope";
 import 'server-only';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {ED_REGULAR_SKILL,ingWordBlockers,type IngDictionaryWordV1} from '@/lib/adle/ing/contracts';
 import {managerAssignedPairs} from './bulk-review';
-import {loadTeachingDictionaryEvidenceAuthorityForSkill} from './evidence-authority';
+import {loadTeachingDictionaryEvidenceAuthorityForWords} from './evidence-authority';
 import {loadReviewedMeaningBundles} from './multi-sense-export';
 import {edCanonicalFacts} from './ed-overview-recipe';
 import {fingerprintSnapshotValue} from '@/lib/adle/composable-lesson/canonical-fingerprint';
@@ -10,7 +11,10 @@ import {resolveAdleRouteActivationEnvironment} from '@/lib/adle/route-activation
 /** Bounded selected-sense compilation. Complete teaching bases may contain approved roots. */
 export async function loadRegularEdWords(db:SupabaseClient,requestedIds?:readonly string[],selectedSenses?:ReadonlyMap<string,string>):Promise<{words:IngDictionaryWordV1[];blocked:{wordId:string;word:string;reason:string}[]}>{
  const environment=resolveAdleRouteActivationEnvironment();if(!environment)throw Error('Choose a lesson environment.');
- const pairs=managerAssignedPairs(await loadTeachingDictionaryEvidenceAuthorityForSkill(db,environment,ED_REGULAR_SKILL));
+ const scopeIds=requestedIds??await discoverLessonWordIds(db,ED_REGULAR_SKILL);
+ if(!scopeIds.length)return{words:[],blocked:[]};
+ const authority=await loadTeachingDictionaryEvidenceAuthorityForWords(db,environment,scopeIds,ED_REGULAR_SKILL);
+ const pairs=managerAssignedPairs(authority.relationships.filter(row=>row.microSkillKey===ED_REGULAR_SKILL));
  const ids=[...new Set(pairs.map(p=>p.wordId).filter(id=>!requestedIds||requestedIds.includes(id)))];
  const words:IngDictionaryWordV1[]=[],blocked:{wordId:string;word:string;reason:string}[]=[];
  if(!ids.length)return{words,blocked};

@@ -1,6 +1,5 @@
 import {childAllowlistActivationReport} from "@/lib/adle/route-activation-scope";
 import {ED_REGULAR_SKILL} from "@/lib/adle/ing/contracts";
-import {loadRegularEdWords} from "./ed-regular-words";
 import {regularEdTeachingPages} from "@/lib/adle/ing/regular-ed-teaching";
 import "server-only";
 import { sharedIngIntroduction } from "@/lib/adle/ing/shared-teaching";
@@ -122,7 +121,7 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
   const releasedById = releasedIngWordsById(released, skill);
   const otherPoolIds = new Set(released.filter(word => word.microSkillKey !== skill)
     .map(word => word.canonicalWordId));
-  const generated = skill===ED_REGULAR_SKILL ? (await loadRegularEdWords(db)).words : skill === "D4_INF_ING_ENDINGS_IE_TO_Y" ? await loadApprovedIngWordsForIds(db,skill,statuses.words.map(row=>row.wordId)) : statuses.words.flatMap(row =>
+  const generated = skill === "D4_INF_ING_ENDINGS_IE_TO_Y" ? await loadApprovedIngWordsForIds(db,skill,statuses.words.map(row=>row.wordId)) : statuses.words.flatMap(row =>
     row.approvedIngWord && (releasedById.has(row.wordId) || !otherPoolIds.has(row.wordId))
       ? [row.approvedIngWord] : []);
   const canonical = skill===ED_REGULAR_SKILL ? {words:generated,blocked:[]} : usesCanonicalIngFacts(skill) ? await attachIngCanonicalFacts(db,generated) : {words:generated,blocked:[]};

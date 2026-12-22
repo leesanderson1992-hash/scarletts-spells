@@ -1,10 +1,9 @@
+import {compileReleasedIngLesson} from "@/lib/adle/ing/released-teaching";
 /* eslint-disable @typescript-eslint/no-explicit-any -- native release projections are validated by their route compilers */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LearningItemFact } from "@/lib/adle/learning-items";
 import {
   selectIngWords,
-  compileIngLesson,
-  validateIngLesson,
 } from "@/lib/adle/ing/lesson";
 import {
   ingWordBlockers,
@@ -210,6 +209,11 @@ async function preflightGovernedReleaseCore(input: {
         authorities.find((a) => a.authority_type === "ing_word_members")!
           .semantic_fingerprint!,
       );
+      // Invalid shared teaching cannot be repaired by searching millions of
+      // word combinations. Validate it once with the native runtime reader.
+      const probe=selectIngWords(PREFLIGHT_CHILD,skill as IngMicroSkill,varied,preflightItems(skill,[words[0].canonicalWordId]));
+      if(!probe.ok||!teaching||!compileReleasedIngLesson(probe,`preflight:${skill}:teaching`,teaching))
+        return bad("The released ending teaching pages need review");
       const coverage = compilerCoverage(
         words.map((w) => w.canonicalWordId),
         6,
@@ -221,16 +225,8 @@ async function preflightGovernedReleaseCore(input: {
             preflightItems(skill, set),
           );
           if (!selected.ok) return null;
-          const lesson = compileIngLesson(selected, `preflight:${skill}`);
-          if (
-            !teaching?.sharedPage ||
-            !teaching.rulePage ||
-            !teaching.reflectionPrompt
-          )
-            return null;
-          lesson.teaching.pages = [teaching.sharedPage, teaching.rulePage];
-          lesson.reflectionPrompt = teaching.reflectionPrompt;
-          return validateIngLesson(lesson) &&
+          const lesson=compileReleasedIngLesson(selected,`preflight:${skill}`,teaching);
+          return lesson &&
             set.every((id) =>
               lesson.words.some((word) => word.canonicalWordId === id),
             )

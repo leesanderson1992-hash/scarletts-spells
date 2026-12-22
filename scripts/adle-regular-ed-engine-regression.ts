@@ -1,3 +1,6 @@
+import {compileReleasedIngLesson} from '../lib/adle/ing/released-teaching';
+import {preflightGovernedRelease} from '../lib/teaching-dictionary-manager/governed-preflight';
+import type {SupabaseClient} from '@supabase/supabase-js';
 import assert from 'node:assert/strict';
 import {edPreviewPool} from '../lib/adle/ed-sounds/preview-fixture';
 import {ED_REGULAR_SKILL,ingWordBlockers,type IngDictionaryWordV1} from '../lib/adle/ing/contracts';
@@ -27,3 +30,13 @@ let board=initialIngScrabbleBoard(lesson.words[0]);for(const t of board.tiles.fi
 const b:MultiSenseCsvBundle={wordId:'11111111-1111-4111-8111-111111111111',displayWord:'reported',sourceSenseReviewedAt:'2026-12-22T00:00:00Z',senseSet:{senses:[{id:'verb',definition:'Told someone about something.',partOfSpeech:'verb',pronunciationId:'pron',dictationSentence:'We reported the problem.',dictationTargetTokenIndex:1}],pronunciations:[{id:'pron',ipa:'rɪˈpɔːtɪd',spokenSyllableCount:3,stressPattern:'unstressed-primary-unstressed'}]},analyses:[{senseId:'verb',parts:[{id:'p',kind:'prefix',sourceText:'re',surfaceText:'re',gloss:'back or again',displayRange:{start:0,end:2}},{id:'r',kind:'root',sourceText:'port',surfaceText:'port',gloss:'to carry',displayRange:{start:2,end:6}},{id:'e',kind:'suffix',sourceText:'ed',surfaceText:'ed',gloss:'this happened in the past',displayRange:{start:6,end:8}}],joins:[{afterPartId:'p',beforePartId:'r',joinType:'none'},{afterPartId:'r',beforePartId:'e',joinType:'none'}],transformations:[],wordSum:'re + port + ed → reported',familyKey:'approved-root-family',componentPartId:'r',relationshipKind:'derived',requestedSkillKeys:[]}]};
 assert.equal(edCompleteBaseSpelling(b,'verb'),'report');assert.deepEqual(edEligibleSenseIds(b,ED_REGULAR_SKILL,'re·port·ed'),['verb']);assert.equal(JSON.stringify(pool),before);
 console.log('Regular -ed: six words, shared teaching, unchanged-base build/cleaver, isolated release, root predecessor and legacy -ing regression passed.');
+
+void (async()=>{
+ const authorities=pkg.authorities.map((a,index)=>({id:String(index),authority_type:a.authorityType,semantic_projection:a.semanticProjection,semantic_fingerprint:a.semanticFingerprint}));
+ const input={db:{} as SupabaseClient,routeId:'ing_endings_word_lab',skill:ED_REGULAR_SKILL,release:{},revision:{},authorities,environment:'staging' as const};
+ const ready=await preflightGovernedRelease(input);assert(ready.ready,JSON.stringify(ready.blockers));assert.equal(Object.keys(ready.witnesses).length,6);
+ const missingPage={...releasedTeaching,additionalRulePages:[]};assert.equal(compileReleasedIngLesson(selection,'synthetic-missing-page',missingPage),null);
+ const bad=await preflightGovernedRelease({...input,authorities:authorities.map(a=>a.authority_type==='teaching_content'?{...a,semantic_projection:missingPage}:a)});
+ assert.deepEqual(bad.blockers,['The released ending teaching pages need review'],'invalid shared pages must fail before combinatorial coverage');
+ console.log('Released teaching: runtime/preflight use all three pages; invalid shared content fails before word-combination search.');
+})();
