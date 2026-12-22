@@ -12,3 +12,8 @@ assert.equal(legacyActivityState([]),'empty');assert.equal(legacyActivityState([
 assert.equal(legacyActivityState(Array.from({length:17},()=>({sectionKey:'lesson_dictation',status:'completed'}))),'completed');
 assert.equal(legacyActivityState([{sectionKey:'lesson_dictation',status:'pending'}]),'ready');assert.equal(legacyActivityState([{sectionKey:'lesson_dictation',status:'ready'}]),'ready');
 console.log('Parent session clarity: completed legacy work, incomplete work, current/history partition and labels passed.');
+
+const archived = { ...older, state: 'archived' as const };
+assert.equal(partitionParentSessions([archived, july]).current, null);
+assert.equal(sessionProgressLabel(archived), 'Archived — outstanding words returned to scheduling');
+assert.equal(partitionParentSessions([archived, base]).current?.assignmentId, base.assignmentId);

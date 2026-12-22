@@ -100,7 +100,7 @@ export async function ensureReviewAssignmentR6(input: {
   parentRequest?: { requestId: string; assignmentId: string };
 }): Promise<EnsureReviewAssignmentR6Result> {
   const open = input.parentRequest ? { data: [], error: null } : await input.client.from("adle_review_sessions")
-    .select("id,daily_assignment_id")
+    .select("id,daily_assignment_id,daily_assignments!inner(archived_at)").is("daily_assignments.archived_at", null)
     .eq("child_id", input.childId)
     .is("completed_at", null)
     .order("created_at", { ascending: true })
@@ -144,7 +144,7 @@ export async function ensureReviewAssignmentR6(input: {
   let reservedIds = new Set<string>();
   const reservedPromptKeys = new Set<string>();
   if (input.parentRequest) {
-    const openSessions = await input.client.from("adle_review_sessions").select("id,daily_assignment_id")
+    const openSessions = await input.client.from("adle_review_sessions").select("id,daily_assignment_id,daily_assignments!inner(archived_at)").is("daily_assignments.archived_at", null)
       .eq("child_id", input.childId).is("completed_at", null);
     if (openSessions.error) fail(openSessions.error,"ensureReviewAssignmentR6:reservedSessions");
     const ids = (openSessions.data ?? []).map(row => row.id);

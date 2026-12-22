@@ -114,6 +114,18 @@ export default async function AdleSessionPage({ searchParams }: AdleSessionPageP
     notFound();
   }
 
+  if (resolvedSearchParams?.assignment) {
+    const archived = await supabase.from("daily_assignments").select("id,archived_at")
+      .eq("id", resolvedSearchParams.assignment).eq("child_id", selectedChild.id).eq("parent_user_id", user.id).maybeSingle();
+    if (archived.error) throw new Error("ADLE_ARCHIVE_STATE_UNAVAILABLE");
+    if (archived.data?.archived_at) return <AppShell currentPath="/learn/week/adle" mode={mode}
+      activeChildId={selectedChild.id} availableChildren={children} userEmail={user.email} layout="focus">
+      <section className="brand-card p-5"><h1 className="text-2xl font-semibold">This saved session is archived</h1>
+        <p className="mt-3">Your saved work is preserved. Unanswered words have returned to normal scheduling.</p>
+        <p className="mt-2">Archiving does not mark the lesson complete or award progress.</p>
+        <Link className="brand-primary-btn mt-4" href={buildScopedPath("/dashboard", selectedChild.id, "parent")}>Back to current session</Link>
+      </section></AppShell>;
+  }
   const actualToday = getLondonPracticeDate();
   const planDate = resolveAdlePlanDateOverride({
     requestedDate: resolvedSearchParams?.adleDate,

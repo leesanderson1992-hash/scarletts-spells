@@ -115,7 +115,7 @@ export async function findAdleHeader(
 ): Promise<{ id: string } | null> {
   const { data, error } = await userClient
     .from("daily_assignments")
-    .select("id, title, assignment_generation_source")
+    .select("id, title, assignment_generation_source").is("archived_at", null)
     .eq("parent_user_id", parentUserId)
     .eq("child_id", childId)
     .eq("assignment_date", planDate)
@@ -154,7 +154,7 @@ export async function getExistingAdleSessionPlanId(params: {
 }): Promise<string | null> {
   let query = params.userClient
     .from("daily_assignments")
-    .select("id, title, assignment_generation_source")
+    .select("id, title, assignment_generation_source").is("archived_at", null)
     .eq("parent_user_id", params.parentUserId)
     .eq("child_id", params.childId)
     .eq("assignment_date", params.planDate);

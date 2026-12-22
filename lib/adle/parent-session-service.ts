@@ -12,7 +12,7 @@ export type ParentAdleSession = {
   assignmentId: string;
   assignmentDate: string;
   sessionNumber: number;
-  state: "ready" | "completed" | "blocked" | "preparing";
+  state: "ready" | "completed" | "blocked" | "preparing" | "archived";
   stage: string;
   reviewComplete: boolean;
   reviewStage?: string | null;
@@ -35,12 +35,13 @@ export async function loadParentAdleSessions(input: {
     assignment_date: string;
     session_number: number;
     status: string;
+    archived_at: string | null;
     parent_session_request_id: string | null;
   }>(() =>
     input.userClient
       .from("daily_assignments")
       .select(
-        "id,child_id,assignment_date,session_number,status,parent_session_request_id",
+        "id,child_id,assignment_date,session_number,status,archived_at,parent_session_request_id",
       )
       .eq("parent_user_id", input.parentUserId)
       .in("child_id", input.childIds)
@@ -95,7 +96,7 @@ export async function loadParentAdleSessions(input: {
     const stage = legacyCompleted ? "session_complete" :
       o?.major_stage ??
       (h.status === "completed" ? "session_complete" : "specialist_lesson");
-    const state =
+    const state = h.archived_at ? "archived" :
       h.status === "completed" || stage === "session_complete"
         ? "completed"
         : stage === "blocked"

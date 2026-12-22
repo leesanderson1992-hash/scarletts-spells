@@ -4,6 +4,7 @@ import { partitionParentSessions, sessionProgressLabel } from "@/lib/adle/parent
 import { useActionState } from "react";
 import {
   generateTodayAdleAction,
+  archiveAdleSessionAction,
   type TodayAdleActionState,
 } from "./todays-adle-actions";
 import type { ParentAdleSession } from "@/lib/adle/parent-session-service";
@@ -21,6 +22,17 @@ const dateLabel = (value: string) =>
     month: "short",
     timeZone: "Europe/London",
   }).format(new Date(`${value}T12:00:00Z`));
+function ArchiveSessionControl({ session, childId }: { session: ParentAdleSession; childId: string }) {
+  const [state, action, pending] = useActionState(archiveAdleSessionAction, { state: "idle" });
+  return <form action={action} className="mt-2 text-sm">
+    <input type="hidden" name="assignmentId" value={session.assignmentId} />
+    <input type="hidden" name="childId" value={childId} />
+    <p className="text-[var(--mid)]">Archive keeps saved work and returns unanswered words to scheduling. It awards no completion credit.</p>
+    <button type="submit" className="brand-secondary-btn mt-2" disabled={pending || state.state === "archived"}>
+      {pending ? "Archiving…" : "Archive and release unanswered words"}</button>
+    {state.message ? <p role={state.state === "failed" ? "alert" : "status"}>{state.message}</p> : null}
+  </form>;
+}
 function TodayAdleRow({ row }: { row: TodayAdleChildRow }) {
   const [state, action, pending] = useActionState(
     generateTodayAdleAction,
@@ -34,12 +46,14 @@ function TodayAdleRow({ row }: { row: TodayAdleChildRow }) {
         ? (state.requestId ?? row.generationRequestId)
         : row.generationRequestId;
   const { current, history } = partitionParentSessions(sessions);
-  const sessionRow = (session: ParentAdleSession) => <li key={session.assignmentId}
+  const sessionRow = (session: ParentAdleSession, historical = false) => <li key={session.assignmentId}
     className="flex flex-wrap items-center justify-between gap-3 py-3">
     <div><p className="text-sm font-semibold">{dateLabel(session.assignmentDate)} · Session {session.sessionNumber}</p>
-      <p className="text-sm text-[var(--mid)]">{sessionProgressLabel(session)}</p></div>
+      <p className="text-sm text-[var(--mid)]">{sessionProgressLabel(session)}</p>
+      {historical && session.state === "ready" && (!session.reviewStage || session.reviewStage === "challenge_selection" || session.reviewComplete)
+        ? <ArchiveSessionControl session={session} childId={row.childId} /> : null}</div>
     <Link prefetch={false} href={session.href} className="brand-secondary-btn">
-      {session.state === "completed" ? "View completed session" : "Resume session"}</Link>
+      {session.state === "archived" ? "View archived session" : session.state === "completed" ? "View completed session" : "Resume session"}</Link>
   </li>;
   return (
     <li className="border-t border-[var(--border)] px-4 py-4 first:border-t-0">
@@ -54,7 +68,7 @@ function TodayAdleRow({ row }: { row: TodayAdleChildRow }) {
         <summary className="cursor-pointer text-sm font-semibold">Saved session history ({history.length})</summary>
         <p className="mt-2 text-sm text-[var(--mid)]">Older unfinished work is still saved. You can resume it here.</p>
         <ul aria-label={`Saved ADLE session history for ${row.childName}`} className="mt-2 divide-y divide-[var(--border)]">
-          {history.map(sessionRow)}</ul>
+          {history.map(session => sessionRow(session, true))}</ul>
       </details> : null}
       {pending ? (
         <p role="status" className="mt-3 text-sm">

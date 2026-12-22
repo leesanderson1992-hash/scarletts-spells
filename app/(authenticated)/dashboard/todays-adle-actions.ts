@@ -83,3 +83,24 @@ export async function generateTodayAdleAction(
     };
   }
 }
+
+
+export type ArchiveAdleActionState = { state: "idle" | "archived" | "failed"; message?: string };
+export async function archiveAdleSessionAction(_previous: ArchiveAdleActionState, form: FormData): Promise<ArchiveAdleActionState> {
+  const assignmentId = String(form.get("assignmentId") ?? "");
+  const childId = String(form.get("childId") ?? "");
+  if (![assignmentId, childId].every(id => /^[0-9a-f-]{36}$/i.test(id))) return { state: "failed", message: "Session unavailable." };
+  const userClient = await createClient();
+  const { data: { user } } = await userClient.auth.getUser();
+  if (!user) return { state: "failed", message: "Please sign in again." };
+  const owned = await userClient.from("children").select("id").eq("id", childId).eq("parent_user_id", user.id).eq("is_archived", false).maybeSingle();
+  if (owned.error || !owned.data) return { state: "failed", message: "Session unavailable." };
+  try {
+    const { archiveUnstartedAdleSession } = await import("@/lib/adle/session-archive");
+    await archiveUnstartedAdleSession({ client: createServiceRoleClient(), assignmentId, parentUserId: user.id, childId });
+    revalidatePath("/dashboard"); revalidatePath("/learn/week/adle");
+    return { state: "archived", message: "Session archived. Saved work is kept and outstanding words are available to scheduling." };
+  } catch {
+    return { state: "failed", message: "This session cannot be archived safely. It may contain work in progress; please resume it." };
+  }
+}

@@ -189,7 +189,7 @@ async function ensureSpecialistStageR6Internal(input: {
   });
   if (existing.data.parent_session_request_id) {
     const { data: reservedAssignments, error: reservationError } = await readAllRows<{id:string}>(() => input.userClient.from("daily_assignments")
-      .select("id,assignment_date,status").eq("child_id",input.childId).eq("parent_user_id",input.parentUserId)
+      .select("id,assignment_date,status").is("archived_at", null).eq("child_id",input.childId).eq("parent_user_id",input.parentUserId)
       .neq("id",input.assignmentId).in("assignment_generation_source",["adle_composer_v1","adle_base_word_family_pilot_v1"])
       .or(`status.neq.completed,assignment_date.eq.${input.assignmentDate}`).order("id"));
     if(reservationError)throw new Error("ADLE_LESSON_RESERVATIONS_UNAVAILABLE");

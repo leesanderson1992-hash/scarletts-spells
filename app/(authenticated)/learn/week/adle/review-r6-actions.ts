@@ -71,11 +71,12 @@ async function authorizedReview(input: ReviewActionEnvelope): Promise<{
   const { data: { user } } = await userClient.auth.getUser();
   if (!user?.email) throw new Error("review_r6_not_authenticated");
   const header = await userClient.from("daily_assignments")
-    .select("id,child_id,assignment_date,compiled_review_snapshot")
+    .select("id,child_id,assignment_date,compiled_review_snapshot,archived_at")
     .eq("id", input.assignmentId)
     .eq("parent_user_id", user.id)
     .maybeSingle();
   if (header.error || !header.data) throw new Error("review_r6_assignment_not_owned");
+  if (header.data.archived_at) throw new Error("ADLE_SESSION_ARCHIVED");
   const validated = validateCompiledReviewSnapshotV3(header.data.compiled_review_snapshot);
   if (!validated.ok || validated.snapshot.provenance.sourceFingerprint !== input.snapshotFingerprint) {
     throw new Error("review_r6_snapshot_invalid");
@@ -255,11 +256,12 @@ export async function persistAdleSpecialistCheckpointR6Action(request: {
   const { data: { user } } = await userClient.auth.getUser();
   if (!user) throw new Error("adle_specialist_checkpoint_not_authenticated");
   const header = await userClient.from("daily_assignments")
-    .select("child_id,parent_user_id,compiled_lesson_snapshot")
+    .select("child_id,parent_user_id,compiled_lesson_snapshot,archived_at")
     .eq("id", request.assignmentId).eq("parent_user_id", user.id).maybeSingle();
   if (header.error || !header.data || header.data.compiled_lesson_snapshot === null) {
     throw new Error("adle_specialist_checkpoint_assignment_not_owned");
   }
+  if (header.data.archived_at) throw new Error("ADLE_SESSION_ARCHIVED");
   const serviceClient = createServiceRoleClient();
   if (request.adapterKey === "homophone_contextual_v1"
     || (header.data.compiled_lesson_snapshot as { route?: { routeId?: string } })?.route?.routeId === "homophone_contextual_choice") {

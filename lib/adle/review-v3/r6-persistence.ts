@@ -29,7 +29,8 @@ export async function loadAdleTodaySessionR6(input: {
   assignmentId?: string;
 }): Promise<AdleTodaySessionReadModel | null> {
   let query = input.client.from("adle_today_session_orchestrations")
-    .select("daily_assignment_id,assignment_date,major_stage,review_generation_status,state_version,blocker_code")
+    .select("daily_assignment_id,assignment_date,major_stage,review_generation_status,state_version,blocker_code,daily_assignments!inner(archived_at)")
+    .is("daily_assignments.archived_at", null)
     .eq("child_id", input.childId).eq("parent_user_id", input.parentUserId);
   query = input.assignmentId ? query.eq("daily_assignment_id", input.assignmentId)
     : query.neq("major_stage", "session_complete");
@@ -42,7 +43,8 @@ export async function loadAdleTodaySessionR6(input: {
   let rows = orchestrationResult.data ?? [];
   if (!input.assignmentId && rows.length === 0) {
     const completed = await input.client.from("adle_today_session_orchestrations")
-      .select("daily_assignment_id,assignment_date,major_stage,review_generation_status,state_version,blocker_code")
+      .select("daily_assignment_id,assignment_date,major_stage,review_generation_status,state_version,blocker_code,daily_assignments!inner(archived_at)")
+      .is("daily_assignments.archived_at", null)
       .eq("child_id", input.childId).eq("parent_user_id", input.parentUserId)
       .eq("assignment_date", input.assignmentDate).eq("major_stage", "session_complete")
       .order("created_at", { ascending: false }).limit(1);
