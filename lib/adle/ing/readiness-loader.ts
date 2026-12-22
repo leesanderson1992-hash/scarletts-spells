@@ -1,3 +1,4 @@
+import { ingTargetLimit } from "./activity-words";
 import {compileReleasedIngLesson} from "./released-teaching";
 import "server-only";
 import { applyIngDictationVariants } from "./reviewed-dictation";
@@ -61,7 +62,7 @@ export async function prepareIngAssignment(input: { client: SupabaseClient; chil
   if (selectableWords.length < 6) return blocked("six_published_teaching_dictionary_words_required");
   const variedWords = applyIngDictationVariants(selectableWords, wordAuthority.semantic_projection.dictationSets, `${input.childId}:${input.date}:${input.microSkillKey}`, wordAuthority.semantic_fingerprint);
   const teaching = teachingAuthority.semantic_projection;
-  const selection = selectIngWords(input.childId, input.microSkillKey, selectIngMeaningVariants(variedWords,`${input.childId}:${input.date}:${input.microSkillKey}`), input.learningItems, false, teaching.sixWordPracticeVersion === 1 ? 4 : 6);
+  const selection = selectIngWords(input.childId, input.microSkillKey, selectIngMeaningVariants(variedWords,`${input.childId}:${input.date}:${input.microSkillKey}`), input.learningItems, false, ingTargetLimit(teaching));
   if (!selection.ok) return blocked(selection.blockers.join(","));
   if (!teaching.sharedPage || !teaching.rulePage || !teaching.reflectionPrompt) return blocked("ing_teaching_missing");
   const lesson=compileReleasedIngLesson(selection,`adle:${input.childId}:${input.date}:${input.microSkillKey}`,teaching);

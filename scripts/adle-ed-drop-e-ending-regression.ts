@@ -40,3 +40,23 @@ for (const count of [1,2,4,6]) {
 assert.equal(ingMeaningWords(lesson).length,3);assert.equal(ingCleaverWords(lesson).length,1);assert(validateIngLesson(lesson,true));
 const historical=selectIngWords('child',ED_DROP_E_SKILL,words,queue,true);assert(historical.ok);assert.equal(historical.queuedTargets.length,6);
 console.log('Six-word Meaning Match/Cleaver, four-target cap, deferred demand, Finish completeness, target-only credit and historical compatibility passed.');
+
+// Exercise the real governed admin preflight, including its compiler coverage search.
+import { preflightGovernedRelease } from '../lib/teaching-dictionary-manager/governed-preflight';
+import type { SupabaseClient } from '@supabase/supabase-js';
+async function preflightTargetLimitRegression() {
+  const canonical=words.map((w,i):IngDictionaryWordV1=>{
+    const basePart={id:'base',kind:'base' as const,sourceText:w.base,surfaceText:w.base,gloss:'Synthetic base action.',displayRange:{start:0,end:w.base.length}};
+    const baseFacts:NonNullable<IngDictionaryWordV1['facts']>={senseId:'base',meaning:basePart.gloss,pronunciation:{id:'base-uk',ipa:'/ˈa/',spokenSyllableCount:1,stressPattern:'primary'},spokenDivisions:w.base,parts:[basePart],joins:[],transformations:[],wordSum:w.base,dictationSentence:'',dictationTargetTokenIndex:0};
+    const facts:NonNullable<IngDictionaryWordV1['facts']>={...baseFacts,senseId:'past',meaning:w.meaning,pronunciation:{...baseFacts.pronunciation,id:'past-uk'},spokenDivisions:w.word,parts:[{...basePart,surfaceText:w.base.slice(0,-1),displayRange:{start:0,end:w.base.length-1}},{id:'ed',kind:'suffix',sourceText:'ed',surfaceText:'ed',gloss:'This action happened in the past.',displayRange:{start:w.base.length-1,end:w.word.length}}],joins:[{afterPartId:'base',beforePartId:'ed',joinType:'none'}],transformations:[{type:'drop_final_e',sourcePartId:'base',sourceText:w.base,surfaceText:w.base.slice(0,-1),explanation:'Drop final e.'}],wordSum:`${w.base} + ed → ${w.word}`,dictationSentence:w.dictationSentence,dictationTargetTokenIndex:1};
+    return {...w,senseId:'past',pronunciationId:'past-uk',pronunciationIpa:facts.pronunciation.ipa,facts,baseFacts,completeBaseChoice:{canonicalWordId:`00000000-0000-4000-8000-${String(i+100).padStart(12,'0')}`,senseId:'base'},grammaticalFunction:'past_tense'};
+  });
+  for(const w of canonical)assert.deepEqual(ingWordBlockers(w),[]);
+  const pkg=buildIngReleasePackage(canonical,'synthetic-preflight-only',['synthetic; never publish']);
+  const input={db:{} as SupabaseClient,routeId:'ing_endings_word_lab',skill:ED_DROP_E_SKILL,release:{id:'synthetic'},revision:{id:'synthetic'},environment:'local' as const,authorities:pkg.authorities.map((v,i)=>({id:String(i),authority_type:v.authorityType,semantic_projection:v.semanticProjection,semantic_fingerprint:v.semanticFingerprint}))};
+  const result=await preflightGovernedRelease(input);assert(result.ready,JSON.stringify(result.blockers));assert.equal(Object.keys(result.witnesses).length,6);assert(Object.values(result.witnesses).every(ids=>ids.length===4),'Preflight witnesses must use the same four-target cap as runtime');
+  const oldInput=structuredClone({...input,db:undefined});delete (oldInput.authorities.find(a=>a.authority_type==='teaching_content')!.semantic_projection as Record<string,unknown>).sixWordPracticeVersion;
+  const legacy=await preflightGovernedRelease({...oldInput,db:input.db});assert(legacy.ready);assert(Object.values(legacy.witnesses).every(ids=>ids.length===6));
+  console.log('Governed preflight: four-target witnesses compile six-word practice; legacy six-target witnesses preserved.');
+}
+preflightTargetLimitRegression().catch(error=>{console.error(error);process.exitCode=1;});

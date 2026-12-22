@@ -1,3 +1,4 @@
+import { ingTargetLimit } from "@/lib/adle/ing/activity-words";
 import {compileReleasedIngLesson} from "@/lib/adle/ing/released-teaching";
 /* eslint-disable @typescript-eslint/no-explicit-any -- native release projections are validated by their route compilers */
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -211,18 +212,21 @@ async function preflightGovernedReleaseCore(input: {
       );
       // Invalid shared teaching cannot be repaired by searching millions of
       // word combinations. Validate it once with the native runtime reader.
-      const probe=selectIngWords(PREFLIGHT_CHILD,skill as IngMicroSkill,varied,preflightItems(skill,[words[0].canonicalWordId]));
+      const targetLimit=ingTargetLimit(teaching ?? {});
+      const probe=selectIngWords(PREFLIGHT_CHILD,skill as IngMicroSkill,varied,preflightItems(skill,[words[0].canonicalWordId]),false,targetLimit);
       if(!probe.ok||!teaching||!compileReleasedIngLesson(probe,`preflight:${skill}:teaching`,teaching))
         return bad("The released ending teaching pages need review");
       const coverage = compilerCoverage(
         words.map((w) => w.canonicalWordId),
-        6,
+        targetLimit,
         (set) => {
           const selected = selectIngWords(
             PREFLIGHT_CHILD,
             skill as IngMicroSkill,
             varied,
             preflightItems(skill, set),
+            false,
+            targetLimit,
           );
           if (!selected.ok) return null;
           const lesson=compileReleasedIngLesson(selected,`preflight:${skill}`,teaching);
