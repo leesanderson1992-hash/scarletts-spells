@@ -19,9 +19,21 @@ import { selectWeakVowelLessonWords } from "./selection";
 export async function loadWeakVowelSelectionPool(input: {
   client: SupabaseClient; environmentKey: "local" | "staging" | "production";
 }, skill: WeakVowelMicroSkill) {
-  const publishedAssociations = await loadPublishedWritingAssociations(input.client, input.environmentKey);
+  const publishedAssociations = await loadPublishedWritingAssociations(input.client, input.environmentKey,undefined,{microSkillKey:skill});
+  // Keep historical published core words in the scope as well: narrowing the
+  // lookup must not remove a valid older publication whose assignment came
+  // from another approved relationship source.
+  const scopedWordIds=new Set(publishedAssociations.map(row=>row.canonicalWordId).filter((id):id is string=>typeof id==="string"&&id.length>0));
+  for(let offset=0;;offset+=500){
+    const {data,error}=await input.client.from("adle_weak_vowel_content_publications")
+      .select("content_version_id,canonical_word_id").eq("micro_skill_key",skill)
+      .order("content_version_id").range(offset,offset+499);
+    if(error)throw new Error("Could not load this Schwa lesson's published word identities.");
+    for(const row of data??[])scopedWordIds.add(row.canonical_word_id);
+    if(!data||data.length<500)break;
+  }
   const authority = await loadCanonicalWordSkillRelationshipAuthority({ client: input.client,
-    environmentKey: input.environmentKey, explicitReviewedAssociations: publishedAssociations, microSkillKey: skill });
+    environmentKey: input.environmentKey, canonicalWordIds:[...scopedWordIds], explicitReviewedAssociations: publishedAssociations, microSkillKey: skill });
   // The reviewed publication pool supplies both targets and practice in every
   // environment. A legacy generic support row cannot admit or hide a word.
   const dictionaryOnly = true;
@@ -105,7 +117,12 @@ export async function loadWeakVowelLessonReadiness(input: {
     .in("id", [...pool]).eq("row_status", "active") : null;
   if (scopedWords?.error) throw new Error("Could not load the published weak-vowel dictionary words.");
   const words = new Map(input.facts.dictionary.words.map(word => [word.canonicalWordId, word]));
-  for (const row of scopedWords?.data ?? []) words.set(row.id, dictionaryWordFromRow(row));
+  const bandsByWord = new Map(publishedPool.map(word => [word.canonicalWordId, word.selectionBands]));
+  for (const row of scopedWords?.data ?? []) {
+    const word = dictionaryWordFromRow(row);
+    const publishedBands = bandsByWord.get(row.id);
+    words.set(row.id, publishedBands ? { ...word, ...publishedBands } : word);
+  }
   const selection = selectWeakVowelLessonWords(skill, input.childId, {
     learningItems: input.facts.learningItems,
     // The governed route release is this specialist lesson's teaching

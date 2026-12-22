@@ -40,7 +40,7 @@ export async function loadPublishedWeakVowelWords(input: {
   if (!newest.size) return [];
   const versionIds = [...newest.values()].map((row) => String(row.content_version_id));
   const versions = await db.from("teaching_dictionary_route_content_versions")
-    .select("id,canonical_word_id,route_id,route_version,micro_skill_key,content")
+    .select("id,canonical_word_id,route_id,route_version,micro_skill_key,content,teaching_dictionary_manager_drafts(age_band:payload->>ageBand,frequency_band:payload->>frequencyBand)")
     .in("id", versionIds).eq("route_id", "weak_vowel_word_lab").eq("route_version", "v1");
   if (versions.error) throw new Error("WEAK_VOWEL_PUBLISHED_VERSION_READ_FAILED");
   const versionById = new Map(((versions.data ?? []) as Row[]).map((row) => [String(row.id), row]));
@@ -83,7 +83,9 @@ export async function loadPublishedWeakVowelWords(input: {
       !bindings.data.some(binding => binding.canonical_word_id === id && binding.sense_id === facts.canonicalSenseId))) continue;
     const authority = syllables.get(`${id}:${input.microSkillKey}`) ?? syllables.get(`${id}:`)!;
     const projection = projectSchwaSyllables(String(word.display_word), authority.divisions, facts!);
+    const bands = version.teaching_dictionary_manager_drafts as { age_band?: string; frequency_band?: string } | null;
     result.push({
+      ...(bands?.age_band && bands.frequency_band ? { selectionBands: { ageBand: bands.age_band, frequencyBand: bands.frequency_band } } : {}),
       syllableBlockers: [...projection.errors, ...(authority.pending ? ["Dictionary syllable divisions await bulk review and publication."] : [])],
       contentVersionId: String(publication.content_version_id), canonicalWordId: id,
       microSkillKey: input.microSkillKey, spelling: String(word.display_word),

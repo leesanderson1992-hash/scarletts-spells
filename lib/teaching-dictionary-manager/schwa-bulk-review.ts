@@ -261,6 +261,11 @@ export async function publishCheckedSchwaWorkbookWord(db: Db, actor: string, ski
   if (row.published) {
     const version = await db.from("teaching_dictionary_route_content_versions").select("id").eq("draft_id", row.id).eq("micro_skill_key", skill).single();
     if (version.error) throw new Error("Could not verify the published Schwa word.");
+    const facts = row.payload.routeContents[0].content.weakVowel as WeakVowelRouteFactsV1;
+    const verified = await db.rpc("publish_teaching_dictionary_schwa_workbook_v1", { p_content_version: version.data.id,
+      p_actor: actor, p_environment: ingReviewEnvironment()!, p_expected_source_fingerprint: facts.sourceFingerprint,
+      p_expected_word_audio_sha256: facts.wordRecording.sha256, p_expected_sentence_audio_sha256: facts.sentenceRecording.sha256 });
+    if (verified.error || verified.data !== version.data.id) throw new Error(verified.error?.message ?? "Could not verify the published Schwa facts.");
     return { wordId: row.wordId, contentVersionId: version.data.id };
   }
   const approval = await saveBulkSkillApprovalsAsActor({ microSkillKey: skill, applyWordIds: [row.wordId], excludeWordIds: [], clearWordIds: [], deassignWordIds: [], senseIds: { [row.wordId]: row.payload.skillSenseIds![skill] }, requestId: randomUUID(), workbookReadback: true, sourceKind: "teaching_dictionary_import", allowReassignment: false }, actor);
@@ -273,7 +278,7 @@ export async function publishCheckedSchwaWorkbookWord(db: Db, actor: string, ski
   const id = staged.data[0];
   const reviewed = await db.rpc("review_teaching_dictionary_route_content", { p_content_version: id, p_actor: actor });
   if (reviewed.error) throw new Error(reviewed.error.message);
-  const published = await db.rpc("publish_adle_weak_vowel_content_v1", { p_content_version: id, p_actor: actor,
+  const published = await db.rpc("publish_teaching_dictionary_schwa_workbook_v1", { p_content_version: id, p_actor: actor, p_environment: ingReviewEnvironment()!,
     p_expected_source_fingerprint: facts.sourceFingerprint, p_expected_word_audio_sha256: facts.wordRecording.sha256, p_expected_sentence_audio_sha256: facts.sentenceRecording.sha256 });
   if (published.error || published.data !== id) throw new Error(published.error?.message ?? "Could not publish the Schwa word.");
   const completed = await db.from("teaching_dictionary_schwa_syllable_reviews").update({ resolved_at: new Date().toISOString(), resolved_by: actor, content_version_id: id })
