@@ -34,3 +34,11 @@ Approved activity direction: reuse shared -ed introduction, Regular rule pages, 
 - No browser upload, staging publish, learner completion or audio verification is claimed in this preparation phase.
 
 Before staging upload, obtain explicit approval for proposals, review remaining existing base details and lesson/family decisions, complete native Regular integration, and run the owner-authorised staged browser proof. Production requires a separate release authorization and all AGENTS checks.
+
+## Owner approval and turn correction
+
+The owner subsequently approved the canonical recommendations, including the clarified adjective -ed gloss “feeling or affected by the action”, distinct from its grammatical function “Describes someone or something”. She explicitly instructed that turn's joint meaning must be overridden, rather than retained as a third meaning.
+
+The local workbook now replaces turn's joint definition with exactly two senses: verb “To move around or change direction.” and noun “A chance to do something.” The existing verb sense ID is retained and turned selects that sense. The noun has a separate stable meaning ID and sentence “It is your turn to roll the dice.” (target index 3). Its family remains an explicit decision for the next family review; no family approval or Database mutation is implied. Original evidence remains in the read-only audit snapshot.
+
+All previously proposed canonical rows are marked owner-approved in the local workbook. Sixteen approved meaning rows cover fifteen spellings because turn now has two distinct meanings. No upload, publication, staging deployment or Production change has been performed. Native parser/retry checks were repeated; exact two-sense replacement, turned's verb selection, corrected annoyed gloss and unchanged 51-target roster pass.
