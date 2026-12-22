@@ -1,4 +1,5 @@
 import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
+import {prefillEdWorkbook} from '@/lib/teaching-dictionary-manager/ed-workbook-prefill';
 import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
 import {rootWorkbookData,loadRootBulkReview} from "@/lib/teaching-dictionary-manager/root-bulk-workflow";
@@ -144,9 +145,11 @@ export async function GET(request: Request) {
     const reviewed = await prefillReviewWorkbookMeanings(db, await reviewBundles(db, selected, bundles), notes);
     const compound = isCompoundWorkbookSkill(skill) ? await prefillCompoundWorkbook(db, skill, reviewed) : null;
     const prepared = compound?.bundles ?? (isComparativeReviewSkill(skill) ? await prefillComparativeWorkbook(db, skill, reviewed) : reviewed);
-    const facts = await prefillReviewWorkbookFacts(db, prepared, skill,
+    const ed = isEdSoundSkill(skill) ? await prefillEdWorkbook(db,prepared,skill,requestedSenses) : null;
+    for(const [wordId,note] of ed?.reviewNotes??[])notes.set(wordId,[notes.get(wordId),note].filter(Boolean).join(' '));
+    const facts = await prefillReviewWorkbookFacts(db, ed?.bundles??prepared, skill,
       new Map(current.map(word => [word.canonicalWordId, word.base])));
-    return downloadWorkbook(await buildReviewWorkbook({ skill, title, ...facts, notes, requestedSenses, comparativeFacts: isComparativeReviewSkill(skill) ? await loadComparativeWorkbookFacts(db,skill,prepared) : undefined, affixChoices: isComparativeReviewSkill(skill) ? await loadWorkbookAffixChoices(db) : undefined, schwaFacts: isSchwaWorkbookSkill(skill) ? await loadSchwaWorkbookFacts(db, skill, selected.map(row => row.id)) : undefined, compoundFacts: compound?.compoundFacts }),
+    return downloadWorkbook(await buildReviewWorkbook({ skill, title, ...facts, ...(ed?{edFacts:ed.edFacts,selectedSenseIds:ed.selectedSenseIds,supportingWordKeys:ed.supportingWordKeys}:{}), notes, requestedSenses, comparativeFacts: isComparativeReviewSkill(skill) ? await loadComparativeWorkbookFacts(db,skill,prepared) : undefined, affixChoices: isComparativeReviewSkill(skill) ? await loadWorkbookAffixChoices(db) : undefined, schwaFacts: isSchwaWorkbookSkill(skill) ? await loadSchwaWorkbookFacts(db, skill, selected.map(row => row.id)) : undefined, compoundFacts: compound?.compoundFacts }),
     `teaching-dictionary-review-${skill}-${batch}.xlsx`);
   }
   if (!isStagingIngSkill(skill)) return new Response("Workbook review is unavailable for this lesson.", { status: 404 });

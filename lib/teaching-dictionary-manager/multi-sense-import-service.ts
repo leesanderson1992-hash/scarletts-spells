@@ -596,6 +596,7 @@ export async function importReviewedMultiSenseAsActor(
       // revision, then let the transaction validate facts and catch concurrent edits.
       let replacedFields: string[] = [];
       let reuseSupporting = false;
+      let reuseEdFacts = false;
       if (workbook && bundle.wordId) {
         const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
         if (dictionaryOnly && current && !reviewedSupportRevision) for (const row of rows) dictionaryDivisions.delete(row);
@@ -649,6 +650,11 @@ export async function importReviewedMultiSenseAsActor(
           const authority = reviewedWorkbookAuthority(bundle, current);
           bundle = authority.bundle;
           replacedFields = authority.replacedFields;
+          // Connecting an approved meaning or changing only lesson choices is
+          // not another canonical review. Native lesson saves are idempotent;
+          // retries may repeat those saves without replaying shared facts.
+          reuseEdFacts = isEdSoundSkill(skill) && !dictionaryOnly && !!current
+            && authority.replacedFields.length === 0;
         }
       }
       const waiting = (familyTasks ?? []).filter((task) =>
@@ -685,7 +691,7 @@ export async function importReviewedMultiSenseAsActor(
         });
         continue;
       }
-      const applied = reuseSupporting ? { data: bundle.wordId, error: null } : checkpoint?.data
+      const applied = reuseSupporting || reuseEdFacts ? { data: bundle.wordId, error: null } : checkpoint?.data
         ? { data: checkpoint.data.canonical_word_id, error: null }
         : workbook
           ? await db.rpc(
@@ -736,7 +742,7 @@ export async function importReviewedMultiSenseAsActor(
       }
       words += 1;
       const wordId = applied.data;
-      if (!checkpoint?.data && !reuseSupporting) changedWords.add(wordId);
+      if (!checkpoint?.data && !reuseSupporting && !reuseEdFacts) changedWords.add(wordId);
       if (workbook && (!checkpointId || reviewedSupportRevision && reuseSupporting) && (!reuseSupporting || reviewedSupportRevision)) {
         if (new Set(divisions).size > 1) {
           issues.push({
@@ -1068,7 +1074,7 @@ export async function importReviewedMultiSenseAsActor(
           }
         }
       }
-      if (checkpointId && !reuseSupporting && !waiting.length && issues.length === issueStart) {
+      if (checkpointId && !reuseSupporting && !reuseEdFacts && !waiting.length && issues.length === issueStart) {
         const saved: MultiSenseImportState = {
           words: 1,
           approved: approved - approvedStart,

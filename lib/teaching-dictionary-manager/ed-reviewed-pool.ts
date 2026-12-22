@@ -27,7 +27,7 @@ export async function loadEdReviewedPool(db:SupabaseClient){
  for(const pair of pairs){const bundle=bundles.find(b=>b.wordId===pair.wordId);const reject=(reason:string)=>blocked.push({wordId:pair.wordId,word:bundle?.displayWord??pair.wordId,skill:pair.microSkillKey,reason});
   if(!bundle){reject('Review this spelling in the canonical Dictionary.');continue;}
   const selected=bindings.data.filter(b=>b.canonical_word_id===pair.wordId&&b.micro_skill_key===pair.microSkillKey);
-  const senseIds=[...new Set(selected.map(b=>b.sense_id))];if(!senseIds.length){reject('Approve a selected Dictionary meaning for this sound micro-skill.');continue;}
+  const senseIds=[...new Set(selected.map(b=>b.sense_id))];if(!senseIds.length){reject('Connect an existing approved meaning to this sound micro-skill using the prefilled review workbook. Choose the meaning only if more than one applies.');continue;}
   const variants:EdLessonWord[]=[],reasons:string[]=[];
   for(const senseId of senseIds){const analysis=bundle.analyses.find(a=>a.senseId===senseId),sense=bundle.senseSet.senses.find(s=>s.id===senseId),pron=bundle.senseSet.pronunciations.find(p=>p.id===sense?.pronunciationId),sound=pron?edSoundFromIpa(pron.ipa,analysis?.parts.filter(p=>p.kind==='base').at(-1)?.sourceText):null;
    if(!sound||ED_SKILL_FOR_SOUND[sound]!==pair.microSkillKey){reasons.push('The selected pronunciation does not match this ending-sound skill.');continue;}
