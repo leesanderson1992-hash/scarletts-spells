@@ -30,7 +30,7 @@ children are archived after verification, retaining their evidence. Real child
 assignments, resolver mappings, approvals and learning history are not edited.
 
 
-## Verified release
+## Verified release — historical receipt, 15 December 2026
 
 - URL: https://scarletts-spells.vercel.app
 - Target: Production; status READY; framework Next.js.
@@ -42,7 +42,8 @@ The initial Preview caught a duplicated callback line introduced during a
 formatting edit after the first local checks. It was corrected before release;
 final application typecheck, focused script typecheck, lint and regression pass.
 The failed build was never promoted. Production received the corrected, tested
-build without a rebuild during promotion. Main points to the runtime commit.
+build without a rebuild during promotion. At verification on 15 December, main pointed to that runtime commit. Later
+releases supersede this deployment; these observations are historical evidence.
 
 Actual signed-in browser proofs on staging and public Production completed the
 fresh lesson from Learn through BUILD4, Forge4, Split, Meaning4, Recall4,
