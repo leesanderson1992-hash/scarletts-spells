@@ -1,5 +1,5 @@
 "use client";
-import { ingMeaningWords, ingCleaverWords } from "@/lib/adle/ing/activity-words";
+import { ingMeaningWords, ingCleaverWords, ingBuildWords } from "@/lib/adle/ing/activity-words";
 import { ingChangeQuestion } from "@/lib/adle/lesson-activity-copy";
 
 import { isEdEndingSkill, wordEnding } from "@/lib/adle/ing/contracts";
@@ -46,7 +46,7 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
   if (progress.finished) return <section className="brand-card grid gap-3 rounded-3xl p-8 text-center" data-ing-finished="true"><h1 className="text-3xl font-bold">Lesson complete</h1><p>You practised six -{ending} words.</p><p>{props.fixtureMode ? "Preview complete. No learner data was written." : "Your lesson has been saved."}</p></section>;
   const meaningWords = ingMeaningWords(lesson);
   const cleaverWords = ingCleaverWords(lesson);
-  const scrabbleWords = [lesson.words[1], lesson.words[3], lesson.words[5]];
+  const scrabbleWords = ingBuildWords(lesson);
   const scrabble = scrabbleWords[progress.scrabbleIndex];
   const cleaverWord = cleaverWords[progress.cleaverIndex];
   const cover = lesson.words[progress.coverIndex];
@@ -86,15 +86,15 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
           onComplete: () => navigation.complete(),
         })) },
         { id: "ing-scrabble", type: "word_build", label: regularEd ? "Build" : "Scrabble", binding: binding("ing-scrabble", "SCRABBLE", "ing_tiles", navigation => ({
-          word: scrabble, stepLabel: `Word ${progress.scrabbleIndex + 1} of 3`, muted, feedbackIcons: true,
+          word: scrabble, stepLabel: `Word ${progress.scrabbleIndex + 1} of ${scrabbleWords.length}`, muted, feedbackIcons: true,
           initialBoard: progress.scrabbleBoards[scrabble.canonicalWordId] ?? initialIngScrabbleBoard(scrabble),
           initialComplete: progress.scrabbleComplete.includes(scrabble.canonicalWordId),
           onProgress: (board: IngProgressV1["scrabbleBoards"][string]) => change({ scrabbleBoards: { ...current.current.scrabbleBoards, [scrabble.canonicalWordId]: board } }),
           onComplete: (board: IngProgressV1["scrabbleBoards"][string]) => change({ scrabbleBoards: { ...current.current.scrabbleBoards, [scrabble.canonicalWordId]: board }, scrabbleComplete: [...new Set([...current.current.scrabbleComplete, scrabble.canonicalWordId])] }),
-          onContinue: () => progress.scrabbleIndex < 2 ? change({ scrabbleIndex: progress.scrabbleIndex + 1 }) : navigation.complete(),
+          onContinue: () => progress.scrabbleIndex + 1 < scrabbleWords.length ? change({ scrabbleIndex: progress.scrabbleIndex + 1 }) : navigation.complete(),
         }), scrabble.canonicalWordId) },
         { id: "cleaver", type: "cleaver", label: "Cleaver", binding: binding("cleaver", "CLEAVER", "ing_transform_target", navigation => ({
-          transformation: ingTransformation(cleaverWord), question, stepLabel: `${lesson.sixWordPracticeVersion === 1 ? "Word" : "Queued word"} ${progress.cleaverIndex + 1} of ${cleaverWords.length}`, muted, feedbackIcons: true,
+          transformation: ingTransformation(cleaverWord), question, stepLabel: `${lesson.sixWordPracticeVersion ? "Word" : "Queued word"} ${progress.cleaverIndex + 1} of ${cleaverWords.length}`, muted, feedbackIcons: true,
           initialProgress: progress.cleaverProgress[cleaverWord.canonicalWordId],
           onProgress: (value: IngProgressV1["cleaverProgress"][string]) => change({ cleaverProgress: { ...current.current.cleaverProgress, [cleaverWord.canonicalWordId]: value } }),
           onContinue: () => progress.cleaverIndex + 1 < cleaverWords.length ? change({ cleaverIndex: progress.cleaverIndex + 1 }) : navigation.complete(),

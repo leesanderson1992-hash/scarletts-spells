@@ -2,7 +2,7 @@ import type { LearningItemFact } from "../learning-items";
 import { auditCanonicalMorphology } from "@/lib/teaching-dictionary-manager/canonical-morphology";
 import { parseSyllableBreakdown } from "@/lib/teaching-dictionary-manager/authoring";
 import { ingPredecessorMatches } from "./complete-base";
-import { reviewedIngDoublingPattern } from "./doubling";
+import { reviewedEdDoublingPattern, reviewedIngDoublingPattern } from "./doubling";
 
 export const ING_ROUTE_ID = "ing_endings_word_lab" as const;
 export const ING_ROUTE_KEY = "ing_endings_word_lab:v1" as const;
@@ -14,8 +14,9 @@ export const ING_MICRO_SKILLS = [
 ] as const;
 export const ED_REGULAR_SKILL = "D4_INF_PAST_TENSE_ED_REGULAR" as const;
 export const ED_DROP_E_SKILL = "D4_INF_PAST_TENSE_ED_DROP_E" as const;
-export const isEdEndingSkill = (skill: unknown): skill is typeof ED_REGULAR_SKILL | typeof ED_DROP_E_SKILL => skill === ED_REGULAR_SKILL || skill === ED_DROP_E_SKILL;
-export const ENDING_MICRO_SKILLS = [...ING_MICRO_SKILLS,ED_REGULAR_SKILL,ED_DROP_E_SKILL] as const;
+export const ED_DOUBLING_SKILL = "D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT" as const;
+export const isEdEndingSkill = (skill: unknown): skill is typeof ED_REGULAR_SKILL | typeof ED_DROP_E_SKILL | typeof ED_DOUBLING_SKILL => skill === ED_REGULAR_SKILL || skill === ED_DROP_E_SKILL || skill === ED_DOUBLING_SKILL;
+export const ENDING_MICRO_SKILLS = [...ING_MICRO_SKILLS,ED_REGULAR_SKILL,ED_DROP_E_SKILL,ED_DOUBLING_SKILL] as const;
 export type IngMicroSkill = typeof ENDING_MICRO_SKILLS[number];
 /** The established ending engine serves both suffixes without changing taxonomy. */
 export const wordEnding = (skill: string): "ing" | "ed" => isEdEndingSkill(skill) ? "ed" : "ing";
@@ -27,6 +28,7 @@ export function usesCanonicalIngFacts(skill: string) {
 export type IngRule = "regular" | "drop_e" | "double_final_consonant" | "ie_to_y";
 export type IngDoublingPattern = "short_cvc" | "stressed_final_syllable" | "british_final_l";
 export const ING_RULE_FOR_SKILL: Record<IngMicroSkill, IngRule> = {
+  D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT: "double_final_consonant",
   D4_INF_PAST_TENSE_ED_REGULAR: "regular",
   D4_INF_PAST_TENSE_ED_DROP_E: "drop_e",
   D4_INF_ING_ENDINGS_REGULAR: "regular",
@@ -70,7 +72,7 @@ export interface IngLessonWordV1 extends IngDictionaryWordV1 {
 export interface IngLessonV1 {
   schemaVersion: 1;
   canonicalFactsVersion?: 1;
-  sixWordPracticeVersion?: 1;
+  sixWordPracticeVersion?: 1 | 2;
   teachingPagesVersion?: 3;
   ieToYTeachingVersion?: 1;
   doublingTeaching?: import("./doubling-teaching").DoublingIngTeachingV1;
@@ -123,7 +125,7 @@ export function ingWordBlockers(value: IngDictionaryWordV1, fixture = false): st
   if (rule === "double_final_consonant") {
     const cvcEnding = /[aeiou][b-df-hj-np-tv-z]$/.test(value.base);
     if (!value.doublingPattern || !cvcEnding) errors.push("doubling_condition_invalid");
-    if (value.facts && reviewedIngDoublingPattern(value.base,value.facts.pronunciation)!==value.doublingPattern) errors.push("doubling_stress_invalid");
+    if (value.facts && (isEdEndingSkill(value.microSkillKey) ? reviewedEdDoublingPattern(value.base,value.baseFacts?.pronunciation) : reviewedIngDoublingPattern(value.base,value.facts.pronunciation))!==value.doublingPattern) errors.push("doubling_stress_invalid");
     if (value.doublingPattern === "british_final_l" && !/[aeiou]l$/.test(value.base)) errors.push("british_final_l_condition_invalid");
     if (!value.senseId && value.doublingPattern === "short_cvc" && (value.base.length > 4 || (value.base.match(/[aeiou]/g) ?? []).length !== 1)) errors.push("short_cvc_condition_invalid");
     if (!value.senseId && value.doublingPattern === "stressed_final_syllable" && value.base.length <= 4) errors.push("stressed_final_syllable_condition_invalid");

@@ -4,6 +4,7 @@ import { ING_MICRO_SKILLS, type IngDictionaryWordV1, type IngMicroSkill } from "
 
 type Seed = readonly [base: string, word: string, meaning: string, sentence: string];
 const SEEDS: Record<IngMicroSkill, readonly Seed[]> = {
+ D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT: [["hop","hopped","Made a short jump.","We hopped home."],["stop","stopped","Came to a halt.","We stopped here."],["clap","clapped","Brought hands together.","We clapped loudly."],["drop","dropped","Let something fall.","He dropped it."],["grab","grabbed","Took hold quickly.","We grabbed it."],["nod","nodded","Moved the head.","She nodded once."]],
  D4_INF_PAST_TENSE_ED_DROP_E: [["bake","baked","Cooked food in an oven.","We baked bread."],["care","cared","Looked after someone.","He cared for the bird."],["hope","hoped","Wanted something good to happen.","We hoped for sunshine."],["like","liked","Found something pleasant.","We liked the film."],["smile","smiled","Showed happiness.","She smiled at me."],["tie","tied","Fastened with a knot.","He tied the rope."]],
  D4_INF_PAST_TENSE_ED_REGULAR: [["jump","jumped","Moved into the air.","We jumped over the puddle."],["play","played","Took part in a game.","We played a game."],["want","wanted","Wished for something.","I wanted a drink."],["clean","cleaned","Removed dirt.","We cleaned the table."],["look","looked","Directed your eyes.","We looked at the bird."],["walk","walked","Moved on foot.","We walked to school."]],
   D4_INF_ING_ENDINGS_REGULAR: [
@@ -23,7 +24,7 @@ const SEEDS: Record<IngMicroSkill, readonly Seed[]> = {
 /** Synthetic examples are never valid production dictionary authority. */
 export function ingPreviewPool(skill: IngMicroSkill): IngDictionaryWordV1[] {
   return SEEDS[skill].map(([base, word, meaning, sentence]) => ({ canonicalWordId: `fixture:${skill}:${word}`, microSkillKey: skill, base, word, meaning,
-    dictationSentence: sentence, audioText: sentence, ...(skill === "D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT" ? { doublingPattern: "short_cvc" as const } : {}), rowStatus: "draft", reviewStatus: "in_review", reviewerRef: null, approvalRef: null, sourceRefs: ["synthetic_development_preview"] }));
+    dictationSentence: sentence, audioText: sentence, ...(["D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT","D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT"].includes(skill) ? { doublingPattern: "short_cvc" as const } : {}), rowStatus: "draft", reviewStatus: "in_review", reviewerRef: null, approvalRef: null, sourceRefs: ["synthetic_development_preview"] }));
 }
 
 export function ingPreviewFixture(skill: IngMicroSkill = ING_MICRO_SKILLS[0], targetCount = 1, assignmentKey = `fixture:${skill}:${targetCount}`) {

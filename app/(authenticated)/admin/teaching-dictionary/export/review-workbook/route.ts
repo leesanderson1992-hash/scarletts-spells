@@ -1,4 +1,4 @@
-import {isEdWorkbookSkill,ED_REGULAR_SKILL,ED_DROP_E_SKILL} from "@/lib/teaching-dictionary-manager/ed-workbook-contract";
+import {isEdWorkbookSkill,ED_REGULAR_SKILL,ED_DROP_E_SKILL,ED_DOUBLING_SKILL} from "@/lib/teaching-dictionary-manager/ed-workbook-contract";
 import {prefillEdWorkbook} from '@/lib/teaching-dictionary-manager/ed-workbook-prefill';
 import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
   const batch = Number(params.get("batch") ?? "1");
   if (!canUpdateIngLesson() || !supportsReviewWorkbook(skill))
     return new Response("Workbook review is unavailable for this lesson.", { status: 404 });
-  if(scope==="blank"&&isEdWorkbookSkill(skill))return downloadWorkbook(await buildReviewWorkbook({skill,title:skill===ED_REGULAR_SKILL?"Regular -ed":skill===ED_DROP_E_SKILL?"Drop final e before -ed":"The three sounds of -ed",bundles:[],notes:new Map(),families:new Map()}),`teaching-dictionary-blank-${skill}.xlsx`);
+  if(scope==="blank"&&isEdWorkbookSkill(skill))return downloadWorkbook(await buildReviewWorkbook({skill,title:skill===ED_REGULAR_SKILL?"Regular -ed":skill===ED_DROP_E_SKILL?"Drop final e before -ed":skill===ED_DOUBLING_SKILL?"Double the final consonant before -ed":"The three sounds of -ed",bundles:[],notes:new Map(),families:new Map()}),`teaching-dictionary-blank-${skill}.xlsx`);
   if (scope === "blank" && isStagingIngSkill(skill)) return downloadWorkbook(await buildReviewWorkbook({skill, title: STAGING_ING_LESSONS[skill], bundles: [], notes: new Map(), families: new Map()}), `teaching-dictionary-blank-${skill}.xlsx`);
   if (scope === "blank" && isSchwaWorkbookSkill(skill)) return blankSchwaWorkbook(createServiceRoleClient(), skill);
   if (scope === "blank" && isHomophoneReviewSkill(skill)) return downloadWorkbook(await buildReviewWorkbook({skill, title: "Homophones and confusable words", bundles: [], notes: new Map(), families: new Map()}), `teaching-dictionary-blank-${skill}.xlsx`);
@@ -159,7 +159,7 @@ export async function GET(request: Request) {
     return downloadWorkbook(bytes, `teaching-dictionary-active-pool-${skill}.xlsx`);
   }
 
-  if(skill===ED_REGULAR_SKILL||skill===ED_DROP_E_SKILL){
+  if(skill===ED_REGULAR_SKILL||skill===ED_DROP_E_SKILL||skill===ED_DOUBLING_SKILL){
     const update=await loadStagingIngUpdate(db,skill);
     const selected=update.reviewWords.slice((batch-1)*ING_REVIEW_BATCH_SIZE,batch*ING_REVIEW_BATCH_SIZE);
     if(!selected.length)return new Response("No words need review in this batch.",{status:404});

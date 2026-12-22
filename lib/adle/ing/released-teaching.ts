@@ -7,7 +7,7 @@ import {compileIngLesson,validateIngLesson} from './lesson';
 export type ReleasedEndingTeaching = {
  sharedPage?:TeachingPageConfig;rulePage?:TeachingPageConfig;additionalRulePage?:TeachingPageConfig;
  additionalRulePages?:TeachingPageConfig[];reflectionPrompt?:string;
- sixWordPracticeVersion?:1;teachingPagesVersion?:3;regularTeaching?:RegularIngTeachingV2;ieToYTeachingVersion?:1;doublingTeaching?:DoublingIngTeachingV1;
+ sixWordPracticeVersion?:1|2;teachingPagesVersion?:3;regularTeaching?:RegularIngTeachingV2;ieToYTeachingVersion?:1;doublingTeaching?:DoublingIngTeachingV1;
 };
 
 /** Runtime and preflight must hydrate the same immutable teaching projection. */

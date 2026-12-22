@@ -1,4 +1,4 @@
-import {ED_REGULAR_SKILL,ED_DROP_E_SKILL,isEdWorkbookSkill} from "./ed-workbook-contract";
+import {ED_REGULAR_SKILL,ED_DROP_E_SKILL,ED_DOUBLING_SKILL,isEdWorkbookSkill} from "./ed-workbook-contract";
 import { isEdSoundSkill, ED_SKILL_FOR_SOUND } from "@/lib/adle/ed-sounds/contracts";
 import { edSoundFromIpa, edVerbPartOfSpeech } from "./ed-overview-recipe";
 import { IRREGULAR_COMPARISON_SKILL, irregularGroup, irregularPartOfSpeech, isIrregularComparisonTarget } from "@/lib/adle/inflection/irregular";
@@ -53,7 +53,7 @@ export type CandidateInput = {
   suffixNestedBase?: NestedSuffixBase;
 };
 
-const ingKeys = new Set(Object.keys(ING_RULE_FOR_SKILL).filter(key=>key!==ED_REGULAR_SKILL&&key!==ED_DROP_E_SKILL));
+const ingKeys = new Set(Object.keys(ING_RULE_FOR_SKILL).filter(key=>key!==ED_REGULAR_SKILL&&key!==ED_DROP_E_SKILL&&key!==ED_DOUBLING_SKILL));
 const suffixForms: Record<string, readonly string[]> = Object.fromEntries(
   SHARED_AFFIX_PROFILE_REGISTRY.filter(profile => profile.position === "after")
     .map(profile => [profile.microSkillKey, profile.forms]));
@@ -265,7 +265,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     return done(issues.length ? "needs_facts" : "ready");
   }
   // A complete derived word can retain its reviewed bound-root family.
-  const allowsRoot = input.skillKey === ED_REGULAR_SKILL || input.skillKey === ED_DROP_E_SKILL || input.skillKey === ABLE_IBLE_SKILL
+  const allowsRoot = input.skillKey === ED_REGULAR_SKILL || input.skillKey === ED_DROP_E_SKILL || input.skillKey === ED_DOUBLING_SKILL || input.skillKey === ABLE_IBLE_SKILL
     // The -ity publisher verifies the complete approved adjective separately.
     // Keep its deeper root family; a bare root + ity still falls outside this lesson.
     || input.skillKey === "D4_MOR_SUFFIXES_ITY" && parts.length > 2
@@ -302,6 +302,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     return done("not_match");
   if(input.skillKey===ED_REGULAR_SKILL && parts.slice(0,-1).map(p=>p.sourceText).join("")+"ed"!==spelling)return done("not_match");
   if(input.skillKey===ED_DROP_E_SKILL && (parts.slice(0,-1).map(p=>p.sourceText).join("").slice(0,-1)+"ed"!==spelling || !parts.slice(0,-1).map(p=>p.sourceText).join("").endsWith("e")))return done("not_match");
+  if(input.skillKey===ED_DOUBLING_SKILL){const base=parts.slice(0,-1).map(p=>p.sourceText).join('');if(spelling!==base+base.at(-1)+'ed')return done('not_match');}
   if(isEdSoundSkill(input.skillKey)){
     const pronunciation=input.senseSet?.pronunciations.find(p=>p.id===selectedSense?.pronunciationId);
     const sound=pronunciation?edSoundFromIpa(pronunciation.ipa,String(base?.sourceText??"")):null;

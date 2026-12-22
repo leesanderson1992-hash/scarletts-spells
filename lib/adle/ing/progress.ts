@@ -1,4 +1,4 @@
-import { ingMeaningWords, ingCleaverWords } from "./activity-words";
+import { ingMeaningWords, ingCleaverWords, ingBuildWords } from "./activity-words";
 import type { FirstImpressionStageId } from "../../../components/adle/first-impression/first-impression-lesson";
 import type { IngScrabbleBoard } from "./scrabble";
 import { ingScrabbleSpelling, validIngScrabbleBoard } from "./scrabble";
@@ -36,13 +36,13 @@ export function ingProgressValid(value: unknown, lesson: IngLessonV1): value is 
   const p = value as IngProgressV1;
   const ids = new Set(lesson.words.map(word => word.canonicalWordId));
   const meaningIds = new Set(ingMeaningWords(lesson).map(word => word.canonicalWordId));
-  const scrabbleIds = new Set([1, 3, 5].map(index => lesson.words[index].canonicalWordId));
+  const scrabbleIds = new Set(ingBuildWords(lesson).map(word => word.canonicalWordId));
   const queuedIds = new Set(ingCleaverWords(lesson).map(word => word.canonicalWordId));
   const record = (input: unknown) => !!input && typeof input === "object" && !Array.isArray(input);
   if (p.schemaVersion !== 1 || p.assignmentKey !== lesson.assignmentKey
     || !["teaching", "activity:meaning-match", "activity:ing-scrabble", "activity:cleaver", "cover", "dictation", "reflection"].includes(p.stageId)
     || !Number.isInteger(p.teachingPageIndex) || p.teachingPageIndex < 0 || p.teachingPageIndex > lesson.teaching.pages.length
-    || !Number.isInteger(p.scrabbleIndex) || p.scrabbleIndex < 0 || p.scrabbleIndex > 2
+    || !Number.isInteger(p.scrabbleIndex) || p.scrabbleIndex < 0 || p.scrabbleIndex >= scrabbleIds.size
     || !Number.isInteger(p.cleaverIndex) || p.cleaverIndex < 0 || p.cleaverIndex >= queuedIds.size
     || !Number.isInteger(p.coverIndex) || p.coverIndex < 0 || p.coverIndex > 5
     || !Number.isInteger(p.dictationIndex) || p.dictationIndex < 0 || p.dictationIndex > 5
@@ -57,7 +57,7 @@ export function ingProgressValid(value: unknown, lesson: IngLessonV1): value is 
     || !record(p.dictationValues) || Object.entries(p.dictationValues).some(([id, text]) => !ids.has(id) || typeof text !== "string" || text.length > 80)
     || !Array.isArray(p.dictationChecked) || p.dictationChecked.some(id => !ids.has(id) || !p.dictationValues[id]?.trim()) || new Set(p.dictationChecked).size !== p.dictationChecked.length
     || typeof p.reflection !== "string" || p.reflection.length > 2000 || typeof p.finished !== "boolean") return false;
-  return !p.finished || (p.stageId === "reflection" && !!p.reflection.trim() && p.meaningConnected.length === meaningIds.size && p.scrabbleComplete.length === 3
+  return !p.finished || (p.stageId === "reflection" && !!p.reflection.trim() && p.meaningConnected.length === meaningIds.size && p.scrabbleComplete.length === scrabbleIds.size
     && ingCleaverWords(lesson).every(word => { const state = p.cleaverProgress[word.canonicalWordId]; return state?.revealed && state.questionShown && state.selectedOptionId === "0"; })
     && lesson.words.every(word => p.coverAttempts[word.canonicalWordId] && p.dictationChecked.includes(word.canonicalWordId)));
 }

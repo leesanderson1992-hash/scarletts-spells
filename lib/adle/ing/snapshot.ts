@@ -1,4 +1,4 @@
-import { ingMeaningWords, ingCleaverWords } from "./activity-words";
+import { ingMeaningWords, ingCleaverWords, ingBuildWords } from "./activity-words";
 import { canonicalSnapshotJson, fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import { SPECIALIST_SNAPSHOT_V3_COMPILER_VERSION, SPECIALIST_SNAPSHOT_V3_REGISTRY_VERSION, SPECIALIST_SNAPSHOT_V3_VALIDATOR_VERSION,
   type CompiledIngSpecialistSnapshotV3, type SpecialistCanonicalActivitySnapshotV3, type SpecialistSnapshotAuthorityV3,
@@ -19,7 +19,7 @@ export function ingActivityDeclarations(lesson: IngLessonV1): Omit<SpecialistCan
   add("meaning-match", "MEANING_MATCH", "word_to_definition", "guided_practice", { targets: meaning.map(w => ({ canonicalWordId: w.canonicalWordId, word: w.word, definition: w.meaning,
     ...(w.senseId ? { senseId: w.senseId, pronunciationId: w.pronunciationId,
       pronunciationIpa: w.pronunciationIpa } : {}) })) }, meaning.map(w => w.canonicalWordId));
-  for (const index of [1, 3, 5]) { const word = lesson.words[index]; add(`scrabble:${word.canonicalWordId}`, "SCRABBLE", "ing_tiles", "guided_practice", { word: { canonicalWordId: word.canonicalWordId, base: word.base, word: word.word } }, [word.canonicalWordId]); }
+  for (const word of ingBuildWords(lesson)) { add(`scrabble:${word.canonicalWordId}`, "SCRABBLE", "ing_tiles", "guided_practice", { word: { canonicalWordId: word.canonicalWordId, base: word.base, word: word.word } }, [word.canonicalWordId]); }
   for (const word of ingCleaverWords(lesson)) { add(`cleaver:${word.canonicalWordId}`, "CLEAVER", "ing_transform_target", "guided_practice", { transformation: ingTransformation(word) }, [word.canonicalWordId]); }
   for (const word of lesson.words) add(`cover:${word.canonicalWordId}`, "COVER_CHECK", "whole_word", "lesson_production", { canonicalWordId: word.canonicalWordId, word: word.word, splitPoints: [] }, [word.canonicalWordId]);
   for (const word of lesson.words) add(`dictation:${word.canonicalWordId}`, "DICTATION", "single_word_gap", "lesson_dictation", { canonicalWordId: word.canonicalWordId, word: word.word, sentence: word.dictationSentence, audioText: word.audioText,
@@ -86,7 +86,7 @@ export function validateIngSnapshotV3(value: unknown, context: { lessonRouteMeta
     if (snapshot.compilerVersion !== SPECIALIST_SNAPSHOT_V3_COMPILER_VERSION || snapshot.validatorVersion !== SPECIALIST_SNAPSHOT_V3_VALIDATOR_VERSION || snapshot.canonicalContractRegistryVersion !== SPECIALIST_SNAPSHOT_V3_REGISTRY_VERSION
       || snapshot.route.routeVersion !== "v1" || snapshot.recipe.recipeKey !== "ing_endings_word_lab" || snapshot.recipe.recipeVersion !== "v1" || snapshot.payload.kind !== "ing_endings_lesson_v1" || snapshot.payload.version !== 1
       || !validateIngLesson(snapshot.payload.resolvedLesson) || snapshot.runtime.adapterKey !== "ing_endings_v1" || snapshot.runtime.rendererKey !== "ing_endings_guided"
-      || snapshot.assignment.generationSource !== "adle_composer_v1" || snapshot.assignment.itemCount !== 19 + ingCleaverWords(snapshot.payload.resolvedLesson).length
+      || snapshot.assignment.generationSource !== "adle_composer_v1" || snapshot.assignment.itemCount !== 16 + ingBuildWords(snapshot.payload.resolvedLesson).length + ingCleaverWords(snapshot.payload.resolvedLesson).length
       || snapshot.taxonomy.microSkillKey !== snapshot.payload.resolvedLesson.microSkillKey || (context.assignmentGenerationSource !== undefined && context.assignmentGenerationSource !== "adle_composer_v1")) return bad("specialist_payload_mismatch");
     const metadata = context.lessonRouteMetadata as AssignmentHeaderDraft["lessonRouteMetadata"];
     if (context.lessonRouteMetadata !== undefined && (!metadata || metadata.metadataSchemaVersion !== 2 || metadata.route.routeId !== snapshot.route.routeId || metadata.route.routeVersion !== "v1"

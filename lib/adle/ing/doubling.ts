@@ -1,5 +1,19 @@
 import type { IngDoublingPattern } from "./contracts";
 
+/** -ed may add zero or one syllable. Read stress from the complete base. */
+export function reviewedEdDoublingPattern(base: string, pronunciation: {
+  spokenSyllableCount: number | null; stressPattern: string;
+} | undefined): IngDoublingPattern | undefined {
+  if (!pronunciation || !/^[a-z]+$/.test(base) || !/[aeiou][b-df-hj-np-tv-z]$/.test(base) || /[wxy]$/.test(base)) return undefined;
+  const stress=pronunciation.stressPattern.split("-");
+  if (!stress.length || stress.length!==pronunciation.spokenSyllableCount) return undefined;
+  const singleVowel=!/[aeiou]{2}[b-df-hj-np-tv-z]$/.test(base)||/qu[aeiou][b-df-hj-np-tv-z]$/.test(base);
+  if(!singleVowel)return undefined;
+  if(base.endsWith("l")&&stress.length>1&&stress.at(-1)==="unstressed")return "british_final_l";
+  if(stress.at(-1)!=="primary")return undefined;
+  return stress.length===1?"short_cvc":"stressed_final_syllable";
+}
+
 /** The reviewed -ing pronunciation preserves base stress and adds one syllable. */
 export function reviewedIngDoublingPattern(base: string, pronunciation: {
   spokenSyllableCount: number | null; stressPattern: string;
