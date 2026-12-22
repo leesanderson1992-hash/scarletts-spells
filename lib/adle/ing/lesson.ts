@@ -18,24 +18,24 @@ export const ING_RULE_COPY: Record<IngRule, { title: string; explanation: string
 };
 
 /** Queue priority is the existing ADLE selectable order. Unselected demand stays queued. */
-export function selectIngWords(childId: string, microSkillKey: IngMicroSkill, pool: readonly IngDictionaryWordV1[], learningItems: readonly LearningItemFact[], fixture = false): IngSelectionResult {
+export function selectIngWords(childId: string, microSkillKey: IngMicroSkill, pool: readonly IngDictionaryWordV1[], learningItems: readonly LearningItemFact[], fixture = false, maxTargets: 4 | 6 = 6): IngSelectionResult {
   if (!ENDING_MICRO_SKILLS.includes(microSkillKey)) return { ok: false, blockers: ["unsupported_micro_skill"] };
   const queue = selectableLearningItems(learningItems).filter(item => item.childId === childId && item.microSkillKey === microSkillKey && item.sourceKind !== "stretch_selection");
   if (!queue.length) return { ok: false, blockers: ["no_pending_learning_word"] };
   const approved = pool.filter(word => word.microSkillKey === microSkillKey && ingWordBlockers(word, fixture).length === 0);
   if (new Set(approved.map(word => word.canonicalWordId)).size !== approved.length || new Set(approved.map(word => word.word)).size !== approved.length) return { ok: false, blockers: ["approved_word_pool_not_distinct"] };
   const byId = new Map(approved.map(word => [word.canonicalWordId, word]));
-  const selectedQueue = queue.slice(0, 6);
+  const selectedQueue = queue.slice(0, maxTargets);
   if (selectedQueue.some(item => !byId.has(item.canonicalWordId))) return { ok: false, blockers: ["queued_word_content_missing"] };
   if (new Set(selectedQueue.map(item => item.canonicalWordId)).size !== selectedQueue.length) return { ok: false, blockers: ["duplicate_queued_word"] };
   const selectedIds = new Set(selectedQueue.map(item => item.canonicalWordId));
   const fill = approved.filter(word => !selectedIds.has(word.canonicalWordId)).sort((a, b) => a.word.localeCompare(b.word, "en-GB") || a.canonicalWordId.localeCompare(b.canonicalWordId)).slice(0, 6 - selectedQueue.length);
   if (selectedQueue.length + fill.length !== 6) return { ok: false, blockers: ["six_approved_words_required"] };
   const words = [...selectedQueue.map(item => ({ ...byId.get(item.canonicalWordId)!, learningItemId: item.learningItemId })), ...fill.map(word => ({ ...word, learningItemId: null }))];
-  return { ok: true, words, queuedTargets: selectedQueue.map(item => ({ canonicalWordId: item.canonicalWordId, learningItemId: item.learningItemId })), deferredLearningItemIds: queue.slice(6).map(item => item.learningItemId) };
+  return { ok: true, words, queuedTargets: selectedQueue.map(item => ({ canonicalWordId: item.canonicalWordId, learningItemId: item.learningItemId })), deferredLearningItemIds: queue.slice(maxTargets).map(item => item.learningItemId) };
 }
 
-export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: true }>, assignmentKey: string, authority: IngLessonV1["authority"] = "reviewed_content", regularTeaching?: RegularIngTeachingV2, teachingPagesVersion?: 3, ieToYTeachingVersion?: 1, doublingTeaching?: DoublingIngTeachingV1): IngLessonV1 {
+export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: true }>, assignmentKey: string, authority: IngLessonV1["authority"] = "reviewed_content", regularTeaching?: RegularIngTeachingV2, teachingPagesVersion?: 3, ieToYTeachingVersion?: 1, doublingTeaching?: DoublingIngTeachingV1, sixWordPracticeVersion?: 1): IngLessonV1 {
   if (!assignmentKey || selection.words.length !== 6 || !selection.queuedTargets.length) throw new Error("ing_lesson_selection_invalid");
   const microSkillKey = selection.words[0].microSkillKey;
   const rule = ING_RULE_FOR_SKILL[microSkillKey];
@@ -63,13 +63,14 @@ export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: tr
   }
   if(doublingTeaching){if(!canonical||rule!=="double_final_consonant"||teachingPagesVersion!==3)throw Error("doubling_teaching_requires_canonical_facts");teaching.pages=doublingIngTeachingPages(doublingTeaching);}
   if (isEdEndingSkill(microSkillKey)) { teachingPagesVersion=3; teaching.pages=microSkillKey===ED_DROP_E_SKILL?dropEEdTeachingPages():regularEdTeachingPages(); teaching.pageCountPolicy=undefined; teaching.meetWords.introduction="Read each word and its complete base."; }
-  return JSON.parse(JSON.stringify({ schemaVersion: 1, ...(doublingTeaching?{doublingTeaching}:{}), ...(ieToYTeachingVersion ? {ieToYTeachingVersion} : {}), ...(teachingPagesVersion ? { teachingPagesVersion } : {}), ...(regularTeaching ? {regularTeaching} : {}), ...(canonical?{canonicalFactsVersion:1}:{}),routeKey: ING_ROUTE_KEY, assignmentKey, authority, microSkillKey, rule, words: selection.words, queuedTargets: selection.queuedTargets, deferredLearningItemIds: selection.deferredLearningItemIds, teaching, reflectionPrompt: COMPARATIVE_REFLECTION_PROMPT })) as IngLessonV1;
+  return JSON.parse(JSON.stringify({ schemaVersion: 1, ...(sixWordPracticeVersion ? {sixWordPracticeVersion} : {}), ...(doublingTeaching?{doublingTeaching}:{}), ...(ieToYTeachingVersion ? {ieToYTeachingVersion} : {}), ...(teachingPagesVersion ? { teachingPagesVersion } : {}), ...(regularTeaching ? {regularTeaching} : {}), ...(canonical?{canonicalFactsVersion:1}:{}),routeKey: ING_ROUTE_KEY, assignmentKey, authority, microSkillKey, rule, words: selection.words, queuedTargets: selection.queuedTargets, deferredLearningItemIds: selection.deferredLearningItemIds, teaching, reflectionPrompt: COMPARATIVE_REFLECTION_PROMPT })) as IngLessonV1;
 }
 
 export function validateIngLesson(value: unknown, fixture = false): value is IngLessonV1 {
   if (!value || typeof value !== "object") return false;
   const lesson = value as IngLessonV1;
   try {
+    if (lesson.sixWordPracticeVersion !== undefined && (lesson.sixWordPracticeVersion !== 1 || lesson.microSkillKey !== ED_DROP_E_SKILL || lesson.queuedTargets.length > 4)) return false;
     if (lesson.teachingPagesVersion !== undefined && lesson.teachingPagesVersion !== 3) return false;
     if(lesson.ieToYTeachingVersion!==undefined && (lesson.ieToYTeachingVersion!==1 || lesson.rule!=="ie_to_y" || lesson.teachingPagesVersion!==3))return false;
     if (lesson.schemaVersion !== 1 || lesson.routeKey !== ING_ROUTE_KEY || !lesson.assignmentKey || !ENDING_MICRO_SKILLS.includes(lesson.microSkillKey)
@@ -84,7 +85,7 @@ export function validateIngLesson(value: unknown, fixture = false): value is Ing
       || !lesson.reflectionPrompt?.trim()) return false;
     if (!validTeachingPageCount(lesson.teaching.pages.length, lesson.teaching.pageCountPolicy)) return false;
     const selected = { ok: true as const, words: lesson.words, queuedTargets: lesson.queuedTargets, deferredLearningItemIds: lesson.deferredLearningItemIds };
-    const expected = compileIngLesson(selected, lesson.assignmentKey, lesson.authority, lesson.regularTeaching, lesson.teachingPagesVersion, lesson.ieToYTeachingVersion, lesson.doublingTeaching);
+    const expected = compileIngLesson(selected, lesson.assignmentKey, lesson.authority, lesson.regularTeaching, lesson.teachingPagesVersion, lesson.ieToYTeachingVersion, lesson.doublingTeaching, lesson.sixWordPracticeVersion);
     return semanticJson(lesson.teaching.meetWords) === semanticJson(expected.teaching.meetWords)
       && lesson.teaching.pages.every(page => !!page.title?.trim())
       && semanticJson({ ...expected, teaching: lesson.teaching, reflectionPrompt: lesson.reflectionPrompt }) === semanticJson(lesson);

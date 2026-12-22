@@ -60,9 +60,9 @@ export async function prepareIngAssignment(input: { client: SupabaseClient; chil
   const selectableWords = dictionaryOnly ? words.filter(word => currentOverviewIds.has(word.canonicalWordId)) : words;
   if (selectableWords.length < 6) return blocked("six_published_teaching_dictionary_words_required");
   const variedWords = applyIngDictationVariants(selectableWords, wordAuthority.semantic_projection.dictationSets, `${input.childId}:${input.date}:${input.microSkillKey}`, wordAuthority.semantic_fingerprint);
-  const selection = selectIngWords(input.childId, input.microSkillKey, selectIngMeaningVariants(variedWords,`${input.childId}:${input.date}:${input.microSkillKey}`), input.learningItems);
-  if (!selection.ok) return blocked(selection.blockers.join(","));
   const teaching = teachingAuthority.semantic_projection;
+  const selection = selectIngWords(input.childId, input.microSkillKey, selectIngMeaningVariants(variedWords,`${input.childId}:${input.date}:${input.microSkillKey}`), input.learningItems, false, teaching.sixWordPracticeVersion === 1 ? 4 : 6);
+  if (!selection.ok) return blocked(selection.blockers.join(","));
   if (!teaching.sharedPage || !teaching.rulePage || !teaching.reflectionPrompt) return blocked("ing_teaching_missing");
   const lesson=compileReleasedIngLesson(selection,`adle:${input.childId}:${input.date}:${input.microSkillKey}`,teaching);
   if(!lesson)return blocked("ing_teaching_content_invalid");

@@ -249,3 +249,21 @@ runtime-verification.json, candidate-http.json, public-http.json,
 unchanged-retry-verification.json, shared-base-pool-preservation.json,
 rehearsal.private.json, live-safety.json and future-release-guards.json.
 This documentation-only receipt does not change the deployed application SHA.
+
+## Six-word guided practice: staging candidate
+
+Owner requested all six words in Meaning Match and Cleaver, with at most four
+pending targets and approved words filling the six-word lesson. Build remains
+three words. A versioned teaching projection freezes this coverage into new
+Drop-e assignments. Historical snapshots retain their original activity counts;
+other ending lessons retain their existing flow. Shared activity selection,
+checkpoint/Finish validation, snapshot bindings and SQL validation use the same
+coverage. Only queued targets receive scheduling and learning-item credit;
+additional pending demand is deferred. Migration 20261222211000 extends the two
+existing SQL validators without changing target-only completion rules.
+
+Local regressions cover one/two/four/six pending words, the four-target cap,
+six matches and Cleavers, blocked partial Finish, target-only credit and
+historical compatibility. The existing 595-check -ing regression passes.
+Complete staging browser Finish/reload/retry proof remains required before any
+Production proposal. Production authority has not been granted for this change.

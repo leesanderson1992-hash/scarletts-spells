@@ -70,6 +70,7 @@ export interface IngLessonWordV1 extends IngDictionaryWordV1 {
 export interface IngLessonV1 {
   schemaVersion: 1;
   canonicalFactsVersion?: 1;
+  sixWordPracticeVersion?: 1;
   teachingPagesVersion?: 3;
   ieToYTeachingVersion?: 1;
   doublingTeaching?: import("./doubling-teaching").DoublingIngTeachingV1;

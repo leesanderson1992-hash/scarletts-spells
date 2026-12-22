@@ -163,7 +163,9 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
   const regularEdPages = isEdEndingSkill(skill) ? (skill===ED_DROP_E_SKILL?dropEEdTeachingPages():regularEdTeachingPages()) : undefined;
   const regularEdTeachingChanged = Boolean(regularEdPages && (activeTeaching?.teachingPagesVersion !== 3
     || semanticJson(regularEdPages) !== semanticJson([activeTeaching?.sharedPage, activeTeaching?.rulePage, ...(activeTeaching?.additionalRulePages ?? [])])));
-  const teachingChanged = regularTeachingChanged || doublingTeachingChanged || regularEdTeachingChanged;
+  const sixWordPracticeVersion = skill === ED_DROP_E_SKILL ? 1 : undefined;
+  const practiceChanged = sixWordPracticeVersion !== undefined && activeTeaching?.sixWordPracticeVersion !== sixWordPracticeVersion;
+  const teachingChanged = regularTeachingChanged || doublingTeachingChanged || regularEdTeachingChanged || practiceChanged;
   const meaningChoices = statuses.words.filter(row => row.multipleSenseChoices?.length).map(row => ({
     wordId: row.wordId, word: row.displayWord, options: row.multipleSenseChoices!,
     selectedSenseId: row.selectedSenseId, selectedMeaningReady: Boolean(row.approvedIngWord),
@@ -186,7 +188,7 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
   return { revision, childIds, environment, projections, current, changes, retired, words, meaningChoices,
     reviewWords: [...reviewScope.targets, ...reviewScope.outsideRoster],
     outsideRosterWords: reviewScope.outsideRoster, supportingWords: reviewScope.supporting,
-    skill, regularTeaching, teachingChanged, teachingBlockers: proposedTeaching.teachingBlockers, fingerprint: fingerprintSnapshotValue({ heads, words, ...(regularEdPages ? {regularEdPages, teachingPagesVersion:3} : {}), ...(regularTeaching ? {regularTeaching} : {}), ...(doublingTeaching ? {doublingTeaching, doublingPages} : {}) }) };
+    skill, regularTeaching, teachingChanged, teachingBlockers: proposedTeaching.teachingBlockers, fingerprint: fingerprintSnapshotValue({ heads, words, ...(sixWordPracticeVersion ? {sixWordPracticeVersion} : {}), ...(regularEdPages ? {regularEdPages, teachingPagesVersion:3} : {}), ...(regularTeaching ? {regularTeaching} : {}), ...(doublingTeaching ? {doublingTeaching, doublingPages} : {}) }) };
 }
 
 /** Reuse the live pool and the lesson's selected approved sense for one word. */
