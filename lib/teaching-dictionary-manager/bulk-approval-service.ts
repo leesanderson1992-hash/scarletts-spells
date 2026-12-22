@@ -12,8 +12,7 @@ import {loadCanonicalLatinRootFacts} from "@/lib/adle/loaders/latin-root-canonic
 import { isSchwaWorkbookSkill } from "./weak-vowel-workbook";
 import { canonicalBaseWordWorkflowEnabled } from "@/lib/adle/base-word-canonical-workflow";
 
-import { ING_RULE_FOR_SKILL } from "@/lib/adle/ing/contracts";
-import { generateIngWordFromOverview } from "@/lib/teaching-dictionary-manager/ing-overview-recipe";
+import { generateIngWordFromOverview, usesIngOverviewRecipe } from "@/lib/teaching-dictionary-manager/ing-overview-recipe";
 import { stageQueuedAffixReview } from "@/lib/teaching-dictionary-manager/lesson-review-affix";
 import { resolveAdleRouteActivationEnvironment } from "@/lib/adle/route-activation-environment";
 import { loadCanonicalWordSkillRelationshipAuthority } from "@/lib/adle/word-skill-relationships/repository";
@@ -188,7 +187,7 @@ export async function saveBulkSkillApprovalsAsActor(input: {
         senseId: senseIds[id], senseSet: byWord.get(id) ?? null,
         morphology: facts.morphology, familyLinks: facts.familyLinks,
       };
-      const candidate = input.sourceKind === "teaching_dictionary_import" && input.microSkillKey in ING_RULE_FOR_SKILL
+      const candidate = input.sourceKind === "teaching_dictionary_import" && usesIngOverviewRecipe(input.microSkillKey)
         ? generateIngWordFromOverview({ ...candidateInput,
             provenance: { sourceName: word.source_name, sourceUrl: word.source_url } })
         : hasRule ? evaluateLessonCandidate(candidateInput) : null;

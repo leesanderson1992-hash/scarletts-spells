@@ -23,8 +23,8 @@ import { loadCanonicalWordSkillRelationshipAuthority } from "@/lib/adle/word-ski
 import { loadPublishedWritingAssociations } from "@/lib/writing-engine/whole-writing/knowledge-repository";
 import { evaluateLessonCandidate, hasCandidateRule, type CandidateDecision,
   type CandidateFamilyLink } from "./lesson-candidate";
-import { approvedGeneratedIngWord, generateIngWordFromOverview, type IngRecipeResult } from "./ing-overview-recipe";
-import { ING_RULE_FOR_SKILL, usesCanonicalIngFacts, type IngDictionaryWordV1 } from "@/lib/adle/ing/contracts";
+import { approvedGeneratedIngWord, generateIngWordFromOverview, usesIngOverviewRecipe, type IngRecipeResult } from "./ing-overview-recipe";
+import { usesCanonicalIngFacts, type IngDictionaryWordV1 } from "@/lib/adle/ing/contracts";
 import { canUpdateIngLesson } from "./ing-staging-scope";
 import { attachIngCanonicalFacts } from "./ing-canonical-facts";
 import { loadCurrentLessonSenses } from "./lesson-sense-projection";
@@ -321,7 +321,7 @@ async function loadRouteWordCandidates<T extends Omit<Candidate, "status">>(
       legacyLinks: (overview.linksByWord.get(row.id) ?? []) as CandidateLinkRow[],
       senseAnalyses: overview.senseAnalysesByWord.get(row.id) ?? [],
       senseLinks: overview.senseLinksByWord.get(row.id) ?? [] }) : null;
-    const recipe = overview && lesson.microSkillKey in ING_RULE_FOR_SKILL
+    const recipe = overview && usesIngOverviewRecipe(lesson.microSkillKey)
       ? generateIngWordFromOverview({ wordId: row.id, displayWord: row.display_word,
         skillKey: lesson.microSkillKey, senseId: selectedSenseId ?? undefined, senseSet,
         morphology: facts?.morphology ?? null,

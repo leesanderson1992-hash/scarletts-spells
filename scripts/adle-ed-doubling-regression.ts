@@ -23,3 +23,14 @@ for(let n=1;n<=6;n++){
 }
 assert.equal(ingTargetLimit({sixWordPracticeVersion:1}),4);
 console.log('Doubling -ed base stress, British L, six targets, Build coverage and historical target limit passed.');
+
+// Browser workbook approval must not invoke a target-only -ing stress recipe.
+import {usesIngOverviewRecipe} from '../lib/teaching-dictionary-manager/ing-overview-recipe';
+assert.equal(usesIngOverviewRecipe(ED_DOUBLING_SKILL),false);
+assert.equal(usesIngOverviewRecipe('D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT'),true);
+import {evaluateLessonCandidate,type CandidateInput} from '../lib/teaching-dictionary-manager/lesson-candidate';
+import {generateIngWordFromOverview} from '../lib/teaching-dictionary-manager/ing-overview-recipe';
+const candidate:CandidateInput={wordId:'00000000-0000-4000-8000-000000000001',displayWord:'hopped',skillKey:ED_DOUBLING_SKILL,senseId:'verb',senseSet:{senses:[{id:'verb',definition:'Made a short jump.',partOfSpeech:'verb',pronunciationId:'uk',dictationSentence:'We hopped home.',dictationTargetTokenIndex:1}],pronunciations:[{id:'uk',ipa:'ˈhɒpt',spokenSyllableCount:1,stressPattern:'primary'}]},morphology:{analysisStatus:'approved',reviewStatus:'approved_for_first_exposure',wordSum:'hop + ed → hopped',parts:[{id:'base',kind:'base',sourceText:'hop',surfaceText:'hopp',gloss:'To make a short jump.',displayRange:{start:0,end:4}},{id:'ending',kind:'suffix',sourceText:'ed',surfaceText:'ed',gloss:'this action happened in the past',displayRange:{start:4,end:6}}],joins:[{afterPartId:'base',beforePartId:'ending',joinType:'none'}],transformations:[{type:'double_final_consonant',sourcePartId:'base',sourceText:'hop',surfaceText:'hopp',explanation:'Double final p.'}]},familyLinks:[{sense_id:'verb',family_key:'hop',component_part_id:'base',relationship_kind:'regular_inflection'}]};
+assert.equal(evaluateLessonCandidate(candidate).status,'ready');
+assert.equal(generateIngWordFromOverview({...candidate,provenance:{sourceName:'Synthetic regression',sourceUrl:null}}).status,'needs_facts');
+// Approval uses canonical eligibility above; publication separately verifies base stress.
