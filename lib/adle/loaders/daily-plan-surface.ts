@@ -61,21 +61,8 @@ export interface AdleSessionItem {
   canonicalActivitySpec?: CanonicalActivitySpec;
 }
 
-export const ADLE_PART_ONE_SECTION_KEYS = [
-  "review_quick_sort",
-  "review_production",
-  "review_reflection",
-] as const;
-
-export const ADLE_PART_TWO_SECTION_KEYS = [
-  "lesson_intro",
-  "guided_practice",
-  "lesson_production",
-  "lesson_probe",
-  "lesson_dictation",
-  "lesson_context_choice",
-  "lesson_reflection",
-] as const;
+import { ADLE_PART_ONE_SECTION_KEYS, ADLE_PART_TWO_SECTION_KEYS, partComplete } from "../session-activity-completion";
+export { ADLE_PART_ONE_SECTION_KEYS, ADLE_PART_TWO_SECTION_KEYS } from "../session-activity-completion";
 
 export interface AdleDailyPlanReadModel {
   state: "empty" | "ready" | "completed";
@@ -118,10 +105,6 @@ function sessionItemFromRow(row: AssignmentItemRow): AdleSessionItem {
     promptData: row.prompt_data ?? {},
     itemMetadata: metadata,
   };
-}
-
-function partComplete(items: readonly AdleSessionItem[]): boolean {
-  return items.length > 0 && items.every((item) => item.status === "completed");
 }
 
 export async function findAdleHeader(

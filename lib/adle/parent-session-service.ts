@@ -1,4 +1,5 @@
 import "server-only";
+import { legacyActivityState } from "./session-activity-completion";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getLondonPracticeDate } from "../practice-date";
 import { ensureReviewAssignmentR6 } from "./review-v3/r6-generation";
@@ -14,6 +15,7 @@ export type ParentAdleSession = {
   state: "ready" | "completed" | "blocked" | "preparing";
   stage: string;
   reviewComplete: boolean;
+  reviewStage?: string | null;
   href: string;
   requestId: string | null;
 };
@@ -74,9 +76,23 @@ export async function loadParentAdleSessions(input: {
   const byId = new Map(
     orchestration.data.map((row) => [row.daily_assignment_id, row]),
   );
+  const [activityResult, reviewResult] = ids.length ? await Promise.all([
+    readAllRows<{ daily_assignment_id: string; status: string; metadata: { sectionKey?: string } | null }>(() => input.userClient
+      .from("assignment_items").select("id,daily_assignment_id,status,metadata")
+      .eq("parent_user_id", input.parentUserId).in("child_id", input.childIds).in("daily_assignment_id", ids).order("id")),
+    readAllRows<{ daily_assignment_id: string; stage: string }>(() => input.serviceClient
+      .from("adle_review_sessions").select("id,daily_assignment_id,stage")
+      .eq("parent_user_id", input.parentUserId).in("child_id", input.childIds).in("daily_assignment_id", ids).order("id")),
+  ]) : [{ data: [], error: null }, { data: [], error: null }];
+  if (activityResult.error || reviewResult.error) throw new Error("ADLE_SESSION_PROGRESS_UNAVAILABLE");
+  const reviewByAssignment = new Map(reviewResult.data.map(row => [row.daily_assignment_id, row.stage]));
   for (const h of headers.data) {
     const o = byId.get(h.id);
-    const stage =
+    const reviewStage = reviewByAssignment.get(h.id) ?? null;
+    const legacyCompleted = !o && reviewStage === null && legacyActivityState(activityResult.data
+      .filter(row => row.daily_assignment_id === h.id)
+      .map(row => ({ status: row.status, sectionKey: row.metadata?.sectionKey ?? "" }))) === "completed";
+    const stage = legacyCompleted ? "session_complete" :
       o?.major_stage ??
       (h.status === "completed" ? "session_complete" : "specialist_lesson");
     const state =
@@ -95,6 +111,7 @@ export async function loadParentAdleSessions(input: {
       state,
       stage,
       reviewComplete: o?.review_generation_status === "completed",
+      reviewStage,
       href: adleSessionHref(h.child_id, h.id),
       requestId: h.parent_session_request_id,
     });

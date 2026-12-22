@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { partitionParentSessions, sessionProgressLabel } from "@/lib/adle/parent-session-presentation";
 import { useActionState } from "react";
 import {
   generateTodayAdleAction,
@@ -32,6 +33,14 @@ function TodayAdleRow({ row }: { row: TodayAdleChildRow }) {
       : state.state === "failed"
         ? (state.requestId ?? row.generationRequestId)
         : row.generationRequestId;
+  const { current, history } = partitionParentSessions(sessions);
+  const sessionRow = (session: ParentAdleSession) => <li key={session.assignmentId}
+    className="flex flex-wrap items-center justify-between gap-3 py-3">
+    <div><p className="text-sm font-semibold">{dateLabel(session.assignmentDate)} · Session {session.sessionNumber}</p>
+      <p className="text-sm text-[var(--mid)]">{sessionProgressLabel(session)}</p></div>
+    <Link prefetch={false} href={session.href} className="brand-secondary-btn">
+      {session.state === "completed" ? "View completed session" : "Resume session"}</Link>
+  </li>;
   return (
     <li className="border-t border-[var(--border)] px-4 py-4 first:border-t-0">
       <p className="font-semibold text-[color:var(--ink)]">{row.childName}</p>
@@ -39,46 +48,14 @@ function TodayAdleRow({ row }: { row: TodayAdleChildRow }) {
         Review and Word Lab stay together. Saved sessions remain available when
         you generate another.
       </p>
-      {sessions.length > 0 ? (
-        <ul
-          aria-label={`Saved ADLE sessions for ${row.childName}`}
-          className="mt-3 divide-y divide-[var(--border)]"
-        >
-          {sessions.map((session) => (
-            <li
-              key={session.assignmentId}
-              className="flex flex-wrap items-center justify-between gap-3 py-3"
-            >
-              <div>
-                <p className="text-sm font-semibold">
-                  {dateLabel(session.assignmentDate)} · Session{" "}
-                  {session.sessionNumber}
-                </p>
-                <p className="text-sm text-[var(--mid)]">
-                  {session.state === "completed"
-                    ? "Complete"
-                    : session.state === "blocked"
-                      ? "Preparation needs a parent check"
-                      : session.state === "preparing"
-                        ? "Lesson preparation pending"
-                        : session.reviewComplete
-                          ? "Review complete · continue Word Lab"
-                          : "Continue this session"}
-                </p>
-              </div>
-              <Link
-                prefetch={false}
-                href={session.href}
-                className="brand-secondary-btn"
-              >
-                {session.state === "completed"
-                  ? "View session"
-                  : "Resume session"}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {current ? <ul aria-label={`Current ADLE session for ${row.childName}`} className="mt-3">{sessionRow(current)}</ul>
+        : <p className="mt-3 text-sm">No unfinished current session.</p>}
+      {history.length > 0 ? <details className="mt-3 border-t border-[var(--border)] pt-3">
+        <summary className="cursor-pointer text-sm font-semibold">Saved session history ({history.length})</summary>
+        <p className="mt-2 text-sm text-[var(--mid)]">Older unfinished work is still saved. You can resume it here.</p>
+        <ul aria-label={`Saved ADLE session history for ${row.childName}`} className="mt-2 divide-y divide-[var(--border)]">
+          {history.map(sessionRow)}</ul>
+      </details> : null}
       {pending ? (
         <p role="status" className="mt-3 text-sm">
           Preparing a new ADLE session…
