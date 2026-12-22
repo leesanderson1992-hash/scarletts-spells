@@ -267,3 +267,37 @@ six matches and Cleavers, blocked partial Finish, target-only credit and
 historical compatibility. The existing 595-check -ing regression passes.
 Complete staging browser Finish/reload/retry proof remains required before any
 Production proposal. Production authority has not been granted for this change.
+
+## Six-word guided practice: staging proof passed
+
+Preview application SHA 2db3b9d3d5c4050acf608653ef745020d7b5197f,
+deployment dpl_71GLkw7ArdNreb3EDkcWv2Ubn2Hq, passed the complete disposable
+staging browser lesson. Six words appeared and completed in Meaning Match;
+incorrect feedback showed a cross and correct feedback showed ticks/stars.
+Build retained three words. All six Cleavers and their generated grammatical
+function questions completed, including the two Dictionary practice words.
+The browser then completed six Cover Checks, six dictations, the standard
+reflection and the named Finish action. Word and sentence audio controls were
+exercised; no browser errors were recorded. Audible listening was not verified.
+
+Finish saved 24 activity records and one reflection. Reload retained identical
+records/checkpoint and showed the completed lesson/reflection. Two additional
+actual authenticated Finish-action retries returned already_completed without
+new records; those retries used CLI Next cache hooks with actual staging auth
+and DB, not browser clicks. Exactly four queued targets received taught-word
+credit, both deferred pending words remained pending, and practice words
+received no target credit. The complete 33-word roster and published canonical
+facts remain unchanged. Existing snapshot behavior is covered by local tests
+and historical SQL validation during staging migration preparation.
+
+The initial transaction helper stalled and rolled back. Staging schema changes
+were subsequently committed normally, and the existing native application
+publisher activated the versioned teaching projection. A separate read-only
+verifier confirmed the released pool and the completed browser evidence.
+A fresh owner fixture remains uncompleted for review. No Production mutation,
+deployment, policy change or migration was performed for this change.
+
+Ignored evidence is in outputs/ed-drop-e-six-word-staging-20261222:
+staging-proof-summary.json, verification.json, learner-proof.private.json,
+browser-finished.private.json, browser-reloaded.private.json and
+finish-retry-receipt.json. Production remains on the earlier approved release.
