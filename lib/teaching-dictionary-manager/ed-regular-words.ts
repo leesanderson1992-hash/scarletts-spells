@@ -1,7 +1,7 @@
 import {discoverLessonWordIds} from "./lesson-word-scope";
 import 'server-only';
 import type {SupabaseClient} from '@supabase/supabase-js';
-import {ED_REGULAR_SKILL,ingWordBlockers,type IngDictionaryWordV1} from '@/lib/adle/ing/contracts';
+import {ED_REGULAR_SKILL,ED_DROP_E_SKILL,isEdEndingSkill,ingWordBlockers,type IngDictionaryWordV1} from '@/lib/adle/ing/contracts';
 import {managerAssignedPairs} from './bulk-review';
 import {loadTeachingDictionaryEvidenceAuthorityForWords} from './evidence-authority';
 import {loadReviewedMeaningBundles} from './multi-sense-export';
@@ -9,18 +9,19 @@ import {edCanonicalFacts} from './ed-overview-recipe';
 import {fingerprintSnapshotValue} from '@/lib/adle/composable-lesson/canonical-fingerprint';
 import {resolveAdleRouteActivationEnvironment} from '@/lib/adle/route-activation-environment';
 /** Bounded selected-sense compilation. Complete teaching bases may contain approved roots. */
-export async function loadRegularEdWords(db:SupabaseClient,requestedIds?:readonly string[],selectedSenses?:ReadonlyMap<string,string>):Promise<{words:IngDictionaryWordV1[];blocked:{wordId:string;word:string;reason:string}[]}>{
+export async function loadRegularEdWords(db:SupabaseClient,requestedIds?:readonly string[],selectedSenses?:ReadonlyMap<string,string>,skill:typeof ED_REGULAR_SKILL|typeof ED_DROP_E_SKILL=ED_REGULAR_SKILL):Promise<{words:IngDictionaryWordV1[];blocked:{wordId:string;word:string;reason:string}[]}>{
+ if(!isEdEndingSkill(skill))throw Error('Unsupported canonical -ed spelling lesson.');
  const environment=resolveAdleRouteActivationEnvironment();if(!environment)throw Error('Choose a lesson environment.');
- const scopeIds=requestedIds??await discoverLessonWordIds(db,ED_REGULAR_SKILL);
+ const scopeIds=requestedIds??await discoverLessonWordIds(db,skill);
  if(!scopeIds.length)return{words:[],blocked:[]};
- const authority=await loadTeachingDictionaryEvidenceAuthorityForWords(db,environment,scopeIds,ED_REGULAR_SKILL);
- const pairs=managerAssignedPairs(authority.relationships.filter(row=>row.microSkillKey===ED_REGULAR_SKILL));
+ const authority=await loadTeachingDictionaryEvidenceAuthorityForWords(db,environment,scopeIds,skill);
+ const pairs=managerAssignedPairs(authority.relationships.filter(row=>row.microSkillKey===skill));
  const ids=[...new Set(pairs.map(p=>p.wordId).filter(id=>!requestedIds||requestedIds.includes(id)))];
  const words:IngDictionaryWordV1[]=[],blocked:{wordId:string;word:string;reason:string}[]=[];
  if(!ids.length)return{words,blocked};
- const [bundles,bindings,choices]=await Promise.all([loadReviewedMeaningBundles(db,ids),db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id,reviewed_by').eq('environment_key',environment).eq('micro_skill_key',ED_REGULAR_SKILL).in('canonical_word_id',ids),db.from('teaching_dictionary_ed_lesson_choices').select('*').eq('environment_key',environment).eq('micro_skill_key',ED_REGULAR_SKILL).in('canonical_word_id',ids).order('reviewed_at',{ascending:false})]);
+ const [bundles,bindings,choices]=await Promise.all([loadReviewedMeaningBundles(db,ids),db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id,reviewed_by').eq('environment_key',environment).eq('micro_skill_key',skill).in('canonical_word_id',ids),db.from('teaching_dictionary_ed_lesson_choices').select('*').eq('environment_key',environment).eq('micro_skill_key',skill).in('canonical_word_id',ids).order('reviewed_at',{ascending:false})]);
  if(bindings.error||choices.error)throw Error('Could not read Regular -ed choices.');
- const releaseChoices=await db.from('teaching_dictionary_staging_ing_meaning_choices').select('canonical_word_id,sense_id').eq('micro_skill_key',ED_REGULAR_SKILL).in('canonical_word_id',ids);if(releaseChoices.error)throw Error('Could not read the selected Regular -ed lesson meanings.');
+ const releaseChoices=await db.from('teaching_dictionary_staging_ing_meaning_choices').select('canonical_word_id,sense_id').eq('micro_skill_key',skill).in('canonical_word_id',ids);if(releaseChoices.error)throw Error('Could not read the selected Regular -ed lesson meanings.');
  const baseIds=[...new Set(choices.data.flatMap(c=>c.base_word_id?[c.base_word_id]:[]))];
  const allIds=[...new Set([...ids,...baseIds])],bases=await loadReviewedMeaningBundles(db,baseIds);
  const dictionary=await db.from('canonical_teaching_dictionary_words').select('id,dialect_code,review_status,row_status').in('id',allIds);if(dictionary.error)throw Error('Could not verify the current Dictionary word approvals.');
@@ -37,8 +38,8 @@ export async function loadRegularEdWords(db:SupabaseClient,requestedIds?:readonl
   if(![id,base.wordId].every(wordId=>dictionary.data.some(w=>w.id===wordId&&w.dialect_code==='en-GB'&&w.row_status==='active'&&w.review_status==='approved_for_first_exposure'))){reject('Approve the target and complete base in the British Dictionary.');continue;}
   if(!families.data.some(f=>(analysis.familyLinks?.length?analysis.familyLinks:[{familyKey:analysis.familyKey,componentPartId:analysis.componentPartId}]).some(l=>l.familyKey===f.family_key&&analysis.parts.some(p=>p.id===l.componentPartId&&['base','root'].includes(p.kind))))){reject('Resolve the approved selected family.');continue;}
   const facts=edCanonicalFacts(b,sense.id,divisions(id)),baseFacts=edCanonicalFacts(base,choice.base_sense_id,divisions(base.wordId));
-  if(!facts||!baseFacts||b.displayWord!==base.displayWord+'ed'){reject('Review canonical facts and unchanged base + ed.');continue;}
-  const word:IngDictionaryWordV1={canonicalWordId:id,microSkillKey:ED_REGULAR_SKILL,senseId:sense.id,pronunciationId:facts.pronunciation.id,pronunciationIpa:facts.pronunciation.ipa,base:base.displayWord,word:b.displayWord,meaning:sense.definition,dictationSentence:facts.dictationSentence,audioText:facts.dictationSentence,rowStatus:'active',reviewStatus:'approved_for_first_exposure',reviewerRef:bound[0].reviewed_by,approvalRef:`dictionary:${id}:${sense.id}:${b.sourceSenseReviewedAt}`,sourceRefs:[`dictionary:${id}:${b.sourceSenseReviewedAt}`],facts,baseFacts,completeBaseChoice:{canonicalWordId:base.wordId,senseId:baseFacts.senseId},grammaticalFunction:choice.grammatical_function};
+  if(!facts||!baseFacts||b.displayWord!==(skill===ED_DROP_E_SKILL?base.displayWord.slice(0,-1):base.displayWord)+'ed'||skill===ED_DROP_E_SKILL&&(!base.displayWord.endsWith('e')||!analysis.transformations.some(t=>t.type==='drop_final_e'))){reject('Review canonical facts and unchanged base + ed.');continue;}
+  const word:IngDictionaryWordV1={canonicalWordId:id,microSkillKey:skill,senseId:sense.id,pronunciationId:facts.pronunciation.id,pronunciationIpa:facts.pronunciation.ipa,base:base.displayWord,word:b.displayWord,meaning:sense.definition,dictationSentence:facts.dictationSentence,audioText:facts.dictationSentence,rowStatus:'active',reviewStatus:'approved_for_first_exposure',reviewerRef:bound[0].reviewed_by,approvalRef:`dictionary:${id}:${sense.id}:${b.sourceSenseReviewedAt}`,sourceRefs:[`dictionary:${id}:${b.sourceSenseReviewedAt}`],facts,baseFacts,completeBaseChoice:{canonicalWordId:base.wordId,senseId:baseFacts.senseId},grammaticalFunction:choice.grammatical_function};
   if(ingWordBlockers(word).length){reject('The published word/base contract needs review.');continue;}words.push(word);
  }
  return{words,blocked};

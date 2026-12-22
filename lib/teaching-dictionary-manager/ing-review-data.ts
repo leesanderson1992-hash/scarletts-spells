@@ -9,6 +9,7 @@ import { loadRouteWordStatuses } from "./route-word-status-service";
 
 export const ING_REVIEW_LABELS: Record<IngMicroSkill, string> = {
   D4_INF_PAST_TENSE_ED_REGULAR: "Regular -ed",
+  D4_INF_PAST_TENSE_ED_DROP_E: "Drop final e before -ed",
   D4_INF_ING_ENDINGS_REGULAR: "Regular -ing",
   D4_INF_ING_ENDINGS_DROP_E: "Final-e dropping",
   D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT: "Final consonant doubling",

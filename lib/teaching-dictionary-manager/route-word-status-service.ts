@@ -1,5 +1,5 @@
 import {discoverLessonWordIds as discoverWordIds} from "./lesson-word-scope";
-import {ED_REGULAR_SKILL} from "@/lib/adle/ing/contracts";
+import {isEdEndingSkill} from "@/lib/adle/ing/contracts";
 import {loadRegularEdWords} from "./ed-regular-words";
 import { loadNestedSuffixBases, nestedSuffixKey, type NestedSuffixInput } from "./nested-suffix-base";
 import { currentFamilyMeaningReview } from "./family-meaning-review";
@@ -167,7 +167,7 @@ async function loadRouteWordStatusesUnmeasured(input: {
   const words = await loadRouteWordCandidates(client, lesson, ids, (candidate, facts) => ({
     ...candidate, status: wordRouteStatus({ ...facts, lesson }),
   }), undefined, undefined, requests);
-  if(input.microSkillKey===ED_REGULAR_SKILL){const pool=await loadRegularEdWords(client,input.wordIds);const scope=new Set([...pool.words.map(w=>w.canonicalWordId),...pool.blocked.map(w=>w.wordId)]);for(let i=words.length-1;i>=0;i--)if(!scope.has(words[i].wordId)&&!words[i].reviewRequested)words.splice(i,1);for(const row of words){const approved=pool.words.find(w=>w.canonicalWordId===row.wordId);row.approvedIngWord=approved??null;if(approved)row.generatedIng={status:'ready',word:approved as import('./ing-overview-recipe').GeneratedIngWord,issues:[]};}}
+  if(isEdEndingSkill(input.microSkillKey)){const pool=await loadRegularEdWords(client,input.wordIds,undefined,input.microSkillKey);const scope=new Set([...pool.words.map(w=>w.canonicalWordId),...pool.blocked.map(w=>w.wordId)]);for(let i=words.length-1;i>=0;i--)if(!scope.has(words[i].wordId)&&!words[i].reviewRequested)words.splice(i,1);for(const row of words){const approved=pool.words.find(w=>w.canonicalWordId===row.wordId);row.approvedIngWord=approved??null;if(approved)row.generatedIng={status:'ready',word:approved as import('./ing-overview-recipe').GeneratedIngWord,issues:[]};}}
   return { words, counts: {
     candidates: words.length,
     approvedRelationships: words.filter((word) => word.status.relationshipApproved).length,
@@ -227,7 +227,7 @@ export async function loadSuffixReviewCandidates(
 
 export async function loadApprovedIngWordsForIds(client: SupabaseClient, microSkillKey: string, ids: readonly string[],
   selectedSenses?: ReadonlyMap<string, string>) {
-  if(microSkillKey===ED_REGULAR_SKILL)return (await loadRegularEdWords(client,ids,selectedSenses)).words;
+  if(isEdEndingSkill(microSkillKey))return (await loadRegularEdWords(client,ids,selectedSenses,microSkillKey)).words;
   const candidates = await loadRouteWordCandidates(client, { routeId: "ing_endings_word_lab", microSkillKey },
     [...new Set(ids)], candidate => candidate, selectedSenses);
   const words=candidates.flatMap(candidate => candidate.approvedIngWord ? [candidate.approvedIngWord] : []);

@@ -1,3 +1,4 @@
+import {isEdEndingSkill} from "./contracts";
 import {loadRegularEdWords} from "@/lib/teaching-dictionary-manager/ed-regular-words";
 import {semanticJson} from "../inflection/semantic-json";
 import { loadPublishedWritingAssociations } from "@/lib/writing-engine/whole-writing/knowledge-repository";
@@ -20,7 +21,7 @@ export async function currentReleasedIngWordIds(input: {
   environmentKey: "local" | "staging" | "production";
 }) {
   const words = input.words;
-  if(input.microSkillKey==="D4_INF_PAST_TENSE_ED_REGULAR"){const current=await loadRegularEdWords(input.client,words.map(w=>w.canonicalWordId));return new Set(words.filter(w=>current.words.some(c=>c.canonicalWordId===w.canonicalWordId&&semanticJson(c)===semanticJson(w))).map(w=>w.canonicalWordId));}
+  if(isEdEndingSkill(input.microSkillKey)){const current=await loadRegularEdWords(input.client,words.map(w=>w.canonicalWordId),undefined,input.microSkillKey);return new Set(words.filter(w=>current.words.some(c=>c.canonicalWordId===w.canonicalWordId&&semanticJson(c)===semanticJson(w))).map(w=>w.canonicalWordId));}
   if (!words.length) return new Set<string>();
   const read = async <T>(query: PromiseLike<{ data: T[] | null; error: { message: string } | null }>) => {
     const result = await query;

@@ -1,7 +1,7 @@
 import type { RegularIngTeachingV2 } from "./regular-teaching";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import { validateAdleCurriculumReleaseManifestV2, type AdleCurriculumReleaseManifestV2 } from "../curriculum-release-authority";
-import { ED_REGULAR_SKILL, ING_MICRO_SKILLS, ING_ROUTE_KEY, ingWordBlockers, type IngDictionaryWordV1,type IngMicroSkill } from "./contracts";
+import { isEdEndingSkill, ING_MICRO_SKILLS, ING_ROUTE_KEY, ingWordBlockers, type IngDictionaryWordV1,type IngMicroSkill } from "./contracts";
 import { reviewedDoublingTeaching } from "./doubling-teaching";
 import { compileIngLesson } from "./lesson";
 
@@ -17,7 +17,7 @@ export interface IngReleasePackageV1 {
 export function buildIngReleasePackage(words: readonly IngDictionaryWordV1[], releaseKey: string, approvalRefs: readonly string[], regularTeaching?: RegularIngTeachingV2, teachingPagesVersion?: 3): IngReleasePackageV1 {
   if (!releaseKey.trim() || !approvalRefs.length || approvalRefs.some(ref => !ref.trim())) throw new Error("ing_release_approval_missing");
   if (words.some(word => ingWordBlockers(word).length) || new Set(words.map(word => word.canonicalWordId)).size !== words.length || new Set(words.map(word => word.word)).size !== words.length) throw new Error("ing_release_words_not_reviewed_or_distinct");
-  const skills:IngMicroSkill[] = words.some(w=>w.microSkillKey===ED_REGULAR_SKILL) ? [ED_REGULAR_SKILL] : [...ING_MICRO_SKILLS];
+  const skills:IngMicroSkill[] = words.some(w=>isEdEndingSkill(w.microSkillKey)) ? [words[0].microSkillKey] : [...ING_MICRO_SKILLS];
   if(words.some(w=>!skills.includes(w.microSkillKey)))throw Error("ending_release_mixed_programmes");
   const authorities: IngReleasePackageV1["authorities"] = [];
   for (const skill of skills) {

@@ -1,4 +1,4 @@
-import {ED_REGULAR_SKILL} from "@/lib/adle/ing/contracts";
+import {isEdEndingSkill} from "@/lib/adle/ing/contracts";
 import { ING_RULE_FOR_SKILL, ingWordBlockers, type IngDictionaryWordV1,
   type IngMicroSkill } from "@/lib/adle/ing/contracts";
 import { evaluateLessonCandidate, type CandidateInput, type CandidateIssue } from "./lesson-candidate";
@@ -47,8 +47,8 @@ export function generateIngWordFromOverview(input: CandidateInput & {
   const parts = Array.isArray(input.morphology?.parts) ? input.morphology.parts as Record<string, unknown>[] : [];
   const prefixed = parts.length > 2 && parts.slice(0,-2).every(p=>p.kind === "prefix");
   const link = input.familyLinks.find(item => item.sense_id === input.senseId
-    && (input.skillKey===ED_REGULAR_SKILL ? ["derived","regular_inflection"].includes(item.relationship_kind) : item.relationship_kind === (prefixed ? "derived" : "regular_inflection")));
-  const base = parts.find(part => (part.kind === "base" || input.skillKey===ED_REGULAR_SKILL&&part.kind==="root") && part.id === link?.component_part_id);
+    && (isEdEndingSkill(input.skillKey) ? ["derived","regular_inflection"].includes(item.relationship_kind) : item.relationship_kind === (prefixed ? "derived" : "regular_inflection")));
+  const base = parts.find(part => (part.kind === "base" || isEdEndingSkill(input.skillKey)&&part.kind==="root") && part.id === link?.component_part_id);
   if (!base) issues.push({ code: "LESSON_BASE", message: "Choose the reviewed free-base family part.",
     href: `${href}#td-base-family` });
   const pronunciation = input.senseSet?.pronunciations.find(item => item.id === sense?.pronunciationId);
@@ -60,7 +60,7 @@ export function generateIngWordFromOverview(input: CandidateInput & {
     canonicalWordId: input.wordId, microSkillKey: input.skillKey as IngMicroSkill,
     senseId: sense.id, pronunciationId: sense.pronunciationId!, pronunciationIpa: pronunciation!.ipa,
     ...(decision.doublingPattern ? { doublingPattern: decision.doublingPattern } : {}),
-    base: (input.skillKey===ED_REGULAR_SKILL ? parts.slice(0,-1).map(p=>String(p.sourceText)).join("") : prefixed ? parts.slice(0,-1).map(p=>String(p.sourceText)).join("") : String(base.sourceText)).toLocaleLowerCase("en-GB"),
+    base: (isEdEndingSkill(input.skillKey) ? parts.slice(0,-1).map(p=>String(p.sourceText)).join("") : prefixed ? parts.slice(0,-1).map(p=>String(p.sourceText)).join("") : String(base.sourceText)).toLocaleLowerCase("en-GB"),
     word: input.displayWord.toLocaleLowerCase("en-GB"), meaning: sense.definition,
     dictationSentence: sentence, audioText: sentence, sourceRefs: [source],
   };

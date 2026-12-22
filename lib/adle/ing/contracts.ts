@@ -13,10 +13,12 @@ export const ING_MICRO_SKILLS = [
   "D4_INF_ING_ENDINGS_IE_TO_Y",
 ] as const;
 export const ED_REGULAR_SKILL = "D4_INF_PAST_TENSE_ED_REGULAR" as const;
-export const ENDING_MICRO_SKILLS = [...ING_MICRO_SKILLS,ED_REGULAR_SKILL] as const;
+export const ED_DROP_E_SKILL = "D4_INF_PAST_TENSE_ED_DROP_E" as const;
+export const isEdEndingSkill = (skill: unknown): skill is typeof ED_REGULAR_SKILL | typeof ED_DROP_E_SKILL => skill === ED_REGULAR_SKILL || skill === ED_DROP_E_SKILL;
+export const ENDING_MICRO_SKILLS = [...ING_MICRO_SKILLS,ED_REGULAR_SKILL,ED_DROP_E_SKILL] as const;
 export type IngMicroSkill = typeof ENDING_MICRO_SKILLS[number];
 /** The established ending engine serves both suffixes without changing taxonomy. */
-export const wordEnding = (skill: string): "ing" | "ed" => skill === ED_REGULAR_SKILL ? "ed" : "ing";
+export const wordEnding = (skill: string): "ing" | "ed" => isEdEndingSkill(skill) ? "ed" : "ing";
 
 /** Lessons migrated to reviewed, selected-sense Dictionary facts. */
 export function usesCanonicalIngFacts(skill: string) {
@@ -26,6 +28,7 @@ export type IngRule = "regular" | "drop_e" | "double_final_consonant" | "ie_to_y
 export type IngDoublingPattern = "short_cvc" | "stressed_final_syllable" | "british_final_l";
 export const ING_RULE_FOR_SKILL: Record<IngMicroSkill, IngRule> = {
   D4_INF_PAST_TENSE_ED_REGULAR: "regular",
+  D4_INF_PAST_TENSE_ED_DROP_E: "drop_e",
   D4_INF_ING_ENDINGS_REGULAR: "regular",
   D4_INF_ING_ENDINGS_DROP_E: "drop_e",
   D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT: "double_final_consonant",
@@ -97,11 +100,11 @@ export function ingWordBlockers(value: IngDictionaryWordV1, fixture = false): st
     ||v.microSkillKey!==value.microSkillKey||!v.senseId||v.senseId===value.senseId||ingWordBlockers(v,fixture).length)
     ||new Set(value.meaningVariants?.map(v=>v.senseId)).size!==(value.meaningVariants?.length??0))errors.push("meaning_variants_invalid");
   const rule = ING_RULE_FOR_SKILL[value.microSkillKey];
-  if(value.microSkillKey===ED_REGULAR_SKILL&&!fixture&&(!value.facts||!value.baseFacts||!value.completeBaseChoice?.canonicalWordId||value.completeBaseChoice.senseId!==value.baseFacts.senseId||!["past_tense","past_participle","adjective"].includes(value.grammaticalFunction??"")))errors.push("ed_canonical_function_required");
+  if(isEdEndingSkill(value.microSkillKey)&&!fixture&&(!value.facts||!value.baseFacts||!value.completeBaseChoice?.canonicalWordId||value.completeBaseChoice.senseId!==value.baseFacts.senseId||!["past_tense","past_participle","adjective"].includes(value.grammaticalFunction??"")))errors.push("ed_canonical_function_required");
   if(value.facts||value.baseFacts){
     if(!value.facts||!value.baseFacts||value.facts.senseId!==value.senseId||value.facts.meaning!==value.meaning
       || value.facts.pronunciation.ipa!==value.pronunciationIpa
-      || (value.microSkillKey===ED_REGULAR_SKILL ? value.completeBaseChoice?.senseId!==value.baseFacts.senseId : !ingPredecessorMatches(value.facts.parts,value.baseFacts)))
+      || (isEdEndingSkill(value.microSkillKey) ? value.completeBaseChoice?.senseId!==value.baseFacts.senseId : !ingPredecessorMatches(value.facts.parts,value.baseFacts)))
       errors.push("canonical_facts_incomplete");
     for(const [spelling,facts] of [[value.word,value.facts],[value.base,value.baseFacts]] as const)if(facts &&
       (!facts.meaning.trim()||!facts.pronunciation.ipa.trim()||!facts.pronunciation.spokenSyllableCount
@@ -114,7 +117,7 @@ export function ingWordBlockers(value: IngDictionaryWordV1, fixture = false): st
     && (!value.senseId?.trim() || !value.pronunciationId?.trim() || !value.pronunciationIpa?.trim()))
     errors.push("sense_identity_incomplete");
   if (value.word !== `${ingStem(value.base, rule)}${wordEnding(value.microSkillKey)}`) errors.push("transformation_invalid");
-  if (rule === "drop_e" && (!value.base.endsWith("e") || value.base.endsWith("ie"))) errors.push("drop_e_condition_invalid");
+  if (rule === "drop_e" && (!value.base.endsWith("e") || value.base.endsWith("ie") && !isEdEndingSkill(value.microSkillKey))) errors.push("drop_e_condition_invalid");
   if (rule === "ie_to_y" && !value.base.endsWith("ie")) errors.push("ie_condition_invalid");
   if (rule === "double_final_consonant") {
     const cvcEnding = /[aeiou][b-df-hj-np-tv-z]$/.test(value.base);

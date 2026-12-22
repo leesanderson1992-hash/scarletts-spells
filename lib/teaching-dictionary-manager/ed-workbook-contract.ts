@@ -1,8 +1,8 @@
 import {isEdSoundSkill,type EdSoundSkill} from "@/lib/adle/ed-sounds/contracts";
 
-import { ED_REGULAR_SKILL } from "@/lib/adle/ing/contracts";
+import { ED_REGULAR_SKILL, ED_DROP_E_SKILL } from "@/lib/adle/ing/contracts";
 export { ED_REGULAR_SKILL };
-export const ED_DROP_E_SKILL = "D4_INF_PAST_TENSE_ED_DROP_E";
+export { ED_DROP_E_SKILL };
 /** Workbook fields are shared; only sound workbooks redirect rows by IPA. */
 export type EdWorkbookSkill = EdSoundSkill | typeof ED_REGULAR_SKILL | typeof ED_DROP_E_SKILL;
 export const isEdWorkbookSkill = (skill: unknown): skill is EdWorkbookSkill => skill === ED_REGULAR_SKILL || skill === ED_DROP_E_SKILL || isEdSoundSkill(skill);

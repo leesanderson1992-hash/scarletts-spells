@@ -1,4 +1,5 @@
 "use client";
+import {wordEnding} from "@/lib/adle/ing/contracts";
 
 import { useRef, useState, type PointerEvent } from "react";
 import { AnswerFeedback } from "./answer-feedback";
@@ -21,7 +22,7 @@ export interface IngScrabbleProps {
 
 /** WORD_ASSEMBLY.ing_scrabble@1: one movable tile set for the base and target. */
 export function IngScrabble(props: IngScrabbleProps) {
-  const ending = props.word.microSkillKey === "D4_INF_PAST_TENSE_ED_REGULAR" ? "ed" : "ing";
+  const ending = wordEnding(props.word.microSkillKey??"");
   const [board, setBoard] = useState(() => props.initialBoard && validIngScrabbleBoard(props.initialBoard, props.word) ? props.initialBoard : initialIngScrabbleBoard(props.word));
   const [selected, setSelected] = useState<string | null>(null);
   const [complete, setComplete] = useState(props.initialComplete === true);

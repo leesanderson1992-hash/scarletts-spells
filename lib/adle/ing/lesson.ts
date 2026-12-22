@@ -1,3 +1,4 @@
+import {dropEEdTeachingPages} from "./drop-e-ed-teaching";
 import {regularEdTeachingPages} from "./regular-ed-teaching";
 import { regularIngTeachingPages, type RegularIngTeachingV2 } from "./regular-teaching";
 import { dropEIngTeachingPages, ieToYIngTeachingPages, sharedIngIntroduction } from "./shared-teaching";
@@ -7,7 +8,7 @@ import { validTeachingPageCount } from "../teaching-page-policy";
 import { selectableLearningItems, type LearningItemFact } from "../learning-items";
 import { COMPARATIVE_REFLECTION_PROMPT } from "../inflection/content";
 import { semanticJson } from "../inflection/semantic-json";
-import { ED_REGULAR_SKILL, wordEnding, ENDING_MICRO_SKILLS, ING_ROUTE_KEY, ING_RULE_FOR_SKILL, ingStem, ingWordBlockers, type IngDictionaryWordV1, type IngLessonV1, type IngMicroSkill, type IngRule, type IngSelectionResult } from "./contracts";
+import { ED_DROP_E_SKILL, isEdEndingSkill, ED_REGULAR_SKILL, wordEnding, ENDING_MICRO_SKILLS, ING_ROUTE_KEY, ING_RULE_FOR_SKILL, ingStem, ingWordBlockers, type IngDictionaryWordV1, type IngLessonV1, type IngMicroSkill, type IngRule, type IngSelectionResult } from "./contracts";
 
 export const ING_RULE_COPY: Record<IngRule, { title: string; explanation: string; example: string }> = {
   regular: { title: "Keep the base word", explanation: "These verbs keep every letter. Add -ing to the end.", example: "jump + ing = jumping" },
@@ -61,7 +62,7 @@ export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: tr
     if (rule === "drop_e") teaching.pageCountPolicy = "four_reading_pages_v1";
   }
   if(doublingTeaching){if(!canonical||rule!=="double_final_consonant"||teachingPagesVersion!==3)throw Error("doubling_teaching_requires_canonical_facts");teaching.pages=doublingIngTeachingPages(doublingTeaching);}
-  if (microSkillKey === ED_REGULAR_SKILL) { teachingPagesVersion=3; teaching.pages=regularEdTeachingPages(); teaching.meetWords.introduction="Read each word and its complete base."; }
+  if (isEdEndingSkill(microSkillKey)) { teachingPagesVersion=3; teaching.pages=microSkillKey===ED_DROP_E_SKILL?dropEEdTeachingPages():regularEdTeachingPages(); teaching.pageCountPolicy=undefined; teaching.meetWords.introduction="Read each word and its complete base."; }
   return JSON.parse(JSON.stringify({ schemaVersion: 1, ...(doublingTeaching?{doublingTeaching}:{}), ...(ieToYTeachingVersion ? {ieToYTeachingVersion} : {}), ...(teachingPagesVersion ? { teachingPagesVersion } : {}), ...(regularTeaching ? {regularTeaching} : {}), ...(canonical?{canonicalFactsVersion:1}:{}),routeKey: ING_ROUTE_KEY, assignmentKey, authority, microSkillKey, rule, words: selection.words, queuedTargets: selection.queuedTargets, deferredLearningItemIds: selection.deferredLearningItemIds, teaching, reflectionPrompt: COMPARATIVE_REFLECTION_PROMPT })) as IngLessonV1;
 }
 
@@ -79,7 +80,7 @@ export function validateIngLesson(value: unknown, fixture = false): value is Ing
       || new Set(lesson.queuedTargets.map(t => t.canonicalWordId)).size !== lesson.queuedTargets.length
       || lesson.queuedTargets.some(t => !t.learningItemId || !lesson.words.some(w => w.canonicalWordId === t.canonicalWordId && w.learningItemId === t.learningItemId))
       || lesson.words.some(w => (w.learningItemId !== null) !== lesson.queuedTargets.some(t => t.canonicalWordId === w.canonicalWordId && t.learningItemId === w.learningItemId))
-      || !Array.isArray(lesson.deferredLearningItemIds) || !lesson.teaching || lesson.teaching.pages.length !== (lesson.microSkillKey===ED_REGULAR_SKILL ? 3 : lesson.teachingPagesVersion === 3 && lesson.rule === "drop_e" ? 4 : lesson.regularTeaching || lesson.ieToYTeachingVersion === 1 || lesson.doublingTeaching ? 3 : 2) || lesson.teaching.pages[0]?.id !== (lesson.microSkillKey===ED_REGULAR_SKILL?"why-ed":"why-ing") || lesson.teaching.pages[1]?.id !== "ing-rule" || lesson.teaching.meetWords.words.length !== 6
+      || !Array.isArray(lesson.deferredLearningItemIds) || !lesson.teaching || lesson.teaching.pages.length !== (isEdEndingSkill(lesson.microSkillKey) ? 3 : lesson.teachingPagesVersion === 3 && lesson.rule === "drop_e" ? 4 : lesson.regularTeaching || lesson.ieToYTeachingVersion === 1 || lesson.doublingTeaching ? 3 : 2) || lesson.teaching.pages[0]?.id !== (isEdEndingSkill(lesson.microSkillKey)?"why-ed":"why-ing") || lesson.teaching.pages[1]?.id !== "ing-rule" || lesson.teaching.meetWords.words.length !== 6
       || !lesson.reflectionPrompt?.trim()) return false;
     if (!validTeachingPageCount(lesson.teaching.pages.length, lesson.teaching.pageCountPolicy)) return false;
     const selected = { ok: true as const, words: lesson.words, queuedTargets: lesson.queuedTargets, deferredLearningItemIds: lesson.deferredLearningItemIds };
@@ -96,6 +97,7 @@ export function ingTransformation(word: IngLessonV1["words"][number]) {
 }
 
 export function ingRuleExplanation(word: IngDictionaryWordV1) {
+  if(word.microSkillKey===ED_DROP_E_SKILL)return "Remove the final e from the complete base, then add -ed.";
   if(word.microSkillKey===ED_REGULAR_SKILL)return "Keep the complete base word unchanged and add -ed.";
   return word.facts&&word.microSkillKey==="D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT"
     ? ingDoublingExplanation(word.base,word.doublingPattern) : ING_RULE_COPY[ING_RULE_FOR_SKILL[word.microSkillKey]].explanation;

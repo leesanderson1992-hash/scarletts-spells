@@ -135,3 +135,25 @@ remaining metadata, integration and browser/runtime proof work. Twelve new-entry
 bands still need verification; inspect the draft complexity calculation's
 contiguous-IPA phoneme-count interpretation before treating it as final.
 Production writes, uploads, publication and deployments remain zero in this step.
+
+## Staging implementation candidate
+
+Owner authorised band checks, staging repairs and family resolutions, followed
+by native browser upload/Publish and full activity/audio/Finish/reload/retry.
+Drop-e now joins the established ending engine as a separate -ed spelling
+lesson, while preserving the four-rule -ing publication package and Regular
+-ed's separate release. Canonical selected-target/base facts, explicit function
+choices, full-base spelling transformation and six-word structure are reused.
+Shared -ed introduction and two Drop-e reading pages use existing components.
+The new migration extends only the lesson choices and existing validator/package
+publisher contracts; it was applied to staging qkpjbajicacbrphthibk only. All 167
+previously released staging ending words still pass the database validator.
+Native workbook, Regular workbook, prefill and new Drop-e engine regressions,
+full typecheck and focused ESLint pass. No runtime/browser completion claimed
+at this candidate checkpoint. Production untouched.
+
+Band inputs now delimit IPA so the existing counter counts phonemes correctly.
+Frequency reuses recorded wordfreq 3.1.1 evidence. Existing approved bands remain
+unchanged. Corrected project-formula values are in local checked-bands.json;
+the staging workbook includes these values and all 33 previously approved bases
+as supporting entries to bridge the older staging Dictionary, never as targets.

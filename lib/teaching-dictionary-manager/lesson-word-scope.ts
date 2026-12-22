@@ -2,7 +2,7 @@ import "server-only";
 /* eslint-disable @typescript-eslint/no-explicit-any -- bounded shared release-table discovery */
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {suffixSkillReadKeys} from '@/lib/adle/morphology/suffix-curriculum';
-import {ED_REGULAR_SKILL} from '@/lib/adle/ing/contracts';
+import {isEdEndingSkill} from '@/lib/adle/ing/contracts';
 import {loadReleasedInflectionMemberships} from '@/lib/adle/word-skill-relationships/released-inflection-memberships';
 import {resolveAdleRouteActivationEnvironment} from '@/lib/adle/route-activation-environment';
 import {recordAdleReadPage} from '@/lib/adle/observability/read-metrics';
@@ -46,7 +46,7 @@ export async function discoverLessonWordIds(client: SupabaseClient, skill: strin
     readByIds(client, "canonical_teaching_dictionary_words", "id", "normalised_word", mappings.map((row) => row.correct_spelling_normalized)),
     readByIds(client, "canonical_teaching_dictionary_prefix_members", "id,canonical_word_id", "prefix_profile_id", prefixProfiles.map((row) => row.id)),
     readByIds(client, "canonical_teaching_dictionary_suffix_members", "id,canonical_word_id", "suffix_profile_id", suffixProfiles.map((row) => row.id)),
-    environment && skill===ED_REGULAR_SKILL
+    environment && isEdEndingSkill(skill)
       ? loadReleasedInflectionMemberships(client,environment,undefined,skill) : [],
   ]);
   return [...new Set<string>([

@@ -1,3 +1,4 @@
+import {isEdEndingSkill} from "@/lib/adle/ing/contracts";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { IngDictionaryWordV1 } from "@/lib/adle/ing/contracts";
@@ -23,7 +24,7 @@ export function ingCanonicalFacts(bundle: MultiSenseCsvBundle | undefined, sense
 
 /** Bounded by the requested lesson words and their complete bases. */
 export async function attachIngCanonicalFacts(db: SupabaseClient, words: readonly IngDictionaryWordV1[]) {
-  if(words.length&&words.every(w=>w.microSkillKey==="D4_INF_PAST_TENSE_ED_REGULAR"&&w.facts&&w.baseFacts))return {words:[...words],blocked:[]};
+  if(words.length&&words.every(w=>isEdEndingSkill(w.microSkillKey)&&w.facts&&w.baseFacts))return {words:[...words],blocked:[]};
   if(!words.length)return {words:[] as IngDictionaryWordV1[],blocked:[] as {wordId:string;reason:string}[]};
   const bases=await db.from("canonical_teaching_dictionary_words").select("id,display_word")
     .in("normalised_word",[...new Set(words.map(w=>w.base))]).eq("dialect_code","en-GB").eq("row_status","active").eq("review_status","approved_for_first_exposure");

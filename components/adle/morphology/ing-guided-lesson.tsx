@@ -1,7 +1,7 @@
 "use client";
 import { ingChangeQuestion } from "@/lib/adle/lesson-activity-copy";
 
-import { ED_REGULAR_SKILL, wordEnding } from "@/lib/adle/ing/contracts";
+import { isEdEndingSkill, wordEnding } from "@/lib/adle/ing/contracts";
 import {ED_FUNCTION_COPY} from "@/lib/adle/ed-sounds/lesson";
 import { useRef, useState } from "react";
 import { FirstImpressionLesson, type FirstImpressionStageId } from "@/components/adle/first-impression/first-impression-lesson";
@@ -23,7 +23,7 @@ export interface IngGuidedLessonProps {
 }
 export function IngGuidedLesson(props: IngGuidedLessonProps) {
   const lesson = props.lesson;
-  const ending=wordEnding(lesson.microSkillKey), regularEd=lesson.microSkillKey===ED_REGULAR_SKILL;
+  const ending=wordEnding(lesson.microSkillKey), regularEd=isEdEndingSkill(lesson.microSkillKey);
   const [progress, setProgress] = useState(() => props.initialProgress && ingProgressValid(props.initialProgress, lesson) ? props.initialProgress : initialIngProgress(lesson));
   const current = useRef(progress);
   const [muted, setMuted] = useState(false);
