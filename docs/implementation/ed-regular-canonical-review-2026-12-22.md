@@ -142,3 +142,27 @@ Used the named Finish button (including double-click protection). The browser sh
 Audio limitation: system recording was unavailable to this model. Word/sentence/narration controls were exercised, but audible playback and British voice quality were **not** heard or approved by the agent. A separate disposable owner lesson is untouched at page 1: https://scarletts-spells-47cahjdsk-leesanderson1992-hashs-projects.vercel.app/learn/week/adle?child=0d6b4f76-5f8f-4d69-a6f2-b67bc75a9749&mode=child. Owner listening remains required. Transient staging auth/upstream failures were recovered; a later Vercel read also recorded a dashboard parent-context renewal upstream connection reset, outside the completed lesson endpoint. Do not claim an error-free platform soak.
 
 Production was not changed. Fresh Vercel readback still resolves the public alias to `dpl_Gu15mSGWX5JJWS4A32USw6z5cNoF`, application SHA `d05378dc5d123d5d801c5ac1364dfe374129c389`. No Production DB writes, activation, policy/scheduler changes, recovery POST or deployment/promotion. All staging workbook IDs and receipts are environment-specific. A future Production candidate must start from a fresh Production inspection/export, reuse its approved identities/facts, preserve exclusions and allocations, and complete the separately authorised exact-SHA release checks. Rollback/cutover and Production migration proof have not been performed in this staging slice.
+
+### Production release rehearsal: approval audit retry repair
+
+The authorised Production publication committed all 51 approved words, preserving
+all assignments, attempts, resolver mappings/events and the 24 withdrawals. The
+candidate remains off the public alias while final checks run. Its authenticated
+review page and exports show 51 resolved targets, no review backlog and exact
+native-pool IDs. Read-only compilation passed 102 target/practice cases and all
+116 existing -ing members; the other 106 activation heads are unchanged.
+
+A stronger original-workbook retry check found 25 redundant candidate approval
+audit events, despite unchanged Dictionary facts, bindings and lesson head. That
+proof was rolled back. Migration `20261222171000` reuses an identical current
+approval after the existing exact-fact and binding checks, serialising concurrent
+reviews of the same meaning. It retains immutable history and requires a new
+approval after withdrawal or a changed fact/rule. The focused actual staging SQL
+regression verifies independent request retries, stale-fact refusal, approval
+after withdrawal and unchanged service-only privileges. No learner activity,
+scoring, Finish implementation or resolver allocation changes in this repair.
+
+The previously approved browser Finish/reload proof remains the activity proof
+for identical learner source. The audit repair additionally requires a fresh
+exact-SHA Preview, native staging upload/retry, authenticated Finish retry and
+Production rollback-only workbook proof before the new candidate is promoted.
