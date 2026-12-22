@@ -1,3 +1,4 @@
+import {regularEdTeachingPages} from "./regular-ed-teaching";
 import { regularIngTeachingPages, type RegularIngTeachingV2 } from "./regular-teaching";
 import { dropEIngTeachingPages, ieToYIngTeachingPages, sharedIngIntroduction } from "./shared-teaching";
 import { doublingIngTeachingPages, type DoublingIngTeachingV1 } from "./doubling-teaching";
@@ -6,7 +7,7 @@ import { validTeachingPageCount } from "../teaching-page-policy";
 import { selectableLearningItems, type LearningItemFact } from "../learning-items";
 import { COMPARATIVE_REFLECTION_PROMPT } from "../inflection/content";
 import { semanticJson } from "../inflection/semantic-json";
-import { ING_MICRO_SKILLS, ING_ROUTE_KEY, ING_RULE_FOR_SKILL, ingStem, ingWordBlockers, type IngDictionaryWordV1, type IngLessonV1, type IngMicroSkill, type IngRule, type IngSelectionResult } from "./contracts";
+import { ED_REGULAR_SKILL, wordEnding, ENDING_MICRO_SKILLS, ING_ROUTE_KEY, ING_RULE_FOR_SKILL, ingStem, ingWordBlockers, type IngDictionaryWordV1, type IngLessonV1, type IngMicroSkill, type IngRule, type IngSelectionResult } from "./contracts";
 
 export const ING_RULE_COPY: Record<IngRule, { title: string; explanation: string; example: string }> = {
   regular: { title: "Keep the base word", explanation: "These verbs keep every letter. Add -ing to the end.", example: "jump + ing = jumping" },
@@ -17,7 +18,7 @@ export const ING_RULE_COPY: Record<IngRule, { title: string; explanation: string
 
 /** Queue priority is the existing ADLE selectable order. Unselected demand stays queued. */
 export function selectIngWords(childId: string, microSkillKey: IngMicroSkill, pool: readonly IngDictionaryWordV1[], learningItems: readonly LearningItemFact[], fixture = false): IngSelectionResult {
-  if (!ING_MICRO_SKILLS.includes(microSkillKey)) return { ok: false, blockers: ["unsupported_micro_skill"] };
+  if (!ENDING_MICRO_SKILLS.includes(microSkillKey)) return { ok: false, blockers: ["unsupported_micro_skill"] };
   const queue = selectableLearningItems(learningItems).filter(item => item.childId === childId && item.microSkillKey === microSkillKey && item.sourceKind !== "stretch_selection");
   if (!queue.length) return { ok: false, blockers: ["no_pending_learning_word"] };
   const approved = pool.filter(word => word.microSkillKey === microSkillKey && ingWordBlockers(word, fixture).length === 0);
@@ -60,6 +61,7 @@ export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: tr
     if (rule === "drop_e") teaching.pageCountPolicy = "four_reading_pages_v1";
   }
   if(doublingTeaching){if(!canonical||rule!=="double_final_consonant"||teachingPagesVersion!==3)throw Error("doubling_teaching_requires_canonical_facts");teaching.pages=doublingIngTeachingPages(doublingTeaching);}
+  if (microSkillKey === ED_REGULAR_SKILL) { teaching.pages=regularEdTeachingPages(); teaching.meetWords.introduction="Read each word and its complete base."; }
   return JSON.parse(JSON.stringify({ schemaVersion: 1, ...(doublingTeaching?{doublingTeaching}:{}), ...(ieToYTeachingVersion ? {ieToYTeachingVersion} : {}), ...(teachingPagesVersion ? { teachingPagesVersion } : {}), ...(regularTeaching ? {regularTeaching} : {}), ...(canonical?{canonicalFactsVersion:1}:{}),routeKey: ING_ROUTE_KEY, assignmentKey, authority, microSkillKey, rule, words: selection.words, queuedTargets: selection.queuedTargets, deferredLearningItemIds: selection.deferredLearningItemIds, teaching, reflectionPrompt: COMPARATIVE_REFLECTION_PROMPT })) as IngLessonV1;
 }
 
@@ -69,7 +71,7 @@ export function validateIngLesson(value: unknown, fixture = false): value is Ing
   try {
     if (lesson.teachingPagesVersion !== undefined && lesson.teachingPagesVersion !== 3) return false;
     if(lesson.ieToYTeachingVersion!==undefined && (lesson.ieToYTeachingVersion!==1 || lesson.rule!=="ie_to_y" || lesson.teachingPagesVersion!==3))return false;
-    if (lesson.schemaVersion !== 1 || lesson.routeKey !== ING_ROUTE_KEY || !lesson.assignmentKey || !ING_MICRO_SKILLS.includes(lesson.microSkillKey)
+    if (lesson.schemaVersion !== 1 || lesson.routeKey !== ING_ROUTE_KEY || !lesson.assignmentKey || !ENDING_MICRO_SKILLS.includes(lesson.microSkillKey)
       || lesson.rule !== ING_RULE_FOR_SKILL[lesson.microSkillKey] || !["reviewed_content", ...(fixture ? ["dev_fixture"] : [])].includes(lesson.authority)
       || !Array.isArray(lesson.words) || lesson.words.length !== 6 || new Set(lesson.words.map(w => w.canonicalWordId)).size !== 6 || new Set(lesson.words.map(w => w.word)).size !== 6
       || lesson.words.some(w => w.microSkillKey !== lesson.microSkillKey || ingWordBlockers(w, lesson.authority === "dev_fixture").length)
@@ -77,7 +79,7 @@ export function validateIngLesson(value: unknown, fixture = false): value is Ing
       || new Set(lesson.queuedTargets.map(t => t.canonicalWordId)).size !== lesson.queuedTargets.length
       || lesson.queuedTargets.some(t => !t.learningItemId || !lesson.words.some(w => w.canonicalWordId === t.canonicalWordId && w.learningItemId === t.learningItemId))
       || lesson.words.some(w => (w.learningItemId !== null) !== lesson.queuedTargets.some(t => t.canonicalWordId === w.canonicalWordId && t.learningItemId === w.learningItemId))
-      || !Array.isArray(lesson.deferredLearningItemIds) || !lesson.teaching || lesson.teaching.pages.length !== (lesson.teachingPagesVersion === 3 && lesson.rule === "drop_e" ? 4 : lesson.regularTeaching || lesson.ieToYTeachingVersion === 1 || lesson.doublingTeaching ? 3 : 2) || lesson.teaching.pages[0]?.id !== "why-ing" || lesson.teaching.pages[1]?.id !== "ing-rule" || lesson.teaching.meetWords.words.length !== 6
+      || !Array.isArray(lesson.deferredLearningItemIds) || !lesson.teaching || lesson.teaching.pages.length !== (lesson.microSkillKey===ED_REGULAR_SKILL ? 3 : lesson.teachingPagesVersion === 3 && lesson.rule === "drop_e" ? 4 : lesson.regularTeaching || lesson.ieToYTeachingVersion === 1 || lesson.doublingTeaching ? 3 : 2) || lesson.teaching.pages[0]?.id !== (lesson.microSkillKey===ED_REGULAR_SKILL?"why-ed":"why-ing") || lesson.teaching.pages[1]?.id !== "ing-rule" || lesson.teaching.meetWords.words.length !== 6
       || !lesson.reflectionPrompt?.trim()) return false;
     if (!validTeachingPageCount(lesson.teaching.pages.length, lesson.teaching.pageCountPolicy)) return false;
     const selected = { ok: true as const, words: lesson.words, queuedTargets: lesson.queuedTargets, deferredLearningItemIds: lesson.deferredLearningItemIds };
@@ -90,10 +92,11 @@ export function validateIngLesson(value: unknown, fixture = false): value is Ing
 
 export function ingTransformation(word: IngLessonV1["words"][number]) {
   const rule = ING_RULE_FOR_SKILL[word.microSkillKey];
-  return { base: word.base, stem: ingStem(word.base, rule), ending: "ing" as const, result: word.word, explanation: ingRuleExplanation(word), ...(word.baseFacts?{baseFacts:word.baseFacts}:{}) };
+  return { base: word.base, stem: ingStem(word.base, rule), ending: wordEnding(word.microSkillKey), result: word.word, explanation: ingRuleExplanation(word), ...(word.baseFacts?{baseFacts:word.baseFacts}:{}) };
 }
 
 export function ingRuleExplanation(word: IngDictionaryWordV1) {
+  if(word.microSkillKey===ED_REGULAR_SKILL)return "Keep the complete base word unchanged and add -ed.";
   return word.facts&&word.microSkillKey==="D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT"
     ? ingDoublingExplanation(word.base,word.doublingPattern) : ING_RULE_COPY[ING_RULE_FOR_SKILL[word.microSkillKey]].explanation;
 }

@@ -1,8 +1,9 @@
+import {isEdWorkbookSkill} from "./ed-workbook-contract";
 import 'server-only';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {MultiSenseCsvBundle} from './multi-sense-csv';
 import {loadReviewedMeaningBundles} from './multi-sense-export';
-import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
+
 import {resolveAdleRouteActivationEnvironment} from '@/lib/adle/route-activation-environment';
 import {fingerprintSnapshotValue} from '@/lib/adle/composable-lesson/canonical-fingerprint';
 import {edCompleteBaseSpelling,edEligibleSenseIds,edCompatibleBaseSenseIds,edContextFunction,selectEdApprovedMeanings} from './ed-choice-inference';
@@ -10,7 +11,7 @@ import type {EdWorkbookChoice} from './ed-workbook-contract';
 
 /** Read-only, bounded prefill. GET never creates an approval, binding or lesson choice. */
 export async function prefillEdWorkbook(db:SupabaseClient,bundles:MultiSenseCsvBundle[],skill:string,requestedSenses:ReadonlyMap<string,string|null>=new Map()){
- if(!isEdSoundSkill(skill))throw Error('Choose an -ed sound skill.');
+ if(!isEdWorkbookSkill(skill))throw Error('Choose an -ed lesson skill.');
  const environment=resolveAdleRouteActivationEnvironment(),ids=bundles.map(b=>b.wordId).filter(Boolean);
  const read=async<T>(query:PromiseLike<{data:T|null;error:{message:string}|null}>):Promise<T>=>{const r=await query;if(r.error||r.data===null)throw Error('Could not prefill approved -ed facts: '+(r.error?.message??'missing records'));return r.data;};
  const [bindings,choices,metadata]=ids.length?await Promise.all([

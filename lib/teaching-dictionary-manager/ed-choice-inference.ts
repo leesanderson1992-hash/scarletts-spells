@@ -1,6 +1,7 @@
+import {ED_REGULAR_SKILL,type EdWorkbookSkill} from "./ed-workbook-contract";
 import type {MultiSenseCsvBundle} from './multi-sense-csv';
 import {edCanonicalFactIssues,edFunctionFromContext,edSoundFromIpa,edVerbPartOfSpeech} from './ed-overview-recipe';
-import {ED_SKILL_FOR_SOUND,type EdSoundSkill,type EdFunction} from '@/lib/adle/ed-sounds/contracts';
+import {ED_SKILL_FOR_SOUND,type EdFunction} from '@/lib/adle/ed-sounds/contracts';
 
 export function selectEdApprovedMeanings(eligible:readonly string[],bound:readonly string[],requested?:string|null){
  return requested?[requested].filter(id=>eligible.includes(id)):bound.length?bound.filter(id=>eligible.includes(id)):eligible.length===1?[...eligible]:[];
@@ -11,17 +12,17 @@ export function edCompleteBaseSpelling(bundle:MultiSenseCsvBundle,senseId:string
  const analysis=bundle.analyses.find(a=>a.senseId===senseId),parts=analysis?.parts;
  if(!parts?.length||parts.at(-1)?.kind!=='suffix'||parts.at(-1)?.sourceText!=='ed'||parts.length<2)return null;
  const stem=parts.slice(0,-1);
- if(!stem.some(p=>p.kind==='base'))return null;
+ if(!stem.some(p=>p.kind==='base'||p.kind==='root'))return null;
  return stem.map((part,index)=>(index===stem.length-1?part.sourceText:part.surfaceText)+(index<stem.length-1?(analysis!.joins[index]?.joinType==='hyphen'?'-':analysis!.joins[index]?.joinType==='space'?' ':''): '')).join('');
 }
 
-export function edEligibleSenseIds(bundle:MultiSenseCsvBundle,skill:EdSoundSkill,divisions:string){
+export function edEligibleSenseIds(bundle:MultiSenseCsvBundle,skill:EdWorkbookSkill,divisions:string){
  if(!bundle.sourceSenseReviewedAt)return [];
  return bundle.senseSet.senses.filter(s=>{
   if(!edVerbPartOfSpeech(s.partOfSpeech)&&s.partOfSpeech!=='adjective')return false;
   const a=bundle.analyses.find(a=>a.senseId===s.id),p=bundle.senseSet.pronunciations.find(p=>p.id===s.pronunciationId);
   const sound=p&&edSoundFromIpa(p.ipa,a?.parts.filter(p=>p.kind==='base').at(-1)?.sourceText);
-  return !!sound&&ED_SKILL_FOR_SOUND[sound]===skill&&!!edCompleteBaseSpelling(bundle,s.id)&&edCanonicalFactIssues(bundle,s.id,divisions).length===0;
+  return !!sound&&(skill===ED_REGULAR_SKILL?bundle.displayWord===edCompleteBaseSpelling(bundle,s.id)+"ed":ED_SKILL_FOR_SOUND[sound]===skill)&&!!edCompleteBaseSpelling(bundle,s.id)&&edCanonicalFactIssues(bundle,s.id,divisions).length===0;
  }).map(s=>s.id);
 }
 

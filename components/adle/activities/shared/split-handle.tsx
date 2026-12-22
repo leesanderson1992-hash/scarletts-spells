@@ -16,7 +16,7 @@ import type { DegreeQuestion, DegreeTransformation } from "@/lib/adle/inflection
 const STRIKE_MS = 220;
 
 export interface TransformTargetProps {
-  transformation: Pick<DegreeTransformation, "base" | "stem" | "ending" | "result" | "explanation" | "baseFacts"> | { base: string; stem: string; ending: "ing"; result: string; explanation: string; baseFacts?: DegreeTransformation["baseFacts"] };
+  transformation: Pick<DegreeTransformation, "base" | "stem" | "ending" | "result" | "explanation" | "baseFacts"> | { base: string; stem: string; ending: "ing" | "ed"; result: string; explanation: string; baseFacts?: DegreeTransformation["baseFacts"] };
   question: DegreeQuestion;
   stepLabel: string;
   muted?: boolean;
@@ -30,7 +30,7 @@ export function TransformTarget(props: TransformTargetProps) {
   const [progress, setProgress] = useState(props.initialProgress ?? { revealed: false, questionShown: false, selectedOptionId: null });
   function change(next: typeof progress) { setProgress(next); props.onProgress?.(next); }
   const t = props.transformation;
-  const endingLabel = t.ending === "ing" ? "-ing" : "-er or -est";
+  const endingLabel = t.ending === "ing" ? "-ing" : t.ending === "ed" ? "-ed" : "-er or -est";
   return <section className="grid gap-5 text-center" data-transform-target-state={progress.questionShown ? "question" : "demonstration"}>
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
     {!progress.revealed ? <BoundarySplitHandle

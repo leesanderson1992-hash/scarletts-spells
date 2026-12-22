@@ -32,7 +32,7 @@ export interface ForwardTransformationProps {
 }
 interface RestoreDegreeProps {
   mode: "degree_to_base";
-  transformation: Pick<DegreeTransformation, "base" | "stem" | "ending" | "result" | "explanation" | "baseFacts"> | { base: string; stem: string; ending: "ing"; result: string; explanation: string; baseFacts?: DegreeTransformation["baseFacts"] };
+  transformation: Pick<DegreeTransformation, "base" | "stem" | "ending" | "result" | "explanation" | "baseFacts"> | { base: string; stem: string; ending: "ing" | "ed"; result: string; explanation: string; baseFacts?: DegreeTransformation["baseFacts"] };
   onContinue: () => void;
 }
 export function SpellingTransformationReveal(props: SourceRevealProps | ForwardTransformationProps | RestoreDegreeProps) {

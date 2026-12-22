@@ -7,7 +7,7 @@ import type {
   LessonRuntimeAdapterKey,
 } from "../composable-lesson/contracts";
 import { COMPARATIVE_MICRO_SKILLS } from "../inflection/contracts";
-import { ING_MICRO_SKILLS } from "../ing/contracts";
+import { ENDING_MICRO_SKILLS } from "../ing/contracts";
 import { HOMOPHONE_LESSONS } from "../homophone/lesson";
 import approvedContextualLessons from "@/data/adle/homophone/convergence-v1/approved-lesson-content.json";
 import functionWordLessons from "@/data/adle/homophone/convergence-v1/function-word-dictionary-content.json";
@@ -159,7 +159,7 @@ export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[
     coverageRequirements: ["distinct_forms", "unique_dictation_sentences"],
   },
   {
-    routeId: "ing_endings_word_lab", routeVersion: "v1", supportedMicroSkillKeys: [...ING_MICRO_SKILLS].sort(),
+    routeId: "ing_endings_word_lab", routeVersion: "v1", supportedMicroSkillKeys: [...ENDING_MICRO_SKILLS].sort(),
     routeOwnership: { kind: "declared_micro_skills" }, implementationState: "registered", newAssignmentCapable: true,
     requiresAuthenticSelectableItem: true, payloadKind: "ing_endings_lesson_v1", payloadVersions: [1],
     activationAuthority: "database_route_activation", wordSupportAuthority: "route_content", canonicalContentAuthority: "route_content",

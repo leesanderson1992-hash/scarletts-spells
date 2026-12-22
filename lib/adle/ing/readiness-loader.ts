@@ -7,7 +7,7 @@ import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerp
 import type { PersistedCurriculumReleaseAuthorityV2 } from "../composable-lesson/contracts";
 import type { SpecialistSnapshotAuthorityV3 } from "../composable-lesson/specialist-snapshot-v3-contracts";
 import type { LearningItemFact } from "../learning-items";
-import { ING_MICRO_SKILLS, ING_ROUTE_KEY, ingWordBlockers, type IngDictionaryWordV1, type IngMicroSkill } from "./contracts";
+import { ENDING_MICRO_SKILLS, ING_ROUTE_KEY, ingWordBlockers, type IngDictionaryWordV1, type IngMicroSkill } from "./contracts";
 import { selectIngWords, compileIngLesson, validateIngLesson } from "./lesson";
 import { compileIngSnapshotV3 } from "./snapshot";
 import { ingReadinessFacts } from "./readiness-facts";
@@ -18,7 +18,7 @@ import { selectIngMeaningVariants } from "./meaning-variants";
 /** Activated, reviewed content and the current release head are mandatory. */
 export async function prepareIngAssignment(input: { client: SupabaseClient; childId: string; parentUserId: string; date: string; microSkillKey: IngMicroSkill; learningItems: readonly LearningItemFact[]; environmentKey: "local" | "staging" | "production" }) {
   const blocked = (reason: string) => ({ status: "blocked" as const, reason });
-  if (!ING_MICRO_SKILLS.includes(input.microSkillKey)) return blocked("ing_skill_not_supported");
+  if (!ENDING_MICRO_SKILLS.includes(input.microSkillKey)) return blocked("ing_skill_not_supported");
   const read = async (query: PromiseLike<{ data: any; error: { message: string } | null }>) => { const result = await query; if (result.error) throw new Error(`ing_readiness:${result.error.message}`); return result.data; };
   const head = await read(input.client.from("adle_route_activation_heads").select("current_revision_id").eq("environment_key", input.environmentKey).eq("route_id", "ing_endings_word_lab").eq("route_version", "v1").eq("micro_skill_key", input.microSkillKey).maybeSingle());
   if (!head) return blocked("ing_route_inactive");

@@ -1,6 +1,8 @@
 "use client";
 import { ingChangeQuestion } from "@/lib/adle/lesson-activity-copy";
 
+import { ED_REGULAR_SKILL, wordEnding } from "@/lib/adle/ing/contracts";
+import {ED_FUNCTION_COPY} from "@/lib/adle/ed-sounds/lesson";
 import { useRef, useState } from "react";
 import { FirstImpressionLesson, type FirstImpressionStageId } from "@/components/adle/first-impression/first-impression-lesson";
 import { createCanonicalActivityBinding, type CanonicalActivityBinding } from "@/components/adle/activities/canonical-renderer-registry";
@@ -21,6 +23,7 @@ export interface IngGuidedLessonProps {
 }
 export function IngGuidedLesson(props: IngGuidedLessonProps) {
   const lesson = props.lesson;
+  const ending=wordEnding(lesson.microSkillKey), regularEd=lesson.microSkillKey===ED_REGULAR_SKILL;
   const [progress, setProgress] = useState(() => props.initialProgress && ingProgressValid(props.initialProgress, lesson) ? props.initialProgress : initialIngProgress(lesson));
   const current = useRef(progress);
   const [muted, setMuted] = useState(false);
@@ -38,20 +41,22 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
     change(update);
   }
   const binding = (id: string, concept: string, mode: string, createProps: CanonicalActivityBinding["createProps"], renderKey?: string) => createCanonicalActivityBinding({ id, concept, mode, label: id, contractVersion: 1, createProps, renderKey });
-  if (!validateIngLesson(lesson, props.fixtureMode === true)) return <p role="alert">This -ing lesson needs approved words and content.</p>;
-  if (progress.finished) return <section className="brand-card grid gap-3 rounded-3xl p-8 text-center" data-ing-finished="true"><h1 className="text-3xl font-bold">Lesson complete</h1><p>You practised six -ing words.</p><p>{props.fixtureMode ? "Preview complete. No learner data was written." : "Your lesson has been saved."}</p></section>;
+  if (!validateIngLesson(lesson, props.fixtureMode === true)) return <p role="alert">This ending lesson needs approved words and content.</p>;
+  if (progress.finished) return <section className="brand-card grid gap-3 rounded-3xl p-8 text-center" data-ing-finished="true"><h1 className="text-3xl font-bold">Lesson complete</h1><p>You practised six -{ending} words.</p><p>{props.fixtureMode ? "Preview complete. No learner data was written." : "Your lesson has been saved."}</p></section>;
   const meaningWords = [lesson.words[0], lesson.words[2], lesson.words[4]];
   const scrabbleWords = [lesson.words[1], lesson.words[3], lesson.words[5]];
   const scrabble = scrabbleWords[progress.scrabbleIndex];
   const cleaverWord = lesson.words.find(word => word.canonicalWordId === lesson.queuedTargets[progress.cleaverIndex].canonicalWordId)!;
   const cover = lesson.words[progress.coverIndex];
   const dictation = lesson.words[progress.dictationIndex];
-  const question = { id: `ing:${cleaverWord.canonicalWordId}:rule`, kind: "why" as const,
+  const spellingQuestion = { id: `ing:${cleaverWord.canonicalWordId}:rule`, kind: "why" as const,
     prompt: ingChangeQuestion(cleaverWord.base, cleaverWord.word), options: [
       { id: "0", text: ingRuleExplanation(cleaverWord) },
       { id: "1", text: "Every verb doubles its final letter before -ing." },
       { id: "2", text: "Every verb loses its last letter before -ing." },
     ], correctOptionId: "0", explanation: ingRuleExplanation(cleaverWord) };
+  const fn=cleaverWord.grammaticalFunction;
+  const question=regularEd&&fn ? {id:`ed:${cleaverWord.canonicalWordId}:function`,kind:'why' as const,prompt:'What has -ed done to this word?',options:[{id:'0',text:ED_FUNCTION_COPY[fn]},...Object.entries(ED_FUNCTION_COPY).filter(([id])=>id!==fn).map(([,text],i)=>({id:String(i+1),text}))],correctOptionId:'0',explanation:`${ingRuleExplanation(cleaverWord)} ${ED_FUNCTION_COPY[fn]}`} : spellingQuestion;
   const mistakes: NormalizedLessonReflectionMistake[] = lesson.words.flatMap(word => {
     const entries: NormalizedLessonReflectionMistake[] = [];
     for (const [kind, attempt] of [["cover", progress.coverAttempts[word.canonicalWordId]], ["dictation", progress.dictationChecked.includes(word.canonicalWordId) ? progress.dictationValues[word.canonicalWordId] : undefined]] as const) {
@@ -78,7 +83,7 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
           onProgress: (value: { connected: string[]; misses: Record<string, number> }) => change({ meaningConnected: value.connected, meaningMisses: value.misses }),
           onComplete: () => navigation.complete(),
         })) },
-        { id: "ing-scrabble", type: "word_build", label: "Scrabble", binding: binding("ing-scrabble", "SCRABBLE", "ing_tiles", navigation => ({
+        { id: "ing-scrabble", type: "word_build", label: regularEd ? "Build" : "Scrabble", binding: binding("ing-scrabble", "SCRABBLE", "ing_tiles", navigation => ({
           word: scrabble, stepLabel: `Word ${progress.scrabbleIndex + 1} of 3`, muted, feedbackIcons: true,
           initialBoard: progress.scrabbleBoards[scrabble.canonicalWordId] ?? initialIngScrabbleBoard(scrabble),
           initialComplete: progress.scrabbleComplete.includes(scrabble.canonicalWordId),
@@ -115,7 +120,7 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
         onResponseChange: (reflection: string) => change({ reflection }), onComplete: () => void finish(), pending,
         completionLabel: "Finish", pendingLabel: "Saving your lesson…",
       }))}
-      scene={{ guideName: "Word Scout", beat: { id: "ing-guide", activityId: progress.stageId, state: "focus", say: "Look at the base verb, then notice the -ing spelling rule.", goal: "Understand and spell six -ing words", waitFor: "activity_complete", onComplete: "Ready for the next task." }, muted, onMutedChange: setMuted }}
+      scene={{ guideName: "Word Scout", beat: { id: "ing-guide", activityId: progress.stageId, state: "focus", say: `Look at the complete base, then notice the -${ending} spelling rule.`, goal: `Understand and spell six -${ending} words`, waitFor: "activity_complete", onComplete: "Ready for the next task." }, muted, onMutedChange: setMuted }}
     />
     {error ? <p role="alert" className="mt-4 rounded-2xl bg-rose-100 p-4 text-rose-950">{error}</p> : null}
   </>;

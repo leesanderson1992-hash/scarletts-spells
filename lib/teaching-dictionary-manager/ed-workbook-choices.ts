@@ -1,15 +1,16 @@
+import {isEdWorkbookSkill,type EdWorkbookSkill} from "./ed-workbook-contract";
 import 'server-only';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {MultiSenseCsvBundle} from './multi-sense-csv';
 import {loadReviewedMeaningBundles} from './multi-sense-export';
 import {edFunctionFromContext} from './ed-overview-recipe';
-import {isEdSoundSkill,type EdSoundSkill,type EdFunction} from '@/lib/adle/ed-sounds/contracts';
+import {type EdFunction} from '@/lib/adle/ed-sounds/contracts';
 import {fingerprintSnapshotValue} from '@/lib/adle/composable-lesson/canonical-fingerprint';
 import {resolveAdleRouteActivationEnvironment} from '@/lib/adle/route-activation-environment';
 import {ED_FUNCTION_LABELS,type EdWorkbookChoice} from './ed-workbook-contract';
 import {prefillEdWorkbook} from './ed-workbook-prefill';
-export async function saveEdWorkbookChoice(db:SupabaseClient,actor:string,bundle:MultiSenseCsvBundle,skill:EdSoundSkill,senseId:string,choice:EdWorkbookChoice){
- if(!isEdSoundSkill(skill))throw Error('Choose an -ed sound skill.');
+export async function saveEdWorkbookChoice(db:SupabaseClient,actor:string,bundle:MultiSenseCsvBundle,skill:EdWorkbookSkill,senseId:string,choice:EdWorkbookChoice){
+ if(!isEdWorkbookSkill(skill))throw Error('Choose an -ed lesson skill.');
  const sense=bundle.senseSet.senses.find(s=>s.id===senseId);if(!sense)throw Error('The selected meaning is unavailable.');
  const prefilled=(await prefillEdWorkbook(db,[bundle],skill,new Map([[bundle.wordId,senseId]]))).edFacts.get(`${bundle.wordId}:${senseId}`);
  choice={ed_teaching_base:choice.ed_teaching_base.trim()||prefilled?.ed_teaching_base||'',ed_base_sense:choice.ed_base_sense.trim()||(!choice.ed_teaching_base.trim()||choice.ed_teaching_base.trim().toLowerCase()===prefilled?.ed_teaching_base.toLowerCase()?prefilled?.ed_base_sense??'':''),ed_grammatical_function:choice.ed_grammatical_function.trim()||prefilled?.ed_grammatical_function||'Use canonical context'};

@@ -26,7 +26,7 @@ import {
 } from "./adapters";
 import { readCanonicalWordSkillRelationships } from "./authority";
 import { isHistoricalBaseWordSkill } from "../base-word-skill-merge";
-import { ING_MICRO_SKILLS } from "../ing/contracts";
+import { ENDING_MICRO_SKILLS } from "../ing/contracts";
 import { COMPARATIVE_MICRO_SKILLS } from "../inflection/contracts";
 import { mergeBaseWordAuthorityInputs } from "./base-word-merge";
 import { loadReleasedInflectionMemberships } from "./released-inflection-memberships";
@@ -262,7 +262,7 @@ async function loadCanonicalWordSkillRelationshipAuthorityUnmeasured(params: {
       microSkillKeys: ["D4_MOR_BASE_WORDS_IDENTIFY_BASE", "D4_MOR_BASE_WORDS_PRESERVE_BASE", "D4_MOR_BASE_WORDS_BASE_PLUS_PREFIX", "D4_MOR_BASE_WORDS_BASE_PLUS_SUFFIX"],
     }),
     !skill || COMPOUND_SKILLS.some(key => key === skill) ? loadCompoundRouteContent(client, params.environmentKey) : [],
-    !skill || ING_MICRO_SKILLS.some(key => key === skill) || COMPARATIVE_MICRO_SKILLS.some(key => key === skill)
+    !skill || ENDING_MICRO_SKILLS.some(key => key === skill) || COMPARATIVE_MICRO_SKILLS.some(key => key === skill)
       ? loadReleasedInflectionMemberships(client, params.environmentKey, scopedIds, skill) : [],
     params.explicitReviewedAssociations,
   ]);

@@ -1,3 +1,4 @@
+import {ED_REGULAR_SKILL,isEdWorkbookSkill} from "./ed-workbook-contract";
 import { isEdSoundSkill, ED_SKILL_FOR_SOUND } from "@/lib/adle/ed-sounds/contracts";
 import { edSoundFromIpa, edVerbPartOfSpeech } from "./ed-overview-recipe";
 import { IRREGULAR_COMPARISON_SKILL, irregularGroup, irregularPartOfSpeech, isIrregularComparisonTarget } from "@/lib/adle/inflection/irregular";
@@ -52,7 +53,7 @@ export type CandidateInput = {
   suffixNestedBase?: NestedSuffixBase;
 };
 
-const ingKeys = new Set(Object.keys(ING_RULE_FOR_SKILL));
+const ingKeys = new Set(Object.keys(ING_RULE_FOR_SKILL).filter(key=>key!==ED_REGULAR_SKILL));
 const suffixForms: Record<string, readonly string[]> = Object.fromEntries(
   SHARED_AFFIX_PROFILE_REGISTRY.filter(profile => profile.position === "after")
     .map(profile => [profile.microSkillKey, profile.forms]));
@@ -69,7 +70,7 @@ function expectedInForm(base: string): "in" | "im" | "il" | "ir" {
 export const IDENTIFY_BASE_SKILL = "D4_MOR_BASE_WORDS_IDENTIFY_BASE";
 export const isComparativeReviewSkill = (skill: unknown): skill is ComparativeMicroSkill =>
   COMPARATIVE_MICRO_SKILLS.some(key => key === skill);
-export const hasCandidateRule = (skillKey: string) => isEdSoundSkill(skillKey) || isHomophoneReviewSkill(skillKey) || isCompoundWorkbookSkill(skillKey) || isComparativeReviewSkill(skillKey) || ingKeys.has(skillKey)
+export const hasCandidateRule = (skillKey: string) => isEdWorkbookSkill(skillKey) || isHomophoneReviewSkill(skillKey) || isCompoundWorkbookSkill(skillKey) || isComparativeReviewSkill(skillKey) || ingKeys.has(skillKey)
   || Object.hasOwn(suffixForms, skillKey) || Object.hasOwn(prefixForms, skillKey);
 
 /** Rules are evaluated from approved facts. A skill choice is never evidence by itself. */
@@ -107,7 +108,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     return done("not_match");
   }
   if (ingKeys.has(input.skillKey) && !spelling.endsWith("ing")) return done("not_match");
-  const acceptedSuffixes = isEdSoundSkill(input.skillKey) ? ["ed"] : suffixForms[input.skillKey];
+  const acceptedSuffixes = isEdWorkbookSkill(input.skillKey) ? ["ed"] : suffixForms[input.skillKey];
   const acceptedPrefixes = prefixForms[input.skillKey];
   const typedParts = parts.every(p=>typeof p.sourceText === "string" && typeof p.surfaceText === "string" && typeof p.gloss === "string" && p.displayRange);
   const curriculumPattern = suffixCurriculumEnabled() && suffixCurriculumDefinition(input.skillKey) && typedParts
@@ -264,7 +265,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     return done(issues.length ? "needs_facts" : "ready");
   }
   // A complete derived word can retain its reviewed bound-root family.
-  const allowsRoot = input.skillKey === ABLE_IBLE_SKILL
+  const allowsRoot = input.skillKey === ED_REGULAR_SKILL || input.skillKey === ABLE_IBLE_SKILL
     // The -ity publisher verifies the complete approved adjective separately.
     // Keep its deeper root family; a bare root + ity still falls outside this lesson.
     || input.skillKey === "D4_MOR_SUFFIXES_ITY" && parts.length > 2
@@ -274,7 +275,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   const prefixedIng = ingKeys.has(input.skillKey) && parts.length > 2 && parts.slice(0, -2).every(p => p.kind === "prefix");
   const expectedRelationship = curriculumPattern?.endingOnly ? "free_base" : ingKeys.has(input.skillKey) && !prefixedIng ? "regular_inflection" : "derived";
   const base = bases.find(part => links.some(link => (nested ? part.id === nestedSuffixPartId(nested) && link.component_part_id === nested.parentPartId && link.family_key === nested.parentFamilyKey : link.component_part_id === part.id)
-    && (isEdSoundSkill(input.skillKey) ? ["regular_inflection","derived"].includes(link.relationship_kind) : link.relationship_kind === expectedRelationship)));
+    && (isEdWorkbookSkill(input.skillKey) ? ["regular_inflection","derived"].includes(link.relationship_kind) : link.relationship_kind === expectedRelationship)));
   if ((acceptedSuffixes || acceptedPrefixes) && !bases.length && parts.some(part => part.kind === "root"))
     return done("not_match");
   if (!base) add("FAMILY_LINK", `Review a ${expectedRelationship.replaceAll("_", " ")} link to this meaning's ${allowsRoot ? "base or root family" : "free-base family"}.`, "td-base-family");
@@ -299,6 +300,7 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
   }
   if (acceptedSuffixes && suffix && curriculumPattern === undefined && suffixSource !== spelling.slice(-suffixSource.length))
     return done("not_match");
+  if(input.skillKey===ED_REGULAR_SKILL && parts.slice(0,-1).map(p=>p.sourceText).join("")+"ed"!==spelling)return done("not_match");
   if(isEdSoundSkill(input.skillKey)){
     const pronunciation=input.senseSet?.pronunciations.find(p=>p.id===selectedSense?.pronunciationId);
     const sound=pronunciation?edSoundFromIpa(pronunciation.ipa,String(base?.sourceText??"")):null;

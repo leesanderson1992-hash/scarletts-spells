@@ -1,3 +1,4 @@
+import {isEdWorkbookSkill} from "./ed-workbook-contract";
 import {saveEdWorkbookChoice} from './ed-workbook-choices';
 import type {EdWorkbookChoice} from './ed-workbook-contract';
 import {stageComparativeWorkbookDraft} from "./comparative-drafts";
@@ -653,7 +654,7 @@ export async function importReviewedMultiSenseAsActor(
           // Connecting an approved meaning or changing only lesson choices is
           // not another canonical review. Native lesson saves are idempotent;
           // retries may repeat those saves without replaying shared facts.
-          reuseEdFacts = isEdSoundSkill(skill) && !dictionaryOnly && !!current
+          reuseEdFacts = isEdWorkbookSkill(skill) && !dictionaryOnly && !!current
             && authority.replacedFields.length === 0;
         }
       }
@@ -776,9 +777,9 @@ export async function importReviewedMultiSenseAsActor(
             continue;
           }
       }
-      if(workbook && typeof skill === "string" && (skill in ING_RULE_FOR_SKILL || isEdSoundSkill(skill)) && (!reuseSupporting || reviewedSupportRevision)){
+      if(workbook && typeof skill === "string" && (skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill)) && (!reuseSupporting || reviewedSupportRevision)){
         const selected=workbookMetadataAnalysis(bundle,skill);
-        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isEdSoundSkill(skill)?"-ed":"-ing");}
+        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isEdWorkbookSkill(skill)?"-ed":"-ing");}
         catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:"Could not save -ing Dictionary metadata."});continue;}
       }
       completedWords += 1;
@@ -840,7 +841,7 @@ export async function importReviewedMultiSenseAsActor(
               continue;
             }
           }
-          if(workbook && isEdSoundSkill(skillKey)){
+          if(workbook && isEdWorkbookSkill(skillKey)){
             try{const [current]=await loadReviewedMeaningBundles(db,[wordId]);if(!current)throw Error('The reviewed -ed meaning could not be read back.');await saveEdWorkbookChoice(db,actor.id,current,skillKey,analysis.senseId,edFacts.get(rows[index])??{ed_teaching_base:'',ed_base_sense:'',ed_grammatical_function:'Use canonical context'});}
             catch(error){const reason=error instanceof Error?error.message:'Review the -ed lesson choices.';issues.push({word,wordId,rows:[rows[index]],reason});continue;}
           }
@@ -1031,7 +1032,7 @@ export async function importReviewedMultiSenseAsActor(
               actor.id,
             );
             if (result.ok) {
-              if(workbook&&isEdSoundSkill(skillKey))lesson.release='Ready for the shared -ed Publish preview.';
+              if(workbook&&isEdWorkbookSkill(skillKey))lesson.release='Ready for the shared -ed Publish preview.';
               if (workbook && isSuffixWorkbookPilot(skillKey)) {
                 await stageAbleIbleWord(
                   db,

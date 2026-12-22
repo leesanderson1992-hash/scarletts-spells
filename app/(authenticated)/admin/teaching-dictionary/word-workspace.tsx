@@ -22,7 +22,7 @@ import {
   type CSSProperties,
 } from "react";
 import Link from "next/link";
-import { ING_MICRO_SKILLS, type IngMicroSkill } from "@/lib/adle/ing/contracts";
+import { ENDING_MICRO_SKILLS, type IngMicroSkill } from "@/lib/adle/ing/contracts";
 import { StagingWordPublish } from "./staging-word-publish";
 import { useRouter } from "next/navigation";
 import { hydrateWorkspaceFacts } from "@/lib/teaching-dictionary-manager/workspace-hydration";
@@ -1614,7 +1614,7 @@ export function WordWorkspace(props: {
                   : readiness === "Needs review" || readiness === "Choose meaning" ? "bg-amber-50 text-amber-900"
                   : "bg-[var(--paper)] text-[color:var(--mid)]";
                 const directPublish = props.stagingWordPublishing && props.wordId && activeSenseId &&
-                  !dirty && ING_MICRO_SKILLS.includes(key as IngMicroSkill);
+                  !dirty && ENDING_MICRO_SKILLS.includes(key as IngMicroSkill);
                 return (
                   <div key={key} className="rounded-lg border border-[var(--border)] p-3">
                   {directPublish && props.wordId && <div className="mb-2 flex flex-wrap items-start justify-between gap-2">

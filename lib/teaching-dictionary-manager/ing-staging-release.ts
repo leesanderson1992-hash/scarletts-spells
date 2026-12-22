@@ -1,3 +1,6 @@
+import {childAllowlistActivationReport} from "@/lib/adle/route-activation-scope";
+import {ED_REGULAR_SKILL} from "@/lib/adle/ing/contracts";
+import {loadRegularEdWords} from "./ed-regular-words";
 import "server-only";
 import { sharedIngIntroduction } from "@/lib/adle/ing/shared-teaching";
 import { groupIngReviewWords } from "./ing-review-scope";
@@ -18,6 +21,7 @@ import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationship
 import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 
 export const STAGING_ING_LESSONS = {
+  D4_INF_PAST_TENSE_ED_REGULAR: "Regular -ed",
   D4_INF_ING_ENDINGS_REGULAR: "Regular -ing",
   D4_INF_ING_ENDINGS_DROP_E: "Final-e dropping",
   D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT: "Final consonant doubling",
@@ -36,9 +40,17 @@ export { canUpdateIngLesson };
 export async function loadActiveIngRelease(db: ReturnType<typeof createServiceRoleClient>, skill: StagingIngSkill, detail: "full" | "pool" = "full") {
   const environment = ingReviewEnvironment();
   if (!environment) throw new Error("This lesson update is unavailable.");
+  const skills=skill===ED_REGULAR_SKILL?[ED_REGULAR_SKILL]:Object.keys(STAGING_ING_LESSONS).filter(s=>s!==ED_REGULAR_SKILL);
   const heads = await db.from("adle_route_activation_heads").select("current_revision_id,micro_skill_key")
-    .eq("route_id", ING_ROUTE).eq("route_version", "v1").eq("environment_key", environment);
-  if (heads.error || heads.data.length !== Object.keys(STAGING_ING_LESSONS).length)
+    .eq("route_id", ING_ROUTE).eq("route_version", "v1").eq("environment_key", environment).in("micro_skill_key",skills);
+  if(!heads.error&&skill===ED_REGULAR_SKILL&&!heads.data.length){
+    if(environment!=="staging")throw Error("Regular -ed requires a separately authorised Production activation.");
+    const childIds=(process.env.ADLE_REGULAR_ED_STAGING_CHILD_IDS??'').split(',').filter(id=>/^[0-9a-f-]{36}$/i.test(id));
+    if(!childIds.length)throw Error("Configure the disposable Regular -ed staging learner scope first.");
+    const report=childAllowlistActivationReport(childIds);
+    return {revision:{id:null,release_manifest_id:null,incomplete_assignment_policy:"allow_existing",readiness_report:report,micro_skill_key:skill},childIds,released:[] as IngDictionaryWordV1[],environment,projections:new Map(),heads:[] as string[]};
+  }
+  if (heads.error || heads.data.length !== skills.length)
     throw new Error("Could not read the active -ing lessons.");
   const revisions = await db.from("adle_route_activation_revisions").select("*")
     .in("id", heads.data.map(head => head.current_revision_id));
@@ -54,7 +66,7 @@ export async function loadActiveIngRelease(db: ReturnType<typeof createServiceRo
     .in("release_manifest_id", [...new Set(releases.values())]);
   if (dependencies.error) throw new Error("Could not read the active lesson pools.");
   const bindings = dependencies.data.filter(row => releases.get(row.micro_skill_key) === row.release_manifest_id);
-  if (bindings.length !== 12) throw new Error("Could not read the released lesson content.");
+  if (bindings.length !== skills.length*3) throw new Error("Could not read the released lesson content.");
   // Review exports also need this lesson's published example identities, so
   // supporting content is not mistaken for an unapproved practice target.
   const requestedBindings = detail === "pool" ? bindings.filter(row => row.authority_type === "ing_word_members"
@@ -68,7 +80,7 @@ export async function loadActiveIngRelease(db: ReturnType<typeof createServiceRo
     authorities.data.find(row => row.id === binding.authority_id)!.semantic_projection,
   ]));
   const released: IngDictionaryWordV1[] = [];
-  for (const lessonSkill of Object.keys(STAGING_ING_LESSONS)) {
+  for (const lessonSkill of skills) {
     const pool = projections.get(`${lessonSkill}:ing_word_members`)?.words;
     if (!Array.isArray(pool) || pool.some(word => word.microSkillKey !== lessonSkill))
       throw new Error("Could not read the released words.");
@@ -109,10 +121,10 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
   const releasedById = releasedIngWordsById(released, skill);
   const otherPoolIds = new Set(released.filter(word => word.microSkillKey !== skill)
     .map(word => word.canonicalWordId));
-  const generated = skill === "D4_INF_ING_ENDINGS_IE_TO_Y" ? await loadApprovedIngWordsForIds(db,skill,statuses.words.map(row=>row.wordId)) : statuses.words.flatMap(row =>
+  const generated = skill===ED_REGULAR_SKILL ? (await loadRegularEdWords(db)).words : skill === "D4_INF_ING_ENDINGS_IE_TO_Y" ? await loadApprovedIngWordsForIds(db,skill,statuses.words.map(row=>row.wordId)) : statuses.words.flatMap(row =>
     row.approvedIngWord && (releasedById.has(row.wordId) || !otherPoolIds.has(row.wordId))
       ? [row.approvedIngWord] : []);
-  const canonical = usesCanonicalIngFacts(skill) ? await attachIngCanonicalFacts(db,generated) : {words:generated,blocked:[]};
+  const canonical = skill===ED_REGULAR_SKILL ? {words:generated,blocked:[]} : usesCanonicalIngFacts(skill) ? await attachIngCanonicalFacts(db,generated) : {words:generated,blocked:[]};
   const approved = canonical.words;
   if(skill==="D4_INF_ING_ENDINGS_IE_TO_Y")for(const word of approved){const row=statuses.words.find(r=>r.wordId===word.canonicalWordId);if(row&&word.senseId&&word.pronunciationId&&word.pronunciationIpa){row.approvedIngWord=word;row.generatedIng={status:"ready",word:{...word,senseId:word.senseId,pronunciationId:word.pronunciationId,pronunciationIpa:word.pronunciationIpa},issues:[]};}}
   for(const block of canonical.blocked){const row=statuses.words.find(r=>r.wordId===block.wordId);if(row){row.approvedIngWord=null;row.generatedIng={status:"needs_facts",word:null,issues:[{code:"CANONICAL_BASE_FACTS",message:block.reason,href:`/admin/teaching-dictionary/${block.wordId}`} ]};}}

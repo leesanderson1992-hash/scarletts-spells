@@ -358,7 +358,7 @@ const registrations = [
   registration("WORD_FAMILY_REVEAL", "base_led_family", "FamilyReveal", familyRevealLoader, validateFamilyReveal),
   registration("CLEAVER", "find_boundaries", "SplitHandle", splitHandleLoader, validateSplitHandle),
   registration("CLEAVER", "transform_target", "SplitHandle", transformTargetLoader, props => isRecord(props) && transformTargetPayloadValid(props) && functionValue(props.onContinue)),
-  registration("CLEAVER", "ing_transform_target", "SplitHandle", transformTargetLoader, props => isRecord(props) && isRecord(props.transformation) && props.transformation.ending === "ing" && nonEmptyString(props.transformation.base) && nonEmptyString(props.transformation.result) && isRecord(props.question) && functionValue(props.onContinue)),
+  registration("CLEAVER", "ing_transform_target", "SplitHandle", transformTargetLoader, props => isRecord(props) && isRecord(props.transformation) && (props.transformation.ending === "ing" || props.transformation.ending === "ed") && nonEmptyString(props.transformation.base) && nonEmptyString(props.transformation.result) && isRecord(props.question) && functionValue(props.onContinue)),
   registration("CLEAVER", "isolate_component", "SplitHandle", baseCleaveLoader, validateBaseCleaveAdapter, "Cleave"),
   registration("CALL_IT_TO_DINNER", "reviewed_syllable_and_span", "CallItToDinnerActivity", dinnerLoader,
     props => isRecord(props) && parseDinnerActivityConfig(props.config, props.previewCandidate === true) !== null &&

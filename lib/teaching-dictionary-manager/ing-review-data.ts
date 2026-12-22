@@ -1,6 +1,6 @@
 import "server-only";
 
-import { ING_MICRO_SKILLS, ING_ROUTE_ID, ING_RULE_FOR_SKILL, type IngMicroSkill } from "@/lib/adle/ing/contracts";
+import { ENDING_MICRO_SKILLS, ING_ROUTE_ID, ING_RULE_FOR_SKILL, type IngMicroSkill } from "@/lib/adle/ing/contracts";
 import { loadActiveIngRelease } from "./ing-staging-release";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { targetOccurrences } from "./authoring";
@@ -8,6 +8,7 @@ import type { MultiSenseCsvBundle } from "./multi-sense-csv";
 import { loadRouteWordStatuses } from "./route-word-status-service";
 
 export const ING_REVIEW_LABELS: Record<IngMicroSkill, string> = {
+  D4_INF_PAST_TENSE_ED_REGULAR: "Regular -ed",
   D4_INF_ING_ENDINGS_REGULAR: "Regular -ing",
   D4_INF_ING_ENDINGS_DROP_E: "Final-e dropping",
   D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT: "Final consonant doubling",
@@ -15,7 +16,7 @@ export const ING_REVIEW_LABELS: Record<IngMicroSkill, string> = {
 };
 
 export function isIngReviewSkill(value: unknown): value is IngMicroSkill {
-  return ING_MICRO_SKILLS.some(skill => skill === value);
+  return ENDING_MICRO_SKILLS.some(skill => skill === value);
 }
 
 export async function loadIngReviewWords(skill: IngMicroSkill) {

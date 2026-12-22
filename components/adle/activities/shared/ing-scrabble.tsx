@@ -8,7 +8,7 @@ import { CanonicalWordFacts } from "./canonical-word-facts";
 import { ingScrabbleSpelling, initialIngScrabbleBoard, moveIngTile, validIngScrabbleBoard, type IngScrabbleBoard } from "@/lib/adle/ing/scrabble";
 
 export interface IngScrabbleProps {
-  word: { canonicalWordId: string; base: string; word: string; baseFacts?: import("@/lib/adle/inflection/contracts").DegreeWord["facts"] };
+  word: { canonicalWordId: string; base: string; word: string; microSkillKey?: string; baseFacts?: import("@/lib/adle/inflection/contracts").DegreeWord["facts"] };
   stepLabel: string;
   muted?: boolean;
   feedbackIcons?: boolean;
@@ -21,6 +21,7 @@ export interface IngScrabbleProps {
 
 /** WORD_ASSEMBLY.ing_scrabble@1: one movable tile set for the base and target. */
 export function IngScrabble(props: IngScrabbleProps) {
+  const ending = props.word.microSkillKey === "D4_INF_PAST_TENSE_ED_REGULAR" ? "ed" : "ing";
   const [board, setBoard] = useState(() => props.initialBoard && validIngScrabbleBoard(props.initialBoard, props.word) ? props.initialBoard : initialIngScrabbleBoard(props.word));
   const [selected, setSelected] = useState<string | null>(null);
   const [complete, setComplete] = useState(props.initialComplete === true);
@@ -78,9 +79,9 @@ export function IngScrabble(props: IngScrabbleProps) {
   return <section className="grid gap-5 text-center" data-ing-scrabble-state={complete ? "complete" : "building"}>
     <AnswerFeedback enabled={props.feedbackIcons} correct={answerResult} attemptKey={answerAttempt} sound={false} />
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
-    <h2 className="text-2xl font-black text-white">{props.word.baseFacts?"Build the -ing word":"Build the action happening now"}</h2>
+    <h2 className="text-2xl font-black text-white">{props.word.baseFacts?`Build the -${ending} word`:"Build the action happening now"}</h2>
     {props.word.baseFacts?<CanonicalWordFacts word={props.word.base} facts={props.word.baseFacts}/>:null}
-    <p className="text-cyan-100">Move, remove, and replace the base-word tiles. Add letters from the box to make the -ing word.</p>
+    <p className="text-cyan-100">Move, remove, and replace the base-word tiles. Add letters from the box to make the -{ending} word.</p>
     <div className="scrabble-slots flex flex-wrap justify-center gap-2 rounded-3xl border border-cyan-300/30 bg-slate-950/40 p-5" aria-label="Word building slots">
       {board.slots.map((id, index) => <button key={index} type="button" data-ing-slot={index} data-ing-tile-id={id ?? undefined} disabled={complete} aria-label={`Slot ${index + 1}${id ? `: ${tiles.get(id)?.letter}` : ": empty"}`} aria-pressed={!!id && selected === id}
         onPointerDown={event => { if (id) start(event, id); }} onPointerUp={release} onClick={() => slotClick(index)}

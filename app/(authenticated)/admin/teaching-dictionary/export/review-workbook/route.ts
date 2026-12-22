@@ -1,4 +1,4 @@
-import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
+import {isEdWorkbookSkill,ED_REGULAR_SKILL} from "@/lib/teaching-dictionary-manager/ed-workbook-contract";
 import {prefillEdWorkbook} from '@/lib/teaching-dictionary-manager/ed-workbook-prefill';
 import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/latin-root-review";
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
   const batch = Number(params.get("batch") ?? "1");
   if (!canUpdateIngLesson() || !supportsReviewWorkbook(skill))
     return new Response("Workbook review is unavailable for this lesson.", { status: 404 });
-  if(scope==="blank"&&isEdSoundSkill(skill))return downloadWorkbook(await buildReviewWorkbook({skill,title:"The three sounds of -ed",bundles:[],notes:new Map(),families:new Map()}),`teaching-dictionary-blank-${skill}.xlsx`);
+  if(scope==="blank"&&isEdWorkbookSkill(skill))return downloadWorkbook(await buildReviewWorkbook({skill,title:skill===ED_REGULAR_SKILL?"Regular -ed":"The three sounds of -ed",bundles:[],notes:new Map(),families:new Map()}),`teaching-dictionary-blank-${skill}.xlsx`);
   if (scope === "blank" && isStagingIngSkill(skill)) return downloadWorkbook(await buildReviewWorkbook({skill, title: STAGING_ING_LESSONS[skill], bundles: [], notes: new Map(), families: new Map()}), `teaching-dictionary-blank-${skill}.xlsx`);
   if (scope === "blank" && isSchwaWorkbookSkill(skill)) return blankSchwaWorkbook(createServiceRoleClient(), skill);
   if (scope === "blank" && isHomophoneReviewSkill(skill)) return downloadWorkbook(await buildReviewWorkbook({skill, title: "Homophones and confusable words", bundles: [], notes: new Map(), families: new Map()}), `teaching-dictionary-blank-${skill}.xlsx`);
@@ -145,7 +145,7 @@ export async function GET(request: Request) {
     const reviewed = await prefillReviewWorkbookMeanings(db, await reviewBundles(db, selected, bundles), notes);
     const compound = isCompoundWorkbookSkill(skill) ? await prefillCompoundWorkbook(db, skill, reviewed) : null;
     const prepared = compound?.bundles ?? (isComparativeReviewSkill(skill) ? await prefillComparativeWorkbook(db, skill, reviewed) : reviewed);
-    const ed = isEdSoundSkill(skill) ? await prefillEdWorkbook(db,prepared,skill,requestedSenses) : null;
+    const ed = isEdWorkbookSkill(skill) ? await prefillEdWorkbook(db,prepared,skill,requestedSenses) : null;
     for(const [wordId,note] of ed?.reviewNotes??[])notes.set(wordId,[notes.get(wordId),note].filter(Boolean).join(' '));
     const facts = await prefillReviewWorkbookFacts(db, ed?.bundles??prepared, skill,
       new Map(current.map(word => [word.canonicalWordId, word.base])));
@@ -159,6 +159,17 @@ export async function GET(request: Request) {
     return downloadWorkbook(bytes, `teaching-dictionary-active-pool-${skill}.xlsx`);
   }
 
+  if(skill===ED_REGULAR_SKILL){
+    const update=await loadStagingIngUpdate(db,skill);
+    const selected=update.reviewWords.slice((batch-1)*ING_REVIEW_BATCH_SIZE,batch*ING_REVIEW_BATCH_SIZE);
+    if(!selected.length)return new Response("No words need review in this batch.",{status:404});
+    const notes=new Map(selected.map(row=>[row.wordId,row.generatedIng?.issues.map(i=>i.message).join(" ")??"Review the selected canonical facts and lesson choices."]));
+    const prepared=await loadReviewedMeaningBundles(db,selected.map(row=>row.wordId));
+    const ed=await prefillEdWorkbook(db,prepared,skill,requestedSenses);
+    for(const [id,note]of ed.reviewNotes)notes.set(id,note);
+    const facts=await prefillReviewWorkbookFacts(db,ed.bundles,skill);
+    return downloadWorkbook(await buildReviewWorkbook({skill,title:"Regular -ed",...facts,notes,edFacts:ed.edFacts,selectedSenseIds:ed.selectedSenseIds,supportingWordKeys:ed.supportingWordKeys,requestedSenses}),`teaching-dictionary-review-${skill}-${batch}.xlsx`);
+  }
   const rule = ING_RULE_FOR_SKILL[skill];
   const spellingChange = {
     regular: "",

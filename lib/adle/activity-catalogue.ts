@@ -83,7 +83,7 @@ export interface ActivityConvergenceBacklogItem {
 }
 
 import { COMPARATIVE_MICRO_SKILLS, COMPARATIVE_ROUTE_KEY } from "./inflection/contracts";
-import { ING_MICRO_SKILLS, ING_ROUTE_KEY } from "./ing/contracts";
+import { ENDING_MICRO_SKILLS, ING_ROUTE_KEY } from "./ing/contracts";
 const GENERIC_ROUTE = "generic_composer:v1";
 const PREFIX_ROUTES = ["dynamic_prefix_word_lab:v2"] as const;
 const AFFIX_ROUTE = "dynamic_affix_word_lab:v3";
@@ -107,7 +107,7 @@ const COMPOUND_SKILLS = [
   "D4_MOR_COMPOUND_WORDS_SEPARATED_HYPHENATED",
 ] as const;
 const MORPHOLOGY_SKILLS = [...PREFIX_SKILLS, ...AFFIX_SKILLS, ...BASE_SKILLS, ...COMPOUND_SKILLS] as const;
-const SPECIALIST_SKILLS = [...MORPHOLOGY_SKILLS, ...COMPARATIVE_MICRO_SKILLS, ...ING_MICRO_SKILLS] as const;
+const SPECIALIST_SKILLS = [...MORPHOLOGY_SKILLS, ...COMPARATIVE_MICRO_SKILLS, ...ENDING_MICRO_SKILLS] as const;
 
 function activity(
   input: Pick<ActivityCatalogueEntry,
@@ -191,7 +191,7 @@ export const ADLE_ACTIVITY_CATALOGUE: readonly ActivityCatalogueEntry[] = [
       identify_components: "After success, display supplied component strings and tailored explanation.",
       isolate_component: "Strike only the governed adjacent boundaries, restore selected cuts, and highlight the isolated component.",
     }, requiredInputs: ["word", "splitPoints"], optionalInputs: ["components", "selected boundaries", "isolated component index", "feedback copy", "scaffold policy"],
-    supportsPointer: true, supportsAudio: true, usedByRoutes: [...PREFIX_ROUTES, AFFIX_ROUTE, BASE_ROUTE, COMPARATIVE_ROUTE_KEY, ING_ROUTE_KEY], usedByMicroSkills: [...PREFIX_SKILLS, ...AFFIX_SKILLS, ...BASE_SKILLS, ...COMPARATIVE_MICRO_SKILLS, ...ING_MICRO_SKILLS],
+    supportsPointer: true, supportsAudio: true, usedByRoutes: [...PREFIX_ROUTES, AFFIX_ROUTE, BASE_ROUTE, COMPARATIVE_ROUTE_KEY, ING_ROUTE_KEY], usedByMicroSkills: [...PREFIX_SKILLS, ...AFFIX_SKILLS, ...BASE_SKILLS, ...COMPARATIVE_MICRO_SKILLS, ...ENDING_MICRO_SKILLS],
     templateKeys: ["MOR_STRIP_BUILD"], status: "CANONICAL", whenToUse: "To locate meaningful morpheme or word-part boundaries.",
     whenNotToUse: "To reorder parts into a word; use WORD_ASSEMBLY.",
     notes: "Group 4 converged Prefix, Affix and Base Word on one stateful SplitHandle. The inactive comparative route derives its ending boundary from the reviewed stem and composes that same rail with source restoration and a rule question; existing boundary modes are unchanged.",
@@ -218,7 +218,7 @@ export const ADLE_ACTIVITY_CATALOGUE: readonly ActivityCatalogueEntry[] = [
     canonicalComponent: "IngScrabble", canonicalComponentPath: "components/adle/activities/shared/ing-scrabble.tsx",
     supportedModes: ["ing_tiles"], modeDescriptions: { ing_tiles: "Base tiles start on the board; the bank has every required changed or added letter and three distractors." },
     requiredInputs: ["base verb", "reviewed -ing target", "canonical word identity"], optionalInputs: ["restored board", "sound mute"],
-    supportsPointer: true, supportsAudio: true, usedByRoutes: [ING_ROUTE_KEY], usedByMicroSkills: [...ING_MICRO_SKILLS], status: "CANONICAL",
+    supportsPointer: true, supportsAudio: true, usedByRoutes: [ING_ROUTE_KEY], usedByMicroSkills: [...ENDING_MICRO_SKILLS], status: "CANONICAL",
     whenToUse: "For the -ing letter transformation after Meaning Match.", whenNotToUse: "For suffix part selection or sentence placement; use WORD_ASSEMBLY.",
   }),
   activity({
@@ -238,7 +238,7 @@ export const ADLE_ACTIVITY_CATALOGUE: readonly ActivityCatalogueEntry[] = [
     canonicalComponent: "MeaningConnectionActivity", canonicalComponentPath: "components/adle/morphology/meaning-connection-activity.tsx",
     supportedModes: ["word_to_definition", "component_clues", "comparison_relationship", "historical_free_response"], modeDescriptions: { word_to_definition: "Select a word then its definition.", component_clues: "Shows component meanings as clues.", historical_free_response: "Preserves a definition-less persisted typed-response contract without claiming a rich meaning interaction." },
     requiredInputs: ["words", "definitions"], optionalInputs: ["component meanings", "component-to-whole explanation"],
-    supportsPointer: true, supportsAudio: true, usedByRoutes: [...COMPOUND_ROUTES, ...PREFIX_ROUTES, AFFIX_ROUTE, ING_ROUTE_KEY, GENERIC_ROUTE], usedByMicroSkills: [...COMPOUND_SKILLS, ...PREFIX_SKILLS, ...AFFIX_SKILLS, ...ING_MICRO_SKILLS, "generic homophone/morphology skills"],
+    supportsPointer: true, supportsAudio: true, usedByRoutes: [...COMPOUND_ROUTES, ...PREFIX_ROUTES, AFFIX_ROUTE, ING_ROUTE_KEY, GENERIC_ROUTE], usedByMicroSkills: [...COMPOUND_SKILLS, ...PREFIX_SKILLS, ...AFFIX_SKILLS, ...ENDING_MICRO_SKILLS, "generic homophone/morphology skills"],
     templateKeys: ["HOM_MEANING_MATCH", "MOR_MEANING_MATCH", "MOR_COMPOUND_MEANING_CONNECTION"], status: "CANONICAL",
     whenToUse: "When each word must be paired with a distinct definition.", whenNotToUse: "When words belong in reusable semantic groups; use MEANING_SORT.",
     notes: "word_to_definition@1 and component_clues@1 are both complete v3 contracts when every governed definition is present. Definition-less immutable historical payloads normalize to a compatibility-only GuidedActivity at the dispatch boundary.",

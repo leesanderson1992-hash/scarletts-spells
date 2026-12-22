@@ -1,7 +1,7 @@
 import type { RegularIngTeachingV2 } from "./regular-teaching";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import { validateAdleCurriculumReleaseManifestV2, type AdleCurriculumReleaseManifestV2 } from "../curriculum-release-authority";
-import { ING_MICRO_SKILLS, ING_ROUTE_KEY, ingWordBlockers, type IngDictionaryWordV1 } from "./contracts";
+import { ED_REGULAR_SKILL, ING_MICRO_SKILLS, ING_ROUTE_KEY, ingWordBlockers, type IngDictionaryWordV1,type IngMicroSkill } from "./contracts";
 import { reviewedDoublingTeaching } from "./doubling-teaching";
 import { compileIngLesson } from "./lesson";
 
@@ -17,8 +17,10 @@ export interface IngReleasePackageV1 {
 export function buildIngReleasePackage(words: readonly IngDictionaryWordV1[], releaseKey: string, approvalRefs: readonly string[], regularTeaching?: RegularIngTeachingV2, teachingPagesVersion?: 3): IngReleasePackageV1 {
   if (!releaseKey.trim() || !approvalRefs.length || approvalRefs.some(ref => !ref.trim())) throw new Error("ing_release_approval_missing");
   if (words.some(word => ingWordBlockers(word).length) || new Set(words.map(word => word.canonicalWordId)).size !== words.length || new Set(words.map(word => word.word)).size !== words.length) throw new Error("ing_release_words_not_reviewed_or_distinct");
+  const skills:IngMicroSkill[] = words.some(w=>w.microSkillKey===ED_REGULAR_SKILL) ? [ED_REGULAR_SKILL] : [...ING_MICRO_SKILLS];
+  if(words.some(w=>!skills.includes(w.microSkillKey)))throw Error("ending_release_mixed_programmes");
   const authorities: IngReleasePackageV1["authorities"] = [];
-  for (const skill of ING_MICRO_SKILLS) {
+  for (const skill of skills) {
     const members = words.filter(word => word.microSkillKey === skill).sort((a, b) => a.word.localeCompare(b.word, "en-GB") || a.canonicalWordId.localeCompare(b.canonicalWordId));
     if (members.length < 6) throw new Error(`ing_release_six_reviewed_words_required:${skill}`);
     const sample = compileIngLesson({ ok: true, words: members.slice(0, 6).map((word, index) => ({ ...word, learningItemId: index === 0 ? "release:sample" : null })),
@@ -32,7 +34,7 @@ export function buildIngReleasePackage(words: readonly IngDictionaryWordV1[], re
   }
   const manifest: AdleCurriculumReleaseManifestV2 = { schemaVersion: 2, releaseKey,
     route: { routeId: "ing_endings_word_lab", routeVersion: "v1", activationRouteKey: ING_ROUTE_KEY, payloadVersion: 1 }, approvalRefs: [...approvalRefs].sort(),
-    microSkills: [...ING_MICRO_SKILLS].sort().map(microSkillKey => ({ microSkillKey, dependencies: authorities.filter(authority => authority.semanticProjection.microSkillKey === microSkillKey)
+    microSkills: [...skills].sort().map(microSkillKey => ({ microSkillKey, dependencies: authorities.filter(authority => authority.semanticProjection.microSkillKey === microSkillKey)
       .map(authority => ({ authorityKey: authority.authorityKey, authorityType: authority.authorityType, authoritySchemaVersion: authority.schemaVersion as 1, semanticFingerprint: authority.semanticFingerprint })) })) };
   const result = validateAdleCurriculumReleaseManifestV2(manifest);
   if (!result.valid) throw new Error(result.errors.join(","));
