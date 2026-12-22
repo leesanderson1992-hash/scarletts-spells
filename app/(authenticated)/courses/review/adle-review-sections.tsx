@@ -1,3 +1,4 @@
+import { SUPPLIED_SPELLING_EXPLANATION } from "@/lib/authentic-use/wording";
 import type { ReviewWorkCandidateCaptureMicroSkillOption } from "@/lib/writing-engine/persistence/learning-items";
 import type { UnifiedSpellingReviewItem } from "@/lib/writing-engine/persistence/unified-spelling-review-items";
 import { readAttributedOccurrence } from "@/lib/adle/review-work/additional-spelling";
@@ -297,6 +298,7 @@ export function AdleReviewSections(props: {
                   props.authenticUse.eligibleForAwards ? "These words can receive credit after you resolve errors and confirm the original writing." :
                   props.authenticUse.finalised ? "The original writing has already been reviewed." :
                   "This writing predates activation and has no historical credit grant."}</p>
+                <p>{SUPPLIED_SPELLING_EXPLANATION}</p>
                 <p>Qualifying words: {props.authenticUse.preview?.candidates.map((candidate) => candidate.observedWord).join(", ") || "None"}.</p>
                 <p>Excluded by spelling or context findings: {props.authenticUse.preview?.blocked.map((candidate) => candidate.wordKey).join(", ") || "None"}.</p>
               </div> : null}

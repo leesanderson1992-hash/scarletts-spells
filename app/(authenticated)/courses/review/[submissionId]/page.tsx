@@ -1,3 +1,4 @@
+import { SUPPLIED_SPELLING_EXPLANATION } from "@/lib/authentic-use/wording";
 import { PASSAGE_CONTEXT_MAX_WINDOWS } from "@/lib/writing-engine/whole-writing/context-passage-scan";
 import { loadAuthenticUseReview, type AuthenticUseReview } from "@/lib/authentic-use/review";
 import Link from "next/link";
@@ -368,6 +369,7 @@ async function DeferredLessonAuthenticUse(props: { reviewPromise: Promise<Authen
       review.sourceMissing ? "The immutable original writing is unavailable, so authentic use cannot be verified." :
       !review.firstAttempt ? "Authentic-use credit is available only on the first submission." :
       "This writing predates authentic-use activation and has no historical credit grant."}</p>
+    <p>{SUPPLIED_SPELLING_EXPLANATION}</p>
     <p>Qualifying words: {review.preview?.candidates.map((word) => word.observedWord).join(", ") || "None"}.</p>
     <p>Excluded by spelling or context findings: {review.preview?.blocked.map((word) => word.wordKey).join(", ") || "None"}.</p>
   </div>;

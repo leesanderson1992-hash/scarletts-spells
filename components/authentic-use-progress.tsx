@@ -1,3 +1,4 @@
+import { SUPPLIED_SPELLING_EXPLANATION } from "@/lib/authentic-use/wording";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SkillProficiencyReport } from "@/lib/adle/micro-skill-proficiency";
 import { loadAuthenticUseControl } from "@/lib/authentic-use/review";
@@ -21,6 +22,7 @@ export async function AuthenticUseProgress({ client, childId, parentUserId }: {
   return <section className="brand-card rounded-3xl p-4 md:p-5">
     <h2 className="text-lg font-semibold">Progress from verified writing</h2>
     <p className="mt-2 text-sm">Each word counts once in the original submission. Gold and skill progress have their own eligibility checks.</p>
+    <p className="mt-2 text-sm">{SUPPLIED_SPELLING_EXPLANATION}</p>
     {pending > 0 ? <p className="mt-2 text-sm" role="status">{pending} progress updates are waiting to finish. Your verified writing is saved.</p> : null}
     {!reports.data.length ? <p className="mt-2 text-sm">Skill progress will appear when your verified words have eligible skill mappings.</p> : <div className="mt-3 overflow-x-auto">
       <table className="w-full text-left text-sm">

@@ -41,8 +41,11 @@ bands, allocation denominators and level gates remain in force. Progress may
 change without a secure-level change. Saved reports retain source credit IDs,
 calculation fingerprints, policy version and prior/new reports.
 
-`parent_verified_supplied_spelling_application` distinguishes supplied target
-spellings from independent productions in the future evidence adapter. This
+`parent_verified_supplied_spelling_application` distinguishes target spellings
+already shown by the task or Review from independent productions. The parent
+verification confirms the writing; this category does not establish that a parent
+gave the learner an answer. Display it as task-supplied spelling with
+parent-verified writing. Retain the stored category for compatibility. This
 integration does **not** release `ADLE_PROFICIENCY_MODEL_V1` or its target maths.
 See `docs/implementation/first-submission-authentic-use.md` for delivery and
 historical relationship recomputation.
