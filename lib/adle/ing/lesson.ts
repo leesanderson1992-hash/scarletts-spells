@@ -61,7 +61,7 @@ export function compileIngLesson(selection: Extract<IngSelectionResult, { ok: tr
     if (rule === "drop_e") teaching.pageCountPolicy = "four_reading_pages_v1";
   }
   if(doublingTeaching){if(!canonical||rule!=="double_final_consonant"||teachingPagesVersion!==3)throw Error("doubling_teaching_requires_canonical_facts");teaching.pages=doublingIngTeachingPages(doublingTeaching);}
-  if (microSkillKey === ED_REGULAR_SKILL) { teaching.pages=regularEdTeachingPages(); teaching.meetWords.introduction="Read each word and its complete base."; }
+  if (microSkillKey === ED_REGULAR_SKILL) { teachingPagesVersion=3; teaching.pages=regularEdTeachingPages(); teaching.meetWords.introduction="Read each word and its complete base."; }
   return JSON.parse(JSON.stringify({ schemaVersion: 1, ...(doublingTeaching?{doublingTeaching}:{}), ...(ieToYTeachingVersion ? {ieToYTeachingVersion} : {}), ...(teachingPagesVersion ? { teachingPagesVersion } : {}), ...(regularTeaching ? {regularTeaching} : {}), ...(canonical?{canonicalFactsVersion:1}:{}),routeKey: ING_ROUTE_KEY, assignmentKey, authority, microSkillKey, rule, words: selection.words, queuedTargets: selection.queuedTargets, deferredLearningItemIds: selection.deferredLearningItemIds, teaching, reflectionPrompt: COMPARATIVE_REFLECTION_PROMPT })) as IngLessonV1;
 }
 
