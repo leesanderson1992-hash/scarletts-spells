@@ -1,11 +1,11 @@
-import {ED_DOUBLING_SKILL,isEdEndingSkill} from "@/lib/adle/ing/contracts";
+import {ED_Y_TO_I_SKILL, ED_DOUBLING_SKILL,isEdEndingSkill} from "@/lib/adle/ing/contracts";
 import { ING_RULE_FOR_SKILL, ingWordBlockers, type IngDictionaryWordV1,
   type IngMicroSkill } from "@/lib/adle/ing/contracts";
 import { evaluateLessonCandidate, type CandidateInput, type CandidateIssue } from "./lesson-candidate";
 
 /** Doubling -ed needs the complete base, which the canonical -ed compiler loads.
  * The target-only -ing preview cannot establish its stress pattern. */
-export const usesIngOverviewRecipe = (skill: string) => skill in ING_RULE_FOR_SKILL && skill !== ED_DOUBLING_SKILL;
+export const usesIngOverviewRecipe = (skill: string) => skill in ING_RULE_FOR_SKILL && skill !== ED_DOUBLING_SKILL && skill !== ED_Y_TO_I_SKILL;
 
 export type GeneratedIngWord = Omit<IngDictionaryWordV1,
   "reviewerRef" | "approvalRef" | "rowStatus" | "reviewStatus"> & {

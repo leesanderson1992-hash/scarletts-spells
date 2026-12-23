@@ -1,4 +1,4 @@
-import {ED_REGULAR_SKILL,ED_DROP_E_SKILL,ED_DOUBLING_SKILL,type EdWorkbookSkill} from "./ed-workbook-contract";
+import {ED_REGULAR_SKILL,ED_DROP_E_SKILL,ED_Y_TO_I_SKILL,ED_DOUBLING_SKILL,type EdWorkbookSkill} from "./ed-workbook-contract";
 import type {MultiSenseCsvBundle} from './multi-sense-csv';
 import {edCanonicalFactIssues,edFunctionFromContext,edSoundFromIpa,edVerbPartOfSpeech} from './ed-overview-recipe';
 import {ED_SKILL_FOR_SOUND,type EdFunction} from '@/lib/adle/ed-sounds/contracts';
@@ -25,6 +25,7 @@ export function edEligibleSenseIds(bundle:MultiSenseCsvBundle,skill:EdWorkbookSk
   const base=edCompleteBaseSpelling(bundle,s.id);
   const fits=skill===ED_REGULAR_SKILL?bundle.displayWord===base+"ed"
     :skill===ED_DROP_E_SKILL?!!base&&base.endsWith('e')&&bundle.displayWord===base.slice(0,-1)+'ed'
+    :skill===ED_Y_TO_I_SKILL?!!base&&/[^aeiou]y$/.test(base)&&bundle.displayWord===base.slice(0,-1)+"ied"&&!!a?.transformations.some(t=>t.type==='change_final_y_to_i')
     :skill===ED_DOUBLING_SKILL?!!base&&bundle.displayWord===base+base.at(-1)+'ed'&&!!a?.transformations.some(t=>t.type==='double_final_consonant')
     :!!sound&&ED_SKILL_FOR_SOUND[sound]===skill;
   return !!sound&&fits&&!!base&&edCanonicalFactIssues(bundle,s.id,divisions).length===0;

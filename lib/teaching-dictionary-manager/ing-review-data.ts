@@ -8,6 +8,7 @@ import type { MultiSenseCsvBundle } from "./multi-sense-csv";
 import { loadRouteWordStatuses } from "./route-word-status-service";
 
 export const ING_REVIEW_LABELS: Record<IngMicroSkill, string> = {
+  D4_INF_PAST_TENSE_ED_Y_TO_I: "Change final y to i before -ed",
   D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT: "Double the final consonant before -ed",
   D4_INF_PAST_TENSE_ED_REGULAR: "Regular -ed",
   D4_INF_PAST_TENSE_ED_DROP_E: "Drop final e before -ed",
@@ -78,6 +79,7 @@ export async function loadIngReviewWorkbook(skill: IngMicroSkill, batch: number)
     .map(family => `${family.base_meaning} | ${family.family_key}`)]));
   const notes = new Map<string, string>();
   const changes = {
+    y_to_i: "Change final y to i before adding -ed.",
     regular: "", drop_e: "Drop the final e before adding -ing.",
     double_final_consonant: "Double the final consonant before adding -ing.",
     ie_to_y: "Change the final ie to y before adding -ing.",

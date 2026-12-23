@@ -1,7 +1,8 @@
+import {yToIEdTeachingPages} from "@/lib/adle/ing/y-to-i-ed-teaching";
 import {doublingEdTeachingPages} from "@/lib/adle/ing/doubling-ed-teaching";
 import {dropEEdTeachingPages} from "@/lib/adle/ing/drop-e-ed-teaching";
 import {childAllowlistActivationReport} from "@/lib/adle/route-activation-scope";
-import {ED_DOUBLING_SKILL, ED_DROP_E_SKILL,isEdEndingSkill} from "@/lib/adle/ing/contracts";
+import {ED_Y_TO_I_SKILL, ED_DOUBLING_SKILL, ED_DROP_E_SKILL,isEdEndingSkill} from "@/lib/adle/ing/contracts";
 import {regularEdTeachingPages} from "@/lib/adle/ing/regular-ed-teaching";
 import "server-only";
 import { sharedIngIntroduction } from "@/lib/adle/ing/shared-teaching";
@@ -23,6 +24,7 @@ import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationship
 import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 
 export const STAGING_ING_LESSONS = {
+  D4_INF_PAST_TENSE_ED_Y_TO_I: "Change final y to i before -ed",
   D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT: "Double the final consonant before -ed",
   D4_INF_PAST_TENSE_ED_REGULAR: "Regular -ed",
   D4_INF_PAST_TENSE_ED_DROP_E: "Drop final e before -ed",
@@ -162,10 +164,10 @@ export async function loadStagingIngUpdate(db: ReturnType<typeof createServiceRo
     || semanticJson(doublingPages) !== semanticJson([
       activeTeaching?.sharedPage, activeTeaching?.rulePage, ...(activeTeaching?.additionalRulePages ?? []),
     ])));
-  const regularEdPages = isEdEndingSkill(skill) ? (skill===ED_DOUBLING_SKILL?doublingEdTeachingPages():skill===ED_DROP_E_SKILL?dropEEdTeachingPages():regularEdTeachingPages()) : undefined;
+  const regularEdPages = isEdEndingSkill(skill) ? (skill===ED_Y_TO_I_SKILL?yToIEdTeachingPages():skill===ED_DOUBLING_SKILL?doublingEdTeachingPages():skill===ED_DROP_E_SKILL?dropEEdTeachingPages():regularEdTeachingPages()) : undefined;
   const regularEdTeachingChanged = Boolean(regularEdPages && (activeTeaching?.teachingPagesVersion !== 3
     || semanticJson(regularEdPages) !== semanticJson([activeTeaching?.sharedPage, activeTeaching?.rulePage, ...(activeTeaching?.additionalRulePages ?? [])])));
-  const sixWordPracticeVersion = skill === ED_DOUBLING_SKILL ? 2 : skill === ED_DROP_E_SKILL ? 1 : undefined;
+  const sixWordPracticeVersion = (skill === ED_DOUBLING_SKILL || skill === ED_Y_TO_I_SKILL) ? 2 : skill === ED_DROP_E_SKILL ? 1 : undefined;
   const practiceChanged = sixWordPracticeVersion !== undefined && activeTeaching?.sixWordPracticeVersion !== sixWordPracticeVersion;
   const teachingChanged = regularTeachingChanged || doublingTeachingChanged || regularEdTeachingChanged || practiceChanged;
   const meaningChoices = statuses.words.filter(row => row.multipleSenseChoices?.length).map(row => ({

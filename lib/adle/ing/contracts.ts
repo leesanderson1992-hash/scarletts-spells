@@ -15,8 +15,9 @@ export const ING_MICRO_SKILLS = [
 export const ED_REGULAR_SKILL = "D4_INF_PAST_TENSE_ED_REGULAR" as const;
 export const ED_DROP_E_SKILL = "D4_INF_PAST_TENSE_ED_DROP_E" as const;
 export const ED_DOUBLING_SKILL = "D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT" as const;
-export const isEdEndingSkill = (skill: unknown): skill is typeof ED_REGULAR_SKILL | typeof ED_DROP_E_SKILL | typeof ED_DOUBLING_SKILL => skill === ED_REGULAR_SKILL || skill === ED_DROP_E_SKILL || skill === ED_DOUBLING_SKILL;
-export const ENDING_MICRO_SKILLS = [...ING_MICRO_SKILLS,ED_REGULAR_SKILL,ED_DROP_E_SKILL,ED_DOUBLING_SKILL] as const;
+export const ED_Y_TO_I_SKILL = "D4_INF_PAST_TENSE_ED_Y_TO_I" as const;
+export const isEdEndingSkill = (skill: unknown): skill is typeof ED_REGULAR_SKILL | typeof ED_DROP_E_SKILL | typeof ED_DOUBLING_SKILL | typeof ED_Y_TO_I_SKILL => skill === ED_REGULAR_SKILL || skill === ED_DROP_E_SKILL || skill === ED_DOUBLING_SKILL || skill === ED_Y_TO_I_SKILL;
+export const ENDING_MICRO_SKILLS = [...ING_MICRO_SKILLS,ED_REGULAR_SKILL,ED_DROP_E_SKILL,ED_DOUBLING_SKILL,ED_Y_TO_I_SKILL] as const;
 export type IngMicroSkill = typeof ENDING_MICRO_SKILLS[number];
 /** The established ending engine serves both suffixes without changing taxonomy. */
 export const wordEnding = (skill: string): "ing" | "ed" => isEdEndingSkill(skill) ? "ed" : "ing";
@@ -25,9 +26,10 @@ export const wordEnding = (skill: string): "ing" | "ed" => isEdEndingSkill(skill
 export function usesCanonicalIngFacts(skill: string) {
   return (ENDING_MICRO_SKILLS as readonly string[]).includes(skill);
 }
-export type IngRule = "regular" | "drop_e" | "double_final_consonant" | "ie_to_y";
+export type IngRule = "regular" | "drop_e" | "double_final_consonant" | "ie_to_y" | "y_to_i";
 export type IngDoublingPattern = "short_cvc" | "stressed_final_syllable" | "british_final_l";
 export const ING_RULE_FOR_SKILL: Record<IngMicroSkill, IngRule> = {
+  D4_INF_PAST_TENSE_ED_Y_TO_I: "y_to_i",
   D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT: "double_final_consonant",
   D4_INF_PAST_TENSE_ED_REGULAR: "regular",
   D4_INF_PAST_TENSE_ED_DROP_E: "drop_e",
@@ -92,6 +94,7 @@ export interface IngLessonV1 {
 export function ingStem(base: string, rule: IngRule): string {
   switch (rule) {
     case "regular": return base;
+    case "y_to_i": return base.slice(0, -1) + "i";
     case "drop_e": return base.slice(0, -1);
     case "double_final_consonant": return base + base.at(-1);
     case "ie_to_y": return `${base.slice(0, -2)}y`;
@@ -121,6 +124,7 @@ export function ingWordBlockers(value: IngDictionaryWordV1, fixture = false): st
     errors.push("sense_identity_incomplete");
   if (value.word !== `${ingStem(value.base, rule)}${wordEnding(value.microSkillKey)}`) errors.push("transformation_invalid");
   if (rule === "drop_e" && (!value.base.endsWith("e") || value.base.endsWith("ie") && !isEdEndingSkill(value.microSkillKey))) errors.push("drop_e_condition_invalid");
+  if (rule === "y_to_i" && (!/[^aeiou]y$/.test(value.base) || value.facts && !value.facts.transformations.some(t=>!!t && typeof t === "object" && "type" in t && t.type==="change_final_y_to_i"))) errors.push("y_to_i_condition_invalid");
   if (rule === "ie_to_y" && !value.base.endsWith("ie")) errors.push("ie_condition_invalid");
   if (rule === "double_final_consonant") {
     const cvcEnding = /[aeiou][b-df-hj-np-tv-z]$/.test(value.base);
