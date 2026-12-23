@@ -2,7 +2,7 @@
 
 Owner approved the 15 existing assignments, 18 additions, 19 new canonical
 entries, existing-base repairs, family links, selected lesson decisions and
-16 existing target entries. Production remains unchanged.
+16 existing target entries. The Production release is recorded below.
 
 The 33-word roster includes stressed longer bases and British final-l forms.
 Reuse existing family identities; create only cancel and model families.
@@ -63,7 +63,7 @@ Word and sentence playback controls were exercised for all six words. This
 session could not record system audio, so audible quality and feedback sounds
 remain an owner listening check. A separate uncompleted lesson is open for
 that review. The fixture bypasses ordinary parent review and does not prove
-the Golden Nugget journey. No Production release is authorised.
+the Golden Nugget journey. Production was untouched during this staging proof.
 
 Local ignored evidence: `outputs/ed-doubling-staging-20261223/`, including
 browser-proof-summary.json, verification.json, export-equality.json,
@@ -85,3 +85,43 @@ Final c is the last rule card, using the letter pattern c → ck before -ed;
 a scoped read-only Dictionary check found no already-approved final-c pair,
 so no new illustrative word or Dictionary approval was invented. The four
 word examples reuse look/looked, jump/jumped, open/opened and play/played.
+
+Production release — 23 December 2026
+
+The owner approved Production release including the final centred teaching
+pages. Exact application SHA `94021fe13f4185f1dd6c845606f3749cf1e3dc08`
+was verified as Preview, staged as Production, checked and promoted as
+`dpl_F5QeNpcvfgvNJ3YvMuVUZhqXKdSu`. The approved 33-word roster is Active
+with zero blocked words. Two new families (cancel and model) were created;
+31 existing family identities were reused. The native pool and authenticated
+Active export match exactly, including selected senses and canonical facts.
+All 66 target/practice cases compile. Meaning Match and Cleaver each use six
+words. Build includes all targets, filling to four when fewer are selected.
+
+The original workbook retry left all 57 scoped tables unchanged with zero
+duplicate approvals. Exact protected-row hashes confirm preservation of
+assignments, scoring, resolver allocations, pending work, attempts, reflection
+and review history. All six historical -ing snapshots remain valid; all 108
+other activation heads and the shared 80-word ending-sounds release are
+unchanged. Production learner writes: zero.
+
+Typecheck, focused lint, doubling and historical Drop-e regressions passed.
+Authenticated Production review, blank/review/Active workbook downloads and
+an existing issued learner lesson returned successfully. Error-log checks
+were empty. Security advisor comparison found zero new findings; existing
+unrelated findings remain. Publisher access is service-role only.
+
+Exact-SHA provider approval reused unchanged terms under the 2026-10-09
+standing authority. Public identity, policy and scheduler binding passed.
+The natural 08:30 UTC scheduler delivery returned 200 without timeout, the
+fresh safety monitor passed and unrecorded sends were zero. Existing AI
+control remains disabled in shadow mode. Future project release hold remains
+enabled; main automatic deployment remains disabled.
+
+Evidence: `outputs/ed-doubling-production-20261223/`, particularly
+production-release-summary.json, runtime-verification.json, public-http.json,
+unchanged-retry-verification.json, final-preservation.json and live-safety.json.
+Full browser activity/Finish proof was on staging; Production verification
+used authenticated HTTP and read-only native compilation. CLI transactional
+application checks used Next cache hook stubs with real database/auth. Audio
+controls were exercised, but audible quality was not independently assessed.
