@@ -3,6 +3,7 @@ type Rows = Map<string, Record<string, string>[]>;
 /** Immutable file contents only. Family choices, approvals and DB facts are
  * resolved afresh after every read; every caller receives its own copy. */
 export type WorkbookSource = {
+  pronunciationVariants?:Map<string,import("./senses").DictionaryPronunciation[]>;
   groups: Rows;
   hasPrefixChoice: boolean;
   legacyPrefixForm: boolean;

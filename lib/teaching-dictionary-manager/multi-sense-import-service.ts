@@ -1,3 +1,7 @@
+import type {DictionaryPronunciation} from './senses';
+import {isIrregularPastSkill,type IrregularPastChoice} from './irregular-past-workbook';
+import {preserveApprovedPastMeanings} from './irregular-past-authority';
+import {saveIrregularPastChoice} from './irregular-past-choices';
 import {isEdWorkbookSkill} from "./ed-workbook-contract";
 import {saveEdWorkbookChoice} from './ed-workbook-choices';
 import type {EdWorkbookChoice} from './ed-workbook-contract';
@@ -192,6 +196,9 @@ export async function importReviewedMultiSenseAsActor(
   form: FormData,
 ): Promise<MultiSenseImportState> {
   const actor = { id: actorId };
+  let pronunciationVariants=new Map<string,DictionaryPronunciation[]>();
+  let pastFacts=new Map<number,IrregularPastChoice>();
+  let preservedMeanings=new Map<string,{wordId:string;sourceRevision:string;senseIds:string[]}>();
   let edFacts=new Map<number,EdWorkbookChoice>();
   const workbook = form.get("review_workbook");
   const originalSkill = form.get("workbook_skill");
@@ -260,6 +267,8 @@ export async function importReviewedMultiSenseAsActor(
         throw new Error("Choose a valid family decision.");
       const {
         csv,
+        pronunciationVariants:workbookPronunciationVariants,
+        pastFacts:workbookPastFacts,preservedMeanings:workbookPreservedMeanings,
         edFacts:workbookEdFacts,
         rowNumbers,
         pendingFamilies,
@@ -313,6 +322,8 @@ export async function importReviewedMultiSenseAsActor(
             : approvedWorkbookFamily(db, decision.familyKey ?? "", true);
         },
       });
+      pronunciationVariants=workbookPronunciationVariants;
+      pastFacts=workbookPastFacts;preservedMeanings=workbookPreservedMeanings;
       edFacts=workbookEdFacts;
       supportingRevisionRows = workbookSupportingRevisionRows;
       dictionaryDivisions = workbookDivisions;
@@ -426,7 +437,7 @@ export async function importReviewedMultiSenseAsActor(
         issues.push(...(saved.issues ?? []));
         conflicts.push(...(saved.conflicts ?? []));
         familyTasks = familyTasks?.filter((task) => !rows.includes(task.row));
-        completedWords += 1;
+      completedWords += 1;
         continue;
       }
       const lessonStart = lessons.length,
@@ -546,6 +557,7 @@ export async function importReviewedMultiSenseAsActor(
         bundle.wordId
       ) {
         const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
+        if(isIrregularPastSkill(skill))bundle=preserveApprovedPastMeanings(bundle,current,preservedMeanings.get(bundle.displayWord.toLowerCase()));
         const links = await db
           .from("teaching_dictionary_current_sense_family_memberships")
           .select("sense_id,component_part_id")
@@ -592,6 +604,10 @@ export async function importReviewedMultiSenseAsActor(
           });
           continue;
         }
+      }
+      if(workbook && isIrregularPastSkill(skill)){
+        const variants=pronunciationVariants.get(bundle.displayWord.toLowerCase())??[];
+        for(const variant of variants){const saved=bundle.senseSet.pronunciations.find(p=>p.id===variant.id);if(saved&&semanticJson(saved)!==semanticJson(variant))throw Error('A pronunciation variant conflicts with a teaching pronunciation.');if(!saved)bundle.senseSet.pronunciations.push(variant);}
       }
       // The admin-reviewed workbook is the new authority. Rebase onto the current
       // revision, then let the transaction validate facts and catch concurrent edits.
@@ -654,7 +670,7 @@ export async function importReviewedMultiSenseAsActor(
           // Connecting an approved meaning or changing only lesson choices is
           // not another canonical review. Native lesson saves are idempotent;
           // retries may repeat those saves without replaying shared facts.
-          reuseEdFacts = isEdWorkbookSkill(skill) && !dictionaryOnly && !!current
+          reuseEdFacts = (isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)) && !dictionaryOnly && !!current
             && authority.replacedFields.length === 0;
         }
       }
@@ -777,10 +793,16 @@ export async function importReviewedMultiSenseAsActor(
             continue;
           }
       }
-      if(workbook && typeof skill === "string" && (skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill)) && (!reuseSupporting || reviewedSupportRevision)){
+      if(workbook && typeof skill === "string" && (skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill) || isIrregularPastSkill(skill)) && (!reuseSupporting || reviewedSupportRevision)){
         const selected=workbookMetadataAnalysis(bundle,skill);
-        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isEdWorkbookSkill(skill)?"-ed":"-ing");}
+        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)?"-ed":"-ing");}
         catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:"Could not save -ing Dictionary metadata."});continue;}
+      }
+        if(workbook && isIrregularPastSkill(skill)){
+        for(const [index,sense] of bundle.senseSet.senses.entries())if(pastFacts.get(rows[index])?.past_family_action==='Create family from this meaning'){
+          try{await createWorkbookFamily(db,actor.id,bundle.displayWord.toLowerCase(),sense.id,null);}
+          catch(error){issues.push({word,wordId,rows:[rows[index]],reason:error instanceof Error?error.message:'Could not create the reviewed base family.'});}
+        }
       }
       completedWords += 1;
       if (workbook && waiting.length) {
@@ -840,6 +862,11 @@ export async function importReviewedMultiSenseAsActor(
               lesson.release = reason; issues.push({ word, wordId, rows: [rows[index]], reason });
               continue;
             }
+          }
+          if(workbook && isIrregularPastSkill(skillKey)){
+            try{const [current]=await loadReviewedMeaningBundles(db,[wordId]);if(!current)throw Error('The reviewed past meaning could not be read back.');await saveIrregularPastChoice(db,actor.id,current,analysis.senseId,pastFacts.get(rows[index]));const assigned=await saveBulkSkillApprovalsAsActor({microSkillKey:skillKey,applyWordIds:[wordId],excludeWordIds:[],clearWordIds:[],deassignWordIds:[],senseIds:{[wordId]:analysis.senseId},requestId:randomUUID(),sourceKind:'teaching_dictionary_import',workbookReadback:true,allowReassignment:false},actor.id);if(!assigned.ok)throw Error(assigned.blocked[0]?.reason??assigned.error??'Resolve the word assignment before Publish.');approved+=assigned.approvedCount;alreadyApproved+=assigned.alreadyAssignedCount;lesson.approval='Ready to publish';lesson.release='Reviewed irregular past facts and choices saved. Publish the ready roster from Preview.';}
+            catch(error){issues.push({word,wordId,rows:[rows[index]],reason:error instanceof Error?error.message:'Review the irregular past choices.'});}
+            continue;
           }
           if(workbook && isEdWorkbookSkill(skillKey)){
             try{const [current]=await loadReviewedMeaningBundles(db,[wordId]);if(!current)throw Error('The reviewed -ed meaning could not be read back.');await saveEdWorkbookChoice(db,actor.id,current,skillKey,analysis.senseId,edFacts.get(rows[index])??{ed_teaching_base:'',ed_base_sense:'',ed_grammatical_function:'Use canonical context'});}
