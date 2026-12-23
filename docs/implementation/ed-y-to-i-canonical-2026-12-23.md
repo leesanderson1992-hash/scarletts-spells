@@ -31,4 +31,57 @@ not British-only), and complexity uses the established project formula.
 Existing frequency/complexity approvals are reused. Current staging evidence
 is under outputs/ed-y-to-i-staging-20261223; approved workbooks and band
 evidence are under outputs/ed-y-to-i-workbook-20261223. These are ignored
-local evidence. Browser upload, publication and Finish proof are pending.
+local evidence.
+
+## Staging proof completed
+
+The tested application is commit
+`ee1cd89d03fe56d9639f849d2784ec8df8b81c32`, Preview
+`dpl_CLN3Pfj2Sk2o9MSsmfSPoso8XFE3`, using staging project
+`qkpjbajicacbrphthibk` with the AI release hold enabled. Production was not
+changed. This evidence does not authorise a Production release.
+
+The native workbook saved 62 Dictionary entries in the browser: 31 targets
+and 31 supporting bases. Existing staging meaning IDs were retained. Sixteen
+target family choices were resolved using the browser. Staging lacked the
+existing approved just/company base identities and families; exact copies of
+those existing Production records were prepared as staging fixtures, preserving
+their approval provenance. Production access for this preparation was read-only.
+
+The browser exposed a Y-to-I eligibility defect for simplified. Joining raw
+underlying forms produced simpleify rather than the complete base simplify.
+The repaired check retains prior canonical spelling changes and reverses only
+the final inflection. A focused regression covers the derived base, missing
+family and invalid spelling. Typecheck, focused lint and neighbouring -ed
+regressions passed before the repaired exact-SHA Preview was deployed.
+
+The original workbook retry completed after an unconfirmed final approval
+response. Browser Publish then released all 31 words. The review list reports
+all targets resolved. A fresh unchanged native workbook, built using the actual
+prefill and workbook functions, saved through the browser with zero new
+approvals and 31 already approved. The preview remained at 31 live words,
+zero changes and zero removals. Database counts for approval events, bindings,
+route drafts and -ed choices were unchanged by that reimport.
+
+| Check | Evidence |
+| --- | --- |
+| Canonical export and blank sheet | Browser Active export IDs, meanings, bases, IPA, sentences and selected senses equal the native pool. Blank canonical fields and age/function dropdowns verified. The Active pool download is a read-only snapshot; the editable native review workbook is a separate format. |
+| Bands | Current native export matches reviewed bands for all 62 spellings. Frequency checks cover 24 new entries; age placement follows the curriculum basis above. |
+| Upload/resume | Bounded browser batches, pause, reload, same-file resume and retry exercised. |
+| Activities | Six targets completed through teaching pages, Meet the Words, six Meaning Matches, six Builds, six Cleavers, six Covers, six dictations and standard reflection. Incorrect and correct visual feedback exercised. |
+| Finish/reload/retry | Named browser Finish, reload, return to week and reopen succeeded. Two additional real Finish action calls with staging auth/DB returned already_completed; these supplementary calls used CLI Next cache-hook stubs. |
+| Persistence | 28 completed items, 27 attempt events, one reflection, six taught words and five scheduled words. Two deliberate incorrect first attempts for dried retained. Saved records and issued snapshot remained identical after reload/retry. |
+| SQL and rollback | All 31 words and the six-target snapshot pass actual validators; a missing Build binding is rejected. Pause/restore activation exercised inside a rolled-back transaction; live head, other heads and issued assignments remained unchanged. |
+
+Browser audio controls were exercised for all six Meet the Words targets and
+all six dictation sentences. Audible listening is **not verified**: system
+audio capture reported that this session's model does not support audio input.
+The separate owner-review assignment remains untouched for listening and
+human-facing review. Disposable assignment setup bypassed ordinary parent
+review and does not prove the ordinary parent-review or Golden Nugget journey.
+
+Principal receipts are `verification.json`, `finish-retry-receipt.json`,
+`export-proof.json`, `active-import-before.json`, `active-import-after.json`,
+`band-readback.json`, and `sql-rollback-proof.json` in the staging evidence
+directory. Private files contain only scoped editorial or disposable proof
+details and must not be pasted into public reports.
