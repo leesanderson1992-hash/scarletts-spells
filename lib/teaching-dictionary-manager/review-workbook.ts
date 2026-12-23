@@ -211,7 +211,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
       input.notes.get(entry.canonical_word_id || entry.display_word.toLowerCase()),
       !nonStandalone && entry.part_of_speech !== "root" && !entry.dictation_sentence ? "Add a dictation sentence for this meaning." : "",
       ...(partPrefill?.issues ?? (!entry.part_1_kind ? ["Review the word parts."] : [])),
-      !isHomophoneReviewSkill(input.skill) && !isSchwaWorkbookSkill(input.skill) && !entry.family_key ? "Choose the teaching family for this meaning." : "",
+      !isIrregularPastSkill(input.skill) && !isHomophoneReviewSkill(input.skill) && !isSchwaWorkbookSkill(input.skill) && !entry.family_key ? "Choose the teaching family for this meaning." : "",
       !nonStandalone && (!entry.ipa || !entry.spoken_syllable_count || !entry.stress_pattern)
         ? "Check pronunciation, syllable count and stress." : "",
     ].filter(Boolean).join(" ");
