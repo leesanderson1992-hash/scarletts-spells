@@ -52,7 +52,8 @@ export interface TeachingPageConfig {
   ingIeToYSteps?: boolean;
   comparisonTeachingLayout?: "overview" | "rules";
   comparisonVersionsTable?: boolean;
-  morphologyLayout?: "intro" | "row" | "table" | "rules";
+  morphologyLayout?: "intro" | "row" | "table" | "rules" | "worked-rule";
+  calloutOpen?: boolean;
   titleSound?: TeachingSoundKey;
   sectionSounds?: Readonly<Record<string, TeachingSoundKey>>;
   suffixTeachingLayout?: "discovery" | "rules";

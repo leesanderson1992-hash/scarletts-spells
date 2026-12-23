@@ -14,7 +14,7 @@ function MeaningTableCell({ text, column }: { text: string; column: number }) {
 export function MorphologyReadingPage({ page, pageNumber, pageCount }: {
   page: TeachingPageConfig; pageNumber: number; pageCount: number;
 }) {
-  return <article className={styles.page} data-ed-reading={page.id === "why-ed" || page.id === "ed-detective" ? page.id : undefined} data-teaching-page-type="reading" aria-labelledby={`teaching-page-${page.id}`}>
+  return <article className={styles.page} data-reading-layout={page.morphologyLayout} data-ed-reading={page.id === "why-ed" || page.id === "ed-detective" ? page.id : undefined} data-teaching-page-type="reading" aria-labelledby={`teaching-page-${page.id}`}>
     <header><p className={styles.eyebrow}>Learn · Page {pageNumber} of {pageCount}</p>
       <h1 id={`teaching-page-${page.id}`}>{page.title}</h1></header>
     {page.paragraphs.length > 0 && <div className={styles.intro}>{page.paragraphs.map(text => <p key={text}>{text}</p>)}</div>}
@@ -37,7 +37,7 @@ export function MorphologyReadingPage({ page, pageNumber, pageCount }: {
         {section.afterParagraphs?.map(text => <p key={text}>{text}</p>)}
       </section>)}
     </div>
-    {page.callout && ((page.id === "why-ed" || page.id === "ed-detective") ? <aside className={styles.edCallout}><strong>{page.id === "why-ed" ? "REMEMBER" : "TOP TIP"}</strong><p>{page.callout.replace(/^(Remember|Top tip):\s*/, "")}</p></aside> : (page.morphologyLayout === "rules" || page.morphologyLayout === "table")
+    {page.callout && (page.calloutOpen ? <aside className={styles.callout}><p>{page.callout}</p></aside> : (page.id === "why-ed" || page.id === "ed-detective") ? <aside className={styles.edCallout}><strong>{page.id === "why-ed" ? "REMEMBER" : "TOP TIP"}</strong><p>{page.callout.replace(/^(Remember|Top tip):\s*/, "")}</p></aside> : (page.morphologyLayout === "rules" || page.morphologyLayout === "table")
       ? <details className={styles.callout}><summary>{page.morphologyLayout === "rules" ? "Teacher’s note · using the clues" : "About word history"}</summary><p>{page.callout}</p></details>
       : <p className={styles.callout}>{page.callout}</p>)}
   </article>;

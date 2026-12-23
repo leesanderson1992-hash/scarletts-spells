@@ -68,3 +68,11 @@ the Golden Nugget journey. No Production release is authorised.
 Local ignored evidence: `outputs/ed-doubling-staging-20261223/`, including
 browser-proof-summary.json, verification.json, export-equality.json,
 sql-snapshot-proof.json and finish-retry-receipt.json.
+
+The owner's teaching-layout revision separates page 2 into three panels:
+clues, worked examples and a full-width memory box. Compact spacing and
+readable table cells aim to fit the desktop lesson viewport. Page 3's tip
+uses an explicit open-callout option instead of the generic collapsed note.
+Other lessons retain their existing rendering. Only amended teaching pages
+need visual review for this presentation change; activity contracts and
+frozen issued lessons are unchanged.
