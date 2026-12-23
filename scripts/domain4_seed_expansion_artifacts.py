@@ -262,6 +262,7 @@ def normalize_micro_skill(
 ) -> dict[str, Any]:
     family_id = clean_string(record.get("family_id"))
     irregular_comparisons = clean_string(record.get("node_id")) == "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS"
+    irregular_past = clean_string(record.get("node_id")) == "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PAST"
     example_words = split_words(record.get("example_words"))
     starter_word_bank = [
         {
@@ -275,7 +276,7 @@ def normalize_micro_skill(
     return {
         "mastery_domain_key": "D4",
         "skill_family_key": family_id,
-        "skill_cluster_key": "D4_INF_COMPARATIVE_SUPERLATIVE" if irregular_comparisons else clean_string(record.get("cluster_id")),
+        "skill_cluster_key": "D4_INF_COMPARATIVE_SUPERLATIVE" if irregular_comparisons else "D4_INF_PAST_TENSE_ED" if irregular_past else clean_string(record.get("cluster_id")),
         "micro_skill_key": clean_string(record.get("node_id")),
         "display_name": clean_string(record.get("node_name")),
         "practice_route": SUPPORTED_PRACTICE_ROUTE,
@@ -285,7 +286,7 @@ def normalize_micro_skill(
         "metadata": {
             "seed_version": SEED_VERSION,
             "source_workbook": str(WORKBOOK_PATH),
-            "cluster_name": "Comparative and superlative endings" if irregular_comparisons else clean_optional_string(record.get("cluster_name")),
+            "cluster_name": "Comparative and superlative endings" if irregular_comparisons else "Past tense -ed endings" if irregular_past else clean_optional_string(record.get("cluster_name")),
             "developmental_foundation": clean_optional_string(
                 record.get("developmental_foundation")
             ),

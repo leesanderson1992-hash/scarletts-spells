@@ -12893,7 +12893,7 @@
     "is_assignable": true,
     "mastery_domain_key": "D4",
     "metadata": {
-      "cluster_name": "Irregular inflected forms",
+      "cluster_name": "Past tense -ed endings",
       "developmental_foundation": "Morphological / inflectional awareness",
       "example_words": [
         "went",
@@ -12933,7 +12933,7 @@
     },
     "micro_skill_key": "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PAST",
     "practice_route": "word_practice",
-    "skill_cluster_key": "D4_INF_IRREGULAR_INFLECTIONS",
+    "skill_cluster_key": "D4_INF_PAST_TENSE_ED",
     "skill_family_key": "D4_INF"
   },
   {
