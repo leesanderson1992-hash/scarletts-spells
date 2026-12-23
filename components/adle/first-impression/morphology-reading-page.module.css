@@ -69,14 +69,14 @@
 :global(.ed-regular-lesson) .panel th { background:#ffffff70; font-weight:850; }
 @media(max-width:700px) { :global(.ed-regular-lesson) .row { grid-template-columns:1fr; } }
 
-/* Two compact teaching panels and one full-width memory box. */
+/* Three compact teaching boxes share the desktop row. */
 .page[data-reading-layout="worked-rule"] { gap:6px; padding:8px 12px; }
 .page[data-reading-layout="worked-rule"] h1 { font-size:1.4rem; margin-top:2px; }
 .page[data-reading-layout="worked-rule"] .intro p { font-size:.9rem; line-height:1.25; }
-.page[data-reading-layout="worked-rule"] .row { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:8px; }
+.page[data-reading-layout="worked-rule"] .row { grid-template-columns:minmax(0,1.7fr) minmax(0,1.2fr) minmax(0,1fr); gap:8px; }
 .page[data-reading-layout="worked-rule"] .panel { padding:8px 10px; font-size:.88rem; line-height:1.3; }
 .page[data-reading-layout="worked-rule"] .panel h2 { font-size:.95rem; margin-bottom:5px; }
-.page[data-reading-layout="worked-rule"] .panel:last-child { grid-column:1 / -1; text-align:center; }
+.page[data-reading-layout="worked-rule"] .panel:last-child { text-align:center; }
 .page[data-reading-layout="worked-rule"] .panel:last-child p:last-child { font-weight:850; }
 .page[data-reading-layout="worked-rule"] .panel :is(th,td) { padding:3px 6px; font-size:.83rem; line-height:1.2; }
 @media(max-width:700px) {

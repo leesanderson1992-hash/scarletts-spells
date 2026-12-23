@@ -70,7 +70,8 @@ browser-proof-summary.json, verification.json, export-equality.json,
 sql-snapshot-proof.json and finish-retry-receipt.json.
 
 The owner's teaching-layout revision separates page 2 into three panels:
-worked doubling examples, British final-l doubling and a full-width memory box.
+worked doubling examples, British final-l doubling and a memory box. The three boxes sit alongside
+one another on desktop and stack on narrow screens.
 Page 2 explains when to double; page 3 contains only the non-doubling rules. Compact spacing and
 readable table cells aim to fit the desktop lesson viewport. Page 3's tip
 uses an explicit open-callout option instead of the generic collapsed note.
