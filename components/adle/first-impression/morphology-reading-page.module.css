@@ -129,9 +129,10 @@
  .page[data-reading-layout="worked-rule"] .panel h2 { font-size:clamp(.95rem,2.6vh,1.1rem); margin:0; }
  .page[data-reading-layout="worked-rule"] .panel p { margin:0; }
  .page[data-reading-layout="worked-rule"] .panel :is(th,td) {
-  text-align:center; vertical-align:middle; padding:clamp(3px,.9vh,6px) 5px;
+  text-align:center; vertical-align:middle; padding:clamp(3px,.65vh,4px) 5px;
   font-size:clamp(.83rem,2.3vh,.92rem); line-height:1.25;
  }
+ .page[data-reading-layout="worked-rule"] .panel th { font-size:clamp(.8rem,2.1vh,.85rem); }
  .page[aria-labelledby="teaching-page-ed-no-double"] .row { gap:8px; }
  .page[aria-labelledby="teaching-page-ed-no-double"] .panel {
   display:flex; flex-direction:column; justify-content:center; padding:8px 10px; text-align:center;
