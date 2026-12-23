@@ -16,7 +16,7 @@ export function parsedPastChoice(choice:IrregularPastChoice){
 /** The legacy current-meaning view can repeat one family across revisions.
  * Count family identities, not those historical rows. Newer sense bindings
  * still take precedence over an older unbound revision. */
-export function matchingPastFamilyKeys(rows:readonly {family_key:string;revision:number;canonical_base_sense_id:string|null}[],senseId:string,chosenKey:string){
+export function matchingPastFamilyKeys(rows:readonly {family_key:string;revision:number;canonical_base_sense_id:string|null}[],senseId:string,chosenKey:string,approvedBaseMembershipKeys:readonly string[]=[]){
  const latest=new Map<string,typeof rows[number]>();for(const row of rows)if(!latest.has(row.family_key)||latest.get(row.family_key)!.revision<row.revision)latest.set(row.family_key,row);
- return [...latest.values()].filter(row=>(!row.canonical_base_sense_id||row.canonical_base_sense_id===senseId)&&(!chosenKey||row.family_key===chosenKey)).map(row=>row.family_key);
+ return [...latest.values()].filter(row=>(!row.canonical_base_sense_id||row.canonical_base_sense_id===senseId||approvedBaseMembershipKeys.includes(row.family_key))&&(!chosenKey||row.family_key===chosenKey)).map(row=>row.family_key);
 }
