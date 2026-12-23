@@ -122,3 +122,5 @@ Focused workbook, selection/question/Build/progress/snapshot tests pass. Existin
 
 
 First native browser batch on Preview e09b4bc856b6ece3db0dcb46d602bd732b1e2460 paused after five entries, with three saved and two safely blocked. The prepared workbook had used legacy approval timestamps as structured sense revisions for some legacy-only words. The concurrency guard correctly rejected blow/catch; it was not weakened. Staging workbook generation now uses only actual structured sense revisions (blank when none exists). The native irregular export also retains legacy-only Dictionary spellings as prefilled review rows instead of omitting them. Successful full upload/Publish/Finish evidence remains outstanding at this checkpoint.
+
+The native parser now retains family actions for every saved meaning, including the supporting tool-noun meaning of saw on the same word sheet as its selected seeing-past meaning. The noun remains unselected for lesson assignment. A focused native roundtrip regression covers that separation; this is necessary for all five approved family creations to survive the upload.
