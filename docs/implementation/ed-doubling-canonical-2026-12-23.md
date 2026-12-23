@@ -78,3 +78,10 @@ uses an explicit open-callout option instead of the generic collapsed note.
 Other lessons retain their existing rendering. Only amended teaching pages
 need visual review for this presentation change; activity contracts and
 frozen issued lessons are unchanged.
+
+Page 3 now gives each rule one arrow example, a clearly labelled cross for
+“No doubling” and coloured emphasis on the letters relevant to that rule.
+Final c is the last rule card, using the letter pattern c → ck before -ed;
+a scoped read-only Dictionary check found no already-approved final-c pair,
+so no new illustrative word or Dictionary approval was invented. The four
+word examples reuse look/looked, jump/jumped, open/opened and play/played.

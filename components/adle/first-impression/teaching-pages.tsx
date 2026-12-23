@@ -24,6 +24,11 @@ export interface TeachingPageSection {
   tone?: "standard" | "gold";
   paragraphs: readonly string[];
   examples?: readonly TeachingPageExample[];
+  ruleExample?: {
+    before: { text: string; focus: string };
+    after: { text: string; focus: string };
+    note: string;
+  };
   comparison?: { columns: readonly string[]; rows: readonly (readonly string[])[] };
   afterParagraphs?: readonly string[];
   comparisonFamilies?: readonly (readonly [string, string, string])[];

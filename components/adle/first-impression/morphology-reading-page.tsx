@@ -10,6 +10,13 @@ function MeaningTableCell({ text, column }: { text: string; column: number }) {
   </span>)}</>;
 }
 
+/** Highlight the actual letters that explain this spelling rule. */
+function RuleWord({ text, focus }: { text: string; focus: string }) {
+  const start = text.indexOf(focus);
+  if (start < 0 || !focus) return <strong>{text}</strong>;
+  return <strong>{text.slice(0, start)}<mark className={styles.ruleFocus}>{focus}</mark>{text.slice(start + focus.length)}</strong>;
+}
+
 /** Compact reading layouts shared by prefix/root teaching content. */
 export function MorphologyReadingPage({ page, pageNumber, pageCount }: {
   page: TeachingPageConfig; pageNumber: number; pageCount: number;
@@ -27,6 +34,13 @@ export function MorphologyReadingPage({ page, pageNumber, pageCount }: {
       {page.sections?.map((section, index) => <section key={section.heading ?? index} className={styles.panel} data-tone={index % 3}>
         {section.heading && <h2>{section.heading}</h2>}
         {section.paragraphs.map(text => <p key={text}>{text}</p>)}
+        {section.ruleExample ? <div className={styles.ruleExample}>
+          <div className={styles.ruleArrow} aria-label={`${section.ruleExample.before.text} becomes ${section.ruleExample.after.text}`}>
+            <RuleWord {...section.ruleExample.before} /><span aria-hidden="true">→</span><RuleWord {...section.ruleExample.after} />
+          </div>
+          <p className={styles.noDoubling}><span aria-hidden="true">✕</span> No doubling</p>
+          <p className={styles.ruleNote}>{section.ruleExample.note}</p>
+        </div> : null}
         {section.examples?.length ? <ul className={styles.examples}>{section.examples.map(example=><li key={example.text}>
           <strong>{example.text}</strong>{example.explanation?<p>{example.explanation}</p>:null}
         </li>)}</ul>:null}

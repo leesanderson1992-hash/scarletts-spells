@@ -9,9 +9,9 @@ export function doublingEdTeachingPages():TeachingPageConfig[]{return [sharedEdI
  {heading:'Rule breaker – The letter l',paragraphs:['In British English, we can double the final l even when the final syllable is not stressed.'],comparison:{columns:['Base word','New word'],rows:[['travel','travelled'],['cancel','cancelled'],['label','labelled']]}},
  {heading:'Three sounds, one spelling',paragraphs:['The -ed ending can still sound like /d/, /t/ or /id/, even after doubling.'],afterParagraphs:['One vowel, one consonant, stress at the end — double your friend!']}]
  },{id:'ed-no-double',type:'teaching',centered:true,morphologyLayout:'rules',calloutOpen:true,title:'When should we NOT double?',paragraphs:['Before doubling the final consonant, check for these clues.'],sections:[
- {heading:'Two vowel letters before the final consonant',paragraphs:[],comparison:{columns:['Base word','New word'],rows:[['need','needed'],['look','looked'],['clean','cleaned']]}},
- {heading:'Two consonant letters at the end',paragraphs:[],comparison:{columns:['Base word','New word'],rows:[['jump','jumped'],['pull','pulled'],['end','ended']]}},
- {heading:'The final syllable is not stressed',paragraphs:[],comparison:{columns:['Base word and stress','New word'],rows:[['OP·en','opened'],['VIS·it','visited'],['HAP·pen','happened']]}},
- {heading:'The word ends in w, x or y',paragraphs:['These letters are not doubled.'],comparison:{columns:['Base word','New word'],rows:[['allow','allowed'],['mix','mixed'],['play','played']]}},
- {heading:'Teacher note',paragraphs:['Words ending in c follow a separate spelling pattern.']}],callout:'Check the letters, listen for the stress, then decide whether to double!'
+ {heading:'Two vowel letters before the final consonant',paragraphs:[],ruleExample:{before:{text:'look',focus:'oo'},after:{text:'looked',focus:'oo'},note:'Two vowels together — keep one k.'}},
+ {heading:'Two consonant letters at the end',paragraphs:[],ruleExample:{before:{text:'jump',focus:'mp'},after:{text:'jumped',focus:'mp'},note:'Keep the two consonants. Do not add another p.'}},
+ {heading:'The final syllable is not stressed',paragraphs:[],ruleExample:{before:{text:'OP·en',focus:'en'},after:{text:'opened',focus:'n'},note:'The final beat is weak — keep one n.'}},
+ {heading:'The word ends in w, x or y',paragraphs:[],ruleExample:{before:{text:'play',focus:'y'},after:{text:'played',focus:'y'},note:'Keep one y. W, x and y are not doubled.'}},
+ {heading:'Final c: a separate spelling pattern',paragraphs:[],ruleExample:{before:{text:'c',focus:'c'},after:{text:'ck',focus:'k'},note:'Some words add k before -ed. Do not double c.'}}],callout:'Check the letters, listen for the stress, then decide whether to double!'
  }];}
