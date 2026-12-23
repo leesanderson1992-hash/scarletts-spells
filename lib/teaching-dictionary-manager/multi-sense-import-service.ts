@@ -795,7 +795,7 @@ export async function importReviewedMultiSenseAsActor(
       }
       if(workbook && typeof skill === "string" && (skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill) || isIrregularPastSkill(skill)) && (!reuseSupporting || reviewedSupportRevision)){
         const selected=workbookMetadataAnalysis(bundle,skill);
-        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)?"-ed":"-ing");}
+        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)?"-ed":"-ing",isIrregularPastSkill(skill)&&reuseEdFacts?divisions[0]:undefined);}
         catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:"Could not save -ing Dictionary metadata."});continue;}
       }
         if(workbook && isIrregularPastSkill(skill)){

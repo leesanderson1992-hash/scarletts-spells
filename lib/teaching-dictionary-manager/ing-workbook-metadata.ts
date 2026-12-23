@@ -6,6 +6,7 @@ import type { SuffixWorkbookFacts } from "./able-ible-workbook";
 import { comparativePayload } from "./comparative-drafts";
 import { suffixWorkbookIssues } from "./able-ible-review";
 import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
+import {saveReviewedSchwaDivisions} from './schwa-syllable-authority';
 
 /** The shared -ed workbook can select a different sound than its anchor tab. */
 export function workbookMetadataAnalysis(bundle:MultiSenseCsvBundle,skill:string){
@@ -13,7 +14,10 @@ export function workbookMetadataAnalysis(bundle:MultiSenseCsvBundle,skill:string
 }
 
 /** Reuse the reviewed Dictionary publisher; no route publication or assignment here. */
-export async function saveIngWorkbookMetadata(db:SupabaseClient,actor:string,bundle:MultiSenseCsvBundle,senseId:string,facts:SuffixWorkbookFacts|undefined,endingLabel:'-ing'|'-ed'='-ing'){
+export async function saveIngWorkbookMetadata(db:SupabaseClient,actor:string,bundle:MultiSenseCsvBundle,senseId:string,facts:SuffixWorkbookFacts|undefined,endingLabel:'-ing'|'-ed'='-ing',spokenDivisions?:string){
+  // Reused meanings/parts do not imply unchanged spoken divisions. The shared
+  // division reviewer is idempotent and retains the approved pronunciation.
+  if(spokenDivisions)await saveReviewedSchwaDivisions(db,bundle.displayWord,bundle.wordId,spokenDivisions,actor);
   if(!facts||Object.values(facts).every(v=>!v))return; // Issued workbooks retain their existing metadata.
   const issues=suffixWorkbookIssues(facts);if(issues.length)throw Error(issues.join(" "));
   const [word,metadata]=await Promise.all([
