@@ -109,3 +109,21 @@
  .page[aria-labelledby="teaching-page-ed-no-double"] .ruleNote { font-size:.76rem; line-height:1.2; }
  .page[aria-labelledby="teaching-page-ed-no-double"] > .callout { padding:4px 8px; font-size:.75rem; line-height:1.2; }
 }
+
+/* Use the reading area's height for breathing room, keeping the same text sizes. */
+@media(min-width:701px) {
+ :global(.teaching-pages) > div:first-child:has(> .page[data-reading-layout="worked-rule"]),
+ :global(.teaching-pages) > div:first-child:has(> .page[aria-labelledby="teaching-page-ed-no-double"]) {
+  display:flex; flex-direction:column; justify-content:flex-start; align-content:normal;
+ }
+ .page[data-reading-layout="worked-rule"],
+ .page[aria-labelledby="teaching-page-ed-no-double"] {
+  flex:1; min-height:0; width:100%; margin:0; padding:8px 14px;
+ }
+ .page[data-reading-layout="worked-rule"] { grid-template-rows:auto auto minmax(min-content,1fr); }
+ .page[aria-labelledby="teaching-page-ed-no-double"] { grid-template-rows:auto auto minmax(min-content,1fr) auto; }
+ .page[data-reading-layout="worked-rule"] .panel { padding:12px 14px; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .row { gap:8px; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .panel { padding:8px 10px; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .ruleExample { gap:5px; }
+}
