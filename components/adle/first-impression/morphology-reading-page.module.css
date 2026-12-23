@@ -39,6 +39,23 @@
 
 .cellLine { display: block; }
 .cellLine strong { font-weight: 900; }
+.page[aria-labelledby="teaching-page-ed-y-to-i-clues"] .row {
+ width:100%; max-width:880px; margin-inline:auto;
+ grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px;
+}
+.page[aria-labelledby="teaching-page-ed-y-to-i-clues"] .panel {
+ display:flex; flex-direction:column; justify-content:center; gap:12px;
+ padding:20px; text-align:center; line-height:1.5;
+}
+.page[aria-labelledby="teaching-page-ed-y-to-i-clues"] .panel h2 { margin:0; font-size:1.1rem; }
+.page[aria-labelledby="teaching-page-ed-y-to-i-clues"] .panel table { width:100%; border-collapse:collapse; table-layout:fixed; }
+.page[aria-labelledby="teaching-page-ed-y-to-i-clues"] .panel :is(th,td) {
+ padding:8px; text-align:center; vertical-align:middle; border-bottom:1px solid #ad91b34d;
+}
+.page[aria-labelledby="teaching-page-ed-y-to-i-clues"] .panel th { background:#ffffff70; }
+@media(max-width:700px) {
+ .page[aria-labelledby="teaching-page-ed-y-to-i-clues"] .row { grid-template-columns:1fr; gap:16px; }
+}
 .examples { display: grid; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .examples li { padding: .55rem .75rem; border-radius: .65rem; background: rgba(255,255,255,.65); }
 

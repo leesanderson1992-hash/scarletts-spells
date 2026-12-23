@@ -85,3 +85,11 @@ Principal receipts are `verification.json`, `finish-retry-receipt.json`,
 `band-readback.json`, and `sql-rollback-proof.json` in the staging evidence
 directory. Private files contain only scoped editorial or disposable proof
 details and must not be pasted into public reports.
+
+The subsequent owner-approved teaching-page revision removes the -ing
+comparison from “Check the letter before y”. Its two remaining rule boxes
+are centred, evenly spaced and stacked on small screens. The former teacher
+note is now the opening sentence. This is a staging teaching-page-only change;
+the owner explicitly limited verification to that amended page. Earlier
+issued lesson snapshots retain their original content. Page-review evidence
+is stored separately in outputs/ed-y-to-i-teaching-page-20261223.
