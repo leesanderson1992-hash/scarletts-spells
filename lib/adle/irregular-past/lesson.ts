@@ -4,6 +4,9 @@ import {selectableLearningItems} from '../learning-items';
 import {semanticJson} from '../inflection/semantic-json';
 import type {EdSpellingQuestion} from '../ed-sounds/lesson';
 import type {TeachingPageConfig,TeachingPagesConfig} from '@/components/adle/first-impression/teaching-pages';
+/** The reviewed pattern overflow uses the existing four-page renderer opt-in.
+ * Keep issued page content and snapshot fingerprints immutable. */
+export function pastTeachingForRenderer(teaching:TeachingPagesConfig):TeachingPagesConfig{return teaching.pages.length===4?{...teaching,pageCountPolicy:'four_reading_pages_v1'}:teaching;}
 export function pastBuildWords(l:IrregularPastLessonV1){const targets=l.words.filter(w=>w.learningItemId);return [...targets,...l.words.filter(w=>!w.learningItemId).slice(0,Math.max(0,4-targets.length))];}
 function seed(key:string){return [...key].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);}
 export function pastSpellingQuestions(l:IrregularPastLessonV1):EdSpellingQuestion[]{

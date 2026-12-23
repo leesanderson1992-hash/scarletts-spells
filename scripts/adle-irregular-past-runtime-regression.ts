@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {IRREGULAR_PAST_SKILL,type IrregularPastWord,type PastContrast} from '../lib/adle/irregular-past/contracts';
-import {selectPastLesson,pastBuildWords,pastSpellingQuestions,validatePastLesson} from '../lib/adle/irregular-past/lesson';
+import {selectPastLesson,pastBuildWords,pastSpellingQuestions,validatePastLesson,pastTeachingForRenderer} from '../lib/adle/irregular-past/lesson';
+import {validTeachingPageCount} from '../lib/adle/teaching-page-policy';
 import {initialPastProgress,pastProgressValid,pastProgressTransitionValid} from '../lib/adle/irregular-past/progress';
 import {pastReflectionModel} from '../lib/adle/irregular-past/reflection';
 import {initialIngScrabbleBoard,moveIngTile,ingScrabbleSpelling,validIngScrabbleBoard} from '../lib/adle/ing/scrabble';
@@ -15,6 +16,10 @@ const make=(n:number)=>selectPastLesson({pool,contrasts,learningItems:pool.slice
 assert.throws(()=>make(0),/insufficient/);
 for(const n of [1,2,4,6,7]){const l=make(n);assert(validatePastLesson(l));assert.equal(l.targets.length,Math.min(n,6));assert.equal(l.words.length,6);assert.equal(l.deferredLearningItemIds.length,Math.max(0,n-6));assert.equal(pastBuildWords(l).length,Math.max(4,Math.min(n,6)));const questions=pastSpellingQuestions(l);assert.equal(questions.length,7);assert.equal(questions.filter(q=>q.practice).length,1);for(const q of questions){assert.equal(new Set(q.options.map(o=>o.text)).size,3);assert.equal(q.options.filter(o=>o.id===q.answer).length,1);}assert.deepEqual(questions,pastSpellingQuestions(l));}
 const l=make(6),p=initialPastProgress(l);assert(pastProgressValid(p,l));assert(!pastProgressValid({...p,finished:true},l));
+assert.equal(l.teaching.pages.length,4,'A six-target lesson spanning four patterns retains every reviewed group');
+const frozenTeaching=JSON.stringify(l.teaching);
+const presentedTeaching=pastTeachingForRenderer(l.teaching);assert(validTeachingPageCount(presentedTeaching.pages.length,presentedTeaching.pageCountPolicy),'The canonical renderer page-count policy must admit the reviewed overflow page');
+assert.equal(JSON.stringify(l.teaching),frozenTeaching,'Renderer presentation must not rewrite an issued snapshot');
 const complete={...p,stageId:'reflection' as const,connected:l.words.map(w=>w.canonicalWordId),sorted:true,rocketChoices:Object.fromEntries(pastSpellingQuestions(l).map(q=>[q.id,q.answer])),rocketFirstChoices:Object.fromEntries(pastSpellingQuestions(l).map(q=>[q.id,q.options[0].id])),buildComplete:pastBuildWords(l).map(w=>w.canonicalWordId),coverAttempts:Object.fromEntries(l.words.map(w=>[w.canonicalWordId,w.word])),dictationValues:Object.fromEntries(l.words.map(w=>[w.canonicalWordId,w.facts.dictationSentence])),dictationChecked:l.words.map(w=>w.canonicalWordId),reflection:'I will remember the complete past partners.',finished:true};
 for(const w of [...pastBuildWords(l),pool[8]]){let board=initialIngScrabbleBoard({...w,base:w.buildMode==='whole_assembly'?'':w.base},true);const used=new Set<string>();for(const [index,letter] of [...w.word.toUpperCase()].entries()){const tile=board.tiles.find(t=>t.letter===letter&&!used.has(t.id))!;used.add(tile.id);board=moveIngTile(board,tile.id,{kind:'slot',index});}assert(validIngScrabbleBoard(board,{...w,base:w.buildMode==='whole_assembly'?'':w.base},true));assert.equal(board.slots.length,w.word.length,'Shorter past forms must have the right number of slots');assert.equal(ingScrabbleSpelling(board),w.word);if(pastBuildWords(l).includes(w))complete.buildBoards[w.canonicalWordId]=board;}
 assert(pastProgressValid(complete,l));assert(!pastProgressValid({...complete,rocketChoices:Object.fromEntries(Object.entries(complete.rocketChoices).slice(0,6))},l),'Rocket cannot launch after six of seven questions');
