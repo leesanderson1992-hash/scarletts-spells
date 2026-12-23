@@ -5,7 +5,8 @@ import {loadIrregularPastRelease} from '@/lib/adle/irregular-past/readiness-load
 import {resolveAdleRouteActivationEnvironment} from '@/lib/adle/route-activation-environment';
 import {IRREGULAR_PAST_ROUTE,IRREGULAR_PAST_SKILL} from '@/lib/adle/irregular-past/contracts';
 import {semanticJson} from '@/lib/adle/inflection/semantic-json';
-import {loadReviewedMeaningBundles} from './multi-sense-export';
+import {loadReviewedMeaningBundles,prefillReviewWorkbookMeanings} from './multi-sense-export';
+import type {MultiSenseCsvBundle} from './multi-sense-csv';
 import {prefillReviewWorkbookFacts} from './review-workbook-facts';
 import type {IrregularPastChoice} from './irregular-past-workbook';
 export async function loadIrregularPastBulkReview(db:SupabaseClient,includeBundles=false){
@@ -20,7 +21,13 @@ export async function loadIrregularPastBulkReview(db:SupabaseClient,includeBundl
  * spelling alone cannot invent the correct irregular partner or memory group. */
 export async function irregularPastWorkbookData(db:SupabaseClient,ids:string[]){
  const environment=resolveAdleRouteActivationEnvironment();
- const bundles=await loadReviewedMeaningBundles(db,ids),facts=await prefillReviewWorkbookFacts(db,bundles,IRREGULAR_PAST_SKILL);
+ const reviewed=await loadReviewedMeaningBundles(db,ids),missing=ids.filter(id=>!reviewed.some(b=>b.wordId===id));
+ const legacy=missing.length?await db.from('canonical_teaching_dictionary_words').select('id,display_word').in('id',missing).eq('dialect_code','en-GB').eq('row_status','active'):{data:[],error:null};if(legacy.error)throw Error('Could not load existing Dictionary spellings for the workbook.');
+ const notes=new Map<string,string>();
+ const shells:MultiSenseCsvBundle[]=legacy.data.map(w=>({wordId:w.id,displayWord:w.display_word,sourceSenseReviewedAt:'',analyses:[],senseSet:{pronunciations:[],senses:[{id:'review',definition:'',partOfSpeech:'',pronunciationId:null}]}}));
+ // A legacy approval date is not a structured sense-set revision. Preserve the
+ // old approval in its source storage; hydrate only recoverable visible facts.
+ const prepared=await prefillReviewWorkbookMeanings(db,[...reviewed,...shells],notes),facts=await prefillReviewWorkbookFacts(db,prepared,IRREGULAR_PAST_SKILL),bundles=facts.bundles;
  const relations=ids.length?await db.from('teaching_dictionary_verb_form_versions').select('*').in('canonical_word_id',ids).order('reviewed_at',{ascending:false}):{data:[],error:null};if(relations.error)throw Error('Could not prefill approved verb-form relationships.');
  const choices=relations.data.length?await db.from('teaching_dictionary_irregular_past_choices').select('*').eq('environment_key',environment).in('relationship_id',relations.data.map(r=>r.id)).order('reviewed_at',{ascending:false}):{data:[],error:null};if(choices.error)throw Error('Could not prefill reviewed past choices.');
  const bindings=ids.length?await db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key',environment).eq('micro_skill_key',IRREGULAR_PAST_SKILL).in('canonical_word_id',ids):{data:[],error:null};if(bindings.error)throw Error('Could not prefill selected past meanings.');
@@ -33,5 +40,5 @@ export async function irregularPastWorkbookData(db:SupabaseClient,ids:string[]){
  }
  const baseIds=[...new Set(relations.data.map(r=>r.base_word_id))],bases=baseIds.length?await db.from('canonical_teaching_dictionary_words').select('id,display_word').in('id',baseIds):{data:[],error:null};if(bases.error)throw Error('Could not prefill complete verb bases.');
  for(const b of bundles)for(const s of b.senseSet.senses){const c=pastFacts.get(`${b.wordId}:${s.id}`)!,relation=relations.data.find(r=>r.canonical_word_id===b.wordId&&r.sense_id===s.id&&r.base_sense_id===c.past_base_sense);if(relation)c.past_base=bases.data.find(r=>r.id===relation.base_word_id)?.display_word??'';}
- return {...facts,pastFacts,selectedSenseIds,preservedSenseKeys,notes:new Map<string,string>(),families:facts.families};
+ return {...facts,pastFacts,selectedSenseIds,preservedSenseKeys,notes,families:facts.families};
 }
