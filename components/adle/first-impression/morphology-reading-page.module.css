@@ -92,3 +92,20 @@
 .ruleExample .noDoubling { margin:0; font-size:.9rem; font-weight:850; color:#9d174d; }
 .noDoubling > span { margin-right:4px; }
 .ruleExample .ruleNote { margin:0; font-size:.88rem; line-height:1.35; }
+
+/* Compact five-rule overview: three cards above two wider cards. */
+@media(min-width:701px) {
+ .page[aria-labelledby="teaching-page-ed-no-double"] { gap:5px; padding:6px 12px; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] h1 { font-size:1.3rem; line-height:1.1; margin-top:2px; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .eyebrow { font-size:.65rem; line-height:1.1; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .intro p { font-size:.8rem; line-height:1.25; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .row { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .panel { grid-column:span 2; padding:6px 8px; line-height:1.2; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .panel:nth-child(n+4) { grid-column:span 3; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .panel h2 { font-size:.85rem; line-height:1.2; margin-bottom:3px; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .ruleExample { gap:3px; margin-top:4px; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .ruleArrow { gap:6px; font-size:1.1rem; line-height:1.1; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .noDoubling { font-size:.72rem; line-height:1.15; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] .ruleNote { font-size:.76rem; line-height:1.2; }
+ .page[aria-labelledby="teaching-page-ed-no-double"] > .callout { padding:4px 8px; font-size:.75rem; line-height:1.2; }
+}
