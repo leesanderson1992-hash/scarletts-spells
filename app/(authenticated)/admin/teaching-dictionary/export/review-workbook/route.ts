@@ -1,3 +1,5 @@
+import {isIrregularPastSkill} from "@/lib/adle/irregular-past/contracts";
+import {loadIrregularPastBulkReview,irregularPastWorkbookData} from "@/lib/teaching-dictionary-manager/irregular-past-bulk-review";
 import {isEdWorkbookSkill,ED_REGULAR_SKILL,ED_DROP_E_SKILL,ED_Y_TO_I_SKILL,ED_DOUBLING_SKILL} from "@/lib/teaching-dictionary-manager/ed-workbook-contract";
 import {prefillEdWorkbook} from '@/lib/teaching-dictionary-manager/ed-workbook-prefill';
 import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
@@ -43,6 +45,7 @@ export async function GET(request: Request) {
   const batch = Number(params.get("batch") ?? "1");
   if (!canUpdateIngLesson() || !supportsReviewWorkbook(skill))
     return new Response("Workbook review is unavailable for this lesson.", { status: 404 });
+  if(scope==="blank"&&isIrregularPastSkill(skill))return downloadWorkbook(await buildReviewWorkbook({skill,title:"Irregular past partners",bundles:[],notes:new Map(),families:new Map()}),`teaching-dictionary-blank-${skill}.xlsx`);
   if(scope==="blank"&&isEdWorkbookSkill(skill))return downloadWorkbook(await buildReviewWorkbook({skill,title:skill===ED_REGULAR_SKILL?"Regular -ed":skill===ED_DROP_E_SKILL?"Drop final e before -ed":skill===ED_Y_TO_I_SKILL?"Change final y to i before -ed":skill===ED_DOUBLING_SKILL?"Double the final consonant before -ed":"The three sounds of -ed",bundles:[],notes:new Map(),families:new Map()}),`teaching-dictionary-blank-${skill}.xlsx`);
   if (scope === "blank" && isStagingIngSkill(skill)) return downloadWorkbook(await buildReviewWorkbook({skill, title: STAGING_ING_LESSONS[skill], bundles: [], notes: new Map(), families: new Map()}), `teaching-dictionary-blank-${skill}.xlsx`);
   if (scope === "blank" && isSchwaWorkbookSkill(skill)) return blankSchwaWorkbook(createServiceRoleClient(), skill);
@@ -71,6 +74,11 @@ export async function GET(request: Request) {
     return new Response("Choose a valid workbook batch.", { status: 400 });
 
   const db = createServiceRoleClient();
+  if(isIrregularPastSkill(skill)){
+    const review=await loadIrregularPastBulkReview(db),ids=scope==='pool'?review.current.map(w=>w.canonicalWordId):review.rows.slice((batch-1)*ING_REVIEW_BATCH_SIZE,batch*ING_REVIEW_BATCH_SIZE).map(r=>r.id);
+    if(!ids.length&&batch>1)return new Response('No words need review in this batch.',{status:404});
+    return downloadWorkbook(await buildReviewWorkbook({skill,title:'Irregular past partners',...await irregularPastWorkbookData(db,ids)}),`teaching-dictionary-${scope}-${skill}-${batch}.xlsx`);
+  }
   if(isGreekRootReviewSkill(skill)&&scope==="review"&&params.get("grouped")==="1"){
     const data=await loadGreekRootDecisionWorkbookData(db);
     return downloadWorkbook(await buildReviewWorkbook({...data,skill}),"greek-root-candidate-choices.xlsx");

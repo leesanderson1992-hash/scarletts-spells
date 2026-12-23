@@ -1,3 +1,4 @@
+import {isIrregularPastSnapshotV3,validateIrregularPastSnapshotV3} from "../irregular-past/snapshot";
 import { isGreekRootSnapshotV3, validateGreekRootRuntimeSnapshotV3 } from "../morphology/greek-root-runtime-snapshot";
 import { baseWordFamilyCleaveTargets } from "../morphology/base-word-family-payload";
 import { isLatinRootSnapshotV3, validateLatinRootSnapshotV3 } from "../morphology/latin-root-snapshot";
@@ -375,6 +376,7 @@ export function validateCompiledSpecialistSnapshotV3(
   context: SpecialistSnapshotV3ValidationContext = {},
 ): SpecialistSnapshotV3ValidationResult {
   if (isComparativeSnapshotV3(value)) return validateComparativeSnapshotV3(value, context);
+  if (isIrregularPastSnapshotV3(value))return validateIrregularPastSnapshotV3(value,context);
   if (isEdSoundsSnapshotV3(value)) return validateEdSoundsSnapshotV3(value, context);
   if (isIngSnapshotV3(value)) return validateIngSnapshotV3(value, context);
   if (isHomophoneSnapshotV3(value)) return validateHomophoneSnapshotV3(value, context);
@@ -483,5 +485,5 @@ export function isBaseWordSpecialistSnapshotV3(value: unknown): value is Compile
 }
 
 export function isSpecialistSnapshotV3(value: unknown): value is CompiledSpecialistSnapshotV3 {
-  return isEdSoundsSnapshotV3(value) || isGreekRootSnapshotV3(value) || isLatinRootSnapshotV3(value) || isCompoundWordSpecialistSnapshotV3(value) || isDynamicAffixSpecialistSnapshotV3(value) || isDynamicPrefixSpecialistSnapshotV3(value) || isBaseWordSpecialistSnapshotV3(value) || isComparativeSnapshotV3(value) || isIngSnapshotV3(value) || isHomophoneSnapshotV3(value) || isWeakVowelSnapshotV3(value);
+  return isIrregularPastSnapshotV3(value) || isEdSoundsSnapshotV3(value) || isGreekRootSnapshotV3(value) || isLatinRootSnapshotV3(value) || isCompoundWordSpecialistSnapshotV3(value) || isDynamicAffixSpecialistSnapshotV3(value) || isDynamicPrefixSpecialistSnapshotV3(value) || isBaseWordSpecialistSnapshotV3(value) || isComparativeSnapshotV3(value) || isIngSnapshotV3(value) || isHomophoneSnapshotV3(value) || isWeakVowelSnapshotV3(value);
 }

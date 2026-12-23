@@ -1,3 +1,4 @@
+import type {IrregularPastLessonV1} from "../irregular-past/contracts";
 import type { CompiledGreekRootSnapshotV3 } from "../morphology/greek-root-snapshot";
 import type { AssignmentHeaderDraft, AssignmentItemDraft } from "../assignment-persistence";
 import type { ActivatedCompoundWordReleaseV2 } from "../morphology/compound-word-release-loader";
@@ -51,6 +52,7 @@ export type SpecialistSnapshotAuthorityV3 = {
     | "dependency_set"
     | "compound_structure"
     | "adjective_degree_families"
+    | "irregular_past_word_members"
     | "ed_sound_word_members"
     | "ing_word_members"
     | "teaching_content"
@@ -166,6 +168,7 @@ export type CompiledSpecialistSnapshotV3 =
   | CompiledDynamicPrefixSpecialistSnapshotV3
   | CompiledBaseWordSpecialistSnapshotV3
   | CompiledComparativeSpecialistSnapshotV3
+  | CompiledIrregularPastSpecialistSnapshotV3
   | CompiledEdSoundsSpecialistSnapshotV3
   | CompiledIngSpecialistSnapshotV3
   | CompiledHomophoneSpecialistSnapshotV3
@@ -287,4 +290,9 @@ export type SpecialistSnapshotV3ValidationResult =
 export type CompiledEdSoundsSpecialistSnapshotV3 = Omit<CompiledIngSpecialistSnapshotV3,"route"|"recipe"|"payload"|"runtime"> & {
  route:{routeId:"ed_ending_sounds_word_lab";routeVersion:"v1"};recipe:{recipeKey:"ed_ending_sounds_word_lab";recipeVersion:"v1"};
  payload:{kind:"ed_ending_sounds_lesson_v1";version:1;resolvedLesson:EdLessonV1};runtime:{adapterKey:"ed_ending_sounds_v1";rendererKey:"ed_ending_sounds_guided"};
+};
+
+export type CompiledIrregularPastSpecialistSnapshotV3 = Omit<CompiledIngSpecialistSnapshotV3,"route"|"recipe"|"payload"|"runtime"> & {
+ route:{routeId:"irregular_past_word_lab";routeVersion:"v1"};recipe:{recipeKey:"irregular_past_word_lab";recipeVersion:"v1"};
+ payload:{kind:"irregular_past_lesson_v1";version:1;resolvedLesson:IrregularPastLessonV1};runtime:{adapterKey:"irregular_past_v1";rendererKey:"irregular_past_guided"};
 };

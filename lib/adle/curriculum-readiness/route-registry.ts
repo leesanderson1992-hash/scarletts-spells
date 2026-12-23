@@ -86,6 +86,13 @@ export interface CurriculumRouteDefinition {
 
 export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[] = [
   {
+    routeId:"irregular_past_word_lab",routeVersion:"v1",supportedMicroSkillKeys:["D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PAST"],
+    routeOwnership:{kind:"declared_micro_skills"},implementationState:"registered",newAssignmentCapable:true,requiresAuthenticSelectableItem:true,
+    payloadKind:"irregular_past_lesson_v1",payloadVersions:[1],activationAuthority:"database_route_activation",wordSupportAuthority:"route_content",canonicalContentAuthority:"route_content",
+    compatibilityScope:{kind:"declared_micro_skills"},recipes:[{recipeKey:"irregular_past_word_lab",recipeVersion:"v1"}],runtimeAdapterKey:"irregular_past_v1",rendererKey:"irregular_past_guided",legacyDetectionRules:[],
+    requiredActivities:["introduction","meaning_match","meaning_sort","word_build","cover_check","dictation","reflection"],intentionalItemCounts:[28,29,30],wordCounts:{lesson:[6,6],authentic:[1,6],transfer:[0,5]},coverageRequirements:["unique_dictation_sentences"],
+  },
+  {
     routeId:"ed_ending_sounds_word_lab",routeVersion:"v1",supportedMicroSkillKeys:["D4_INF_PAST_TENSE_ED_T_SOUND","D4_INF_PAST_TENSE_ED_D_SOUND","D4_INF_PAST_TENSE_ED_ID_SOUND"],
     routeOwnership:{kind:"skill_clusters",skillClusterKeys:["D4_INF_ED_ENDING_SOUNDS"]},implementationState:"registered",newAssignmentCapable:true,requiresAuthenticSelectableItem:true,
     payloadKind:"ed_ending_sounds_lesson_v1",payloadVersions:[1],activationAuthority:"database_route_activation",wordSupportAuthority:"route_content",canonicalContentAuthority:"route_content",

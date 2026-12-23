@@ -1,3 +1,5 @@
+import {IRREGULAR_PAST_SKILL} from "./irregular-past/contracts";
+import {prepareIrregularPastAssignment} from "./irregular-past/readiness-loader";
 import {selectWithEdSoundsGroup} from "./ed-sounds/selection";
 import {prepareEdSoundsAssignment} from "./ed-sounds/readiness-loader";
 import type {EdSoundSkill} from "./ed-sounds/contracts";
@@ -592,6 +594,10 @@ export async function ensureParentAdleTodayAssignment(params: {
       else generatedAssignmentId = await persistSpecialistSnapshotV3(supabaseSpecialistSnapshotV3PersistencePort(params.serviceClient), {
         parentUserId: params.parentUserId, childId: params.childId, planDate: practiceDate,
         header: prepared.header, items: prepared.items, snapshot: prepared.snapshot, intakes: [] });
+    } else if (routeId === "irregular_past_word_lab") {
+      const prepared=await prepareIrregularPastAssignment({client:params.serviceClient,childId:params.childId,parentUserId:params.parentUserId,date:practiceDate,microSkillKey:IRREGULAR_PAST_SKILL,learningItems:facts.learningItems,environmentKey,allowOneWordBackup:true});
+      if(prepared.status!=="ready")blockerCode=prepared.reason;
+      else generatedAssignmentId=await persistSpecialistSnapshotV3(supabaseSpecialistSnapshotV3PersistencePort(params.serviceClient),{parentUserId:params.parentUserId,childId:params.childId,planDate:practiceDate,header:prepared.header,items:prepared.items,snapshot:prepared.snapshot,intakes:[]});
     } else if (routeId === "ed_ending_sounds_word_lab") {
       const prepared=await prepareEdSoundsAssignment({client:params.serviceClient,childId:params.childId,parentUserId:params.parentUserId,date:practiceDate,microSkillKey:selection.microSkillKey as EdSoundSkill,learningItems:facts.learningItems,environmentKey,allowOneWordBackup:selection.sharedWordBackup});
       if(prepared.status!=="ready")blockerCode=prepared.reason;

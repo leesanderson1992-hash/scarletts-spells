@@ -1,3 +1,4 @@
+import {pastWordIssues,IRREGULAR_PAST_SKILL} from "../irregular-past/contracts";
 import { GREEK_ROOT_SKILL } from "../morphology/greek-root-canonical";
 import { buildGreekRootReleasePackage } from "../morphology/greek-root-release";
 import type { GreekDictionaryClosure } from "../loaders/greek-root-canonical-loader";
@@ -41,6 +42,7 @@ type Environment = "local" | "staging" | "production";
 const requirements: Record<string, readonly string[]> = {
   weak_vowel_word_lab: ["weak_vowel_lesson_content"],
   homophone_word_lab: ["homophone_lesson_content"],
+  irregular_past_word_lab:["irregular_past_word_members","teaching_content","teaching_dictionary_closure"],
   ed_ending_sounds_word_lab:["ed_sound_word_members","teaching_content","teaching_dictionary_closure"],
   ing_endings_word_lab: ["ing_word_members", "teaching_content", "teaching_dictionary_closure"],
   comparative_superlative_word_lab: ["adjective_degree_families", "teaching_content", "teaching_dictionary_closure"],
@@ -60,6 +62,10 @@ function membersFor(routeId: string, projection: any, microSkillKey: string): Ar
     if (!lesson || !Array.isArray(projection?.canonicalWords) || projection.canonicalWords.length !== lesson.words.length ||
       projection.canonicalWords.some((word: any, index: number) => word.word !== lesson.words[index].word || !word.canonicalWordId)) return [];
     return projection.canonicalWords.map((word: any) => ({ id: word.canonicalWordId, spelling: word.word }));
+  }
+  if(routeId==='irregular_past_word_lab'){
+    if(microSkillKey!==IRREGULAR_PAST_SKILL||!Array.isArray(projection?.words)||projection.words.length<6||projection.words.some((w:import('../irregular-past/contracts').IrregularPastWord)=>pastWordIssues(w).length))return [];
+    return projection.words.map((w:import('../irregular-past/contracts').IrregularPastWord)=>({id:w.canonicalWordId,spelling:w.word}));
   }
   if(routeId==="ed_ending_sounds_word_lab"){
     if(!Array.isArray(projection?.words)||projection.words.length<4||projection.words.some((w:any)=>w.microSkillKey!==microSkillKey||edLessonWordIssues(w).length))return [];
@@ -247,6 +253,10 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
     if (members.some((member) => !dictionary.some((word) => word.id === member.id && word.display_word === member.spelling &&
       word.row_status === "active" && word.review_status === "approved_for_first_exposure" && word.dialect_code === "en-GB"))) {
       const result = fail("released_dictionary_member_changed"); authorityCache.set(cacheKey, result); return result;
+    }
+    if(routeId==='irregular_past_word_lab'){
+      const source=exact[0].semantic_projection,closure=exact[2].semantic_projection,teaching=exact[1].semantic_projection;
+      if(closure.capability!=='irregular_past_selected_sense_word_and_sentence_audio'||semanticJson(closure.words)!==semanticJson(source.words.map((w:import('../irregular-past/contracts').IrregularPastWord)=>({canonicalWordId:w.canonicalWordId,senseId:w.senseId,facts:w.facts,baseCanonicalWordId:w.baseCanonicalWordId,baseFacts:w.baseFacts})))||teaching.teachingVersion!==1||teaching.contrastPolicy!=='one_rotating_v1'||!teaching.contrasts?.length||semanticJson(closure.contrasts)!==semanticJson(teaching.contrasts)){const result=fail('reviewed_audio_or_teaching_incomplete');authorityCache.set(cacheKey,result);return result;}
     }
     if(routeId==="ed_ending_sounds_word_lab"){
       const source=exact[0].semantic_projection,closure=exact[2].semantic_projection,ids=new Set(source.words.map((w:any)=>w.canonicalWordId));

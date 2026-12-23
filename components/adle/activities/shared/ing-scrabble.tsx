@@ -9,6 +9,7 @@ import { CanonicalWordFacts } from "./canonical-word-facts";
 import { ingScrabbleSpelling, initialIngScrabbleBoard, moveIngTile, validIngScrabbleBoard, type IngScrabbleBoard } from "@/lib/adle/ing/scrabble";
 
 export interface IngScrabbleProps {
+  wordKind?: "irregular_past";wholeFormAssembly?:boolean;
   word: { canonicalWordId: string; base: string; word: string; microSkillKey?: string; baseFacts?: import("@/lib/adle/inflection/contracts").DegreeWord["facts"] };
   stepLabel: string;
   muted?: boolean;
@@ -22,8 +23,10 @@ export interface IngScrabbleProps {
 
 /** WORD_ASSEMBLY.ing_scrabble@1: one movable tile set for the base and target. */
 export function IngScrabble(props: IngScrabbleProps) {
-  const ending = wordEnding(props.word.microSkillKey??"");
-  const [board, setBoard] = useState(() => props.initialBoard && validIngScrabbleBoard(props.initialBoard, props.word) ? props.initialBoard : initialIngScrabbleBoard(props.word));
+  const past=props.wordKind==="irregular_past";
+  const boardWord=past&&props.wholeFormAssembly?{...props.word,base:""}:props.word;
+  const ending = past?"":wordEnding(props.word.microSkillKey??"");
+  const [board, setBoard] = useState(() => props.initialBoard && validIngScrabbleBoard(props.initialBoard, boardWord,past) ? props.initialBoard : initialIngScrabbleBoard(boardWord,past));
   const [selected, setSelected] = useState<string | null>(null);
   const [complete, setComplete] = useState(props.initialComplete === true);
   const [feedback, setFeedback] = useState("");
@@ -74,15 +77,15 @@ export function IngScrabble(props: IngScrabbleProps) {
     setAnswerResult(ingScrabbleSpelling(board) === props.word.word);
     if (ingScrabbleSpelling(board) === props.word.word) {
       setComplete(true); setFeedback(`Yes — ${props.word.base} becomes ${props.word.word}.`); props.onComplete(board); playInteractionSound("complete", props.muted);
-    } else { setFeedback(`That is not the -${ending} spelling yet. Move the tiles and try again.`); playInteractionSound("resist", props.muted); }
+    } else { setFeedback(past?"That is not the past partner yet. Move the tiles and try again.":`That is not the -${ending} spelling yet. Move the tiles and try again.`); playInteractionSound("resist", props.muted); }
   }
   const tileClass = `scrabble-tile relative inline-grid min-h-14 min-w-12 place-items-center rounded-lg border-2 border-amber-900/50 bg-gradient-to-br from-amber-100 via-amber-200 to-amber-400 px-2 text-2xl font-black text-amber-950 shadow-[0_7px_0_#92400e,0_11px_12px_rgba(0,0,0,.3)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 ${reducedMotion ? "" : "transition-transform hover:-translate-y-1"}`;
   return <section className="grid gap-5 text-center" data-ing-scrabble-state={complete ? "complete" : "building"}>
     <AnswerFeedback enabled={props.feedbackIcons} correct={answerResult} attemptKey={answerAttempt} sound={false} />
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
-    <h2 className="text-2xl font-black text-white">{props.word.baseFacts?`Build the -${ending} word`:"Build the action happening now"}</h2>
+    <h2 className="text-2xl font-black text-white">{past?"Build the complete past partner":props.word.baseFacts?`Build the -${ending} word`:"Build the action happening now"}</h2>
     {props.word.baseFacts?<CanonicalWordFacts word={props.word.base} facts={props.word.baseFacts}/>:null}
-    <p className="text-cyan-100">Move, remove, and replace the base-word tiles. Add letters from the box to make the -{ending} word.</p>
+    <p className="text-cyan-100">{past?"Move, remove and replace the tiles to build the complete past form. Some past forms keep exactly the same spelling.":`Move, remove, and replace the base-word tiles. Add letters from the box to make the -${ending} word.`}</p>
     <div className="scrabble-slots flex flex-wrap justify-center gap-2 rounded-3xl border border-cyan-300/30 bg-slate-950/40 p-5" aria-label="Word building slots">
       {board.slots.map((id, index) => <button key={index} type="button" data-ing-slot={index} data-ing-tile-id={id ?? undefined} disabled={complete} aria-label={`Slot ${index + 1}${id ? `: ${tiles.get(id)?.letter}` : ": empty"}`} aria-pressed={!!id && selected === id}
         onPointerDown={event => { if (id) start(event, id); }} onPointerUp={release} onClick={() => slotClick(index)}

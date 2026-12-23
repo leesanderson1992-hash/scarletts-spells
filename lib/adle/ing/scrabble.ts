@@ -32,7 +32,7 @@ function jumbleBank(required: IngTile[], distractors: IngTile[], key: string): s
 }
 
 /** Keep the unchanged prefix in place, exposing each spelling change as a movable tile. */
-export function initialIngScrabbleBoard(word: Pick<IngLessonWordV1, "base" | "word" | "canonicalWordId">): IngScrabbleBoard {
+export function initialIngScrabbleBoard(word: Pick<IngLessonWordV1, "base" | "word" | "canonicalWordId">, wholeWord = false): IngScrabbleBoard {
   let retained = 0;
   while (retained < Math.min(word.base.length, word.word.length) && word.base[retained] === word.word[retained]) retained++;
   const base = [...word.base].map((letter, index) => ({ id: `base:${index}`, letter: letter.toUpperCase(), origin: "base" as const }));
@@ -41,8 +41,8 @@ export function initialIngScrabbleBoard(word: Pick<IngLessonWordV1, "base" | "wo
   const offset = hash(word.canonicalWordId) % alphabet.length;
   const distractors = Array.from({ length: 3 }, (_, index) => ({ id: `distractor:${index}`, letter: alphabet[(offset + index * 7) % alphabet.length], origin: "distractor" as const }));
   const tiles = [...base, ...required, ...distractors];
-  const slots = Array.from({ length: Math.max(word.base.length, word.word.length) }, (_, index) => base[index]?.id ?? null);
-  return { tiles, slots, bank: jumbleBank(required, distractors, `${word.canonicalWordId}:${word.word}`) };
+  const slots = Array.from({ length: wholeWord ? word.word.length : Math.max(word.base.length, word.word.length) }, (_, index) => base[index]?.id ?? null);
+  return { tiles, slots, bank: [...(wholeWord?base.slice(word.word.length).map(tile=>tile.id):[]),...jumbleBank(required, distractors, `${word.canonicalWordId}:${word.word}`)] };
 }
 
 export function moveIngTile(board: IngScrabbleBoard, tileId: string, destination: { kind: "slot"; index: number } | { kind: "bank"; index?: number }): IngScrabbleBoard {
@@ -67,10 +67,10 @@ export function ingScrabbleSpelling(board: IngScrabbleBoard): string {
   return board.slots.map(id => id ? byId.get(id) ?? "" : "").join("").toLocaleLowerCase("en-GB");
 }
 
-export function validIngScrabbleBoard(board: unknown, word: Pick<IngLessonWordV1, "base" | "word" | "canonicalWordId">): board is IngScrabbleBoard {
+export function validIngScrabbleBoard(board: unknown, word: Pick<IngLessonWordV1, "base" | "word" | "canonicalWordId">, wholeWord = false): board is IngScrabbleBoard {
   if (!board || typeof board !== "object") return false;
   const value = board as IngScrabbleBoard;
-  const expected = initialIngScrabbleBoard(word);
+  const expected = initialIngScrabbleBoard(word,wholeWord);
   if (!Array.isArray(value.tiles) || JSON.stringify(value.tiles) !== JSON.stringify(expected.tiles)
     || !Array.isArray(value.slots) || value.slots.length !== expected.slots.length || !Array.isArray(value.bank)) return false;
   const ids = [...value.slots.filter((id): id is string => typeof id === "string"), ...value.bank];

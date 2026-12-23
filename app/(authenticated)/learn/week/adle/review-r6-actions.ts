@@ -1,4 +1,6 @@
 "use server";
+import {isIrregularPastSnapshotV3,validateIrregularPastSnapshotV3} from "@/lib/adle/irregular-past/snapshot";
+import {pastProgressTransitionValid} from "@/lib/adle/irregular-past/progress";
 
 import { persistSpecialistCheckpoint } from "@/lib/adle/review-v3/specialist-checkpoint-persistence";
 
@@ -331,6 +333,17 @@ export async function persistAdleSpecialistCheckpointR6Action(request: {
     if (previous.error || !homophoneProgressTransitionValid(previous.data?.checkpoint_payload?.state, request.checkpointPayload.state, validated.snapshot.payload.resolvedLesson.lesson)) throw new Error("homophone_checkpoint_answer_lock_conflict");
     if (previous.data?.adapter_key === request.adapterKey && previous.data.checkpoint_schema_version === request.checkpointSchemaVersion && previous.data.lesson_snapshot_fingerprint === request.lessonSnapshotFingerprint) {
       const replayVersion = homophoneCheckpointReplayVersion(previous.data.checkpoint_payload, request.checkpointPayload, previous.data.state_version, request.expectedStateVersion);
+      if (replayVersion !== null) return { stateVersion: replayVersion };
+    }
+  }
+  if (isIrregularPastSnapshotV3(header.data.compiled_lesson_snapshot) || request.adapterKey === "irregular_past_v1") {
+    const validated = validateIrregularPastSnapshotV3(header.data.compiled_lesson_snapshot);
+    if (!validated.ok || !isIrregularPastSnapshotV3(validated.snapshot) || request.adapterKey !== "irregular_past_v1"
+      || request.checkpointSchemaVersion !== "irregular_past_progress_v1" || request.lessonSnapshotFingerprint !== validated.snapshot.provenance.sourceFingerprint) throw new Error("past_checkpoint_contract_invalid");
+    const previous = await serviceClient.from("adle_specialist_stage_checkpoints").select("checkpoint_payload,state_version,adapter_key,checkpoint_schema_version,lesson_snapshot_fingerprint").eq("daily_assignment_id", request.assignmentId).maybeSingle();
+    if (previous.error || !pastProgressTransitionValid(previous.data?.checkpoint_payload?.state, request.checkpointPayload.state, validated.snapshot.payload.resolvedLesson)) throw new Error("past_checkpoint_answer_lock_conflict");
+    if (previous.data?.adapter_key === request.adapterKey && previous.data.checkpoint_schema_version === request.checkpointSchemaVersion && previous.data.lesson_snapshot_fingerprint === request.lessonSnapshotFingerprint) {
+      const replayVersion = ingCheckpointReplayVersion(previous.data.checkpoint_payload, request.checkpointPayload, previous.data.state_version, request.expectedStateVersion);
       if (replayVersion !== null) return { stateVersion: replayVersion };
     }
   }
