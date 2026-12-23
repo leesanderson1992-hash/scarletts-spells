@@ -35,3 +35,18 @@ This is a database-only taxonomy move. The deployed application remains
 `084482b32b8c9564eb6c4710b528335f71ec5055`, with existing provider approval,
 policy and scheduler bindings. No new deployment or AI-policy cutover is
 needed. Local receipts are in `outputs/irregular-past-cluster-20261223`.
+
+
+## Production completion
+
+Apply and zero-change retry passed. All reference-table fingerprints remain
+identical, including the 13 assignments, three mappings/nine events, 40
+proficiency calculations and current levelling/intake records. The four
+current resolver rows retain their statuses (three confirmed, one pending)
+and now derive `D4_INF_PAST_TENSE_ED` as their parent. No issued lessons or
+other inflection microskills changed.
+
+Authenticated Production Lesson review and Bulk assignment return HTTP 200
+and place the unchanged microskill key under the requested parent. The safety
+monitor passed with zero unrecorded sends; existing application, policy and
+scheduler bindings remain unchanged.
