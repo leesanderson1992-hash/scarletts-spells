@@ -302,7 +302,13 @@ export function evaluateLessonCandidate(input: CandidateInput): CandidateDecisio
     return done("not_match");
   if(input.skillKey===ED_REGULAR_SKILL && parts.slice(0,-1).map(p=>p.sourceText).join("")+"ed"!==spelling)return done("not_match");
   if(input.skillKey===ED_DROP_E_SKILL && (parts.slice(0,-1).map(p=>p.sourceText).join("").slice(0,-1)+"ed"!==spelling || !parts.slice(0,-1).map(p=>p.sourceText).join("").endsWith("e")))return done("not_match");
-  if(input.skillKey===ED_Y_TO_I_SKILL){const base=parts.slice(0,-1).map(p=>p.sourceText).join('');if(!/[^aeiou]y$/.test(base)||spelling!==base.slice(0,-1)+'ied')return done('not_match');}
+  if(input.skillKey===ED_Y_TO_I_SKILL){
+    // Undo only the final inflection. Earlier changes still belong to the
+    // complete base: simple + ify has already become simplify.
+    const stem=parts.slice(0,-1);
+    const base=stem.map((part,index)=>String(index===stem.length-1?part.sourceText:part.surfaceText)).join('');
+    if(!/[^aeiou]y$/.test(base)||spelling!==base.slice(0,-1)+'ied')return done('not_match');
+  }
   if(input.skillKey===ED_DOUBLING_SKILL){const base=parts.slice(0,-1).map(p=>p.sourceText).join('');if(spelling!==base+base.at(-1)+'ed')return done('not_match');}
   if(isEdSoundSkill(input.skillKey)){
     const pronunciation=input.senseSet?.pronunciations.find(p=>p.id===selectedSense?.pronunciationId);

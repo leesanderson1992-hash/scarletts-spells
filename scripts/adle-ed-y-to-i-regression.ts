@@ -22,3 +22,20 @@ assert.equal(ingTargetLimit({sixWordPracticeVersion:1}),4);
 
 assert(ingWordBlockers({...pool[0],base:'play',word:'plaied'},true).includes('y_to_i_condition_invalid'));
 console.log('Y-to-I six-word selection, all targets, Build coverage, canonical rule and historical target limit passed.');
+
+// Eligibility must preserve spelling changes already present inside the base.
+import {evaluateLessonCandidate,type CandidateInput} from '../lib/teaching-dictionary-manager/lesson-candidate';
+import {canonicalWordSum,type CanonicalPart} from '../lib/teaching-dictionary-manager/canonical-morphology';
+const deepParts:CanonicalPart[]=[
+ {id:'simple',kind:'base',sourceText:'simple',surfaceText:'simpl',gloss:'Easy to understand.',displayRange:{start:0,end:5}},
+ {id:'ify',kind:'suffix',sourceText:'ify',surfaceText:'ifi',gloss:'make or cause to become',displayRange:{start:5,end:8}},
+ {id:'ed',kind:'suffix',sourceText:'ed',surfaceText:'ed',gloss:'this action happened in the past',displayRange:{start:8,end:10}},
+];
+const deep:CandidateInput={wordId:'synthetic:simplified',displayWord:'simplified',skillKey:ED_Y_TO_I_SKILL,senseId:'verb',
+ senseSet:{senses:[{id:'verb',definition:'Made something easier to understand.',partOfSpeech:'verb',pronunciationId:'gb',dictationSentence:'We simplified it.',dictationTargetTokenIndex:1}],pronunciations:[{id:'gb',ipa:'/ˈsɪmplɪfaɪd/',spokenSyllableCount:3,stressPattern:'primary-unstressed-unstressed'}]},
+ morphology:{analysisStatus:'approved',reviewStatus:'approved_for_first_exposure',parts:deepParts,joins:[{afterPartId:'simple',beforePartId:'ify',joinType:'none'},{afterPartId:'ify',beforePartId:'ed',joinType:'none'}],wordSum:canonicalWordSum(deepParts,'simplified'),transformations:[{type:'drop_final_e',sourcePartId:'simple',sourceText:'simple',surfaceText:'simpl',explanation:'Remove final e before ify.'},{type:'change_final_y_to_i',sourcePartId:'ify',sourceText:'ify',surfaceText:'ifi',explanation:'Change final y to i before ed.'}]},
+ familyLinks:[{sense_id:'verb',family_key:'simple',component_part_id:'simple',relationship_kind:'derived'}]};
+assert.equal(evaluateLessonCandidate(deep).status,'ready');
+assert.equal(evaluateLessonCandidate({...deep,familyLinks:[]}).status,'needs_facts');
+assert.notEqual(evaluateLessonCandidate({...deep,displayWord:'simpleified'}).status,'ready');
+console.log('Derived Y-to-I eligibility preserves earlier canonical spelling changes.');
