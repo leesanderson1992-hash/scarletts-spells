@@ -4,8 +4,8 @@ The owner approved 13 current assignments, 18 additions, 23 new entries,
 24 existing bases and their meaning/sentence/IPA repairs, family links,
 the additional dissatisfy supporting entry, lesson decisions and 14 existing
 target entries. The 31-word roster uses one selected lesson meaning per
-spelling. Separate cried and dried senses remain in Dictionary. Production
-is outside the current authorisation.
+spelling. Separate cried and dried senses remain in Dictionary. The subsequent owner-authorised
+Production release is recorded below.
 
 The shared canonical ending engine adds this separately activated microskill.
 Complete approved bases drive Build and Cleaver. Canonical parts retain
@@ -110,3 +110,44 @@ canonical facts are preserved. A changed IPA does not inherit the fallback.
 Browser/device listening remains subject to the audio-capture limitation
 documented above. Scoped evidence for this revision is in
 outputs/ed-y-to-i-question-audio-20261223.
+
+
+## Production release completed
+
+The owner authorised Production release on 23 December 2026. The exact
+owner-approved application commit is
+`084482b32b8c9564eb6c4710b528335f71ec5055`, deployment
+`dpl_GzXsc1JMeu5gHENZ5XqwxZYTianq`. Production now releases all 31 approved
+targets, with zero blocked words. The three approved teaching pages, canonical
+reason question version 1 and copied device-speech adjustment are included.
+
+The Production transactional rehearsal passed upload, publication, unchanged
+retry and rollback before committing the approved roster. After publication,
+all 62 target/practice cases compiled; six words take part in Meaning Match
+and Cleaver. Build includes all targets and fills to four only below four
+targets. Native selection tests covered one, two, four, five and six targets.
+The authenticated public Active export exactly matches the native pool, blank
+export succeeds and no targets need review. Original workbook retry preserved
+all 57 scoped tables without duplicate approvals.
+
+Existing assignments, scoring, resolver mappings and allocations, pending work
+and historical snapshots are unchanged. All 109 other activation heads,
+other microskill decisions and existing native pools remain unchanged,
+including the shared 80-word ending-sounds release. No Production learner
+writes were made. Security comparison found no new findings; candidate and
+public deployment error scans were empty.
+
+Exact-SHA provider approval cites the owner's 9 October standing permission.
+Public identity, policy and scheduler bindings match the released SHA. Fresh
+natural scheduler delivery returned HTTP 200 without timeout; the safety
+monitor passed and unrecorded sends were zero. Existing AI control remains
+disabled in shadow mode. The project-level future release hold stays enabled
+and automatic main deployment stays disabled.
+
+The browser upload and complete learner Finish/reload/retry proof were on
+staging. Production verification used authenticated pages/downloads,
+read-only native compilation and transactional application-function proofs;
+CLI application-function checks used Next cache-hook stubs with the actual
+database. Audio controls and utterance generation were tested, while
+independent audible listening remains unverified. Release receipts are under
+`outputs/ed-y-to-i-production-20261223` (ignored local evidence).
