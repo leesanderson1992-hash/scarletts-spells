@@ -10,6 +10,13 @@ assert.equal(deviceSpeechText('retying'),'retying','unqualified text is unchange
 assert.equal(deviceSpeechText('She is untying a knot.',pronunciation),'She is untying a knot.');
 assert.equal(deviceSpeechText('Retie and retying.',pronunciation),'Retie and ree tying.');
 assert.equal(deviceSpeechText('retying retying',pronunciation),'retying retying','ambiguous target positions are untouched');
+const copied={word:'copied',ipa:'/ˈkɒp.id/'};
+assert.equal(deviceSpeechText('copied',copied),'cop eed');
+assert.equal(deviceSpeechText('We copied the pattern.',copied),'We cop eed the pattern.');
+assert.equal(deviceSpeechText('copied',{word:'copied',ipa:'/ˈkɒp.ɪd/'}),'copied');
+assert.equal(deviceSpeechText('copied'),'copied');
+assert.equal(deviceSpeechText('copied copied',copied),'copied copied');
+assert.equal(copied.ipa,'/ˈkɒp.id/');
 const originals=['window','SpeechSynthesisUtterance'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)] as const);
 const spoken:{text:string;lang:string;rate:number;voice:unknown}[]=[];
 const british={lang:'en-GB',name:'fixture British voice'};
@@ -18,8 +25,10 @@ try{
  Object.defineProperty(globalThis,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(public text:string){} }});
  speakAuthoredNarration('retying','word',pronunciation);
  speakAuthoredNarration('She is retying her loose shoelace.','dictation',pronunciation);
- assert.deepEqual(spoken.map(x=>x.text),['ree tying','She is ree tying her loose shoelace.']);
+ speakAuthoredNarration('copied','word',copied);
+ speakAuthoredNarration('We copied the pattern.','dictation',copied);
+ assert.deepEqual(spoken.map(x=>x.text),['ree tying','She is ree tying her loose shoelace.','cop eed','We cop eed the pattern.']);
  assert(spoken.every(x=>x.lang==='en-GB'&&x.voice===british));
- assert.deepEqual(spoken.map(x=>x.rate),[0.8,0.7]);
+ assert.deepEqual(spoken.map(x=>x.rate),[0.8,0.7,0.8,0.7]);
 }finally{for(const[key,value]of originals){if(value)Object.defineProperty(globalThis,key,value);else Reflect.deleteProperty(globalThis,key);}}
 console.log('PASS selected canonical IPA gates retie/retying device speech; actual utterance text, British voice and rates checked. Audible listening remains a separate check.');

@@ -93,3 +93,20 @@ note is now the opening sentence. This is a staging teaching-page-only change;
 the owner explicitly limited verification to that amended page. Earlier
 issued lesson snapshots retain their original content. Page-review evidence
 is stored separately in outputs/ed-y-to-i-teaching-page-20261223.
+
+The owner subsequently approved a reusable y-to-i reason question. Newly
+published lessons opt into `yToIQuestionVersion: 1`; previously issued
+snapshots retain their original questions. The first Cleaver word uses the
+reason question, while the other grammatical-function questions remain.
+The complete canonical base and its reviewed y-to-i transformation generate
+the prompt, correct reason and explanation. Both distractors are shared
+incorrect general rules, so no workbook answer is needed for an additional
+eligible word. Correct option identity remains compatible with existing
+Finish/progress validation, independently of its displayed position.
+
+Copied retains its approved IPA `/ˈkɒp.id/`. Its matching device-speech fallback
+uses “cop eed” in word and sentence playback; visible spelling, meaning and
+canonical facts are preserved. A changed IPA does not inherit the fallback.
+Browser/device listening remains subject to the audio-capture limitation
+documented above. Scoped evidence for this revision is in
+outputs/ed-y-to-i-question-audio-20261223.

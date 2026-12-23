@@ -75,6 +75,7 @@ export interface IngLessonV1 {
   schemaVersion: 1;
   canonicalFactsVersion?: 1;
   sixWordPracticeVersion?: 1 | 2;
+  yToIQuestionVersion?: 1;
   teachingPagesVersion?: 3;
   ieToYTeachingVersion?: 1;
   doublingTeaching?: import("./doubling-teaching").DoublingIngTeachingV1;

@@ -1,4 +1,5 @@
 "use client";
+import {yToIReasonQuestion} from '@/lib/adle/ing/y-to-i-question';
 import { ingMeaningWords, ingCleaverWords, ingBuildWords } from "@/lib/adle/ing/activity-words";
 import { ingChangeQuestion } from "@/lib/adle/lesson-activity-copy";
 
@@ -58,7 +59,8 @@ export function IngGuidedLesson(props: IngGuidedLessonProps) {
       { id: "2", text: "Every verb loses its last letter before -ing." },
     ], correctOptionId: "0", explanation: ingRuleExplanation(cleaverWord) };
   const fn=cleaverWord.grammaticalFunction;
-  const question=regularEd&&fn ? {id:`ed:${cleaverWord.canonicalWordId}:function`,kind:'why' as const,prompt:'What has -ed done to this word?',options:[{id:'0',text:ED_FUNCTION_COPY[fn]},...Object.entries(ED_FUNCTION_COPY).filter(([id])=>id!==fn).map(([,text],i)=>({id:String(i+1),text}))],correctOptionId:'0',explanation:`${ingRuleExplanation(cleaverWord)} ${ED_FUNCTION_COPY[fn]}`} : spellingQuestion;
+  const reasonQuestion=lesson.yToIQuestionVersion===1 && progress.cleaverIndex===0 ? yToIReasonQuestion(cleaverWord) : null;
+  const question=reasonQuestion ?? (regularEd&&fn ? {id:`ed:${cleaverWord.canonicalWordId}:function`,kind:'why' as const,prompt:'What has -ed done to this word?',options:[{id:'0',text:ED_FUNCTION_COPY[fn]},...Object.entries(ED_FUNCTION_COPY).filter(([id])=>id!==fn).map(([,text],i)=>({id:String(i+1),text}))],correctOptionId:'0',explanation:`${ingRuleExplanation(cleaverWord)} ${ED_FUNCTION_COPY[fn]}`} : spellingQuestion);
   const mistakes: NormalizedLessonReflectionMistake[] = lesson.words.flatMap(word => {
     const entries: NormalizedLessonReflectionMistake[] = [];
     for (const [kind, attempt] of [["cover", progress.coverAttempts[word.canonicalWordId]], ["dictation", progress.dictationChecked.includes(word.canonicalWordId) ? progress.dictationValues[word.canonicalWordId] : undefined]] as const) {
