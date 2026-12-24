@@ -38,3 +38,6 @@
  .irregular-past-lesson [data-testid="bin-sort-active"] > [role="group"],
  .irregular-past-lesson [data-testid="bin-sort-overview"] > [role="list"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+/* Completed pairs already carry ticks. Keep the concise feedback beside the
+   completion button instead of adding a duplicate explanation below it. */
+.irregular-past-lesson [data-testid="meaning-connection"]:has(> button) > .meaning-feedback { display:none; }
