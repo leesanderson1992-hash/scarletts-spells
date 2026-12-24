@@ -16,6 +16,7 @@ export interface IngScrabbleProps {
   feedbackIcons?: boolean;
   initialBoard?: IngScrabbleBoard;
   initialComplete?: boolean;
+  continueDisabled?: boolean;
   onProgress?: (board: IngScrabbleBoard) => void;
   onComplete: (board: IngScrabbleBoard) => void;
   onContinue: () => void;
@@ -96,6 +97,6 @@ export function IngScrabble(props: IngScrabbleProps) {
       <div className="flex min-h-20 flex-wrap justify-center gap-3" aria-label="Available letters">{board.bank.map(id => <button key={id} type="button" data-ing-bank="true" data-ing-tile-id={id} aria-label={`Letter ${tiles.get(id)?.letter}`} aria-pressed={selected === id} disabled={complete} onPointerDown={event => start(event, id)} onPointerUp={release} onClick={() => choose(id)} className={`${tileClass} ${selected === id ? "ring-4 ring-cyan-300" : ""}`}>{tiles.get(id)?.letter}</button>)}</div>
     </div>
     <p role="status" aria-live="polite" className="min-h-6 font-semibold text-cyan-100">{feedback || (selected ? `Letter ${tiles.get(selected)?.letter} selected. Choose a slot or return it to the box.` : "Select a tile, then choose where it goes. You can also drag it.")}</p>
-    {complete ? <button type="button" autoFocus onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950">Continue</button> : <button type="button" disabled={board.slots.some(id => id === null)} onClick={check} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950 disabled:opacity-40">Check word</button>}
+    {complete ? <button type="button" autoFocus disabled={props.continueDisabled} onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950 disabled:opacity-40">Continue</button> : <button type="button" disabled={board.slots.some(id => id === null)} onClick={check} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950 disabled:opacity-40">Check word</button>}
   </section>;
 }
