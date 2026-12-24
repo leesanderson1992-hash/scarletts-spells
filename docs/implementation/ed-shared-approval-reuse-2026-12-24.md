@@ -42,3 +42,21 @@ recheck, and a disposable browser lesson through named Finish, reload and retry.
 The heard proof reproduces the earlier hidden-mapping outcome before applying
 the already-approved visibility state in its disposable transaction. It does
 not recheck or change the actual Production intake row.
+
+## Heard intake boundary repair
+
+The source-scoped staging reproduction exposed a second defect: JavaScript
+recognised `irregular_past_word_lab:v1`, while atomic SQL persistence still
+classified it as generic intake. The new migration admits only the exact
+Irregular Past skill through the existing specialist release boundary. It
+retains parent handoff eligibility, current head/manifest hashes, child scope,
+Dictionary approval, exclusions, the three exact dependency authorities,
+current reviewed relationship/lesson choice, and matching selected-sense
+closure. Historical release provenance and all other routes remain unchanged.
+
+The actual source capture/evaluator/persistence proof now reproduces the
+hidden-mapping blocker, activates the same candidate after the existing
+visibility approval, and retries without duplicate items or sources. All
+fixture writes roll back. The SQL regression additionally rejects 11 invalid
+release identities, unapproved facts and an unassignable skill. The migration
+is applied to staging only; Production's stale intake row remains untouched.
