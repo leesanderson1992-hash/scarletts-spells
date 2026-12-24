@@ -238,7 +238,7 @@ export default async function LessonUpdates({ searchParams }: {
     {latinRoots && <p className="my-4"><Link prefetch={false} className="font-semibold underline" href="/admin/teaching-dictionary/root-review">Review dictionary candidates for your 18 roots</Link>{" · "}<Link prefetch={false} className="font-semibold underline" href="/admin/teaching-dictionary/root-review/other">Review other assigned root families</Link></p>}
     {specialist && view === "preview" && <section className={card}>
       <h2 className="text-xl font-semibold">{specialist.title} publish status</h2>
-      {isIrregularPastSkill(selected)&&resolveAdleRouteActivationEnvironment()==="staging"&&<IrregularPastPublishPanel/>}
+      {isIrregularPastSkill(selected)&&["staging","production"].includes(resolveAdleRouteActivationEnvironment()??"")&&<IrregularPastPublishPanel/>}
       {isEdSoundSkill(selected)&&["staging","production"].includes(resolveAdleRouteActivationEnvironment()??"")&&<EdPublishPanel skill={selected}/>}
       {isHomophoneReviewSkill(selected) && <p>Review and approve the Dictionary facts for every word in the contrast set. Family assignment is not required for this lesson.</p>}
       {homophoneRelease && <div className="space-y-3 rounded-lg border p-4">
