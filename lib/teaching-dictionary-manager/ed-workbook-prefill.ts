@@ -5,7 +5,7 @@ import type {MultiSenseCsvBundle} from './multi-sense-csv';
 import {loadReviewedMeaningBundles} from './multi-sense-export';
 
 import {resolveAdleRouteActivationEnvironment} from '@/lib/adle/route-activation-environment';
-import {fingerprintSnapshotValue} from '@/lib/adle/composable-lesson/canonical-fingerprint';
+import {approvedEdChoice,ED_APPROVAL_SKILLS} from './ed-approved-choice';
 import {edCompleteBaseSpelling,edEligibleSenseIds,edCompatibleBaseSenseIds,edContextFunction,selectEdApprovedMeanings} from './ed-choice-inference';
 import type {EdWorkbookChoice} from './ed-workbook-contract';
 
@@ -16,7 +16,7 @@ export async function prefillEdWorkbook(db:SupabaseClient,bundles:MultiSenseCsvB
  const read=async<T>(query:PromiseLike<{data:T|null;error:{message:string}|null}>):Promise<T>=>{const r=await query;if(r.error||r.data===null)throw Error('Could not prefill approved -ed facts: '+(r.error?.message??'missing records'));return r.data;};
  const [bindings,choices,metadata]=ids.length?await Promise.all([
   read(db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key',environment).eq('micro_skill_key',skill).in('canonical_word_id',ids)),
-  read(db.from('teaching_dictionary_ed_lesson_choices').select('*').eq('environment_key',environment).eq('micro_skill_key',skill).in('canonical_word_id',ids).order('reviewed_at',{ascending:false})),
+  read(db.from('teaching_dictionary_ed_lesson_choices').select('*').eq('environment_key',environment).in('micro_skill_key',ED_APPROVAL_SKILLS).in('canonical_word_id',ids).order('reviewed_at',{ascending:false})),
   read(db.from('canonical_teaching_dictionary_word_metadata').select('canonical_word_id,written_syllable_breakdown').in('canonical_word_id',ids).eq('row_status','active').eq('review_status','approved_for_first_exposure').order('created_at',{ascending:false})),
  ]):[[],[],[]];
  const names=[...new Set(bundles.flatMap(b=>b.senseSet.senses.map(s=>edCompleteBaseSpelling(b,s.id)).filter((name):name is string=>!!name).map(name=>name.trim().toLowerCase())))];
@@ -31,11 +31,12 @@ export async function prefillEdWorkbook(db:SupabaseClient,bundles:MultiSenseCsvB
   const divisions=metadata.find(m=>m.canonical_word_id===bundle.wordId)?.written_syllable_breakdown??'';
   const eligible=edEligibleSenseIds(bundle,skill,divisions),bound=bindings.filter(b=>b.canonical_word_id===bundle.wordId).map(b=>b.sense_id);
   const requested=requestedSenses.get(bundle.wordId);
-  const selected=selectEdApprovedMeanings(eligible,bound,requested);
+  const selected=[...new Set(selectEdApprovedMeanings(eligible,bound,requested).map(id=>approvedEdChoice(bundle,skill,id,choices,true)?.senseId??id))];
   selectedSenseIds.set(bundle.wordId,selected);
   for(const sense of bundle.senseSet.senses){
-   const saved=choices.find(c=>c.canonical_word_id===bundle.wordId&&c.sense_id===sense.id);
-   const validSaved=saved?.sense_fingerprint===fingerprintSnapshotValue(sense)?saved:null;
+   const saved=choices.find(c=>c.canonical_word_id===bundle.wordId&&c.micro_skill_key===skill&&c.sense_id===sense.id);
+   const approved=approvedEdChoice(bundle,skill,sense.id,choices,true);
+   const validSaved=approved?.senseId===sense.id?approved.choice:null;
    const fn=validSaved?.grammatical_function??edContextFunction(bundle,sense.id);
    const name=edCompleteBaseSpelling(bundle,sense.id);
    const base=validSaved?.base_word_id?bases.find(b=>b.wordId===validSaved.base_word_id):bases.find(b=>b.displayWord.toLowerCase()===name?.toLowerCase());
