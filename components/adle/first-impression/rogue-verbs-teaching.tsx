@@ -24,12 +24,14 @@ export function RogueVerbsTeaching({ page, pageNumber, pageCount }: {
       {page.sections?.map((section, index) => <section key={section.heading} className={styles.card} data-tone={index}>
         <h2><span className={styles.icon} aria-hidden="true">{icons[layout][index]}</span>{section.heading}</h2>
         {section.paragraphs.map(text => <p key={text}><Copy text={text} /></p>)}
-        {section.comparison && <table aria-label={section.heading}>
+        {section.comparison && (layout === 'patterns' ? <ul className={styles.pairs} aria-label={section.heading}>
+          {section.comparison.rows.map(([base, past]) => <li key={base}><span><Copy text={base} /></span><b aria-hidden="true">→</b><span><Copy text={past} /></span></li>)}
+        </ul> : <table aria-label={section.heading}>
           <thead><tr>{section.comparison.columns.map(col => <th key={col} scope="col">{col}</th>)}</tr></thead>
           <tbody>{section.comparison.rows.map((row, i) => <tr key={i}>
             {row.map((cell, j) => <td key={j}><Copy text={cell} /></td>)}
           </tr>)}</tbody>
-        </table>}
+        </table>)}
       </section>)}
     </div>
     {page.callout && <aside className={styles.callout}><span aria-hidden="true">💡</span><p><Copy text={page.callout} /></p></aside>}
