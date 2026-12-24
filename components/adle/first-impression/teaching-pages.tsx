@@ -3,6 +3,7 @@ import { validTeachingPageCount } from "@/lib/adle/teaching-page-policy";
 
 import Image from "next/image";
 import { IngDoublingTeaching } from "./ing-doubling-teaching";
+import { RogueVerbsTeaching } from "./rogue-verbs-teaching";
 import { MorphologyReadingPage } from "./morphology-reading-page";
 import { LessonFooterAction } from "./lesson-footer";
 import { TeachingSoundButton } from "@/components/adle/activities/shared/teaching-sound-button";
@@ -48,6 +49,7 @@ export interface WeakVowelSecretTip {
 }
 
 export interface TeachingPageConfig {
+  rogueVerbLayout?: "time" | "rogues" | "history" | "patterns";
   edSoundExamples?: readonly {sound:"t"|"d"|"id";words:readonly {word:string;senseId:string;ipa:string}[]}[];
   ingTeaching?: boolean;
   ingDoublingLayout?: "double-v1" | "keep-v1";
@@ -237,6 +239,7 @@ function TeachingPage(props: { muted?: boolean; page: TeachingPageConfig; pageNu
       {group.words.map(word=><div key={word.word} className="flex items-center justify-between gap-2 py-1 text-lg font-black"><span>{word.word.slice(0,-2)}<strong className="text-pink-700">ed</strong></span><HearWordButton muted={props.muted} word={word.word} selection={{senseId:word.senseId,ipa:word.ipa}} fallbackPronunciation={{word:word.word,ipa:word.ipa}} label={`Hear ${word.word}`} iconOnly/></div>)}
     </section>)}</div><p className="rounded-2xl bg-amber-50 p-4 font-bold text-slate-950">{page.callout}</p>
   </section>;
+  if (page.rogueVerbLayout) return <RogueVerbsTeaching {...props} />;
   if (page.morphologyLayout) return <MorphologyReadingPage {...props} />;
   if (page.prefixShapeShifters) return <PrefixShapeShifters pageNumber={props.pageNumber} pageCount={props.pageCount} />;
   if (page.homophoneStandardIntro) return <HomophoneStandardIntroPage title={page.title} paragraphs={page.paragraphs}

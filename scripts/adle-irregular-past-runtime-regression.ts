@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {ROGUE_VERB_READING_PAGES} from '../lib/adle/irregular-past/rogue-teaching';
 import {IRREGULAR_PAST_SKILL,type IrregularPastWord,type PastContrast} from '../lib/adle/irregular-past/contracts';
 import {selectPastLesson,pastBuildWords,pastSpellingQuestions,validatePastLesson,pastTeachingForRenderer} from '../lib/adle/irregular-past/lesson';
 import {validTeachingPageCount} from '../lib/adle/teaching-page-policy';
@@ -17,6 +18,13 @@ assert.throws(()=>make(0),/insufficient/);
 for(const n of [1,2,4,6,7]){const l=make(n);assert(validatePastLesson(l));assert.equal(l.targets.length,Math.min(n,6));assert.equal(l.words.length,6);assert.equal(l.deferredLearningItemIds.length,Math.max(0,n-6));assert.equal(pastBuildWords(l).length,Math.max(4,Math.min(n,6)));const questions=pastSpellingQuestions(l);assert.equal(questions.length,7);assert.equal(questions.filter(q=>q.practice).length,1);for(const q of questions){assert.equal(new Set(q.options.map(o=>o.text)).size,3);assert.equal(q.options.filter(o=>o.id===q.answer).length,1);}assert.deepEqual(questions,pastSpellingQuestions(l));}
 const l=make(6),p=initialPastProgress(l);assert(pastProgressValid(p,l));assert(!pastProgressValid({...p,finished:true},l));
 assert.equal(l.teaching.pages.length,4,'A six-target lesson spanning four patterns retains every reviewed group');
+const rogue=selectPastLesson({pool,contrasts,learningItems:pool.slice(0,6).map(item),childId:'child',assignmentKey:l.assignmentKey,allowOneWordBackup:true,readingPages:ROGUE_VERB_READING_PAGES});
+assert(validatePastLesson(rogue));assert(validatePastLesson(l),'Previously issued reading content remains valid');
+assert.deepEqual(rogue.teaching.pages.map(p=>p.rogueVerbLayout),['time','rogues','history','patterns']);
+assert.deepEqual(pastSpellingQuestions(rogue),pastSpellingQuestions(l),'Teaching redesign must leave activities unchanged');
+assert.deepEqual(rogue.teaching.meetWords,l.teaching.meetWords);
+assert(!validatePastLesson({...rogue,teaching:{...rogue.teaching,pages:rogue.teaching.pages.map((p,i)=>i? p:{...p,title:'unreviewed replacement'})}}));
+assert.throws(()=>selectPastLesson({pool,contrasts,learningItems:pool.slice(0,6).map(item),childId:'child',assignmentKey:l.assignmentKey,allowOneWordBackup:true,readingPages:ROGUE_VERB_READING_PAGES.slice(1)}),/reading_content_unrecognised/);
 const frozenTeaching=JSON.stringify(l.teaching);
 const presentedTeaching=pastTeachingForRenderer(l.teaching);assert(validTeachingPageCount(presentedTeaching.pages.length,presentedTeaching.pageCountPolicy),'The canonical renderer page-count policy must admit the reviewed overflow page');
 assert.equal(JSON.stringify(l.teaching),frozenTeaching,'Renderer presentation must not rewrite an issued snapshot');

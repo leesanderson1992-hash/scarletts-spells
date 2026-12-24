@@ -1,4 +1,5 @@
 import 'server-only';
+import {ROGUE_VERB_READING_PAGES} from '@/lib/adle/irregular-past/rogue-teaching';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {loadIrregularPastPool} from './irregular-past-reviewed-pool';
 import {IRREGULAR_PAST_ROUTE,IRREGULAR_PAST_SKILL} from '@/lib/adle/irregular-past/contracts';
@@ -10,7 +11,7 @@ export async function loadIrregularPastPublication(db:SupabaseClient){
  if(resolveAdleRouteActivationEnvironment()!=='staging')throw Error('Irregular past publication is currently staging-only.');
  const [pool,head]=await Promise.all([loadIrregularPastPool(db),db.from('adle_route_activation_heads').select('current_revision_id').eq('environment_key','staging').eq('route_id',IRREGULAR_PAST_ROUTE).eq('route_version','v1').eq('micro_skill_key',IRREGULAR_PAST_SKILL).maybeSingle()]);if(head.error)throw Error('Could not read the lesson revision.');
  pool.words.sort((a,b)=>a.word.localeCompare(b.word,'en-GB'));pool.contrasts.sort((a,b)=>a.word.localeCompare(b.word,'en-GB'));
- const expectedHeads={[IRREGULAR_PAST_SKILL]:head.data?.current_revision_id??null},fingerprint=fingerprintSnapshotValue({environment:'staging',pool,expectedHeads});
+ const expectedHeads={[IRREGULAR_PAST_SKILL]:head.data?.current_revision_id??null},fingerprint=fingerprintSnapshotValue({environment:'staging',pool,expectedHeads,readingPages:ROGUE_VERB_READING_PAGES});
  return {...pool,expectedHeads,fingerprint,blockers:[...(pool.words.length<6?['At least six published-ready irregular spellings are required.']:[]),...(!pool.contrasts.length?['A published regular -ed contrast is required.']:[])]};
 }
 export async function publishIrregularPastLesson(db:SupabaseClient,actor:string,fingerprint:string,childIds:string[]){
