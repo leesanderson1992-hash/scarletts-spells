@@ -551,13 +551,16 @@ export async function importReviewedMultiSenseAsActor(
           continue;
         }
       }
+      if (workbook && isIrregularPastSkill(skill) && bundle.wordId) {
+        const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
+        bundle = preserveApprovedPastMeanings(bundle, current, preservedMeanings.get(bundle.displayWord.toLowerCase()));
+      }
       if (
         workbook && !dictionaryOnly &&
         (isCompoundWorkbookSkill(skill) || isRootReviewSkill(skill)) &&
         bundle.wordId
       ) {
         const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
-        if(isIrregularPastSkill(skill))bundle=preserveApprovedPastMeanings(bundle,current,preservedMeanings.get(bundle.displayWord.toLowerCase()));
         const links = await db
           .from("teaching_dictionary_current_sense_family_memberships")
           .select("sense_id,component_part_id")
