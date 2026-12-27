@@ -293,3 +293,32 @@ scrollable page, first attempts remain independent, and the request observer
 finds no learner-result mutation calls. Typecheck, focused lint and diff checks
 pass. Full lesson evidence is retained under
 `outputs/plurals-s-centred-20261227/finish-proof`. Production is untouched.
+
+## Archery rule advice moved to ADIE — owner request
+
+The owner accepted Bin Sort and asked to move the Archery rule box into ADIE's
+side panel as spoken advice. The game-area box is removed. ADIE's cue reads
+“Check the ending: s · sh · ch · x · z”; her bubble contains the complete-base
+and apostrophe reminders. The existing Hear Adie control reads all three lines
+through the established device-voice narration path, spelling the ending
+letters explicitly in the narration string. Correction-round advice also stays
+in ADIE's panel, with first choices preserved.
+
+FirstImpressionConfiguredActivity adds an optional typed `guide` value (cue,
+display copy, narration). The active activity owns that copy. Callers without it
+retain their existing guide behaviour. Reopening teaching pages uses their
+normal guide, and returning to Archery restores its advice. No separate guide
+component, new speech vendor, audio generation, canonical fact or scoring rule
+is introduced. Bin Sort code and content are unchanged.
+
+Four focused tests pass, covering all-target compilation and fresh desktop/
+mobile lessons through actual Finish/reload/stale retry. They verify advice in
+ADIE's panel, absence of the workspace box, reread/return, correction advice,
+and the exact complete narration sent to the native speech engine with en-GB
+and the existing guide rate. The speech spy forwards calls to the real engine;
+this verifies playback wiring, not independent audible-quality listening.
+Native rate is float32, so its comparison uses a small numeric tolerance; the
+initial exact-float assertion failure is preserved separately. Final browser
+screenshots and receipts are in
+`outputs/plurals-s-adie-archery-20261227/finish-proof-2`.
+Typecheck, focused lint and diff checks pass. Production remains untouched.

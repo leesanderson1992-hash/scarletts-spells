@@ -21,6 +21,7 @@ export type FirstImpressionStageId = FirstImpressionFixedStage | `activity:${str
 export type FirstImpressionActivityNavigation = CanonicalActivityNavigation;
 
 export interface FirstImpressionConfiguredActivity {
+  guide?: {cue:string;say:string;narration:string};
   id: string;
   type: string;
   label: string;
@@ -154,7 +155,7 @@ export function FirstImpressionLesson(props: {
         <div ref={setFooterTarget} className="lesson-navigation-slot" data-lesson-footer-slot />
       </nav> : undefined}
       className={[props.sceneClassName, activity?.sceneClassName].filter(Boolean).join(" ")}
-      beat={props.scene.beat}
+      beat={activity?.guide ? {...props.scene.beat,say:activity.guide.say,narration:activity.guide.narration} : props.scene.beat}
       phase={stageIndex}
       muted={props.scene.muted}
       onMutedChange={props.scene.onMutedChange}
@@ -163,7 +164,7 @@ export function FirstImpressionLesson(props: {
       onHelp={props.scene.onHelp}
       guideName={props.scene.guideName}
       phases={phases}
-      phaseCues={phaseCues}
+      phaseCues={activity?.guide ? phaseCues.map((cue,index)=>index===stageIndex?activity.guide!.cue:cue) : phaseCues}
       toolbar={stageId === "teaching" ? null : (
         <button type="button" onClick={rereadTeaching} className="min-h-11 rounded-full border border-cyan-100/30 bg-slate-950/60 px-4 text-sm font-bold text-cyan-50">
           Reread lesson pages

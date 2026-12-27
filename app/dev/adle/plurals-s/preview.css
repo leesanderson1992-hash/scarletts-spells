@@ -41,7 +41,6 @@
 .plurals-preview [data-testid=meaning-connection] h2{font-size:24px;margin-top:0}
 .plurals-preview [data-testid=meaning-connection]>div:first-child>p:last-child{margin-top:4px;font-size:14px}
 .plurals-preview .plurals-archery .word-lab-task>div{height:100%;gap:8px}
-.plurals-preview .plurals-archery aside{padding:8px;font-size:14px;line-height:1.35}
 .plurals-preview .greek-archery-game{flex:1;min-height:0;gap:6px}
 .plurals-preview .greek-archery-arena{min-height:190px;max-height:440px}
 .plurals-preview .greek-archery-game>p{font-size:17px;padding:6px}
@@ -134,3 +133,6 @@
  .plural-panels>*{padding:8px}
  .plural-reading .plural-tip{padding:8px 10px}
 }
+
+/* Archery's rule advice belongs to ADIE, outside the game canvas. */
+.plurals-preview .plurals-archery .adie-guide-bubble>p:last-child{white-space:pre-line}

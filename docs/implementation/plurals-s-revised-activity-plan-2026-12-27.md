@@ -238,3 +238,12 @@ centred reading card, white noun-number labels, lilac/mint example boxes and
 gold tips, with responsive compact spacing so the complete pages remain above
 the fold. This replaces the earlier title-free/cream-card styling choice only.
 Keep the combined Meet the Words page and scrollable vertical Reflection.
+
+## Archery guidance in ADIE's panel
+
+The owner accepted Bin Sort and moved the static Archery advice into ADIE's
+side panel: “Check the ending: s · sh · ch · x · z”, followed by the complete-
+base/add-s rule and the apostrophe reminder. Read it through the existing Hear
+Adie path. Remove the duplicated game-area box. Keep correction-round guidance
+in the same panel and preserve first choices, replay and normal teaching-page
+reread/return behaviour. No change to Bin Sort, targets or scoring.

@@ -18,6 +18,12 @@ test('compiles every approved target and rejects premature/future Finish',()=>{
 });
 
 async function runLesson(page:Page,complex:boolean,artifacts:string,selection?:string[]){
+ await page.addInitScript(()=>{
+  const speech=window.speechSynthesis;if(!speech)return;
+  const speak=speech.speak.bind(speech);
+  (window as typeof window & {pluralsSpeech:{text:string;lang:string;rate:number}[]}).pluralsSpeech=[];
+  speech.speak=(utterance:SpeechSynthesisUtterance)=>{(window as typeof window & {pluralsSpeech:{text:string;lang:string;rate:number}[]}).pluralsSpeech.push({text:utterance.text,lang:utterance.lang,rate:utterance.rate});speak(utterance);};
+ });
  const errors:string[]=[],writes:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!['GET','HEAD'].includes(r.method())&&!r.url().endsWith('/api/teaching-dictionary/british-recording'))writes.push(r.url())});
  await page.goto('/dev/adle/plurals-s',{waitUntil:'domcontentloaded'});await expect(page.getByRole('region',{name:'Lesson teaching pages'})).toBeVisible();
  const scene=await page.locator('.plurals-lesson').boundingBox();expect(scene!.y).toBe(0);expect(scene!.height).toBe(page.viewportSize()!.height);expect(scene!.width).toBe(page.viewportSize()!.width);
@@ -38,8 +44,20 @@ async function runLesson(page:Page,complex:boolean,artifacts:string,selection?:s
   await page.getByRole('button',{name:w.word,exact:true}).click();await expect.poll(async()=>(await state(page)).match.connected.includes(w.id)).toBe(true);if(i===0){await page.reload({waitUntil:'domcontentloaded'});await waitStage(page,'activity:match');}
  }
  await aboveFold(page);await page.getByRole('button',{name:'Continue to Archery',exact:true}).click();await waitStage(page,'activity:archery');
+ const guide=page.getByRole('complementary',{name:'Adie, your lesson guide'});
+ await expect(guide.locator('.adie-guide-cue')).toHaveText('Check the ending: s · sh · ch · x · z');
+ await expect(guide).toContainText('For these regular nouns, keep the whole singular word and add s.');
+ await expect(guide).toContainText('An apostrophe does not make a noun plural.');
+ await expect(page.locator('.word-lab-workspace aside')).toHaveCount(0);
+ await page.getByRole('button',{name:'Reread lesson pages',exact:true}).click();
+ await expect(guide.locator('.adie-guide-cue')).toHaveText('Read the teaching pages');
+ await page.getByRole('button',{name:'Return to the activity',exact:true}).click();
+ await expect(guide.locator('.adie-guide-cue')).toHaveText('Check the ending: s · sh · ch · x · z');
+ await guide.getByRole('button',{name:'Hear Adie',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>(window as typeof window & {pluralsSpeech:{text:string;lang:string;rate:number}[]}).pluralsSpeech.some(call=>call.text==='Check the ending: S, S H, C H, X, or Z. For these regular nouns, keep the whole singular word and add S. An apostrophe does not make a noun plural.'&&call.lang==='en-GB'&&Math.abs(call.rate-0.85)<0.0001))).toBe(true);
  let wrongArchery=true;
  for(let pass=0;pass<2;pass++){
+  if(pass>0)await expect(guide).toContainText('Correction round: try the words you missed. Your first choices are kept.');
   await aboveFold(page);await page.getByRole('button',{name:'Start archery',exact:true}).click();
   let s=await state(page);await page.getByRole('button',{name:/^Shoot /}).first().waitFor();if(pass===0)await page.screenshot({path:artifacts+'/archery.png',fullPage:true});await aboveFold(page);const current=s.archery[s.archeryPass];const ids=[...current.roundOrder];
   for(let i=0;i<ids.length;i++){const w=l.words.find(w=>w.id===ids[i])!;const answer=wrongArchery?w.base.word+"'s":w.word;
