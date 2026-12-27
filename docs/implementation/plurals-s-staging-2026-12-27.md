@@ -7,7 +7,7 @@ The current tested application SHA is `330bda04fad681cc7942e85605baf23097e99208`
 (the earlier full lesson proof used `e84827705ecdb64368ed72585c3eacd6241a6f84`).
 
 Preview: https://scarletts-spells-rhwktc2at-leesanderson1992-hashs-projects.vercel.app
-Staging project: `qkpjbajicacbrphthibk`. Native activation is restricted to six
+Staging project: `qkpjbajicacbrphthibk`. Native activation is restricted to
 owned disposable children. Other lesson availability and Review rollout controls
 are preserved. This is not a Production release or a general learner rollout.
 
@@ -167,3 +167,12 @@ Evidence: `preview-6-archery-speed-lesson.json`, its `-verification.json`,
 regressions pass. Production remains at the original deployment/SHA.
 The previous summary-only application proof used `e643f53f`; its receipts remain
 retained separately.
+
+
+The owner subsequently requested a fresh Archery round to test the faster
+transitions. A separate owned disposable staging child was added to the
+existing child-scoped publication, retaining all previous child scopes and
+all 25 immutable target facts. Its normal issued lesson was advanced through
+the preceding activities to Archery, without resetting existing lesson progress.
+This is an unanswered owner review round, not an additional Finish proof.
+Setup receipt: `owner-faster-archery-ready.json`.
