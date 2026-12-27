@@ -202,3 +202,39 @@ target spellings are not repeated in this existing-entry batch.
 There have been no Production/staging writes, uploads, assignments, resolver
 actions, intake activation, publication or deployments. Plurals native runtime
 integration and browser/Finish proof remain unperformed.
+
+## Target approval and introductory design review
+
+The owner approved all existing-target proposals, including twelve IPA
+revisions, descendants ancestry wording, a separate lock-keys-noun sense,
+noun-only selected suffix glosses and reviewed spoken divisions. These are now
+applied to the local native workbook. The unscoped keys meaning remains
+unselected; its new lock sense carries the approved noun-family link. Existing
+supplies stock/stocks and physical descend contexts remain separate. All
+supporting bundles and all age/frequency/complexity bands are preserved.
+The prior workbook is archived under before-target-approval.
+
+The workbook contains 25 targets, 21 supporting spellings and 51 meaning rows.
+Actual native writer/reader/CSV validation covers selected target definitions,
+IPA, sentences/positions, noun suffix glosses, canonical part validity, supporting
+preservation, unchanged bands and original-file retry. Ten new family identities
+and seven anchor actions remain local approved plans, not database mutations.
+
+The new local design review is under
+outputs/plurals-s-introduction-review-20261227. Its HTML has five proposed pages:
+one/more than one, keep the word/add s, vowel+y, s/z sounds and the complete-word
+three-step check. It uses ADLE-style centred pages and open pastel rule/tip boxes.
+Exact example word/sense/pronunciation bindings come from the owner-approved
+local workbook; the runtime must consume actual published facts. The sound
+page is a visual proposal without audio, not listening proof.
+
+The accompanying activity plan retains the approved six-word selection,
+Meaning Match, final-plural-s Cleaver, all-target Build (top up to four only
+when needed), standard Meet/Cover/Dictation/Reflection and individual skill
+credit. It details runtime data, feedback, first-attempt/punctuation separation
+and the remaining staging compiler/browser/Finish proof. HTML Back/Next,
+keyboard navigation, end-button state and the reviewed mobile overflow check
+pass; screenshots were inspected. This is a standalone design artifact, not
+an implemented ADLE route. Slide wording/layout and activity presentation await
+review. No staging/Production writes, uploads, publications, resolver actions,
+assignments, family creation or deployments have occurred.
