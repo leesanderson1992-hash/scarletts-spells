@@ -131,3 +131,40 @@ all frequency/complexity bands and other ages remain unchanged. Parent, stock
 and descend lack historical pronunciation reviewer/date evidence, which must
 not be fabricated. Family choices and existing plural targets remain later
 review batches. Production and staging are untouched.
+
+## Existing-base approval applied to local workbook
+
+The owner approved the existing-base review, including the eleven reviewed
+pronunciation revisions, three age changes, missing spoken divisions, distinct
+lock-key noun and ancestry meaning of descend. The native workbook now carries
+these facts with explicit supporting revision actions. It has 25 targets and
+21 supporting spellings (46 spelling bundles, 50 meaning rows). The additional
+support rows are descend, book, cat, dog and school, allowing approved changes
+to save in the same later upload. Supporting rows remain unassigned. The
+before-existing-base-approval folder preserves the preceding workbook/receipts.
+
+The approved existing-base review is applied locally only. Current provenance
+will be recorded by an authorised save; historical reviewer/date gaps are not
+backfilled. The older combined key meaning, physical descend meaning and stock
+supplies meanings remain separate. All 25 target meaning sets and 24 complete
+target bundles are unchanged; keys' proposed base gloss/selected base now use
+the approved lock noun. All other bands remain unchanged. Native reader/CSV
+retry, canonical part validity and selected meaning checks pass.
+
+A fresh scoped read-only family audit at 2026-12-27 10:34:54.252936+00 selects
+the highest revision of each stable family key. The proposal in
+outputs/plurals-s-family-review-20261227/family-and-lesson-review.md covers all
+25 target/base pairs: reuse 15 existing families, resolve seven missing exact
+base-sense anchors, and create ten separate meaning-appropriate families.
+Sign's existing family already matches its actual base-noun sense; no repair
+is needed. Descendants retains a deeper ancestry-descend family while its
+complete teaching predecessor is descendant; immigrants similarly keeps its
+migrant family and complete immigrant predecessor. Ingredient retains its
+deeper in + gredi + ent analysis and complete-base noun family.
+
+Meaning Match for all 25, six-word lesson/activity selection, all-target Build,
+canonical examples, individual regular-s credit and route-specific admission
+are proposed for review. Family creation/link changes and lesson decisions
+have not been approved or applied. Existing targets are the next editorial
+batch. There have been no database writes, uploads, publications, assignments,
+resolver actions, staging integration or deployments. Production is untouched.
