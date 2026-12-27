@@ -136,3 +136,11 @@
 
 /* Archery's rule advice belongs to ADIE, outside the game canvas. */
 .plurals-preview .plurals-archery .adie-guide-bubble>p:last-child{white-space:pre-line}
+/* One continuous landscape across the Archery scene, behind the guide and game. */
+.plurals-preview .plurals-lesson.plurals-archery{background:#b4dcf2 url('/adle/greek-roots/apollo-meadow.svg') center/cover no-repeat}
+.plurals-preview .plurals-archery .word-lab-workspace{background:transparent;border-color:transparent}
+.plurals-preview .plurals-archery .word-lab-task>*{max-width:none}
+.plurals-preview .plurals-archery .greek-archery-arena{background:transparent;border:0;border-radius:0;max-height:none}
+.plurals-preview .plurals-archery .greek-archery-game>header,
+.plurals-preview .plurals-archery .greek-archery-game>header h2{color:#17243a;text-shadow:0 1px 3px #ffffffd9}
+.plurals-preview .plurals-archery .greek-archery-game[data-balloon-phase=done]>div{background:#fff8e7ed;color:#17243a}

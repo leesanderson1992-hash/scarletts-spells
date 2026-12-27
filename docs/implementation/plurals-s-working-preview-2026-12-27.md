@@ -322,3 +322,22 @@ initial exact-float assertion failure is preserved separately. Final browser
 screenshots and receipts are in
 `outputs/plurals-s-adie-archery-20261227/finish-proof-2`.
 Typecheck, focused lint and diff checks pass. Production remains untouched.
+
+## Full Archery landscape — owner request
+
+The Archery landscape now covers the whole activity scene rather than a small
+framed arena. The scene paints the existing Apollo meadow asset once; workspace
+and arena surfaces are transparent, and the arena no longer has its own border,
+rounded frame or maximum height. Targets use the available activity width and
+height. ADIE's panel, progress, advice/narration and controls remain layered over
+the scene. The heading and round-completion card keep readable contrast.
+All changes are scoped to `.plurals-archery`; other stages, Bin Sort, target
+facts, scoring and progress are unchanged. No database mutation or deployment
+is included.
+
+Full-background verification: four focused tests pass, including all-target
+compilation and fresh desktop/mobile lessons through actual Finish, reload and
+stale-tab retry. Existing viewport, advice speech, correction and score checks
+remain active. Full-scene screenshots are retained under
+`outputs/plurals-s-full-archery-20261227/finish-proof`. Typecheck and diff checks
+pass. Production is untouched.

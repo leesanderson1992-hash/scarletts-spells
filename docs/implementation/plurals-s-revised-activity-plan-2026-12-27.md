@@ -247,3 +247,10 @@ base/add-s rule and the apostrophe reminder. Read it through the existing Hear
 Adie path. Remove the duplicated game-area box. Keep correction-round guidance
 in the same panel and preserve first choices, replay and normal teaching-page
 reread/return behaviour. No change to Bin Sort, targets or scoring.
+
+## Full Archery background
+
+Use the existing Archery landscape across the entire Archery scene. Keep the
+inner workspace/arena transparent so there is one continuous background, with
+ADIE and controls visible above it. Preserve current untimed rounds, correction
+and scoring behaviour. Apply this presentation only to Archery.
