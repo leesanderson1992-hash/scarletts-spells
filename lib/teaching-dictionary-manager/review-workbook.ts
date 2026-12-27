@@ -527,7 +527,7 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
     value === label("written_syllable_breakdown") || value === "Dictionary written syllable divisions")
     ? prefixKeys.filter(key => key !== "written_syllable_breakdown") : prefixKeys;
   // Existing -ment workbooks remain uploadable; absence preserves a saved explanation.
-  const currentKeys = compatibleKeys.filter(key => ![...COMPARATIVE_FIELDS, ...(isComparativeReviewSkill(skill) || skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill) || isIrregularPastSkill(skill) ? suffixFields : []), "parts_meaning_explanation", "meaning_activity", "meaning_activity_revision", ...diaReviewKeys].includes(key)
+  const currentKeys = compatibleKeys.filter(key => ![...COMPARATIVE_FIELDS, ...(isComparativeReviewSkill(skill) || skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill) || isIrregularPastSkill(skill) ? suffixFields : []), "parts_meaning_explanation", "meaning_activity", "meaning_activity_revision", ...diaReviewKeys, ...(isPluralWorkbookSkill(skill)?["plural_fact_action","plural_singular_sort"]:[])].includes(key)
     || (sheet?.getRow(headerRow).values as unknown[])?.includes(workbookLabel(skill, key)));
   const legacySchwa = isSchwaWorkbookSkill(skill) && sheet?.getCell(headerRow, currentKeys.length).value !== workbookLabel(skill, "activity_cut_source");
   const keys = legacySchwa ? currentKeys.filter(key => !(SCHWA_SYLLABLE_FIELDS as readonly string[]).includes(key)) : currentKeys;
@@ -690,6 +690,10 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
       row.family_key = row.family_key.split(" | ").at(-1) ?? "";
       if (row.family_key === "Needs family review") row.family_key = "";
       const pluralSupportingFamily=dictionaryOnly&&isPluralWorkbookSkill(skill)&&pluralTeachingFamilies.has(row.family_key);
+      if(isPluralWorkbookSkill(skill)&&(dictionaryOnly&&!pluralSupportingFamily||!dictionaryOnly&&row.use_in_lesson!=='Yes')){
+        if(options&&row.family_key&&!await options.resolve('',{row:rowNumber,familyKey:row.family_key})){row.family_key='';row.component_part_id='';row.relationship_kind='';}
+        continue;
+      }
       if (((dictionaryOnly || row.use_in_lesson !== "Yes")&&!pluralSupportingFamily) || isIrregularPastSkill(skill)) continue;
       if (isHomophoneReviewSkill(skill) || isSchwaWorkbookSkill(skill) && row.family_exploration !== "Use approved family") {
         if (!row.family_key) { row.component_part_id = ""; row.relationship_kind = ""; }

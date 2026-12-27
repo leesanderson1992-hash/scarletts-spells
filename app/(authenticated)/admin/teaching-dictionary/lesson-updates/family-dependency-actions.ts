@@ -1,4 +1,6 @@
 "use server";
+import {createPluralWorkbookFamily} from '@/lib/teaching-dictionary-manager/plural-family-resolution';
+import {isPluralWorkbookSkill} from '@/lib/teaching-dictionary-manager/plural-workbook-contract';
 import {isGreekRootReviewSkill} from "@/lib/teaching-dictionary-manager/greek-root-lesson-review";
 import {greekRootApprovedWorkbookFamily} from "@/lib/teaching-dictionary-manager/greek-root-lesson-bulk-review";
 
@@ -33,7 +35,7 @@ export async function assignSavedReviewFamily(input: { id: string; expectedUpdat
   try {
     const family = input.familyKey ? isGreekRootReviewSkill(row.data.micro_skill_key) ? await greekRootApprovedWorkbookFamily(db,input.familyKey) : await approvedWorkbookFamily(db, input.familyKey, true)
       : !isGreekRootReviewSkill(row.data.micro_skill_key) && input.createSenseId && row.data.base_kind === "free_base"
-        ? await createWorkbookFamily(db, actor.id, row.data.base_form, input.createSenseId, (await getWorkbookFamilyChoices(row.data.micro_skill_key, row.data.base_form)).basePartOfSpeech) : null;
+        ? isPluralWorkbookSkill(row.data.micro_skill_key)?await createPluralWorkbookFamily(db,actor.id,row.data.base_form,input.createSenseId):await createWorkbookFamily(db, actor.id, row.data.base_form, input.createSenseId, (await getWorkbookFamilyChoices(row.data.micro_skill_key, row.data.base_form)).basePartOfSpeech) : null;
     if (!family || family.base !== row.data.base_form || family.kind !== row.data.base_kind)
       return { ok: false, error: "Choose an approved family matching this base or root." };
     const saved = await db.from("teaching_dictionary_family_dependencies").update({ confirmed_family_key: family.key,

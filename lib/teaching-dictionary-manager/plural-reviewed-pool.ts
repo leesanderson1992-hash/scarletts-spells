@@ -17,12 +17,13 @@ export async function loadPluralPool(db:SupabaseClient){
  const choices=relations.data.length?await db.from('teaching_dictionary_current_plural_s_choices').select('*').eq('environment_key','staging').in('relationship_id',relations.data.map(r=>r.id)).order('reviewed_at',{ascending:false}):{data:[],error:null};
  if(choices.error)throw Error('Could not read the regular plural lesson decisions.');
  const allIds=[...new Set([...ids,...relations.data.map(r=>r.base_word_id)])];
- const [bundles,metadata,bindings]=await Promise.all([
+ const [bundles,metadata,bindings,anchors]=await Promise.all([
   loadReviewedMeaningBundles(db,allIds),
   db.from('canonical_teaching_dictionary_word_metadata').select('canonical_word_id,written_syllable_breakdown').in('canonical_word_id',allIds).eq('row_status','active').eq('review_status','approved_for_first_exposure').order('created_at',{ascending:false}),
   db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key','staging').eq('micro_skill_key',PLURAL_S_SKILL).in('canonical_word_id',ids),
+  db.from('teaching_dictionary_families_with_current_meaning').select('family_key,canonical_base_word_id,canonical_base_sense_id').in('canonical_base_word_id',allIds).eq('is_current_family',true).eq('review_status','approved'),
  ]);
- if(metadata.error||bindings.error)throw Error('Could not read the selected plural meanings and spoken divisions.');
+ if(metadata.error||bindings.error||anchors.error)throw Error('Could not read the selected plural meanings and spoken divisions.');
  for(const id of ids){
   const bundle=bundles.find(b=>b.wordId===id),reject=(reason:string)=>blocked.push({wordId:id,word:bundle?.displayWord??id,reason});
   if(!bundle){reject('Review the canonical Dictionary facts.');continue;}
@@ -41,7 +42,7 @@ export async function loadPluralPool(db:SupabaseClient){
    reject('The approved selected facts changed. Confirm the current singular/plural connection in the native workbook.');continue;
   }
   const membership=(b:typeof bundle,sense:string)=>b.analyses.find(a=>a.senseId===sense)?.familyLinks?.some(l=>l.familyKey===relation.family_key);
-  if(!membership(bundle,relation.sense_id)||!membership(base,relation.base_sense_id)){
+  if(!membership(bundle,relation.sense_id)||!(membership(base,relation.base_sense_id)||anchors.data.some(a=>a.family_key===relation.family_key&&a.canonical_base_word_id===base.wordId&&a.canonical_base_sense_id===relation.base_sense_id))){
    reject('Review the current selected-sense family connections while preserving the complete noun base.');continue;
   }
   const word:PluralWord={canonicalWordId:id,word:bundle.displayWord.toLocaleLowerCase('en-GB'),senseId:relation.sense_id,partOfSpeech:'noun',facts,

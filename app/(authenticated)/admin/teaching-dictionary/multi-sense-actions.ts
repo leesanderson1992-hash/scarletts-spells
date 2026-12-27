@@ -1,4 +1,6 @@
 "use server";
+import {loadPluralFamilyChoices} from '@/lib/teaching-dictionary-manager/plural-family-resolution';
+import {isPluralWorkbookSkill} from '@/lib/teaching-dictionary-manager/plural-workbook-contract';
 
 import { revalidateTag } from "next/cache";
 import { requireAdminUser } from "@/lib/admin/access";
@@ -67,6 +69,7 @@ export async function getWorkbookFamilyChoices(skill: string, base: string) {
       basePartOfSpeech: null,
     };
   }
+  if(isPluralWorkbookSkill(skill))return loadPluralFamilyChoices(createServiceRoleClient(),base);
   return loadWorkbookFamilyChoices(
     createServiceRoleClient(),
     base,

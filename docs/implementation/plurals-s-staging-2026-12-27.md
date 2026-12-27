@@ -136,3 +136,21 @@ upload, published compiler closure and learner Finish still require the full
 staging browser proof; local development hot reload prevented that proof, so
 it is moving to an exact-SHA Preview. No Finish or native publication success
 is claimed at this checkpoint.
+
+### Family-flow repair after the first native browser upload
+
+Exact-SHA Preview `6d0f27d6` built and the real browser uploaded all 52 entries
+in 18 bounded requests: 48 entries saved, four blocked by missing staging
+family identities. Waiting selected-family rows were also incorrectly reported
+as errors before their durable family review ran. That proof is incomplete.
+
+The repair lets waiting words retain precise family blockers without treating
+them as failed canonical saves. Unavailable, unrelated family references in
+new supporting/unselected meanings do not become fabricated links. Existing
+current approvals and memberships remain authoritative. Complete noun-family
+anchors for ingredient/migrant refer to approved whole-word senses while
+retaining their complete deeper analyses; no overlapping morpheme is created.
+Application and atomic SQL checks accept those exact selected-sense anchors.
+The real rollback-only regression proves unchanged shared approval revisions
+and morphology, idempotent family creation and a canonical ingredient plural
+choice, and rejects Production scope. A fresh Preview/browser proof follows.

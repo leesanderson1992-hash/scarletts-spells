@@ -1,3 +1,4 @@
+import {createPluralWorkbookFamily} from './plural-family-resolution';
 import {isPluralWorkbookSkill,type PluralWorkbookChoice} from './plural-workbook-contract';
 import {savePluralChoice} from './plural-choices';
 import type {DictionaryPronunciation} from './senses';
@@ -316,6 +317,7 @@ export async function importReviewedMultiSenseAsActor(
                 }
               : null;
           }
+          if(isPluralWorkbookSkill(skill)&&decision.createSenseId)return createPluralWorkbookFamily(db,actor.id,base,decision.createSenseId);
           return decision.createSenseId
             ? createWorkbookFamily(
                 db,
@@ -817,7 +819,7 @@ export async function importReviewedMultiSenseAsActor(
         try{
           const [saved]=await loadReviewedMeaningBundles(db,[wordId]);if(!saved)throw Error('The approved family source could not be read back.');
           const result=await db.rpc('record_plural_s_workbook_family_dependencies',{p_word:wordId,p_expected_reviewed_at:saved.sourceSenseReviewedAt,p_file_hash:fileHash??createHash('sha256').update(new Uint8Array(await file.arrayBuffer())).digest('hex'),p_actor:actor.id,
-            p_dependencies:waiting.map(task=>({senseId:task.senseId,componentPartId:task.componentPartId,context:{dictionaryOnly,pluralFacts:pluralFacts.get(task.row)}}))});
+            p_dependencies:waiting.map(task=>({senseId:task.senseId,componentPartId:task.componentPartId,context:{dictionaryOnly:dictionaryOnly||!pluralFacts.has(task.row),pluralFacts:pluralFacts.get(task.row)}}))});
           if(result.error)throw Error(result.error.message);
         }catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:'The family review could not be saved. Retry this workbook.'});}
       }
@@ -881,6 +883,7 @@ export async function importReviewedMultiSenseAsActor(
             }
           }
           if(workbook && isPluralWorkbookSkill(skillKey)){
+            if(waiting.some(task=>task.senseId===analysis.senseId)){lesson.release='Reviewed facts saved. Resolve the pending family connection, then publish ready words.';continue;}
             try{
               const [current]=await loadReviewedMeaningBundles(db,[wordId]);
               if(!current)throw Error('The reviewed plural meaning could not be read back.');
