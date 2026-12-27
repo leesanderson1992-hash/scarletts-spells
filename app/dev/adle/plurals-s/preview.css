@@ -1,1 +1,123 @@
 .plurals-preview{width:100%;min-width:0}.plurals-lesson .word-lab-task{min-width:0}.plurals-archery .greek-archery-game{min-height:0}.plurals-archery .greek-archery-arena{min-height:390px}.plurals-archery .greek-target-board strong{white-space:normal;overflow-wrap:anywhere}.plurals-preview [data-preview-settings]{color:var(--ink)}
+/* Preview-only viewport contract. Keep text and touch targets readable; allow
+   scrolling at browser zoom/very short heights rather than clipping controls. */
+.plurals-preview{height:100dvh;display:flex;flex-direction:column;gap:0}
+.plurals-preview>[data-preview-settings]{flex:none;margin:4px 8px;padding:8px 12px}
+.plurals-preview>[data-preview-settings][open]{max-height:50dvh;overflow:auto}
+.plurals-preview>.lesson-with-footer{flex:1;min-height:0}
+.plurals-preview .plurals-lesson{height:100%;min-height:0;border-radius:20px}
+.plurals-preview .word-lab-task{scrollbar-gutter:auto;padding:4px;overflow:auto}
+.plurals-preview .word-lab-task>*{max-width:980px}
+.plurals-preview .word-lab-tools button{min-height:44px;padding:6px 12px;font-size:13px}
+.plurals-preview .lesson-navigation-bar{padding:6px 12px;margin-top:4px}
+.plurals-preview .word-lab-step{padding:6px 9px;letter-spacing:0;font-size:10px}
+.plurals-preview .plural-reading{display:grid;gap:12px;max-width:850px;margin:auto;text-align:center;line-height:1.4;color:var(--adie-ink);font-size:17px}
+.plural-reading h1{font-size:clamp(23px,2.6vw,32px);font-weight:900;line-height:1.15}
+.plural-reading h2{font-size:19px;font-weight:850}
+.plural-reading strong{font-weight:850}
+.plural-reading table{width:100%;border-collapse:separate;border-spacing:0;background:#fff4fb;color:#3b254e;border:1px solid #d9acd0;border-radius:15px;overflow:hidden;text-align:left}
+.plural-reading :is(th,td){padding:8px 20px;border-bottom:1px solid #ead1e4}
+.plural-reading th{background:#eadffa;font-weight:850}
+.plural-reading tr:last-child td{border:0}
+.plural-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plural-panels>*,.plural-equations>p{border:1px solid #d6b6e6;border-radius:16px;background:#f7edff;color:#372344;padding:12px}
+.plural-panels>:nth-child(2){background:#e8f8f2;border-color:#9dcfbd}
+.plural-equations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plural-equations>p{display:flex;gap:8px;align-items:center;justify-content:center;font-size:24px;font-weight:800;padding:18px 10px}
+.plural-equations strong,.plural-sounds li strong{color:#b51670}
+.plural-reading .plural-tip{padding:12px 16px;background:#fff2c9;color:#4b361e;border:1px solid #dfbf6c;border-radius:14px}
+.plural-sounds section{display:grid;justify-items:center;gap:6px}
+.plural-sounds img{height:80px;width:100px;object-fit:contain;border-radius:12px}
+.plural-sounds ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;font-size:22px;font-weight:750}
+.plural-animal{display:grid;place-items:center;width:100px;height:80px;font-size:56px}
+.plural-endings{margin-top:6px;line-height:1.6}
+.plural-mantra{font-style:italic;line-height:1.5}
+.plural-mantra h2{font-style:normal}
+.plurals-preview .meaning-match-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;min-height:0;padding:12px}
+.plurals-preview .meaning-match-board>div{gap:6px}
+.plurals-preview .meaning-match-board button{min-height:44px;padding:6px 10px;font-size:16px;overflow-wrap:anywhere}
+.plurals-preview [data-testid=meaning-connection]{gap:8px}
+.plurals-preview [data-testid=meaning-connection] h2{font-size:24px;margin-top:0}
+.plurals-preview [data-testid=meaning-connection]>div:first-child>p:last-child{margin-top:4px;font-size:14px}
+.plurals-preview .plurals-archery .word-lab-task>div{height:100%;gap:8px}
+.plurals-preview .plurals-archery aside{padding:8px;font-size:14px;line-height:1.35}
+.plurals-preview .greek-archery-game{flex:1;min-height:0;gap:6px}
+.plurals-preview .greek-archery-arena{min-height:190px;max-height:440px}
+.plurals-preview .greek-archery-game>p{font-size:17px;padding:6px}
+.plurals-preview .greek-archery-game>header h2{font-size:22px}
+.plurals-preview .greek-archery-game .balloon-pop-starter{gap:8px;padding:12px}
+.plurals-preview .greek-target-board strong{white-space:normal;font-size:clamp(12px,1.7vw,20px)}
+@media(max-width:767px){
+ .plurals-preview .word-lab-layout>.adie-guide{grid-template-columns:44px minmax(0,1fr) 68px;grid-template-rows:auto;align-items:center;gap:4px;padding:4px;min-height:66px}
+ .plurals-preview .adie-guide-portrait,.plurals-preview .adie-guide-portrait img{width:44px;height:44px}
+ .plurals-preview .adie-guide h2{font-size:14px}
+ .plurals-preview .adie-guide-copy{font-size:12px}
+ .plurals-preview .adie-guide-controls{gap:2px}
+ .plurals-preview .word-lab-workspace{padding:6px}
+ .plurals-preview .plural-reading{gap:8px;font-size:14px;line-height:1.35}
+ .plural-reading h1{font-size:24px}.plural-reading h2{font-size:16px}
+ .plural-reading :is(th,td){padding:7px 10px;font-size:13px}
+ .plural-panels{gap:6px}.plural-panels>*{padding:8px}
+ .plural-equations{grid-template-columns:1fr;gap:6px}.plural-equations>p{padding:8px;font-size:22px}
+ .plural-reading .plural-tip{padding:8px;font-size:13px}
+ .plural-sounds img,.plural-animal{height:68px;width:80px}
+ .plural-sounds ul{gap:5px 10px;font-size:18px}
+ .plural-mantra{font-size:13px}
+ .plurals-preview .meaning-match-board{padding:8px;gap:18px}
+ .plurals-preview .meaning-match-board button{font-size:14px;padding:5px}
+ .plurals-preview .meaning-match-board h3{font-size:11px;letter-spacing:0}
+ .plurals-preview .greek-archery-game>header>div{font-size:11px}
+ .plurals-preview .greek-archery-game>p{font-size:14px}
+}
+.plurals-preview .plurals-reflection{display:grid;gap:8px}
+.plurals-preview [data-lesson-reflection],.plurals-preview .lesson-reflection-content{gap:10px}
+.plurals-preview .reflection-panel{padding:12px}
+.plurals-preview .reflection-panel h2{font-size:22px;margin-top:3px}
+.plurals-preview .reflection-panel :is(p,dd){font-size:14px;line-height:1.4}
+.plurals-preview .reflection-review-card,.plurals-preview .reflection-sentence-card{padding:10px}
+.plurals-preview .reflection-review-card dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.plurals-preview .reflection-review-card dl>div{padding:8px}
+.plurals-preview .reflection-panel textarea{min-height:96px;height:110px;padding:10px;font-size:16px}
+.plurals-preview .reflection-panel label{font-size:16px}
+.plural-picture{position:relative;display:block;width:100px;height:80px}
+.plural-picture img{position:absolute;inset:0}
+@media(max-width:767px){.plural-picture{height:68px;width:80px}}
+.plurals-preview .reflection-sentence-card>div{padding:8px}
+.plurals-preview .reflection-sentence-card>div>p{margin-top:6px}
+.plurals-preview .reflection-sentence-card>div>p:is(.bg-white,.bg-emerald-100){padding:8px}
+.plurals-preview .reflection-sentence-card>div>div{margin-top:6px;gap:4px}
+.plurals-preview .reflection-sentence-card>div>div>span{padding:3px 5px;font-size:14px}
+.plurals-preview .reflection-panel>div{margin-top:8px}
+@media(max-width:767px){
+ .plurals-preview .word-lab-layout>.adie-guide{grid-template-columns:42px minmax(0,1fr) 74px;grid-template-rows:auto}
+ .plurals-preview .adie-guide-portrait{grid-column:1;grid-row:1}
+ .plurals-preview .adie-guide-bubble{grid-column:2;grid-row:1;padding:7px 9px;font-size:12px;line-height:1.3}
+ .plurals-preview .adie-guide-bubble .adie-guide-cue{font-size:10px;margin-bottom:3px}
+ .plurals-preview .adie-guide-actions{grid-column:3;grid-row:1;display:grid;gap:2px;margin:0;align-self:center}
+ .plurals-preview .adie-guide-actions button{min-height:44px;padding:4px;font-size:10px}
+}
+/* The checked sentence already repeats the full attempt in DiffReveal. */
+.plurals-preview [data-sentence-dictation-state=checked]>:is(textarea,label){display:none}
+.plurals-preview [data-sentence-dictation-state]{gap:8px}
+.plurals-preview [data-sentence-dictation-state]>[aria-live]>div{padding:10px}
+.plurals-preview [data-sentence-dictation-state]>[aria-live]>div>p{margin-top:6px;font-size:14px;line-height:1.4}
+.plurals-preview [data-sentence-dictation-state]>[aria-live]>div>p:is(.bg-white,.bg-emerald-100){padding:8px}
+.plurals-preview [data-sentence-dictation-state]>[aria-live]>div>div{margin-top:6px;gap:4px}
+.plurals-preview [data-sentence-dictation-state]>[aria-live]>div>div>span{padding:3px 5px;font-size:14px}
+.plurals-preview .lesson-navigation-bar{padding-left:48px}
+.plural-reflection-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-size:12px;font-weight:750}
+.plural-reflection-heading button{min-height:44px;padding:5px 12px;font-size:12px}
+.plurals-preview .reflection-sentence-card>div>p:first-child{display:none}
+.plurals-preview [data-reflection-sentence-comparisons]{padding:8px}
+.plurals-preview .reflection-sentence-card{padding:6px}
+.plurals-preview [data-sentence-dictation-state=checked]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.plurals-preview [data-sentence-dictation-state=checked]>*{grid-column:1 / -1}
+.plurals-preview [data-sentence-dictation-state=checked]>p:first-of-type{grid-column:1;grid-row:2;align-self:center}
+.plurals-preview [data-sentence-dictation-state=checked]>div.flex.justify-center{grid-column:2;grid-row:2}
+.plurals-preview [data-cover-state]{gap:10px}
+.plurals-preview .cover-check-panel{padding:12px;gap:10px}
+.plurals-preview .cover-check-stage{min-height:88px;padding:16px}
+.plurals-preview .cover-check-stage>.text-4xl{font-size:clamp(26px,4vw,36px);overflow-wrap:anywhere}
+.plurals-preview .reflection-review-card>div{margin-top:6px}
+.plurals-preview .reflection-review-card>div>div{padding:10px}
+.plurals-preview .reflection-review-card>div>div>div,.plurals-preview .reflection-review-card>div>div>p{margin-top:6px}

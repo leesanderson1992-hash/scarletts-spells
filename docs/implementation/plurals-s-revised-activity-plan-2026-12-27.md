@@ -29,23 +29,29 @@ the previous Build-to-four filler rule.
 
 ## 1. Teaching Pages
 
-Recommend three concise authored pages followed by the standard Meet the Words
-cards within the Teaching Pages stage. The earlier five-page static proposal
-is reference material, not the implemented lesson or an approved final count.
+The owner supplied four replacement reading slides on 27 December and asked
+for every activity to be above the fold. The preview opts into the existing
+`four_reading_pages_v1` policy, followed by the same centred Meet the Words cards.
 
-1. **One and more than one.** A singular noun names one; a plural noun names
-   more than one. Show a clear countable pair such as cat/cats using approved
-   facts. Keep the selected equity stock sense out of one-object counting
-   examples; its approved meaning is not “one unit of ownership”.
-2. **Check the ending.** For the regular nouns in this lesson, keep the complete
-   singular word and add s. Show an open checklist of s, sh, ch, x and z as
-   endings to check before using this pattern. An open reminder says that after
-   vowel+y, keep y (toy/toys; key/keys). Briefly hear /s/ and /z/ examples without
-   making another scored sound activity.
-3. **Make a plural.** Use book → books and distinguish books, book's and bookes.
-   Child-facing reminder: “An apostrophe does not make this noun plural.”
-   Explain that 's can do another job in a sentence; the task here asks for a
-   plural noun. Other plural patterns belong in their later lessons.
+1. **What is a plural?** “The great multiplication invasion!” introduces one
+   dragon and multiple dragons, with goblins, aliens and monsters in a compact
+   singular/plural table.
+2. **The power of S!** Preserve the complete word and add s: robot, banana,
+   pirate and unicorn. Show compact equations and an open golden-rule box.
+3. **The sneaky sound switch.** Hissing /s/ (cats, books, cups, bats) and buzzing
+   /z/ (dogs, pens, frogs, drums), with the owner's snake/bee links and an open
+   reminder that both are spelt -s in these examples. A visible animal fallback
+   remains while remote images load or if unavailable; no images are downloaded.
+4. **Know when to stop!** Check s/ss/sh/ch/x/z, y, f/fe and o; mouse → mice
+   previews later rules. Preserve the supplied mantra. An explicit vowel+y
+   reminder uses toy/toys, key/keys and monkey/monkeys, so “check” does not imply
+   every listed ending changes its base.
+
+These new illustrative spellings are owner-authored draft teaching copy, not
+new canonical approvals or target assignments. The selected target roster and
+workbook facts remain unchanged. Missing supporting example facts must be
+reviewed and published before native runtime integration; see the current
+working-preview document for the read-only audit counts.
 
 The five-ending check is a scoped teaching aid, not an unrestricted Dictionary
 allocation rule: consonant+y, f/fe, some o endings, irregular plurals and ch
@@ -191,3 +197,15 @@ words, where the correct spelling could duplicate base+es.
 - `components/adle/activities/restorable-untimed-archery.tsx`: existing untimed game with durable round order/answers and optional checkpoints; reused without changing its grading.
 
 Working-preview implementation and precise proof boundaries: [plurals-s-working-preview-2026-12-27.md](plurals-s-working-preview-2026-12-27.md).
+
+## Viewport requirement — owner addition, 27 December
+
+Keep the reading content, game choices, feedback, input and next action visible
+without page or activity scrolling at the tested desktop and mobile viewports.
+Use compact spacing and responsive columns rather than scaling the whole page
+or clipping its contents. Matching retains two columns on narrow screens.
+Reflection uses the standard feedback renderer one issue per page, followed by
+one response page; every original spelling/punctuation issue remains available
+and previous-page navigation is provided. Save the reflection page in the local
+run. At accessibility zoom or unusually short viewports, retain scrolling rather
+than hide content. Parent preview settings may scroll when expanded.

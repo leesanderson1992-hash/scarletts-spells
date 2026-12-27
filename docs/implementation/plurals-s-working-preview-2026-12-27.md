@@ -9,7 +9,7 @@ assignment, native publication or learner reward is included.
 
 ## Implemented flow
 
-1. Three Teaching Pages, followed by version-3 centred Meet the Words cards.
+1. Four owner-authored Teaching Pages, followed by version-3 centred Meet the Words cards.
 2. Singular/Plural Bin Sort: all selected plural targets and three reviewed
    countable singular supports in a stable shuffled sequence, with overview.
 3. Singular-to-plural matching, with independently ordered columns and separate
@@ -20,7 +20,8 @@ assignment, native publication or learner reward is included.
 5. Standard Cover Check with independent first spelling attempts and word audio.
 6. Standard whole-sentence Dictation with the exact approved sentence and target
    position; punctuation feedback stays separate from target spelling credit.
-7. Standard Reflection with misspelt targets and sentence differences, followed
+7. Standard Reflection with each misspelt target and sentence difference on a
+   separate review page, then a response page, followed
    by idempotent local Finish and a clearly labelled preview completion screen.
 
 All 25 approved targets can be selected in the collapsed preview settings,
@@ -118,3 +119,54 @@ This is actual local browser interaction, not a screenshot-only proposal or a
 staging DB/auth proof. Native upload/partial save/Publish/rollback, exact-SHA
 staging deployment and live admission/scoring/Finish persistence are unproved
 for Plurals. Production is untouched.
+
+## Owner slide revision and viewport proof — 27 December
+
+The four replacement pages use the owner's multiplication story, plural table,
+four +s equations, hissing/buzzing sound groups, ending checklist and mantra.
+A vowel+y exception reminder keeps the checklist accurate for approved targets.
+The existing four-reading-page opt-in is used; no global page-count guard changes.
+Static authored teaching copy is explicitly distinct from canonical activity data.
+
+A scoped, read-only Production Dictionary audit at 14:07:38 UTC checked 34
+spellings and found 15 entries, eight structured sense sets and 19 absent
+spellings. Banana/bananas are already approved in the local workbook, so 17
+additional supporting spellings remain absent beyond that approval:
+dragon, dragons, goblin, goblins, alien, aliens, monster, monsters, robots,
+pirate, pirates, unicorns, cups, bats, pens, frogs and drums. Existing single
+forms also require selected noun-sense/parts readiness review. Mouse/mice are
+explanatory irregular examples only. None is assigned by this change.
+The private-free scoped receipt is retained in
+`outputs/plurals-s-owner-slides-20261227/dictionary-audit.json`.
+
+The preview fills the dynamic viewport, with compact mobile guide and activity
+spacing, two-column matching and bounded Archery arena. The shared Reflection
+adds an optional `reviewOnly` presentation; default callers retain their response
+and Finish behaviour. The local preview uses one review per page, saves that
+page index, and keeps all first-attempt data and punctuation feedback unchanged.
+No words, feedback or controls are clipped to achieve the fit. Browser zoom and
+very short heights retain an accessible scrolling fallback.
+
+Remote snake/bee illustrations use the supplied URLs directly, with visible
+animal fallbacks during loading/failure. This does not claim permanent asset
+availability or add canonical word audio. Playback still needs actual listening.
+
+Checked Dictation uses the standard comparison's full attempted/correct sentence
+and hides only its duplicate read-only textarea and label. Sentence playback,
+target-spelling feedback, aligned token feedback, punctuation guidance and
+Continue remain visible. Cover Check uses a smaller stage inset and responsive
+word size for the longer approved targets. The viewport assertions inspect both
+vertical and horizontal overflow, including checked/incorrect feedback and the
+completed Sort/Match screens; expanded parent settings are outside this test.
+
+Final revision verification: seven preview tests pass, with one intentional
+mobile duplicate of the one-word stocks test skipped. Both default and longer
+six-word sets complete actual browser Finish/reload/stale retry on desktop
+1440×900 and mobile 390×844, with vertical/horizontal viewport assertions on
+reading/Meet cards, Sort/Match completion, Archery, Cover/Dictation checked
+feedback and every Reflection page. Compiler checks cover all 25 targets.
+Five existing shared Reflection regressions pass. Typecheck, focused lint and
+diff whitespace checks pass. The final browser evidence is preserved under
+`outputs/plurals-s-owner-slides-20261227/final-proof`; earlier failed viewport
+iterations are retained separately, including the repaired long-word Cover and
+Reflection cases. No deployment or staging/Production mutation was performed.

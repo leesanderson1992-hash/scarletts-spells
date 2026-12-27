@@ -1,0 +1,43 @@
+"use client";
+
+import Image from 'next/image';
+import {useState} from 'react';
+
+export type PluralReadingLayout='multiplication'|'power'|'sounds'|'stop';
+// Owner-authored preview examples. These are not canonical Dictionary approvals.
+const snake='https://images.openai.com/static-rsc-4/cM_IR-bkvU8A6WFHPMoV_MfjGBlh3N1ujJFpgKIHtYsKQAbyNYP73m7JgzzFWaht5m7uSAFFITyJMxV54yFHFRgoIsCrBmWDJ2-6sNg7a1BsnwP5xc9HDCk6RX-fHyd31xiX6q7lKurPAEauGpCpa5TzcbZU9FZeScG02xTBums?purpose=inline';
+const bee='https://images.openai.com/static-rsc-4/2tVi78A1OX3TkdGP-n4K8EspvmuMnQJ2sf2CKuXbWQY8uX1lRMzHdgYW5h9_J9Ta-G8J_CW_X0dDt7GN0RMdpidFzZGpoCYJxJ3lDkG8GrecpV9nwbeZC-7FbpL11MlgTOFRPXdCkqIfpNvEtPKBXrtVg0MMPnxEZtZ7CKIZOcQwv6vSTanWOROCZJnC56OE?purpose=inline';
+function SoundPicture({src,animal}:{src:string;animal:'snake'|'bee'}){
+ const [loaded,setLoaded]=useState(false),[failed,setFailed]=useState(false);
+ return <span className="plural-picture"><span className="plural-animal" role="img" aria-label={animal} style={{visibility:loaded?'hidden':'visible'}}>{animal==='snake'?'🐍':'🐝'}</span>{!failed&&<Image src={src} alt={animal==='snake'?'A green snake hissing':'A flying bee'} unoptimized loading="eager" width={100} height={80} style={{opacity:loaded?1:0}} onLoad={()=>setLoaded(true)} onError={()=>setFailed(true)}/>}</span>;
+}
+export function PluralReadingPage({layout,title}:{layout:PluralReadingLayout;title:string}){
+ return <article className="plural-reading" data-plural-slide={layout} aria-label={title}>
+  <h1>{title}</h1>
+  {layout==='multiplication'&&<>
+   <h2>The great multiplication invasion!</h2>
+   <p>Imagine you have a dragon. One dragon is probably enough trouble. But what happens if another dragon arrives? And another? Suddenly, you have <strong>dragons!</strong></p>
+   <div className="plural-panels"><p><strong>Singular</strong> means there is just one.</p><p><strong>Plural</strong> means there is more than one.</p></div>
+   <table><thead><tr><th>Singular (one)</th><th>Plural (more than one)</th></tr></thead><tbody>{[['One dragon','Three dragons'],['One goblin','Seven goblins'],['One alien','Ten aliens'],['One monster','A hundred monsters']].map(([one,many])=><tr key={one}><td>{one}</td><td>{many}</td></tr>)}</tbody></table>
+   <p>There are different spelling rules for transforming singular nouns into plurals. Let’s unlock the most common one!</p>
+  </>}
+  {layout==='power'&&<>
+   <p>The letter <strong>s</strong> has an incredible superpower: it can multiply things!</p>
+   <p>For most nouns, we simply keep the original word exactly as it is and attach an <strong>-s</strong> to the end.</p>
+   <div className="plural-equations">{['robot','banana','pirate','unicorn'].map(word=><p key={word}><span>{word}</span><span>+</span><strong>s</strong><span>→</span><span>{word}<strong>s</strong></span></p>)}</div>
+   <p className="plural-tip"><strong>The golden rule:</strong> Preserve the base word and add <strong>-s</strong>.</p>
+   <p>No disappearing letters. No doubling letters. No complicated transformations. Just one powerful little letter!</p>
+  </>}
+  {layout==='sounds'&&<>
+   <p>The plural <strong>-s</strong> is a master of disguise. It can make two different sounds!</p>
+   <div className="plural-panels plural-sounds">{[{title:'The hissing S',sound:'s',animal:'snake' as const,src:snake,words:['cats','books','cups','bats']},{title:'The buzzing S',sound:'z',animal:'bee' as const,src:bee,words:['dogs','pens','frogs','drums']}].map(group=><section key={group.sound}><h2>{group.title}</h2><SoundPicture src={group.src} animal={group.animal}/><p>Sounds like <strong>/{group.sound}/</strong>.</p><ul>{group.words.map(word=><li key={word}>{word.slice(0,-1)}<strong>s</strong></li>)}</ul></section>)}</div>
+   <p className="plural-tip"><strong>Top tip:</strong> Don’t let your ears trick you! Even when you hear a buzzing /z/ sound, the plural ending is still spelt <strong>-s</strong> in these words.</p>
+  </>}
+  {layout==='stop'&&<>
+   <p>Adding <strong>-s</strong> works for most nouns, but some words refuse to cooperate.</p>
+   <div className="plural-panels"><section><h2>Watch out for words ending in:</h2><ul className="plural-endings"><li><strong>s, ss, sh, ch, x or z</strong></li><li><strong>y</strong></li><li><strong>f or fe</strong></li><li><strong>o</strong></li></ul></section><section><p>Some of these words need a different plural spelling rule. There are even rebellious nouns that completely change, such as <strong>mouse → mice!</strong></p><p>Don’t worry – we’ll unlock their secrets in other lessons.</p></section></div>
+   <p className="plural-tip"><strong>Remember:</strong> Vowel + y keeps the y: <strong>toy → toys, key → keys, monkey → monkeys</strong>. A tricky ending means check the rule; it does not always mean change the word.</p>
+   <div className="plural-mantra"><h2>Your spelling mantra</h2><p>More than one? Let’s multiply!<br/>Keep the word and add an S to try.<br/>If a tricky ending comes into sight,<br/>Check the rule to get it right!</p></div>
+  </>}
+ </article>;
+}

@@ -2,6 +2,7 @@
 import { validTeachingPageCount } from "@/lib/adle/teaching-page-policy";
 
 import Image from "next/image";
+import { PluralReadingPage, type PluralReadingLayout } from "./plural-reading-page";
 import { IngDoublingTeaching } from "./ing-doubling-teaching";
 import { RogueVerbsTeaching } from "./rogue-verbs-teaching";
 import { MorphologyReadingPage } from "./morphology-reading-page";
@@ -49,6 +50,7 @@ export interface WeakVowelSecretTip {
 }
 
 export interface TeachingPageConfig {
+  pluralReading?: PluralReadingLayout;
   rogueVerbLayout?: "time" | "rogues" | "history" | "patterns";
   edSoundExamples?: readonly {sound:"t"|"d"|"id";words:readonly {word:string;senseId:string;ipa:string}[]}[];
   ingTeaching?: boolean;
@@ -231,6 +233,7 @@ export function TeachingPages(props: {
 
 function TeachingPage(props: { muted?: boolean; page: TeachingPageConfig; pageNumber: number; pageCount: number }) {
   const { page } = props;
+  if(page.pluralReading)return <PluralReadingPage layout={page.pluralReading} title={page.title}/>;
   if(page.edSoundExamples)return <section className="ed-sound-teaching grid gap-3 text-center">
     <h1 className="text-2xl font-black text-slate-950">{page.title}</h1>
     {page.paragraphs.map(text=><p key={text} className="text-sm text-slate-700">{text}</p>)}

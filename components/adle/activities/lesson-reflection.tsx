@@ -19,6 +19,8 @@ export interface LessonReflectionSpecialistRecap {
 }
 
 export interface LessonReflectionProps {
+  /** A paged review uses the same feedback before its separate response page. */
+  reviewOnly?: boolean;
   mistakes: readonly NormalizedLessonReflectionMistake[];
   prompt: string;
   responseHelpText?: string | null;
@@ -148,7 +150,7 @@ export function LessonReflection(props: LessonReflectionProps) {
         </section>
       ) : null}
 
-      <label htmlFor={responseId} className="reflection-panel reflection-panel-blue grid gap-2 rounded-3xl border border-cyan-300/40 bg-slate-950/45 p-5 text-lg font-black text-white">
+      {!props.reviewOnly && <label htmlFor={responseId} className="reflection-panel reflection-panel-blue grid gap-2 rounded-3xl border border-cyan-300/40 bg-slate-950/45 p-5 text-lg font-black text-white">
         {props.prompt}
         {responseHelpText ? <span id={responseHelpId} className="text-sm font-semibold text-cyan-100">{responseHelpText}</span> : null}
         <textarea
@@ -166,16 +168,16 @@ export function LessonReflection(props: LessonReflectionProps) {
         <span id={statusId} className="text-right text-xs font-semibold text-cyan-100" aria-live="polite">
           {props.response.length} of {LESSON_REFLECTION_MAX_RESPONSE_LENGTH} characters{responseReady ? "" : " · Write one thing to finish"}
         </span>
-      </label>
+      </label>}
 
       <SpecialistRecaps recaps={recaps} position="after_response" />
       </div>
       <LessonFooterAction><button
         type={props.completionType ?? "button"}
         form={props.completionForm}
-        disabled={props.disabled || props.pending || !responseReady}
+        disabled={props.disabled || props.pending || (!props.reviewOnly && !responseReady)}
         onClick={props.onComplete}
-        aria-describedby={statusId}
+        aria-describedby={props.reviewOnly ? undefined : statusId}
         className="min-h-12 rounded-full bg-cyan-300 px-6 font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {props.pending ? props.pendingLabel ?? "Saving your Word Lab…" : props.completionLabel ?? "Finish Word Lab"}
