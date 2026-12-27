@@ -40,6 +40,13 @@ export function createSpecialistCheckpointAutosave(options: {
       latest = save;
       if (!stopped) arm();
     },
+    async flush() {
+      cancelTimer();
+      chain = chain.then(() => drain());
+      await chain;
+      if (failed || latest)
+        throw new Error("Your latest answers are kept. Please retry saving before continuing.");
+    },
     stopAndDrain() {
       finishing = true;
       stopped = true;

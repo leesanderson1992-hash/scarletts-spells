@@ -178,22 +178,27 @@ function HomophonePart({ session, snapshot }: { session: AdleSessionRunnerProps;
 }
 
 function PluralPart({session,lesson}:{session:AdleSessionRunnerProps;lesson:NativePluralLessonV1}){
- const version=useRef(session.r6SpecialistCheckpoint?.stateVersion??0),chain=useRef<Promise<void>>(Promise.resolve()),timer=useRef<number|null>(null);
- useEffect(()=>()=>{if(timer.current!==null)window.clearTimeout(timer.current);},[]);
- function save(progress:PluralProgress){
-  if(timer.current!==null){window.clearTimeout(timer.current);timer.current=null;}
-  const next=chain.current.catch(()=>undefined).then(async()=>{
-   const result=await persistAdleSpecialistCheckpointR6Action({assignmentId:session.assignmentId,adapterKey:'plural_s_v1',checkpointSchemaVersion:'plural_s_progress_v1',lessonSnapshotFingerprint:session.snapshotFingerprint,checkpointPayload:{state:progress},expectedStateVersion:version.current});
-   version.current=result.stateVersion;
-  });chain.current=next;return next;
- }
- const restored=session.r6SpecialistCheckpoint?.checkpointPayload.state,context={lesson:nativePluralActivityLesson(lesson),source:lesson.contentFingerprint,date:lesson.practiceDate};
- return <PluralsNativeLesson lesson={lesson} initialProgress={pluralProgressValid(restored,context)?restored:undefined}
-  onProgress={progress=>{if(progress.finished)return;if(timer.current!==null)window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{void save(progress).catch(()=>console.error('[adle-plural] Progress save failed; checkpoint retry retained.'));},350);}}
-  onCheckpoint={save} onFinish={async progress=>{
-   try{await save({...progress,finished:false,finishCount:0});}catch{/* Finish verifies the frozen checkpoint and permits completed retries. */}
-   await completePluralLessonAction({assignmentId:session.assignmentId,snapshotFingerprint:session.snapshotFingerprint,progress});
-  }}/>;
+ const checkpoint=useSpecialistCheckpointWriter(session);
+ const {ready,save,durableState}=checkpoint;
+ useEffect(()=>{
+  if(ready&&durableState)save('plural_s_v1','plural_s_progress_v1',durableState);
+ },[ready,save,durableState]);
+ const context={lesson:nativePluralActivityLesson(lesson),source:lesson.contentFingerprint,date:lesson.practiceDate};
+ const persist=(progress:PluralProgress)=>checkpoint.checkpoint('plural_s_v1','plural_s_progress_v1',progress);
+ if(!ready)return <p role="status">Restoring your progress…</p>;
+ return <>
+  <PluralsNativeLesson lesson={lesson} initialProgress={pluralProgressValid(durableState,context)?durableState:undefined}
+   onProgress={progress=>{if(!progress.finished)save('plural_s_v1','plural_s_progress_v1',progress);}}
+   onCheckpoint={persist} onFinish={async progress=>{
+    try{
+     try{await persist({...progress,finished:false,finishCount:0});}
+     catch{/* Authoritative Finish rejects unsaved changes and permits completed stale-tab retries. */}
+     await checkpoint.beforeFinish();
+     await completePluralLessonAction({assignmentId:session.assignmentId,snapshotFingerprint:session.snapshotFingerprint,progress});
+    }catch(error){checkpoint.finishFailed();throw error;}
+   }}/>
+  <div aria-label="Lesson save status" className="fixed bottom-3 right-3 z-[70] max-w-sm rounded-xl bg-white/95 px-3 py-2 shadow-sm empty:hidden">{checkpoint.notice}</div>
+ </>;
 }
 
 function IrregularPastPart({ session, lesson }: { session: AdleSessionRunnerProps; lesson: IrregularPastLessonV1 }) {

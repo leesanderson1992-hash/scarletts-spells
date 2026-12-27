@@ -144,6 +144,10 @@ export function useSpecialistCheckpointWriter(props: Props) {
   return {
     ready,
     save,
+    checkpoint: async (adapterKey: string, schema: string, state: unknown) => {
+      save(adapterKey, schema, state);
+      await writer.flush();
+    },
     beforeFinish: writer.stopAndDrain,
     finishFailed: writer.resume,
     durableState:

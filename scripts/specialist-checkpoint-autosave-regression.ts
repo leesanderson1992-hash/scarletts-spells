@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createSpecialistCheckpointAutosave } from "../lib/adle/specialist-checkpoint-autosave";
 
+import { createSpecialistDraftSession, recoverSpecialistDraft } from "../lib/adle/specialist-draft-journal";
+
 function harness() {
   let next = 0;
   const timers = new Map<number, () => void>();
@@ -90,6 +92,41 @@ async function main() {
   await lostAck.writer.flushAndStop();
   assert.deepEqual(calls, ["first", "first", "newest"], "retry the failed write before saving newer edits");
   assert.equal(serverVersion, 2);
+  // Exercise the transport and durable journal together: a committed write
+  // whose acknowledgement is lost must be retried before newer first answers.
+  const durable = harness();
+  const device = createSpecialistDraftSession({key:"proof",version:0,state:{answers:[]}});
+  let server = {version:0,state:{answers:[] as string[]}};
+  let online = false;
+  const transportCalls: number[] = [];
+  const schedule = (answers: string[]) => {
+    const state = {answers};
+    device.edit("plural_s_v1","plural_s_progress_v1",state);
+    durable.writer.schedule(async () => {
+      device.beginWrite(state);
+      const expected = device.version();
+      transportCalls.push(expected);
+      if(expected === server.version)server={version:server.version+1,state};
+      else assert.deepEqual(server.state,state,"only exact lost-ACK replay is idempotent");
+      if(!online)throw Error("response lost after commit");
+      device.acknowledge(state,server.version);
+    });
+  };
+  schedule(["wrong first answer"]);
+  await assert.rejects(durable.writer.flush(),/retry saving/);
+  schedule(["wrong first answer","correction"]);
+  const recovered = recoverSpecialistDraft(JSON.stringify(device.draft()),{
+    stateVersion:server.version,state:server.state,adapterKey:"plural_s_v1",
+    checkpointSchemaVersion:"plural_s_progress_v1",
+  });
+  assert.deepEqual(recovered?.state,{answers:["wrong first answer","correction"]});
+  assert.equal(recovered?.baseVersion,1,"reload rebases the unsaved newer edit on the committed write");
+  online=true;
+  await durable.writer.flush();
+  assert.deepEqual(transportCalls,[0,0,1]);
+  assert.deepEqual(server,{version:2,state:{answers:["wrong first answer","correction"]}});
+  assert.equal(device.draft(),undefined);
+  assert.equal(device.version(),2);
   console.log("PASS: Finish cancels pending autosaves, drains in-flight saves, blocks late renders and preserves failed-Finish recovery.");
 }
 void main();
