@@ -56,8 +56,7 @@ async function runLesson(page:Page,complex:boolean,artifacts:string,selection?:s
  await guide.getByRole('button',{name:'Hear Adie',exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>(window as typeof window & {pluralsSpeech:{text:string;lang:string;rate:number}[]}).pluralsSpeech.some(call=>call.text==='Check the ending: S, S H, C H, X, or Z. For these regular nouns, keep the whole singular word and add S. An apostrophe does not make a noun plural.'&&call.lang==='en-GB'&&Math.abs(call.rate-0.85)<0.0001))).toBe(true);
  let wrongArchery=true;
- for(let pass=0;pass<2;pass++){
-  if(pass>0)await expect(guide).toContainText('Correction round: try the words you missed. Your first choices are kept.');
+ for(let pass=0;pass<1;pass++){
   await aboveFold(page);await page.getByRole('button',{name:'Start archery',exact:true}).click();
   let s=await state(page);await page.getByRole('button',{name:/^Shoot /}).first().waitFor();if(pass===0)await page.screenshot({path:artifacts+'/archery.png',fullPage:true});await aboveFold(page);const current=s.archery[s.archeryPass];const ids=[...current.roundOrder];
   for(let i=0;i<ids.length;i++){const w=l.words.find(w=>w.id===ids[i])!;const answer=wrongArchery?w.base.word+"'s":w.word;
@@ -69,7 +68,7 @@ async function runLesson(page:Page,complex:boolean,artifacts:string,selection?:s
    if(correct){if(i===1&&pass===0)await page.screenshot({path:artifacts+'/correct-feedback.png'});await expect(feedback).toBeHidden({timeout:1200});await expect(page.locator('.greek-archery-game')).not.toHaveAttribute('data-balloon-phase','feedback');}
    if(i===0&&pass===0){await page.reload({waitUntil:'domcontentloaded'});await waitStage(page,'activity:archery');}
   }
-  await page.getByRole('button',{name:'Continue lesson',exact:true}).click();s=await state(page);if(s.stage==='cover')break;expect(s.archeryPass).toBe(1);
+  const summary=page.getByRole('region',{name:'Archery results',exact:true});await expect(summary).toBeVisible();await expect(summary.locator('tbody tr')).toHaveCount(l.words.length);s=await state(page);expect(s.archery).toHaveLength(1);for(const w of l.words){const row=summary.locator('tr').filter({has:page.getByRole('cell',{name:w.base.word,exact:true})});await expect(row).toContainText(s.archery[0].answers[w.id].correct?'Right':'Wrong');await expect(row.locator('td').last()).toHaveText(w.word);}await aboveFold(page);await page.screenshot({path:artifacts+'/archery-results.png',fullPage:true});await page.reload({waitUntil:'domcontentloaded'});await expect(page.getByRole('region',{name:'Archery results',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Start archery',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'Continue lesson',exact:true}).click();await waitStage(page,'cover');expect((await state(page)).archery).toHaveLength(1);
  }
  await waitStage(page,'cover');await aboveFold(page);await page.screenshot({path:artifacts+'/cover.png',fullPage:true});
  for(let i=0;i<l.words.length;i++){const w=l.words[i];await page.getByRole('button',{name:'Hear the word',exact:true}).click();const shutter=page.getByRole('button',{name:/Slide the cover/});await shutter.focus();await shutter.press('Enter');await page.getByLabel('Type the whole word').fill(i===0?w.base.word:w.word);await page.getByRole('button',{name:'Check',exact:true}).click();await expect.poll(async()=>Object.hasOwn((await state(page)).coverAttempts,w.id)).toBe(true);await aboveFold(page);if(i===0){await page.reload({waitUntil:'domcontentloaded'});await waitStage(page,'cover');}await page.getByRole('button',{name:'Continue',exact:true}).click();}

@@ -3,10 +3,11 @@
 The owner approved the 25-target roster, canonical reviews, families, lesson
 choices and seven-stage design, then authorised staging only. Production is
 untouched. Main and the public deployment remain at `ab47cdb3cb5de5038ee7eccb7cd51959789d0f54`.
-The exact tested application SHA is `e84827705ecdb64368ed72585c3eacd6241a6f84`.
+The current tested application SHA is `e643f53ff85c7e02d73b3aaf1f3085eaf067b6c5`
+(the earlier full lesson proof used `e84827705ecdb64368ed72585c3eacd6241a6f84`).
 
-Preview: https://scarletts-spells-e2x5jpri5-leesanderson1992-hashs-projects.vercel.app
-Staging project: `qkpjbajicacbrphthibk`. Native activation is restricted to four
+Preview: https://scarletts-spells-f3im7h6ac-leesanderson1992-hashs-projects.vercel.app
+Staging project: `qkpjbajicacbrphthibk`. Native activation is restricted to five
 owned disposable children. Other lesson availability and Review rollout controls
 are preserved. This is not a Production release or a general learner rollout.
 
@@ -60,9 +61,9 @@ files contain only scoped proof data and must not be printed indiscriminately.
 | Partial upload / resume | Paused after three words, reloaded browser, resumed saved workbook to all 25, zero issues (`preview-4-active-reimport.private.json`). |
 | Partial Publish / retry | 23 ready targets published while two remained blocked; original Publish retry created no extra head. Later full 25 published, including child-scope revision; stale Publish retry also idempotent (`preview-2-partial-publish.json`, `preview-2-full-publish.json`, `preview-4-scoped-publish.json`). |
 | Rollback / republish | Choice/family/checkpoint regressions execute in rollback-only staging transactions; later publication revisions proved. A separate operational activation rollback exercise is not claimed. |
-| Native learner Finish / reload / stale retry | Full real browser journey on an issued six-target assignment, correct/incorrect answers, reloads during activities, correction round, playback controls, Reflection, Finish, stale-tab Finish and standard completed-page reload (`native-lesson-final-summary.json`, `preview-4-native-complete-verification.json`). |
+| Native learner Finish / reload / stale retry | Full real browser journey on an issued six-target assignment, correct/incorrect answers, reloads during activities, correction round, playback controls, Reflection, Finish, stale-tab Finish and standard completed-page reload (`preview-5-archery-summary-lesson.json`, `preview-5-archery-summary-lesson-verification.json`). |
 | Resolver / levelling / intake | Existing resolver/source identities and allocation records preserved. Native route has application and atomic admission guards; owned fixture needs flow through normal daily generation and specialist adoption. Ordinary parent intake and reward acquisition are not covered by the disposable proof. |
-| Preservation | Fourteen original protected learner/resolver/allocation table digests and all 49 other activation heads match the original before image (`preservation-final.json`). Approved canonical changes are intentionally outside that unchanged-table claim. |
+| Preservation | Fourteen original protected learner/resolver/allocation table digests and all 49 other activation heads match the original before image (`preservation-after-archery-summary.json`). Approved canonical changes are intentionally outside that unchanged-table claim. |
 | Production | Read-only deployment identity still matches `dpl_4t3osKhmraYVt8iSanDF9MhHzw1e` and main SHA; no Production writes, promotion, policy/scheduler change or merge (`production-readonly-identity.json`). |
 | Editorial queue | Native review queue empty after full publication; all owner-approved target/support reviews applied. |
 
@@ -85,11 +86,11 @@ heard and remains for owner listening.
 
 ## Bounded repairs and retained history
 
-Eight timestamped Plurals migrations were applied to staging only. They cover
+Nine timestamped Plurals migrations were applied to staging only. They cover
 reviewed-band provenance, immutable canonical choices, native snapshot/progress/
 Publish/Finish, atomic intake admission, supporting family dependencies, current
-choice heads/concurrency, complete noun anchors and standalone checkpoint
-adoption. Service-only boundaries retain private grants and selected-sense,
+choice heads/concurrency, complete noun anchors standalone checkpoint
+adoption and the single-round Archery boundary. Service-only boundaries retain private grants and selected-sense,
 current-family, exact-release, owned-child and environment checks. No unrelated
 Review rollout was enabled.
 
@@ -130,5 +131,19 @@ validator. A rollback-only staging regression verifies this boundary, rejected
 incomplete/forged responses, preserved private grants/search path and repeat
 migration idempotence. The migration is staging-only. Focused unit tests cover
 wrong answers, summary corrections, immutable first responses and legacy
-checkpoints. A fresh disposable native Finish/reload/stale-tab proof is required
-on the new exact-SHA Preview before this revision is declared tested.
+checkpoints. The fresh disposable native proof now passes on the new exact-SHA
+Preview: all four slides and seven stages, one wrong Archery choice, exact
+right/wrong/correct-plural rows, summary reload, no second Start, then Cover,
+Dictation, Reflection, Finish, stale-tab Finish and completed-page reload.
+The summary fits the desktop viewport. Database verification preserves the
+frozen snapshot and first answers, confirms one Archery round, one Finish,
+22 attempts/12 regular-s routes, one reflection and no duplicate progress or
+rewards. The fourteen original protected table digests and all 49 other heads
+remain intact. Browser page errors are empty. The deployment error scan contains
+one expected stale-checkpoint lock rejection during the completed Finish retry;
+the retry itself succeeds. Evidence: `archery-summary-sql-rehearsal.json`,
+`archery-summary-installed-proof.json`, `preview-5-summary-scope-publish.json`,
+`preview-5-archery-summary-lesson.json` and its `-verification.json`.
+Application typecheck, focused lint and five pure compiler/progress regressions
+pass. The tracked shared-preview journey now checks the same one-round summary.
+Existing owner/disposable progress was not reset. Production remains untouched.
