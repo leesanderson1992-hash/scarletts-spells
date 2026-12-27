@@ -154,3 +154,29 @@ Application and atomic SQL checks accept those exact selected-sense anchors.
 The real rollback-only regression proves unchanged shared approval revisions
 and morphology, idempotent family creation and a canonical ingredient plural
 choice, and rejects Production scope. A fresh Preview/browser proof follows.
+
+### Retry/adoption repair before the full learner proof
+
+Preview `2beddaba` uploaded all 52 entries cleanly, used real native family
+creation/assignment controls, published the 23 ready words with two blocked,
+and proved original Publish retry made no extra activation revision. Original
+workbook retry resolved the remaining two targets and full native Publish
+activated all 25 for the two disposable learners. Original records in fourteen
+protected learner/resolver/allocation tables and all 49 prior heads are intact.
+
+That first retry also exposed three unnecessary canonical review revisions
+(cars, cats, heads), caused solely by a shared family-membership label from
+another saved review. Those staging history records are retained honestly.
+The bounded repair reuses the same approved family/component and canonical
+facts; a different family is not silently inferred. A real rollback regression
+changes only a membership label and proves the unchanged workbook creates no
+new canonical request or shared approval revision.
+
+The first native learner attempt displayed all four teaching pages and Meet
+the Words, but saved no checkpoint because specialist-only adoption depended
+on an unrelated Review rollout. A staging-only native admission branch now
+requires the valid issued plural snapshot, exact frozen release authority,
+owned child and child allowlist before creating its specialist session. It
+does not change Review rollouts. The actual rollback proof saves the initial
+checkpoint, rejects a wrong owner and skipped activities, and proves idempotent
+adoption. Fresh learner Finish/reload/retry must restart after this repair.

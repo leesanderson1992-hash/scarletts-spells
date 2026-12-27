@@ -1,3 +1,4 @@
+import {reusablePluralWorkbookFacts} from './plural-workbook-authority';
 import {createPluralWorkbookFamily} from './plural-family-resolution';
 import {isPluralWorkbookSkill,type PluralWorkbookChoice} from './plural-workbook-contract';
 import {savePluralChoice} from './plural-choices';
@@ -678,11 +679,15 @@ export async function importReviewedMultiSenseAsActor(
           const authority = reviewedWorkbookAuthority(bundle, current);
           bundle = authority.bundle;
           replacedFields = authority.replacedFields;
+          const pluralReuse=workbook&&isPluralWorkbookSkill(skill)&&!dictionaryOnly?reusablePluralWorkbookFacts(bundle,current,replacedFields):null;
+          if(pluralReuse){bundle=pluralReuse;replacedFields=[];}
+          else if(workbook&&isPluralWorkbookSkill(skill)&&!dictionaryOnly&&current&&replacedFields.length&&replacedFields.every(field=>field==='family links'))
+            throw Error('The approved meaning and parts are unchanged. Review the different family/component explicitly in Family assignment or on the word page; shared facts have not been reapproved.');
           // Connecting an approved meaning or changing only lesson choices is
           // not another canonical review. Native lesson saves are idempotent;
           // retries may repeat those saves without replaying shared facts.
           reuseEdFacts = (isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)||isPluralWorkbookSkill(skill)) && !dictionaryOnly && !!current
-            && authority.replacedFields.length === 0;
+            && replacedFields.length === 0;
         }
       }
       const waiting = (familyTasks ?? []).filter((task) =>
