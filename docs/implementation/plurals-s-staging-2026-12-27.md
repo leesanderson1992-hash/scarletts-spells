@@ -204,3 +204,13 @@ is open with an empty response and Finish unpressed. No attempt/reflection or
 reward ledger entries were committed. Evidence:
 `owner-reflection-mistakes-ready.json`, its `-reflection.private.json` and
 `preservation-reflection-mistakes-ready.json`. Production is untouched.
+
+
+Final readiness found an exact-pair lookup gap for resolver mappings stored with
+the legacy British `en_gb` label. The bounded application repair queries both
+British labels with an indexable filter, retains raw mapping/evidence identities,
+preserves explicit deassignment and isolates non-British mappings. Actual
+rollback-only function/SQL tests cover both caller labels, recommendation reads,
+withdrawal, legacy-label parent intake and retry deduplication. Token-safe
+automatic detection remains separate. A fresh exact-SHA Preview and full native
+Finish/reload/stale-tab proof follow this repair. Production is untouched.

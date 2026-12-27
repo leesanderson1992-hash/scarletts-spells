@@ -83,8 +83,8 @@ assert.match(
 );
 assert.match(
   canonicalRepository,
-  /\.eq\("misspelling_normalized", misspellingNormalized\)[\s\S]*\.eq\("dialect_code", dialectCode\)[\s\S]*\.eq\("normalization_version", normalizationVersion\)/,
-  "Helper must query by exact misspelling, dialect, and normalization version.",
+  /\.eq\("misspelling_normalized", misspellingNormalized\)[\s\S]*\.in\("dialect_code", exactPairDialectCodes\(dialectCode\)\)[\s\S]*\.eq\("normalization_version", normalizationVersion\)/,
+  "Helper must query by exact misspelling, bounded dialect aliases, and normalization version.",
 );
 assert.match(
   canonicalRepository,

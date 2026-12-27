@@ -95,7 +95,7 @@ export async function findCurrentDeassignedMicroSkillKeysForWord(input: {
   const supabase = input.supabase ?? createServiceRoleClient();
   const { data, error } = await supabase.rpc("find_current_deassigned_micro_skill_keys_for_word", {
     p_correct_spelling_normalized: correction,
-    p_dialect_code: normalizeLookupCode(input.dialectCode, "en-GB"),
+    p_dialect_code: normalizeResolverDialect(input.dialectCode),
     p_environment_key: environment,
   });
   if (error) throw new Error(error.message || "Failed to read current teaching pair withdrawals.");
@@ -179,6 +179,15 @@ function normalizeLookupText(value: string | null | undefined) {
 
   const normalized = value.trim().toLowerCase();
   return normalized.length > 0 ? normalized : null;
+}
+
+/** British legacy rows retain their raw dialect and mapping identity. */
+function normalizeResolverDialect(value: string | null | undefined) {
+  const dialect = normalizeLookupCode(value, "en-GB");
+  return dialect === "en_gb" ? "en-GB" : dialect;
+}
+function exactPairDialectCodes(dialect: string) {
+  return dialect === "en-GB" ? ["en-GB", "en_gb"] : [dialect];
 }
 
 function normalizeLookupCode(
@@ -502,7 +511,7 @@ export async function findRecommendationCanonicalExactPairMappings(input: {
     return [];
   }
 
-  const dialectCode = normalizeLookupCode(input.dialectCode, "en-GB");
+  const dialectCode = normalizeResolverDialect(input.dialectCode);
   const normalizationVersion = normalizeLookupCode(
     input.normalizationVersion,
     "spelling_normalize_v1",
@@ -526,7 +535,7 @@ export async function findRecommendationCanonicalExactPairMappings(input: {
     )
     .eq("misspelling_normalized", misspellingNormalized)
     .eq("correct_spelling_normalized", correctSpellingNormalized)
-    .eq("dialect_code", dialectCode)
+    .in("dialect_code", exactPairDialectCodes(dialectCode))
     .eq("normalization_version", normalizationVersion)
     .eq("mapping_status", "active")
     .order("created_at", { ascending: true });
@@ -621,7 +630,7 @@ export async function findResolverVisibleExactPairMapping(input: {
     };
   }
 
-  const dialectCode = normalizeLookupCode(input.dialectCode, "en-GB");
+  const dialectCode = normalizeResolverDialect(input.dialectCode);
   const normalizationVersion = normalizeLookupCode(
     input.normalizationVersion,
     "spelling_normalize_v1",
@@ -643,7 +652,7 @@ export async function findResolverVisibleExactPairMapping(input: {
       ].join(", "),
     )
     .eq("misspelling_normalized", misspellingNormalized)
-    .eq("dialect_code", dialectCode)
+    .in("dialect_code", exactPairDialectCodes(dialectCode))
     .eq("normalization_version", normalizationVersion)
     .eq("mapping_status", "active")
     .eq("resolver_visibility_status", "visible")
