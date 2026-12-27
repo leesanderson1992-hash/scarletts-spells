@@ -221,3 +221,11 @@ the owner reviewed the desktop columns. The full-window lesson, combined Meet
 the Words page remain. The owner explicitly removed the above-the-fold
 requirement for Reflection: use normal vertical scrolling, with Finish at the end. Long Reflection content scrolls
 within the same page rather than becoming columns or separate review pages.
+
+## Compact reading copy
+
+The owner subsequently removed the visible titles from pages 1–4 and requested
+smaller text to fit above the fold. Keep the cream cards/bands and all teaching
+content, apart from the main titles and decorative subtitle. Functional labels
+within the material remain. This request affects the reading pages only;
+Reflection remains vertically scrollable.

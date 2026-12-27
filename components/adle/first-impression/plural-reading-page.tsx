@@ -13,9 +13,7 @@ function SoundPicture({src,animal}:{src:string;animal:'snake'|'bee'}){
 }
 export function PluralReadingPage({layout,title}:{layout:PluralReadingLayout;title:string}){
  return <article className="plural-reading" data-plural-slide={layout} aria-label={title}>
-  <h1>{title}</h1>
   {layout==='multiplication'&&<>
-   <h2>The great multiplication invasion!</h2>
    <p>Imagine you have a dragon. One dragon is probably enough trouble. But what happens if another dragon arrives? And another? Suddenly, you have <strong>dragons!</strong></p>
    <div className="plural-panels"><p><strong>Singular</strong> means there is just one.</p><p><strong>Plural</strong> means there is more than one.</p></div>
    <table><thead><tr><th>Singular (one)</th><th>Plural (more than one)</th></tr></thead><tbody>{[['One dragon','Three dragons'],['One goblin','Seven goblins'],['One alien','Ten aliens'],['One monster','A hundred monsters']].map(([one,many])=><tr key={one}><td>{one}</td><td>{many}</td></tr>)}</tbody></table>

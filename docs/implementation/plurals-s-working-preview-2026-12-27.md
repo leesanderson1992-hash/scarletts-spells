@@ -237,3 +237,27 @@ lint and diff checks pass. Final evidence is preserved under
 `outputs/plurals-s-cream-vertical-20261227/final-proof`; the earlier run during
 the presentation/scroll clarification remains separately under `proof-1`.
 No deployment, database mutation, assignment or workbook-fact change occurred.
+
+## Title-free compact reading pages — owner request
+
+Removed the visible slide titles from pages 1–4, including the decorative
+multiplication subtitle, while retaining accessible page names and functional
+labels inside teaching content (such as the two sound labels). Reduced reading
+body copy to 15px on desktop and 13px on mobile, with smaller example equations
+and sound words. Cream containers and coloured bands remain. Reflection keeps
+its normal vertical scrolling and Finish at the end; its layout is unchanged.
+
+All four pages fit without horizontal or vertical scrolling at 1280×720,
+1024×768 and 390×844, with the next control visible. The twelve viewport receipts
+and screenshots are retained under `outputs/plurals-s-compact-reading-20261227/`.
+The existing full-lesson proof is rerun from the beginning through Finish/reload/
+stale retry on desktop and mobile for the reading change; compiler checks still
+cover all 25 targets. No Dictionary facts or workbook selections change.
+
+Compact-reading verification: four focused tests pass, covering all-target
+compilation and fresh default six-word desktop/mobile Finish, reload and stale
+retry. The existing larger-word content and other activity contracts are
+unchanged. The twelve reading viewport checks pass with zero overflow and no
+visible main titles; typecheck, focused lint and diff checks pass. Full browser
+receipts are under `outputs/plurals-s-compact-reading-20261227/finish-proof`.
+Production and staging are untouched.
