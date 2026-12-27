@@ -1,0 +1,86 @@
+# Regular plural -s: roster and native workbook preparation
+
+The owner approved retaining twelve current regular plural assignments,
+removing scissors from this lesson, and adding heads, schools, signs, toys,
+friends, games and the six missing pairs banana/bananas, card/cards,
+customer/customers, idea/ideas, number/numbers and instrument/instruments.
+After a fresh ADLE recommendation audit, the owner separately approved stocks
+as the twenty-fifth target, using its existing supplies-of-goods meaning for
+review. This is roster/preparation authority. Canonical proposals remain for
+review; Production and staging are untouched.
+
+The current main/site baseline is ab47cdb3. Work uses the same sole checkout
+on work/plurals-s-workbook-20261227; no worktree was created. Ignored local
+evidence and the native editable workbook are under
+outputs/plurals-s-workbook-20261227. Existing audit evidence remains under
+outputs/plurals-readonly-audit-20261227.
+
+## ADLE recommendation correction
+
+The first audit omitted the separate spelling_canonical_mapping_recommendations
+queue. Its missing-Dictionary-entry recommendations were not sufficient to
+establish ADLE recommendation coverage. A fresh SELECT across all five Plurals
+skills found exactly one pending recommendation: stocks for D4_INF_PLURALS_S.
+Stock/stocks already exist, have noun-family memberships, and are absent from
+the missing-entry view by that view's explicit existing-Dictionary exclusion.
+Stocks has no active resolver mapping; the existing intake candidate remains
+pending_mapping / mapping_missing. Its Identify the Base association/exclusion
+does not exclude it from Plurals. No queue, resolver, intake or exclusion state
+was changed. Approving a teaching roster does not approve an exact resolver
+error/correction pair or activate a native lesson.
+
+## Prepared workbook
+
+The actual native buildReviewWorkbook writer and readReviewWorkbook reader
+now support an authoring-only regular plural schema. Complete singular base,
+selected base sense and Meaning Match/Meaning Change are typed lesson-choice
+fields; noun meaning and exact complete-base+s checks reject incompatible
+choices. Shared canonical facts retain standard fields and dropdowns.
+Supporting rows preserve separate save/reuse decisions and never assign
+targets. Existing deeper canonical analyses remain separate from the complete
+singular teaching base. No browser importer/publisher or native route is enabled
+by this change; supportsReviewWorkbook deliberately remains false for Plurals.
+
+The workbook contains 25 targets and 16 supporting spellings (41 bundles).
+Thirteen spellings are missing: six plural targets and seven singular supports,
+including descendant. Nine other supporting spellings have older entries that
+need canonical representation/review; already complete structured supports are
+reused without redundant rows. The eight target bundles with complete current
+sense analyses are unchanged. Ingredients retains its approved sense and facts
+while its missing sense analysis is proposed. All existing bands are preserved.
+Scissors is excluded only from the prepared workbook; its live deassignment
+has not been performed.
+
+New definitions, British IPA including stress, spelling-preserving spoken
+divisions, parts/glosses, sentences/positions and bands are proposals. Frequency
+uses installed wordfreq 3.1.1 English (mixed English, not British-only), with
+the established Zipf thresholds; complexity uses the existing v1.1 runner.
+Age proposals cite England's DfE s/es spelling work and distinguish editorial
+vocabulary placement from statutory word-specific age bands. Existing entries,
+including stocks, retain their approved bands. Idea/ideas proposes a two-beat
+British centring-diphthong model; this is explicitly called out for review.
+Parent's missing spoken divisions are proposed as par·ent for the later
+existing-base review. Descendant's ancestry component cannot silently reuse
+descend's current physical-downwards sense/family.
+
+## Verification and limits
+
+Native writer/reader and CSV parsing returned exactly 25 target spellings and
+16 unassigned supports, with all 25 base/activity decisions retained. Original
+file retry is stable; 1,786 populated-cell dropdowns survived native re-open.
+The actual generated file preserves eight complete existing target bundles
+and current bands. The first draft was blocked by parent's absent spoken
+divisions; that draft is archived, and the proposed correction is explicit.
+
+The focused plural regression covers target/support separation, target/support
+band retention, editable choice validation, noun/base mismatch rejection,
+original retry, and the still-closed live upload route. Regular -ed and shared
+-ed native workbook regressions pass. Full typecheck, focused lint and diff
+whitespace checks pass. Artifact Tool imports and renders the actual native
+XLSX; it is not used to rewrite the native file. No browser upload, publication,
+learner Finish, runtime compilation or audible listening proof is claimed.
+
+Next review sequence: missing entries; existing bases; family/relationship and
+lesson decisions; existing targets. Owner-approved facts can then be carried
+into separately authorised staging integration and proof. Production needs
+separate lesson-specific authority and all root AGENTS release gates.
