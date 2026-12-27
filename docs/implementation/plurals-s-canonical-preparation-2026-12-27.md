@@ -84,3 +84,25 @@ Next review sequence: missing entries; existing bases; family/relationship and
 lesson decisions; existing targets. Owner-approved facts can then be carried
 into separately authorised staging integration and proof. Production needs
 separate lesson-specific authority and all root AGENTS release gates.
+
+## Selected stock/stocks meaning changed to equity
+
+The owner subsequently requested the company equity/shares meaning instead
+of supplies. The local native workbook now explicitly selects a separate
+finance-equity sense for stocks and its complete singular support stock.
+Proposed definitions are “Ownership of part of a company through shares.”
+and “Shares in companies that people can buy and sell.” The proposed
+sentences are “She bought stock in the company.” and “The investor bought
+stocks in three companies.” Exact wording remains in the editorial review.
+
+Existing supplies meanings and their analyses remain separate and unselected;
+their identities, pronunciation records and approved bands are preserved.
+The new analyses do not reuse the supplies family. Finance family resolution
+is an explicit later review task. The roster remains 25 targets/16 supporting
+spellings, with 13 absent spellings; these are two additional meanings on
+existing entries, not two new words. Earlier workbook/receipts are archived
+under before-stock-equity in the local evidence folder.
+
+Native read/CSV comparison verifies exact finance selection, original-file
+retry, retained supplies facts and unchanged unrelated bundles. No application
+runtime or database state changes are included in this editorial revision.
