@@ -212,3 +212,12 @@ scrollable Reflection content. On narrow screens the combined overview and
 long Reflection content may scroll within their panels, as in the reference;
 do not paginate, clip or remove facts. The lesson fills the whole window and
 preview settings float over it instead of taking up a header row.
+
+## Reading-card and Reflection presentation correction
+
+Pages 1–4 use a cream text container with a coloured border band. Reflection
+keeps its sections in a single vertical flow at every width, as requested after
+the owner reviewed the desktop columns. The full-window lesson, combined Meet
+the Words page remain. The owner explicitly removed the above-the-fold
+requirement for Reflection: use normal vertical scrolling, with Finish at the end. Long Reflection content scrolls
+within the same page rather than becoming columns or separate review pages.

@@ -6,7 +6,7 @@ async function state(page:Page):Promise<Progress>{return page.evaluate(({pointer
 async function waitStage(page:Page,stage:string){await expect.poll(async()=>(await state(page)).stage).toBe(stage);}
 async function aboveFold(page:Page){
  await page.evaluate(()=>document.fonts.ready);
- const overflow=await page.evaluate(()=>[...document.querySelectorAll<HTMLElement>('.word-lab-task,.teaching-pages>div:first-child,.plurals-lesson,.word-lab-workspace')].filter(e=>e.clientHeight>0).map(e=>({selector:e.className,extra:e.matches('.teaching-pages>div:first-child')&&e.querySelector('[data-teaching-page-type=meet_words]')?0:e.scrollHeight-e.clientHeight,wide:e.scrollWidth-e.clientWidth,bottom:e.getBoundingClientRect().bottom,viewport:innerHeight})).filter(e=>e.extra>3||e.wide>3||e.bottom>e.viewport+2));
+ const overflow=await page.evaluate(()=>[...document.querySelectorAll<HTMLElement>('.word-lab-task,.teaching-pages>div:first-child,.plurals-lesson,.word-lab-workspace')].filter(e=>e.clientHeight>0).map(e=>({selector:e.className,extra:(e.matches('.teaching-pages>div:first-child')&&e.querySelector('[data-teaching-page-type=meet_words]'))||(e.matches('.word-lab-task')&&e.querySelector('[data-lesson-reflection]'))?0:e.scrollHeight-e.clientHeight,wide:e.scrollWidth-e.clientWidth,bottom:e.getBoundingClientRect().bottom,viewport:innerHeight})).filter(e=>e.extra>3||e.wide>3||e.bottom>e.viewport+2));
  expect(overflow,'Activity content fits without internal or page scrolling').toEqual([]);
  expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2)).toBe(true);
 }
@@ -24,7 +24,7 @@ async function runLesson(page:Page,complex:boolean,artifacts:string,selection?:s
  if(complex||selection){await page.locator('[data-preview-settings] summary').click();for(const input of await page.locator('[data-preview-settings] input').all())if(await input.isChecked())await input.uncheck();for(const word of selection??['descendants','immigrants','ingredients','stocks','bananas','instruments'])await page.getByLabel('Preview word '+word,{exact:true}).check();await page.getByRole('button',{name:'Start new preview',exact:true}).click();await page.locator('[data-preview-settings] summary').click();}
  const initial=await state(page),l=compileLesson(initial.ids,initial.runId);
  await page.screenshot({path:artifacts+'/teaching.png',fullPage:true});
- for(let slide=0;slide<4;slide++){await aboveFold(page);await expect(page.locator('[data-plural-slide]')).toBeVisible();await page.screenshot({path:artifacts+'/slide-'+(slide+1)+'.png'});if(slide<3)await page.getByRole('button',{name:'Next page',exact:true}).click();}
+ for(let slide=0;slide<4;slide++){await aboveFold(page);await expect(page.locator('[data-plural-slide]')).toBeVisible();await expect(page.locator('[data-plural-slide]')).toHaveCSS('background-color','rgb(255, 248, 231)');await page.screenshot({path:artifacts+'/slide-'+(slide+1)+'.png'});if(slide<3)await page.getByRole('button',{name:'Next page',exact:true}).click();}
  await page.getByRole('button',{name:'Next page',exact:true}).click();
  await expect(page.locator('[aria-label="Lesson words"]>.meet-word-card')).toHaveCount(l.words.length);
  await expect(page.getByRole('button',{name:'Start the activities',exact:true})).toBeVisible();
@@ -56,8 +56,10 @@ async function runLesson(page:Page,complex:boolean,artifacts:string,selection?:s
  await expect(page.getByRole('button',{name:'Continue reflection',exact:true})).toHaveCount(0);
  await expect(page.locator('[data-lesson-reflection]')).toHaveCount(1);
  await expect(page.locator('[data-reflection-sentence-comparisons]')).toHaveCount(1);
+ const panels=await page.locator('.lesson-reflection-content>.reflection-panel').evaluateAll(elements=>elements.map(e=>({x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y,bottom:e.getBoundingClientRect().bottom})));
+ expect(panels).toHaveLength(3);for(let at=1;at<panels.length;at++){expect(panels[at].x).toBe(panels[0].x);expect(panels[at].y).toBeGreaterThanOrEqual(panels[at-1].bottom);}
  await aboveFold(page);await page.locator('textarea').fill('I keep the whole singular noun and add s.');
- const finishBox=await page.getByRole('button',{name:'Finish lesson',exact:true}).boundingBox();expect(finishBox!.y+finishBox!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+ await page.getByRole('button',{name:'Finish lesson',exact:true}).scrollIntoViewIfNeeded();await expect(page.getByRole('button',{name:'Finish lesson',exact:true})).toBeVisible();
  const before=await state(page);expect(previewScore(before).guidedArcheryFirstPass).toBe(l.words.length-1);expect(previewScore(before).dictationTargetFirstCorrect).toBe(l.words.length);
  const stale=await page.context().newPage();await stale.goto('/dev/adle/plurals-s',{waitUntil:'domcontentloaded'});await expect(stale.getByRole('button',{name:'Finish lesson',exact:true})).toBeEnabled();
  await page.screenshot({path:artifacts+'/reflection.png',fullPage:true});await page.getByRole('button',{name:'Finish lesson',exact:true}).click();await expect(page.locator('[data-plurals-finished]')).toBeVisible();

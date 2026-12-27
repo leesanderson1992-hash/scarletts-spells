@@ -104,23 +104,13 @@
 .plurals-preview .word-lab-progress{padding-right:86px;min-height:44px}
 .plurals-preview .plurals-lesson{border-radius:0;width:100%;max-width:none;margin:0}
 .plurals-preview .word-lab-task{width:100%;max-width:none}
-.plurals-preview .word-lab-task>[data-lesson-reflection]{max-width:none}
 .plurals-preview [data-teaching-page-type=meet_words]{gap:10px}
 .plurals-preview [data-teaching-page-type=meet_words] h1{font-size:26px;margin-top:4px}
 .plurals-preview [aria-label="Lesson words"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .plurals-preview [aria-label="Lesson words"]>li{padding:12px}
 .plurals-preview [aria-label="Lesson words"] .meet-word-title{font-size:24px}
 .plurals-preview [aria-label="Lesson words"] .meet-word-definition{font-size:14px}
-.plurals-preview .word-lab-task:has(>[data-lesson-reflection]){display:flex;overflow:hidden;padding:4px}
-.plurals-preview .word-lab-task>[data-lesson-reflection]{display:flex;flex-direction:column;flex:1;min-height:0;height:100%;margin:0;gap:10px}
-.plurals-preview .word-lab-task .lesson-reflection-content{display:grid;gap:12px;flex:1;min-height:0;overflow:auto;align-content:start;padding:2px}
-.plurals-preview [data-lesson-reflection]>button{flex:none;min-height:48px}
-.plurals-preview .reflection-panel{padding:14px}
-.plurals-preview .reflection-panel h2{font-size:24px}
-.plurals-preview .reflection-panel :is(p,dd){font-size:14px;line-height:1.4}
-.plurals-preview .reflection-panel textarea{min-height:110px;font-size:16px}
 @media(min-width:1024px){.plurals-preview [aria-label="Lesson words"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1200px){.plurals-preview .word-lab-task .lesson-reflection-content{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
 @media(max-width:767px){
  .plurals-preview [aria-label="Lesson words"]{gap:8px}
  .plurals-preview [aria-label="Lesson words"]>li{padding:8px}
@@ -128,3 +118,7 @@
  .plurals-preview [aria-label="Lesson words"] .meet-word-definition{font-size:13px}
  .plurals-preview [aria-label="Lesson words"] .meet-word-parts :is(th,td){font-size:11px;padding:4px}
 }
+
+/* Owner's reading-page treatment: warm cream with a surrounding colour band. */
+.plurals-preview .plural-reading{width:100%;padding:16px 20px;background:#fff8e7;color:#32263f;border:3px solid #dca3bf;border-left:8px solid #c41070;border-radius:20px;box-shadow:0 8px 22px rgb(128 54 113 / 10%)}
+@media(max-width:767px){.plurals-preview .plural-reading{padding:10px;border-width:2px;border-left-width:6px;border-radius:16px}}

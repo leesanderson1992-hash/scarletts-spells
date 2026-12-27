@@ -183,16 +183,15 @@ The scene now occupies the complete viewport, with preview settings in a small
 floating control rather than a separate row. Meet the Words uses one combined
 page, with all selected definitions, complete parts and audio controls retained.
 Reflection uses the standard component with all spelling/sentence feedback and
-one response, with Finish outside the scrollable content. Desktop lays out the
-three sections across the available space. Narrow screens retain natural
-internal scrolling within this single page. The experimental `reviewOnly` prop
+one response, with Finish at the end of the scrollable flow. Reflection uses one vertical flow for its sections at every screen width,
+with natural internal scrolling within this single page. The experimental `reviewOnly` prop
 has been removed from the shared Reflection; existing lessons keep their normal
 behaviour. Old browser-local `reflectionPage` metadata is ignored, not migrated
 or used to delete saved answers. Existing runs/first attempts remain intact.
 
 The revised browser proof asserts the scene starts at (0,0), fills the window,
 contains all selected word cards on the same Meet page, has one Reflection with
-both mistake and punctuation feedback, and retains visible Finish/reload/stale
+both mistake and punctuation feedback, and completes the normal scrolled Finish/reload/stale
 retry. Internal overview scrolling is permitted for the combined mobile page;
 other activity viewport assertions remain in force. Production is untouched.
 
@@ -205,3 +204,36 @@ Typecheck, focused lint and diff checks pass. Final screenshots and traces are
 under `outputs/plurals-s-single-page-20261227/final-proof`; the earlier failed
 mobile scroll-containment proof remains in `proof-1`. No deployment or database
 mutation occurred, and the local development server remains available.
+
+## Cream reading cards and vertical Reflection — owner correction
+
+The owner requested a creamy text box with a surrounding coloured band on
+reading pages 1–4 and questioned the desktop Reflection columns. The columns
+had been added to fit the three sections above the fold; that was an adaptation
+beyond the regular -ed reference. They are removed. The owner then explicitly clarified that Reflection does
+not need to fit above the fold. Reflection now uses the normal shared vertically
+stacked, scrollable presentation, with mistakes, sentence feedback, the response
+and Finish in one flow. The preview-specific sizing, column and pinned-Finish
+styles have been removed. No new pages are introduced.
+
+All four authored reading pages use warm cream (#fff8e7), a pink surrounding
+border band and a stronger left band. Their wording, tables, examples and
+activity facts are unchanged. Tests check the cream treatment, vertical section
+alignment, viewport controls and full Finish/reload/stale retry.
+
+The final Reflection clarification takes precedence over the previous fixed
+Finish description: Finish appears at the end of the scrollable Reflection,
+using the existing shared component and layout. Other activity viewport checks
+remain. Browser tests allow Reflection's normal vertical scroll, check all three
+sections align in one column, scroll to Finish and verify completion/reload/retry.
+
+Final cream/scroll revision proof: seven tests pass and one duplicate mobile
+one-word case is intentionally skipped. Desktop and mobile both complete the
+default and longer-word lessons through actual scrolled Finish, reload and
+stale-tab retry. All four reading pages retain their viewport fit with cream
+containers and coloured bands. Reflection sections are checked in one vertical
+flow; normal Reflection scrolling is explicitly allowed. Typecheck, focused
+lint and diff checks pass. Final evidence is preserved under
+`outputs/plurals-s-cream-vertical-20261227/final-proof`; the earlier run during
+the presentation/scroll clarification remains separately under `proof-1`.
+No deployment, database mutation, assignment or workbook-fact change occurred.
