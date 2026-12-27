@@ -152,3 +152,13 @@
 .plurals-preview .plurals-archery .activity-result-popup p{font-size:14px;line-height:1.4}
 
 .plurals-native-viewport{position:fixed;inset:0;z-index:60;background:var(--surface,#fff8ef);overflow:auto}
+
+.plural-archery-results{width:100%;text-align:left;font-size:15px}
+.plural-archery-results h3{text-align:center;font-weight:800;font-size:20px;margin-bottom:8px}
+.plural-archery-results table{width:100%;border-collapse:collapse;background:#fffdf6;color:#17243a}
+.plural-archery-results :is(th,td){padding:7px 10px;border-bottom:1px solid #dccfc1}
+.plural-archery-results th{background:#efe7fa;font-size:13px}
+.plural-archery-results [data-result=right] td:nth-child(3){color:#246342}
+.plural-archery-results [data-result=wrong]{background:#ffedf0}
+.plural-archery-results [data-result=wrong] td:nth-child(3){color:#9e2949}
+@media(max-height:700px){.plural-archery-results :is(th,td){padding:4px 8px}.plurals-preview .greek-archery-game[data-balloon-phase=done]>div{gap:8px;padding:12px}}

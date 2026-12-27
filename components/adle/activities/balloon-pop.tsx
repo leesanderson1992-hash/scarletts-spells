@@ -7,7 +7,7 @@ import type { UntimedRoundProgress } from "@/lib/adle/morphology/greek-activity-
 import { ArcheryArena } from "./shared/archery-arena";
 import { ActivityResultPopup } from "./shared/activity-result-popup";
 import { playInteractionSound } from "./shared/sound";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { useReducedMotion } from "@/components/adle/activities/shared/motion";
 import { shuffledIndices } from "@/lib/adle/homophone/random-order";
 
@@ -28,6 +28,8 @@ export interface BalloonPrompt {
 export interface BalloonPopProps {
   /** Successful-answer pause for resumable untimed Archery; default 1800ms. */
   correctFeedbackMs?: number;
+  /** Optional results content for the completed resumable untimed round. */
+  completionSummary?: ReactNode;
   appearance?: "balloons" | "archery";
   /** Optional guided round; default timed Balloon Pop remains unchanged. */
   untimed?: boolean;

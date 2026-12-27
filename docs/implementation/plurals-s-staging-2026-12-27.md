@@ -25,6 +25,8 @@ company-equity senses; stock is not a singular counting example.
 4. Untimed Archery: plural versus apostrophe-s and base-plus-es alternatives.
    ADIE gives ending advice in the side panel. The background fills the scene;
    feedback appears in front and correct responses advance after 700 ms.
+   One round ends with a summary of right/wrong choices and the correct plurals;
+   there is no retry round.
 5. Standard Cover Check.
 6. Standard whole-sentence Dictation, with target spelling credit independent
    of capitals and final punctuation.
@@ -67,8 +69,9 @@ files contain only scoped proof data and must not be printed indiscriminately.
 The native completion verifier confirms one Finish, one reflection, 22 attempt
 events, 12 independent regular-s skill routes, six taught words and five correct
 words scheduled. The incorrect target stays pending. Original sorting, matching,
-Archery, Cover and Dictation responses remain unchanged; the corrected Archery
-answer does not replace its incorrect first answer. A correct Dictation target
+Archery, Cover and Dictation responses remain unchanged. The initial proof
+included a correction round; the later owner decision removes that round and
+retains the original choice in a results summary instead. A correct Dictation target
 with missing capitals/full stop receives spelling credit. Stale-tab Finish and
 reload create no duplicate attempts, routes, reflections, schedules, history or
 reward records. These fixtures had no existing treasures, so actual reward
@@ -113,3 +116,19 @@ Production requires separate owner authority, its own exact-SHA candidate and
 all current release gates. The project future-release hold stays enabled and
 automatic main deployment stays disabled. See [AGENTS.md](../../AGENTS.md) and
 the [ADLE authority map](../architecture/adle-authority-map.md).
+
+## Owner revision: one Archery round and results
+
+The owner rejected the correction round. Regular -s now ends Archery after one
+complete round, shows each singular, the original selected option, Right/Wrong
+and the correct plural, then continues to Cover Check. Incomplete or forged
+rounds still block. The shared untimed consumer accepts optional summary
+content; other activities keep their existing completion display. Existing
+multi-round checkpoints and first answers are retained without resetting them.
+The native SQL guard uses the same complete-first-round criterion as the typed
+validator. A rollback-only staging regression verifies this boundary, rejected
+incomplete/forged responses, preserved private grants/search path and repeat
+migration idempotence. The migration is staging-only. Focused unit tests cover
+wrong answers, summary corrections, immutable first responses and legacy
+checkpoints. A fresh disposable native Finish/reload/stale-tab proof is required
+on the new exact-SHA Preview before this revision is declared tested.

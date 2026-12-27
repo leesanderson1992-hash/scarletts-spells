@@ -1,6 +1,6 @@
 import {semanticJson} from '../inflection/semantic-json';
 import {untimedProgressValid} from '../morphology/greek-activity-progress';
-import {correctionPrompts,ready,type Lesson,type Progress} from './lesson';
+import {archeryReady,correctionPrompts,ready,type Lesson,type Progress} from './lesson';
 
 export interface PluralProgressContext {lesson:Lesson;source:string;date:string}
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -38,7 +38,7 @@ export function pluralProgressValid(value:unknown,context:PluralProgressContext)
   }
   const sorted=l.items.every(i=>p.sort.placements[i.id]===i.destination);
   const matched=l.words.every(w=>p.match.connected.includes(w.id));
-  const archery=l.choices.every(q=>p.archery.some(a=>a.answers[q.id]?.correct))&&p.archery.at(-1)?.phase==='complete';
+  const archery=archeryReady(p,l);
   const covered=l.words.every(w=>Object.hasOwn(p.coverAttempts,w.id));
   const dictated=l.words.every(w=>Object.hasOwn(p.dictationAttempts,w.id));
   const stage=stageOrder.indexOf(p.stage);

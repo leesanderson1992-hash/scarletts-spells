@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {compileCanonicalPluralLesson,pluralWordIssues,type PluralFacts,type PluralWord} from '../../lib/adle/plurals/contracts';
-import {initialPluralProgress,type Fact,type Progress} from '../../lib/adle/plurals/lesson';
+import {initialPluralProgress,pluralArcheryResults,type Fact,type Progress} from '../../lib/adle/plurals/lesson';
 import {pluralProgressValid,pluralProgressTransitionValid} from '../../lib/adle/plurals/progress';
 import {WORDS} from '../../app/dev/adle/plurals-s/model';
 
@@ -63,4 +63,22 @@ test('plural checkpoints reject forged correctness, skipped activities and overw
  const finished={...completed,finished:true,finishCount:1};expect(pluralProgressValid(finished,context)).toBe(true);
  expect(pluralProgressTransitionValid(finished,structuredClone(finished),context)).toBe(true);
  expect(pluralProgressTransitionValid(finished,{...finished,reflection:'replaced'},context)).toBe(false);
+});
+
+test('one Archery round permits wrong answers, preserves their corrections and cannot be skipped',()=>{
+ const {l,context,p}=fixture(),done=complete(p,l),q=l.choices[0];
+ const wrong=structuredClone(done),choice=q.choices.findIndex(c=>c!==q.answer);
+ wrong.archery[0].answers[q.id]={selectedChoiceId:q.choiceIds[choice],correct:false};
+ expect(pluralProgressValid({...wrong,stage:'cover'},context)).toBe(true);
+ expect(pluralProgressValid({...wrong,finished:true,finishCount:1},context)).toBe(true);
+ const summary=pluralArcheryResults(wrong,l);
+ expect(summary).toEqual([{id:q.id,base:l.words[0].base.word,selected:q.choices[choice],correct:false,plural:q.answer}]);
+ expect(pluralProgressTransitionValid(wrong,done,context)).toBe(false);
+ const incomplete=structuredClone(wrong);incomplete.archery[0].phase='active';incomplete.archery[0].roundIndex=0;incomplete.archery[0].answers={};
+ expect(pluralProgressValid({...incomplete,stage:'cover'},context)).toBe(false);
+ // Old interrupted correction rounds remain readable, but are not required.
+ const legacy={...wrong,archeryPass:1,archery:[...wrong.archery,{phase:'ready' as const,roundOrder:[],roundIndex:0,answers:{}}]};
+ expect(pluralProgressValid(legacy,context)).toBe(true);
+ expect(pluralArcheryResults(legacy,l)).toEqual(summary);
+ expect(pluralArcheryResults(done,l)[0]).toEqual(expect.objectContaining({correct:true,selected:q.answer,plural:q.answer}));
 });
