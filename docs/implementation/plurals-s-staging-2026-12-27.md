@@ -180,3 +180,22 @@ owned child and child allowlist before creating its specialist session. It
 does not change Review rollouts. The actual rollback proof saves the initial
 checkpoint, rejects a wrong owner and skipped activities, and proves idempotent
 adoption. Fresh learner Finish/reload/retry must restart after this repair.
+
+### Full Active export repair
+
+Preview `66fafe91` successfully persisted teaching, sorting and matching. Its
+browser proof reached untimed Archery, where the test driver read the database
+before the asynchronous round order was saved; the retained checkpoint has
+zero Archery answers. This is not a completed lesson proof. That progress and
+the original fresh owner case remain untouched.
+
+The real browser downloaded Blank and Full Active workbooks and exposed a
+separate prefill omission: the shared metadata reader had not included regular
+Plurals when supplying spoken divisions and bands. The bounded repair adds
+that skill to the existing scoped metadata path. A read-only regression now
+builds and re-parses the actual native Full Active export and proves all 25
+selected meaning identities, complete target facts, bands, spoken divisions
+and lesson choices match the published native pool. All 25 current published
+words also compile through all activities and pass the SQL snapshot validator.
+Two new disposable cases preserve the interrupted and owner cases while the
+full Finish/reload/stale-tab proof restarts on the repaired Preview.
