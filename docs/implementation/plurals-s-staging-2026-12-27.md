@@ -192,3 +192,15 @@ Evidence: `preview-7-equal-speed-lesson.json`, its `-verification.json` and
 unanswered owner review round is ready at Archery (`owner-equal-speed-archery-ready.json`);
 existing owner progress is preserved. The preceding 400/900 ms proof and its
 exact SHA `330bda04` remain retained as historical evidence.
+
+
+The owner requested a separate Reflection example containing spelling and
+punctuation mistakes. Its fresh owned staging case shows three spelling cards
+(key → keys in Cover/Dictation, banannas → bananas in Cover) and two sentence
+comparisons for missing capitals/full stops. The punctuation-only Dictation
+example retains correct target spelling. All responses were entered through
+the normal browser activities; previous checkpoints were not edited. Reflection
+is open with an empty response and Finish unpressed. No attempt/reflection or
+reward ledger entries were committed. Evidence:
+`owner-reflection-mistakes-ready.json`, its `-reflection.private.json` and
+`preservation-reflection-mistakes-ready.json`. Production is untouched.
