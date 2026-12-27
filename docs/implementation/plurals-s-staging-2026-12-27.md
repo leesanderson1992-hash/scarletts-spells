@@ -3,10 +3,10 @@
 The owner approved the 25-target roster, canonical reviews, families, lesson
 choices and seven-stage design, then authorised staging only. Production is
 untouched. Main and the public deployment remain at `ab47cdb3cb5de5038ee7eccb7cd51959789d0f54`.
-The current tested application SHA is `330bda04fad681cc7942e85605baf23097e99208`
+The current tested application SHA is `1736e7477da2df1e4bb892721f41290503a19186`
 (the earlier full lesson proof used `e84827705ecdb64368ed72585c3eacd6241a6f84`).
 
-Preview: https://scarletts-spells-rhwktc2at-leesanderson1992-hashs-projects.vercel.app
+Preview: https://scarletts-spells-oyvglwlv1-leesanderson1992-hashs-projects.vercel.app
 Staging project: `qkpjbajicacbrphthibk`. Native activation is restricted to
 owned disposable children. Other lesson availability and Review rollout controls
 are preserved. This is not a Production release or a general learner rollout.
@@ -180,5 +180,15 @@ Setup receipt: `owner-faster-archery-ready.json`.
 
 The owner subsequently requested matching 400 ms pauses for both right and
 wrong Archery answers. Regular -s sets both existing feedback options to
-400 ms; the correction remains in the summary. A fresh native staging proof
-will verify the matching timers and complete Finish/reload/stale-tab retry.
+400 ms; the correction remains in the summary. The fresh native staging proof
+passes: it observes both actual 400 ms timers, bounded feedback disappearance,
+one round, right/wrong summary and correction preservation, all seven stages,
+Finish, reload and stale-tab retry. Browser page errors are empty. Native
+verification confirms one Finish, 22 attempts, 12 regular-s routes, one reflection
+and no duplicate progress or rewards; original first choices are unchanged.
+All fourteen protected original table digests and 49 other heads remain intact.
+Evidence: `preview-7-equal-speed-lesson.json`, its `-verification.json` and
+`preservation-after-equal-speed.json`. Typecheck and focused lint pass. A separate
+unanswered owner review round is ready at Archery (`owner-equal-speed-archery-ready.json`);
+existing owner progress is preserved. The preceding 400/900 ms proof and its
+exact SHA `330bda04` remain retained as historical evidence.
