@@ -1,6 +1,25 @@
 # ADLE Current State and Lesson Release Registry
 
-Updated: 2026-11-27
+Updated: 2026-12-27
+
+## 2026-12-27 regular plural -s release capability
+
+`plural_s_word_lab:v1` implements the approved six-word regular-s lesson with
+Teaching Pages/Meet the Words, Singular/Plural Bin Sort, singular-to-plural Match,
+one untimed Archery round and results, Cover Check, Dictation and Reflection.
+Its central inventory registers the route for the configured staging and
+Production databases. Registration does not activate it: the current scoped
+database release head, approved selected noun facts/complete bases, assignment
+vetoes and owned-child admission remain authoritative. Other plural microskills
+and the irregular-plural identity are outside this route.
+
+The owner approved the 25-target roster and controlled Production release.
+See the [preparation and release gates](plurals-s-production-enablement-2026-12-27.md).
+The release's fresh schema/data, exact-SHA candidate, native workbook/publication,
+preservation and cutover receipts are recorded in
+`outputs/plurals-s-production-20261227/production-release-summary.json` locally.
+Confirm that receipt and the live head/public identity before treating the
+controlled release as complete. Dated entries below remain historical snapshots.
 
 ## 2026-11-27 Common Latin roots bulk review
 

@@ -1,5 +1,16 @@
 # Regular -s: Production-enablement preparation
 
+The owner subsequently approved the controlled Production release. Its fresh
+native workbook rehearsal resolved all 25 targets and preserved reused approval
+timestamps, then caught a cold-start registry gate before any Dictionary change
+was committed. The central route inventory still declared regular-s only for
+the staging URL. Registration now covers both configured databases; activation,
+current release/meaning authority and environment checks remain independent.
+The new regression initialises each environment in a separate process. Earlier
+environment-switching tests had reused the already-loaded staging registry.
+The release requires a fresh commit/Preview/Finish proof after this repair;
+operational receipts are in `outputs/plurals-s-production-20261227/`.
+
 Preparation and staging validation are complete. The tested application commit is
 `e1cb2314d20ebdcda2b7419df02a18d5354fc7cf`, deployment
 `dpl_DmHSTJU64qRCHVa4ZvwQB4qgjYqU`:

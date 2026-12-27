@@ -2,6 +2,8 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),{Client}=require('pg'),M=require('node:module'),{randomUUID}=require('node:crypto');
 const env=require('node:util').parseEnv(fs.readFileSync('.env.staging.local','utf8')),project='qkpjbajicacbrphthibk';
 assert.equal(env.NEXT_PUBLIC_SUPABASE_URL,'https://'+project+'.supabase.co');assert(env.SUPABASE_STAGING_DB_URL.includes(project));
+// A cached staging registry can hide a missing Production startup declaration.
+require('node:child_process').execFileSync(process.execPath,['scripts/adle-plural-route-registration-regression.cjs'],{stdio:'inherit'});
 Object.assign(process.env,env,{ADLE_ROUTE_ACTIVATION_ENVIRONMENT:'staging',ADLE_PLURAL_NATIVE_WORKBOOK:'enabled',ADLE_CANONICAL_LESSON_REVALIDATION:'enabled',ADLE_CANONICAL_INTAKE_ENABLED:'enabled'});require('tsx/cjs');
 (async()=>{const c=new Client({connectionString:env.SUPABASE_STAGING_DB_URL,statement_timeout:45000});await c.connect();try{
  await c.query('begin');await c.query("select set_config('request.jwt.claim.role','service_role',true)");const db=require('./helpers/completed-dictionary-staging/adapter.cjs').adapter(c),old=M._load;
