@@ -3,10 +3,14 @@
 The owner approved the 25-target roster, canonical reviews, families, lesson
 choices and seven-stage design, then authorised staging only. Production is
 untouched. Main and the public deployment remain at `ab47cdb3cb5de5038ee7eccb7cd51959789d0f54`.
-The current tested application SHA is `1736e7477da2df1e4bb892721f41290503a19186`
-(the earlier full lesson proof used `e84827705ecdb64368ed72585c3eacd6241a6f84`).
+The current tested application SHA is `fe01bda84a89b644986be5fc79c456153efec71e`.
+The [final staging readiness review](plurals-s-final-staging-readiness-2026-12-27.md)
+records the fresh complete Finish/reload/stale-tab proof, 21-table preservation,
+resolver/intake and rollback checks, and the remaining Production-enablement
+boundary. The evidence table below retains the earlier programme receipts;
+the final review is the current readiness summary.
 
-Preview: https://scarletts-spells-oyvglwlv1-leesanderson1992-hashs-projects.vercel.app
+Preview: https://scarletts-spells-7rvs3y9xy-leesanderson1992-hashs-projects.vercel.app
 Staging project: `qkpjbajicacbrphthibk`. Native activation is restricted to
 owned disposable children. Other lesson availability and Review rollout controls
 are preserved. This is not a Production release or a general learner rollout.
@@ -60,7 +64,7 @@ files contain only scoped proof data and must not be printed indiscriminately.
 | Unchanged import | Full Active reimport saved all 25; no new canonical approval, canonical CSV request or activation-head change (`active-reimport-preservation.json`). |
 | Partial upload / resume | Paused after three words, reloaded browser, resumed saved workbook to all 25, zero issues (`preview-4-active-reimport.private.json`). |
 | Partial Publish / retry | 23 ready targets published while two remained blocked; original Publish retry created no extra head. Later full 25 published, including child-scope revision; stale Publish retry also idempotent (`preview-2-partial-publish.json`, `preview-2-full-publish.json`, `preview-4-scoped-publish.json`). |
-| Rollback / republish | Choice/family/checkpoint regressions execute in rollback-only staging transactions; later publication revisions proved. A separate operational activation rollback exercise is not claimed. |
+| Rollback / republish | Actual activation pause/restore, preserved issued work, retry and stale-head rejection pass in rollback-only staging transactions (`resolver-alias-proof.json` in final readiness evidence). No destructive operational rollback was applied. |
 | Native learner Finish / reload / stale retry | Full real browser journey on an issued six-target assignment, correct/incorrect answers, reloads during activities, correction round, playback controls, Reflection, Finish, stale-tab Finish and standard completed-page reload (`preview-5-archery-summary-lesson.json`, `preview-5-archery-summary-lesson-verification.json`). |
 | Resolver / levelling / intake | Existing resolver/source identities and allocation records preserved. Native route has application and atomic admission guards; owned fixture needs flow through normal daily generation and specialist adoption. Ordinary parent intake and reward acquisition are not covered by the disposable proof. |
 | Preservation | Fourteen original protected learner/resolver/allocation table digests and all 49 other activation heads match the original before image (`preservation-after-archery-summary.json`). Approved canonical changes are intentionally outside that unchanged-table claim. |
@@ -212,5 +216,8 @@ British labels with an indexable filter, retains raw mapping/evidence identities
 preserves explicit deassignment and isolates non-British mappings. Actual
 rollback-only function/SQL tests cover both caller labels, recommendation reads,
 withdrawal, legacy-label parent intake and retry deduplication. Token-safe
-automatic detection remains separate. A fresh exact-SHA Preview and full native
-Finish/reload/stale-tab proof follow this repair. Production is untouched.
+automatic detection remains separate. The fresh exact-SHA Preview and full native
+Finish/reload/stale-tab proof now pass after this repair. Final unchanged Active
+reimport saves 25 words in 23 batches with zero new approvals or issues. The
+21 protected original table digests and 49 other heads remain unchanged, with
+only the new disposable proof child's records/scope added. Production is untouched.
