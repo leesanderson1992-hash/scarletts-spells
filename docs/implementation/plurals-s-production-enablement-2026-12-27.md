@@ -23,11 +23,23 @@ The shared SQL intake function changes only its explicit regular-s branch.
 Canonical facts, approvals, resolver records and activation heads are not seeded
 by this migration.
 
-The ten-file schema chain (the nine earlier plural migrations and this follow-up)
+The eleven-file schema chain (the nine earlier plural migrations and two follow-ups)
 was rehearsed against actual read-only Production function/constraint preimages
 inside a disposable staging transaction. It passed, then rolled back; original
 function definitions, plural tables and activation heads were restored exactly.
 This verifies the planned installation path without applying it to Production.
+
+The first candidate's browser Publish caught a private-table permission error:
+the new actor check read `auth.users` from an invoker function. The failed Publish
+left the activation head unchanged. The bounded repair,
+`20261227224500_plural_s_governed_publication_boundary.sql`, uses the established
+governed -ed pattern: a private checked definer function, fixed search path,
+explicit service-role requirement and service-only public wrapper. It preserves
+actor, environment, package, scope and concurrent-head checks without adding
+direct users/authority-table grants. The updated rollback proof runs the
+publisher with the actual database service role and rejects non-service calls.
+The eleven-file installation rehearsal passes after this repair. Failed Preview
+evidence remains retained; a fresh exact-SHA Preview/full browser proof follows.
 
 ## Current data and prepared change set
 
@@ -67,7 +79,7 @@ checks and reconciliation of current native identities.
 
 `scripts/adle-plural-enablement-staging-regression.cjs` executes Production
 branches against a staging adapter inside rollback: review/choice reuse,
-publication and retry, all-eligible admission, all 25 atomic word admissions,
+publication and retry under the actual service role, all-eligible admission, all 25 atomic word admissions,
 snapshot persistence, issued Finish authority, exclusion/withdrawal vetoes,
 pause/restore and real parent-capture/source-scoped application plus atomic intake
 with a legacy British mapping and deduplicated retry. Mismatched URL/environment,
