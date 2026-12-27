@@ -26,7 +26,7 @@ company-equity senses; stock is not a singular counting example.
 4. Untimed Archery: plural versus apostrophe-s and base-plus-es alternatives.
    ADIE gives ending advice in the side panel. The background fills the scene;
    feedback appears in front and correct responses advance after a 400 ms pause.
-   Incorrect choices use a 900 ms pause. One round ends with a summary of right/wrong choices and the correct plurals;
+   Incorrect choices also use a 400 ms pause. One round ends with a summary of right/wrong choices and the correct plurals;
    there is no retry round.
 5. Standard Cover Check.
 6. Standard whole-sentence Dictation, with target spelling credit independent
@@ -176,3 +176,9 @@ all 25 immutable target facts. Its normal issued lesson was advanced through
 the preceding activities to Archery, without resetting existing lesson progress.
 This is an unanswered owner review round, not an additional Finish proof.
 Setup receipt: `owner-faster-archery-ready.json`.
+
+
+The owner subsequently requested matching 400 ms pauses for both right and
+wrong Archery answers. Regular -s sets both existing feedback options to
+400 ms; the correction remains in the summary. A fresh native staging proof
+will verify the matching timers and complete Finish/reload/stale-tab retry.

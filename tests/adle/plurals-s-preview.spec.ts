@@ -65,7 +65,7 @@ async function runLesson(page:Page,complex:boolean,artifacts:string,selection?:s
    const feedback=page.locator('.activity-result-popup');await expect(feedback).toBeVisible();
    expect(await feedback.evaluate(el=>{const r=el.getBoundingClientRect(),front=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!front&&(front===el||el.contains(front));}),'Feedback is in front of the boards and bow').toBe(true);
    await expect.poll(async()=>Boolean((await state(page)).archery[pass].answers[w.id])).toBe(true);wrongArchery=false;
-   if(!correct)await expect(feedback).toBeHidden({timeout:1500});
+   if(!correct)await expect(feedback).toBeHidden({timeout:1000});
    if(correct){if(i===1&&pass===0)await page.screenshot({path:artifacts+'/correct-feedback.png'});await expect(feedback).toBeHidden({timeout:1000});await expect(page.locator('.greek-archery-game')).not.toHaveAttribute('data-balloon-phase','feedback');}
    if(i===0&&pass===0){await page.reload({waitUntil:'domcontentloaded'});await waitStage(page,'activity:archery');}
   }
