@@ -7,6 +7,7 @@ import { prefixWorkbookEnabled, PREFIX_WORKBOOK_ROUTE } from "./prefix-workbook"
 import { ingReviewEnvironment } from "./ing-staging-scope";
 import { isStagingIngSkill } from "./ing-staging-release";
 import { isSuffixReviewSkill, type SuffixReviewSkill } from "./able-ible-workbook";
+import {pluralNativeWorkbookEnabled} from './plural-staging-scope';
 
 import { IDENTIFY_BASE_SKILL } from "./lesson-candidate";
 export { IDENTIFY_BASE_SKILL };
@@ -33,6 +34,7 @@ const specialistRoutes: Readonly<Record<string, string>> = {
 };
 
 export function specialistWorkbookRoute(skill: unknown) {
+  if(pluralNativeWorkbookEnabled(skill))return 'plural_s_word_lab';
   if (ingReviewEnvironment() !== null && homophoneReviewRoute(skill)) return homophoneReviewRoute(skill);
   if (ingReviewEnvironment() !== null && isCompoundWorkbookSkill(skill)) return COMPOUND_WORKBOOK_ROUTE;
   if (prefixWorkbookEnabled(skill)) return PREFIX_WORKBOOK_ROUTE;

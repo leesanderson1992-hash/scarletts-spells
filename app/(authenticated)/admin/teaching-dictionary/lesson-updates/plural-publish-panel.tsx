@@ -1,0 +1,20 @@
+import {requireAdminUser} from '@/lib/admin/access';
+import {createServiceRoleClient} from '@/lib/supabase/service-role';
+import {loadPluralPublication} from '@/lib/teaching-dictionary-manager/plural-staging-release';
+import {PLURAL_S_SKILL} from '@/lib/adle/plurals/contracts';
+import {PublicationForm} from './publication-form';
+import {publishPlural} from './plural-actions';
+export async function PluralPublishPanel(){
+ const actor=await requireAdminUser(),db=createServiceRoleClient(),update=await loadPluralPublication(db);
+ const ids=(process.env.ADLE_PLURAL_S_STAGING_CHILD_IDS??'').split(',').filter(Boolean);
+ const children=ids.length?await db.from('children').select('id,first_name').in('id',ids).eq('parent_user_id',actor.id).eq('is_archived',false).order('first_name'):{data:[],error:null};
+ if(children.error)throw Error('Could not load the configured staging test learners.');
+ return <section className="space-y-3 rounded-lg border p-4"><h3 className="font-semibold">Publish regular plurals with -s on staging</h3>
+ <p>{update.words.length} ready target spellings · {update.blocked.length} blocked. Each lesson uses six words through the approved seven-stage sequence.</p>
+ {update.blockers.length>0&&<ul>{update.blockers.map(b=><li key={b}>{b}</li>)}</ul>}
+ {!children.data.length&&<p>Configure the disposable staging test learners before Publish.</p>}
+ <PublicationForm action={publishPlural} skill={PLURAL_S_SKILL} className="space-y-3"><input type="hidden" name="skill" value={PLURAL_S_SKILL}/><input type="hidden" name="fingerprint" value={update.fingerprint}/>
+ <fieldset className="space-y-2"><legend className="font-semibold">Staging test learners</legend>{children.data.map(c=><label key={c.id} className="flex gap-2"><input name="child_id" type="checkbox" value={c.id}/>{c.first_name}</label>)}</fieldset>
+ <button disabled={update.blockers.length>0||!children.data.length} className="rounded-lg bg-[var(--scarlett)] px-4 py-2 font-semibold text-white disabled:opacity-50">Publish ready words</button></PublicationForm>
+ {update.blocked.length>0&&<details><summary>Words still blocked</summary><ul>{update.blocked.map(b=><li key={b.wordId}>{b.word}: {b.reason}</li>)}</ul></details>}</section>;
+}

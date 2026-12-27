@@ -1,5 +1,5 @@
 .plurals-preview{width:100%;min-width:0}.plurals-lesson .word-lab-task{min-width:0}.plurals-archery .greek-archery-game{min-height:0}.plurals-archery .greek-archery-arena{min-height:390px}.plurals-archery .greek-target-board strong{white-space:normal;overflow-wrap:anywhere}.plurals-preview [data-preview-settings]{color:var(--ink)}
-/* Preview-only viewport contract. Keep text and touch targets readable; allow
+/* Regular plural viewport contract. Keep text and touch targets readable; allow
    scrolling at browser zoom/very short heights rather than clipping controls. */
 .plurals-preview{height:100dvh;display:flex;flex-direction:column;gap:0}
 .plurals-preview>[data-preview-settings]{flex:none;margin:4px 8px;padding:8px 12px}
@@ -150,3 +150,5 @@
 .plurals-preview .plurals-archery .activity-result-popup{position:absolute!important;z-index:20;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:6px;width:min(90%,390px);margin:0!important;padding:16px!important;border:3px solid #4d9b65;border-radius:22px;background:#f1fff5;color:#195031;text-align:center;box-shadow:0 10px 30px #0004}
 .plurals-preview .plurals-archery .activity-result-popup[data-correct=false]{border-color:#c74766;background:#fff0f3;color:#8c213a}
 .plurals-preview .plurals-archery .activity-result-popup p{font-size:14px;line-height:1.4}
+
+.plurals-native-viewport{position:fixed;inset:0;z-index:60;background:var(--surface,#fff8ef);overflow:auto}

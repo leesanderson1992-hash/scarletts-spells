@@ -37,7 +37,7 @@ export function pluralWordIssues(word:PluralWord):string[] {
   if(word.partOfSpeech!=='noun'||word.basePartOfSpeech!=='noun') issues.push('selected_noun_meanings_required');
   if(word.word!==word.base+'s'||/(s|sh|ch|x|z|[^aeiou]y)$/i.test(word.base))
     issues.push('regular_s_spelling_required');
-  if(typeof word.singularSortEligible!=='boolean'||!['match_only','transformation'].includes(word.meaningActivity))
+  if(typeof word.singularSortEligible!=='boolean'||word.meaningActivity!=='match_only')
     issues.push('reviewed_plural_lesson_decisions_required');
   for(const [spelling,senseId,facts] of [[word.word,word.senseId,word.facts],[word.base,word.baseSenseId,word.baseFacts]] as const) {
     if(!facts||facts.senseId!==senseId||!facts.meaning?.trim()||!facts.spokenDivisions||

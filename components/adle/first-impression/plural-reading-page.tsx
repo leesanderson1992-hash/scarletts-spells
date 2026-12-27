@@ -4,7 +4,7 @@ import Image from 'next/image';
 import {useState} from 'react';
 
 export type PluralReadingLayout='multiplication'|'power'|'sounds'|'stop';
-// Owner-authored preview examples. These are not canonical Dictionary approvals.
+// Owner-authored teaching examples, coded here without a Dictionary dependency.
 const snake='https://images.openai.com/static-rsc-4/cM_IR-bkvU8A6WFHPMoV_MfjGBlh3N1ujJFpgKIHtYsKQAbyNYP73m7JgzzFWaht5m7uSAFFITyJMxV54yFHFRgoIsCrBmWDJ2-6sNg7a1BsnwP5xc9HDCk6RX-fHyd31xiX6q7lKurPAEauGpCpa5TzcbZU9FZeScG02xTBums?purpose=inline';
 const bee='https://images.openai.com/static-rsc-4/2tVi78A1OX3TkdGP-n4K8EspvmuMnQJ2sf2CKuXbWQY8uX1lRMzHdgYW5h9_J9Ta-G8J_CW_X0dDt7GN0RMdpidFzZGpoCYJxJ3lDkG8GrecpV9nwbeZC-7FbpL11MlgTOFRPXdCkqIfpNvEtPKBXrtVg0MMPnxEZtZ7CKIZOcQwv6vSTanWOROCZJnC56OE?purpose=inline';
 function SoundPicture({src,animal}:{src:string;animal:'snake'|'bee'}){

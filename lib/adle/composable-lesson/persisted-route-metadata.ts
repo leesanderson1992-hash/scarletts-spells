@@ -22,6 +22,7 @@ export const ADLE_NEW_ASSIGNMENT_ROUTE_IDS = [
   "compound_word_lab",
   "comparative_superlative_word_lab",
   "irregular_past_word_lab",
+  "plural_s_word_lab",
   "ed_ending_sounds_word_lab",
   "ing_endings_word_lab",
   "homophone_word_lab",

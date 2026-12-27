@@ -1,5 +1,7 @@
 import {isIrregularPastSkill} from "./irregular-past-workbook";
 import {loadIrregularPastBulkReview} from "./irregular-past-bulk-review";
+import {pluralNativeWorkbookEnabled} from './plural-staging-scope';
+import {loadPluralBulkReview} from './plural-bulk-review';
 import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
 import {loadEdBulkReview} from './ed-bulk-review';
 import { loadStagedPrefixReviewWords } from "./prefix-staged-review";
@@ -43,6 +45,7 @@ import { revalidateLessonFacts } from "./lesson-fact-revalidation";
 type Db = ReturnType<typeof createServiceRoleClient>;
 type PoolWord = { canonicalWordId: string; word: string; base: string; meaning: string; dictationSentence: string; senseId?: string };
 export async function loadSpecialistBulkReview(db: Db, skill: string, routeId: string, includeBundles = false) {
+  if(pluralNativeWorkbookEnabled(skill))return loadPluralBulkReview(db,includeBundles);
   if(isIrregularPastSkill(skill))return loadIrregularPastBulkReview(db,includeBundles);
   if (isEdSoundSkill(skill)) return loadEdBulkReview(db,skill,includeBundles);
   if (isRootReviewSkill(skill)) return loadRootBulkReview(db,skill);

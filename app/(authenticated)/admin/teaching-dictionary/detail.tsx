@@ -1,3 +1,5 @@
+import {PluralLessonPanel} from './plural-lesson-panel';
+import {PLURAL_S_SKILL} from '@/lib/adle/plurals/contracts';
 import { loadEditorLessonRequests } from "@/lib/teaching-dictionary-manager/editor-lesson-requests";
 import { loadWordGrammaticalLinks } from "@/lib/teaching-dictionary-manager/grammatical-links";
 import "./word-workspace.css";
@@ -709,6 +711,7 @@ export async function TeachingDictionaryDetail({
           </div>
         }
       />
+      {wordId && word && (initial.skillKeys.includes(PLURAL_S_SKILL) || savedRequests.some(row=>row.micro_skill_key===PLURAL_S_SKILL)) && <Suspense fallback={<p>Loading plural lesson choices…</p>}><PluralLessonPanel wordId={wordId}/></Suspense>}
       {wordId && word && (initial.skillKeys.includes(OUS_SKILL) || savedRequests.some(row => row.micro_skill_key === OUS_SKILL)) && <Suspense fallback={<p>Loading meaning activity choices…</p>}>
         <OusWordMeaningPanel id={wordId} word={word.display_word} />
       </Suspense>}

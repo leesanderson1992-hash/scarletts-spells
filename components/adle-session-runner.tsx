@@ -1,4 +1,9 @@
 "use client";
+import {PluralsNativeLesson} from '@/components/adle/morphology/plurals-native-lesson';
+import {pluralProgressValid} from '@/lib/adle/plurals/progress';
+import {nativePluralActivityLesson,type NativePluralLessonV1} from '@/lib/adle/plurals/native-lesson';
+import type {Progress as PluralProgress} from '@/lib/adle/plurals/lesson';
+import {completePluralLessonAction} from '@/app/(authenticated)/learn/week/adle/plural-actions';
 import {IrregularPastGuidedLesson} from "@/components/adle/morphology/irregular-past-guided-lesson";
 import {pastProgressValid,type PastProgressV1} from "@/lib/adle/irregular-past/progress";
 import type {IrregularPastLessonV1} from "@/lib/adle/irregular-past/contracts";
@@ -170,6 +175,25 @@ function HomophonePart({ session, snapshot }: { session: AdleSessionRunnerProps;
       try { await save({ ...progress, completed: false }); } catch { /* Finish requires the frozen checkpoint. */ }
       await completeHomophoneLessonAction({ assignmentId: session.assignmentId, snapshotFingerprint: session.snapshotFingerprint, progress });
     }} />;
+}
+
+function PluralPart({session,lesson}:{session:AdleSessionRunnerProps;lesson:NativePluralLessonV1}){
+ const version=useRef(session.r6SpecialistCheckpoint?.stateVersion??0),chain=useRef<Promise<void>>(Promise.resolve()),timer=useRef<number|null>(null);
+ useEffect(()=>()=>{if(timer.current!==null)window.clearTimeout(timer.current);},[]);
+ function save(progress:PluralProgress){
+  if(timer.current!==null){window.clearTimeout(timer.current);timer.current=null;}
+  const next=chain.current.catch(()=>undefined).then(async()=>{
+   const result=await persistAdleSpecialistCheckpointR6Action({assignmentId:session.assignmentId,adapterKey:'plural_s_v1',checkpointSchemaVersion:'plural_s_progress_v1',lessonSnapshotFingerprint:session.snapshotFingerprint,checkpointPayload:{state:progress},expectedStateVersion:version.current});
+   version.current=result.stateVersion;
+  });chain.current=next;return next;
+ }
+ const restored=session.r6SpecialistCheckpoint?.checkpointPayload.state,context={lesson:nativePluralActivityLesson(lesson),source:lesson.contentFingerprint,date:lesson.practiceDate};
+ return <PluralsNativeLesson lesson={lesson} initialProgress={pluralProgressValid(restored,context)?restored:undefined}
+  onProgress={progress=>{if(progress.finished)return;if(timer.current!==null)window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{void save(progress).catch(()=>console.error('[adle-plural] Progress save failed; checkpoint retry retained.'));},350);}}
+  onCheckpoint={save} onFinish={async progress=>{
+   try{await save({...progress,finished:false,finishCount:0});}catch{/* Finish verifies the frozen checkpoint and permits completed retries. */}
+   await completePluralLessonAction({assignmentId:session.assignmentId,snapshotFingerprint:session.snapshotFingerprint,progress});
+  }}/>;
 }
 
 function IrregularPastPart({ session, lesson }: { session: AdleSessionRunnerProps; lesson: IrregularPastLessonV1 }) {
@@ -992,7 +1016,7 @@ export function AdleSessionRunner(props: AdleSessionRunnerProps) {
       ) : null}
 
       {partTwo.present && (partOne.complete || !partOne.present) && !partTwo.complete ? (
-        runtime.adapterKey === "greek_root_v1" ? <GreekRootNativeLesson key={props.assignmentId} assignmentId={props.assignmentId} /> : runtime.adapterKey === "latin_root_v1" ? <LatinRootPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "weak_vowel_v1" ? <WeakVowelPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "homophone_v2" ? <HomophonePart key={props.assignmentId} session={props} snapshot={runtime.payload} /> : runtime.adapterKey === "homophone_contextual_v1" ? <ContextualChoiceLesson key={props.assignmentId} assignmentId={props.assignmentId} childId={props.childId} snapshot={runtime.payload} snapshotFingerprint={props.snapshotFingerprint} checkpoint={props.r6SpecialistCheckpoint} /> : runtime.adapterKey === "irregular_past_v1" ? <IrregularPastPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "ed_ending_sounds_v1" ? <EdSoundsPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "ing_endings_v1" ? <IngPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "comparative_superlative_v1" ? <ComparativePart session={props} lesson={runtime.payload} /> : runtime.rendererKey === "morphology_guided" ? (
+        runtime.adapterKey === "greek_root_v1" ? <GreekRootNativeLesson key={props.assignmentId} assignmentId={props.assignmentId} /> : runtime.adapterKey === "latin_root_v1" ? <LatinRootPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "weak_vowel_v1" ? <WeakVowelPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "homophone_v2" ? <HomophonePart key={props.assignmentId} session={props} snapshot={runtime.payload} /> : runtime.adapterKey === "homophone_contextual_v1" ? <ContextualChoiceLesson key={props.assignmentId} assignmentId={props.assignmentId} childId={props.childId} snapshot={runtime.payload} snapshotFingerprint={props.snapshotFingerprint} checkpoint={props.r6SpecialistCheckpoint} /> : runtime.adapterKey === "plural_s_v1" ? <PluralPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "irregular_past_v1" ? <IrregularPastPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "ed_ending_sounds_v1" ? <EdSoundsPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "ing_endings_v1" ? <IngPart key={props.assignmentId} session={props} lesson={runtime.payload} /> : runtime.adapterKey === "comparative_superlative_v1" ? <ComparativePart session={props} lesson={runtime.payload} /> : runtime.rendererKey === "morphology_guided" ? (
           <MorphologyGuidedLesson onBeforeFinish={saveR6Checkpoint.beforeFinish} onFinishFailed={saveR6Checkpoint.finishFailed} childId={props.childId} assignmentId={props.assignmentId} items={partTwo.items} payload={runtime.payload} durableResumeState={durableState} onDurableResumeStateChange={(state) => saveR6Checkpoint.save(runtime.adapterKey, "morphology_resume_v1", state)} />
         ) : (
           <LessonPart childId={props.childId} assignmentId={props.assignmentId} snapshotFingerprint={props.snapshotFingerprint} durableGenericV3Enabled={props.durableGenericV3Enabled} durableGenericV3Checkpoints={props.durableGenericV3Checkpoints} items={partTwo.items} />

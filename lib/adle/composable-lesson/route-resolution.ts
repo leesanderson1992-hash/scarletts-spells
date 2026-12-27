@@ -1,3 +1,5 @@
+import type {NativePluralLessonV1} from '../plurals/native-lesson';
+import {isPluralSnapshotV3,validatePluralSnapshotV3} from '../plurals/snapshot';
 import type {IrregularPastLessonV1} from "../irregular-past/contracts";
 import {isIrregularPastSnapshotV3,validateIrregularPastSnapshotV3} from "../irregular-past/snapshot";
 import { isGreekRootSnapshotV3, validateGreekRootRuntimeSnapshotV3 } from "../morphology/greek-root-runtime-snapshot";
@@ -97,6 +99,7 @@ export const ADLE_IMPLEMENTED_RUNTIME_ADAPTER_KEYS = [
   "base_word_family_v1",
   "comparative_superlative_v1",
   "irregular_past_v1",
+  "plural_s_v1",
   "ed_ending_sounds_v1",
   "ing_endings_v1",
   "homophone_v2",
@@ -109,6 +112,7 @@ export type ResolvedLessonRuntime =
   | { adapterKey: "weak_vowel_v1"; rendererKey: "weak_vowel_guided"; payload: WeakVowelLessonV1 }
   | { adapterKey: "comparative_superlative_v1"; rendererKey: "comparative_superlative_guided"; payload: ComparativeLessonV1 }
   | { adapterKey: "irregular_past_v1"; rendererKey: "irregular_past_guided"; payload: IrregularPastLessonV1 }
+  | { adapterKey: "plural_s_v1"; rendererKey: "plural_s_guided"; payload: NativePluralLessonV1 }
   | { adapterKey: "ed_ending_sounds_v1"; rendererKey: "ed_ending_sounds_guided"; payload: EdLessonV1 }
   | { adapterKey: "ing_endings_v1"; rendererKey: "ing_endings_guided"; payload: IngLessonV1 }
   | { adapterKey: "homophone_v2"; rendererKey: "homophone_guided"; payload: HomophoneLessonSnapshotV1 }
@@ -276,6 +280,7 @@ function runAdapter(
       return { ok: false, blocker: "persisted_payload_missing" };
     case "comparative_superlative_v1":
     case "irregular_past_v1":
+    case "plural_s_v1":
     case "ed_ending_sounds_v1":
     case "ing_endings_v1":
     case "homophone_v2":
@@ -541,6 +546,15 @@ export function resolvePersistedLessonRoute(input: {
     if (!validation.ok) return blocked("persisted_metadata", "persisted_payload_malformed");
     return { status: "resolved_explicit", source: "persisted_metadata", route: parsed.metadata.route, recipe: parsed.metadata.recipe, payloadRef: parsed.metadata.payload,
       runtime: { adapterKey: "comparative_superlative_v1", rendererKey: "comparative_superlative_guided", payload: input.compiledLessonSnapshot.payload.resolvedLesson } };
+  }
+  if (route.routeId === "plural_s_word_lab") {
+    if (parsed.metadata.metadataSchemaVersion !== 2 || !isPluralSnapshotV3(input.compiledLessonSnapshot)) return blocked("persisted_metadata", "persisted_payload_missing");
+    const validation = validatePluralSnapshotV3(input.compiledLessonSnapshot, { lessonRouteMetadata,
+      assignmentGenerationSource: "adle_composer_v1", items: items.map(i => ({ sourceEntityId: i.sourceEntityId ?? "", position: i.position ?? 0, sectionKey: i.sectionKey,
+        canonicalWordId: i.canonicalWordId, templateKey: i.templateKey, targetWord: i.targetWord, promptData: i.promptData, metadata: i.itemMetadata })) });
+    if (!validation.ok) return blocked("persisted_metadata", "persisted_payload_malformed");
+    return { status: "resolved_explicit", source: "persisted_metadata", route: parsed.metadata.route, recipe: parsed.metadata.recipe, payloadRef: parsed.metadata.payload,
+      runtime: { adapterKey: "plural_s_v1", rendererKey: "plural_s_guided", payload: input.compiledLessonSnapshot.payload.resolvedLesson } };
   }
   if (route.routeId === "irregular_past_word_lab") {
     if (parsed.metadata.metadataSchemaVersion !== 2 || !isIrregularPastSnapshotV3(input.compiledLessonSnapshot)) return blocked("persisted_metadata", "persisted_payload_missing");

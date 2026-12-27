@@ -1,3 +1,5 @@
+import {isPluralWorkbookSkill,type PluralWorkbookChoice} from './plural-workbook-contract';
+import {savePluralChoice} from './plural-choices';
 import type {DictionaryPronunciation} from './senses';
 import {isIrregularPastSkill,type IrregularPastChoice} from './irregular-past-workbook';
 import {preserveApprovedPastMeanings} from './irregular-past-authority';
@@ -178,6 +180,7 @@ function importIssue(message: string) {
 }
 
 export function workbookBasePartOfSpeech(skill: string) {
+  if(isPluralWorkbookSkill(skill))return null;
   if (
     isRootReviewSkill(skill) ||
     isIdentifyBaseReview(skill) ||
@@ -198,6 +201,7 @@ export async function importReviewedMultiSenseAsActor(
   const actor = { id: actorId };
   let pronunciationVariants=new Map<string,DictionaryPronunciation[]>();
   let pastFacts=new Map<number,IrregularPastChoice>();
+  let pluralFacts=new Map<number,PluralWorkbookChoice>();
   let preservedMeanings=new Map<string,{wordId:string;sourceRevision:string;senseIds:string[]}>();
   let edFacts=new Map<number,EdWorkbookChoice>();
   const workbook = form.get("review_workbook");
@@ -269,6 +273,7 @@ export async function importReviewedMultiSenseAsActor(
         csv,
         pronunciationVariants:workbookPronunciationVariants,
         pastFacts:workbookPastFacts,preservedMeanings:workbookPreservedMeanings,
+        pluralFacts:workbookPluralFacts,
         edFacts:workbookEdFacts,
         rowNumbers,
         pendingFamilies,
@@ -324,6 +329,7 @@ export async function importReviewedMultiSenseAsActor(
       });
       pronunciationVariants=workbookPronunciationVariants;
       pastFacts=workbookPastFacts;preservedMeanings=workbookPreservedMeanings;
+      pluralFacts=workbookPluralFacts;
       edFacts=workbookEdFacts;
       supportingRevisionRows = workbookSupportingRevisionRows;
       dictionaryDivisions = workbookDivisions;
@@ -437,7 +443,7 @@ export async function importReviewedMultiSenseAsActor(
         issues.push(...(saved.issues ?? []));
         conflicts.push(...(saved.conflicts ?? []));
         familyTasks = familyTasks?.filter((task) => !rows.includes(task.row));
-      completedWords += 1;
+        completedWords += 1;
         continue;
       }
       const lessonStart = lessons.length,
@@ -551,7 +557,7 @@ export async function importReviewedMultiSenseAsActor(
           continue;
         }
       }
-      if (workbook && isIrregularPastSkill(skill) && bundle.wordId) {
+      if (workbook && (isIrregularPastSkill(skill)||isPluralWorkbookSkill(skill)) && bundle.wordId) {
         const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
         bundle = preserveApprovedPastMeanings(bundle, current, preservedMeanings.get(bundle.displayWord.toLowerCase()));
       }
@@ -673,7 +679,7 @@ export async function importReviewedMultiSenseAsActor(
           // Connecting an approved meaning or changing only lesson choices is
           // not another canonical review. Native lesson saves are idempotent;
           // retries may repeat those saves without replaying shared facts.
-          reuseEdFacts = (isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)) && !dictionaryOnly && !!current
+          reuseEdFacts = (isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)||isPluralWorkbookSkill(skill)) && !dictionaryOnly && !!current
             && authority.replacedFields.length === 0;
         }
       }
@@ -729,7 +735,7 @@ export async function importReviewedMultiSenseAsActor(
                   : {}),
                 p_environment: resolveAdleRouteActivationEnvironment(),
                 p_skill: wordSkill,
-                p_dependencies: waiting.map((task) => ({
+                p_dependencies: (isPluralWorkbookSkill(skill)?[]:waiting).map((task) => ({
                   senseId: task.senseId,
                   componentPartId: task.componentPartId,
                   context: {
@@ -796,9 +802,9 @@ export async function importReviewedMultiSenseAsActor(
             continue;
           }
       }
-      if(workbook && typeof skill === "string" && (skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill) || isIrregularPastSkill(skill)) && (!reuseSupporting || reviewedSupportRevision)){
+      if(workbook && typeof skill === "string" && (skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill) || isIrregularPastSkill(skill) || isPluralWorkbookSkill(skill)) && (!reuseSupporting || reviewedSupportRevision)){
         const selected=workbookMetadataAnalysis(bundle,skill);
-        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)?"-ed":"-ing",isIrregularPastSkill(skill)&&reuseEdFacts?divisions[0]:undefined);}
+        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isPluralWorkbookSkill(skill)?"-s":isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)?"-ed":"-ing",(isIrregularPastSkill(skill)||isPluralWorkbookSkill(skill))&&reuseEdFacts?divisions[0]:undefined);}
         catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:"Could not save -ing Dictionary metadata."});continue;}
       }
         if(workbook && isIrregularPastSkill(skill)){
@@ -806,6 +812,14 @@ export async function importReviewedMultiSenseAsActor(
           try{await createWorkbookFamily(db,actor.id,bundle.displayWord.toLowerCase(),sense.id,null);}
           catch(error){issues.push({word,wordId,rows:[rows[index]],reason:error instanceof Error?error.message:'Could not create the reviewed base family.'});}
         }
+      }
+      if(workbook&&isPluralWorkbookSkill(skill)&&waiting.length){
+        try{
+          const [saved]=await loadReviewedMeaningBundles(db,[wordId]);if(!saved)throw Error('The approved family source could not be read back.');
+          const result=await db.rpc('record_plural_s_workbook_family_dependencies',{p_word:wordId,p_expected_reviewed_at:saved.sourceSenseReviewedAt,p_file_hash:fileHash??createHash('sha256').update(new Uint8Array(await file.arrayBuffer())).digest('hex'),p_actor:actor.id,
+            p_dependencies:waiting.map(task=>({senseId:task.senseId,componentPartId:task.componentPartId,context:{dictionaryOnly,pluralFacts:pluralFacts.get(task.row)}}))});
+          if(result.error)throw Error(result.error.message);
+        }catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:'The family review could not be saved. Retry this workbook.'});}
       }
       completedWords += 1;
       if (workbook && waiting.length) {
@@ -865,6 +879,18 @@ export async function importReviewedMultiSenseAsActor(
               lesson.release = reason; issues.push({ word, wordId, rows: [rows[index]], reason });
               continue;
             }
+          }
+          if(workbook && isPluralWorkbookSkill(skillKey)){
+            try{
+              const [current]=await loadReviewedMeaningBundles(db,[wordId]);
+              if(!current)throw Error('The reviewed plural meaning could not be read back.');
+              await savePluralChoice(db,actor.id,current,analysis.senseId,pluralFacts.get(rows[index]));
+              const assigned=await saveBulkSkillApprovalsAsActor({microSkillKey:skillKey,applyWordIds:[wordId],excludeWordIds:[],clearWordIds:[],deassignWordIds:[],senseIds:{[wordId]:analysis.senseId},requestId:randomUUID(),sourceKind:'teaching_dictionary_import',workbookReadback:true,allowReassignment:false},actor.id);
+              if(!assigned.ok)throw Error(assigned.blocked[0]?.reason??assigned.error??'Resolve the word assignment before Publish.');
+              approved+=assigned.approvedCount;alreadyApproved+=assigned.alreadyAssignedCount;
+              lesson.approval='Ready to publish';lesson.release='Reviewed regular plural facts and lesson decisions saved. Publish the ready roster from Preview.';
+            }catch(error){issues.push({word,wordId,rows:[rows[index]],reason:error instanceof Error?error.message:'Review the singular/plural connection.'});}
+            continue;
           }
           if(workbook && isIrregularPastSkill(skillKey)){
             try{const [current]=await loadReviewedMeaningBundles(db,[wordId]);if(!current)throw Error('The reviewed past meaning could not be read back.');await saveIrregularPastChoice(db,actor.id,current,analysis.senseId,pastFacts.get(rows[index]));const assigned=await saveBulkSkillApprovalsAsActor({microSkillKey:skillKey,applyWordIds:[wordId],excludeWordIds:[],clearWordIds:[],deassignWordIds:[],senseIds:{[wordId]:analysis.senseId},requestId:randomUUID(),sourceKind:'teaching_dictionary_import',workbookReadback:true,allowReassignment:false},actor.id);if(!assigned.ok)throw Error(assigned.blocked[0]?.reason??assigned.error??'Resolve the word assignment before Publish.');approved+=assigned.approvedCount;alreadyApproved+=assigned.alreadyAssignedCount;lesson.approval='Ready to publish';lesson.release='Reviewed irregular past facts and choices saved. Publish the ready roster from Preview.';}

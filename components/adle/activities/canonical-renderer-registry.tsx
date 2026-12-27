@@ -312,6 +312,7 @@ const sentenceSuffixLoader = moduleLoader(() => import("@/components/adle/activi
 const ingScrabbleLoader = moduleLoader(() => import("@/components/adle/activities/shared/ing-scrabble"), "IngScrabble");
 const transformTargetLoader = moduleLoader(() => import("@/components/adle/activities/shared/split-handle"), "SplitHandle");
 const compoundJigsawLoader = moduleLoader(() => import("@/components/adle/morphology/compound-jigsaw-activity"), "CompoundJigsawActivity");
+const pluralPairLoader=moduleLoader(()=>import("@/components/adle/morphology/meaning-connection-activity"),"WordPairConnectionActivity");
 const meaningConnectionLoader = moduleLoader(() => import("@/components/adle/morphology/meaning-connection-activity"), "MeaningConnectionActivity");
 const binSortLoader = moduleLoader(() => import("@/components/adle/activities/shared/bin-sort"), "BinSort");
 const balloonPopLoader = moduleLoader(() => import("@/components/adle/activities/balloon-pop"), "BalloonPop");
@@ -370,6 +371,8 @@ const registrations = [
   registration("WORD_ASSEMBLY", "sentence_suffix", "DefinitionWordBuilder", sentenceSuffixLoader, props => isRecord(props) && sentenceSuffixPayloadValid(props) && functionValue(props.onContinue), "SentenceSuffixBuilder"),
   registration("SCRABBLE", "ing_tiles", "IngScrabble", ingScrabbleLoader, props => isRecord(props) && isRecord(props.word) && nonEmptyString(props.word.base) && nonEmptyString(props.word.word) && functionValue(props.onComplete) && functionValue(props.onContinue)),
   registration("COMPOUND_JIGSAW", "jigsaw_multi_target", "CompoundJigsawActivity", compoundJigsawLoader, validateCompoundJigsaw),
+  registration("MEANING_MATCH","singular_to_plural","MeaningConnectionActivity",pluralPairLoader,props=>isRecord(props)&&Array.isArray(props.pairs)&&props.pairs.length>=1&&props.pairs.length<=6&&props.pairs.every(pair=>isRecord(pair)&&nonEmptyString(pair.pairId)&&isRecord(pair.singular)&&isRecord(pair.plural)&&nonEmptyString(pair.singular.wordId)&&nonEmptyString(pair.singular.senseId)&&nonEmptyString(pair.plural.wordId)&&nonEmptyString(pair.plural.senseId)&&pair.plural.word===String(pair.singular.word)+'s')&&functionValue(props.onComplete),"WordPairConnectionActivity"),
+  registration("BALLOON_POP","untimed_sentence_choice","BalloonPop",balloonPopLoader,props=>isRecord(props)&&props.untimed===true&&props.appearance==='archery'&&Array.isArray(props.words)&&props.words.length>=1&&Array.isArray(props.prompts)&&props.prompts.length>=1&&props.prompts.every(p=>isRecord(p)&&nonEmptyString(p.id)&&nonEmptyString(p.answer)&&Array.isArray(p.choices)&&p.choices.length===3&&new Set(p.choices).size===3&&p.choices.includes(p.answer)&&Array.isArray(p.choiceIds)&&p.choiceIds.length===3&&new Set(p.choiceIds).size===3)&&isRecord(props.roundProgress)&&functionValue(props.roundProgress.onCheckpoint)&&functionValue(props.onContinue)),
   registration("MEANING_MATCH", "word_to_definition", "MeaningConnectionActivity", meaningConnectionLoader, validateMeaningConnection),
   registration("MEANING_MATCH", "component_clues", "MeaningConnectionActivity", meaningConnectionLoader, validateMeaningConnection),
   registration("MEANING_SORT", "meaning", "BinSort", binSortLoader, validateBinSort),

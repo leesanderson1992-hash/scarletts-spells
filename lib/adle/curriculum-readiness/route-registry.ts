@@ -84,7 +84,17 @@ export interface CurriculumRouteDefinition {
   )[];
 }
 
+const pluralStagingRoute:CurriculumRouteDefinition={
+ routeId:"plural_s_word_lab",routeVersion:"v1",supportedMicroSkillKeys:["D4_INF_PLURALS_S"],routeOwnership:{kind:"declared_micro_skills"},
+ implementationState:"registered",newAssignmentCapable:true,requiresAuthenticSelectableItem:true,payloadKind:"plural_s_lesson_v1",payloadVersions:[1],
+ activationAuthority:"database_route_activation",wordSupportAuthority:"route_content",canonicalContentAuthority:"route_content",compatibilityScope:{kind:"declared_micro_skills"},
+ recipes:[{recipeKey:"plural_s_word_lab",recipeVersion:"v1"}],runtimeAdapterKey:"plural_s_v1",rendererKey:"plural_s_guided",legacyDetectionRules:[],
+ requiredActivities:["introduction","meaning_sort","meaning_match","word_build","cover_check","dictation","reflection"],intentionalItemCounts:[23],
+ wordCounts:{lesson:[6,6],authentic:[1,6],transfer:[0,5]},coverageRequirements:["unique_dictation_sentences"],
+};
+
 export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[] = [
+  ...(process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "")==="https://qkpjbajicacbrphthibk.supabase.co"?[pluralStagingRoute]:[]),
   {
     routeId:"irregular_past_word_lab",routeVersion:"v1",supportedMicroSkillKeys:["D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PAST"],
     routeOwnership:{kind:"declared_micro_skills"},implementationState:"registered",newAssignmentCapable:true,requiresAuthenticSelectableItem:true,

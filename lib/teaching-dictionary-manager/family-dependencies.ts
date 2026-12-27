@@ -1,3 +1,5 @@
+import {isPluralWorkbookSkill,type PluralWorkbookChoice} from './plural-workbook-contract';
+import {savePluralChoice} from './plural-choices';
 import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
 import { IRREGULAR_COMPARISON_SKILL } from "@/lib/adle/inflection/irregular";
 import {isComparativeReviewSkill} from "./lesson-candidate";
@@ -28,7 +30,7 @@ type Db = ReturnType<typeof createServiceRoleClient>;
 export type FamilyDependency = { id: string; canonical_word_id: string; sense_id: string; micro_skill_key: string;
   component_part_id: string; base_form: string; base_kind: string; expected_meaning: string; expected_morphology_id: string;
   expected_reviewed_at: string; reviewed_by: string; updated_at: string; confirmed_family_key: string | null;
-  status: string; detail: string; family_resolved: boolean; context: { comparativeFacts?:ComparativeWorkbookFacts; schwaFacts?: SchwaWorkbookFacts; prefixMeaning?: string; suffixFacts?: SuffixWorkbookFacts; compoundFacts?: CompoundWorkbookFacts } };
+  status: string; detail: string; family_resolved: boolean; context: { dictionaryOnly?:boolean;pluralFacts?:PluralWorkbookChoice;comparativeFacts?:ComparativeWorkbookFacts; schwaFacts?: SchwaWorkbookFacts; prefixMeaning?: string; suffixFacts?: SuffixWorkbookFacts; compoundFacts?: CompoundWorkbookFacts } };
 export const familyMeaningKey = (value: string) => value.normalize("NFC").trim().toLocaleLowerCase("en-GB").replace(/\s+/gu, " ").replace(/[.!]$/u, "");
 type Family = { family_key: string; base_lemma: string; base_kind: string; base_meaning: string; review_status: string; revision?: number; canonical_family_key?: string };
 export function matchingDependencyFamily(dependency: Pick<FamilyDependency, "confirmed_family_key" | "expected_meaning" | "base_form" | "base_kind">, families: Family[]) {
@@ -134,7 +136,9 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
         await finish("needs_review", "A different family has already been linked. Review that choice on the word page."); continue;
       }
       const analysis = bundle.analyses.find(analysis => analysis.senseId === row.sense_id)!;
-      const relationship = row.micro_skill_key.startsWith("D4_INF_") ? "regular_inflection" : "derived";
+      const relationship = isPluralWorkbookSkill(row.micro_skill_key)
+        ? bundle.displayWord===row.base_form+'s'?'regular_inflection':'derived'
+        : row.micro_skill_key.startsWith("D4_INF_") ? "regular_inflection" : "derived";
       const wholeBase = bundle.displayWord === row.base_form && analysis.parts.length === 1;
       const linked = existingLinks.data.some(link => link.family_key === family.family_key) ? { error: null } : await db.rpc("review_teaching_dictionary_sense_family_membership", {
         p_request_id: randomUUID(), p_word_id: row.canonical_word_id, p_sense_id: row.sense_id,
@@ -148,6 +152,14 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
       [bundle] = await loadReviewedMeaningBundles(db, [row.canonical_word_id]);
       if (bundle.senseSet.senses.find(sense => sense.id === row.sense_id)?.partOfSpeech === "root") {
         await finish("needs_review", "Root support entry linked. It is not an ordinary spelling or dictation target."); continue;
+      }
+      if(environment==='staging'&&isPluralWorkbookSkill(row.micro_skill_key)){
+        if(row.context.dictionaryOnly===true){await finish('ready','Supporting Dictionary family linked. This entry is not a lesson target.');ready++;continue;}
+        if(!row.context.pluralFacts){await finish('needs_review','Family linked. Review the complete singular base and plural lesson decisions in the native workbook.');continue;}
+        await savePluralChoice(db,row.reviewed_by,bundle,row.sense_id,row.context.pluralFacts);
+        const assigned=await saveBulkSkillApprovalsAsActor({microSkillKey:row.micro_skill_key,applyWordIds:[row.canonical_word_id],excludeWordIds:[],clearWordIds:[],deassignWordIds:[],senseIds:{[row.canonical_word_id]:row.sense_id},requestId:randomUUID(),sourceKind:'teaching_dictionary_import',workbookReadback:true,allowReassignment:false},row.reviewed_by);
+        if(!assigned.ok){await finish('needs_review',assigned.blocked[0]?.reason??assigned.error??'Review the current assignment before Publish.');continue;}
+        changed+=assigned.approvedCount;await finish('ready','Reviewed plural facts, family and choices are ready. Publish the ready words from Preview.');ready++;continue;
       }
       if (hasCandidateRule(row.micro_skill_key) && row.micro_skill_key !== IRREGULAR_COMPARISON_SKILL) {
         const approval = await saveBulkSkillApprovalsAsActor({ microSkillKey: row.micro_skill_key,

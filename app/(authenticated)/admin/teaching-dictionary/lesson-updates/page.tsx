@@ -1,3 +1,5 @@
+import {pluralNativeWorkbookEnabled} from '@/lib/teaching-dictionary-manager/plural-staging-scope';
+import {PluralPublishPanel} from './plural-publish-panel';
 import {IrregularPastPublishPanel} from "./irregular-past-publish-panel";
 import {isIrregularPastSkill} from "@/lib/adle/irregular-past/contracts";
 import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
@@ -120,7 +122,7 @@ export default async function LessonUpdates({ searchParams }: {
   const schwaSkill = isSchwaWorkbookSkill(selected) ? selected : null;
   const schwaQueue = schwaSkill && view === "preview" ? specialist && "queue" in specialist ? specialist.queue : await loadSchwaWorkbookQueue(db, schwaSkill, undefined, false) : null;
   const readySchwa = schwaQueue?.filter(row => !row.blockers.length && !row.published).slice(0, 200) ?? [];
-  const blankWorkbookSkill = prefixSkill ?? (latinRoots || suffixPilot || comparativeSkill || compoundSkill || schwaSkill || isHomophoneReviewSkill(selected) || isStagingIngSkill(selected) || isEdSoundSkill(selected) || isIrregularPastSkill(selected) ? selected : null);
+  const blankWorkbookSkill = prefixSkill ?? (latinRoots || suffixPilot || comparativeSkill || compoundSkill || schwaSkill || isHomophoneReviewSkill(selected) || isStagingIngSkill(selected) || isEdSoundSkill(selected) || isIrregularPastSkill(selected) || pluralNativeWorkbookEnabled(selected) ? selected : null);
   const prefixQueue = prefixSkill && view === "preview" && specialist
     ? "prefixQueue" in specialist ? specialist.prefixQueue : await loadPendingPrefixWorkbookQueue(db, prefixSkill) : null;
   const readyPrefixRows = prefixQueue?.filter(row => !row.blockers.length).slice(0, PREFIX_PUBLISH_BATCH_SIZE) ?? [];
@@ -155,7 +157,7 @@ export default async function LessonUpdates({ searchParams }: {
     ?? [];
   const compoundGroups = compoundSkill && specialist ? compoundReviewStatusGroups(specialist.rows) : null;
   const activeWords = specialist?.current ?? base?.current ?? suffix?.current ?? update?.current ?? [];
-  const wordsToReview = view === "export" && !latinGroups && !isIrregularPastSkill(selected) ? await includeActiveWorkbookReview(db, selected, activeWords, initialReview,
+  const wordsToReview = view === "export" && !latinGroups && !isIrregularPastSkill(selected) && !pluralNativeWorkbookEnabled(selected) ? await includeActiveWorkbookReview(db, selected, activeWords, initialReview,
     specialistRoute !== "weak_vowel_word_lab") : initialReview;
   const ationMeaningIds = selected === "D4_MOR_SUFFIXES_ATION"
     ? [...new Set([...initialReview.map(row => row.id), ...activeWords.map(row => row.canonicalWordId)])] : [];
@@ -238,6 +240,7 @@ export default async function LessonUpdates({ searchParams }: {
     {latinRoots && <p className="my-4"><Link prefetch={false} className="font-semibold underline" href="/admin/teaching-dictionary/root-review">Review dictionary candidates for your 18 roots</Link>{" · "}<Link prefetch={false} className="font-semibold underline" href="/admin/teaching-dictionary/root-review/other">Review other assigned root families</Link></p>}
     {specialist && view === "preview" && <section className={card}>
       <h2 className="text-xl font-semibold">{specialist.title} publish status</h2>
+      {pluralNativeWorkbookEnabled(selected)&&<PluralPublishPanel/>}
       {isIrregularPastSkill(selected)&&["staging","production"].includes(resolveAdleRouteActivationEnvironment()??"")&&<IrregularPastPublishPanel/>}
       {isEdSoundSkill(selected)&&["staging","production"].includes(resolveAdleRouteActivationEnvironment()??"")&&<EdPublishPanel skill={selected}/>}
       {isHomophoneReviewSkill(selected) && <p>Review and approve the Dictionary facts for every word in the contrast set. Family assignment is not required for this lesson.</p>}

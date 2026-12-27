@@ -1,3 +1,5 @@
+import {pluralWordIssues,PLURAL_S_SKILL,type PluralWord} from "../plurals/contracts";
+import {PLURAL_TEACHING_CONTENT,pluralDictionaryClosure} from "../plurals/release";
 import {pastWordIssues,IRREGULAR_PAST_SKILL} from "../irregular-past/contracts";
 import { GREEK_ROOT_SKILL } from "../morphology/greek-root-canonical";
 import { buildGreekRootReleasePackage } from "../morphology/greek-root-release";
@@ -42,6 +44,7 @@ type Environment = "local" | "staging" | "production";
 const requirements: Record<string, readonly string[]> = {
   weak_vowel_word_lab: ["weak_vowel_lesson_content"],
   homophone_word_lab: ["homophone_lesson_content"],
+  plural_s_word_lab:["plural_s_word_members","teaching_content","teaching_dictionary_closure"],
   irregular_past_word_lab:["irregular_past_word_members","teaching_content","teaching_dictionary_closure"],
   ed_ending_sounds_word_lab:["ed_sound_word_members","teaching_content","teaching_dictionary_closure"],
   ing_endings_word_lab: ["ing_word_members", "teaching_content", "teaching_dictionary_closure"],
@@ -62,6 +65,10 @@ function membersFor(routeId: string, projection: any, microSkillKey: string): Ar
     if (!lesson || !Array.isArray(projection?.canonicalWords) || projection.canonicalWords.length !== lesson.words.length ||
       projection.canonicalWords.some((word: any, index: number) => word.word !== lesson.words[index].word || !word.canonicalWordId)) return [];
     return projection.canonicalWords.map((word: any) => ({ id: word.canonicalWordId, spelling: word.word }));
+  }
+  if(routeId==='plural_s_word_lab'){
+    if(microSkillKey!==PLURAL_S_SKILL||!Array.isArray(projection?.words)||projection.words.length<6||projection.words.some((w:PluralWord)=>pluralWordIssues(w).length))return [];
+    return projection.words.map((w:PluralWord)=>({id:w.canonicalWordId,spelling:w.word}));
   }
   if(routeId==='irregular_past_word_lab'){
     if(microSkillKey!==IRREGULAR_PAST_SKILL||!Array.isArray(projection?.words)||projection.words.length<6||projection.words.some((w:import('../irregular-past/contracts').IrregularPastWord)=>pastWordIssues(w).length))return [];
@@ -253,6 +260,12 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
     if (members.some((member) => !dictionary.some((word) => word.id === member.id && word.display_word === member.spelling &&
       word.row_status === "active" && word.review_status === "approved_for_first_exposure" && word.dialect_code === "en-GB"))) {
       const result = fail("released_dictionary_member_changed"); authorityCache.set(cacheKey, result); return result;
+    }
+    if(routeId==='plural_s_word_lab'){
+      const source=exact[0].semantic_projection,closure=exact[2].semantic_projection,teaching=exact[1].semantic_projection;
+      if(environmentKey!=='staging'||semanticJson(closure)!==semanticJson(pluralDictionaryClosure(source.words))||semanticJson(teaching)!==semanticJson(PLURAL_TEACHING_CONTENT)){
+        const result=fail('reviewed_audio_or_teaching_incomplete');authorityCache.set(cacheKey,result);return result;
+      }
     }
     if(routeId==='irregular_past_word_lab'){
       const source=exact[0].semantic_projection,closure=exact[2].semantic_projection,teaching=exact[1].semantic_projection;

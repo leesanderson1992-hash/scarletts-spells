@@ -12,7 +12,9 @@ main is `ab47cdb3`. The staging database is `qkpjbajicacbrphthibk`. A read-only
 before image preserves twenty protected-table aggregate digests and the 49
 existing activation heads. Staging has no regular plural catalogue entry or
 native plural activation head; only twelve target spelling rows are present.
-No database or deployment mutation has been performed in this preparation slice.
+The owner subsequently authorised adding the supporting Dictionary entries.
+Twenty-four supporting spellings are now saved on staging; no deployment has
+been promoted or created by this slice. Production remains untouched.
 
 ## Shared compiler and renderer
 
@@ -36,7 +38,7 @@ separate from target spelling through the existing Dictation analyser.
 Teaching pages may be reread. These functions still require the native SQL
 checkpoint/Finish boundary before any real learner assignment can use them.
 
-## Teaching-example review dependency
+## Supporting Dictionary entries and authored teaching pages
 
 The later owner-authored slides introduced seventeen additional missing
 supporting spellings: dragon, dragons, goblin, goblins, alien, aliens, monster,
@@ -50,8 +52,18 @@ their current reviewed meanings and analyses.
 The complete proposed support facts and current gaps are recorded in the
 ignored `outputs/plurals-s-staging-20261227/slide-support-review.md` and JSON
 companion. They are supporting examples, never additional assessed targets.
-The owner requested a plainer explanation; approval of these new facts is
-pending. No canonical facts may be inferred from approval of a slide design.
+The owner explicitly authorised adding these supporting entries after the
+plain-language explanation. All 24 were absent from the lean staging fixture
+and have now been created there, with selected noun facts, pronunciation,
+canonical parts, divisions, sentences and reviewed bands. Existing Production
+entries were not changed. Rehearsal rolled back before the identical approved
+batch was applied; fresh readback verifies all 24 entries and preservation of
+learner, assignment, resolver and allocation records. The owner subsequently clarified that teaching-page examples must be authored
+code with no Dictionary dependency. The added supporting entries remain
+available in the staging Dictionary, but are not prerequisites for displaying
+or publishing the teaching pages. No additional example-only entries,
+workbook rows or Dictionary closure are required. Targets and activity practice
+continue to consume approved selected Dictionary facts.
 
 ## Coverage and verification
 
@@ -59,7 +71,7 @@ pending. No canonical facts may be inferred from approval of a slide design.
 | --- | --- |
 | Prefilled workbook | Existing approved local 25-target workbook retained; native staging importer still to enable. |
 | Canonical targets and practice | Actual local workbook facts compile for all 25 targets, including complete deeper bases; no DB publication authority claimed. |
-| Introductory examples | Seventeen new supports and seven existing selected-noun proposals await owner review. |
+| Introductory examples | Authored teaching pages use coded examples with no Dictionary dependency; the separately approved 24 Dictionary entries are saved on staging. |
 | Lesson decisions and families | Existing owner-approved local decisions retained; staging relationship save and family remapping still to implement. |
 | Unchanged import | Existing native reliability infrastructure identified; Plurals staging proof pending. |
 | Partial upload / resume | Pending actual native browser proof. |
@@ -68,7 +80,7 @@ pending. No canonical facts may be inferred from approval of a slide design.
 | Finish / reload / stale retry | Shared view passes actual local desktop and mobile browser journeys; native staging Finish not yet proved. |
 | Resolver / levelling / intake | Preserved; no recommendation activation, mapping or allocation changes. New native route admission needs both application and atomic SQL checks. |
 | Production | Untouched; no Plurals Production authority or release claimed. |
-| Editorial queue | Additional slide-example supporting batch pending; 25-target approvals remain valid. |
+| Editorial queue | Additional slide-example supporting batch approved and saved on staging; 25-target approvals remain valid. |
 
 Focused canonical regressions pass for deeper base preservation, equity
 countability, selected-sense/pronunciation/morphology/context rejection, forged
@@ -78,3 +90,49 @@ Browser playback controls are exercised by the shared journey; audible quality
 has not been independently heard. Evidence stays under the ignored staging
 output directory; private before images and original workbook evidence are
 preserved.
+
+## Native choice and metadata boundaries
+
+The shared metadata publisher now recognises the reviewed regular -s source,
+retaining actor, exact content review, stale-fingerprint, band-value and retry
+guards. Its migration has been applied only to staging. The existing metadata
+helper accepts the -s provenance label without changing other lesson behaviour.
+
+A staging-only plural relationship/choice boundary stores complete selected
+noun facts separately from lesson decisions. It requires exact current target
+and base facts and revisions, correct regular -s spelling, and current selected
+sense family memberships for both words. A deeper family may be a verb family
+(descendant/descend) while both teaching partners remain nouns. No new route,
+assignment admission or Production publication is enabled by these tables.
+
+The native workbook exposes an ordinary Yes/No singular-counting-example
+decision. Older authoring workbooks remain readable; a native choice save
+requires this decision. Equity stock is No in the reviewed lesson plan. The
+importer reuses unchanged canonical facts and saves only the plural relationship
+and choices; the live Plurals upload gate remains closed until its remaining
+UI/publisher integration is ready.
+
+The rollback-only staging choice regression exercises actual family creation,
+selected-sense membership and native choice functions, proves original retry
+creates one relationship/choice, and rejects Production scope, stale facts,
+wrong noun sense/family, missing decisions and forged facts. Anonymous and
+authenticated roles lack execute access; service_role alone has it. Both tables
+have RLS enabled. The proof rolls back all fixture changes.
+
+## Native integration under staging proof
+
+The regular -s catalogue identity and two new disposable staging learners are
+prepared. Staging now has the native relationship/decision, runtime, intake
+and supporting-family boundaries. The application uses explicit current-choice
+heads so returning to an older approved choice is an editorial decision rather
+than a new canonical approval. Atomic publication and assignment read the
+current choices and honour deassignments/exclusions; issued lessons retain
+their frozen authority for Finish. Supporting dependency roles are explicit.
+
+The 52-entry staging workbook comprises 25 approved targets and 27 necessary
+supporting bases/components. Introductory slide examples remain authored code.
+The shared unit checks and actual rollback-only SQL regressions pass. Native
+upload, published compiler closure and learner Finish still require the full
+staging browser proof; local development hot reload prevented that proof, so
+it is moving to an exact-SHA Preview. No Finish or native publication success
+is claimed at this checkpoint.
