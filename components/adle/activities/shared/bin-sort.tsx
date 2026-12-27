@@ -10,6 +10,7 @@ import { playInteractionSound, type InteractionSound } from "./sound";
 
 export interface SortItem { id: string; text: string; destination: string; choiceIds?: readonly string[] }
 export interface SortBin { id: string; label: string; description?: string; prefixText?: string }
+export interface BinSortProgress { placements: Record<string,string>; firstChoices:Record<string,string>; misses:Record<string,number> }
 type CompletionCopy = { eyebrow?: string; title?: string; summary?: string; continueLabel?: string };
 const SUCCESS_SPARKLES = [
   { glyph: "✦", left: "12%", top: "22%", delay: "0ms" },
@@ -35,10 +36,15 @@ export function BinSortOverview(props: { items: readonly SortItem[]; bins: reado
   </section>;
 }
 
-export function BinSort(props: { items: SortItem[]; bins: SortBin[]; title?: string; instruction?: string; showChoiceFeedback?: boolean; successSound?: InteractionSound; feedbackPolicy?: "immediate" | "end_of_round"; muted?: boolean; incorrectMessage?: string; repeatedIncorrectMessage?: string; renderIncorrectFeedback?: (selected: SortBin) => ReactNode; onIncorrect?: (attempt: { item: SortItem; selectedBinId: string }) => void; initialComplete?: boolean; showOverview?: boolean; showBinDescriptions?: boolean; overviewDescriptionLayout?: "below" | "inline"; completionCopy?: CompletionCopy; onComplete?: (placements: Record<string, string>) => void; onContinue?: (placements: Record<string, string>) => void }) {
-  const initiallyComplete = props.initialComplete === true;
-  const [index, setIndex] = useState(initiallyComplete ? props.items.length : 0);
-  const [placements, setPlacements] = useState<Record<string, string>>(initiallyComplete ? canonicalPlacements(props.items) : {});
+export function BinSort(props: { items: SortItem[]; bins: SortBin[]; title?: string; instruction?: string; showChoiceFeedback?: boolean; successSound?: InteractionSound; feedbackPolicy?: "immediate" | "end_of_round"; muted?: boolean; incorrectMessage?: string; repeatedIncorrectMessage?: string; renderIncorrectFeedback?: (selected: SortBin) => ReactNode; onIncorrect?: (attempt: { item: SortItem; selectedBinId: string }) => void; initialProgress?:BinSortProgress; onProgress?:(state:BinSortProgress)=>void; initialComplete?: boolean; showOverview?: boolean; showBinDescriptions?: boolean; overviewDescriptionLayout?: "below" | "inline"; completionCopy?: CompletionCopy; onComplete?: (placements: Record<string, string>) => void; onContinue?: (placements: Record<string, string>) => void }) {
+  const initiallyComplete = props.initialComplete === true || Boolean(props.initialProgress && props.items.every(i=>props.initialProgress?.placements[i.id]===i.destination));
+  const [index, setIndex] = useState(()=>initiallyComplete ? props.items.length : Math.max(0,props.items.findIndex(i=>!props.initialProgress?.placements[i.id])));
+  const [placements, setPlacements] = useState<Record<string, string>>(()=>initiallyComplete ? canonicalPlacements(props.items) : {...props.initialProgress?.placements});
+  const [firstChoices,setFirstChoices]=useState<Record<string,string>>(()=>({...props.initialProgress?.firstChoices}));
+  const [itemMisses,setItemMisses]=useState<Record<string,number>>(()=>({...props.initialProgress?.misses}));
+  const progressCallback=useRef(props.onProgress);
+  useEffect(()=>{progressCallback.current=props.onProgress;},[props.onProgress]);
+  useEffect(()=>{progressCallback.current?.({placements,firstChoices,misses:itemMisses});},[placements,firstChoices,itemMisses]);
   const [message, setMessage] = useState<ReactNode>("");
   const [misses, setMisses] = useState(0);
   const [wrongBinId, setWrongBinId] = useState<string | null>(null);
@@ -66,8 +72,10 @@ export function BinSort(props: { items: SortItem[]; bins: SortBin[]; title?: str
 
   function place(binId: string) {
     if (!item || celebrating || complete) return;
+    setFirstChoices(values=>Object.hasOwn(values,item.id)?values:{...values,[item.id]:binId});
     playInteractionSound("select", props.muted);
     if (binId !== item.destination) {
+      setItemMisses(values=>({...values,[item.id]:(values[item.id]??0)+1}));
       setWrongBinId(binId);
       props.onIncorrect?.({ item, selectedBinId: binId });
       const nextMisses = misses + 1; setMisses(nextMisses); playInteractionSound("resist", props.muted);

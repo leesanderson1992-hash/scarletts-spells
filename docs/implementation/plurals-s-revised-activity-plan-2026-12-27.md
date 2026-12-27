@@ -1,18 +1,17 @@
 # Regular -s: revised seven-stage lesson plan
 
-Status: owner-selected sequence, with detailed planning proposals for review.
+Status: owner-approved seven-stage sequence, including untimed Archery at stage 4. A local working preview has completed browser Finish/reload/stale retry; native publication remains separate.
 The owner selected Teaching Pages; Singular/Plural Bin Sort; singular-to-plural
-matching; a spelling/endings decision with correct plural, 's and es options;
+matching; untimed Archery with correct plural, 's and es options;
 Cover Check; Dictation; Reflection. This replaces the earlier proposed activity
 sequence for this lesson. It does not change the approved 25-target roster,
 selected meanings, supporting facts, families or exclusions. Production and
-staging remain untouched. No workbook, runtime, route or assignment changes
-are included in this planning step.
+staging remain untouched. The development-only preview implements this sequence without changing live routes, workbook facts or assignments.
 
 ## Lesson size and sequence
 
 Keep the established six-word lesson model. All actual selected targets take
-part in Sorting, Matching, Choose Your Spelling, Cover Check and Dictation.
+part in Sorting, Matching, Untimed Archery, Cover Check and Dictation.
 Use their approved complete singular bases; supporting singular cards do not
 become lesson targets. Lessons with fewer targets use only their real pairs;
 this revised sequence has no Build activity and therefore does not inherit
@@ -23,7 +22,7 @@ the previous Build-to-four filler rule.
 | 1. Teaching Pages | Explain singular/plural, the scoped -s rule and apostrophe distinction, then meet the selected words. | TeachingPages and the current centred Meet the Words presentation. | Review revised short copy and published canonical examples; retain normal navigation and word/sentence audio distinctions. |
 | 2. Singular or plural? | Sort a shuffled mix of all six plural targets and three of their singular partners into Singular and Plural. | BinSort, with configurable title, instructions, bins, feedback and overview. | Compile correct noun-form destinations from selected canonical pairs; shuffle a stable nine-card order for the issued lesson. Supply noun-specific feedback. |
 | 3. Match the pair | Connect each complete singular noun to its plural. | MeaningConnectionActivity matching engine. | Add an explicit typed word-pair mode with Singular/Plural headings and separate left/right canonical identities. Keep word-to-definition behaviour as its default. |
-| 4. Choose Your Spelling | Check the singular ending and select the plural from three shuffled forms. | Shared MultipleChoice question/feedback/retry engine. | Add a typed plural-choice adapter and optional reusable rocket presentation. Generate correct target, base+'s and base+es choices; use plural-specific prompts and feedback. |
+| 4. Untimed Archery | Check the singular ending and shoot the plural from three shuffled forms. | BalloonPop’s existing untimed Archery and durable round checkpoint mode. | Compile approved plural/base facts into three choices; preserve first-round answers and return misses in a separate correction round. |
 | 5. Cover Check | Study, cover, write and check each plural target. | CoverShutter. | Use approved selected target facts and standard first-attempt/correction handling. |
 | 6. Dictation | Hear and write the complete approved sentence for each selected target meaning. | SentenceDictation. | Preserve target position, sentence audio and independent punctuation/target-spelling feedback. |
 | 7. Reflection | Review mistakes and a remembering idea, then Finish. | LessonReflection and normal completion infrastructure. | Adapt reflection copy to plural checking; preserve misspelt targets, punctuation, independent attempts and idempotent Finish. |
@@ -94,45 +93,34 @@ keyboard interaction and completion; keep existing meaning modes unchanged.
 Use the selected equity forms of stock/stocks, without converting this into
 a quantity transformation of the definition “ownership”.
 
-## 4. Choose Your Spelling
+## 4. Untimed Archery — owner approved
 
-Recommendation: reuse **MultipleChoice**, the engine behind Choose Your
-Spelling. Its three visible options, immediate feedback and correction retry
-fit the requested decision. A rocket can be a presentation choice, but the
-current EdRocketChoice wrapper is specifically typed to -ed questions. Do not
-pass fake -ed facts into it or copy its grading implementation. Generalise the
-presentation separately if the owner chooses the rocket.
+Use the existing untimed Archery renderer, including aiming, arrow flight,
+correct/incorrect feedback and restorable round checkpoints. There is no timer.
+The owner selected this presentation; the earlier rocket/plain-choice proposal
+is superseded.
 
-Each round:
+Each round shows the complete singular noun and asks: **“Check the ending and
+shoot the plural noun.”** An open reminder keeps s / sh / ch / x / z visible.
+For the regular nouns in this lesson, keep the whole base and add s.
 
-1. Show the complete approved singular noun, with the ending easy to inspect.
-2. Prompt: **“Check the ending. Choose the plural noun.”** Keep the open
-   s / sh / ch / x / z checklist visible. For a vowel+y word, retain its y.
-3. Show three shuffled options: the exact approved plural, singular+'s and
-   singular+es. Examples are books / book's / bookes, cats / cat's / cates,
-   keys / key's / keyes, monkeys / monkey's / monkeyes.
-4. Use the current correct tick/star and incorrect feedback conventions.
-   For an apostrophe choice: “An apostrophe does not make this noun plural.”
-   For the es choice: “This word keeps its base and adds s.” Correct feedback
-   can reveal the canonical base + s → target relation. Keep first choice and
-   correction distinct; persist the option order and answer identities.
+Three choices are compiled from the approved facts: the exact selected plural,
+singular+'s and singular+es. Examples: books / book's / bookes; keys / key's /
+keyes. Their order is shuffled and kept with the preview run. Incorrect forms
+are task distractors, not Dictionary facts or alternative approved spellings.
 
-Incorrect options are generated task distractors, not Dictionary entries,
-approved alternate spellings or new meanings. Reuse the exact approved target
-meaning/sentence when a context is shown, with its reviewed target position.
-The prompt must explicitly ask for the plural: a form such as monkey's may
-otherwise be a grammatical contraction in some sentence contexts.
+The existing game records one first answer per round. After the round, any
+missed words return in a correction round. Preserve first-round results rather
+than replacing them with correction success. All words must be corrected before
+continuing to Cover Check. Feedback explains that an apostrophe does not make
+this noun plural and the regular noun keeps its base and adds s. The explicit
+plural prompt avoids treating a grammatical contraction as the requested answer.
 
-All current targets use regular s, so the ending checklist is a visible
-checking strategy, not evidence that the child can reject all five excluded
-ending groups. A separate scored discrimination test would require reviewed
-contrast nouns. Contrast nouns, if later approved as supporting examples, must
-not become regular-s targets. Do not use the same three-option recipe for es
-targets: their correct plural could duplicate the generated base+es choice.
-
-Rocket appearance remains a design decision for this plan; the shared plain
-three-choice presentation is the minimal implementation. The owner has chosen
-the activity goal/options, not a new game skin or score/reward scheme.
+The current roster contains only regular-s nouns. This is an endings-check
+strategy, not proof that the child can reject all five excluded ending groups.
+A separate contrast test needs reviewed supporting examples, not automatic
+regular-s target assignments. Do not reuse this exact choice recipe for es
+words, where the correct spelling could duplicate base+es.
 
 ## Data and scoring contracts
 
@@ -183,14 +171,14 @@ the activity goal/options, not a new game skin or score/reward scheme.
 | Area | Current state |
 | --- | --- |
 | Canonical workbook | Prior approved facts retained locally; this revised activity plan has not yet been written into native lesson decisions. |
-| Target/base/practice/examples | Approved 25-target pool and supporting facts available locally; new activity compilers and any contrast-example review outstanding. |
-| Lesson decisions/families | Revised seven-stage sequence selected for planning; precise pair-mode/choice presentation and data contracts proposed above. Approved family plan retained. |
+| Target/base/practice/examples | All 25 approved targets compile into local preview tasks; native published compilation and any contrast-example review remain outstanding. |
+| Lesson decisions/families | Seven stages and untimed Archery approved and implemented locally. Typed pair mode and task compilation are working; approved family plan retained. |
 | Unchanged import/partial save/resume | Previous local native round-trip/retry passes; actual new-route browser/import proofs outstanding. |
 | Partial Publish/retry; rollback/republish | Not performed for revised Plurals. |
-| Finish/reload/stale retry/audio | Not performed for revised Plurals. |
+| Finish/reload/stale retry/audio | Actual local browser proof passes on desktop/mobile, including longer words on desktop. Native staging DB/auth proof and human listening remain outstanding. |
 | Resolver/levelling/intake migration | Read-only baseline only; no migration or allocation changed. |
 | Production | Untouched; no deployment or database mutation. |
-| Editorial queue | Review this plan and rocket/plain presentation; then revised teaching/activity preview, precise contrast examples if required, and authorised staging implementation. |
+| Editorial queue | Review and listen to the working preview; then authorised native/runtime staging integration and proof. |
 
 ## Implementation evidence inspected
 
@@ -200,5 +188,6 @@ the activity goal/options, not a new game skin or score/reward scheme.
   engine, current word/definition identity contract and Meanings column heading.
 - `components/adle/activities/shared/multiple-choice.tsx`: reusable question,
   correct/incorrect feedback, retry, selected answer and continuation contract.
-- `components/adle/activities/shared/ed-rocket-choice.tsx`: -ed-specific wrapper
-  around MultipleChoice; rocket display is distinct from grading.
+- `components/adle/activities/restorable-untimed-archery.tsx`: existing untimed game with durable round order/answers and optional checkpoints; reused without changing its grading.
+
+Working-preview implementation and precise proof boundaries: [plurals-s-working-preview-2026-12-27.md](plurals-s-working-preview-2026-12-27.md).

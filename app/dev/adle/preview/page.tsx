@@ -7,6 +7,7 @@ import { PreviewThemeControl } from "./preview-theme-control";
 export const dynamic = "force-dynamic";
 
 const lessons = [
+  { name: "Regular -s plurals", href: "/dev/adle/plurals-s", detail: "Full local lesson: sort, pair, untimed Archery, Cover Check, Dictation and Reflection" },
   { name: "Activity preview and selection", href: "/dev/adle/activity-picker", detail: "Browse implemented variants across all microskills, try them, save choices and export your draft" },
   { name: "Generic Word Lab", href: "/dev/adle/common-word-lab", detail: "Generic composer experience" },
   { name: "Prefix Word Lab", href: "/dev/adle/prefix-word-lab", detail: "Four-word lesson: discover, split, sort, build, cover, dictate and reflect" },

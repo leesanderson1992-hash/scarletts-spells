@@ -55,11 +55,23 @@ test("reduced-motion success is static, clear and still advances", async ({ page
   test.skip(testInfo.project.name !== "desktop-chromium");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openFixture(page, "sort-reduced-motion");
+  // The reduced-motion feedback lasts 220ms. Observe its actual DOM commit so
+  // a busy browser cannot advance before the next Playwright assertion runs.
+  const shown = page.evaluate(() => new Promise<{reduced:string|null;text:string;sparkles:boolean}|null>(resolve => {
+    const observer = new MutationObserver(() => {
+      const node = document.querySelector('[data-testid="bin-sort-success"]');
+      if (!node) return;
+      observer.disconnect(); clearTimeout(timeout);
+      resolve({reduced:node.getAttribute('data-reduced-motion'),text:node.textContent??'',sparkles:(node.textContent??'').includes('✦')});
+    });
+    const timeout = setTimeout(() => {observer.disconnect();resolve(null);},10000);
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true});
+  }));
   await page.getByRole("button", { name: /^NOT/ }).click();
-  const success = page.getByTestId("bin-sort-success");
-  await expect(success).toHaveAttribute("data-reduced-motion", "true");
-  await expect(success).toContainText("Correct");
-  await expect(success.locator("text=✦")).toHaveCount(0);
+  const success = await shown;
+  expect(success?.reduced).toBe("true");
+  expect(success?.text).toContain("Correct");
+  expect(success?.sparkles).toBe(false);
   await expect(page.getByTestId("bin-sort-overview")).toBeVisible();
 });
 

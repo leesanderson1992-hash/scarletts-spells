@@ -1,0 +1,53 @@
+import {expect,test,type Page} from '@playwright/test';
+import {WORDS,compileLesson,fresh,finishProgress,previewScore,POINTER,type Progress} from '../../app/dev/adle/plurals-s/model';
+test.use({actionTimeout:15000,navigationTimeout:120000});
+
+async function state(page:Page):Promise<Progress>{return page.evaluate(({pointer,prefix})=>JSON.parse(localStorage.getItem(prefix+localStorage.getItem(pointer))!),{pointer:POINTER,prefix:'adle:plurals-s:owner-preview:v1:'});}
+async function waitStage(page:Page,stage:string){await expect.poll(async()=>(await state(page)).stage).toBe(stage);}
+async function teach(page:Page){for(let i=0;i<12;i++){const s=await state(page);if(s.stage!=='teaching')break;const nav=page.getByRole('navigation',{name:'Teaching page navigation'});await nav.getByRole('button',{name:/Next|Start|Begin|Continue/}).click();}await waitStage(page,'activity:sort');}
+
+test('compiles every approved target and rejects premature/future Finish',()=>{
+ for(let at=0;at<WORDS.length;at+=6){const words=WORDS.slice(at,at+6);const l=compileLesson(words.map(w=>w.id),'test:'+at);expect(l.words).toHaveLength(words.length);expect(l.pairs).toHaveLength(words.length);expect(l.bases).toHaveLength(Math.min(3,words.length));expect(l.choices.every(q=>new Set(q.choices).size===3)).toBe(true);expect(l.pairs.every(p=>p.plural.word===p.singular.word+'s')).toBe(true);}
+ const p=fresh(WORDS.slice(0,1).map(w=>w.id));expect(()=>finishProgress(p)).toThrow();const l=compileLesson(p.ids,p.runId);p.stage='reflection';p.reflection='Keep the noun and add s.';p.sort.placements=Object.fromEntries(l.items.map(i=>[i.id,i.destination]));p.match.connected=l.words.map(w=>w.id);p.archery=[{phase:'complete',roundOrder:l.choices.map(q=>q.id),roundIndex:l.choices.length,answers:Object.fromEntries(l.choices.map(q=>[q.id,{selectedChoiceId:q.choiceIds[q.choices.indexOf(q.answer)],correct:true}]))}];p.coverAttempts=Object.fromEntries(l.words.map(w=>[w.id,w.word]));p.dictationAttempts=Object.fromEntries(l.words.map(w=>[w.id,w.sentence]));const done=finishProgress(p);expect(done.finishCount).toBe(1);expect(finishProgress(done)).toBe(done);p.date='2999-01-01';expect(()=>finishProgress(p)).toThrow();
+});
+
+async function runLesson(page:Page,complex:boolean,artifacts:string,selection?:string[]){
+ const errors:string[]=[],writes:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!['GET','HEAD'].includes(r.method())&&!r.url().endsWith('/api/teaching-dictionary/british-recording'))writes.push(r.url())});
+ await page.goto('/dev/adle/plurals-s');await expect(page.getByRole('region',{name:'Lesson teaching pages'})).toBeVisible();
+ if(complex||selection){await page.locator('[data-preview-settings] summary').click();for(const input of await page.locator('[data-preview-settings] input').all())if(await input.isChecked())await input.uncheck();for(const word of selection??['descendants','immigrants','ingredients','stocks','bananas','instruments'])await page.getByLabel('Preview word '+word,{exact:true}).check();await page.getByRole('button',{name:'Start new preview',exact:true}).click();await page.locator('[data-preview-settings] summary').click();}
+ const initial=await state(page),l=compileLesson(initial.ids,initial.runId);
+ await page.screenshot({path:artifacts+'/teaching.png',fullPage:true});await teach(page);
+ let wrongSort=true;
+ for(const item of l.items){await expect(page.getByRole('button',{name:item.text,exact:true})).toBeVisible();if(wrongSort){await page.getByRole('button',{name:item.destination==='plural'?'Singular one':'Plural more than one',exact:true}).click();wrongSort=false;await expect.poll(async()=>Object.keys((await state(page)).sort.firstChoices).length).toBe(1);await page.reload();await waitStage(page,'activity:sort');}
+  await page.getByRole('button',{name:item.destination==='plural'?'Plural more than one':'Singular one',exact:true}).click();await expect.poll(async()=>(await state(page)).sort.placements[item.id]).toBe(item.destination);
+ }
+ await page.getByRole('button',{name:'Match the pairs',exact:true}).click();await waitStage(page,'activity:match');
+ for(let i=0;i<l.words.length;i++){const w=l.words[i];await page.getByRole('button',{name:w.base.word,exact:true}).click();if(i===0&&l.words.length>1){await page.getByRole('button',{name:l.words[1].word,exact:true}).click();await expect.poll(async()=>(await state(page)).match.misses[w.id]).toBe(1);await page.getByRole('button',{name:w.base.word,exact:true}).click();}
+  await page.getByRole('button',{name:w.word,exact:true}).click();await expect.poll(async()=>(await state(page)).match.connected.includes(w.id)).toBe(true);if(i===0){await page.reload();await waitStage(page,'activity:match');}
+ }
+ await page.getByRole('button',{name:'Continue to Archery',exact:true}).click();await waitStage(page,'activity:archery');
+ let wrongArchery=true;
+ for(let pass=0;pass<2;pass++){
+  await page.getByRole('button',{name:'Start archery',exact:true}).click();
+  let s=await state(page);await page.getByRole('button',{name:/^Shoot /}).first().waitFor();if(pass===0)await page.screenshot({path:artifacts+'/archery.png',fullPage:true});const current=s.archery[s.archeryPass];const ids=[...current.roundOrder];
+  for(let i=0;i<ids.length;i++){const w=l.words.find(w=>w.id===ids[i])!;const answer=wrongArchery?w.base.word+"'s":w.word;
+   await page.getByRole('button',{name:'Shoot '+answer,exact:true}).click();await expect.poll(async()=>Boolean((await state(page)).archery[pass].answers[w.id])).toBe(true);wrongArchery=false;
+   if(i===0&&pass===0){await page.reload();await waitStage(page,'activity:archery');}
+  }
+  await page.getByRole('button',{name:'Continue lesson',exact:true}).click();s=await state(page);if(s.stage==='cover')break;expect(s.archeryPass).toBe(1);
+ }
+ await waitStage(page,'cover');await page.screenshot({path:artifacts+'/cover.png',fullPage:true});
+ for(let i=0;i<l.words.length;i++){const w=l.words[i];await page.getByRole('button',{name:'Hear the word',exact:true}).click();const shutter=page.getByRole('button',{name:/Slide the cover/});await shutter.focus();await shutter.press('Enter');await page.getByLabel('Type the whole word').fill(i===0?w.base.word:w.word);await page.getByRole('button',{name:'Check',exact:true}).click();await expect.poll(async()=>Object.hasOwn((await state(page)).coverAttempts,w.id)).toBe(true);if(i===0){await page.reload();await waitStage(page,'cover');}await page.getByRole('button',{name:'Continue',exact:true}).click();}
+ await waitStage(page,'dictation');
+ for(let i=0;i<l.words.length;i++){const w=l.words[i],answer=i===0?w.sentence.charAt(0).toLowerCase()+w.sentence.slice(1).replace(/[.!?]$/,''):w.sentence;await page.getByRole('button',{name:'Play sentence',exact:true}).click();await page.locator('textarea').fill(answer);await page.getByRole('button',{name:'Check sentence',exact:true}).click();await expect.poll(async()=>Object.hasOwn((await state(page)).dictationAttempts,w.id)).toBe(true);if(i===0){await page.reload();await waitStage(page,'dictation');}await page.getByRole('button',{name:/Continue|Next sentence/}).click();}
+ await waitStage(page,'reflection');await expect(page.getByText('Cover Check',{exact:true})).toBeVisible();await page.locator('textarea').fill('I keep the whole singular noun and add s.');
+ const before=await state(page);expect(previewScore(before).guidedArcheryFirstPass).toBe(l.words.length-1);expect(previewScore(before).dictationTargetFirstCorrect).toBe(l.words.length);
+ const stale=await page.context().newPage();await stale.goto('/dev/adle/plurals-s');await expect(stale.getByRole('button',{name:'Finish lesson',exact:true})).toBeEnabled();
+ await page.screenshot({path:artifacts+'/reflection.png',fullPage:true});await page.getByRole('button',{name:'Finish lesson',exact:true}).click();await expect(page.locator('[data-plurals-finished]')).toBeVisible();
+ const saved=await state(page);expect(saved.finishCount).toBe(1);expect(saved.coverAttempts[l.words[0].id]).toBe(l.words[0].base.word);await stale.getByRole('button',{name:'Finish lesson',exact:true}).click();await expect(stale.locator('[data-plurals-finished]')).toBeVisible();expect(await state(stale)).toEqual(saved);await page.reload();await expect(page.locator('[data-plurals-finished]')).toBeVisible();expect(await state(page)).toEqual(saved);await stale.close();await page.screenshot({path:artifacts+'/finished.png',fullPage:true});expect(errors).toEqual([]);expect(writes).toEqual([]);
+}
+
+test('full six-word preview reaches Finish, reload and stale retry',async({page},info)=>{test.setTimeout(300000);await runLesson(page,false,info.outputDir);});
+test('longer bases and selected finance/ancestry senses complete the same runtime',async({page},info)=>{test.skip(info.project.name!=='desktop-chromium','Second complete content set on desktop.');test.setTimeout(300000);await runLesson(page,true,info.outputDir);});
+
+test('one-word finance preview uses a countable support and completes Finish',async({page},info)=>{test.skip(info.project.name!=='desktop-chromium','Bounded short-lesson proof.');test.setTimeout(180000);await runLesson(page,false,info.outputDir,['stocks']);});
