@@ -168,3 +168,37 @@ are proposed for review. Family creation/link changes and lesson decisions
 have not been approved or applied. Existing targets are the next editorial
 batch. There have been no database writes, uploads, publications, assignments,
 resolver actions, staging integration or deployments. Production is untouched.
+
+## Family/lesson approval and existing target review
+
+The owner approved the complete family and lesson proposal. The local native
+workbook now selects all 25 family links, complete singular/base-sense choices
+and Meaning Match decisions. Field guide rows record the approved lesson size,
+all-target Build, final-plural-s Cleaver, standard activity sequence, introduction
+and individual-credit/admission plan. Ten new family keys are local planned
+identities pending normal native creation/resolution; seven existing-family
+base-sense anchor actions are recorded in the approved manifest. No database
+family, membership or lesson choice has been created or changed. The prior
+workbook and receipts are archived under before-family-approval.
+
+The approved manifest and verification are under
+outputs/plurals-s-target-review-20261227. Native read/CSV retry verifies all
+25 selections, family components/relationships and existing target facts;
+46 sense sets and their part facts are preserved. There are no unresolved
+local family choices, which is not proof of database/runtime readiness.
+
+A fresh read-only Production SELECT at 2026-12-27T10:43:45.186657+00:00 covers
+the 19 existing target spellings. Nine have reviewed structured senses and
+eight have current sense-specific morphology. The full current facts/gaps and
+unapplied proposals are in existing-target-review.md and target-entry-review.json
+in that output folder. Twelve target IPA revisions, complete legacy noun
+structure, noun-only selected s glosses, a separate lock-key plural sense,
+broader descendants ancestry wording and reviewed divisions are proposed.
+Stock/stocks equity facts and all family/lesson choices are already approved;
+they are not requested again. All existing target age/frequency/complexity
+bands and unrelated meanings/history remain unchanged. The six newly approved
+target spellings are not repeated in this existing-entry batch.
+
+There have been no Production/staging writes, uploads, assignments, resolver
+actions, intake activation, publication or deployments. Plurals native runtime
+integration and browser/Finish proof remain unperformed.
