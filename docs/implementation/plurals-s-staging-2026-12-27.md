@@ -3,11 +3,11 @@
 The owner approved the 25-target roster, canonical reviews, families, lesson
 choices and seven-stage design, then authorised staging only. Production is
 untouched. Main and the public deployment remain at `ab47cdb3cb5de5038ee7eccb7cd51959789d0f54`.
-The current tested application SHA is `e643f53ff85c7e02d73b3aaf1f3085eaf067b6c5`
+The current tested application SHA is `330bda04fad681cc7942e85605baf23097e99208`
 (the earlier full lesson proof used `e84827705ecdb64368ed72585c3eacd6241a6f84`).
 
-Preview: https://scarletts-spells-f3im7h6ac-leesanderson1992-hashs-projects.vercel.app
-Staging project: `qkpjbajicacbrphthibk`. Native activation is restricted to five
+Preview: https://scarletts-spells-rhwktc2at-leesanderson1992-hashs-projects.vercel.app
+Staging project: `qkpjbajicacbrphthibk`. Native activation is restricted to six
 owned disposable children. Other lesson availability and Review rollout controls
 are preserved. This is not a Production release or a general learner rollout.
 
@@ -154,5 +154,16 @@ Existing owner/disposable progress was not reset. Production remains untouched.
 The owner requested quicker right/wrong transitions. Regular -s now uses a
 400 ms correct-feedback pause and 900 ms incorrect-feedback pause after durable
 save, with the full correction retained in the end summary. Other untimed
-consumers keep their existing defaults. The native browser proof will restart
-on the exact revised Preview through Finish, reload and stale-tab retry.
+consumers keep their existing defaults. The fresh actual browser proof passes on the exact revised Preview through all
+seven stages, Finish, reload and stale-tab retry. It observes the actual 400 ms
+and 900 ms feedback timers, checks bounded disappearance for correct/incorrect
+feedback, verifies one round and the results summary, and reports no browser
+page errors. The native verifier confirms unchanged first responses, one Finish,
+22 attempts, 12 regular-s routes, one reflection and no duplicate progress or
+rewards. Original protected records and all 49 other heads remain intact.
+Evidence: `preview-6-archery-speed-lesson.json`, its `-verification.json`,
+`preservation-after-archery-speed.json` and
+`archery-speed-production-identity.json`. Typecheck, focused lint and five pure
+regressions pass. Production remains at the original deployment/SHA.
+The previous summary-only application proof used `e643f53f`; its receipts remain
+retained separately.
