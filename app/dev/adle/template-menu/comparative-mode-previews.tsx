@@ -17,7 +17,7 @@ export function ComparativeModePreviews() {
     <Link href="/dev/adle/comparative-superlative" className="text-sm underline">Open the full lesson preview</Link>
   </section>;
 }
-function ModeFixture(props: { skill: ComparativeMicroSkill; mode: "sentence_suffix" | "transform_target" | "paired_word_gaps" }) {
+export function ModeFixture(props: { skill: ComparativeMicroSkill; mode: "sentence_suffix" | "transform_target" | "paired_word_gaps" }) {
   const lesson = comparativePreviewFixture(props.skill);
   const sentenceFamily = lesson.families.find(family => family.familyKey === lesson.sentenceTasks[0].familyKey)!;
   const [values, setValues] = useState<[string, string]>(["", ""]);

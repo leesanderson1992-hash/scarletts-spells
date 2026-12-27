@@ -1,0 +1,5692 @@
+{
+  "skills": [
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_ACCEPT_EXCEPT",
+      "name": "Choose accept or except by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_AFFECT_EFFECT",
+      "name": "Choose affect or effect by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_BERRY_BURY",
+      "name": "Choose berry or bury by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_BREATH_BREATHE",
+      "name": "Choose breath or breathe by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_COMPLIMENT_COMPLEMENT",
+      "name": "Choose compliment or complement by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_CONSCIENCE_CONSCIOUS",
+      "name": "Choose conscience or conscious by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_DESCENT_DISSENT",
+      "name": "Choose descent or dissent by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_DESERT_DESSERT",
+      "name": "Choose desert or dessert by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_DRAFT_DRAUGHT",
+      "name": "Choose draft or draught by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_ESPECIALLY_SPECIALLY",
+      "name": "Choose especially or specially by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_FARTHER_FATHER",
+      "name": "Choose farther or father by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_LED_LEAD",
+      "name": "Choose led or lead by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_LOOSE_LOSE",
+      "name": "Choose loose or lose by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_OF_OFF",
+      "name": "Choose of or off by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_PRECEDE_PROCEED",
+      "name": "Choose precede or proceed by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_PRINCIPAL_PRINCIPLE",
+      "name": "Choose principal or principle by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_QUITE_QUIET",
+      "name": "Choose quite or quiet by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_SE_SY_CE_CY",
+      "name": "Learn to distinguish related nouns and verbs with different endings. In these British English word pairs, nouns use -ce or -cy, while verbs use -se or -sy. Teach using [advice, advise], [device, devise], [practice, practise], [licence, license], [prophecy, prophesy]. The child learns to identify whether the sentence requires a noun or verb and select the correct spelling. This is a pattern found in these word pairs, not a universal spelling rule.",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONFUSABLE_WORDS_WARY_WEARY",
+      "name": "Choose wary or weary by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONFUSABLE_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_AISLE_ISLE",
+      "name": "Choose aisle or isle by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_ALLOWED_ALOUD",
+      "name": "Choose allowed or aloud by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_ALTAR_ALTER",
+      "name": "Choose altar or alter by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_ASCENT_ASSENT",
+      "name": "Choose ascent or assent by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_BALL_BAWL",
+      "name": "Choose ball or bawl by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_BARE_BEAR",
+      "name": "Choose bare or bear by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_BE_BEE",
+      "name": "Choose be or bee by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_BLUE_BLEW",
+      "name": "Choose blue or blew by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_BRAKE_BREAK",
+      "name": "Choose brake or break by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_BRIDAL_BRIDLE",
+      "name": "Choose bridal or bridle by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_CEREAL_SERIAL",
+      "name": "Choose cereal or serial by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_COMMON_VERB_NOUN_PAIRS",
+      "name": "Choose common verb/noun homophones by meaning",
+      "active": false,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_ED_FOR_T",
+      "name": "Confusing ed for T lesson is taught with multiple pairs. [Missed, Mist], [Guessed, Guest], [past, passed], [least, leased], [packed, pact]",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_FAIR_FARE",
+      "name": "Choose fair or fare by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_FLOWER_FLOUR",
+      "name": "Choose flower and flour by meaning",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_GRATE_GREAT",
+      "name": "Choose grate or great by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_GROAN_GROWN",
+      "name": "Choose groan or grown by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_HEEL_HEAL_HE_LL",
+      "name": "Choose heel, he'll or heal by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_HERD_HEARD",
+      "name": "Choose herd or heard",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_HERE_HEAR",
+      "name": "Choose here or hear by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_KNOT_NOT",
+      "name": "Choose knot or not by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_MAIL_MALE",
+      "name": "Choose mail or male by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_MAIN_MANE",
+      "name": "Choose main or mane by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_MEAT_MEET",
+      "name": "Choose meat or meet by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_MEDAL_MEDDLE",
+      "name": "Choose medal or meddle by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_MORNING_MOURNING",
+      "name": "Choose morning or mourning by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_NIGHT_KNIGHT",
+      "name": "Choose night or knight by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_ONE_WON",
+      "name": "Choose one or won by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_PEACE_PIECE",
+      "name": "Choose peace and piece by meaning",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_PIECE_PEACE",
+      "name": "Choose piece or peace",
+      "active": false,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_PLAIN_PLANE",
+      "name": "Choose plain or plane by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_PROFIT_PROPHET",
+      "name": "Choose profit or prophet by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_RAIN_REIN_REIGN",
+      "name": "Choose rain, rein or reign by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_RIGHT_WRITE",
+      "name": "Choose right and write by meaning",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_SCENE_SEEN",
+      "name": "Choose scene or seen by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_SEE_SEA",
+      "name": "Choose see and sea by meaning",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_SENT_CENT_SCENT",
+      "name": "Choose sent, cent or scent by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_STATIONARY_STATIONERY",
+      "name": "Choose stationary or stationery by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_STEAL_STEEL",
+      "name": "Choose steal or steel by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_SUN_SON",
+      "name": "Choose sun or son by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_THREW_THROUGH",
+      "name": "Choose threw or through",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTENT_WORD_HOMOPHONES_WHETHER_WEATHER",
+      "name": "Choose whether or weather by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTENT_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTRACTION_POSSESSIVE_HOMOPHONES_PAIRS",
+      "name": "Choose the contraction when omitting its apostrophe would make a different valid English word",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTRACTION_REAL_WORD_CONFUSABLES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTRACTION_POSSESSIVE_ITS_ITS",
+      "name": "Choose its and it’s by meaning",
+      "active": false,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTRACTION_POSSESSIVE_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTRACTION_POSSESSIVE_WERE_WERE",
+      "name": "Choose we’re and were by meaning",
+      "active": false,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTRACTION_POSSESSIVE_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTRACTION_POSSESSIVE_WHOS_WHOSE",
+      "name": "Choose who’s and whose by meaning",
+      "active": false,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTRACTION_POSSESSIVE_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_CONTRACTION_POSSESSIVE_YOUR_YOURE",
+      "name": "Choose your and you’re by meaning",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_CONTRACTION_POSSESSIVE_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_FUNCTION_WORD_HOMOPHONES_BY_BYE_BUY",
+      "name": "Choose by, bye or buy by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_FUNCTION_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_FUNCTION_WORD_HOMOPHONES_FOR_FOUR",
+      "name": "Choose for or four by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_FUNCTION_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_FUNCTION_WORD_HOMOPHONES_FOR_FOUR_OF_OFF",
+      "name": "Choose for/four and of/off by meaning",
+      "active": false,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_FUNCTION_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_FUNCTION_WORD_HOMOPHONES_OUR_HOUR",
+      "name": "Choose our or hour by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_FUNCTION_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_FUNCTION_WORD_HOMOPHONES_THERE_THEIR_THEYRE",
+      "name": "Choose there, their, and they’re by meaning",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_FUNCTION_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_FUNCTION_WORD_HOMOPHONES_TO_TOO_TWO",
+      "name": "Choose to, too, and two by meaning",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_FUNCTION_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_FUNCTION_WORD_HOMOPHONES_WERE_WHERE_WEAR",
+      "name": "Choose where, we're or wear by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_FUNCTION_WORD_HOMOPHONES",
+      "templates": [
+        "T02",
+        "T01",
+        "T07",
+        "T03",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_HOM_FUNCTION_WORD_HOMOPHONES_WHO_S_WHOSE",
+      "name": "Choose who's or whose by meaning and context",
+      "active": true,
+      "family": "D4_HOM",
+      "cluster": "D4_HOM_FUNCTION_WORD_HOMOPHONES",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_COMPARATIVE_SUPERLATIVE_DOUBLE_FINAL_CONSONANT",
+      "name": "Double the final consonant before -er and -est",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_COMPARATIVE_SUPERLATIVE",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_COMPARATIVE_SUPERLATIVE_DROP_E",
+      "name": "Drop final e before -er and -est",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_COMPARATIVE_SUPERLATIVE",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR",
+      "name": "Add -er and -est to regular adjectives",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_COMPARATIVE_SUPERLATIVE",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_COMPARATIVE_SUPERLATIVE_Y_TO_I",
+      "name": "Change final y to i before -er and -est",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_COMPARATIVE_SUPERLATIVE",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT",
+      "name": "Double the final consonant before -ing",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_ING_ENDINGS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_ING_ENDINGS_DROP_E",
+      "name": "Drop final e before -ing",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_ING_ENDINGS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_ING_ENDINGS_IE_TO_Y",
+      "name": "Change final ie to y before -ing",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_ING_ENDINGS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_ING_ENDINGS_REGULAR",
+      "name": "Add -ing to regular base words",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_ING_ENDINGS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS",
+      "name": "Spell irregular comparison forms",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_COMPARATIVE_SUPERLATIVE",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PAST",
+      "name": "Spell irregular past-tense forms",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PAST_TENSE_ED",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PLURALS",
+      "name": "Spell irregular plural forms",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_IRREGULAR_INFLECTIONS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PRESENT",
+      "name": "Spell irregular present-tense forms",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_IRREGULAR_INFLECTIONS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PAST_TENSE_ED_D_SOUND",
+      "name": "Spell -ed when it sounds like /d/",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_ED_ENDING_SOUNDS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT",
+      "name": "Double the final consonant before -ed",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PAST_TENSE_ED",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PAST_TENSE_ED_DROP_E",
+      "name": "Drop final e before -ed",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PAST_TENSE_ED",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PAST_TENSE_ED_ID_SOUND",
+      "name": "Spell -ed when it sounds like /id/",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_ED_ENDING_SOUNDS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PAST_TENSE_ED_REGULAR",
+      "name": "Spell regular past tense with -ed",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PAST_TENSE_ED",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PAST_TENSE_ED_SOUND_VARIANTS",
+      "name": "Spell -ed for /t/, /d/, and /id/ sounds",
+      "active": false,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PAST_TENSE_ED",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PAST_TENSE_ED_SPELLING_CHANGES",
+      "name": "Apply spelling changes before -ed",
+      "active": false,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PAST_TENSE_ED",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PAST_TENSE_ED_T_SOUND",
+      "name": "Spell -ed when it sounds like /t/",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_ED_ENDING_SOUNDS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PAST_TENSE_ED_Y_TO_I",
+      "name": "Change final y to i before -ed",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PAST_TENSE_ED",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PLURALS_ES",
+      "name": "Spell plurals with -es after hissing sounds",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PLURALS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PLURALS_IES",
+      "name": "Change final y to -ies in plurals",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PLURALS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PLURALS_S",
+      "name": "Spell regular plurals with -s",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PLURALS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PLURALS_VES",
+      "name": "Change final f or fe to -ves in plurals",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PLURALS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PRESENT_TENSE_ES",
+      "name": "Spell third-person present tense with -es",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PRESENT_TENSE",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PRESENT_TENSE_S",
+      "name": "Spell third-person present tense with -s",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PRESENT_TENSE",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_INF_PRESENT_TENSE_Y_TO_IES",
+      "name": "Change final y to -ies in present-tense verbs",
+      "active": true,
+      "family": "D4_INF",
+      "cluster": "D4_INF_PRESENT_TENSE",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_IRRE_TRICKY_WORDS_COMMON_HIGH_FREQUENCY",
+      "name": "Spell common medium-difficulty tricky words",
+      "active": true,
+      "family": "D4_IRRE",
+      "cluster": "D4_IRRE_TRICKY_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_IRRE_TRICKY_WORDS_COMPLEX_HIGH_FREQUENCY",
+      "name": "Spell longer high-frequency tricky words",
+      "active": true,
+      "family": "D4_IRRE",
+      "cluster": "D4_IRRE_TRICKY_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_IRRE_TRICKY_WORDS_FUNCTION_WORDS",
+      "name": "Spell irregular function words",
+      "active": true,
+      "family": "D4_IRRE",
+      "cluster": "D4_IRRE_TRICKY_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_IRRE_TRICKY_WORDS_OULD_WORDS",
+      "name": "Spell common ould words",
+      "active": true,
+      "family": "D4_IRRE",
+      "cluster": "D4_IRRE_TRICKY_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_IRRE_TRICKY_WORDS_SIMPLE_HIGH_FREQUENCY",
+      "name": "Spell simple high-frequency tricky words",
+      "active": true,
+      "family": "D4_IRRE",
+      "cluster": "D4_IRRE_TRICKY_WORDS",
+      "templates": [],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_BASE_WORDS_BASE_PLUS_PREFIX",
+      "name": "Preserve base words after prefixes",
+      "active": false,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_BASE_WORDS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_BASE_WORDS_BASE_PLUS_SUFFIX",
+      "name": "Preserve base words before suffixes",
+      "active": false,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_BASE_WORDS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_BASE_WORDS_IDENTIFY_BASE",
+      "name": "Identify the base word in a longer word",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_BASE_WORDS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_BASE_WORDS_PRESERVE_BASE",
+      "name": "Preserve the base word spelling in longer words",
+      "active": false,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_BASE_WORDS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS",
+      "name": "Spell joined compound words",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_COMPOUND_WORDS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_COMPOUND_WORDS_SEPARATED_HYPHENATED",
+      "name": "Spell separated and hyphenated compound words",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_COMPOUND_WORDS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_PREFIXES_DIA",
+      "name": "Explore the Greek prefix dia-",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_PREFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_PREFIXES_DIS_MIS",
+      "name": "Spell words with dis- and mis-",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_PREFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_PREFIXES_IN_IM_IL_IR",
+      "name": "Spell negative prefixes in-, im-, il-, ir-",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_PREFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_PREFIXES_RE_PRE",
+      "name": "Spell words with re- and pre-",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_PREFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+      "name": "Spell Sub, Inter and Super",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_PREFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_PREFIXES_UN",
+      "name": "Spell words with prefix un-",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_PREFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+      "name": "Common Greek roots",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_ROOTS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_ROOTS_COMMON_LATIN_ROOTS",
+      "name": "Common Latin roots",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_ROOTS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_ROOTS_ROOT_FAMILY_SPELLING",
+      "name": "Use root families to support spelling",
+      "active": false,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_ROOTS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_ROOTS_SCIENCE_MATH_ROOTS",
+      "name": "Spell roots in science and maths words",
+      "active": false,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_ROOTS",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_ABLE_IBLE",
+      "name": "The suffixes -able and -ible often mean able to be or capable of being.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_ABLY_IBLY",
+      "name": "The endings -ably and -ibly are created by combining two suffixes.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_ADJECTIVE_Y",
+      "name": "The suffix -y means full of, covered with or having the qualities of something.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_AGENT_ER_OR_AR",
+      "name": "The suffixes -er, -or and -ar mean someone or something that performs an action.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_AL",
+      "name": "The suffix -al means to do with or connected to something.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_ANT_ENT",
+      "name": "The suffixes -ant and -ent share the same meaning: someone or something that performs an action or has a particular quality.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_ATION",
+      "name": "The suffix -ation means the action, process or result of doing something.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_CIAN_PEOPLE",
+      "name": "The -cian spelling ending means a person who specialises in or works with something.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_FUL_LESS",
+      "name": "The suffixes -ful and -less often create words with opposite meanings. They usually turn nouns into adjectives (describing words).",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_ION_NOUNS",
+      "name": "The suffix -ion means the action, process, state or result of doing something.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_ITY",
+      "name": "The suffix -ity means the state or quality of being something.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_LY",
+      "name": "Spell words with suffix -ly",
+      "active": false,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_LY_ALLY",
+      "name": "The suffix -ly usually means in a particular way or in a particular manner.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_MENT",
+      "name": "The suffix -ment means the action, result or state of something.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_NESS",
+      "name": "The suffix -ness means the state or quality of being something.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_OUS",
+      "name": "Spell words with suffix -ous",
+      "active": false,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_OUS_IOUS_EOUS",
+      "name": "The suffix -ous means full of or having the qualities of something.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_SION",
+      "name": "Spell words with suffix -sion",
+      "active": false,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_TION",
+      "name": "Spell words with suffix -tion",
+      "active": false,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_MOR_SUFFIXES_WISE",
+      "name": "The suffix -wise means in a particular way or direction, or when thinking about something.",
+      "active": true,
+      "family": "D4_MOR",
+      "cluster": "D4_MOR_SUFFIXES",
+      "templates": [
+        "T02",
+        "T01",
+        "T04",
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_CONTRACTIONS_D_FOR_WOULD_HAD",
+      "name": "Spell 'd contractions for would and had",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_CONTRACTIONS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_CONTRACTIONS_IRREGULAR_COMMON",
+      "name": "Spell common irregular contractions",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_CONTRACTIONS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_CONTRACTIONS_NOT",
+      "name": "Spell negative contractions",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_CONTRACTIONS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_CONTRACTIONS_PRONOUN_VERB",
+      "name": "Spell pronoun + verb contractions",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_CONTRACTIONS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_DOUBLING_PATTERNS_COMMON_DOUBLE_LETTER_WORDS",
+      "name": "Spell common base words with remembered double letters",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_DOUBLING_PATTERNS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_DOUBLING_PATTERNS_FLOSS",
+      "name": "Use final ff, ll, ss, zz after a short vowel",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_DOUBLING_PATTERNS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_DOUBLING_PATTERNS_MEDIAL_SHORT_VOWEL",
+      "name": "Use medial doubled consonants after a short vowel",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_DOUBLING_PATTERNS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_FINAL_CONSONANT_PATTERNS_CK_SHORT",
+      "name": "Use ck after a short vowel",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_FINAL_CONSONANT_PATTERNS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_FINAL_CONSONANT_PATTERNS_DGE_SHORT",
+      "name": "Use dge after a short vowel",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_FINAL_CONSONANT_PATTERNS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_FINAL_CONSONANT_PATTERNS_FINAL_VE",
+      "name": "Use final ve for word-final /v/",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_FINAL_CONSONANT_PATTERNS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_FINAL_CONSONANT_PATTERNS_TCH_SHORT",
+      "name": "Use tch after a short vowel",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_FINAL_CONSONANT_PATTERNS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SILENT_LETTERS_BT",
+      "name": "Spell common silent b/t words",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SILENT_LETTERS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SILENT_LETTERS_GN_FINAL",
+      "name": "Spell final silent gn words",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SILENT_LETTERS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SILENT_LETTERS_GN_INITIAL",
+      "name": "Spell initial silent gn words",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SILENT_LETTERS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SILENT_LETTERS_H_INITIAL",
+      "name": "Spell common silent h words",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SILENT_LETTERS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SILENT_LETTERS_KN",
+      "name": "Spell initial silent kn words",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SILENT_LETTERS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SILENT_LETTERS_L_SILENT",
+      "name": "Spell common silent l words",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SILENT_LETTERS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SILENT_LETTERS_MB",
+      "name": "Spell final silent mb words",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SILENT_LETTERS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SILENT_LETTERS_W_AFTER_S",
+      "name": "Spell silent w after s in common words",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SILENT_LETTERS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SILENT_LETTERS_WR",
+      "name": "Spell initial silent wr words",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SILENT_LETTERS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SPLIT_DIGRAPHS_A_E",
+      "name": "Use split digraph a-e",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SPLIT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SPLIT_DIGRAPHS_E_E",
+      "name": "Use split digraph e-e",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SPLIT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SPLIT_DIGRAPHS_I_E",
+      "name": "Use split digraph i-e",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SPLIT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SPLIT_DIGRAPHS_O_E",
+      "name": "Use split digraph o-e",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SPLIT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_SPLIT_DIGRAPHS_U_E",
+      "name": "Use split digraph u-e",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_SPLIT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_WA_WOR_WA",
+      "name": "Spell altered vowel sounds in wa words",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_WA_WOR",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_WA_WOR_WAR",
+      "name": "Spell /wor/ or /waw/ sound with war",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_WA_WOR",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PAT_WA_WOR_WOR",
+      "name": "Spell /wer/ sound with wor",
+      "active": true,
+      "family": "D4_PAT",
+      "cluster": "D4_PAT_WA_WOR",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T08",
+        "T05",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CH_SOUND_CHOICES_CH",
+      "name": "Spell /ch/ with ch",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CH_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CH_SOUND_CHOICES_TI",
+      "name": "Spell /ch/ with ti in common words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CH_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CH_SOUND_CHOICES_TU",
+      "name": "Spell /ch/ with tu before weak vowel endings",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CH_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_BLENDS_FINAL_COMMON",
+      "name": "Preserve common final consonant blends",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_BLENDS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_BLENDS_INITIAL_L",
+      "name": "Preserve initial l-blends",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_BLENDS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_BLENDS_INITIAL_R",
+      "name": "Preserve initial r-blends",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_BLENDS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_BLENDS_INITIAL_S",
+      "name": "Preserve initial s-blends",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_BLENDS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_BLENDS_LONGER_WORDS",
+      "name": "Preserve consonant blends in longer words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_BLENDS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_BLENDS_THREE_LETTER_INITIAL",
+      "name": "Preserve three-letter initial blends",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_BLENDS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_DIGRAPHS_CH_INITIAL_FINAL",
+      "name": "Spell initial and final /ch/ with `ch`",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_DIGRAPHS_NG_FINAL",
+      "name": "Spell final /ng/ with `ng`",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_DIGRAPHS_NK_FINAL",
+      "name": "Spell final /nk/ with `nk`",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_DIGRAPHS_QU_KW",
+      "name": "Spell /kw/ with `qu`",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_DIGRAPHS_SH_INITIAL_FINAL",
+      "name": "Spell initial and final /sh/ with `sh`",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_DIGRAPHS_TH_UNVOICED",
+      "name": "Spell unvoiced /th/ with `th`",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_DIGRAPHS_TH_VOICED",
+      "name": "Spell voiced /th/ with `th`",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CONSONANT_DIGRAPHS_WH_INITIAL",
+      "name": "Spell initial /w/ with `wh`",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CONSONANT_DIGRAPHS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CVC_SHORT_VOWELS_FINAL_CONSONANT",
+      "name": "Spell final consonant in CVC words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CVC_SHORT_VOWELS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CVC_SHORT_VOWELS_INITIAL_CONSONANT",
+      "name": "Spell initial consonant in CVC words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CVC_SHORT_VOWELS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CVC_SHORT_VOWELS_SHORT_A",
+      "name": "Spell short /a/ in CVC words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CVC_SHORT_VOWELS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CVC_SHORT_VOWELS_SHORT_E",
+      "name": "Spell short /e/ in CVC words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CVC_SHORT_VOWELS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CVC_SHORT_VOWELS_SHORT_I",
+      "name": "Spell short /i/ in CVC words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CVC_SHORT_VOWELS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CVC_SHORT_VOWELS_SHORT_O",
+      "name": "Spell short /o/ in CVC words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CVC_SHORT_VOWELS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_CVC_SHORT_VOWELS_SHORT_U",
+      "name": "Spell short /u/ in CVC words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_CVC_SHORT_VOWELS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_DIPHTHONGS_OI",
+      "name": "Spell /oy/ with oi",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_DIPHTHONGS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_DIPHTHONGS_OU",
+      "name": "Spell /ow/ with ou",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_DIPHTHONGS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_DIPHTHONGS_OW",
+      "name": "Spell /ow/ with ow",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_DIPHTHONGS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_DIPHTHONGS_OY",
+      "name": "Spell final /oy/ with oy",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_DIPHTHONGS",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_F_SOUND_CHOICES_F",
+      "name": "Spell /f/ with f",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_F_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_F_SOUND_CHOICES_FF",
+      "name": "Spell final /f/ with ff after a short vowel",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_F_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_F_SOUND_CHOICES_GH",
+      "name": "Spell /f/ with gh",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_F_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_F_SOUND_CHOICES_PH",
+      "name": "Spell /f/ with ph",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_F_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_J_SOUND_CHOICES_AGE_SUFFIX",
+      "name": "Spell final -age words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_J_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_J_SOUND_CHOICES_DGE_SHORT",
+      "name": "Spell final /j/ with dge after a short vowel",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_J_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_J_SOUND_CHOICES_G_SOFT_EIY",
+      "name": "Spell /j/ with soft g before e, i, y",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_J_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_J_SOUND_CHOICES_GE_FINAL",
+      "name": "Spell final /j/ with ge",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_J_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_J_SOUND_CHOICES_J_INITIAL",
+      "name": "Spell initial /j/ with j",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_J_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_J_SOUND_CHOICES_NGE",
+      "name": "Spell /nj/ or /n+j/ with nge",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_J_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_K_SOUND_CHOICES_C_AOU",
+      "name": "Spell /k/ with c before a, o, u",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_K_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_K_SOUND_CHOICES_CH_GREEK",
+      "name": "Spell /k/ with Greek ch",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_K_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_K_SOUND_CHOICES_FINAL_C_LONGER_WORDS",
+      "name": "Spell final /k/ with c in longer words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_K_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_K_SOUND_CHOICES_K_AFTER_CONSONANT",
+      "name": "Spell /k/ with k after a consonant",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_K_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_K_SOUND_CHOICES_K_EIY",
+      "name": "Spell /k/ with k before e, i, y",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_K_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_K_SOUND_CHOICES_KE_FINAL",
+      "name": "Spell final /k/ with ke after a long vowel",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_K_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_K_SOUND_CHOICES_QUE_FINAL",
+      "name": "Spell final /k/ with que",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_K_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_AI_EA_COMMON",
+      "name": "Spell /ai/ with ea in common words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_AI",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_AI_EIGH",
+      "name": "Spell /ai/ with eigh",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_AI",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_AI_EY",
+      "name": "Spell /ai/ with ey in common words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_AI",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_AI_FINAL_AY",
+      "name": "Spell final /ai/ with ay",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_AI",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_AI_MEDIAL_AI",
+      "name": "Spell medial /ai/ with ai",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_AI",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_AI_OPEN_A",
+      "name": "Spell open-syllable long /ai/ with a",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_AI",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_AI_SPLIT_A_E",
+      "name": "Spell split digraph /ai/ with a-e",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_AI",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_EE_E_E_SPLIT",
+      "name": "Spell /ee/ with split digraph e-e",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_EE",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_EE_E_OPEN",
+      "name": "Spell open-syllable /ee/ with e",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_EE",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_EE_EA",
+      "name": "Spell long /ee/ with ea",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_EE",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_EE_EE",
+      "name": "Spell long /ee/ with ee",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_EE",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_EE_EI",
+      "name": "Spell /ee/ with ei",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_EE",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_EE_EY",
+      "name": "Spell final /ee/ with ey",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_EE",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_EE_IE",
+      "name": "Spell /ee/ with ie",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_EE",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_EE_Y_FINAL",
+      "name": "Spell final /ee/ with y",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_EE",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_IGH_I_E",
+      "name": "Spell /igh/ with i-e",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_IGH",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_IGH_IE_FINAL",
+      "name": "Spell final /igh/ with ie",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_IGH",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_IGH_IGH",
+      "name": "Spell /igh/ with igh",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_IGH",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_IGH_IGH_BEFORE_T",
+      "name": "Spell igh before t",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_IGH",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_IGH_IND_ILD",
+      "name": "Spell long /igh/ before nd and ld",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_IGH",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_IGH_OPEN_I",
+      "name": "Spell open-syllable /igh/ with i",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_IGH",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_IGH_Y_FINAL",
+      "name": "Spell final /igh/ with y",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_IGH",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OA_O_E",
+      "name": "Spell /oa/ with o-e",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OA",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OA_OA",
+      "name": "Spell long /oa/ with oa",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OA",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OA_OA_BEFORE_TD",
+      "name": "Spell oa before common final consonants",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OA",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OA_OE",
+      "name": "Spell final /oa/ with oe",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OA",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OA_OLD_OLT_OST",
+      "name": "Spell long /oa/ before ld, lt, st",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OA",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OA_OPEN_O",
+      "name": "Spell open-syllable /oa/ with o",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OA",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OA_OW_FINAL",
+      "name": "Spell final /oa/ with ow",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OA",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OA_OW_MEDIAL",
+      "name": "Spell medial /oa/ with ow",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OA",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OO_YOO_EW",
+      "name": "Spell /oo/ or /yoo/ with ew",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OO_YOO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OO_YOO_O_SINGLE",
+      "name": "Spell /oo/ with single o in common words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OO_YOO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OO_YOO_OO_LONG",
+      "name": "Spell long /oo/ with oo",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OO_YOO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OO_YOO_OU",
+      "name": "Spell /oo/ with ou",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OO_YOO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OO_YOO_U_E",
+      "name": "Spell /yoo/ with u-e",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OO_YOO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OO_YOO_U_OPEN",
+      "name": "Spell /yoo/ or /oo/ with open-syllable u",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OO_YOO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OO_YOO_UE_FINAL",
+      "name": "Spell /oo/ or /yoo/ with final ue",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OO_YOO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_LONG_OO_YOO_UI",
+      "name": "Spell /oo/ with ui",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_LONG_OO_YOO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_AIR_ARE",
+      "name": "Spell /air/ with air and are",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_AR",
+      "name": "Spell /ar/ with ar",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_AR_AFTER_QU",
+      "name": "Spell /or/ with ar after qu",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_AW_AU",
+      "name": "Spell /or/-like sound with aw and au",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_EAR_EER",
+      "name": "Spell /ear/ with ear and eer",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_EAR_ER",
+      "name": "Spell /er/ with ear",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_ER",
+      "name": "Spell /er/ with er",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_IR",
+      "name": "Spell /er/ with ir",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_OAR_OUR",
+      "name": "Spell /or/ with oar and our",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_OR",
+      "name": "Spell /or/ with or",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_OR_AFTER_W",
+      "name": "Spell /or/ with ar after w",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_ORE",
+      "name": "Spell /or/ with ore",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_UR",
+      "name": "Spell /er/ with ur",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_R_CONTROLLED_WOR_ER",
+      "name": "Spell /er/ with or after w",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_R_CONTROLLED",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_S_SOUND_CHOICES_C_SOFT",
+      "name": "Spell /s/ with soft c before e, i, or y",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_S_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_S_SOUND_CHOICES_CE_FINAL",
+      "name": "Spell final /s/ with ce",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_S_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_S_SOUND_CHOICES_S",
+      "name": "Spell /s/ with s",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_S_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_S_SOUND_CHOICES_SC",
+      "name": "Spell /s/ with sc",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_S_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_S_SOUND_CHOICES_SE_FINAL",
+      "name": "Spell final /s/ with se",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_S_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_S_SOUND_CHOICES_SS",
+      "name": "Spell final /s/ with ss after a short vowel",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_S_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_SH_SOUND_CHOICES_CH",
+      "name": "Spell /sh/ with ch in loanwords",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_SH_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_SH_SOUND_CHOICES_CI",
+      "name": "Spell /sh/ with ci",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_SH_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_SH_SOUND_CHOICES_SH",
+      "name": "Spell /sh/ with sh",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_SH_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_SH_SOUND_CHOICES_SI",
+      "name": "Spell /sh/ or /zh/ with si",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_SH_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_SH_SOUND_CHOICES_TI",
+      "name": "Spell /sh/ with ti",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_SH_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_SHORT_OO_O",
+      "name": "Spell short /oo/ with o in common words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_SHORT_OO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_SHORT_OO_OO",
+      "name": "Spell short /oo/ with oo",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_SHORT_OO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_SHORT_OO_OULD",
+      "name": "Spell short /oo/ with oul in ould words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_SHORT_OO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_SHORT_OO_U",
+      "name": "Spell short /oo/ with u in common words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_SHORT_OO",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_Z_SOUND_CHOICES_S",
+      "name": "Spell /z/ with s in common words",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_Z_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_Z_SOUND_CHOICES_SE_FINAL",
+      "name": "Spell final /z/ with se",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_Z_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_Z_SOUND_CHOICES_Z",
+      "name": "Spell /z/ with z",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_Z_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_PG_Z_SOUND_CHOICES_ZZ",
+      "name": "Spell final /z/ with zz after a short vowel",
+      "active": true,
+      "family": "D4_PG",
+      "cluster": "D4_PG_Z_SOUND_CHOICES",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SCHWA_FINAL_A_FINAL",
+      "name": "Spell final unstressed -a",
+      "active": true,
+      "family": "D4_SCHWA",
+      "cluster": "D4_SCHWA_FINAL",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SCHWA_FINAL_AL",
+      "name": "Spell lexical final -al instead of -ul or -el",
+      "active": true,
+      "family": "D4_SCHWA",
+      "cluster": "D4_SCHWA_FINAL",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SCHWA_FINAL_AR_FINAL",
+      "name": "Spell final unstressed -ar",
+      "active": true,
+      "family": "D4_SCHWA",
+      "cluster": "D4_SCHWA_FINAL",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SCHWA_FINAL_ER_FINAL",
+      "name": "Spell final unstressed -er",
+      "active": true,
+      "family": "D4_SCHWA",
+      "cluster": "D4_SCHWA_FINAL",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SCHWA_FINAL_ET",
+      "name": "Spell weak final -et instead of -it or -ut",
+      "active": true,
+      "family": "D4_SCHWA",
+      "cluster": "D4_SCHWA_FINAL",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SCHWA_FINAL_OR_FINAL",
+      "name": "Spell final unstressed -or",
+      "active": true,
+      "family": "D4_SCHWA",
+      "cluster": "D4_SCHWA_FINAL",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SCHWA_INITIAL_A_INITIAL",
+      "name": "Spell initial unstressed a-",
+      "active": true,
+      "family": "D4_SCHWA",
+      "cluster": "D4_SCHWA_INITIAL",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SCHWA_INITIAL_E_INITIAL",
+      "name": "Spell initial unstressed e-",
+      "active": true,
+      "family": "D4_SCHWA",
+      "cluster": "D4_SCHWA_INITIAL",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SCHWA_INITIAL_O_INITIAL",
+      "name": "Spell initial unstressed o-",
+      "active": true,
+      "family": "D4_SCHWA",
+      "cluster": "D4_SCHWA_INITIAL",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SCHWA_MEDIAL_COMMON_WEAK_VOWELS",
+      "name": "Preserve weak middle vowels in common words",
+      "active": true,
+      "family": "D4_SCHWA",
+      "cluster": "D4_SCHWA_MEDIAL",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SCHWA_MEDIAL_NATURAL_ACTUAL",
+      "name": "Preserve weak vowel in natural/actual type words",
+      "active": false,
+      "family": "D4_SCHWA",
+      "cluster": "D4_SCHWA_MEDIAL",
+      "templates": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T10",
+        "T09",
+        "T11"
+      ],
+      "assignable": false,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_CONSONANT_LE_BLE",
+      "name": "Spell final -ble syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_CONSONANT_LE",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_CONSONANT_LE_DLE",
+      "name": "Spell final -dle syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_CONSONANT_LE",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_CONSONANT_LE_GLE_KLE",
+      "name": "Spell final -gle and -kle syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_CONSONANT_LE",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_CONSONANT_LE_PLE",
+      "name": "Spell final -ple syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_CONSONANT_LE",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_CONSONANT_LE_TLE",
+      "name": "Spell final -tle syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_CONSONANT_LE",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_FINAL_STABLE_SYLLABLES_CIAL",
+      "name": "Spell final -cial syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_FINAL_STABLE_SYLLABLES",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_FINAL_STABLE_SYLLABLES_CIAN",
+      "name": "Spell final -cian syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_FINAL_STABLE_SYLLABLES",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_FINAL_STABLE_SYLLABLES_SION",
+      "name": "Spell final -sion syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_FINAL_STABLE_SYLLABLES",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_FINAL_STABLE_SYLLABLES_TIAL",
+      "name": "Spell final -tial syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_FINAL_STABLE_SYLLABLES",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_FINAL_STABLE_SYLLABLES_TION",
+      "name": "Spell final -tion syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_FINAL_STABLE_SYLLABLES",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_FINAL_STABLE_SYLLABLES_TURE",
+      "name": "Spell final -ture syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_FINAL_STABLE_SYLLABLES",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_SYLLABLE_DIVISION_CONSONANT_PATTERNS",
+      "name": "Divide words around consonant patterns",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_SYLLABLE_DIVISION",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_SYLLABLE_DIVISION_MEANING_CHUNKS",
+      "name": "Divide longer words into meaningful chunks",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_SYLLABLE_DIVISION",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_SYLLABLE_DIVISION_OPEN_CLOSED",
+      "name": "Divide words into open and closed syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_SYLLABLE_DIVISION",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_SYLLABLE_PRESERVATION_COMMON_LONG_WORDS",
+      "name": "Preserve all syllables in common longer words",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_SYLLABLE_PRESERVATION",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_SYLLABLE_PRESERVATION_CURRICULUM_WORDS",
+      "name": "Preserve syllables in curriculum words",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_SYLLABLE_PRESERVATION",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    },
+    {
+      "key": "D4_SYL_SYLLABLE_PRESERVATION_REDUCED_MEDIAL",
+      "name": "Preserve reduced middle syllables",
+      "active": true,
+      "family": "D4_SYL",
+      "cluster": "D4_SYL_SYLLABLE_PRESERVATION",
+      "templates": [
+        "T01",
+        "T02",
+        "T04",
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "assignable": true,
+      "practiceRoute": "word_practice"
+    }
+  ],
+  "source": "read-only Production micro_skill_catalog",
+  "auditedAt": "2026-12-27T11:20:20.034735+00:00"
+}

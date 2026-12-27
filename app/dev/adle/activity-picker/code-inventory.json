@@ -1,0 +1,2538 @@
+{
+  "auditedAt": "2026-12-27T11:59:12.568Z",
+  "sourceSha": "e6af64c9647c602ddabdb385e6c39c7d61ea25b9",
+  "rendererSource": "components/adle/activities/canonical-renderer-registry.tsx",
+  "registrations": [
+    {
+      "concept": "WORD_ASSEMBLY",
+      "mode": "ed_spelling_choice",
+      "component": "MultipleChoice"
+    },
+    {
+      "concept": "BALLOON_POP",
+      "mode": "ending_sound",
+      "component": "BalloonPop"
+    },
+    {
+      "concept": "CLEAVER",
+      "mode": "ed_transform_target",
+      "component": "SplitHandle"
+    },
+    {
+      "concept": "WORD_ASSEMBLY",
+      "mode": "sentence_whole_word",
+      "component": "DefinitionWordBuilder"
+    },
+    {
+      "concept": "MEANING_MATCH",
+      "mode": "comparison_relationship",
+      "component": "MeaningConnectionActivity"
+    },
+    {
+      "concept": "INTRODUCTION",
+      "mode": "teaching_page",
+      "component": "TeachingPages"
+    },
+    {
+      "concept": "MEANING_DISCOVERY",
+      "mode": "prefix",
+      "component": "Discovery"
+    },
+    {
+      "concept": "MEANING_DISCOVERY",
+      "mode": "suffix",
+      "component": "Discovery"
+    },
+    {
+      "concept": "WORD_FAMILY_REVEAL",
+      "mode": "base_led_family",
+      "component": "FamilyReveal"
+    },
+    {
+      "concept": "CLEAVER",
+      "mode": "find_boundaries",
+      "component": "SplitHandle"
+    },
+    {
+      "concept": "CLEAVER",
+      "mode": "transform_target",
+      "component": "SplitHandle"
+    },
+    {
+      "concept": "CLEAVER",
+      "mode": "ing_transform_target",
+      "component": "SplitHandle"
+    },
+    {
+      "concept": "CLEAVER",
+      "mode": "isolate_component",
+      "component": "SplitHandle"
+    },
+    {
+      "concept": "CALL_IT_TO_DINNER",
+      "mode": "reviewed_syllable_and_span",
+      "component": "CallItToDinnerActivity"
+    },
+    {
+      "concept": "VOWEL_DETECTIVE",
+      "mode": "missing_vowel_and_family",
+      "component": "FamilyTreeDetectiveActivity"
+    },
+    {
+      "concept": "WORD_ASSEMBLY",
+      "mode": "definition_word_builder",
+      "component": "DefinitionWordBuilder"
+    },
+    {
+      "concept": "WORD_ASSEMBLY",
+      "mode": "sentence_suffix",
+      "component": "DefinitionWordBuilder"
+    },
+    {
+      "concept": "SCRABBLE",
+      "mode": "ing_tiles",
+      "component": "IngScrabble"
+    },
+    {
+      "concept": "COMPOUND_JIGSAW",
+      "mode": "jigsaw_multi_target",
+      "component": "CompoundJigsawActivity"
+    },
+    {
+      "concept": "MEANING_MATCH",
+      "mode": "word_to_definition",
+      "component": "MeaningConnectionActivity"
+    },
+    {
+      "concept": "MEANING_MATCH",
+      "mode": "component_clues",
+      "component": "MeaningConnectionActivity"
+    },
+    {
+      "concept": "MEANING_SORT",
+      "mode": "meaning",
+      "component": "BinSort"
+    },
+    {
+      "concept": "MEANING_SORT",
+      "mode": "prefix_form",
+      "component": "BinSort"
+    },
+    {
+      "concept": "BALLOON_POP",
+      "mode": "timed_sentence_choice",
+      "component": "BalloonPop"
+    },
+    {
+      "concept": "COVER_CHECK",
+      "mode": "whole_word",
+      "component": "CoverShutter"
+    },
+    {
+      "concept": "COVER_CHECK",
+      "mode": "component_marked",
+      "component": "CoverShutter"
+    },
+    {
+      "concept": "COVER_CHECK",
+      "mode": "ratio_close_policy",
+      "component": "CoverShutter"
+    },
+    {
+      "concept": "DICTATION",
+      "mode": "whole_sentence",
+      "component": "SentenceDictation"
+    },
+    {
+      "concept": "DICTATION",
+      "mode": "two_word_gaps",
+      "component": "SentenceDictation"
+    },
+    {
+      "concept": "DICTATION",
+      "mode": "paired_word_gaps",
+      "component": "SentenceDictation"
+    },
+    {
+      "concept": "DICTATION",
+      "mode": "single_word_gap",
+      "component": "SentenceDictation"
+    },
+    {
+      "concept": "DICTATION",
+      "mode": "target_token",
+      "component": "SentenceDictation"
+    },
+    {
+      "concept": "DICTATION",
+      "mode": "target_span",
+      "component": "SentenceDictation"
+    },
+    {
+      "concept": "LESSON_REFLECTION",
+      "mode": "standard_lesson_reflection",
+      "component": "LessonReflection"
+    },
+    {
+      "concept": "TRANSFORMATION",
+      "mode": "surface_to_source",
+      "component": "SpellingTransformationReveal"
+    },
+    {
+      "concept": "INTRODUCTION",
+      "mode": "historical_generic_read_only",
+      "component": "TeachingPages"
+    },
+    {
+      "concept": "COLD_WORD_RECALL",
+      "mode": "scheduled_review",
+      "component": "ColdWordRecall"
+    },
+    {
+      "concept": "COLD_WORD_RECALL",
+      "mode": "diagnostic_probe",
+      "component": "ColdWordRecall"
+    },
+    {
+      "concept": "ERROR_REPAIR",
+      "mode": "reveal_hide_retry",
+      "component": "ReflectionActivity"
+    },
+    {
+      "concept": "MEMORY_CUE",
+      "mode": "child_authored_cue",
+      "component": "GuidedActivity"
+    },
+    {
+      "concept": "MEANING_MATCH",
+      "mode": "historical_free_response",
+      "component": "MeaningConnectionActivity"
+    },
+    {
+      "concept": "FREE_WRITING",
+      "mode": "first_impression_transfer",
+      "component": null
+    },
+    {
+      "concept": "FREE_WRITING",
+      "mode": "review_transfer",
+      "component": null
+    },
+    {
+      "concept": "REVIEW_SORT",
+      "mode": "compatibility_noop",
+      "component": null
+    }
+  ],
+  "catalogue": [
+    {
+      "optionalInputs": [
+        "callout",
+        "model",
+        "examples",
+        "sections",
+        "provenance"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": false,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": false,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [
+        "IntroActivity for immutable generic assignments"
+      ],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "MICRO_READ_ONLY_INTRO",
+        "LESSON_WORDS_INTRO"
+      ],
+      "notes": "Introduction and Reading Page remain pedagogical content concepts but normalize to TeachingPages. The governed v3 payload owns one to three authored pages plus the required final Meet the Words state; Meet the Words has no audio or attempt contract.",
+      "activityKey": "INTRODUCTION",
+      "displayName": "Introduction",
+      "interactionFamily": "teaching_read",
+      "pedagogicalPurpose": "Introduce the rule, strategy, or concept before practice.",
+      "canonicalComponent": "TeachingPages",
+      "canonicalComponentPath": "components/adle/first-impression/teaching-pages.tsx",
+      "supportedModes": [
+        "teaching_page",
+        "meet_words",
+        "historical_generic_read_only"
+      ],
+      "modeDescriptions": {
+        "teaching_page": "Shows one to three ordered authored teaching pages.",
+        "meet_words": "Required final page using the accepted word-card presentation without audio or evidence.",
+        "historical_generic_read_only": "Replays immutable generic intro copy through the explicit IntroActivity compatibility adapter."
+      },
+      "requiredInputs": [
+        "one to three authored teaching pages",
+        "governed lesson words"
+      ],
+      "usedByRoutes": [
+        "generic_composer:v1",
+        "dynamic_prefix_word_lab:v2",
+        "dynamic_affix_word_lab:v3",
+        "base_word_lab:v2",
+        "compound_word_lab:v2",
+        "comparative_superlative_word_lab:v1",
+        "ing_endings_word_lab:v1"
+      ],
+      "usedByMicroSkills": [
+        "generic composer catalogue",
+        "D4_MOR_PREFIXES_UN",
+        "D4_MOR_PREFIXES_DIS_MIS",
+        "D4_MOR_PREFIXES_IN_IM_IL_IR",
+        "D4_MOR_PREFIXES_RE_PRE",
+        "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+        "D4_MOR_SUFFIXES_NESS",
+        "D4_MOR_SUFFIXES_ABLE_IBLE",
+        "D4_MOR_SUFFIXES_MENT",
+        "D4_MOR_SUFFIXES_FUL_LESS",
+        "D4_MOR_SUFFIXES_AL",
+        "D4_MOR_SUFFIXES_ITY",
+        "D4_MOR_SUFFIXES_OUS",
+        "D4_MOR_SUFFIXES_LY",
+        "D4_MOR_SUFFIXES_TION",
+        "D4_MOR_SUFFIXES_SION",
+        "D4_MOR_SUFFIXES_ADJECTIVE_Y",
+        "D4_MOR_SUFFIXES_LY_ALLY",
+        "D4_MOR_SUFFIXES_OUS_IOUS_EOUS",
+        "D4_MOR_SUFFIXES_ABLY_IBLY",
+        "D4_MOR_SUFFIXES_ATION",
+        "D4_MOR_SUFFIXES_ION_NOUNS",
+        "D4_MOR_SUFFIXES_ANT_ENT",
+        "D4_MOR_SUFFIXES_AGENT_ER_OR_AR",
+        "D4_MOR_SUFFIXES_CIAN_PEOPLE",
+        "D4_MOR_SUFFIXES_WISE",
+        "D4_MOR_BASE_WORDS_IDENTIFY_BASE",
+        "D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS",
+        "D4_MOR_COMPOUND_WORDS_SEPARATED_HYPHENATED",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DROP_E",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_Y_TO_I",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS",
+        "D4_INF_ING_ENDINGS_REGULAR",
+        "D4_INF_ING_ENDINGS_DROP_E",
+        "D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_ING_ENDINGS_IE_TO_Y",
+        "D4_INF_PAST_TENSE_ED_REGULAR",
+        "D4_INF_PAST_TENSE_ED_DROP_E",
+        "D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_PAST_TENSE_ED_Y_TO_I"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "At the start of every First Impression lesson for authored teaching followed by required Meet the Words.",
+      "whenNotToUse": "For interactive family exploration; use WORD_FAMILY_REVEAL as a configured middle activity."
+    },
+    {
+      "optionalInputs": [
+        "examples",
+        "sections"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": false,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": false,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [],
+      "notes": "READING_PAGE is retained as a curriculum concept only. It no longer selects a separate stateful learner renderer.",
+      "activityKey": "READING_PAGE",
+      "displayName": "Reading page",
+      "interactionFamily": "teaching_read",
+      "pedagogicalPurpose": "Teach a concept through two or three ordered, child-readable pages.",
+      "canonicalComponent": "TeachingPages",
+      "canonicalComponentPath": "components/adle/first-impression/teaching-pages.tsx",
+      "supportedModes": [
+        "teaching_page"
+      ],
+      "modeDescriptions": {
+        "teaching_page": "Compound reading content is normalized into the same ordered teaching-page presentation."
+      },
+      "requiredInputs": [
+        "ordered reading pages"
+      ],
+      "usedByRoutes": [
+        "compound_word_lab:v2"
+      ],
+      "usedByMicroSkills": [
+        "D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS",
+        "D4_MOR_COMPOUND_WORDS_SEPARATED_HYPHENATED"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "When the child needs substantial authored explanation before interaction.",
+      "whenNotToUse": "To create another navigation engine; short and long teaching both use TeachingPages."
+    },
+    {
+      "optionalInputs": [
+        "affix label"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [],
+      "notes": "",
+      "activityKey": "MEANING_DISCOVERY",
+      "displayName": "Meaning discovery",
+      "interactionFamily": "meaning_choice",
+      "pedagogicalPurpose": "Let the child observe how adding an affix changes meaning, then choose the new meaning.",
+      "canonicalComponent": "Discovery",
+      "canonicalComponentPath": "components/adle/morphology/morphology-guided-lesson.tsx",
+      "supportedModes": [
+        "prefix",
+        "suffix"
+      ],
+      "modeDescriptions": {
+        "prefix": "Add a prefix then choose the meaning.",
+        "suffix": "Add a suffix then choose the resulting meaning."
+      },
+      "requiredInputs": [
+        "base word",
+        "derived word",
+        "correct meaning",
+        "distractor meaning"
+      ],
+      "usedByRoutes": [
+        "dynamic_prefix_word_lab:v2",
+        "dynamic_affix_word_lab:v3"
+      ],
+      "usedByMicroSkills": [
+        "D4_MOR_PREFIXES_UN",
+        "D4_MOR_PREFIXES_DIS_MIS",
+        "D4_MOR_PREFIXES_IN_IM_IL_IR",
+        "D4_MOR_PREFIXES_RE_PRE",
+        "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+        "D4_MOR_SUFFIXES_NESS",
+        "D4_MOR_SUFFIXES_ABLE_IBLE",
+        "D4_MOR_SUFFIXES_MENT",
+        "D4_MOR_SUFFIXES_FUL_LESS",
+        "D4_MOR_SUFFIXES_AL",
+        "D4_MOR_SUFFIXES_ITY",
+        "D4_MOR_SUFFIXES_OUS",
+        "D4_MOR_SUFFIXES_LY",
+        "D4_MOR_SUFFIXES_TION",
+        "D4_MOR_SUFFIXES_SION",
+        "D4_MOR_SUFFIXES_ADJECTIVE_Y",
+        "D4_MOR_SUFFIXES_LY_ALLY",
+        "D4_MOR_SUFFIXES_OUS_IOUS_EOUS",
+        "D4_MOR_SUFFIXES_ABLY_IBLY",
+        "D4_MOR_SUFFIXES_ATION",
+        "D4_MOR_SUFFIXES_ION_NOUNS",
+        "D4_MOR_SUFFIXES_ANT_ENT",
+        "D4_MOR_SUFFIXES_AGENT_ER_OR_AR",
+        "D4_MOR_SUFFIXES_CIAN_PEOPLE",
+        "D4_MOR_SUFFIXES_WISE"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "To teach an affix's semantic effect before sorting or building.",
+      "whenNotToUse": "For matching several whole words to definitions; use MEANING_MATCH."
+    },
+    {
+      "optionalInputs": [
+        "authentic target provenance"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": false,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [],
+      "notes": "The persisted MOR_BASE_FAMILY_REVEAL binding is route-specific and intentionally not in the generic runtime registry.",
+      "activityKey": "WORD_FAMILY_REVEAL",
+      "displayName": "Word family reveal",
+      "interactionFamily": "teaching_reveal",
+      "pedagogicalPurpose": "Reveal related words around a stable base so the child sees a reusable spelling anchor.",
+      "canonicalComponent": "FamilyReveal",
+      "canonicalComponentPath": "components/adle/morphology/base-word-family-guided-lesson.tsx",
+      "supportedModes": [
+        "base_led_family"
+      ],
+      "modeDescriptions": {
+        "base_led_family": "Tap an authentic target to reveal its base and related words."
+      },
+      "requiredInputs": [
+        "base word",
+        "family members",
+        "meanings"
+      ],
+      "usedByRoutes": [
+        "base_word_lab:v2"
+      ],
+      "usedByMicroSkills": [
+        "D4_MOR_BASE_WORDS_IDENTIFY_BASE"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "When a familiar base anchors several related spellings.",
+      "whenNotToUse": "For assembling one target word; use WORD_ASSEMBLY."
+    },
+    {
+      "optionalInputs": [
+        "components",
+        "selected boundaries",
+        "isolated component index",
+        "feedback copy",
+        "scaffold policy"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "MOR_STRIP_BUILD"
+      ],
+      "notes": "Group 4 converged Prefix, Affix and Base Word on one stateful SplitHandle. The inactive comparative route derives its ending boundary from the reviewed stem and composes that same rail with source restoration and a rule question; existing boundary modes are unchanged.",
+      "activityKey": "CLEAVER",
+      "displayName": "Cleaver",
+      "interactionFamily": "boundary_split",
+      "pedagogicalPurpose": "Find meaningful boundaries, or reveal a reviewed transformation in the explicit transform_target mode.",
+      "canonicalComponent": "SplitHandle",
+      "canonicalComponentPath": "components/adle/activities/shared/split-handle.tsx",
+      "supportedModes": [
+        "find_boundaries",
+        "identify_components",
+        "isolate_component",
+        "transform_target",
+        "ing_transform_target"
+      ],
+      "modeDescriptions": {
+        "transform_target": "Split the full comparative or superlative before its ending, slowly restore its base spelling, then answer one governed three-option rule question.",
+        "ing_transform_target": "Split a reviewed -ing target before its ending, restore the base verb, then answer its rule question.",
+        "find_boundaries": "Strike all governed split points, with optional two-miss scaffold.",
+        "identify_components": "After success, display supplied component strings and tailored explanation.",
+        "isolate_component": "Strike only the governed adjacent boundaries, restore selected cuts, and highlight the isolated component."
+      },
+      "requiredInputs": [
+        "word",
+        "splitPoints"
+      ],
+      "usedByRoutes": [
+        "dynamic_prefix_word_lab:v2",
+        "dynamic_affix_word_lab:v3",
+        "base_word_lab:v2",
+        "comparative_superlative_word_lab:v1",
+        "ing_endings_word_lab:v1"
+      ],
+      "usedByMicroSkills": [
+        "D4_MOR_PREFIXES_UN",
+        "D4_MOR_PREFIXES_DIS_MIS",
+        "D4_MOR_PREFIXES_IN_IM_IL_IR",
+        "D4_MOR_PREFIXES_RE_PRE",
+        "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+        "D4_MOR_SUFFIXES_NESS",
+        "D4_MOR_SUFFIXES_ABLE_IBLE",
+        "D4_MOR_SUFFIXES_MENT",
+        "D4_MOR_SUFFIXES_FUL_LESS",
+        "D4_MOR_SUFFIXES_AL",
+        "D4_MOR_SUFFIXES_ITY",
+        "D4_MOR_SUFFIXES_OUS",
+        "D4_MOR_SUFFIXES_LY",
+        "D4_MOR_SUFFIXES_TION",
+        "D4_MOR_SUFFIXES_SION",
+        "D4_MOR_SUFFIXES_ADJECTIVE_Y",
+        "D4_MOR_SUFFIXES_LY_ALLY",
+        "D4_MOR_SUFFIXES_OUS_IOUS_EOUS",
+        "D4_MOR_SUFFIXES_ABLY_IBLY",
+        "D4_MOR_SUFFIXES_ATION",
+        "D4_MOR_SUFFIXES_ION_NOUNS",
+        "D4_MOR_SUFFIXES_ANT_ENT",
+        "D4_MOR_SUFFIXES_AGENT_ER_OR_AR",
+        "D4_MOR_SUFFIXES_CIAN_PEOPLE",
+        "D4_MOR_SUFFIXES_WISE",
+        "D4_MOR_BASE_WORDS_IDENTIFY_BASE",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DROP_E",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_Y_TO_I",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS",
+        "D4_INF_ING_ENDINGS_REGULAR",
+        "D4_INF_ING_ENDINGS_DROP_E",
+        "D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_ING_ENDINGS_IE_TO_Y",
+        "D4_INF_PAST_TENSE_ED_REGULAR",
+        "D4_INF_PAST_TENSE_ED_DROP_E",
+        "D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_PAST_TENSE_ED_Y_TO_I"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "To locate meaningful morpheme or word-part boundaries.",
+      "whenNotToUse": "To reorder parts into a word; use WORD_ASSEMBLY."
+    },
+    {
+      "optionalInputs": [
+        "fixedTiles",
+        "joins",
+        "restored progress",
+        "feedback policy"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "MOR_BUILD_WORD"
+      ],
+      "notes": "DefinitionWordBuilder and CompoundJigsawActivity share OrderedBuildEngine mechanics. The inactive comparative route uses sentence_suffix@1 with a base, approved forms and sentence gap, without a definition-first screen.",
+      "activityKey": "WORD_ASSEMBLY",
+      "displayName": "Word assembly",
+      "interactionFamily": "tile_assembly",
+      "pedagogicalPurpose": "Build a word by selecting or dragging governed word-part tiles into order.",
+      "canonicalComponent": "DefinitionWordBuilder",
+      "canonicalComponentPath": "components/adle/activities/shared/definition-word-builder.tsx",
+      "supportedModes": [
+        "definition_word_builder",
+        "manual_check",
+        "fixed_prefix",
+        "fixed_suffix",
+        "governed_joins",
+        "sentence_suffix",
+        "sentence_whole_word"
+      ],
+      "modeDescriptions": {
+        "sentence_whole_word": "Choose an approved whole irregular comparison form for a sentence gap, without constructing an affix.",
+        "sentence_suffix": "Choose -er or -est, watch the reviewed family spelling change, then place the formed word in one sentence gap; reuses SnapRail, the shared letter-change presentation and DraggableTile.",
+        "definition_word_builder": "Shows meaning first, then candidate parts, manual construction, word sum and resulting meaning.",
+        "manual_check": "Lets the child rearrange then check.",
+        "fixed_prefix": "Places immutable parts before the selectable bank.",
+        "fixed_suffix": "Places immutable parts after the selectable bank.",
+        "governed_joins": "Assembles none, space, or hyphen joins."
+      },
+      "requiredInputs": [
+        "definition",
+        "tiles",
+        "expectedIds",
+        "wordSum",
+        "resultingMeaning"
+      ],
+      "usedByRoutes": [
+        "dynamic_prefix_word_lab:v2",
+        "dynamic_affix_word_lab:v3",
+        "base_word_lab:v2",
+        "comparative_superlative_word_lab:v1"
+      ],
+      "usedByMicroSkills": [
+        "D4_MOR_PREFIXES_UN",
+        "D4_MOR_PREFIXES_DIS_MIS",
+        "D4_MOR_PREFIXES_IN_IM_IL_IR",
+        "D4_MOR_PREFIXES_RE_PRE",
+        "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+        "D4_MOR_SUFFIXES_NESS",
+        "D4_MOR_SUFFIXES_ABLE_IBLE",
+        "D4_MOR_SUFFIXES_MENT",
+        "D4_MOR_SUFFIXES_FUL_LESS",
+        "D4_MOR_SUFFIXES_AL",
+        "D4_MOR_SUFFIXES_ITY",
+        "D4_MOR_SUFFIXES_OUS",
+        "D4_MOR_SUFFIXES_LY",
+        "D4_MOR_SUFFIXES_TION",
+        "D4_MOR_SUFFIXES_SION",
+        "D4_MOR_SUFFIXES_ADJECTIVE_Y",
+        "D4_MOR_SUFFIXES_LY_ALLY",
+        "D4_MOR_SUFFIXES_OUS_IOUS_EOUS",
+        "D4_MOR_SUFFIXES_ABLY_IBLY",
+        "D4_MOR_SUFFIXES_ATION",
+        "D4_MOR_SUFFIXES_ION_NOUNS",
+        "D4_MOR_SUFFIXES_ANT_ENT",
+        "D4_MOR_SUFFIXES_AGENT_ER_OR_AR",
+        "D4_MOR_SUFFIXES_CIAN_PEOPLE",
+        "D4_MOR_SUFFIXES_WISE",
+        "D4_MOR_BASE_WORDS_IDENTIFY_BASE",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DROP_E",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_Y_TO_I",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "When the learning action is choosing and ordering word parts.",
+      "whenNotToUse": "For several simultaneous targets in one mixed puzzle bank; use COMPOUND_JIGSAW."
+    },
+    {
+      "optionalInputs": [
+        "restored board",
+        "sound mute"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [],
+      "notes": "",
+      "activityKey": "SCRABBLE",
+      "displayName": "Scrabble",
+      "interactionFamily": "tile_assembly",
+      "pedagogicalPurpose": "Transform a movable base verb into its reviewed -ing form using letter tiles.",
+      "canonicalComponent": "IngScrabble",
+      "canonicalComponentPath": "components/adle/activities/shared/ing-scrabble.tsx",
+      "supportedModes": [
+        "ing_tiles"
+      ],
+      "modeDescriptions": {
+        "ing_tiles": "Base tiles start on the board; the bank has every required changed or added letter and three distractors."
+      },
+      "requiredInputs": [
+        "base verb",
+        "reviewed -ing target",
+        "canonical word identity"
+      ],
+      "usedByRoutes": [
+        "ing_endings_word_lab:v1"
+      ],
+      "usedByMicroSkills": [
+        "D4_INF_ING_ENDINGS_REGULAR",
+        "D4_INF_ING_ENDINGS_DROP_E",
+        "D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_ING_ENDINGS_IE_TO_Y",
+        "D4_INF_PAST_TENSE_ED_REGULAR",
+        "D4_INF_PAST_TENSE_ED_DROP_E",
+        "D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_PAST_TENSE_ED_Y_TO_I"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "For the -ing letter transformation after Meaning Match.",
+      "whenNotToUse": "For suffix part selection or sentence placement; use WORD_ASSEMBLY."
+    },
+    {
+      "optionalInputs": [
+        "resume progress"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [
+        "ClosedCompoundLessonPayloadV1 data adapter"
+      ],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "MOR_COMPOUND_JIGSAW"
+      ],
+      "notes": "Connector identity is derived from canonical joins without changing payloads. Historical firstWord/secondWord payloads normalise to the generalized two-piece/no-join contract before rendering; component-only open/hyphenated resumes expand with empty connector slots.",
+      "activityKey": "COMPOUND_JIGSAW",
+      "displayName": "Compound jigsaw",
+      "interactionFamily": "tile_assembly",
+      "pedagogicalPurpose": "Join compound components in governed order while preserving spaces and hyphens.",
+      "canonicalComponent": "CompoundJigsawActivity",
+      "canonicalComponentPath": "components/adle/morphology/compound-jigsaw-activity.tsx",
+      "supportedModes": [
+        "jigsaw_multi_target"
+      ],
+      "modeDescriptions": {
+        "jigsaw_multi_target": "Two-or-more governed components per target, compact joined trays above one mixed bank, with spaces and hyphens represented as draggable pieces."
+      },
+      "requiredInputs": [
+        "compound targets",
+        "components",
+        "joins"
+      ],
+      "usedByRoutes": [
+        "compound_word_lab:v2"
+      ],
+      "usedByMicroSkills": [
+        "D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS",
+        "D4_MOR_COMPOUND_WORDS_SEPARATED_HYPHENATED"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "For compound structure where puzzle joining is itself pedagogically meaningful.",
+      "whenNotToUse": "For one definition-led affix/base target; use WORD_ASSEMBLY."
+    },
+    {
+      "optionalInputs": [
+        "component meanings",
+        "component-to-whole explanation"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "HOM_MEANING_MATCH",
+        "MOR_MEANING_MATCH",
+        "MOR_COMPOUND_MEANING_CONNECTION"
+      ],
+      "notes": "word_to_definition@1 and component_clues@1 are both complete v3 contracts when every governed definition is present. Definition-less immutable historical payloads normalize to a compatibility-only GuidedActivity at the dispatch boundary.",
+      "activityKey": "MEANING_MATCH",
+      "displayName": "Meaning match",
+      "interactionFamily": "meaning_match",
+      "pedagogicalPurpose": "Connect each word to its whole-word definition.",
+      "canonicalComponent": "MeaningConnectionActivity",
+      "canonicalComponentPath": "components/adle/morphology/meaning-connection-activity.tsx",
+      "supportedModes": [
+        "word_to_definition",
+        "component_clues",
+        "comparison_relationship",
+        "historical_free_response"
+      ],
+      "modeDescriptions": {
+        "word_to_definition": "Select a word then its definition.",
+        "component_clues": "Shows component meanings as clues.",
+        "historical_free_response": "Preserves a definition-less persisted typed-response contract without claiming a rich meaning interaction."
+      },
+      "requiredInputs": [
+        "words",
+        "definitions"
+      ],
+      "usedByRoutes": [
+        "compound_word_lab:v2",
+        "dynamic_prefix_word_lab:v2",
+        "dynamic_affix_word_lab:v3",
+        "ing_endings_word_lab:v1",
+        "generic_composer:v1"
+      ],
+      "usedByMicroSkills": [
+        "D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS",
+        "D4_MOR_COMPOUND_WORDS_SEPARATED_HYPHENATED",
+        "D4_MOR_PREFIXES_UN",
+        "D4_MOR_PREFIXES_DIS_MIS",
+        "D4_MOR_PREFIXES_IN_IM_IL_IR",
+        "D4_MOR_PREFIXES_RE_PRE",
+        "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+        "D4_MOR_SUFFIXES_NESS",
+        "D4_MOR_SUFFIXES_ABLE_IBLE",
+        "D4_MOR_SUFFIXES_MENT",
+        "D4_MOR_SUFFIXES_FUL_LESS",
+        "D4_MOR_SUFFIXES_AL",
+        "D4_MOR_SUFFIXES_ITY",
+        "D4_MOR_SUFFIXES_OUS",
+        "D4_MOR_SUFFIXES_LY",
+        "D4_MOR_SUFFIXES_TION",
+        "D4_MOR_SUFFIXES_SION",
+        "D4_MOR_SUFFIXES_ADJECTIVE_Y",
+        "D4_MOR_SUFFIXES_LY_ALLY",
+        "D4_MOR_SUFFIXES_OUS_IOUS_EOUS",
+        "D4_MOR_SUFFIXES_ABLY_IBLY",
+        "D4_MOR_SUFFIXES_ATION",
+        "D4_MOR_SUFFIXES_ION_NOUNS",
+        "D4_MOR_SUFFIXES_ANT_ENT",
+        "D4_MOR_SUFFIXES_AGENT_ER_OR_AR",
+        "D4_MOR_SUFFIXES_CIAN_PEOPLE",
+        "D4_MOR_SUFFIXES_WISE",
+        "D4_INF_ING_ENDINGS_REGULAR",
+        "D4_INF_ING_ENDINGS_DROP_E",
+        "D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_ING_ENDINGS_IE_TO_Y",
+        "D4_INF_PAST_TENSE_ED_REGULAR",
+        "D4_INF_PAST_TENSE_ED_DROP_E",
+        "D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_PAST_TENSE_ED_Y_TO_I",
+        "generic homophone/morphology skills"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "When each word must be paired with a distinct definition.",
+      "whenNotToUse": "When words belong in reusable semantic groups; use MEANING_SORT."
+    },
+    {
+      "optionalInputs": [
+        "feedback policy",
+        "specialist teaching cards"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [],
+      "notes": "The inactive comparative route sorts four derived forms into Comparative and Superlative using the existing meaning mode.",
+      "activityKey": "MEANING_SORT",
+      "displayName": "Meaning sort",
+      "interactionFamily": "sorting",
+      "pedagogicalPurpose": "Sort words into reusable meaning or affix-form groups.",
+      "canonicalComponent": "BinSort",
+      "canonicalComponentPath": "components/adle/activities/shared/bin-sort.tsx",
+      "supportedModes": [
+        "meaning",
+        "prefix_form",
+        "immediate_feedback",
+        "success_sparkle",
+        "completion_overview"
+      ],
+      "modeDescriptions": {
+        "meaning": "Sort by semantic group.",
+        "prefix_form": "Sort base words by the prefix form they take.",
+        "immediate_feedback": "Respond after each choice.",
+        "success_sparkle": "Brief presentation-only correct-placement celebration before automatic advance.",
+        "completion_overview": "Read-only grouping of every governed word after the final correct placement."
+      },
+      "requiredInputs": [
+        "items with destinations",
+        "bins"
+      ],
+      "usedByRoutes": [
+        "dynamic_prefix_word_lab:v2",
+        "dynamic_affix_word_lab:v3",
+        "comparative_superlative_word_lab:v1"
+      ],
+      "usedByMicroSkills": [
+        "D4_MOR_PREFIXES_UN",
+        "D4_MOR_PREFIXES_DIS_MIS",
+        "D4_MOR_PREFIXES_IN_IM_IL_IR",
+        "D4_MOR_PREFIXES_RE_PRE",
+        "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+        "D4_MOR_SUFFIXES_NESS",
+        "D4_MOR_SUFFIXES_ABLE_IBLE",
+        "D4_MOR_SUFFIXES_MENT",
+        "D4_MOR_SUFFIXES_FUL_LESS",
+        "D4_MOR_SUFFIXES_AL",
+        "D4_MOR_SUFFIXES_ITY",
+        "D4_MOR_SUFFIXES_OUS",
+        "D4_MOR_SUFFIXES_LY",
+        "D4_MOR_SUFFIXES_TION",
+        "D4_MOR_SUFFIXES_SION",
+        "D4_MOR_SUFFIXES_ADJECTIVE_Y",
+        "D4_MOR_SUFFIXES_LY_ALLY",
+        "D4_MOR_SUFFIXES_OUS_IOUS_EOUS",
+        "D4_MOR_SUFFIXES_ABLY_IBLY",
+        "D4_MOR_SUFFIXES_ATION",
+        "D4_MOR_SUFFIXES_ION_NOUNS",
+        "D4_MOR_SUFFIXES_ANT_ENT",
+        "D4_MOR_SUFFIXES_AGENT_ER_OR_AR",
+        "D4_MOR_SUFFIXES_CIAN_PEOPLE",
+        "D4_MOR_SUFFIXES_WISE",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DROP_E",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_Y_TO_I",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "When several words share meaningful categories.",
+      "whenNotToUse": "For word-to-definition pairing; use MEANING_MATCH. The completion overview is a state of this activity, not another activity."
+    },
+    {
+      "optionalInputs": [
+        "personal best"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": false,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [],
+      "notes": "The route owns personal-best persistence; the renderer owns timing, motion, feedback and local score only.",
+      "activityKey": "BALLOON_POP",
+      "displayName": "Balloon Pop",
+      "interactionFamily": "timed_sentence_choice",
+      "pedagogicalPurpose": "Choose a word from a taught contrast set to complete a short sentence under a visible timer.",
+      "canonicalComponent": "BalloonPop",
+      "canonicalComponentPath": "components/adle/activities/balloon-pop.tsx",
+      "supportedModes": [
+        "timed_sentence_choice"
+      ],
+      "modeDescriptions": {
+        "timed_sentence_choice": "Forty-five-second round with ten-second balloon travel and five-second correction feedback."
+      },
+      "requiredInputs": [
+        "contrast words",
+        "short sentence prompts",
+        "word-specific feedback reasons"
+      ],
+      "usedByRoutes": [
+        "homophone_word_lab:v1",
+        "homophone_word_lab:v2"
+      ],
+      "usedByMicroSkills": [
+        "D4_HOM"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "For rapid guided contextual choices after a homophone or confusable set has been taught.",
+      "whenNotToUse": "As independent spelling evidence, a review check, or a reward source."
+    },
+    {
+      "optionalInputs": [
+        "historical review words",
+        "historical sortBins"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": false,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": false,
+      "firstImpressionEligible": false,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "REVIEW_QUICK_SORT"
+      ],
+      "notes": "The current metadata-free compatibility reader maps the historical key to compatibility_noop.",
+      "activityKey": "REVIEW_SORT",
+      "displayName": "Historical review-sort key",
+      "interactionFamily": "compatibility_key",
+      "pedagogicalPurpose": "Decode immutable historical REVIEW_QUICK_SORT assignment and snapshot payloads without preserving a learner renderer.",
+      "canonicalComponent": null,
+      "canonicalComponentPath": null,
+      "supportedModes": [
+        "compatibility_noop"
+      ],
+      "modeDescriptions": {
+        "compatibility_noop": "Accept and ignore the historical non-evidence item while review proceeds to retrieval."
+      },
+      "requiredInputs": [],
+      "usedByRoutes": [
+        "historical generic assignments only"
+      ],
+      "usedByMicroSkills": [
+        "historical review payloads only"
+      ],
+      "status": "COMPATIBILITY_ONLY",
+      "whenToUse": "Only while decoding immutable historical assignments.",
+      "whenNotToUse": "For forward curriculum generation or any learner-facing categorisation."
+    },
+    {
+      "optionalInputs": [
+        "components",
+        "closePolicy",
+        "resume state",
+        "progress label",
+        "continue callback"
+      ],
+      "capturesAttempt": true,
+      "evidenceBearing": true,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [],
+      "notes": "Forward v3 uses COVER_CHECK.whole_word@1 with optional governed components and closePolicy. component_marked and ratio_close_policy remain specialist registry identities for unchanged persisted route bindings, not separate future generic learner actions. Historical CONTROLLED_SPELLING keys remain compatibility metadata.",
+      "activityKey": "COVER_CHECK",
+      "displayName": "Cover Check",
+      "interactionFamily": "cover_recall",
+      "pedagogicalPurpose": "Study a visible word, hide it, recall it, and compare the attempt.",
+      "canonicalComponent": "CoverShutter",
+      "canonicalComponentPath": "components/adle/activities/shared/cover-shutter.tsx",
+      "supportedModes": [
+        "whole_word",
+        "component_marked",
+        "ratio_close_policy"
+      ],
+      "modeDescriptions": {
+        "whole_word": "Show and cover a whole word.",
+        "component_marked": "Show governed components separated visually.",
+        "ratio_close_policy": "Require a configured proportion of the shutter track."
+      },
+      "requiredInputs": [
+        "word",
+        "splitPoints"
+      ],
+      "usedByRoutes": [
+        "generic_composer:v1",
+        "dynamic_prefix_word_lab:v2",
+        "dynamic_affix_word_lab:v3",
+        "base_word_lab:v2",
+        "compound_word_lab:v2",
+        "comparative_superlative_word_lab:v1",
+        "ing_endings_word_lab:v1"
+      ],
+      "usedByMicroSkills": [
+        "historical generic compatibility",
+        "D4_MOR_PREFIXES_UN",
+        "D4_MOR_PREFIXES_DIS_MIS",
+        "D4_MOR_PREFIXES_IN_IM_IL_IR",
+        "D4_MOR_PREFIXES_RE_PRE",
+        "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+        "D4_MOR_SUFFIXES_NESS",
+        "D4_MOR_SUFFIXES_ABLE_IBLE",
+        "D4_MOR_SUFFIXES_MENT",
+        "D4_MOR_SUFFIXES_FUL_LESS",
+        "D4_MOR_SUFFIXES_AL",
+        "D4_MOR_SUFFIXES_ITY",
+        "D4_MOR_SUFFIXES_OUS",
+        "D4_MOR_SUFFIXES_LY",
+        "D4_MOR_SUFFIXES_TION",
+        "D4_MOR_SUFFIXES_SION",
+        "D4_MOR_SUFFIXES_ADJECTIVE_Y",
+        "D4_MOR_SUFFIXES_LY_ALLY",
+        "D4_MOR_SUFFIXES_OUS_IOUS_EOUS",
+        "D4_MOR_SUFFIXES_ABLY_IBLY",
+        "D4_MOR_SUFFIXES_ATION",
+        "D4_MOR_SUFFIXES_ION_NOUNS",
+        "D4_MOR_SUFFIXES_ANT_ENT",
+        "D4_MOR_SUFFIXES_AGENT_ER_OR_AR",
+        "D4_MOR_SUFFIXES_CIAN_PEOPLE",
+        "D4_MOR_SUFFIXES_WISE",
+        "D4_MOR_BASE_WORDS_IDENTIFY_BASE",
+        "D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS",
+        "D4_MOR_COMPOUND_WORDS_SEPARATED_HYPHENATED",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DROP_E",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_Y_TO_I",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS",
+        "D4_INF_ING_ENDINGS_REGULAR",
+        "D4_INF_ING_ENDINGS_DROP_E",
+        "D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_ING_ENDINGS_IE_TO_Y",
+        "D4_INF_PAST_TENSE_ED_REGULAR",
+        "D4_INF_PAST_TENSE_ED_DROP_E",
+        "D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_PAST_TENSE_ED_Y_TO_I"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "For supported study-cover-recall practice where a teaching view is intentional.",
+      "whenNotToUse": "For cold dictation or diagnostic retrieval."
+    },
+    {
+      "optionalInputs": [
+        "split points",
+        "resume state"
+      ],
+      "capturesAttempt": true,
+      "evidenceBearing": true,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": false,
+      "firstImpressionEligible": false,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "HIDE_WRITE",
+        "CONTROLLED_SPELLING"
+      ],
+      "notes": "Visible-copy and simplified HIDE_WRITE learner UI are retired. New first-impression study/spelling uses COVER_CHECK directly.",
+      "activityKey": "CONTROLLED_SPELLING",
+      "displayName": "Controlled spelling",
+      "interactionFamily": "typed_recall",
+      "pedagogicalPurpose": "Historical catalogue concept for controlled study/spelling payloads.",
+      "canonicalComponent": "CoverShutter",
+      "canonicalComponentPath": "components/adle/activities/shared/cover-shutter.tsx",
+      "supportedModes": [
+        "compatibility_to_cover_check"
+      ],
+      "modeDescriptions": {
+        "compatibility_to_cover_check": "Accepted CONTROLLED_SPELLING and HIDE_WRITE keys configure canonical Cover Check."
+      },
+      "requiredInputs": [
+        "governed target word"
+      ],
+      "usedByRoutes": [
+        "generic_composer:v1"
+      ],
+      "usedByMicroSkills": [
+        "historical generic compatibility only"
+      ],
+      "status": "COMPATIBILITY_ONLY",
+      "whenToUse": "Only to decode accepted historical template keys into Cover Check.",
+      "whenNotToUse": "For new curriculum or as a learner-facing activity choice."
+    },
+    {
+      "optionalInputs": [
+        "target token index",
+        "target span",
+        "resume state"
+      ],
+      "capturesAttempt": true,
+      "evidenceBearing": true,
+      "supportsPointer": false,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [
+        "legacy template-key normalization"
+      ],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "DICTATION_NO_IMAGE",
+        "DICTATION_SENTENCE_CONTEXT"
+      ],
+      "notes": "Forward v3 uses DICTATION.whole_sentence@1 with a governed token-or-span targetBinding. target_token and target_span remain specialist registry identities for unchanged persisted route/evidence bindings. Historical first-impression keys configure SentenceDictation; missing sentence content fails closed.",
+      "activityKey": "DICTATION",
+      "displayName": "Dictation",
+      "interactionFamily": "typed_recall",
+      "pedagogicalPurpose": "Transcribe a governed authored sentence from audio, then lock and compare.",
+      "canonicalComponent": "SentenceDictation",
+      "canonicalComponentPath": "components/adle/activities/shared/sentence-dictation.tsx",
+      "supportedModes": [
+        "whole_sentence",
+        "target_token",
+        "target_span",
+        "paired_word_gaps",
+        "single_word_gap",
+        "two_word_gaps"
+      ],
+      "modeDescriptions": {
+        "two_word_gaps": "Hear a completed two-sentence passage and type its two hidden target words; freeze both before comparison.",
+        "paired_word_gaps": "Two authored word-audio buttons and two gaps; freeze both together, then grade spelling and placement separately.",
+        "single_word_gap": "Hear an authored sentence and spell its one hidden -ing target; freeze the word before comparison.",
+        "whole_sentence": "Transcribe and compare the whole authored sentence.",
+        "target_token": "Route adapter extracts one governed token for correctness/evidence.",
+        "target_span": "Route adapter extracts an exact governed multi-token span."
+      },
+      "requiredInputs": [
+        "authored sentence",
+        "audio text",
+        "target binding"
+      ],
+      "usedByRoutes": [
+        "generic_composer:v1",
+        "dynamic_prefix_word_lab:v2",
+        "dynamic_affix_word_lab:v3",
+        "base_word_lab:v2",
+        "compound_word_lab:v2",
+        "comparative_superlative_word_lab:v1",
+        "ing_endings_word_lab:v1"
+      ],
+      "usedByMicroSkills": [
+        "future generic curriculum with authored sentence contract",
+        "D4_MOR_PREFIXES_UN",
+        "D4_MOR_PREFIXES_DIS_MIS",
+        "D4_MOR_PREFIXES_IN_IM_IL_IR",
+        "D4_MOR_PREFIXES_RE_PRE",
+        "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+        "D4_MOR_SUFFIXES_NESS",
+        "D4_MOR_SUFFIXES_ABLE_IBLE",
+        "D4_MOR_SUFFIXES_MENT",
+        "D4_MOR_SUFFIXES_FUL_LESS",
+        "D4_MOR_SUFFIXES_AL",
+        "D4_MOR_SUFFIXES_ITY",
+        "D4_MOR_SUFFIXES_OUS",
+        "D4_MOR_SUFFIXES_LY",
+        "D4_MOR_SUFFIXES_TION",
+        "D4_MOR_SUFFIXES_SION",
+        "D4_MOR_SUFFIXES_ADJECTIVE_Y",
+        "D4_MOR_SUFFIXES_LY_ALLY",
+        "D4_MOR_SUFFIXES_OUS_IOUS_EOUS",
+        "D4_MOR_SUFFIXES_ABLY_IBLY",
+        "D4_MOR_SUFFIXES_ATION",
+        "D4_MOR_SUFFIXES_ION_NOUNS",
+        "D4_MOR_SUFFIXES_ANT_ENT",
+        "D4_MOR_SUFFIXES_AGENT_ER_OR_AR",
+        "D4_MOR_SUFFIXES_CIAN_PEOPLE",
+        "D4_MOR_SUFFIXES_WISE",
+        "D4_MOR_BASE_WORDS_IDENTIFY_BASE",
+        "D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS",
+        "D4_MOR_COMPOUND_WORDS_SEPARATED_HYPHENATED",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DROP_E",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_Y_TO_I",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS",
+        "D4_INF_ING_ENDINGS_REGULAR",
+        "D4_INF_ING_ENDINGS_DROP_E",
+        "D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_ING_ENDINGS_IE_TO_Y",
+        "D4_INF_PAST_TENSE_ED_REGULAR",
+        "D4_INF_PAST_TENSE_ED_DROP_E",
+        "D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_PAST_TENSE_ED_Y_TO_I"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "For every first-impression Dictation activity with governed authored sentence content.",
+      "whenNotToUse": "For single-word review/diagnostic recall or visible study practice."
+    },
+    {
+      "optionalInputs": [
+        "resume input before lock",
+        "muted fixture mode"
+      ],
+      "capturesAttempt": true,
+      "evidenceBearing": true,
+      "supportsPointer": false,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": false,
+      "reviewEligible": true,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "REVIEW_DICTATION",
+        "DIAGNOSTIC_DICTATION_PROBE"
+      ],
+      "notes": "The component owns audio, cold input, irreversible local lock and post-lock comparison only. Scheduler, rewards, due metadata, probe intake and persistence remain adapter-owned.",
+      "activityKey": "COLD_WORD_RECALL",
+      "displayName": "Cold Word Recall",
+      "interactionFamily": "cold_typed_recall",
+      "pedagogicalPurpose": "Collect one answer-safe spoken-word response before any correct spelling is revealed.",
+      "canonicalComponent": "ColdWordRecall",
+      "canonicalComponentPath": "components/adle/activities/shared/cold-word-recall.tsx",
+      "supportedModes": [
+        "scheduled_review",
+        "diagnostic_probe"
+      ],
+      "modeDescriptions": {
+        "scheduled_review": "Locks scheduled-review evidence before feedback.",
+        "diagnostic_probe": "Locks a non-punitive diagnostic response before feedback."
+      },
+      "requiredInputs": [
+        "authored audio target",
+        "governed target word",
+        "evidence mode"
+      ],
+      "usedByRoutes": [
+        "generic_composer:v1"
+      ],
+      "usedByMicroSkills": [
+        "all review-eligible and diagnostic generic micro-skills"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "For scheduled review or diagnostic scouting where seeing the answer first would contaminate evidence.",
+      "whenNotToUse": "For first-impression teaching or authored whole-sentence Dictation."
+    },
+    {
+      "optionalInputs": [
+        "misconception hint"
+      ],
+      "capturesAttempt": true,
+      "evidenceBearing": true,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": false,
+      "firstImpressionEligible": false,
+      "reviewEligible": true,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "ERROR_REFLECTION_CUE"
+      ],
+      "notes": "",
+      "activityKey": "ERROR_REPAIR",
+      "displayName": "Error repair",
+      "interactionFamily": "reveal_hide_retry",
+      "pedagogicalPurpose": "Teach the correct spelling after an error, hide it, then collect a controlled retry.",
+      "canonicalComponent": "ReflectionActivity",
+      "canonicalComponentPath": "components/adle/activities/reflection-activity.tsx",
+      "supportedModes": [
+        "reveal_hide_retry"
+      ],
+      "modeDescriptions": {
+        "reveal_hide_retry": "Show prior/correct spelling, require Hide Word, then enable retry."
+      },
+      "requiredInputs": [
+        "prior attempt",
+        "correct word",
+        "retry value"
+      ],
+      "usedByRoutes": [
+        "generic_composer:v1"
+      ],
+      "usedByMicroSkills": [
+        "review micro-skills with misses"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "Immediately after a known spelling error when a reveal-hide-retry sequence is required.",
+      "whenNotToUse": "For end-of-lesson metacognition or a child-created mnemonic."
+    },
+    {
+      "optionalInputs": [
+        "context recap",
+        "specialist recap",
+        "route-specific success message"
+      ],
+      "capturesAttempt": true,
+      "evidenceBearing": true,
+      "supportsPointer": false,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": false,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [
+        "Common Word Lab FixtureActivity reflection"
+      ],
+      "duplicateImplementations": [],
+      "templateKeys": [],
+      "notes": "The v3 contract governs prompt provenance, normalized mistake-summary policy, feedback-only sentence comparison, response/resume binding and part-submission completion. Prefix/Affix, Base Word and Compound adapters retain their existing equivalents; persistence, correctness and historical prompt replay stay outside the component.",
+      "activityKey": "LESSON_REFLECTION",
+      "displayName": "Lesson reflection",
+      "interactionFamily": "metacognitive_reflection",
+      "pedagogicalPurpose": "Review mistakes and state a rule learned for next time at the end of a first-impression lesson.",
+      "canonicalComponent": "LessonReflection",
+      "canonicalComponentPath": "components/adle/activities/lesson-reflection.tsx",
+      "supportedModes": [
+        "standard_lesson_reflection"
+      ],
+      "modeDescriptions": {
+        "standard_lesson_reflection": "Compare normalized attempted and correct spellings, answer one governed lesson-specific question, and complete through the owning route adapter."
+      },
+      "requiredInputs": [
+        "normalized mistake summary",
+        "lesson-specific prompt",
+        "controlled child response",
+        "completion callback or submit boundary"
+      ],
+      "usedByRoutes": [
+        "dynamic_prefix_word_lab:v2",
+        "dynamic_affix_word_lab:v3",
+        "base_word_lab:v2",
+        "compound_word_lab:v2",
+        "comparative_superlative_word_lab:v1",
+        "ing_endings_word_lab:v1"
+      ],
+      "usedByMicroSkills": [
+        "D4_MOR_PREFIXES_UN",
+        "D4_MOR_PREFIXES_DIS_MIS",
+        "D4_MOR_PREFIXES_IN_IM_IL_IR",
+        "D4_MOR_PREFIXES_RE_PRE",
+        "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+        "D4_MOR_SUFFIXES_NESS",
+        "D4_MOR_SUFFIXES_ABLE_IBLE",
+        "D4_MOR_SUFFIXES_MENT",
+        "D4_MOR_SUFFIXES_FUL_LESS",
+        "D4_MOR_SUFFIXES_AL",
+        "D4_MOR_SUFFIXES_ITY",
+        "D4_MOR_SUFFIXES_OUS",
+        "D4_MOR_SUFFIXES_LY",
+        "D4_MOR_SUFFIXES_TION",
+        "D4_MOR_SUFFIXES_SION",
+        "D4_MOR_SUFFIXES_ADJECTIVE_Y",
+        "D4_MOR_SUFFIXES_LY_ALLY",
+        "D4_MOR_SUFFIXES_OUS_IOUS_EOUS",
+        "D4_MOR_SUFFIXES_ABLY_IBLY",
+        "D4_MOR_SUFFIXES_ATION",
+        "D4_MOR_SUFFIXES_ION_NOUNS",
+        "D4_MOR_SUFFIXES_ANT_ENT",
+        "D4_MOR_SUFFIXES_AGENT_ER_OR_AR",
+        "D4_MOR_SUFFIXES_CIAN_PEOPLE",
+        "D4_MOR_SUFFIXES_WISE",
+        "D4_MOR_BASE_WORDS_IDENTIFY_BASE",
+        "D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS",
+        "D4_MOR_COMPOUND_WORDS_SEPARATED_HYPHENATED",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DROP_E",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_Y_TO_I",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS",
+        "D4_INF_ING_ENDINGS_REGULAR",
+        "D4_INF_ING_ENDINGS_DROP_E",
+        "D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_ING_ENDINGS_IE_TO_Y",
+        "D4_INF_PAST_TENSE_ED_REGULAR",
+        "D4_INF_PAST_TENSE_ED_DROP_E",
+        "D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_PAST_TENSE_ED_Y_TO_I"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "Once, at the end of every first-impression lesson.",
+      "whenNotToUse": "For retrying one misspelling or authoring a mnemonic."
+    },
+    {
+      "optionalInputs": [
+        "audio"
+      ],
+      "capturesAttempt": true,
+      "evidenceBearing": true,
+      "supportsPointer": false,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "MEMORY_CUE"
+      ],
+      "notes": "",
+      "activityKey": "MEMORY_CUE",
+      "displayName": "Memory cue",
+      "interactionFamily": "mnemonic_authoring",
+      "pedagogicalPurpose": "Let the child create a personal cue for remembering a spelling.",
+      "canonicalComponent": "GuidedActivity",
+      "canonicalComponentPath": "components/adle/activities/guided-activity.tsx",
+      "supportedModes": [
+        "child_authored_cue"
+      ],
+      "modeDescriptions": {
+        "child_authored_cue": "Prompt and store a child-authored mnemonic or remembering idea."
+      },
+      "requiredInputs": [
+        "target word",
+        "prompt"
+      ],
+      "usedByRoutes": [
+        "generic_composer:v1"
+      ],
+      "usedByMicroSkills": [
+        "generic irregular/common-word micro-skills"
+      ],
+      "status": "CANONICAL",
+      "whenToUse": "When the pedagogical aim is to author a mnemonic.",
+      "whenNotToUse": "As the standard final lesson reflection or error retry."
+    },
+    {
+      "optionalInputs": [
+        "sentence count",
+        "meaning guidance"
+      ],
+      "capturesAttempt": true,
+      "evidenceBearing": true,
+      "supportsPointer": false,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": false,
+      "firstImpressionEligible": true,
+      "reviewEligible": true,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "MUST_USE_FREEWRITING",
+        "REVIEW_MUST_USE_WRITING"
+      ],
+      "notes": "These composer/meta writing tokens remain outside Group 3. The generic runner uses its guided writing fallback; they are not Cover/Dictation learner modes.",
+      "activityKey": "FREE_WRITING",
+      "displayName": "Must-use free writing",
+      "interactionFamily": "authentic_writing",
+      "pedagogicalPurpose": "Use required target words in original, meaning-bearing writing.",
+      "canonicalComponent": null,
+      "canonicalComponentPath": null,
+      "supportedModes": [
+        "first_impression_transfer",
+        "review_transfer"
+      ],
+      "modeDescriptions": {
+        "first_impression_transfer": "Original writing after teaching.",
+        "review_transfer": "Delayed original writing using review words."
+      },
+      "requiredInputs": [
+        "required words",
+        "writing prompt"
+      ],
+      "usedByRoutes": [
+        "generic_composer:v1"
+      ],
+      "usedByMicroSkills": [
+        "generic micro-skills configured for authentic transfer"
+      ],
+      "status": "REQUIRES_ARCHITECTURE_DECISION",
+      "whenToUse": "When authentic transfer writing is the intended evidence.",
+      "whenNotToUse": "For isolated word spelling or sentence dictation."
+    },
+    {
+      "optionalInputs": [
+        "action copy",
+        "continuation copy"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [],
+      "notes": "This is a presentation-only post-Split mode. Drop-e, consonant doubling and other transformation interactions remain deferred.",
+      "activityKey": "TRANSFORMATION",
+      "displayName": "Spelling transformation",
+      "interactionFamily": "transformation",
+      "pedagogicalPurpose": "Show a governed source form after the child has identified the visible word-part boundary.",
+      "canonicalComponent": "SpellingTransformationReveal",
+      "canonicalComponentPath": "components/adle/activities/shared/spelling-transformation-reveal.tsx",
+      "supportedModes": [
+        "surface_to_source",
+        "base_to_degree",
+        "degree_to_base"
+      ],
+      "modeDescriptions": {
+        "surface_to_source": "Reveal a governed source form after Split completes; the live Base Word case restores final y from visible i.",
+        "base_to_degree": "Presentation of an approved base-to-degree change; retained for existing callers.",
+        "degree_to_base": "Nested after CLEAVER.transform_target: slowly restore y, remove the doubled consonant, return final e, or retain an unchanged base."
+      },
+      "requiredInputs": [
+        "source text",
+        "surface text",
+        "explanation"
+      ],
+      "usedByRoutes": [
+        "base_word_lab:v2"
+      ],
+      "usedByMicroSkills": [
+        "D4_MOR_BASE_WORDS_IDENTIFY_BASE"
+      ],
+      "status": "CANONICAL_MODE",
+      "whenToUse": "When the spelling change itself must be noticed or rehearsed.",
+      "whenNotToUse": "For a simple unchanged join."
+    },
+    {
+      "optionalInputs": [
+        "word segmentation"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": false,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [],
+      "notes": "PG_SOUND_NOTICE and PG_GRAPHEME_MAP currently map to GUIDED_PROMPT_FALLBACK, so this is a genuine activity gap.",
+      "activityKey": "PHONEME_GRAPHEME_MAP",
+      "displayName": "Phoneme–grapheme mapping",
+      "interactionFamily": "sound_symbol_mapping",
+      "pedagogicalPurpose": "Map heard phonemes to grapheme choices.",
+      "canonicalComponent": null,
+      "canonicalComponentPath": null,
+      "supportedModes": [
+        "sound_notice",
+        "grapheme_map"
+      ],
+      "modeDescriptions": {
+        "sound_notice": "Notice the target sound.",
+        "grapheme_map": "Map phonemes to graphemes."
+      },
+      "requiredInputs": [
+        "phonemes",
+        "graphemes",
+        "audio"
+      ],
+      "usedByRoutes": [
+        "generic_composer:v1"
+      ],
+      "usedByMicroSkills": [
+        "D4 phoneme-grapheme families"
+      ],
+      "status": "REQUIRES_ARCHITECTURE_DECISION",
+      "whenToUse": "When sound-to-symbol mapping is the core learning action.",
+      "whenNotToUse": "For a generic written prompt with no mapping interaction."
+    },
+    {
+      "optionalInputs": [
+        "stress"
+      ],
+      "capturesAttempt": false,
+      "evidenceBearing": false,
+      "supportsPointer": true,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [],
+      "notes": "SYL_SPLIT and SYL_REBUILD currently map to GUIDED_PROMPT_FALLBACK, so this is a genuine activity gap.",
+      "activityKey": "SYLLABLE_SPLIT_REBUILD",
+      "displayName": "Syllable split and rebuild",
+      "interactionFamily": "syllable_structure",
+      "pedagogicalPurpose": "Split a word into syllables and rebuild it from those syllables.",
+      "canonicalComponent": null,
+      "canonicalComponentPath": null,
+      "supportedModes": [
+        "split",
+        "rebuild"
+      ],
+      "modeDescriptions": {
+        "split": "Mark syllable boundaries.",
+        "rebuild": "Order syllable chunks into the word."
+      },
+      "requiredInputs": [
+        "syllable sequence",
+        "audio"
+      ],
+      "usedByRoutes": [
+        "generic_composer:v1"
+      ],
+      "usedByMicroSkills": [
+        "D4_SYL micro-skills"
+      ],
+      "status": "REQUIRES_ARCHITECTURE_DECISION",
+      "whenToUse": "When syllable structure, rather than morphology, is the learning objective.",
+      "whenNotToUse": "For morpheme boundaries; use CLEAVER."
+    },
+    {
+      "optionalInputs": [
+        "target word",
+        "purpose",
+        "audio"
+      ],
+      "capturesAttempt": true,
+      "evidenceBearing": true,
+      "supportsPointer": false,
+      "supportsKeyboard": true,
+      "supportsReducedMotion": true,
+      "supportsAudio": true,
+      "firstImpressionEligible": true,
+      "reviewEligible": false,
+      "compatibilityImplementations": [],
+      "duplicateImplementations": [],
+      "templateKeys": [
+        "PG_SOUND_NOTICE",
+        "PG_GRAPHEME_MAP",
+        "HOM_SENTENCE_CHOICE",
+        "HOM_CORRECTION",
+        "INF_CONTEXT_CHOICE",
+        "INF_RULE_CHOICE",
+        "INF_TRANSFORM",
+        "IRRE_TRICKY_PART",
+        "PAT_PATTERN_SPOT",
+        "PAT_RULE_APPLY",
+        "SYL_SPLIT",
+        "SYL_REBUILD",
+        "SCHWA_STRESS_MARK",
+        "SCHWA_VOWEL_REVEAL",
+        "SCHWA_ANCHOR"
+      ],
+      "notes": "",
+      "activityKey": "GUIDED_PROMPT_FALLBACK",
+      "displayName": "Guided prompt fallback",
+      "interactionFamily": "typed_prompt",
+      "pedagogicalPurpose": "Keep a generic lesson usable when no structured rich renderer exists.",
+      "canonicalComponent": "GuidedActivity",
+      "canonicalComponentPath": "components/adle/activities/guided-activity.tsx",
+      "supportedModes": [
+        "warm_prompt"
+      ],
+      "modeDescriptions": {
+        "warm_prompt": "Shows authored copy, optional target/audio, and a free-response input."
+      },
+      "requiredInputs": [
+        "childFacingCopy"
+      ],
+      "usedByRoutes": [
+        "generic_composer:v1"
+      ],
+      "usedByMicroSkills": [
+        "generic PG, HOM, INF, IRRE, PAT, SYL, SCHWA and morphology micro-skills"
+      ],
+      "status": "COMPATIBILITY_ONLY",
+      "whenToUse": "Only as the registered safe fallback for existing generic templates.",
+      "whenNotToUse": "As justification that a rich pedagogical interaction already exists, or for new bespoke UI."
+    }
+  ],
+  "routes": [
+    {
+      "id": "irregular_past_word_lab",
+      "version": "v1",
+      "skills": [
+        "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PAST"
+      ],
+      "activities": [
+        "introduction",
+        "meaning_match",
+        "meaning_sort",
+        "word_build",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "database_route_activation"
+    },
+    {
+      "id": "ed_ending_sounds_word_lab",
+      "version": "v1",
+      "skills": [
+        "D4_INF_PAST_TENSE_ED_T_SOUND",
+        "D4_INF_PAST_TENSE_ED_D_SOUND",
+        "D4_INF_PAST_TENSE_ED_ID_SOUND"
+      ],
+      "activities": [
+        "introduction",
+        "cleaver",
+        "word_build",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "database_route_activation"
+    },
+    {
+      "id": "greek_root_word_lab",
+      "version": "v1",
+      "skills": [
+        "D4_MOR_ROOTS_COMMON_GREEK_ROOTS"
+      ],
+      "activities": [
+        "introduction",
+        "family_reveal",
+        "word_build",
+        "cleaver",
+        "meaning_match",
+        "guided_prompt",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "database_route_activation"
+    },
+    {
+      "id": "latin_root_word_lab",
+      "version": "v1",
+      "skills": [
+        "D4_MOR_ROOTS_COMMON_GREEK_ROOTS",
+        "D4_MOR_ROOTS_COMMON_LATIN_ROOTS"
+      ],
+      "activities": [
+        "introduction",
+        "family_reveal",
+        "word_build",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "database_route_activation"
+    },
+    {
+      "id": "weak_vowel_word_lab",
+      "version": "v1",
+      "skills": [
+        "D4_SCHWA_FINAL_AL",
+        "D4_SCHWA_FINAL_AR_FINAL",
+        "D4_SCHWA_FINAL_A_FINAL",
+        "D4_SCHWA_FINAL_ER_FINAL",
+        "D4_SCHWA_FINAL_ET",
+        "D4_SCHWA_FINAL_OR_FINAL",
+        "D4_SCHWA_INITIAL_A_INITIAL",
+        "D4_SCHWA_INITIAL_E_INITIAL",
+        "D4_SCHWA_INITIAL_O_INITIAL",
+        "D4_SCHWA_MEDIAL_COMMON_WEAK_VOWELS"
+      ],
+      "activities": [
+        "introduction",
+        "call_it_to_dinner",
+        "vowel_detective",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "database_route_activation"
+    },
+    {
+      "id": "homophone_word_lab",
+      "version": "v2",
+      "skills": [
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_FLOWER_FLOUR",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_HERD_HEARD",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_PEACE_PIECE",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_RIGHT_WRITE",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_SEE_SEA",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_THREW_THROUGH",
+        "D4_HOM_CONTRACTION_POSSESSIVE_ITS_ITS",
+        "D4_HOM_CONTRACTION_POSSESSIVE_WERE_WERE",
+        "D4_HOM_CONTRACTION_POSSESSIVE_WHOS_WHOSE",
+        "D4_HOM_CONTRACTION_POSSESSIVE_YOUR_YOURE",
+        "D4_HOM_FUNCTION_WORD_HOMOPHONES_FOR_FOUR_OF_OFF",
+        "D4_HOM_FUNCTION_WORD_HOMOPHONES_THERE_THEIR_THEYRE",
+        "D4_HOM_FUNCTION_WORD_HOMOPHONES_TO_TOO_TWO",
+        "D4_HOM_FUNCTION_WORD_HOMOPHONES_WERE_WHERE_WEAR"
+      ],
+      "activities": [
+        "introduction",
+        "meaning_sort",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "database_route_activation"
+    },
+    {
+      "id": "homophone_contextual_choice",
+      "version": "v1",
+      "skills": [
+        "D4_HOM_CONFUSABLE_WORDS_ACCEPT_EXCEPT",
+        "D4_HOM_CONFUSABLE_WORDS_AFFECT_EFFECT",
+        "D4_HOM_CONFUSABLE_WORDS_BERRY_BURY",
+        "D4_HOM_CONFUSABLE_WORDS_BREATH_BREATHE",
+        "D4_HOM_CONFUSABLE_WORDS_COMPLIMENT_COMPLEMENT",
+        "D4_HOM_CONFUSABLE_WORDS_CONSCIENCE_CONSCIOUS",
+        "D4_HOM_CONFUSABLE_WORDS_DESCENT_DISSENT",
+        "D4_HOM_CONFUSABLE_WORDS_DESERT_DESSERT",
+        "D4_HOM_CONFUSABLE_WORDS_DRAFT_DRAUGHT",
+        "D4_HOM_CONFUSABLE_WORDS_ESPECIALLY_SPECIALLY",
+        "D4_HOM_CONFUSABLE_WORDS_FARTHER_FATHER",
+        "D4_HOM_CONFUSABLE_WORDS_LED_LEAD",
+        "D4_HOM_CONFUSABLE_WORDS_LOOSE_LOSE",
+        "D4_HOM_CONFUSABLE_WORDS_OF_OFF",
+        "D4_HOM_CONFUSABLE_WORDS_PRECEDE_PROCEED",
+        "D4_HOM_CONFUSABLE_WORDS_PRINCIPAL_PRINCIPLE",
+        "D4_HOM_CONFUSABLE_WORDS_QUITE_QUIET",
+        "D4_HOM_CONFUSABLE_WORDS_SE_SY_CE_CY",
+        "D4_HOM_CONFUSABLE_WORDS_WARY_WEARY",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_AISLE_ISLE",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_ALLOWED_ALOUD",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_ALTAR_ALTER",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_ASCENT_ASSENT",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_BALL_BAWL",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_BARE_BEAR",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_BE_BEE",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_BLUE_BLEW",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_BRAKE_BREAK",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_BRIDAL_BRIDLE",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_CEREAL_SERIAL",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_ED_FOR_T",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_FAIR_FARE",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_GRATE_GREAT",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_GROAN_GROWN",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_HEEL_HEAL_HE_LL",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_HERE_HEAR",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_KNOT_NOT",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_MAIL_MALE",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_MAIN_MANE",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_MEAT_MEET",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_MEDAL_MEDDLE",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_MORNING_MOURNING",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_NIGHT_KNIGHT",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_ONE_WON",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_PLAIN_PLANE",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_PROFIT_PROPHET",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_RAIN_REIN_REIGN",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_SCENE_SEEN",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_SENT_CENT_SCENT",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_STATIONARY_STATIONERY",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_STEAL_STEEL",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_SUN_SON",
+        "D4_HOM_CONTENT_WORD_HOMOPHONES_WHETHER_WEATHER",
+        "D4_HOM_CONTRACTION_POSSESSIVE_HOMOPHONES_PAIRS",
+        "D4_HOM_FUNCTION_WORD_HOMOPHONES_BY_BYE_BUY",
+        "D4_HOM_FUNCTION_WORD_HOMOPHONES_FOR_FOUR",
+        "D4_HOM_FUNCTION_WORD_HOMOPHONES_OUR_HOUR",
+        "D4_HOM_FUNCTION_WORD_HOMOPHONES_THERE_THEIR_THEYRE",
+        "D4_HOM_FUNCTION_WORD_HOMOPHONES_TO_TOO_TWO",
+        "D4_HOM_FUNCTION_WORD_HOMOPHONES_WERE_WHERE_WEAR",
+        "D4_HOM_FUNCTION_WORD_HOMOPHONES_WHO_S_WHOSE"
+      ],
+      "activities": [
+        "introduction",
+        "meaning_sort",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "database_route_activation"
+    },
+    {
+      "id": "ing_endings_word_lab",
+      "version": "v1",
+      "skills": [
+        "D4_INF_ING_ENDINGS_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_ING_ENDINGS_DROP_E",
+        "D4_INF_ING_ENDINGS_IE_TO_Y",
+        "D4_INF_ING_ENDINGS_REGULAR",
+        "D4_INF_PAST_TENSE_ED_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_PAST_TENSE_ED_DROP_E",
+        "D4_INF_PAST_TENSE_ED_REGULAR",
+        "D4_INF_PAST_TENSE_ED_Y_TO_I"
+      ],
+      "activities": [
+        "introduction",
+        "meaning_match",
+        "word_build",
+        "cleaver",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "database_route_activation"
+    },
+    {
+      "id": "comparative_superlative_word_lab",
+      "version": "v1",
+      "skills": [
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DOUBLE_FINAL_CONSONANT",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_DROP_E",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_REGULAR",
+        "D4_INF_COMPARATIVE_SUPERLATIVE_Y_TO_I",
+        "D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_COMPARISONS"
+      ],
+      "activities": [
+        "introduction",
+        "word_build",
+        "meaning_sort",
+        "cleaver",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "database_route_activation"
+    },
+    {
+      "id": "generic_composer",
+      "version": "v1",
+      "skills": [],
+      "activities": [
+        "introduction",
+        "guided_prompt",
+        "cover_check",
+        "dictation"
+      ],
+      "state": "registered",
+      "activationAuthority": "generic_composer_policy"
+    },
+    {
+      "id": "base_word_lab",
+      "version": "v2",
+      "skills": [
+        "D4_MOR_BASE_WORDS_IDENTIFY_BASE"
+      ],
+      "activities": [
+        "introduction",
+        "family_reveal",
+        "cleaver",
+        "word_build",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "database_route_activation"
+    },
+    {
+      "id": "dynamic_prefix_word_lab",
+      "version": "v2",
+      "skills": [
+        "D4_MOR_PREFIXES_DIA",
+        "D4_MOR_PREFIXES_DIS_MIS",
+        "D4_MOR_PREFIXES_IN_IM_IL_IR",
+        "D4_MOR_PREFIXES_RE_PRE",
+        "D4_MOR_PREFIXES_SUB_INTER_SUPER",
+        "D4_MOR_PREFIXES_UN"
+      ],
+      "activities": [
+        "introduction",
+        "discovery",
+        "cleaver",
+        "meaning_sort",
+        "word_build",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "environment_and_profile_gates"
+    },
+    {
+      "id": "dynamic_affix_word_lab",
+      "version": "v3",
+      "skills": [
+        "D4_MOR_SUFFIXES_ABLE_IBLE",
+        "D4_MOR_SUFFIXES_ABLY_IBLY",
+        "D4_MOR_SUFFIXES_ADJECTIVE_Y",
+        "D4_MOR_SUFFIXES_AGENT_ER_OR_AR",
+        "D4_MOR_SUFFIXES_AL",
+        "D4_MOR_SUFFIXES_ANT_ENT",
+        "D4_MOR_SUFFIXES_ATION",
+        "D4_MOR_SUFFIXES_CIAN_PEOPLE",
+        "D4_MOR_SUFFIXES_FUL_LESS",
+        "D4_MOR_SUFFIXES_ION_NOUNS",
+        "D4_MOR_SUFFIXES_ITY",
+        "D4_MOR_SUFFIXES_LY",
+        "D4_MOR_SUFFIXES_LY_ALLY",
+        "D4_MOR_SUFFIXES_MENT",
+        "D4_MOR_SUFFIXES_NESS",
+        "D4_MOR_SUFFIXES_OUS",
+        "D4_MOR_SUFFIXES_OUS_IOUS_EOUS",
+        "D4_MOR_SUFFIXES_SION",
+        "D4_MOR_SUFFIXES_TION",
+        "D4_MOR_SUFFIXES_WISE"
+      ],
+      "activities": [
+        "introduction",
+        "discovery",
+        "cleaver",
+        "word_build",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "environment_and_profile_gates"
+    },
+    {
+      "id": "compound_word_lab",
+      "version": "v2",
+      "skills": [
+        "D4_MOR_COMPOUND_WORDS_CLOSED_COMPOUNDS",
+        "D4_MOR_COMPOUND_WORDS_SEPARATED_HYPHENATED"
+      ],
+      "activities": [
+        "introduction",
+        "compound_jigsaw",
+        "meaning_match",
+        "cover_check",
+        "dictation",
+        "reflection"
+      ],
+      "state": "registered",
+      "activationAuthority": "database_route_activation"
+    }
+  ],
+  "templates": [
+    {
+      "templateKey": "CONTROLLED_SPELLING",
+      "templateFamily": "dictation",
+      "supportedSectionKeys": [
+        "lesson_production"
+      ],
+      "rendererKind": "cover_check",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "production"
+    },
+    {
+      "templateKey": "DIAGNOSTIC_DICTATION_PROBE",
+      "templateFamily": "dictation",
+      "supportedSectionKeys": [
+        "lesson_probe"
+      ],
+      "rendererKind": "cold_word_recall",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "production"
+    },
+    {
+      "templateKey": "DICTATION_NO_IMAGE",
+      "templateFamily": "dictation",
+      "supportedSectionKeys": [
+        "lesson_dictation"
+      ],
+      "rendererKind": "sentence_dictation",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "production"
+    },
+    {
+      "templateKey": "DICTATION_SENTENCE_CONTEXT",
+      "templateFamily": "dictation",
+      "supportedSectionKeys": [
+        "review_production",
+        "lesson_dictation"
+      ],
+      "rendererKind": "sentence_dictation",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "production"
+    },
+    {
+      "templateKey": "ERROR_REFLECTION_CUE",
+      "templateFamily": "review",
+      "supportedSectionKeys": [
+        "review_reflection"
+      ],
+      "rendererKind": "reflection",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "reflection"
+    },
+    {
+      "templateKey": "HIDE_WRITE",
+      "templateFamily": "guided",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "cover_check",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "HOM_CORRECTION",
+      "templateFamily": "homophone",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "HOM_MEANING_MATCH",
+      "templateFamily": "homophone",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "meaning_match",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "HOM_SENTENCE_CHOICE",
+      "templateFamily": "homophone",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "INF_CONTEXT_CHOICE",
+      "templateFamily": "inflection",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "INF_RULE_CHOICE",
+      "templateFamily": "inflection",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "INF_TRANSFORM",
+      "templateFamily": "inflection",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "IRRE_TRICKY_PART",
+      "templateFamily": "irregular",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "LESSON_WORDS_INTRO",
+      "templateFamily": "intro",
+      "supportedSectionKeys": [
+        "lesson_intro"
+      ],
+      "rendererKind": "intro",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": false,
+      "activityMode": "read_only"
+    },
+    {
+      "templateKey": "MEMORY_CUE",
+      "templateFamily": "guided",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "reflection",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "MICRO_READ_ONLY_INTRO",
+      "templateFamily": "intro",
+      "supportedSectionKeys": [
+        "lesson_intro"
+      ],
+      "rendererKind": "intro",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": false,
+      "activityMode": "read_only"
+    },
+    {
+      "templateKey": "MOR_BUILD_WORD",
+      "templateFamily": "morphology",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided",
+      "richExperience": "D4_MOR_GUIDED",
+      "supportedPayloadVersions": [
+        1
+      ]
+    },
+    {
+      "templateKey": "MOR_COMPOUND_JIGSAW",
+      "templateFamily": "morphology",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided",
+      "richExperience": "D4_MOR_COMPOUND_WORD",
+      "supportedPayloadVersions": [
+        1,
+        2
+      ]
+    },
+    {
+      "templateKey": "MOR_COMPOUND_MEANING_CONNECTION",
+      "templateFamily": "morphology",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "meaning_match",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided",
+      "richExperience": "D4_MOR_COMPOUND_WORD",
+      "supportedPayloadVersions": [
+        1,
+        2
+      ]
+    },
+    {
+      "templateKey": "MOR_MEANING_MATCH",
+      "templateFamily": "morphology",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "meaning_match",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "MOR_SPELLING_RECOGNITION",
+      "templateFamily": "morphology",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided",
+      "richExperience": "D4_MOR_GUIDED",
+      "supportedPayloadVersions": [
+        1
+      ]
+    },
+    {
+      "templateKey": "MOR_STRIP_BUILD",
+      "templateFamily": "morphology",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided",
+      "richExperience": "D4_MOR_GUIDED",
+      "supportedPayloadVersions": [
+        1
+      ]
+    },
+    {
+      "templateKey": "MUST_USE_FREEWRITING",
+      "templateFamily": "freewriting",
+      "supportedSectionKeys": [
+        "lesson_production"
+      ],
+      "rendererKind": "must_use_writing",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "production"
+    },
+    {
+      "templateKey": "PAT_PATTERN_SPOT",
+      "templateFamily": "pattern",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "PAT_RULE_APPLY",
+      "templateFamily": "pattern",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "PG_GRAPHEME_MAP",
+      "templateFamily": "phoneme_grapheme",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "PG_SOUND_NOTICE",
+      "templateFamily": "phoneme_grapheme",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "REVIEW_DICTATION",
+      "templateFamily": "dictation",
+      "supportedSectionKeys": [
+        "review_production"
+      ],
+      "rendererKind": "cold_word_recall",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "production"
+    },
+    {
+      "templateKey": "REVIEW_MUST_USE_WRITING",
+      "templateFamily": "freewriting",
+      "supportedSectionKeys": [
+        "review_production"
+      ],
+      "rendererKind": "must_use_writing",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "production"
+    },
+    {
+      "templateKey": "REVIEW_QUICK_SORT",
+      "templateFamily": "review",
+      "supportedSectionKeys": [
+        "review_quick_sort"
+      ],
+      "rendererKind": "compatibility_noop",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": false,
+      "activityMode": "read_only"
+    },
+    {
+      "templateKey": "SCHWA_ANCHOR",
+      "templateFamily": "schwa",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "SCHWA_STRESS_MARK",
+      "templateFamily": "schwa",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "SCHWA_VOWEL_REVEAL",
+      "templateFamily": "schwa",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "SYL_REBUILD",
+      "templateFamily": "syllable",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    },
+    {
+      "templateKey": "SYL_SPLIT",
+      "templateFamily": "syllable",
+      "supportedSectionKeys": [
+        "guided_practice"
+      ],
+      "rendererKind": "guided_prompt",
+      "fallbackBehaviour": "none",
+      "capturesAttempt": true,
+      "activityMode": "guided"
+    }
+  ]
+}
