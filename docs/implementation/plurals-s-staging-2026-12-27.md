@@ -1,5 +1,9 @@
 # Regular plural -s: tested staging lesson
 
+The later Production-capable candidate and its completed staging proof are in the
+[Production-enablement release review](plurals-s-production-enablement-2026-12-27.md).
+The following record retains the original staging programme and earlier build identities.
+
 The owner approved the 25-target roster, canonical reviews, families, lesson
 choices and seven-stage design, then authorised staging only. Production is
 untouched. Main and the public deployment remain at `ab47cdb3cb5de5038ee7eccb7cd51959789d0f54`.

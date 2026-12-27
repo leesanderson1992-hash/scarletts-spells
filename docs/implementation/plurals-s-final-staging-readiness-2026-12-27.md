@@ -1,5 +1,10 @@
 # Regular plural -s: final staging review and proposed release scope
 
+Subsequent owner-approved Production-enablement preparation and the repaired
+candidate's completed staging proof are recorded in the
+[Production-enablement release review](plurals-s-production-enablement-2026-12-27.md).
+This document retains the earlier staging-only build's evidence and approval boundary.
+
 Staging validation passed on application commit
 `fe01bda84a89b644986be5fc79c456153efec71e`, deployment
 `dpl_GtMGvc4MmVWZZdhn6QGpVjsxbeYr`:
