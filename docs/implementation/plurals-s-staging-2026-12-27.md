@@ -25,8 +25,8 @@ company-equity senses; stock is not a singular counting example.
 3. Match complete singular nouns to their plural forms.
 4. Untimed Archery: plural versus apostrophe-s and base-plus-es alternatives.
    ADIE gives ending advice in the side panel. The background fills the scene;
-   feedback appears in front and correct responses advance after 700 ms.
-   One round ends with a summary of right/wrong choices and the correct plurals;
+   feedback appears in front and correct responses advance after a 400 ms pause.
+   Incorrect choices use a 900 ms pause. One round ends with a summary of right/wrong choices and the correct plurals;
    there is no retry round.
 5. Standard Cover Check.
 6. Standard whole-sentence Dictation, with target spelling credit independent
@@ -147,3 +147,12 @@ the retry itself succeeds. Evidence: `archery-summary-sql-rehearsal.json`,
 Application typecheck, focused lint and five pure compiler/progress regressions
 pass. The tracked shared-preview journey now checks the same one-round summary.
 Existing owner/disposable progress was not reset. Production remains untouched.
+
+
+## Feedback timing revision
+
+The owner requested quicker right/wrong transitions. Regular -s now uses a
+400 ms correct-feedback pause and 900 ms incorrect-feedback pause after durable
+save, with the full correction retained in the end summary. Other untimed
+consumers keep their existing defaults. The native browser proof will restart
+on the exact revised Preview through Finish, reload and stale-tab retry.

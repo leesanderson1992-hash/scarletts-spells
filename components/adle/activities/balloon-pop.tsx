@@ -28,6 +28,8 @@ export interface BalloonPrompt {
 export interface BalloonPopProps {
   /** Successful-answer pause for resumable untimed Archery; default 1800ms. */
   correctFeedbackMs?: number;
+  /** Incorrect-answer pause for resumable untimed Archery; default 3500ms. */
+  incorrectFeedbackMs?: number;
   /** Optional results content for the completed resumable untimed round. */
   completionSummary?: ReactNode;
   appearance?: "balloons" | "archery";
