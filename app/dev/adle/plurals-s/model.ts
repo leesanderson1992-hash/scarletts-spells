@@ -28,7 +28,7 @@ export function compileLesson(ids:string[],runId:string){
   {type:'teaching',id:'power-s',title:'The power of S!',paragraphs:[],pluralReading:'power'},
   {type:'teaching',id:'sound-switch',title:'The sneaky sound switch',paragraphs:[],pluralReading:'sounds'},
   {type:'teaching',id:'stop',title:'Know when to stop!',paragraphs:[],pluralReading:'stop'}
- ],meetWords:{title:'Meet the Words',centered:true,presentation:'one_word_per_page',words:words.map(w=>({id:w.id,word:w.word,label:'from '+w.base.word,detail:w.definition,audioSelection:{senseId:w.senseId,ipa:w.ipa},wordParts:w.parts.map(p=>p.sourceText),wordPartMeanings:w.parts.map(p=>p.gloss)}))}};
+ ],meetWords:{title:'Meet the Words',centered:true,presentation:'combined',words:words.map(w=>({id:w.id,word:w.word,label:'from '+w.base.word,detail:w.definition,audioSelection:{senseId:w.senseId,ipa:w.ipa},wordParts:w.parts.map(p=>p.sourceText),wordPartMeanings:w.parts.map(p=>p.gloss)}))}};
  return{words,bases,items,pairs,choices,teaching,runId};
 }
 export type Progress={version:1;runId:string;source:string;ids:string[];date:string;stage:FirstImpressionStageId;page:number;sort:BinSortProgress;match:{connected:string[];misses:Record<string,number>};archeryPass:number;archery:UntimedRoundProgress[];coverIndex:number;coverStates:Record<string,{state:'look'|'cover'|'write'|'check';attempt:string}>;coverAttempts:Record<string,string>;dictationIndex:number;drafts:Record<string,string>;dictationAttempts:Record<string,string>;reflection:string;reflectionPage?:number;finishCount:number;finished:boolean;revision:number};

@@ -31,7 +31,7 @@ the previous Build-to-four filler rule.
 
 The owner supplied four replacement reading slides on 27 December and asked
 for every activity to be above the fold. The preview opts into the existing
-`four_reading_pages_v1` policy, followed by the same centred Meet the Words cards.
+`four_reading_pages_v1` policy, followed by one combined page of centred Meet the Words cards, matching regular -ed.
 
 1. **What is a plural?** “The great multiplication invasion!” introduces one
    dragon and multiple dragons, with goblins, aliens and monsters in a compact
@@ -204,8 +204,11 @@ Keep the reading content, game choices, feedback, input and next action visible
 without page or activity scrolling at the tested desktop and mobile viewports.
 Use compact spacing and responsive columns rather than scaling the whole page
 or clipping its contents. Matching retains two columns on narrow screens.
-Reflection uses the standard feedback renderer one issue per page, followed by
-one response page; every original spelling/punctuation issue remains available
-and previous-page navigation is provided. Save the reflection page in the local
-run. At accessibility zoom or unusually short viewports, retain scrolling rather
-than hide content. Parent preview settings may scroll when expanded.
+The owner's later correction takes precedence: Meet the Words and Reflection
+are each one page, matching regular -ed. Use the shared combined word-card
+overview (three columns on desktop) and the normal continuous Reflection with
+all mistakes, sentence feedback and the response. Keep Finish visible below the
+scrollable Reflection content. On narrow screens the combined overview and
+long Reflection content may scroll within their panels, as in the reference;
+do not paginate, clip or remove facts. The lesson fills the whole window and
+preview settings float over it instead of taking up a header row.

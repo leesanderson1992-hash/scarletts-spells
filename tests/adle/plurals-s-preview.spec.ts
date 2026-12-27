@@ -6,7 +6,7 @@ async function state(page:Page):Promise<Progress>{return page.evaluate(({pointer
 async function waitStage(page:Page,stage:string){await expect.poll(async()=>(await state(page)).stage).toBe(stage);}
 async function aboveFold(page:Page){
  await page.evaluate(()=>document.fonts.ready);
- const overflow=await page.evaluate(()=>[...document.querySelectorAll<HTMLElement>('.word-lab-task,.teaching-pages>div:first-child,.plurals-lesson,.word-lab-workspace')].filter(e=>e.clientHeight>0).map(e=>({selector:e.className,extra:e.scrollHeight-e.clientHeight,wide:e.scrollWidth-e.clientWidth,bottom:e.getBoundingClientRect().bottom,viewport:innerHeight})).filter(e=>e.extra>3||e.wide>3||e.bottom>e.viewport+2));
+ const overflow=await page.evaluate(()=>[...document.querySelectorAll<HTMLElement>('.word-lab-task,.teaching-pages>div:first-child,.plurals-lesson,.word-lab-workspace')].filter(e=>e.clientHeight>0).map(e=>({selector:e.className,extra:e.matches('.teaching-pages>div:first-child')&&e.querySelector('[data-teaching-page-type=meet_words]')?0:e.scrollHeight-e.clientHeight,wide:e.scrollWidth-e.clientWidth,bottom:e.getBoundingClientRect().bottom,viewport:innerHeight})).filter(e=>e.extra>3||e.wide>3||e.bottom>e.viewport+2));
  expect(overflow,'Activity content fits without internal or page scrolling').toEqual([]);
  expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2)).toBe(true);
 }
@@ -20,11 +20,15 @@ test('compiles every approved target and rejects premature/future Finish',()=>{
 async function runLesson(page:Page,complex:boolean,artifacts:string,selection?:string[]){
  const errors:string[]=[],writes:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!['GET','HEAD'].includes(r.method())&&!r.url().endsWith('/api/teaching-dictionary/british-recording'))writes.push(r.url())});
  await page.goto('/dev/adle/plurals-s',{waitUntil:'domcontentloaded'});await expect(page.getByRole('region',{name:'Lesson teaching pages'})).toBeVisible();
+ const scene=await page.locator('.plurals-lesson').boundingBox();expect(scene!.y).toBe(0);expect(scene!.height).toBe(page.viewportSize()!.height);expect(scene!.width).toBe(page.viewportSize()!.width);
  if(complex||selection){await page.locator('[data-preview-settings] summary').click();for(const input of await page.locator('[data-preview-settings] input').all())if(await input.isChecked())await input.uncheck();for(const word of selection??['descendants','immigrants','ingredients','stocks','bananas','instruments'])await page.getByLabel('Preview word '+word,{exact:true}).check();await page.getByRole('button',{name:'Start new preview',exact:true}).click();await page.locator('[data-preview-settings] summary').click();}
  const initial=await state(page),l=compileLesson(initial.ids,initial.runId);
  await page.screenshot({path:artifacts+'/teaching.png',fullPage:true});
  for(let slide=0;slide<4;slide++){await aboveFold(page);await expect(page.locator('[data-plural-slide]')).toBeVisible();await page.screenshot({path:artifacts+'/slide-'+(slide+1)+'.png'});if(slide<3)await page.getByRole('button',{name:'Next page',exact:true}).click();}
- await teach(page);await aboveFold(page);
+ await page.getByRole('button',{name:'Next page',exact:true}).click();
+ await expect(page.locator('[aria-label="Lesson words"]>.meet-word-card')).toHaveCount(l.words.length);
+ await expect(page.getByRole('button',{name:'Start the activities',exact:true})).toBeVisible();
+ await aboveFold(page);await page.screenshot({path:artifacts+'/meet-words.png'});await teach(page);await aboveFold(page);
  let wrongSort=true;
  for(const item of l.items){await expect(page.getByRole('button',{name:item.text,exact:true})).toBeVisible();if(wrongSort){await page.getByRole('button',{name:item.destination==='plural'?'Singular one':'Plural more than one',exact:true}).click();wrongSort=false;await expect.poll(async()=>Object.keys((await state(page)).sort.firstChoices).length).toBe(1);await page.reload({waitUntil:'domcontentloaded'});await waitStage(page,'activity:sort');}
   await page.getByRole('button',{name:item.destination==='plural'?'Plural more than one':'Singular one',exact:true}).click();await expect.poll(async()=>(await state(page)).sort.placements[item.id]).toBe(item.destination);
@@ -49,8 +53,11 @@ async function runLesson(page:Page,complex:boolean,artifacts:string,selection?:s
  await waitStage(page,'dictation');await aboveFold(page);
  for(let i=0;i<l.words.length;i++){const w=l.words[i],answer=i===0?w.sentence.charAt(0).toLowerCase()+w.sentence.slice(1).replace(/[.!?]$/,''):w.sentence;await page.getByRole('button',{name:'Play sentence',exact:true}).click();await page.locator('textarea').fill(answer);await page.getByRole('button',{name:'Check sentence',exact:true}).click();await expect.poll(async()=>Object.hasOwn((await state(page)).dictationAttempts,w.id)).toBe(true);await aboveFold(page);if(i===0){await page.reload({waitUntil:'domcontentloaded'});await waitStage(page,'dictation');}await page.getByRole('button',{name:/Continue|Next sentence/}).click();}
  await waitStage(page,'reflection');await expect(page.getByText('Cover Check',{exact:true})).toBeVisible();
- for(let i=0;i<20&&await page.getByRole('button',{name:'Continue reflection',exact:true}).count();i++){await aboveFold(page);await page.getByRole('button',{name:'Continue reflection',exact:true}).click();}
+ await expect(page.getByRole('button',{name:'Continue reflection',exact:true})).toHaveCount(0);
+ await expect(page.locator('[data-lesson-reflection]')).toHaveCount(1);
+ await expect(page.locator('[data-reflection-sentence-comparisons]')).toHaveCount(1);
  await aboveFold(page);await page.locator('textarea').fill('I keep the whole singular noun and add s.');
+ const finishBox=await page.getByRole('button',{name:'Finish lesson',exact:true}).boundingBox();expect(finishBox!.y+finishBox!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
  const before=await state(page);expect(previewScore(before).guidedArcheryFirstPass).toBe(l.words.length-1);expect(previewScore(before).dictationTargetFirstCorrect).toBe(l.words.length);
  const stale=await page.context().newPage();await stale.goto('/dev/adle/plurals-s',{waitUntil:'domcontentloaded'});await expect(stale.getByRole('button',{name:'Finish lesson',exact:true})).toBeEnabled();
  await page.screenshot({path:artifacts+'/reflection.png',fullPage:true});await page.getByRole('button',{name:'Finish lesson',exact:true}).click();await expect(page.locator('[data-plurals-finished]')).toBeVisible();

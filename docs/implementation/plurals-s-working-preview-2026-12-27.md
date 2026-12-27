@@ -9,7 +9,7 @@ assignment, native publication or learner reward is included.
 
 ## Implemented flow
 
-1. Four owner-authored Teaching Pages, followed by version-3 centred Meet the Words cards.
+1. Four owner-authored Teaching Pages, followed by one combined page of version-3 centred Meet the Words cards.
 2. Singular/Plural Bin Sort: all selected plural targets and three reviewed
    countable singular supports in a stable shuffled sequence, with overview.
 3. Singular-to-plural matching, with independently ordered columns and separate
@@ -20,8 +20,8 @@ assignment, native publication or learner reward is included.
 5. Standard Cover Check with independent first spelling attempts and word audio.
 6. Standard whole-sentence Dictation with the exact approved sentence and target
    position; punctuation feedback stays separate from target spelling credit.
-7. Standard Reflection with each misspelt target and sentence difference on a
-   separate review page, then a response page, followed
+7. Standard Reflection with all misspelt targets, sentence differences and the
+   response together on one page, followed
    by idempotent local Finish and a clearly labelled preview completion screen.
 
 All 25 approved targets can be selected in the collapsed preview settings,
@@ -170,3 +170,38 @@ diff whitespace checks pass. The final browser evidence is preserved under
 `outputs/plurals-s-owner-slides-20261227/final-proof`; earlier failed viewport
 iterations are retained separately, including the repaired long-word Cover and
 Reflection cases. No deployment or staging/Production mutation was performed.
+
+## Single-page correction — owner request, 27 December
+
+The owner asked to fill the window and use regular -ed as the layout reference.
+Inspected `lib/adle/ing/lesson.ts`, `ing-guided-lesson.tsx` and the shared
+TeachingPages/Reflection styles: regular -ed uses a combined six-word overview
+and the normal continuous Reflection, not one-word or issue-by-issue pages.
+This request supersedes the earlier paginated preview and its viewport choices.
+
+The scene now occupies the complete viewport, with preview settings in a small
+floating control rather than a separate row. Meet the Words uses one combined
+page, with all selected definitions, complete parts and audio controls retained.
+Reflection uses the standard component with all spelling/sentence feedback and
+one response, with Finish outside the scrollable content. Desktop lays out the
+three sections across the available space. Narrow screens retain natural
+internal scrolling within this single page. The experimental `reviewOnly` prop
+has been removed from the shared Reflection; existing lessons keep their normal
+behaviour. Old browser-local `reflectionPage` metadata is ignored, not migrated
+or used to delete saved answers. Existing runs/first attempts remain intact.
+
+The revised browser proof asserts the scene starts at (0,0), fills the window,
+contains all selected word cards on the same Meet page, has one Reflection with
+both mistake and punctuation feedback, and retains visible Finish/reload/stale
+retry. Internal overview scrolling is permitted for the combined mobile page;
+other activity viewport assertions remain in force. Production is untouched.
+
+Single-page revision verification: seven tests pass (one intentional duplicate
+mobile stocks case skipped), including both six-word sets through actual
+Finish/reload/stale retry on desktop and mobile. All selected cards are on one
+Meet page, all Reflection feedback and the response are on one page, and Finish
+remains inside the viewport. Five existing shared Reflection regressions pass.
+Typecheck, focused lint and diff checks pass. Final screenshots and traces are
+under `outputs/plurals-s-single-page-20261227/final-proof`; the earlier failed
+mobile scroll-containment proof remains in `proof-1`. No deployment or database
+mutation occurred, and the local development server remains available.

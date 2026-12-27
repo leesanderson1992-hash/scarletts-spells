@@ -69,25 +69,9 @@
  .plurals-preview .greek-archery-game>header>div{font-size:11px}
  .plurals-preview .greek-archery-game>p{font-size:14px}
 }
-.plurals-preview .plurals-reflection{display:grid;gap:8px}
-.plurals-preview [data-lesson-reflection],.plurals-preview .lesson-reflection-content{gap:10px}
-.plurals-preview .reflection-panel{padding:12px}
-.plurals-preview .reflection-panel h2{font-size:22px;margin-top:3px}
-.plurals-preview .reflection-panel :is(p,dd){font-size:14px;line-height:1.4}
-.plurals-preview .reflection-review-card,.plurals-preview .reflection-sentence-card{padding:10px}
-.plurals-preview .reflection-review-card dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
-.plurals-preview .reflection-review-card dl>div{padding:8px}
-.plurals-preview .reflection-panel textarea{min-height:96px;height:110px;padding:10px;font-size:16px}
-.plurals-preview .reflection-panel label{font-size:16px}
 .plural-picture{position:relative;display:block;width:100px;height:80px}
 .plural-picture img{position:absolute;inset:0}
 @media(max-width:767px){.plural-picture{height:68px;width:80px}}
-.plurals-preview .reflection-sentence-card>div{padding:8px}
-.plurals-preview .reflection-sentence-card>div>p{margin-top:6px}
-.plurals-preview .reflection-sentence-card>div>p:is(.bg-white,.bg-emerald-100){padding:8px}
-.plurals-preview .reflection-sentence-card>div>div{margin-top:6px;gap:4px}
-.plurals-preview .reflection-sentence-card>div>div>span{padding:3px 5px;font-size:14px}
-.plurals-preview .reflection-panel>div{margin-top:8px}
 @media(max-width:767px){
  .plurals-preview .word-lab-layout>.adie-guide{grid-template-columns:42px minmax(0,1fr) 74px;grid-template-rows:auto}
  .plurals-preview .adie-guide-portrait{grid-column:1;grid-row:1}
@@ -105,11 +89,6 @@
 .plurals-preview [data-sentence-dictation-state]>[aria-live]>div>div{margin-top:6px;gap:4px}
 .plurals-preview [data-sentence-dictation-state]>[aria-live]>div>div>span{padding:3px 5px;font-size:14px}
 .plurals-preview .lesson-navigation-bar{padding-left:48px}
-.plural-reflection-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-size:12px;font-weight:750}
-.plural-reflection-heading button{min-height:44px;padding:5px 12px;font-size:12px}
-.plurals-preview .reflection-sentence-card>div>p:first-child{display:none}
-.plurals-preview [data-reflection-sentence-comparisons]{padding:8px}
-.plurals-preview .reflection-sentence-card{padding:6px}
 .plurals-preview [data-sentence-dictation-state=checked]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .plurals-preview [data-sentence-dictation-state=checked]>*{grid-column:1 / -1}
 .plurals-preview [data-sentence-dictation-state=checked]>p:first-of-type{grid-column:1;grid-row:2;align-self:center}
@@ -118,6 +97,34 @@
 .plurals-preview .cover-check-panel{padding:12px;gap:10px}
 .plurals-preview .cover-check-stage{min-height:88px;padding:16px}
 .plurals-preview .cover-check-stage>.text-4xl{font-size:clamp(26px,4vw,36px);overflow-wrap:anywhere}
-.plurals-preview .reflection-review-card>div{margin-top:6px}
-.plurals-preview .reflection-review-card>div>div{padding:10px}
-.plurals-preview .reflection-review-card>div>div>div,.plurals-preview .reflection-review-card>div>div>p{margin-top:6px}
+/* The lesson owns the full window; author controls float outside its layout. */
+.plurals-preview>[data-preview-settings]{position:fixed;z-index:50;top:6px;right:8px;margin:0;padding:0;width:auto;max-width:calc(100vw - 16px);border-radius:16px}
+.plurals-preview>[data-preview-settings]>summary{min-height:44px;display:flex;align-items:center;padding:8px 12px;font-size:12px}
+.plurals-preview>[data-preview-settings][open]{width:min(760px,calc(100vw - 16px));max-height:calc(100dvh - 12px);padding:12px;overflow:auto}
+.plurals-preview .word-lab-progress{padding-right:86px;min-height:44px}
+.plurals-preview .plurals-lesson{border-radius:0;width:100%;max-width:none;margin:0}
+.plurals-preview .word-lab-task{width:100%;max-width:none}
+.plurals-preview .word-lab-task>[data-lesson-reflection]{max-width:none}
+.plurals-preview [data-teaching-page-type=meet_words]{gap:10px}
+.plurals-preview [data-teaching-page-type=meet_words] h1{font-size:26px;margin-top:4px}
+.plurals-preview [aria-label="Lesson words"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plurals-preview [aria-label="Lesson words"]>li{padding:12px}
+.plurals-preview [aria-label="Lesson words"] .meet-word-title{font-size:24px}
+.plurals-preview [aria-label="Lesson words"] .meet-word-definition{font-size:14px}
+.plurals-preview .word-lab-task:has(>[data-lesson-reflection]){display:flex;overflow:hidden;padding:4px}
+.plurals-preview .word-lab-task>[data-lesson-reflection]{display:flex;flex-direction:column;flex:1;min-height:0;height:100%;margin:0;gap:10px}
+.plurals-preview .word-lab-task .lesson-reflection-content{display:grid;gap:12px;flex:1;min-height:0;overflow:auto;align-content:start;padding:2px}
+.plurals-preview [data-lesson-reflection]>button{flex:none;min-height:48px}
+.plurals-preview .reflection-panel{padding:14px}
+.plurals-preview .reflection-panel h2{font-size:24px}
+.plurals-preview .reflection-panel :is(p,dd){font-size:14px;line-height:1.4}
+.plurals-preview .reflection-panel textarea{min-height:110px;font-size:16px}
+@media(min-width:1024px){.plurals-preview [aria-label="Lesson words"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1200px){.plurals-preview .word-lab-task .lesson-reflection-content{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+@media(max-width:767px){
+ .plurals-preview [aria-label="Lesson words"]{gap:8px}
+ .plurals-preview [aria-label="Lesson words"]>li{padding:8px}
+ .plurals-preview [aria-label="Lesson words"] .meet-word-title{font-size:20px}
+ .plurals-preview [aria-label="Lesson words"] .meet-word-definition{font-size:13px}
+ .plurals-preview [aria-label="Lesson words"] .meet-word-parts :is(th,td){font-size:11px;padding:4px}
+}
