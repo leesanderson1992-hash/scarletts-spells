@@ -106,3 +106,28 @@ under before-stock-equity in the local evidence folder.
 Native read/CSV comparison verifies exact finance selection, original-file
 retry, retained supplies facts and unchanged unrelated bundles. No application
 runtime or database state changes are included in this editorial revision.
+
+
+## Missing-entry approval and existing-base review
+
+The owner approved all 13 missing spelling entries, their reviewed facts and
+bands, and both finance-equity meanings for stock/stocks. Local workbook
+notes record this approval; nothing has been uploaded, assigned or published.
+The previous workbook and editorial receipts are preserved under
+before-missing-entry-approval before the status refresh.
+
+A fresh read-only Production SELECT at 2026-12-27T10:09:14.392096+00:00
+covered all 18 existing complete singular bases plus descend and migrant.
+Nine direct bases have current structured senses; nine retain legacy facts
+requiring canonical representation. The detailed current facts, gaps and
+proposals are in outputs/plurals-s-existing-bases-20261227/existing-base-review.md
+and its JSON companion. No existing-base proposal has been applied.
+
+The review proposes ten direct-base pronunciation revisions, missing parent
+divisions, a distinct lock-key noun meaning, and a separate ancestry meaning
+of descend with reviewed pronunciation/divisions. Migrant is reused unchanged.
+Only book, cat and dog have explicit proposed early-primary age corrections;
+all frequency/complexity bands and other ages remain unchanged. Parent, stock
+and descend lack historical pronunciation reviewer/date evidence, which must
+not be fabricated. Family choices and existing plural targets remain later
+review batches. Production and staging are untouched.
