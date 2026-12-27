@@ -4,32 +4,32 @@ import {loadPluralPool} from './plural-reviewed-pool';
 import {PLURAL_S_ROUTE,PLURAL_S_SKILL} from '@/lib/adle/plurals/contracts';
 import {buildPluralReleasePackage,PLURAL_TEACHING_CONTENT} from '@/lib/adle/plurals/release';
 import {fingerprintSnapshotValue} from '@/lib/adle/composable-lesson/canonical-fingerprint';
-import {childAllowlistActivationReport} from '@/lib/adle/route-activation-scope';
-import {ingReviewEnvironment} from './ing-staging-scope';
+import {allEligibleActivationReport,childAllowlistActivationReport} from '@/lib/adle/route-activation-scope';
+import {requirePluralReviewEnvironment} from './plural-staging-scope';
 
 export async function loadPluralPublication(db:SupabaseClient){
- if(ingReviewEnvironment()!=='staging')throw Error('Regular plural publication is available only on staging.');
- const [pool,head]=await Promise.all([loadPluralPool(db),db.from('adle_route_activation_heads').select('current_revision_id').eq('environment_key','staging').eq('route_id',PLURAL_S_ROUTE).eq('route_version','v1').eq('micro_skill_key',PLURAL_S_SKILL).maybeSingle()]);
+ const environment=requirePluralReviewEnvironment();
+ const [pool,head]=await Promise.all([loadPluralPool(db),db.from('adle_route_activation_heads').select('current_revision_id').eq('environment_key',environment).eq('route_id',PLURAL_S_ROUTE).eq('route_version','v1').eq('micro_skill_key',PLURAL_S_SKILL).maybeSingle()]);
  if(head.error)throw Error('Could not read the regular plural activation revision.');
  const expectedHeads={[PLURAL_S_SKILL]:head.data?.current_revision_id??null};
- const fingerprint=fingerprintSnapshotValue({environment:'staging',pool,expectedHeads,teaching:PLURAL_TEACHING_CONTENT});
- return {...pool,environment:'staging' as const,expectedHeads,fingerprint,blockers:pool.words.length<6?['At least six published-ready regular plural spellings are required.']:[]};
+ const fingerprint=fingerprintSnapshotValue({environment,pool,expectedHeads,teaching:PLURAL_TEACHING_CONTENT});
+ return {...pool,environment,expectedHeads,fingerprint,blockers:pool.words.length<6?['At least six published-ready regular plural spellings are required.']:[]};
 }
 export async function publishPluralLesson(db:SupabaseClient,actor:string,fingerprint:string,childIds:string[]){
- const update=await loadPluralPublication(db),report=childAllowlistActivationReport(childIds);
+ const update=await loadPluralPublication(db),report=update.environment==='production'?allEligibleActivationReport():childAllowlistActivationReport(childIds);
  if(update.fingerprint!==fingerprint){
-  const prior=await db.from('adle_curriculum_release_manifests').select('id').eq('release_key','plural-s-staging:'+fingerprint).maybeSingle();
+  const prior=await db.from('adle_curriculum_release_manifests').select('id').eq('release_key',`plural-s-${update.environment}:`+fingerprint).maybeSingle();
   const head=update.expectedHeads[PLURAL_S_SKILL],revision=head?await db.from('adle_route_activation_revisions').select('release_manifest_id,activation_status,readiness_report').eq('id',head).maybeSingle():null;
   if(prior.error||!revision||revision.error||!revision.data||!prior.data||revision.data.release_manifest_id!==prior.data.id||revision.data.activation_status!=='enabled'||fingerprintSnapshotValue(revision.data.readiness_report)!==fingerprintSnapshotValue(report))throw Error('The preview changed. Review the current ready words before Publish.');
   return prior.data.id as string;
  }
  if(update.blockers.length)throw Error(update.blockers.join(' '));
- const pkg=buildPluralReleasePackage(update.words,'plural-s-staging:'+fingerprint);
+ const pkg=buildPluralReleasePackage(update.words,`plural-s-${update.environment}:`+fingerprint);
  const hash=async(value:unknown)=>{const result=await db.rpc('adle_generic_snapshot_json_sha256_v1',{p_value:value});if(result.error||typeof result.data!=='string')throw Error('Could not validate the immutable plural lesson package.');return result.data;};
  const hashes=new Map(await Promise.all(pkg.authorities.map(async a=>{a.semanticFingerprint=await hash(a.semanticProjection);return [a.authorityKey,a.semanticFingerprint] as const;})));
  for(const skill of pkg.manifest.microSkills)for(const dependency of skill.dependencies)dependency.semanticFingerprint=hashes.get(dependency.authorityKey)!;
  pkg.packageSha256=await hash({schemaVersion:pkg.schemaVersion,activation:pkg.activation,manifest:pkg.manifest,authorities:pkg.authorities});
  if((await loadPluralPublication(db)).fingerprint!==fingerprint)throw Error('The Dictionary changed during Publish. Review the current preview.');
- const result=await db.rpc('publish_activate_adle_plural_s_staging_v1',{p_package:pkg,p_package_file_sha256:await hash(pkg),p_expected_heads:update.expectedHeads,p_readiness_report:report,p_actor:actor});
+ const result=await db.rpc('publish_activate_adle_plural_s_v2',{p_package:pkg,p_package_file_sha256:await hash(pkg),p_expected_heads:update.expectedHeads,p_readiness_report:report,p_actor:actor,p_environment_key:update.environment});
  if(result.error||!result.data)throw Error('Could not publish the regular plural lesson: '+(result.error?.message??'No release returned.'));return result.data as string;
 }

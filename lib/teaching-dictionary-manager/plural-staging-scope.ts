@@ -1,5 +1,13 @@
 import {ingReviewEnvironment} from './ing-staging-scope';
 import {isPluralWorkbookSkill} from './plural-workbook-contract';
+
+/** Bind every native plural operation to the configured database/environment. */
+export const pluralReviewEnvironment = ingReviewEnvironment;
+export function requirePluralReviewEnvironment(){
+ const environment=pluralReviewEnvironment();
+ if(!environment)throw Error('Choose a configured regular plural Dictionary environment.');
+ return environment;
+}
 export function pluralNativeWorkbookEnabled(skill:unknown){
- return isPluralWorkbookSkill(skill)&&ingReviewEnvironment()==='staging'&&process.env.ADLE_PLURAL_NATIVE_WORKBOOK==='enabled';
+ return isPluralWorkbookSkill(skill)&&pluralReviewEnvironment()!==null&&process.env.ADLE_PLURAL_NATIVE_WORKBOOK==='enabled';
 }

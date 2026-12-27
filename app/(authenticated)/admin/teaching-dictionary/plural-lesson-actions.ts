@@ -13,7 +13,7 @@ import {TEACHING_DICTIONARY_EVIDENCE_TAG} from '@/lib/teaching-dictionary-manage
 export async function savePluralLessonChoices(form:FormData){
  const actor=await requireAdminUser(),id=String(form.get('word_id')),db=createServiceRoleClient();let error='';
  try{
-  if(!pluralNativeWorkbookEnabled(PLURAL_S_SKILL))throw Error('Regular plural choices are available only on staging.');
+  if(!pluralNativeWorkbookEnabled(PLURAL_S_SKILL))throw Error('Regular plural choices are not enabled in this environment.');
   const [word]=await loadReviewedMeaningBundles(db,[id]);
   if(!word||word.sourceSenseReviewedAt!==form.get('source_revision'))throw Error('The approved facts changed. Reload before saving these choices.');
   const senseId=String(form.get('sense_id')),base=String(form.get('base')),baseSense=String(form.get('base_sense'));

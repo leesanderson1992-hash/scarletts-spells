@@ -1,3 +1,4 @@
+import {requirePluralReviewEnvironment} from './plural-staging-scope';
 import 'server-only';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {loadPluralPool} from './plural-reviewed-pool';
@@ -10,7 +11,8 @@ import type {MultiSenseCsvBundle} from './multi-sense-csv';
 import type {PluralWorkbookChoice} from './plural-workbook-contract';
 
 export async function loadPluralBulkReview(db:SupabaseClient,includeBundles=false){
- const [review,active]=await Promise.all([loadPluralPool(db),loadPluralRelease({client:db,environmentKey:'staging'})]);
+ const environment=requirePluralReviewEnvironment();
+ const [review,active]=await Promise.all([loadPluralPool(db),loadPluralRelease({client:db,environmentKey:environment})]);
  const eligible=new Set([...review.words.map(w=>w.canonicalWordId),...review.blocked.map(w=>w.wordId)]);
  const published=(active?.words??[]).filter(w=>eligible.has(w.canonicalWordId));
  const current=published.map(w=>({canonicalWordId:w.canonicalWordId,word:w.word,base:w.base,meaning:w.facts.meaning,dictationSentence:w.facts.dictationSentence,senseId:w.senseId,pronunciationIpa:w.facts.pronunciation.ipa}));
@@ -19,6 +21,7 @@ export async function loadPluralBulkReview(db:SupabaseClient,includeBundles=fals
  return {skill:PLURAL_S_SKILL,routeId:PLURAL_S_ROUTE,title:'Regular plurals with -s',current,rows,bundles:includeBundles?await loadReviewedMeaningBundles(db,rows.map(r=>r.id)):[]};
 }
 export async function pluralWorkbookData(db:SupabaseClient,ids:string[],published?:readonly PluralWord[]){
+ const environment=requirePluralReviewEnvironment();
  const reviewed=await loadReviewedMeaningBundles(db,ids),missing=ids.filter(id=>!reviewed.some(b=>b.wordId===id));
  const legacy=missing.length?await db.from('canonical_teaching_dictionary_words').select('id,display_word').in('id',missing).eq('dialect_code','en-GB').eq('row_status','active'):{data:[],error:null};
  if(legacy.error)throw Error('Could not read the existing plural spellings.');
@@ -27,8 +30,8 @@ export async function pluralWorkbookData(db:SupabaseClient,ids:string[],publishe
  const relations=ids.length?await db.from('teaching_dictionary_plural_form_versions').select('*').in('canonical_word_id',ids).order('reviewed_at',{ascending:false}):{data:[],error:null};
  if(relations.error)throw Error('Could not read the reviewed complete singular bases.');
  const [choices,bindings,bases]=await Promise.all([
-  relations.data.length?db.from('teaching_dictionary_current_plural_s_choices').select('*').eq('environment_key','staging').in('relationship_id',relations.data.map(r=>r.id)).order('reviewed_at',{ascending:false}):{data:[],error:null},
-  ids.length?db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key','staging').eq('micro_skill_key',PLURAL_S_SKILL).in('canonical_word_id',ids):{data:[],error:null},
+  relations.data.length?db.from('teaching_dictionary_current_plural_s_choices').select('*').eq('environment_key',environment).in('relationship_id',relations.data.map(r=>r.id)).order('reviewed_at',{ascending:false}):{data:[],error:null},
+  ids.length?db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key',environment).eq('micro_skill_key',PLURAL_S_SKILL).in('canonical_word_id',ids):{data:[],error:null},
   relations.data.length?db.from('canonical_teaching_dictionary_words').select('id,display_word').in('id',[...new Set(relations.data.map(r=>r.base_word_id))]):{data:[],error:null},
  ]);
  if(choices.error||bindings.error||bases.error)throw Error('Could not prefill the reviewed plural lesson decisions.');

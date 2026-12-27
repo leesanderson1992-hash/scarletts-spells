@@ -823,7 +823,7 @@ export async function importReviewedMultiSenseAsActor(
       if(workbook&&isPluralWorkbookSkill(skill)&&waiting.length){
         try{
           const [saved]=await loadReviewedMeaningBundles(db,[wordId]);if(!saved)throw Error('The approved family source could not be read back.');
-          const result=await db.rpc('record_plural_s_workbook_family_dependencies',{p_word:wordId,p_expected_reviewed_at:saved.sourceSenseReviewedAt,p_file_hash:fileHash??createHash('sha256').update(new Uint8Array(await file.arrayBuffer())).digest('hex'),p_actor:actor.id,
+          const result=await db.rpc('record_plural_s_workbook_family_dependencies_v2',{p_environment:resolveAdleRouteActivationEnvironment(),p_word:wordId,p_expected_reviewed_at:saved.sourceSenseReviewedAt,p_file_hash:fileHash??createHash('sha256').update(new Uint8Array(await file.arrayBuffer())).digest('hex'),p_actor:actor.id,
             p_dependencies:waiting.map(task=>({senseId:task.senseId,componentPartId:task.componentPartId,context:{dictionaryOnly:dictionaryOnly||!pluralFacts.has(task.row),pluralFacts:pluralFacts.get(task.row)}}))});
           if(result.error)throw Error(result.error.message);
         }catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:'The family review could not be saved. Retry this workbook.'});}

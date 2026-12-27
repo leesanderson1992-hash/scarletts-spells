@@ -1,3 +1,4 @@
+import {pluralReviewEnvironment} from './plural-staging-scope';
 import {isPluralWorkbookSkill,type PluralWorkbookChoice} from './plural-workbook-contract';
 import {savePluralChoice} from './plural-choices';
 import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
@@ -153,7 +154,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
       if (bundle.senseSet.senses.find(sense => sense.id === row.sense_id)?.partOfSpeech === "root") {
         await finish("needs_review", "Root support entry linked. It is not an ordinary spelling or dictation target."); continue;
       }
-      if(environment==='staging'&&isPluralWorkbookSkill(row.micro_skill_key)){
+      if(environment===pluralReviewEnvironment()&&isPluralWorkbookSkill(row.micro_skill_key)){
         if(row.context.dictionaryOnly===true){await finish('ready','Supporting Dictionary family linked. This entry is not a lesson target.');ready++;continue;}
         if(!row.context.pluralFacts){await finish('needs_review','Family linked. Review the complete singular base and plural lesson decisions in the native workbook.');continue;}
         await savePluralChoice(db,row.reviewed_by,bundle,row.sense_id,row.context.pluralFacts);

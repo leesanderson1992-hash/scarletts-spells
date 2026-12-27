@@ -1,3 +1,4 @@
+import {pluralReviewEnvironment} from '@/lib/teaching-dictionary-manager/plural-staging-scope';
 import {loadTeachingDictionaryEvidenceAuthorityForWords} from '@/lib/teaching-dictionary-manager/evidence-authority';
 import {managerAssignedPairs} from '@/lib/teaching-dictionary-manager/bulk-review';
 import 'server-only';
@@ -11,8 +12,8 @@ import {fingerprintSnapshotValue} from '../composable-lesson/canonical-fingerpri
 import type {SpecialistSnapshotAuthorityV3} from '../composable-lesson/specialist-snapshot-v3-contracts';
 
 export async function loadPluralRelease(input:{client:SupabaseClient;environmentKey:'local'|'staging'|'production';childId?:string}){
- if(input.environmentKey!=='staging'||process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')!=='https://qkpjbajicacbrphthibk.supabase.co')return null;
- const read=async <T>(q:PromiseLike<{data:T;error:{message:string}|null}>):Promise<NonNullable<T>>=>{const r=await q;if(r.error)throw Error('ed_release_read:'+r.error.message);if(r.data===null)throw Error('ed_release_read:missing_data');return r.data as NonNullable<T>;};
+ if(input.environmentKey!==pluralReviewEnvironment())return null;
+ const read=async <T>(q:PromiseLike<{data:T;error:{message:string}|null}>):Promise<NonNullable<T>>=>{const r=await q;if(r.error)throw Error('plural_release_read:'+r.error.message);if(r.data===null)throw Error('plural_release_read:missing_data');return r.data as NonNullable<T>;};
  const heads=await read(input.client.from('adle_route_activation_heads').select('micro_skill_key,current_revision_id').eq('environment_key',input.environmentKey).eq('route_id',PLURAL_S_ROUTE).eq('route_version','v1').in('micro_skill_key',[PLURAL_S_SKILL]));
  if(heads.length!==1)return null;
  const revisions=await read(input.client.from('adle_route_activation_revisions').select('*').in('id',heads.map(h=>h.current_revision_id)));

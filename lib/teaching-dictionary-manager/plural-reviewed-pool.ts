@@ -5,22 +5,22 @@ import {loadPluralRoster} from './plural-roster';
 import {loadReviewedMeaningBundles} from './multi-sense-export';
 import {edCanonicalFacts} from './ed-overview-recipe';
 import {semanticJson} from '@/lib/adle/inflection/semantic-json';
-import {ingReviewEnvironment} from './ing-staging-scope';
+import {requirePluralReviewEnvironment} from './plural-staging-scope';
 
 export async function loadPluralPool(db:SupabaseClient){
- if(ingReviewEnvironment()!=='staging')throw Error('Regular plural preparation is available only on staging.');
+ const environment=requirePluralReviewEnvironment();
  const {ids,assigned}=await loadPluralRoster(db);
  const words:PluralWord[]=[],blocked:{wordId:string;word:string;reason:string}[]=[];
  if(!ids.length)return {words,blocked};
  const relations=await db.from('teaching_dictionary_plural_form_versions').select('*').in('canonical_word_id',ids).order('reviewed_at',{ascending:false});
  if(relations.error)throw Error('Could not read the approved singular/plural relationships.');
- const choices=relations.data.length?await db.from('teaching_dictionary_current_plural_s_choices').select('*').eq('environment_key','staging').in('relationship_id',relations.data.map(r=>r.id)).order('reviewed_at',{ascending:false}):{data:[],error:null};
+ const choices=relations.data.length?await db.from('teaching_dictionary_current_plural_s_choices').select('*').eq('environment_key',environment).in('relationship_id',relations.data.map(r=>r.id)).order('reviewed_at',{ascending:false}):{data:[],error:null};
  if(choices.error)throw Error('Could not read the regular plural lesson decisions.');
  const allIds=[...new Set([...ids,...relations.data.map(r=>r.base_word_id)])];
  const [bundles,metadata,bindings,anchors]=await Promise.all([
   loadReviewedMeaningBundles(db,allIds),
   db.from('canonical_teaching_dictionary_word_metadata').select('canonical_word_id,written_syllable_breakdown').in('canonical_word_id',allIds).eq('row_status','active').eq('review_status','approved_for_first_exposure').order('created_at',{ascending:false}),
-  db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key','staging').eq('micro_skill_key',PLURAL_S_SKILL).in('canonical_word_id',ids),
+  db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key',environment).eq('micro_skill_key',PLURAL_S_SKILL).in('canonical_word_id',ids),
   db.from('teaching_dictionary_families_with_current_meaning').select('family_key,canonical_base_word_id,canonical_base_sense_id').in('canonical_base_word_id',allIds).eq('is_current_family',true).eq('review_status','approved'),
  ]);
  if(metadata.error||bindings.error||anchors.error)throw Error('Could not read the selected plural meanings and spoken divisions.');

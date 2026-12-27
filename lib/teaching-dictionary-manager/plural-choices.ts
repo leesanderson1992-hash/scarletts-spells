@@ -4,10 +4,10 @@ import type {MultiSenseCsvBundle} from './multi-sense-csv';
 import type {PluralWorkbookChoice} from './plural-workbook-contract';
 import {loadReviewedMeaningBundles} from './multi-sense-export';
 import {edCanonicalFacts} from './ed-overview-recipe';
-import {ingReviewEnvironment} from './ing-staging-scope';
+import {requirePluralReviewEnvironment} from './plural-staging-scope';
 
 export async function savePluralChoice(db:SupabaseClient,actor:string,bundle:MultiSenseCsvBundle,senseId:string,choice:PluralWorkbookChoice|undefined){
- if(ingReviewEnvironment()!=='staging')throw Error('Regular plural review is available only on staging.');
+ const environment=requirePluralReviewEnvironment();
  if(!choice||!['Yes','No'].includes(choice.plural_singular_sort??''))throw Error('Review the complete singular base and whether it can be used as a counting example.');
  if(choice.plural_meaning_activity!=='match_only')throw Error('This regular -s lesson uses singular-to-plural Match. Choose Meaning Match for this activity plan.');
  const sense=bundle.senseSet.senses.find(s=>s.id===senseId);
@@ -28,7 +28,7 @@ export async function savePluralChoice(db:SupabaseClient,actor:string,bundle:Mul
  if(metadata.error)throw Error('Could not read the approved spoken divisions.');
  const facts=edCanonicalFacts(bundle,senseId,metadata.data.find(m=>m.canonical_word_id===bundle.wordId)?.written_syllable_breakdown??''),baseFacts=edCanonicalFacts(base,senses[0].id,metadata.data.find(m=>m.canonical_word_id===base.wordId)?.written_syllable_breakdown??'');
  if(!facts||!baseFacts)throw Error('Complete the selected meaning, pronunciation, parts, spoken divisions and sentence for the plural and its complete singular base.');
- const result=await db.rpc('save_reviewed_plural_s_choice',{p_word:bundle.wordId,p_sense:senseId,p_word_revision:bundle.sourceSenseReviewedAt,p_base:base.wordId,p_base_sense:senses[0].id,p_base_revision:base.sourceSenseReviewedAt,p_family:families[0],p_word_facts:facts,p_base_facts:baseFacts,p_meaning_activity:choice.plural_meaning_activity,p_singular_sort:choice.plural_singular_sort==='Yes',p_environment:'staging',p_actor:actor,p_source:'Owner-approved regular plural native workbook'});
+ const result=await db.rpc('save_reviewed_plural_s_choice',{p_word:bundle.wordId,p_sense:senseId,p_word_revision:bundle.sourceSenseReviewedAt,p_base:base.wordId,p_base_sense:senses[0].id,p_base_revision:base.sourceSenseReviewedAt,p_family:families[0],p_word_facts:facts,p_base_facts:baseFacts,p_meaning_activity:choice.plural_meaning_activity,p_singular_sort:choice.plural_singular_sort==='Yes',p_environment:environment,p_actor:actor,p_source:'Owner-approved regular plural native workbook'});
  if(result.error)throw Error('Could not save the reviewed singular/plural connection: '+result.error.message);
  return result.data as string;
 }

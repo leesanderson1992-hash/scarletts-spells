@@ -1,3 +1,4 @@
+import {pluralReviewEnvironment} from '@/lib/teaching-dictionary-manager/plural-staging-scope';
 import {pluralWordIssues,PLURAL_S_SKILL,type PluralWord} from "../plurals/contracts";
 import {PLURAL_TEACHING_CONTENT,pluralDictionaryClosure} from "../plurals/release";
 import {pastWordIssues,IRREGULAR_PAST_SKILL} from "../irregular-past/contracts";
@@ -263,7 +264,7 @@ export async function loadSpecialistReleaseIntakeFacts(input: {
     }
     if(routeId==='plural_s_word_lab'){
       const source=exact[0].semantic_projection,closure=exact[2].semantic_projection,teaching=exact[1].semantic_projection;
-      if(environmentKey!=='staging'||semanticJson(closure)!==semanticJson(pluralDictionaryClosure(source.words))||semanticJson(teaching)!==semanticJson(PLURAL_TEACHING_CONTENT)){
+      if(environmentKey!==pluralReviewEnvironment()||semanticJson(closure)!==semanticJson(pluralDictionaryClosure(source.words))||semanticJson(teaching)!==semanticJson(PLURAL_TEACHING_CONTENT)){
         const result=fail('reviewed_audio_or_teaching_incomplete');authorityCache.set(cacheKey,result);return result;
       }
     }
