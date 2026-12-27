@@ -1,201 +1,115 @@
-# Regular plural -s staging preparation
+# Regular plural -s: tested staging lesson
 
-The owner authorised staging after reviewing the seven-stage lesson, centred
-teaching pages, full-window Archery, ADIE advice and prompt feedback. Production
-remains outside this authority. The assessed roster remains the approved 25
-targets, including the selected company-equity stock/stocks meanings.
+The owner approved the 25-target roster, canonical reviews, families, lesson
+choices and seven-stage design, then authorised staging only. Production is
+untouched. Main and the public deployment remain at `ab47cdb3cb5de5038ee7eccb7cd51959789d0f54`.
+The exact tested application SHA is `e84827705ecdb64368ed72585c3eacd6241a6f84`.
 
-## Fresh staging findings
+Preview: https://scarletts-spells-e2x5jpri5-leesanderson1992-hashs-projects.vercel.app
+Staging project: `qkpjbajicacbrphthibk`. Native activation is restricted to four
+owned disposable children. Other lesson availability and Review rollout controls
+are preserved. This is not a Production release or a general learner rollout.
 
-The sole checkout remains on `work/plurals-s-workbook-20261227`; freshly fetched
-main is `ab47cdb3`. The staging database is `qkpjbajicacbrphthibk`. A read-only
-before image preserves twenty protected-table aggregate digests and the 49
-existing activation heads. Staging has no regular plural catalogue entry or
-native plural activation head; only twelve target spelling rows are present.
-The owner subsequently authorised adding the supporting Dictionary entries.
-Twenty-four supporting spellings are now saved on staging; no deployment has
-been promoted or created by this slice. Production remains untouched.
+## Approved content and activities
 
-## Shared compiler and renderer
+The assessed pool is books, boys, cars, cats, descendants, dogs, girls,
+immigrants, ingredients, keys, monkeys, parents, heads, schools, signs, toys,
+friends, games, bananas, cards, customers, ideas, numbers, instruments and stocks.
+Scissors is excluded from this preparation. Stock/stocks use the reviewed
+company-equity senses; stock is not a singular counting example.
 
-The approved preview now consumes the shared `lib/adle/plurals/lesson.ts` compiler
-and `components/adle/morphology/plurals-guided-lesson.tsx` view. The view accepts
-controlled progress, a latest-progress reader, durable checkpoint and Finish
-callbacks. Browser storage, preview settings and fixture completion remain in
-the development wrapper. The native staging route is not enabled by this change.
+1. Four titled, centred teaching pages in the approved light cream design,
+   followed by one Meet the Words page.
+2. Singular/plural Bin Sort: shuffled targets and selected countable singulars.
+3. Match complete singular nouns to their plural forms.
+4. Untimed Archery: plural versus apostrophe-s and base-plus-es alternatives.
+   ADIE gives ending advice in the side panel. The background fills the scene;
+   feedback appears in front and correct responses advance after 700 ms.
+5. Standard Cover Check.
+6. Standard whole-sentence Dictation, with target spelling credit independent
+   of capitals and final punctuation.
+7. One vertical, scrollable standard Reflection and Finish lesson.
 
-The canonical adapter requires selected noun meanings, complete base facts,
-pronunciation and stress, spoken divisions, parts, joins, transformations,
-word sums, exact sentence positions, reviewed relationships and decisions.
-Complete teaching bases retain their deeper analyses. Distinct words are
-counted independently of family ancestry. Equity stock is ineligible as a
-singular counting example; a published countable supporting base is required.
+Teaching-page examples are authored directly in code, as explicitly requested.
+They have no Dictionary dependency. All assessed targets, practice words,
+complete bases, meanings, pronunciation, morphology, sentences and generated
+activity choices consume approved published Dictionary facts. The separately
+approved 24 supporting spellings remain in staging Dictionary, but are neither
+extra assessed targets nor prerequisites for showing the teaching pages.
 
-Progress validation checks claimed Archery correctness against issued choices,
-requires each activity before progression, and freezes original sorting,
-Archery, Cover and Dictation attempts across retries. Punctuation remains
-separate from target spelling through the existing Dictation analyser.
-Teaching pages may be reread. These functions still require the native SQL
-checkpoint/Finish boundary before any real learner assignment can use them.
+Complete noun anchors preserve deeper analysis (including descendant,
+immigrant/migrant and ingredient). The selected lock-key noun and ancestry
+meaning of descend remain separate from other meanings. Distinct plural words
+are counted individually; no comparative family admission rule was copied.
 
-## Supporting Dictionary entries and authored teaching pages
+## Evidence and coverage
 
-The later owner-authored slides introduced seventeen additional missing
-supporting spellings: dragon, dragons, goblin, goblins, alien, aliens, monster,
-monsters, robots, pirate, pirates, unicorns, cups, bats, pens, frogs and drums.
-Banana/bananas were already in the approved workbook. Seven existing supporting
-entries need selected noun representation or pronunciation review: bat, cup,
-frog, pen, robot, mouse and mice. Bat and mouse require the animal contexts;
-existing sports/computing meanings must remain intact. Drum and unicorn reuse
-their current reviewed meanings and analyses.
+Evidence is retained in ignored `outputs/plurals-s-staging-20261227/`. Private
+files contain only scoped proof data and must not be printed indiscriminately.
 
-The complete proposed support facts and current gaps are recorded in the
-ignored `outputs/plurals-s-staging-20261227/slide-support-review.md` and JSON
-companion. They are supporting examples, never additional assessed targets.
-The owner explicitly authorised adding these supporting entries after the
-plain-language explanation. All 24 were absent from the lean staging fixture
-and have now been created there, with selected noun facts, pronunciation,
-canonical parts, divisions, sentences and reviewed bands. Existing Production
-entries were not changed. Rehearsal rolled back before the identical approved
-batch was applied; fresh readback verifies all 24 entries and preservation of
-learner, assignment, resolver and allocation records. The owner subsequently clarified that teaching-page examples must be authored
-code with no Dictionary dependency. The added supporting entries remain
-available in the staging Dictionary, but are not prerequisites for displaying
-or publishing the teaching pages. No additional example-only entries,
-workbook rows or Dictionary closure are required. Targets and activity practice
-continue to consume approved selected Dictionary facts.
-
-## Coverage and verification
-
-| Area | Current evidence / remaining work |
+| Area | Result and evidence |
 | --- | --- |
-| Prefilled workbook | Existing approved local 25-target workbook retained; native staging importer still to enable. |
-| Canonical targets and practice | Actual local workbook facts compile for all 25 targets, including complete deeper bases; no DB publication authority claimed. |
-| Introductory examples | Authored teaching pages use coded examples with no Dictionary dependency; the separately approved 24 Dictionary entries are saved on staging. |
-| Lesson decisions and families | Existing owner-approved local decisions retained; staging relationship save and family remapping still to implement. |
-| Unchanged import | Existing native reliability infrastructure identified; Plurals staging proof pending. |
-| Partial upload / resume | Pending actual native browser proof. |
-| Partial Publish / retry | Pending staging publisher and atomic route guards. |
-| Rollback / republish | Pending staging activation implementation and proof. |
-| Finish / reload / stale retry | Shared view passes actual local desktop and mobile browser journeys; native staging Finish not yet proved. |
-| Resolver / levelling / intake | Preserved; no recommendation activation, mapping or allocation changes. New native route admission needs both application and atomic SQL checks. |
-| Production | Untouched; no Plurals Production authority or release claimed. |
-| Editorial queue | Additional slide-example supporting batch approved and saved on staging; 25-target approvals remain valid. |
+| Prefilled native workbook | 25 targets plus 27 necessary supporting entries; all 52 saved through real browser controls with no upload issues (`preview-2-upload.private.json`). |
+| Canonical targets, practice and activities | All 25 actual published words compile through five six-word cases, all 22 activity declarations and 23 assignment items; actual SQL snapshot validation passes (`published-compiler-coverage.json`). |
+| Teaching examples | Coded teaching version is release-bound; no example-only Dictionary closure. |
+| Families and lesson decisions | Real native family creation/assignment and selected noun/base choices; exact shared facts and deeper morphology preserved. Atomic guards and idempotence covered by choice/noun-family regressions. |
+| Blank and Full Active exports | Actual browser downloads; all 25 word AND selected-meaning identities, canonical facts, spoken divisions, bands and decisions equal the native publication (`preview-4-exports.json`). |
+| Unchanged import | Full Active reimport saved all 25; no new canonical approval, canonical CSV request or activation-head change (`active-reimport-preservation.json`). |
+| Partial upload / resume | Paused after three words, reloaded browser, resumed saved workbook to all 25, zero issues (`preview-4-active-reimport.private.json`). |
+| Partial Publish / retry | 23 ready targets published while two remained blocked; original Publish retry created no extra head. Later full 25 published, including child-scope revision; stale Publish retry also idempotent (`preview-2-partial-publish.json`, `preview-2-full-publish.json`, `preview-4-scoped-publish.json`). |
+| Rollback / republish | Choice/family/checkpoint regressions execute in rollback-only staging transactions; later publication revisions proved. A separate operational activation rollback exercise is not claimed. |
+| Native learner Finish / reload / stale retry | Full real browser journey on an issued six-target assignment, correct/incorrect answers, reloads during activities, correction round, playback controls, Reflection, Finish, stale-tab Finish and standard completed-page reload (`native-lesson-final-summary.json`, `preview-4-native-complete-verification.json`). |
+| Resolver / levelling / intake | Existing resolver/source identities and allocation records preserved. Native route has application and atomic admission guards; owned fixture needs flow through normal daily generation and specialist adoption. Ordinary parent intake and reward acquisition are not covered by the disposable proof. |
+| Preservation | Fourteen original protected learner/resolver/allocation table digests and all 49 other activation heads match the original before image (`preservation-final.json`). Approved canonical changes are intentionally outside that unchanged-table claim. |
+| Production | Read-only deployment identity still matches `dpl_4t3osKhmraYVt8iSanDF9MhHzw1e` and main SHA; no Production writes, promotion, policy/scheduler change or merge (`production-readonly-identity.json`). |
+| Editorial queue | Native review queue empty after full publication; all owner-approved target/support reviews applied. |
 
-Focused canonical regressions pass for deeper base preservation, equity
-countability, selected-sense/pronunciation/morphology/context rejection, forged
-correctness, skipped activities, first-attempt preservation, stale facts and
-finished-record retry. Full application typecheck and focused lint pass.
-Browser playback controls are exercised by the shared journey; audible quality
-has not been independently heard. Evidence stays under the ignored staging
-output directory; private before images and original workbook evidence are
-preserved.
+The native completion verifier confirms one Finish, one reflection, 22 attempt
+events, 12 independent regular-s skill routes, six taught words and five correct
+words scheduled. The incorrect target stays pending. Original sorting, matching,
+Archery, Cover and Dictation responses remain unchanged; the corrected Archery
+answer does not replace its incorrect first answer. A correct Dictation target
+with missing capitals/full stop receives spelling credit. Stale-tab Finish and
+reload create no duplicate attempts, routes, reflections, schedules, history or
+reward records. These fixtures had no existing treasures, so actual reward
+acquisition is not claimed.
 
-## Native choice and metadata boundaries
+Desktop native activities were checked against the full 1440×900 viewport;
+Reflection is deliberately scrollable. Earlier shared-renderer desktop/mobile
+proof remains separate from the native browser proof. Playback controls and
+British speech requests were exercised; audible quality was not independently
+heard and remains for owner listening.
 
-The shared metadata publisher now recognises the reviewed regular -s source,
-retaining actor, exact content review, stale-fingerprint, band-value and retry
-guards. Its migration has been applied only to staging. The existing metadata
-helper accepts the -s provenance label without changing other lesson behaviour.
+## Bounded repairs and retained history
 
-A staging-only plural relationship/choice boundary stores complete selected
-noun facts separately from lesson decisions. It requires exact current target
-and base facts and revisions, correct regular -s spelling, and current selected
-sense family memberships for both words. A deeper family may be a verb family
-(descendant/descend) while both teaching partners remain nouns. No new route,
-assignment admission or Production publication is enabled by these tables.
+Eight timestamped Plurals migrations were applied to staging only. They cover
+reviewed-band provenance, immutable canonical choices, native snapshot/progress/
+Publish/Finish, atomic intake admission, supporting family dependencies, current
+choice heads/concurrency, complete noun anchors and standalone checkpoint
+adoption. Service-only boundaries retain private grants and selected-sense,
+current-family, exact-release, owned-child and environment checks. No unrelated
+Review rollout was enabled.
 
-The native workbook exposes an ordinary Yes/No singular-counting-example
-decision. Older authoring workbooks remain readable; a native choice save
-requires this decision. Equity stock is No in the reviewed lesson plan. The
-importer reuses unchanged canonical facts and saves only the plural relationship
-and choices; the live Plurals upload gate remains closed until its remaining
-UI/publisher integration is ready.
+An early original-workbook retry created three unnecessary staging canonical
+review revisions (cars, cats, heads) because another family review used a
+different relationship label. These records are retained honestly. The repair
+reuses the same approved family/component/facts and refuses inferred changes
+to different meanings or families. Both the real rollback regression and the
+later unchanged Full Active browser import prove no new canonical approvals.
 
-The rollback-only staging choice regression exercises actual family creation,
-selected-sense membership and native choice functions, proves original retry
-creates one relationship/choice, and rejects Production scope, stale facts,
-wrong noun sense/family, missing decisions and forged facts. Anonymous and
-authenticated roles lack execute access; service_role alone has it. Both tables
-have RLS enabled. The proof rolls back all fixture changes.
+Earlier interrupted learner cases are preserved. After the last application
+repair, the full native proof restarted on the exact tested SHA. The final
+runner initially expected only the transient native completion marker on
+reload; the app correctly rendered the standard completed ADLE page. A separate
+actual browser readback verified that page and repeated reload; database
+verification confirmed equality after the successful stale-tab Finish.
 
-## Native integration under staging proof
+Focused canonical, choice, family, approval-reuse, checkpoint-adoption, actual
+published compiler and Full Active equality regressions passed, as did full
+application typecheck and focused lint before the tested commit. The final
+change to this document does not alter the tested application.
 
-The regular -s catalogue identity and two new disposable staging learners are
-prepared. Staging now has the native relationship/decision, runtime, intake
-and supporting-family boundaries. The application uses explicit current-choice
-heads so returning to an older approved choice is an editorial decision rather
-than a new canonical approval. Atomic publication and assignment read the
-current choices and honour deassignments/exclusions; issued lessons retain
-their frozen authority for Finish. Supporting dependency roles are explicit.
-
-The 52-entry staging workbook comprises 25 approved targets and 27 necessary
-supporting bases/components. Introductory slide examples remain authored code.
-The shared unit checks and actual rollback-only SQL regressions pass. Native
-upload, published compiler closure and learner Finish still require the full
-staging browser proof; local development hot reload prevented that proof, so
-it is moving to an exact-SHA Preview. No Finish or native publication success
-is claimed at this checkpoint.
-
-### Family-flow repair after the first native browser upload
-
-Exact-SHA Preview `6d0f27d6` built and the real browser uploaded all 52 entries
-in 18 bounded requests: 48 entries saved, four blocked by missing staging
-family identities. Waiting selected-family rows were also incorrectly reported
-as errors before their durable family review ran. That proof is incomplete.
-
-The repair lets waiting words retain precise family blockers without treating
-them as failed canonical saves. Unavailable, unrelated family references in
-new supporting/unselected meanings do not become fabricated links. Existing
-current approvals and memberships remain authoritative. Complete noun-family
-anchors for ingredient/migrant refer to approved whole-word senses while
-retaining their complete deeper analyses; no overlapping morpheme is created.
-Application and atomic SQL checks accept those exact selected-sense anchors.
-The real rollback-only regression proves unchanged shared approval revisions
-and morphology, idempotent family creation and a canonical ingredient plural
-choice, and rejects Production scope. A fresh Preview/browser proof follows.
-
-### Retry/adoption repair before the full learner proof
-
-Preview `2beddaba` uploaded all 52 entries cleanly, used real native family
-creation/assignment controls, published the 23 ready words with two blocked,
-and proved original Publish retry made no extra activation revision. Original
-workbook retry resolved the remaining two targets and full native Publish
-activated all 25 for the two disposable learners. Original records in fourteen
-protected learner/resolver/allocation tables and all 49 prior heads are intact.
-
-That first retry also exposed three unnecessary canonical review revisions
-(cars, cats, heads), caused solely by a shared family-membership label from
-another saved review. Those staging history records are retained honestly.
-The bounded repair reuses the same approved family/component and canonical
-facts; a different family is not silently inferred. A real rollback regression
-changes only a membership label and proves the unchanged workbook creates no
-new canonical request or shared approval revision.
-
-The first native learner attempt displayed all four teaching pages and Meet
-the Words, but saved no checkpoint because specialist-only adoption depended
-on an unrelated Review rollout. A staging-only native admission branch now
-requires the valid issued plural snapshot, exact frozen release authority,
-owned child and child allowlist before creating its specialist session. It
-does not change Review rollouts. The actual rollback proof saves the initial
-checkpoint, rejects a wrong owner and skipped activities, and proves idempotent
-adoption. Fresh learner Finish/reload/retry must restart after this repair.
-
-### Full Active export repair
-
-Preview `66fafe91` successfully persisted teaching, sorting and matching. Its
-browser proof reached untimed Archery, where the test driver read the database
-before the asynchronous round order was saved; the retained checkpoint has
-zero Archery answers. This is not a completed lesson proof. That progress and
-the original fresh owner case remain untouched.
-
-The real browser downloaded Blank and Full Active workbooks and exposed a
-separate prefill omission: the shared metadata reader had not included regular
-Plurals when supplying spoken divisions and bands. The bounded repair adds
-that skill to the existing scoped metadata path. A read-only regression now
-builds and re-parses the actual native Full Active export and proves all 25
-selected meaning identities, complete target facts, bands, spoken divisions
-and lesson choices match the published native pool. All 25 current published
-words also compile through all activities and pass the SQL snapshot validator.
-Two new disposable cases preserve the interrupted and owner cases while the
-full Finish/reload/stale-tab proof restarts on the repaired Preview.
+Production requires separate owner authority, its own exact-SHA candidate and
+all current release gates. The project future-release hold stays enabled and
+automatic main deployment stays disabled. See [AGENTS.md](../../AGENTS.md) and
+the [ADLE authority map](../architecture/adle-authority-map.md).
