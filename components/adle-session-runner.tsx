@@ -197,7 +197,7 @@ function PluralPart({session,lesson}:{session:AdleSessionRunnerProps;lesson:Nati
      await completePluralLessonAction({assignmentId:session.assignmentId,snapshotFingerprint:session.snapshotFingerprint,progress});
     }catch(error){checkpoint.finishFailed();throw error;}
    }}/>
-  <div aria-label="Lesson save status" className="fixed bottom-3 right-3 z-[70] max-w-sm rounded-xl bg-white/95 px-3 py-2 shadow-sm empty:hidden">{checkpoint.notice}</div>
+  <div aria-label="Lesson save status" className="pointer-events-none fixed bottom-3 right-3 z-[70] max-w-sm rounded-xl bg-white/95 px-3 py-2 shadow-sm empty:hidden [&_button]:pointer-events-auto">{checkpoint.notice}</div>
  </>;
 }
 
