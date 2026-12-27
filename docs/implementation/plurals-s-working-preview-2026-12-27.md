@@ -261,3 +261,35 @@ unchanged. The twelve reading viewport checks pass with zero overflow and no
 visible main titles; typecheck, focused lint and diff checks pass. Full browser
 receipts are under `outputs/plurals-s-compact-reading-20261227/finish-proof`.
 Production and staging are untouched.
+
+## Owner-selected Centred layout — implementation
+
+After comparing the titled mockups, the owner selected **Centred** and asked to
+implement it. This supersedes the earlier title-free cream-card presentation.
+The four main titles and the multiplication subtitle are restored. Reading
+pages use the approved pink card (#ffe2ef) with pink surround/left band,
+white singular/plural labels, lilac examples/table headers (#ede3ff), mint
+comparison panels (#dbf7ef) and gold tips (#fff1c9). These are the existing
+light ADLE text-box colours used by the approved mockup.
+
+Cards remain centred, use a two-column equation grid including mobile, and use
+compact titles/text/spacing in shorter windows. Sound illustrations retain the
+existing supplied URLs and animal fallback, within smaller display bounds.
+All word-specific teaching copy, selected target facts, supporting meanings,
+workbook selections, activity sequence and scoring remain unchanged. Meet the
+Words stays combined on one page; Reflection stays in its normal vertical,
+scrollable flow with Finish at the end.
+
+The actual lesson, rather than only the mockup, passes all sixteen reading
+viewport checks at 1280×720, 1024×720, 1280×600 and 390×844: restored titles,
+zero horizontal/vertical overflow and visible Next controls. Screenshots and
+scoped receipts are under `outputs/plurals-s-centred-20261227/`.
+No staging or Production mutation or deployment is included.
+
+Centred-layout completion verification: all four focused tests pass, including
+all-25-target compilation and fresh default desktop/mobile lessons through
+actual Finish, reload and stale-tab retry. Reflection remains one vertically
+scrollable page, first attempts remain independent, and the request observer
+finds no learner-result mutation calls. Typecheck, focused lint and diff checks
+pass. Full lesson evidence is retained under
+`outputs/plurals-s-centred-20261227/finish-proof`. Production is untouched.

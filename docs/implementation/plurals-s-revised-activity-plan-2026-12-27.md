@@ -229,3 +229,12 @@ smaller text to fit above the fold. Keep the cream cards/bands and all teaching
 content, apart from the main titles and decorative subtitle. Functional labels
 within the material remain. This request affects the reading pages only;
 Reflection remains vertically scrollable.
+
+## Approved final reading layout: Centred
+
+The owner selected the **Centred** titled mockup for implementation. Restore
+all four titles and the first page's multiplication subtitle. Use its pink
+centred reading card, white noun-number labels, lilac/mint example boxes and
+gold tips, with responsive compact spacing so the complete pages remain above
+the fold. This replaces the earlier title-free/cream-card styling choice only.
+Keep the combined Meet the Words page and scrollable vertical Reflection.
