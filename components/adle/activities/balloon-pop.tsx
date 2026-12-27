@@ -26,6 +26,8 @@ export interface BalloonPrompt {
 }
 
 export interface BalloonPopProps {
+  /** Successful-answer pause for resumable untimed Archery; default 1800ms. */
+  correctFeedbackMs?: number;
   appearance?: "balloons" | "archery";
   /** Optional guided round; default timed Balloon Pop remains unchanged. */
   untimed?: boolean;

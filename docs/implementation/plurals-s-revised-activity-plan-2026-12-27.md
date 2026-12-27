@@ -254,3 +254,11 @@ Use the existing Archery landscape across the entire Archery scene. Keep the
 inner workspace/arena transparent so there is one continuous background, with
 ADIE and controls visible above it. Preserve current untimed rounds, correction
 and scoring behaviour. Apply this presentation only to Archery.
+
+## Archery feedback behaviour
+
+Show the shared Correct/Not quite popup as an opaque centred panel in front of
+the boards and bow. After a saved correct response, show feedback for 700ms and
+automatically advance. Keep the longer 3500ms incorrect explanation and the
+separate correction round. Do not advance before persistence, change first
+responses or alter timing in other lesson consumers.

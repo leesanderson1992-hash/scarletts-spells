@@ -144,3 +144,9 @@
 .plurals-preview .plurals-archery .greek-archery-game>header,
 .plurals-preview .plurals-archery .greek-archery-game>header h2{color:#17243a;text-shadow:0 1px 3px #ffffffd9}
 .plurals-preview .plurals-archery .greek-archery-game[data-balloon-phase=done]>div{background:#fff8e7ed;color:#17243a}
+
+/* Feedback is an opaque overlay above target boards (2) and the bow (3). */
+.plurals-preview .plurals-archery .greek-archery-game{position:relative;isolation:isolate}
+.plurals-preview .plurals-archery .activity-result-popup{position:absolute!important;z-index:20;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:6px;width:min(90%,390px);margin:0!important;padding:16px!important;border:3px solid #4d9b65;border-radius:22px;background:#f1fff5;color:#195031;text-align:center;box-shadow:0 10px 30px #0004}
+.plurals-preview .plurals-archery .activity-result-popup[data-correct=false]{border-color:#c74766;background:#fff0f3;color:#8c213a}
+.plurals-preview .plurals-archery .activity-result-popup p{font-size:14px;line-height:1.4}

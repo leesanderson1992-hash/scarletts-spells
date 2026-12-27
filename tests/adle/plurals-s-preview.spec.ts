@@ -61,7 +61,12 @@ async function runLesson(page:Page,complex:boolean,artifacts:string,selection?:s
   await aboveFold(page);await page.getByRole('button',{name:'Start archery',exact:true}).click();
   let s=await state(page);await page.getByRole('button',{name:/^Shoot /}).first().waitFor();if(pass===0)await page.screenshot({path:artifacts+'/archery.png',fullPage:true});await aboveFold(page);const current=s.archery[s.archeryPass];const ids=[...current.roundOrder];
   for(let i=0;i<ids.length;i++){const w=l.words.find(w=>w.id===ids[i])!;const answer=wrongArchery?w.base.word+"'s":w.word;
-   await page.getByRole('button',{name:'Shoot '+answer,exact:true}).click();await expect.poll(async()=>Boolean((await state(page)).archery[pass].answers[w.id])).toBe(true);wrongArchery=false;
+   const correct=!wrongArchery;
+   await page.getByRole('button',{name:'Shoot '+answer,exact:true}).click();
+   const feedback=page.locator('.activity-result-popup');await expect(feedback).toBeVisible();
+   expect(await feedback.evaluate(el=>{const r=el.getBoundingClientRect(),front=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!front&&(front===el||el.contains(front));}),'Feedback is in front of the boards and bow').toBe(true);
+   await expect.poll(async()=>Boolean((await state(page)).archery[pass].answers[w.id])).toBe(true);wrongArchery=false;
+   if(correct){if(i===1&&pass===0)await page.screenshot({path:artifacts+'/correct-feedback.png'});await expect(feedback).toBeHidden({timeout:1200});await expect(page.locator('.greek-archery-game')).not.toHaveAttribute('data-balloon-phase','feedback');}
    if(i===0&&pass===0){await page.reload({waitUntil:'domcontentloaded'});await waitStage(page,'activity:archery');}
   }
   await page.getByRole('button',{name:'Continue lesson',exact:true}).click();s=await state(page);if(s.stage==='cover')break;expect(s.archeryPass).toBe(1);

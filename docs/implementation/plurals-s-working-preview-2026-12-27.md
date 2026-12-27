@@ -341,3 +341,33 @@ stale-tab retry. Existing viewport, advice speech, correction and score checks
 remain active. Full-scene screenshots are retained under
 `outputs/plurals-s-full-archery-20261227/finish-proof`. Typecheck and diff checks
 pass. Production is untouched.
+
+## Archery feedback visibility and quick advance — owner repair
+
+The owner reported Correct feedback behind the boards and requested faster
+advance. The Plurals Archery consumer had inherited popup positioning without
+the Greek-root scene's complete popup skin/stacking rules. The local game now
+creates a containing stacking context and paints an opaque, centred feedback
+panel above target boards and the bow. Both correct and incorrect feedback stay
+visible in front; this is scoped to Plurals Archery.
+
+BalloonPopProps adds optional `correctFeedbackMs` for resumable untimed Archery.
+Plurals supplies 700ms; other callers retain the 1800ms default. Incorrect
+feedback remains 3500ms. The existing checkpoint gate still prevents advance
+until the answer is saved; first attempts, correction rounds and score/reward
+semantics are unchanged. No legacy/timed Balloon Pop timing changes.
+
+The full browser proof checks the actual topmost element at the popup centre
+for every response, rather than only checking that a hidden-behind popup exists.
+It also verifies correct feedback clears and the round automatically advances
+within 1200ms, and proceeds through the original incorrect/reload/correction,
+Cover, Dictation and Finish/reload/stale-retry journey. The successful-feedback
+screenshot captures the fixed layering over the boards.
+
+Feedback-repair verification: all four focused tests pass. Desktop and mobile
+both verify the popup is topmost on real responses, correct rounds advance
+quickly without another click, and the lesson completes Finish/reload/stale
+retry with its original score/first-response checks. Evidence, including the
+correct-feedback screenshots, is retained under
+`outputs/plurals-s-archery-feedback-20261227/finish-proof`.
+Typecheck, focused lint and diff checks pass. Production remains untouched.

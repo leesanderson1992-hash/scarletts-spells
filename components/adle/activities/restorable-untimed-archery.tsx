@@ -47,9 +47,9 @@ export function RestorableUntimedArchery(props: Props) {
   }
   useEffect(() => {
     if (!feedback?.saved) return;
-    return scheduleActivityAdvance({ restored: false, completed: true, delayMs: feedback.correct ? 1800 : 3500,
+    return scheduleActivityAdvance({ restored: false, completed: true, delayMs: feedback.correct ? (props.correctFeedbackMs ?? 1800) : 3500,
       advance: () => { setFeedback(null); busy.current = false; }, schedule: (fn, ms) => window.setTimeout(fn, ms), clear: id => window.clearTimeout(id as number) });
-  }, [feedback]);
+  }, [feedback, props.correctFeedbackMs]);
 
   const done = progress.phase === "complete" && !feedback && !pending && !saveError;
   const onFinish = props.onFinish;
