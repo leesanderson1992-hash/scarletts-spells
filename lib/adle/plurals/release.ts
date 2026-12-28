@@ -3,8 +3,8 @@ import {validateAdleCurriculumReleaseManifestV2,type AdleCurriculumReleaseManife
 import {PLURAL_S_ROUTE,PLURAL_S_ROUTE_KEY,PLURAL_S_SKILL,pluralWordIssues,type PluralWord} from './contracts';
 import {PLURAL_REFLECTION_PROMPT} from './native-lesson';
 
-export const PLURAL_TEACHING_CONTENT={schemaVersion:1,microSkillKey:PLURAL_S_SKILL,teachingVersion:1,
- readingContentVersion:'plural_s_reading_v1',stageSequence:['teaching','sort','match','archery','cover','dictation','reflection'],
+export const PLURAL_TEACHING_CONTENT={schemaVersion:1,microSkillKey:PLURAL_S_SKILL,teachingVersion:2,
+ readingContentVersion:'plural_s_reading_v1',soundPanelVersion:'silent_e_fizz_v1',stageSequence:['teaching','sort','match','archery','cover','dictation','reflection'],
  reflectionPrompt:PLURAL_REFLECTION_PROMPT} as const;
 export const pluralDictionaryClosure=(words:readonly PluralWord[])=>({schemaVersion:1,microSkillKey:PLURAL_S_SKILL,
  capability:'plural_s_selected_noun_word_and_sentence_audio',words:words.map(w=>({canonicalWordId:w.canonicalWordId,senseId:w.senseId,
