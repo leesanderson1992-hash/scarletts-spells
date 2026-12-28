@@ -2,18 +2,21 @@
 
 Updated: 2026-12-28
 
-## 2026-12-28 regular plural -es — staging only
+## 2026-12-28 regular plural -es — Production
 
-`plural_es_word_lab:v1` has passed the owner-approved twenty-target native
-Dictionary upload/publication and complete disposable Chrome lesson through
-Finish, reload and stale-tab retry. It shares the regular plural activities
-while retaining separate choices, release authority, checkpoint identity and
-atomic intake/Finish gates. The -es Archery choices use the plural, base+s and
-base+iz. The verified Preview uses staging only and a disposable child allowlist;
-no -es Production enablement or release is authorised. Production remains on
-its previous deployment. See the [staging proof and coverage](plurals-es-staging-2026-12-28.md).
-The D4_MOR category matrix remains morphology-only; this D4_INF activation and
-its actual twenty-word coverage are recorded in that staging report.
+`plural_es_word_lab:v1` is released for all eligible Production learners with
+20 approved noun targets and 21 supporting Dictionary entries. The tested
+application SHA is `48d1c6e0835d852e42f2d52b01956930f4e172a4`, deployment
+`dpl_6h37ZteFaZPX9LryAW9ZCseVs8Tm`. The separate -es choices, member authority,
+checkpoint identity and atomic intake/Finish gates preserve the existing -s
+route and other lessons. Archery uses plural, base+s and base+iz choices.
+
+The exact release SHA passed a fresh disposable staging Chrome lesson through
+Finish, reload and stale-tab retry. Production native upload, five noun-family
+creations, Publish, exports, unchanged Active reimport and all twenty atomic
+admissions passed. See the [Production release record](plurals-es-production-release-2026-12-28.md)
+and [historical staging coverage](plurals-es-staging-2026-12-28.md).
+The D4_MOR category matrix remains morphology-only; this is D4_INF coverage.
 
 ## 2026-12-27 regular plural -s release capability
 

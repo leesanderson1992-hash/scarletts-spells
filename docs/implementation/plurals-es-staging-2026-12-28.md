@@ -1,5 +1,7 @@
 # Regular plural -es — tested staging lesson
 
+This records the historical staging proof. The owner subsequently authorised and completed the [separate Production release](plurals-es-production-release-2026-12-28.md). Statements below about Production being unchanged describe the staging checkpoint, not the current release state.
+
 The owner approved all eight existing target revisions and the complete twenty-target roster. The approved master native workbook contains forty-one spellings: twenty targets and twenty-one supports, including prince. Touches is excluded. All family and lesson choices were approved before implementation. Production remains unchanged.
 
 The tested application is commit `fbcd41e31dfeca5358f1543e57681e75f2897b49`, Preview `scarletts-spells-2jtxwpet9-leesanderson1992-hashs-projects.vercel.app`, deployment `dpl_BEvYLQp8BiAfZVRhiTikC5m17yJh`. It uses only staging project `qkpjbajicacbrphthibk`, with AI held and -es scoped to three disposable learners. The partial layout/checkpoint fixture is retained; a new learner completed the final proof. The separate owner preview remains on the first teaching page.

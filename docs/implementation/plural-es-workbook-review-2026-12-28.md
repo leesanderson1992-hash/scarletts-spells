@@ -1,6 +1,6 @@
 # Plural -es native workbook preparation
 
-Current status: all review batches are approved and the full native lesson has passed staging Finish/reload/stale retry. See the [completed staging proof](plurals-es-staging-2026-12-28.md). The earlier sections below record the bounded authoring and repair sequence; they do not describe the final runtime as authoring-only.
+Current status: all review batches are approved, the full native lesson passed staging Finish/reload/stale retry, and the [separate Production release](plurals-es-production-release-2026-12-28.md) is complete. See the [completed staging proof](plurals-es-staging-2026-12-28.md). The earlier sections below record the bounded authoring and repair sequence; they do not describe the final runtime as authoring-only.
 
 The owner approved a 20-target roster on 28 December 2026, retaining the four live governed assignments, adding the four reviewed existing spelling candidates and eleven new plural spellings, then adding hexes. Hex is a new supporting noun. Touches is excluded from this roster. All new shared facts remain proposals awaiting the scheduled missing-entry/base/family/target reviews; roster approval alone is not a canonical fact approval.
 
