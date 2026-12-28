@@ -1,4 +1,4 @@
-# Plurals -ies — staging implementation and proof in progress
+# Plurals -ies — completed staging implementation and learner proof
 
 Owner authority: apply the approved target revisions, including separate party-group
 support, then implement and fully test on staging. Production is not authorised.
@@ -45,12 +45,54 @@ image extends the approved scope for commun and reuse of blue/opportune, before
 any Dictionary writes, and confirms all fourteen original protected-table digests
 remain unchanged. Original receipts remain retained.
 
-Current local evidence: outputs/plurals-ies-workbook-20261228 and
-outputs/plurals-ies-staging-20261228. The browser native upload/Publish, full actual
-published pool compilation, Finish/reload/stale retry, original-record preservation,
-blank/Active export equality, unchanged import, partial save/Publish/resume and
-rollback/republish proofs are still pending. No final staging success, audio
-listening proof or Production release is claimed by this checkpoint.
+Staging proof completed on Preview deployment dpl_EM4VgFbyEDwDrG98EepZZTPBEKoY,
+application SHA a01bbc2bc4693327dd21ea3ba0f5b027f40bb79c:
+https://scarletts-spells-qhjni5v46-leesanderson1992-hashs-projects.vercel.app
+The owner preview uses a separate, unfinished disposable learner and is open at
+the first teaching page. Production remains at deployment
+ dpl_6h37ZteFaZPX9LryAW9ZCseVs8Tm / SHA
+48d1c6e0835d852e42f2d52b01956930f4e172a4, with zero -ies activation heads.
+
+The real Chrome learner completed all four slides, combined Meet, Bin Sort,
+Match, all six movable-tile Scrabble builds, one Archery round, Cover Check,
+whole-sentence Dictation and scrolling Reflection through the named Finish
+lesson action. Wrong and correct responses, 400 ms feedback, saved-board and
+activity reloads, target/punctuation separation, stale-tab Finish retry and
+post-Finish reload passed. Database verification found one completion, 28
+attempt events, 12 individual skill-credit routes, one reflection, six taught
+words and five correct-word review schedules. The incorrect word remains
+pending. Original attempts, frozen snapshot and rewards were unchanged on
+retry. Playback controls were exercised; audible quality has not been
+independently heard and remains for owner listening.
+
+| Coverage | Evidence / result |
+| --- | --- |
+| Native workbook | 67 approved entries saved through Chrome; 32 targets, 34 spoken supports, commun root |
+| Canonical target/practice | All 32 actual published targets compiled into 64 one-/six-target lessons; six one-through-six target fixtures also validate 3/3/3/4/5/6 builds |
+| Examples | Owner-authored introductory examples are coded teaching text; activity facts use the selected published Dictionary meanings |
+| Families / decisions | Explicit noun senses and complete singular bases; both biography and blueberry component memberships retained; browser Create family exercised |
+| Unchanged import | Browser full Active reimport saved 32 rows; all seven canonical-table fingerprints for 67 entries and publication head unchanged; zero new approvals/CSV requests |
+| Partial upload / resume | Bounded batches, pause, reload and Resume; failed rows retained visible; final 67/67 saved with no issues |
+| Publish / retry | Real browser Publish and stale-tab repeat created one release revision; no blockers remain |
+| Partial Publish / rollback | Actual atomic 31-word package, retry, full 32-word republish and stale-head rejection passed inside rollback; not claimed as browser partial-Publish proof |
+| Finish / reload / retry | Actual learner UI and database verifier passed, including all six Scrabble boards and first-answer retention |
+| Resolver / intake / levelling | All 32 SQL admissions; source-scoped parent capture/evaluation/atomic intake inserted once; British alias identity, non-British isolation, exclusions, withdrawal and wrong-owner guards passed inside rollback; distinct-word credit verified |
+| Preservation | Fourteen original progress/resolver/allocation tables, 51 original activation heads and six outside-scope canonical tables unchanged; only new disposable learners excluded from progress fingerprints |
+| Preview checks | Exact-SHA Preview ready; typecheck, focused lint and -s/-es/-ies regressions passed; recent deployment error/fatal log scan empty |
+| Production / editorial | Production untouched; no -ies Production activation, no pending lesson editorial rows; owner testing/listening and separate future release authority required |
+
+Local evidence: outputs/plurals-ies-workbook-20261228 and
+outputs/plurals-ies-staging-20261228. In particular learner-verification.json,
+preview-02-share-exports.json, active-import-preservation.json,
+route-intake-readiness.json, partial-rollback-republish.json and preservation.json.
+The native workbook master now reuses the exact approved singular definitions
+for seven direct target-base glosses, matching the tested staging workbook.
+Before images are retained.
+
+Migration filenames match the managed staging history: 20261228185903
+plural_ies_staging_native_route and 20261228190447
+plural_ies_component_family_import. These migrations have not been applied to
+Production. Preview AI remains held; project Production protections are intact.
 
 The actual browser upload exposed a narrow family-only reuse blocker. The -ies
 importer now accepts explicit additive component selections when every existing
