@@ -37,7 +37,7 @@ export function PluralsGuidedLessonView({p,lesson,mutate,checkpoint,finish,pendi
  function advance(stage:FirstImpressionStageId){mutate(s=>({...s,stage}));}
  function nextCover(){mutate(s=>s.coverIndex+1<lesson!.words.length?{...s,coverIndex:s.coverIndex+1}:s);}
  function archeryUpdate(value:UntimedRoundProgress):PluralProgressUpdate{const pass=0;return s=>{if(s.archeryPass!==pass)return s;const previous=s.archery[pass];if(previous.roundIndex>value.roundIndex||Object.entries(previous.answers).some(([id,a])=>JSON.stringify(a)!==JSON.stringify(value.answers[id]))||previous.phase!=='ready'&&JSON.stringify(previous.roundOrder)!==JSON.stringify(value.roundOrder))return s;return{...s,archery:s.archery.map((a,i)=>i===pass?value:a)};};}
- return <main className="plurals-preview min-w-0 max-w-full overflow-x-clip">
+ return <main className="plurals-preview min-w-0 max-w-full overflow-x-clip" data-plural-ending={es?'es':'s'}>
   {settings}
   {error&&<p role="alert" className="mx-3 rounded-xl bg-rose-100 p-4 text-rose-950">{error}</p>}
   {p.finished?<>{finishedPanel??<section className="brand-card mx-auto my-10 grid max-w-2xl gap-5 rounded-3xl p-8 text-center" data-plurals-finished><h1 className="text-3xl font-black">Lesson complete</h1><p>Your lesson has been saved.</p></section>}</>:

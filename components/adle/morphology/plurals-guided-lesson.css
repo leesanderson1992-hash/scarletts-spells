@@ -190,3 +190,23 @@
 .plural-reading[data-plural-slide^="es-"]{font-size:clamp(.76rem,1.16vw,.94rem);gap:.34rem}
 .plural-reading[data-plural-slide^="es-"] .plural-tip ul{margin:.15rem auto;text-align:left;max-width:37rem}
 @media(max-width:560px){.plural-es-suspects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep the longer -es comparison and all six canonical cards visible on a
+   short desktop window. Narrow/mobile layouts retain normal task scrolling. */
+@media(min-width:1024px) and (max-height:760px){
+ .plurals-preview[data-plural-ending=es] .plural-reading[data-plural-slide=es-already-e]{font-size:13px;line-height:1.25;gap:5px;padding:10px}
+ .plurals-preview[data-plural-ending=es] [data-plural-slide=es-already-e] :is(th,td){padding:4px 10px}
+ .plurals-preview[data-plural-ending=es] [data-plural-slide=es-already-e] .plural-tip{padding:6px 10px}
+ .plurals-preview[data-plural-ending=es] [data-plural-slide=es-already-e] .plural-tip ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 18px;max-width:50rem;margin:4px auto 0;text-align:center}
+ .plurals-preview[data-plural-ending=es] [data-teaching-page-type=meet_words]{gap:6px}
+ .plurals-preview[data-plural-ending=es] [data-teaching-page-type=meet_words] header h1{font-size:20px;margin-top:0;line-height:1.1}
+ .plurals-preview[data-plural-ending=es] [data-teaching-page-type=meet_words] header p{font-size:10px;line-height:1.1}
+ .plurals-preview[data-plural-ending=es] [aria-label="Lesson words"]{gap:7px}
+ .plurals-preview[data-plural-ending=es] .word-lab-workspace .meet-word-card{padding:7px}
+ .plurals-preview[data-plural-ending=es] .meet-word-content{gap:4px}
+ .plurals-preview[data-plural-ending=es] .word-lab-workspace .meet-word-card .meet-word-title{font-size:20px;line-height:1.1}
+ .plurals-preview[data-plural-ending=es] .word-lab-workspace .meet-word-card .meet-word-definition{font-size:12px;line-height:1.25}
+ .plurals-preview[data-plural-ending=es] .meet-word-parts :is(th,td){padding:3px 4px;font-size:11px;line-height:1.2}
+ .plurals-preview[data-plural-ending=es] .meet-word-origin{min-height:20px}
+ .plurals-preview[data-plural-ending=es] .meet-word-origin>p{font-size:9px}
+}
