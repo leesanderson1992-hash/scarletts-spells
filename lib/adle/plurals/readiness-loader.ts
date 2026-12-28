@@ -14,7 +14,7 @@ import type {SpecialistSnapshotAuthorityV3} from '../composable-lesson/specialis
 
 export async function loadPluralRelease(input:{client:SupabaseClient;environmentKey:'local'|'staging'|'production';childId?:string;microSkillKey?:PluralSkill}){
  const config=pluralDefinition(input.microSkillKey);
- if(input.environmentKey!==pluralReviewEnvironment()||(config.ending==='es'&&input.environmentKey!=='staging'))return null;
+ if(input.environmentKey!==pluralReviewEnvironment())return null;
  const read=async <T>(q:PromiseLike<{data:T;error:{message:string}|null}>):Promise<NonNullable<T>>=>{const r=await q;if(r.error)throw Error('plural_release_read:'+r.error.message);if(r.data===null)throw Error('plural_release_read:missing_data');return r.data as NonNullable<T>;};
  const heads=await read(input.client.from('adle_route_activation_heads').select('micro_skill_key,current_revision_id').eq('environment_key',input.environmentKey).eq('route_id',config.route).eq('route_version','v1').in('micro_skill_key',[config.skill]));
  if(heads.length!==1)return null;

@@ -10,6 +10,6 @@ export function requirePluralReviewEnvironment(){
  return environment;
 }
 export function pluralNativeWorkbookEnabled(skill:unknown):skill is PluralSkill{
- if(skill===ES_PLURAL_SKILL)return pluralReviewEnvironment()==='staging'&&process.env.ADLE_PLURAL_ES_NATIVE_WORKBOOK==='enabled';
+ if(skill===ES_PLURAL_SKILL)return pluralReviewEnvironment()!==null&&process.env.ADLE_PLURAL_ES_NATIVE_WORKBOOK==='enabled';
  return isPluralWorkbookSkill(skill)&&pluralReviewEnvironment()!==null&&process.env.ADLE_PLURAL_NATIVE_WORKBOOK==='enabled';
 }

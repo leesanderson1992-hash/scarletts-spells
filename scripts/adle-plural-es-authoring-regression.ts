@@ -34,7 +34,7 @@ async function main(){
   process.env.ADLE_PLURAL_ES_NATIVE_WORKBOOK='enabled';
   process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT='production';
   process.env.NEXT_PUBLIC_SUPABASE_URL='https://wwohrqtunajrbwxyssjf.supabase.co';
-  assert.equal(supportsReviewWorkbook(ES_PLURAL_SKILL),false,'Production importer remains closed');
+  assert.equal(supportsReviewWorkbook(ES_PLURAL_SKILL),true,'Explicit Production flag and exact environment enable native review');
   process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT='staging';
   process.env.NEXT_PUBLIC_SUPABASE_URL='https://qkpjbajicacbrphthibk.supabase.co';
   assert.equal(supportsReviewWorkbook(ES_PLURAL_SKILL),true,'Explicit staging gate enables native review');

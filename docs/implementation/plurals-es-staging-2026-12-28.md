@@ -46,3 +46,9 @@ Local receipts are in `outputs/plurals-es-staging-20261228/`: `learner-verificat
 ## Release boundary
 
 This is a staging preview, not Production-enablement or Production-release approval. The importer requires the exact staging project and explicit -es flag; -es choices/heads are staging-only. Future Production work needs its own reviewed enablement migration/gates, approved roster and supporting facts, exact-SHA candidate and full release checks. The existing regular -s lesson and other routes remain available.
+
+## Owner-authorised release preparation
+
+The owner subsequently approved final staging readiness followed by Production release if checks pass. Exact environment-bound importer/loader/registry support is now prepared for both configured projects, with Production all-eligible scope and the existing native flags. The atomic installation retains the newer live Production demand-resolution predicate in the shared intake delegate; the older staging predecessor exists only inside the installation transaction before the current predicate is restored. Original -s functions are unchanged.
+
+The first rehearsal helper incorrectly matched a COMMIT inside a stored SQL literal and persisted the expected staging schema extension. Its rollback claim is retracted in a retained receipt. The corrected helper anchors the outer transaction boundaries, verifies the transaction ID before rollback and has passed repeat execution. No Production write occurred during either rehearsal. Supabase migration history records the installed staging chain and the environment-bound follow-up. Production-branch publication/retry, all twenty atomic admissions, snapshot persistence, issued Finish authority, withdrawal/exclusion vetoes, pause/restore, original head preservation, service-only publication and actual source-scoped parent-capture/application/atomic intake with a legacy British mapping and deduplicated retry pass against staging inside rollback.
