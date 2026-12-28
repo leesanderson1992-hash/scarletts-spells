@@ -30,3 +30,7 @@ Staging has six existing scope words and five reviewed bundles, fewer than Produ
 - Production data, deployment, AI controls and release hold remain untouched.
 
 Native browser upload/resume, family creation, Publish/retry, Active export equality/reimport, full actual target/practice compilation, disposable Finish/reload/stale retry, preservation and final exact-SHA Preview evidence must complete before this proof is called finished. Playback controls must be exercised; audible quality is not established by a click or HTTP response.
+
+## Workbook-band gate repair
+
+An actual-function staging regression reproduced wolf’s approved metadata update failing with DICTIONARY_WORKBOOK_BANDS_REVIEW_REQUIRED. The existing reviewed-band publisher did not accept the -ves workbook source prefix. Managed staging migration 20261228233409_plural_ves_workbook_band_review_source adds only that source prefix under an exact function preimage guard, retaining all fingerprint, overview-review, idempotence and metadata-only publication checks. The same real saveIngWorkbookMetadata flow now passes and updates wolf to early-primary inside rollback; both before/after receipts are retained. Production is untouched. No learner Finish proof had begun; the final Preview proof starts fresh after this repair.
