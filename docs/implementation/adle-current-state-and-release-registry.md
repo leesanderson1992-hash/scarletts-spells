@@ -1,6 +1,19 @@
 # ADLE Current State and Lesson Release Registry
 
-Updated: 2026-12-27
+Updated: 2026-12-28
+
+## 2026-12-28 regular plural -es — staging only
+
+`plural_es_word_lab:v1` has passed the owner-approved twenty-target native
+Dictionary upload/publication and complete disposable Chrome lesson through
+Finish, reload and stale-tab retry. It shares the regular plural activities
+while retaining separate choices, release authority, checkpoint identity and
+atomic intake/Finish gates. The -es Archery choices use the plural, base+s and
+base+iz. The verified Preview uses staging only and a disposable child allowlist;
+no -es Production enablement or release is authorised. Production remains on
+its previous deployment. See the [staging proof and coverage](plurals-es-staging-2026-12-28.md).
+The D4_MOR category matrix remains morphology-only; this D4_INF activation and
+its actual twenty-word coverage are recorded in that staging report.
 
 ## 2026-12-27 regular plural -s release capability
 
