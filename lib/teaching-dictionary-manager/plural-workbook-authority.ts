@@ -7,7 +7,7 @@ export function reusablePluralWorkbookFacts(incoming:MultiSenseCsvBundle,current
  if(allowComponentAdditions){
   const links=(a:MultiSenseCsvBundle['analyses'][number])=>a.familyLinks?.length?a.familyLinks:a.familyKey?[{familyKey:a.familyKey,componentPartId:a.componentPartId,relationshipKind:a.relationshipKind}]:[];
   const additive=incoming.analyses.every(a=>{const saved=current.analyses.find(s=>s.senseId===a.senseId);return !!saved&&links(saved).every(old=>links(a).some(next=>next.familyKey===old.familyKey&&next.componentPartId===old.componentPartId));});
-  // The staging -ies component RPC validates each explicitly selected new link.
+  // The environment-bound -ies component RPC validates each explicitly selected new link.
   // Keep every existing membership; removals/replacements need separate review.
   if(additive)return {...incoming,sourceSenseReviewedAt:current.sourceSenseReviewedAt};
   return null;

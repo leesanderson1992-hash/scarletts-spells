@@ -4,7 +4,7 @@ export const isPluralWorkbookSkill = (skill: unknown): skill is typeof REGULAR_P
   skill === REGULAR_PLURAL_SKILL || skill === ES_PLURAL_SKILL || skill === IES_PLURAL_SKILL;
 
 export const ES_PLURAL_SKILL = "D4_INF_PLURALS_ES";
-/** Native operations require the separate exact staging environment gate. */
+/** Native operations require the separate exact configured environment gate. */
 export const IES_PLURAL_SKILL = "D4_INF_PLURALS_IES";
 export const isPluralAuthoringWorkbookSkill = (skill: unknown) =>
   isPluralWorkbookSkill(skill) || skill === IES_PLURAL_SKILL;
