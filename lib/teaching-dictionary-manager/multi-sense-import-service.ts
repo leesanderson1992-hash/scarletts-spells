@@ -2,6 +2,7 @@ import {reusablePluralWorkbookFacts} from './plural-workbook-authority';
 import {createPluralWorkbookFamily} from './plural-family-resolution';
 import {isPluralWorkbookSkill,type PluralWorkbookChoice} from './plural-workbook-contract';
 import {savePluralChoice} from './plural-choices';
+import {pluralDefinition} from '@/lib/adle/plurals/definition';
 import type {DictionaryPronunciation} from './senses';
 import {isIrregularPastSkill,type IrregularPastChoice} from './irregular-past-workbook';
 import {preserveApprovedPastMeanings} from './irregular-past-authority';
@@ -823,7 +824,7 @@ export async function importReviewedMultiSenseAsActor(
       if(workbook&&isPluralWorkbookSkill(skill)&&waiting.length){
         try{
           const [saved]=await loadReviewedMeaningBundles(db,[wordId]);if(!saved)throw Error('The approved family source could not be read back.');
-          const result=await db.rpc('record_plural_s_workbook_family_dependencies_v2',{p_environment:resolveAdleRouteActivationEnvironment(),p_word:wordId,p_expected_reviewed_at:saved.sourceSenseReviewedAt,p_file_hash:fileHash??createHash('sha256').update(new Uint8Array(await file.arrayBuffer())).digest('hex'),p_actor:actor.id,
+          const result=await db.rpc(`record_plural_${pluralDefinition(skill).ending}_workbook_family_dependencies_v2`,{p_environment:resolveAdleRouteActivationEnvironment(),p_word:wordId,p_expected_reviewed_at:saved.sourceSenseReviewedAt,p_file_hash:fileHash??createHash('sha256').update(new Uint8Array(await file.arrayBuffer())).digest('hex'),p_actor:actor.id,
             p_dependencies:waiting.map(task=>({senseId:task.senseId,componentPartId:task.componentPartId,context:{dictionaryOnly:dictionaryOnly||!pluralFacts.has(task.row),pluralFacts:pluralFacts.get(task.row)}}))});
           if(result.error)throw Error(result.error.message);
         }catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:'The family review could not be saved. Retry this workbook.'});}
