@@ -130,3 +130,9 @@ focused lint passed. Fresh disposable browser proof and owner-preview learners
 were created; existing learners and issued work were not reset. The fresh
 browser Finish/reload/stale retry proof is pending at this revision checkpoint.
 Evidence: outputs/plurals-ies-reminders-20261228.
+
+The first Preview layout check confirmed four slides and six differently coloured
+cards fit at 1280×720. A bounded follow-up increases shorter-slide and Meet-card
+text on short desktop windows; the longest sound-comparison page keeps its
+readable fitted size. The learner proof restarts from the beginning after this
+layout refinement. The initial layout fixture is retained without reset.
