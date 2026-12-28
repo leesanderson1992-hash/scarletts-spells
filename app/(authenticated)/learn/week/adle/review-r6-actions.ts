@@ -2,6 +2,7 @@
 import {isPluralSnapshotV3,validatePluralSnapshotV3} from "@/lib/adle/plurals/snapshot";
 import {nativePluralActivityLesson} from "@/lib/adle/plurals/native-lesson";
 import {pluralProgressTransitionValid} from "@/lib/adle/plurals/progress";
+import {pluralDefinition} from "@/lib/adle/plurals/definition";
 import {isIrregularPastSnapshotV3,validateIrregularPastSnapshotV3} from "@/lib/adle/irregular-past/snapshot";
 import {pastProgressTransitionValid} from "@/lib/adle/irregular-past/progress";
 
@@ -339,10 +340,12 @@ export async function persistAdleSpecialistCheckpointR6Action(request: {
       if (replayVersion !== null) return { stateVersion: replayVersion };
     }
   }
-  if (isPluralSnapshotV3(header.data.compiled_lesson_snapshot) || request.adapterKey === "plural_s_v1") {
+  if (isPluralSnapshotV3(header.data.compiled_lesson_snapshot) || ["plural_s_v1","plural_es_v1"].includes(request.adapterKey)) {
     const validated = validatePluralSnapshotV3(header.data.compiled_lesson_snapshot);
-    if (!validated.ok || !isPluralSnapshotV3(validated.snapshot) || request.adapterKey !== "plural_s_v1"
-      || request.checkpointSchemaVersion !== "plural_s_progress_v1" || request.lessonSnapshotFingerprint !== validated.snapshot.provenance.sourceFingerprint) throw new Error("plural_checkpoint_contract_invalid");
+    if (!validated.ok || !isPluralSnapshotV3(validated.snapshot)) throw new Error("plural_checkpoint_contract_invalid");
+    const config=pluralDefinition(validated.snapshot.payload.resolvedLesson.microSkillKey);
+    if (request.adapterKey !== config.adapter || request.checkpointSchemaVersion !== `plural_${config.ending}_progress_v1`
+      || request.lessonSnapshotFingerprint !== validated.snapshot.provenance.sourceFingerprint) throw new Error("plural_checkpoint_contract_invalid");
     const previous = await serviceClient.from("adle_specialist_stage_checkpoints").select("checkpoint_payload,state_version,adapter_key,checkpoint_schema_version,lesson_snapshot_fingerprint").eq("daily_assignment_id", request.assignmentId).maybeSingle();
     if (previous.error || !pluralProgressTransitionValid(previous.data?.checkpoint_payload?.state, request.checkpointPayload.state, {lesson:nativePluralActivityLesson(validated.snapshot.payload.resolvedLesson),source:validated.snapshot.payload.resolvedLesson.contentFingerprint,date:validated.snapshot.payload.resolvedLesson.practiceDate})) throw new Error("plural_checkpoint_answer_lock_conflict");
     if (previous.data?.adapter_key === request.adapterKey && previous.data.checkpoint_schema_version === request.checkpointSchemaVersion && previous.data.lesson_snapshot_fingerprint === request.lessonSnapshotFingerprint) {
