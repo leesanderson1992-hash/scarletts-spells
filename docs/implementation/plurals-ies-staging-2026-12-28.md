@@ -105,3 +105,28 @@ preparation mappings that confused the new fly/spy noun senses with existing
 verb families were corrected through scoped membership review on staging; verb
 contexts remain intact. The browser created strawberry's exact approved noun
 family successfully. Original upload receipts and before images are retained.
+
+## Approved design and Scrabble reminder revision
+
+Owner approved the wide centred pink shell with contrasting lilac/mint teaching
+panels, sky/lilac/mint step boxes, yellow tips and six distinctly coloured Meet
+cards. The revised -ies styles use more of the available workspace and preserve
+all canonical facts and the scrolling Reflection. Other routes retain their styles.
+
+First incorrect Scrabble Check now prompts ADIE to say the memory rule with
+“what ahead?”. Second incorrect Check shows the full IES rule in a calm glowing
+yellow box, models the correct singular/plural, and offers “I’ve said the rule —
+Continue”. Failed attempts are saved in optional build.wrongAttempts arrays;
+existing version-1 checkpoints remain valid. The modelled board uses the same
+tile identity validation, and completed boards remain immutable. Both JavaScript
+and the staging SQL guard preserve the prefix of wrong attempts and reject
+rewriting a completed build's reminder history. Independent Cover Check and
+Dictation credit remains separate from guided modelled answers.
+
+Migration 20261228204027 is applied to staging only. The real SQL regression
+ran within rollback for 1–6 target fixtures, including valid modelled answers,
+forged completion rejection and the previous completed lesson. Typecheck and
+focused lint passed. Fresh disposable browser proof and owner-preview learners
+were created; existing learners and issued work were not reset. The fresh
+browser Finish/reload/stale retry proof is pending at this revision checkpoint.
+Evidence: outputs/plurals-ies-reminders-20261228.

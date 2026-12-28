@@ -2,11 +2,12 @@
 import {wordEnding} from "@/lib/adle/ing/contracts";
 
 import { useRef, useState, type PointerEvent } from "react";
+import { speakAuthoredNarration } from "./narration";
 import { AnswerFeedback } from "./answer-feedback";
 import { playInteractionSound } from "./sound";
 import { useReducedMotion } from "./motion";
 import { CanonicalWordFacts } from "./canonical-word-facts";
-import { ingScrabbleSpelling, initialIngScrabbleBoard, moveIngTile, validIngScrabbleBoard, type IngScrabbleBoard } from "@/lib/adle/ing/scrabble";
+import { ingScrabbleSpelling, modelIngScrabbleBoard, initialIngScrabbleBoard, moveIngTile, validIngScrabbleBoard, type IngScrabbleBoard } from "@/lib/adle/ing/scrabble";
 
 export interface IngScrabbleProps {
   wordKind?: "irregular_past"|"plural_ies";wholeFormAssembly?:boolean;
@@ -16,6 +17,8 @@ export interface IngScrabbleProps {
   feedbackIcons?: boolean;
   initialBoard?: IngScrabbleBoard;
   initialComplete?: boolean;
+  initialMistakes?: readonly string[];
+  onIncorrect?: (attempt:string,model?:IngScrabbleBoard)=>void;
   continueDisabled?: boolean;
   onProgress?: (board: IngScrabbleBoard) => void;
   onComplete: (board: IngScrabbleBoard) => void;
@@ -31,8 +34,10 @@ export function IngScrabble(props: IngScrabbleProps) {
   const [board, setBoard] = useState(() => props.initialBoard && validIngScrabbleBoard(props.initialBoard, boardWord,past) ? props.initialBoard : initialIngScrabbleBoard(boardWord,past));
   const [selected, setSelected] = useState<string | null>(null);
   const [complete, setComplete] = useState(props.initialComplete === true);
+  const [mistakes,setMistakes]=useState<string[]>([...(props.initialMistakes??[])]);
+  const modelled=plural&&mistakes.length>=2;
   const [feedback, setFeedback] = useState("");
-  const [answerResult, setAnswerResult] = useState<boolean | null>(props.initialComplete ? true : null);
+  const [answerResult, setAnswerResult] = useState<boolean | null>(props.initialComplete && !(plural&&(props.initialMistakes?.length??0)>=2) ? true : null);
   const [answerAttempt, setAnswerAttempt] = useState(0);
   const gesture = useRef<{ tileId: string; x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
@@ -79,6 +84,13 @@ export function IngScrabble(props: IngScrabbleProps) {
     setAnswerResult(ingScrabbleSpelling(board) === props.word.word);
     if (ingScrabbleSpelling(board) === props.word.word) {
       setComplete(true); setFeedback(`Yes — ${props.word.base} becomes ${props.word.word}.`); props.onComplete(board); playInteractionSound("complete", props.muted);
+    } else if(plural){
+      const next=[...mistakes,ingScrabbleSpelling(board)].slice(0,2);setMistakes(next);
+      const model=next.length===2?modelIngScrabbleBoard(boardWord):undefined;
+      if(model){setBoard(model);setComplete(true);setSelected(null);}
+      props.onIncorrect?.(ingScrabbleSpelling(board),model);
+      setFeedback("Remember the rule we are learning.");playInteractionSound("resist",props.muted);
+      if(!props.muted)speakAuthoredNarration(next.length===1?"Remember the rule we are learning. Vowel nearby? Protect the Y! Consonant instead? It’s what ahead?":"Remember. Vowel nearby? Protect the Y! Consonant instead? It’s I E S ahead! Say this rule out loud, then move on.","guide");
     } else { setFeedback(past?"That is not the past partner yet. Move the tiles and try again.":`That is not the -${ending} spelling yet. Move the tiles and try again.`); playInteractionSound("resist", props.muted); }
   }
   const tileClass = `scrabble-tile relative inline-grid min-h-14 min-w-12 place-items-center rounded-lg border-2 border-amber-900/50 bg-gradient-to-br from-amber-100 via-amber-200 to-amber-400 px-2 text-2xl font-black text-amber-950 shadow-[0_7px_0_#92400e,0_11px_12px_rgba(0,0,0,.3)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 ${reducedMotion ? "" : "transition-transform hover:-translate-y-1"}`;
@@ -86,8 +98,9 @@ export function IngScrabble(props: IngScrabbleProps) {
     <AnswerFeedback enabled={props.feedbackIcons} correct={answerResult} attemptKey={answerAttempt} sound={false} />
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
     <h2 className="text-2xl font-black text-white">{plural?"Build the plural":past?"Build the complete past partner":props.word.baseFacts?`Build the -${ending} word`:"Build the action happening now"}</h2>
+    {modelled?<section className="plural-build-remember" aria-label="Remember the plural rule"><h3>Remember</h3><p>Vowel nearby? Protect the Y!<br/>Consonant instead? It’s <strong>IES</strong> ahead!</p><strong className="plural-build-model">{props.word.base} → {props.word.word}</strong><p>Say this rule out loud, then move on.</p></section>:null}
     {props.word.baseFacts?<CanonicalWordFacts word={props.word.base} facts={props.word.baseFacts}/>:null}
-    <p className="text-cyan-100">{plural?"Keep the complete singular in view. Remove Y and add I, E and S to build the plural.":past?"Move, remove and replace the tiles to build the complete past form. Some past forms keep exactly the same spelling.":`Move, remove, and replace the base-word tiles. Add letters from the box to make the -${ending} word.`}</p>
+    {!modelled?<><p className="text-cyan-100">{plural?"Keep the complete singular in view. Remove Y and add I, E and S to build the plural.":past?"Move, remove and replace the tiles to build the complete past form. Some past forms keep exactly the same spelling.":`Move, remove, and replace the base-word tiles. Add letters from the box to make the -${ending} word.`}</p>
     <div className="scrabble-slots flex flex-wrap justify-center gap-2 rounded-3xl border border-cyan-300/30 bg-slate-950/40 p-5" aria-label="Word building slots">
       {board.slots.map((id, index) => <button key={index} type="button" data-ing-slot={index} data-ing-tile-id={id ?? undefined} disabled={complete} aria-label={`Slot ${index + 1}${id ? `: ${tiles.get(id)?.letter}` : ": empty"}`} aria-pressed={!!id && selected === id}
         onPointerDown={event => { if (id) start(event, id); }} onPointerUp={release} onClick={() => slotClick(index)}
@@ -97,7 +110,8 @@ export function IngScrabble(props: IngScrabbleProps) {
       <div className="flex flex-wrap items-center justify-center gap-3"><h3 className="font-black text-amber-100">Letter box</h3><button type="button" disabled={!selected || complete} onClick={() => selected && move(selected, { kind: "bank" })} className="rounded-full border border-cyan-200 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">Move selected tile here</button></div>
       <div className="flex min-h-20 flex-wrap justify-center gap-3" aria-label="Available letters">{board.bank.map(id => <button key={id} type="button" data-ing-bank="true" data-ing-tile-id={id} aria-label={`Letter ${tiles.get(id)?.letter}`} aria-pressed={selected === id} disabled={complete} onPointerDown={event => start(event, id)} onPointerUp={release} onClick={() => choose(id)} className={`${tileClass} ${selected === id ? "ring-4 ring-cyan-300" : ""}`}>{tiles.get(id)?.letter}</button>)}</div>
     </div>
-    <p role="status" aria-live="polite" className="min-h-6 font-semibold text-cyan-100">{feedback || (selected ? `Letter ${tiles.get(selected)?.letter} selected. Choose a slot or return it to the box.` : "Select a tile, then choose where it goes. You can also drag it.")}</p>
-    {complete ? <button type="button" autoFocus disabled={props.continueDisabled} onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950 disabled:opacity-40">Continue</button> : <button type="button" disabled={board.slots.some(id => id === null)} onClick={check} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950 disabled:opacity-40">Check word</button>}
+    </>:null}
+    <p role="status" aria-live="polite" className="min-h-6 font-semibold text-cyan-100">{(modelled?"Say the rule out loud, then continue.":feedback) || (selected ? `Letter ${tiles.get(selected)?.letter} selected. Choose a slot or return it to the box.` : "Select a tile, then choose where it goes. You can also drag it.")}</p>
+    {complete ? <button type="button" autoFocus disabled={props.continueDisabled} onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950 disabled:opacity-40">{modelled?"I’ve said the rule — Continue":"Continue"}</button> : <button type="button" disabled={board.slots.some(id => id === null)} onClick={check} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950 disabled:opacity-40">Check word</button>}
   </section>;
 }

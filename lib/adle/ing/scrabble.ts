@@ -76,3 +76,15 @@ export function validIngScrabbleBoard(board: unknown, word: Pick<IngLessonWordV1
   const ids = [...value.slots.filter((id): id is string => typeof id === "string"), ...value.bank];
   return ids.length === expected.tiles.length && new Set(ids).size === ids.length && ids.every(id => expected.tiles.some(tile => tile.id === id));
 }
+
+/** A modelled answer uses the same immutable tile set as the learner board. */
+export function modelIngScrabbleBoard(word: Pick<IngLessonWordV1, "base" | "word" | "canonicalWordId">): IngScrabbleBoard {
+ let board=initialIngScrabbleBoard(word);
+ for(const id of [...board.slots])if(id)board=moveIngTile(board,id,{kind:"bank"});
+ for(let index=0;index<word.word.length;index++){
+  const tile=board.tiles.find(t=>board.bank.includes(t.id)&&t.letter===word.word[index].toUpperCase());
+  if(!tile)throw Error("scrabble_model_tile_missing");
+  board=moveIngTile(board,tile.id,{kind:"slot",index});
+ }
+ return board;
+}
