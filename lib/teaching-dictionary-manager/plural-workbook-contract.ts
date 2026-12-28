@@ -3,6 +3,11 @@ export const REGULAR_PLURAL_SKILL = "D4_INF_PLURALS_S";
 export const isPluralWorkbookSkill = (skill: unknown): skill is typeof REGULAR_PLURAL_SKILL =>
   skill === REGULAR_PLURAL_SKILL;
 
+/** File preparation only: -es has no enabled native importer or runtime yet. */
+export const ES_PLURAL_SKILL = "D4_INF_PLURALS_ES";
+export const isPluralAuthoringWorkbookSkill = (skill: unknown) =>
+  isPluralWorkbookSkill(skill) || skill === ES_PLURAL_SKILL;
+
 export const PLURAL_WORKBOOK_FIELDS = ["plural_teaching_base", "plural_base_sense", "plural_meaning_activity", "plural_singular_sort"] as const;
 export const PLURAL_MEANING_ACTIVITIES = { match_only: "Meaning Match", transformation: "Meaning Change" } as const;
 export type PluralWorkbookChoice = {
@@ -13,13 +18,17 @@ export type PluralWorkbookChoice = {
   plural_singular_sort?: 'Yes'|'No';
 };
 
-export function pluralWorkbookChoice(row: Record<string, string>): PluralWorkbookChoice {
+export function pluralWorkbookChoice(row: Record<string, string>, skill: string = REGULAR_PLURAL_SKILL): PluralWorkbookChoice {
   const activity = Object.entries(PLURAL_MEANING_ACTIVITIES).find(([key, label]) =>
     row.plural_meaning_activity === key || row.plural_meaning_activity === label)?.[0];
   if (!activity) throw new Error("Choose Meaning Match or Meaning Change for the plural meaning activity.");
   const base = row.plural_teaching_base?.trim();
-  if (!base || `${base}s`.toLowerCase() !== row.display_word?.toLowerCase() || /(s|sh|ch|x|z|[^aeiou]y)$/i.test(base))
+  if (skill === ES_PLURAL_SKILL) {
+    if (!base || `${base}es`.toLowerCase() !== row.display_word?.toLowerCase() || !/(s|sh|ch|x|z)$/i.test(base))
+      throw new Error("The -es plural must keep its complete singular base and add es after a reviewed hissing ending.");
+  } else if (skill !== REGULAR_PLURAL_SKILL || !base || `${base}s`.toLowerCase() !== row.display_word?.toLowerCase() || /(s|sh|ch|x|z|[^aeiou]y)$/i.test(base)) {
     throw new Error("The regular plural must keep its complete singular base and add s.");
+  }
   if (row.part_of_speech !== "noun") throw new Error("Choose a plural noun meaning for this lesson.");
   if(row.plural_singular_sort&&!['Yes','No'].includes(row.plural_singular_sort))throw Error('Choose Yes or No for the singular counting example.');
   return { plural_teaching_base: base, plural_base_sense: row.plural_base_sense?.trim() ?? "",
