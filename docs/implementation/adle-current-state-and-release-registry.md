@@ -2,6 +2,27 @@
 
 Updated: 2026-12-28
 
+## 2026-12-28 plural -ies — Production
+
+`plural_ies_word_lab:v1` retains `D4_INF_PLURALS_IES` and is released for all
+eligible Production learners with 32 approved noun targets, 34 spoken supporting
+entries and the commun bound root. Fries remains out. The tested application SHA
+is `f8bab6f25e1bc8668b1f96f3416e6b7a79d9d7cb`, deployment
+`dpl_DsAaJpNaKfkD7yzQHecETQD6D27U`. The lesson adds saved movable-letter
+Scrabble with the approved first/second-error reminders, correct model and spoken
+rule Continue. Its independent Cover/Dictation credit remains separate.
+
+The exact-SHA staging CUA lesson passed Finish, stale-tab retry and reload.
+Production native upload, family resolution, Publish/retry, export equality,
+unchanged Active import, all 32 atomic admissions and 64 canonical compilations
+passed. Fourteen original progress/resolver tables, 113 original activation
+heads and outside-scope Dictionary records were preserved. See the
+[Production release record](plurals-ies-production-release-2026-12-28.md) for
+coverage and the explicit community supporting-family review revision.
+The natural scheduler delivered HTTP 200 on the released SHA at 21:50 UTC;
+monitor and send-ledger checks passed. Other plural/irregular skills retain
+their own identities and release authority.
+
 ## 2026-12-28 regular plural -es — Production
 
 `plural_es_word_lab:v1` is released for all eligible Production learners with
