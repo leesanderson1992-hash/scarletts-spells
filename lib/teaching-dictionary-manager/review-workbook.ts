@@ -1,5 +1,5 @@
 import {senseSetErrors,type DictionaryPronunciation} from './senses';
-import {isPluralAuthoringWorkbookSkill,PLURAL_WORKBOOK_FIELDS,PLURAL_MEANING_ACTIVITIES,pluralWorkbookChoice,type PluralWorkbookChoice} from './plural-workbook-contract';
+import {IES_PLURAL_SKILL,isPluralAuthoringWorkbookSkill,PLURAL_WORKBOOK_FIELDS,PLURAL_MEANING_ACTIVITIES,pluralWorkbookChoice,type PluralWorkbookChoice} from './plural-workbook-contract';
 import {isIrregularPastSkill,IRREGULAR_PAST_FIELDS,pastWorkbookLabels,PAST_SUBJECT_LABELS,PAST_BUILD_LABELS,type IrregularPastChoice} from './irregular-past-workbook';
 import {PAST_PATTERN_LABELS} from '@/lib/adle/irregular-past/contracts';
 import {ED_REGULAR_SKILL,isEdWorkbookSkill,ED_FUNCTION_LABELS,ED_WORKBOOK_FIELDS,type EdWorkbookChoice} from './ed-workbook-contract';
@@ -36,7 +36,7 @@ import { AUTO_TRANSFORMATION, TRANSFORMATION_OPTIONS, resolveTransformationType,
 import { unzipSync } from "fflate";
 import { csvRecords, FLAT_IMPORT_PART_LIMIT } from "./csv";
 import type { WorkbookFamily } from "./workbook-family-resolution";
-import { MULTI_SENSE_CSV_COLUMNS, renderMultiSenseCsvBundles, type MultiSenseCsvBundle } from "./multi-sense-csv";
+import { COMPONENT_FAMILY_CSV_COLUMNS, MULTI_SENSE_CSV_COLUMNS, renderMultiSenseCsvBundles, type MultiSenseCsvBundle } from "./multi-sense-csv";
 
 /** A shared -ed workbook routes each selected meaning by its approved IPA. */
 export function workbookRequestedSkill(skill:string,row:Record<string,string>):string {
@@ -108,7 +108,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   comparativeFacts?: ReadonlyMap<string, ComparativeWorkbookFacts>;
   affixChoices?: {prefix:Record<string,string[]>;suffix:Record<string,string[]>};
   latinRootReview?: ReadonlyMap<string, LatinRootWorkbookReview> }) {
-  const keys = workbookKeys(input.skill);
+  const keys = [...workbookKeys(input.skill), ...(input.skill === IES_PLURAL_SKILL ? COMPONENT_FAMILY_CSV_COLUMNS : [])];
   const workbook = new ExcelJS.Workbook();
   if(isGreekRootReviewSkill(input.skill))workbook.calcProperties.fullCalcOnLoad=true;
   if(input.greekRootChoices && isGreekRootReviewSkill(input.skill))addGreekRootChoices(workbook);
@@ -158,6 +158,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     commonDropdowns[`part_${index}_kind`] = list(isCompoundWorkbookSkill(input.skill) ? ["base", "suffix"] : ["prefix", "base", "root", "suffix", "connector"]);
     commonDropdowns[`part_${index}_spelling_change_type`] = list([AUTO_TRANSFORMATION, ...TRANSFORMATION_OPTIONS.map(option => option.label)]);
     if (index > 1) commonDropdowns[`part_${index}_join_before`] = list(["none", "space", "hyphen"]);
+    if (input.skill === IES_PLURAL_SKILL) commonDropdowns[`part_${index}_family_relationship`] = commonDropdowns.relationship_kind;
   }
   const affixSheet = input.affixChoices ? workbook.addWorksheet("Affix meanings", {state:"veryHidden"}) : null;
   if (affixSheet && input.affixChoices) {
@@ -191,7 +192,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     for (const index of partIndexes) for (const field of ["underlying_form", "visible_letters"])
       row.getCell(`part_${index}_${field}`).numFmt = "@";
   };
-  const [headers, ...rows] = csvRecords(renderMultiSenseCsvBundles(input.bundles));
+  const [headers, ...rows] = csvRecords(renderMultiSenseCsvBundles(input.bundles, { componentFamilies: input.skill === IES_PLURAL_SKILL }));
   for (const values of rows) {
     const entry = Object.fromEntries(headers.map((key, i) => [key, (values[i] ?? "").replace(/^'(?=[=+@\-\t\r])/u, "")]));
     const rootContext=input.rootReviewFacts?.get(entry.canonical_word_id);
@@ -281,6 +282,14 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     const rangeName = `FamilyChoices${row.number}`;
     workbook.definedNames.add(`'Family options'!$A$${start}:$A$${familyOptions.rowCount}`, rangeName);
     row.getCell("family_key").dataValidation = { type: "list", allowBlank: true, formulae: [rangeName] };
+    if (input.skill === IES_PLURAL_SKILL) for (const index of partIndexes) {
+      const choices = [...new Set([...(input.families.get(entry[`part_${index}_underlying_form`]) ?? []), entry[`part_${index}_family_key`], "Needs family review"].filter(Boolean))];
+      const first = familyOptions.rowCount + 1;
+      for (const choice of choices) familyOptions.addRow([choice]);
+      const name = `ComponentFamily${row.number}Part${index}`;
+      workbook.definedNames.add(`'Family options'!$A$${first}:$A$${familyOptions.rowCount}`, name);
+      row.getCell(`part_${index}_family_key`).dataValidation = { type: "list", allowBlank: true, formulae: [name] };
+    }
     for (const key of ["use_in_lesson", "family_key", "definition", "part_of_speech", "dictation_sentence"]) {
       if (key !== "use_in_lesson" && entry[key]) continue;
       row.getCell(key).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDEDF7" } };
@@ -530,7 +539,10 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
   const currentKeys = compatibleKeys.filter(key => ![...COMPARATIVE_FIELDS, ...(isComparativeReviewSkill(skill) || skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill) || isIrregularPastSkill(skill) ? suffixFields : []), "parts_meaning_explanation", "meaning_activity", "meaning_activity_revision", ...diaReviewKeys, ...(isPluralAuthoringWorkbookSkill(skill)?["plural_fact_action","plural_singular_sort"]:[])].includes(key)
     || (sheet?.getRow(headerRow).values as unknown[])?.includes(workbookLabel(skill, key)));
   const legacySchwa = isSchwaWorkbookSkill(skill) && sheet?.getCell(headerRow, currentKeys.length).value !== workbookLabel(skill, "activity_cut_source");
-  const keys = legacySchwa ? currentKeys.filter(key => !(SCHWA_SYLLABLE_FIELDS as readonly string[]).includes(key)) : currentKeys;
+  const baseKeys = legacySchwa ? currentKeys.filter(key => !(SCHWA_SYLLABLE_FIELDS as readonly string[]).includes(key)) : currentKeys;
+  const hasComponentFamilies = skill === IES_PLURAL_SKILL && sheet?.getRow(headerRow).values &&
+    (sheet.getRow(headerRow).values as unknown[]).includes(label(COMPONENT_FAMILY_CSV_COLUMNS[0]));
+  const keys = [...baseKeys, ...(hasComponentFamilies ? COMPONENT_FAMILY_CSV_COLUMNS : [])];
   const matchesHeader = (key: string, value: unknown) => value === workbookLabel(skill, key)
     || skill === DIA_PREFIX_SKILL && ({ prefix_origin_explanation: "Origin", prefix_parts_summary: "Proposed support meaning",
       prefix_review_note: "Needed by / review decision" } as Record<string, string>)[key] === value
@@ -687,6 +699,30 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     }
     for (const row of group) {
       const rowNumber = Number(row.workbook_row);
+      if (skill === IES_PLURAL_SKILL && partIndexes.some(index => row[`part_${index}_family_key`])) {
+        for (const index of partIndexes) {
+          const field = `part_${index}_family_key`, key = (row[field] ?? "").split(" | ").at(-1) ?? "";
+          if (!key) continue;
+          const base = row[`part_${index}_underlying_form`]?.toLowerCase() ?? "";
+          const kind = row[`part_${index}_kind`];
+          if (!["base", "root"].includes(kind) || !row[`part_${index}_family_relationship`])
+            throw new Error(`${workbookRowLabel(rowNumber)}: choose a base/root component and its family relationship.`);
+          const family = options && key !== "Needs family review" ? await options.resolve(base, { row: rowNumber, familyKey: key }) : null;
+          if (key === "Needs family review" || options && (!family || family.base !== base || (kind === "root") !== (family.kind === "bound_root"))) {
+            tasks.push({ row: rowNumber, word: row.display_word, meaning: row.definition, base, sentence: row.dictation_sentence,
+              senseId: row.sense_id, componentPartId: row[`part_${index}_id`], baseKind: kind === "root" ? "bound_root" : "free_base", baseMeaning: row[`part_${index}_meaning`] });
+            row[field] = ""; row[`part_${index}_family_relationship`] = "";
+          } else row[field] = family?.key ?? key;
+        }
+        // Component choices carry all memberships; the old projection must not
+        // introduce a second, conflicting authority or discard another root.
+        const linked = partIndexes.filter(index => row[`part_${index}_family_key`]);
+        const single = linked.length === 1 ? linked[0] : null;
+        row.family_key = single ? row[`part_${single}_family_key`] : "";
+        row.component_part_id = single ? row[`part_${single}_id`] : "";
+        row.relationship_kind = single ? row[`part_${single}_family_relationship`] : "";
+        continue;
+      }
       row.family_key = row.family_key.split(" | ").at(-1) ?? "";
       if (row.family_key === "Needs family review") row.family_key = "";
       const pluralSupportingFamily=dictionaryOnly&&isPluralAuthoringWorkbookSkill(skill)&&pluralTeachingFamilies.has(row.family_key);
@@ -758,12 +794,13 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
     }
     records.push(...group);
   }
-  const csv = [MULTI_SENSE_CSV_COLUMNS, ...records.map(row => {
+  const outputColumns = [...MULTI_SENSE_CSV_COLUMNS, ...(skill === IES_PLURAL_SKILL ? COMPONENT_FAMILY_CSV_COLUMNS : [])];
+  const csv = [outputColumns, ...records.map(row => {
     if (!row.family_key) {
       row.component_part_id = "";
       row.relationship_kind = "";
     }
-    return MULTI_SENSE_CSV_COLUMNS.map(key => key === "requested_micro_skills"
+    return outputColumns.map(key => key === "requested_micro_skills"
       ? row.dictionary_only !== "Yes" && row.use_in_lesson === "Yes" ? workbookRequestedSkill(skill,row) : "" : row[key] ?? "");
   })].map(row => row.map(value => `"${value.replaceAll('"', '""')}"`).join(",")).join("\r\n");
   const requestedRows = records.filter(row => isPluralAuthoringWorkbookSkill(skill) || skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill) || isIrregularPastSkill(skill) ? row.dictionary_only === "Yes" || row.use_in_lesson === "Yes" : row.dictionary_only !== "Yes" && row.use_in_lesson === "Yes");

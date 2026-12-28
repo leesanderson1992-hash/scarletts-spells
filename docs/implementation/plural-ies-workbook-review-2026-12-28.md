@@ -95,3 +95,53 @@ round at 0.4-second feedback, Cover Check, Dictation and scrolling Reflection/
 Finish. These reviewed choices await owner approval, followed by the eight
 existing plural target facts. Production and staging remain untouched; no
 assignments, exclusions, database approvals, routes or deployments changed.
+
+## Family approval applied and existing-target review
+
+The owner approved the family/lesson batch. The local workbook now records all
+32 complete singular/sense choices, Meaning Match and Yes for singular counting.
+Existing families are reused for 24 pairs. Eight selected-meaning families and
+two retained non-lesson sense families are recorded as explicit local creation
+intents; none has been created or approved in a database. The four legacy plural
+targets have their approved plan in a readable companion sheet while their shared
+facts await review. Do not infer noun bindings or overwrite their legacy facts.
+
+The earlier multiple-component file-authoring gap is now repaired on the bounded
+feature branch. Optional per-part family/relationship columns are exposed only in
+-ies native authoring; standard dropdowns and existing family options are reused.
+The shared CSV reader accepts and validates those optional fields, and the -ies
+writer/reader carries every component membership into canonical bundles. Older
+native files and other lesson layouts retain their existing shapes. Unavailable,
+wrong-base or wrong-kind family resolutions yield pending family tasks. This is
+not database approval or a bypass of authenticated family resolution.
+
+Actual files retain both root memberships for biography/biographies and both base
+memberships for blueberry/blueberries. Supporting 32 and missing 26 spelling
+subsets pass native reader, canonical CSV and repeat-read checks. The full file
+currently has 60 saveable spellings (28 selected targets plus 32 supports); flies,
+lollies, parties and spies remain visibly unselected/pending their legacy facts
+review. The roster still contains all 32 target spellings. All eight current target
+meaning/pronunciation/parts/sentence/band facts remain unchanged. No claim of a
+fully upload-ready workbook, native database save, runtime compilation or Finish
+proof is made. The live -ies gate remains closed.
+
+A fresh exact-project read-only transaction supplies the eight existing target
+review in outputs/plurals-ies-workbook-20261228/existing-plural-targets-review.md,
+with JSON and flat CSV evidence. Four entries have structured noun facts and four
+are legacy-only. Reuse babies unchanged; propose clearer cities/stories wording;
+separate fly insect/verb, lolly sweet/frozen and party celebration/group contexts;
+correct flies/spies/parties IPA notation and complete their selected noun analyses.
+Varieties already has the correct countable meaning/IPA: retain that identity,
+review its base-part gloss and explicitly propose upper-primary age alignment.
+All eight frequency/complexity bands and other target ages are retained. The
+retained party-group meaning needs a distinct proposed family and a separate
+supporting party-group noun sense (no new spelling or target), with complete facts
+identified in this new target review rather than silently added to the prior
+approvals or creation intents.
+
+All eight selected and three retained proposed contexts pass the actual sense-set
+and canonical morphology validators. These proposals are not applied. After
+owner review, update the target facts locally before staging implementation and
+its full native upload/Publish, compiler, runtime/Finish and preservation proofs.
+Production and staging remain untouched throughout this task; no deployment,
+assignment, exclusion or shared database fact changed.

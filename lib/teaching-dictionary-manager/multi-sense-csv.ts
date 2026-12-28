@@ -38,6 +38,10 @@ export const MULTI_SENSE_CSV_COLUMNS = [
   "family_key", "component_part_id", "relationship_kind", "requested_micro_skills",
 ] as const;
 
+/** Optional flat component fields; older templates retain their original shape. */
+export const COMPONENT_FAMILY_CSV_COLUMNS = Array.from({ length: FLAT_IMPORT_PART_LIMIT }, (_, index) =>
+  [`part_${index + 1}_family_key`, `part_${index + 1}_family_relationship`]).flat();
+
 const RELATIONSHIPS = new Set(["free_base", "regular_inflection", "irregular_inflection",
   "derived", "contraction", "historical_relative"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
@@ -117,8 +121,23 @@ export function parseMultiSenseCsv(text: string): MultiSenseCsvBundle[] {
     const requested = raw.requested_micro_skills.split(/[;,]/u).map(key => key.trim()).filter(Boolean);
     if (new Set(requested).size !== requested.length)
       throw new Error(`Row ${number}: Duplicate requested micro-skill.`);
+    const componentLinks = morphology.parts.flatMap((part, index) => {
+      const key = raw[`part_${index + 1}_family_key`] ?? "";
+      const relation = raw[`part_${index + 1}_family_relationship`] ?? "";
+      if (!key && !relation) return [];
+      if (!key || !RELATIONSHIPS.has(relation) || !["base", "root"].includes(part.kind))
+        throw new Error(`Row ${number}: Select a valid family and relationship for base/root part ${index + 1}.`);
+      return [{ familyKey: key, componentPartId: part.id, relationshipKind: relation }];
+    });
+    for (let index = morphology.parts.length + 1; index <= FLAT_IMPORT_PART_LIMIT; index++)
+      if (raw[`part_${index}_family_key`] || raw[`part_${index}_family_relationship`])
+        throw new Error(`Row ${number}: A component family needs an existing base/root part.`);
+    if (componentLinks.length && family && !componentLinks.some(link => link.familyKey === family &&
+      link.componentPartId === component && link.relationshipKind === relationship))
+      throw new Error(`Row ${number}: The primary family must agree with its component family.`);
     bundle.analyses.push({ senseId, ...morphology, familyKey: family,
       componentPartId: component, relationshipKind: relationship,
+      ...(componentLinks.length ? { familyLinks: componentLinks } : {}),
       requestedSkillKeys: requested });
     bundles.set(groupKey, bundle);
   }
@@ -168,7 +187,8 @@ export function prepareReviewedCsv(text: string) {
   });
 }
 
-export function renderMultiSenseCsvBundles(bundles: readonly MultiSenseCsvBundle[]): string {
+export function renderMultiSenseCsvBundles(bundles: readonly MultiSenseCsvBundle[], options?: { componentFamilies: boolean }): string {
+  const columns = [...MULTI_SENSE_CSV_COLUMNS, ...(options?.componentFamilies ? COMPONENT_FAMILY_CSV_COLUMNS : [])];
   const rows = bundles.flatMap(bundle => bundle.senseSet.senses.map(sense => {
     const pronunciation = bundle.senseSet.pronunciations.find(row => row.id === sense.pronunciationId);
     const analysis = bundle.analyses.find(row => row.senseId === sense.id);
@@ -195,6 +215,13 @@ export function renderMultiSenseCsvBundles(bundles: readonly MultiSenseCsvBundle
       row[`${prefix}underlying_form`] = part.sourceText;
       row[`${prefix}visible_letters`] = part.surfaceText;
       row[`${prefix}meaning`] = part.gloss;
+      if (options?.componentFamilies) {
+        const links = analysis?.familyLinks?.filter(link => link.componentPartId === part.id) ?? [];
+        if (links.length > 1) throw new Error("MULTI_SENSE_CSV_AMBIGUOUS_COMPONENT_FAMILY");
+        const link = links[0] ?? (analysis?.componentPartId === part.id && analysis.familyKey ? analysis : null);
+        row[`${prefix}family_key`] = link?.familyKey ?? "";
+        row[`${prefix}family_relationship`] = link?.relationshipKind ?? "";
+      }
       if (index) row[`${prefix}join_before`] = analysis?.joins.find(join => join.beforePartId === part.id)?.joinType ?? "";
       const changes = analysis?.transformations.filter(item => item.sourcePartId === part.id) ?? [];
       const change = changes[0];
@@ -203,9 +230,9 @@ export function renderMultiSenseCsvBundles(bundles: readonly MultiSenseCsvBundle
         : change ? resolveTransformationType(change.type, part.sourceText, part.surfaceText) ?? "other_reviewed_change" : "";
       row[`${prefix}spelling_change_explanation`] = changes.map(change => change.explanation).join(" ");
     }
-    return MULTI_SENSE_CSV_COLUMNS.map(name => cell(row[name])).join(",");
+    return columns.map(name => cell(row[name])).join(",");
   }));
-  return `\uFEFF${MULTI_SENSE_CSV_COLUMNS.map(cell).join(",")}\r\n${rows.join("\r\n")}\r\n`;
+  return `\uFEFF${columns.map(cell).join(",")}\r\n${rows.join("\r\n")}\r\n`;
 }
 
 export function renderMultiSenseCsv(bundle: MultiSenseCsvBundle): string {
