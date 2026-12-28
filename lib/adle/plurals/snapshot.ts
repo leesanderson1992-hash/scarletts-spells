@@ -1,3 +1,4 @@
+import {pluralDefinition,pluralSkillForRoute} from './definition';
 import {pluralContentFingerprint} from './selection';
 import { canonicalSnapshotJson, fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
 import { SPECIALIST_SNAPSHOT_V3_COMPILER_VERSION, SPECIALIST_SNAPSHOT_V3_REGISTRY_VERSION, SPECIALIST_SNAPSHOT_V3_VALIDATOR_VERSION,
@@ -41,7 +42,7 @@ export function pluralAssignmentItems(lesson: NativePluralLessonV1, childId: str
           canonicalWordId, ...(word?.senseId ? { senseId: word.senseId,
             pronunciationId: word.facts.pronunciation.id, pronunciationIpa: word.facts.pronunciation.ipa } : {}),
           expectedEvidenceKind: activity.sectionKey === "lesson_production" || activity.sectionKey === "lesson_dictation" ? "controlled_word" : null,
-          adleLearningItemRef: word?.learningItemId ?? null, composerPolicyVersion: "plural_s_six_word_v1", schedulePolicyVersion: "review_policy_v1_2026-07-04" } });
+          adleLearningItemRef: word?.learningItemId ?? null, composerPolicyVersion: `plural_${pluralDefinition(lesson.microSkillKey).ending}_six_word_v1`, schedulePolicyVersion: "review_policy_v1_2026-07-04" } });
     });
   }
   return items;
@@ -49,13 +50,14 @@ export function pluralAssignmentItems(lesson: NativePluralLessonV1, childId: str
 
 export function compilePluralSnapshotV3(params: { lesson: NativePluralLessonV1; release: PersistedCurriculumReleaseAuthorityV2; contentAuthorities: readonly SpecialistSnapshotAuthorityV3[]; childId: string; parentUserId: string; date: string }) {
   if (!validateNativePluralLesson(params.lesson)||pluralContentFingerprint(params.lesson)!==params.lesson.contentFingerprint) throw new Error("ed_unapproved_lesson");
-  const lessonRouteMetadata = createPersistedRouteMetadataV2("plural_s_word_lab", params.release);
+  const config=pluralDefinition(params.lesson.microSkillKey);
+  const lessonRouteMetadata = createPersistedRouteMetadataV2(config.route, params.release);
   const items = pluralAssignmentItems(params.lesson, params.childId, params.parentUserId, params.date);
   const activities = pluralActivityDeclarations(params.lesson).map(activity => ({ ...activity, itemBindings: items.filter(item => item.promptData.pluralActivityId === activity.activityId).map(item => ({ sourceEntityId: item.sourceEntityId, position: item.position, inputSource: "assignment_items.prompt_data" as const })) }));
   const base = {
     snapshotSchemaVersion: 3 as const, compilerVersion: SPECIALIST_SNAPSHOT_V3_COMPILER_VERSION, validatorVersion: SPECIALIST_SNAPSHOT_V3_VALIDATOR_VERSION, canonicalContractRegistryVersion: SPECIALIST_SNAPSHOT_V3_REGISTRY_VERSION,
-    route: { routeId: "plural_s_word_lab" as const, routeVersion: "v1" as const }, recipe: { recipeKey: "plural_s_word_lab" as const, recipeVersion: "v1" as const },
-    payload: { kind: "plural_s_lesson_v1" as const, version: 1 as const, resolvedLesson: params.lesson }, runtime: { adapterKey: "plural_s_v1" as const, rendererKey: "plural_s_guided" as const },
+    route: { routeId: config.route, routeVersion: "v1" as const }, recipe: { recipeKey: config.route, recipeVersion: "v1" as const },
+    payload: { kind: config.payload, version: 1 as const, resolvedLesson: params.lesson }, runtime: { adapterKey: config.adapter, rendererKey: config.renderer },
     assignment: { generationSource: "adle_composer_v1" as const, itemCount: items.length }, taxonomy: { microSkillKey: params.lesson.microSkillKey },
     words: params.lesson.words.map((word, index) => ({ wordSnapshotId: word.canonicalWordId, order: index + 1, canonicalWordId: word.canonicalWordId, displayWord: word.word,
       learningItemId: word.learningItemId, lineageKind: word.learningItemId ? "authentic_target" as const : "transfer" as const })),
@@ -71,22 +73,23 @@ export function compilePluralSnapshotV3(params: { lesson: NativePluralLessonV1; 
   return { header, items, snapshot };
 }
 export function isPluralSnapshotV3(value: unknown): value is CompiledPluralSpecialistSnapshotV3 {
-  return !!value && typeof value === "object" && (value as CompiledPluralSpecialistSnapshotV3).snapshotSchemaVersion === 3 && (value as CompiledPluralSpecialistSnapshotV3).route?.routeId === "plural_s_word_lab";
+  return !!value && typeof value === "object" && (value as CompiledPluralSpecialistSnapshotV3).snapshotSchemaVersion === 3 && pluralSkillForRoute((value as CompiledPluralSpecialistSnapshotV3).route?.routeId)!==null;
 }
 export function validatePluralSnapshotV3(value: unknown, context: { lessonRouteMetadata?: unknown; assignmentGenerationSource?: string | null; items?: readonly SpecialistSnapshotV3ValidationItem[] } = {}): SpecialistSnapshotV3ValidationResult {
   const bad = (code: "specialist_payload_mismatch" | "specialist_fingerprint_mismatch" | "specialist_item_binding_mismatch" | "specialist_content_provenance_malformed"): SpecialistSnapshotV3ValidationResult => ({ ok: false, blockers: [{ code }] });
   if (!isPluralSnapshotV3(value)) return bad("specialist_payload_mismatch");
   const snapshot = value;
   try {
-    if (snapshot.compilerVersion !== SPECIALIST_SNAPSHOT_V3_COMPILER_VERSION || snapshot.validatorVersion !== SPECIALIST_SNAPSHOT_V3_VALIDATOR_VERSION || snapshot.canonicalContractRegistryVersion !== SPECIALIST_SNAPSHOT_V3_REGISTRY_VERSION
-      || snapshot.route.routeVersion !== "v1" || snapshot.recipe.recipeKey !== "plural_s_word_lab" || snapshot.recipe.recipeVersion !== "v1" || snapshot.payload.kind !== "plural_s_lesson_v1" || snapshot.payload.version !== 1
-      || !validateNativePluralLesson(snapshot.payload.resolvedLesson) || pluralContentFingerprint(snapshot.payload.resolvedLesson)!==snapshot.payload.resolvedLesson.contentFingerprint || snapshot.runtime.adapterKey !== "plural_s_v1" || snapshot.runtime.rendererKey !== "plural_s_guided"
+    const config=pluralDefinition(snapshot.payload.resolvedLesson.microSkillKey);
+    if (snapshot.route.routeId!==config.route || snapshot.compilerVersion !== SPECIALIST_SNAPSHOT_V3_COMPILER_VERSION || snapshot.validatorVersion !== SPECIALIST_SNAPSHOT_V3_VALIDATOR_VERSION || snapshot.canonicalContractRegistryVersion !== SPECIALIST_SNAPSHOT_V3_REGISTRY_VERSION
+      || snapshot.route.routeVersion !== "v1" || snapshot.recipe.recipeKey !== config.route || snapshot.recipe.recipeVersion !== "v1" || snapshot.payload.kind !== config.payload || snapshot.payload.version !== 1
+      || !validateNativePluralLesson(snapshot.payload.resolvedLesson) || pluralContentFingerprint(snapshot.payload.resolvedLesson)!==snapshot.payload.resolvedLesson.contentFingerprint || snapshot.runtime.adapterKey !== config.adapter || snapshot.runtime.rendererKey !== config.renderer
       || snapshot.assignment.generationSource !== "adle_composer_v1" || snapshot.assignment.itemCount !== 3 * snapshot.payload.resolvedLesson.words.length + 5
       || snapshot.taxonomy.microSkillKey !== snapshot.payload.resolvedLesson.microSkillKey || (context.assignmentGenerationSource !== undefined && context.assignmentGenerationSource !== "adle_composer_v1")) return bad("specialist_payload_mismatch");
     const metadata = context.lessonRouteMetadata as AssignmentHeaderDraft["lessonRouteMetadata"];
     if (context.lessonRouteMetadata !== undefined && (!metadata || metadata.metadataSchemaVersion !== 2 || metadata.route.routeId !== snapshot.route.routeId || metadata.route.routeVersion !== "v1"
       || metadata.recipe.recipeKey !== snapshot.recipe.recipeKey || metadata.payload.kind !== snapshot.payload.kind || metadata.payload.version !== 1)) return bad("specialist_payload_mismatch");
-    const authorities = ["release_manifest", "activation_revision", "dependency_set", "plural_s_word_members", "teaching_content", "teaching_dictionary_closure", "recipe_content"];
+    const authorities = ["release_manifest", "activation_revision", "dependency_set", config.members, "teaching_content", "teaching_dictionary_closure", "recipe_content"];
     if (snapshot.contentVersions.length !== 7 || authorities.some(kind => snapshot.contentVersions.filter(authority => authority.authorityType === kind).length !== 1)
       || snapshot.contentVersions.some(authority => !authority.authorityId || !/^[a-f0-9]{64}$/.test(authority.sourceHash))) return bad("specialist_content_provenance_malformed");
     if (metadata?.metadataSchemaVersion === 2 && (!snapshot.contentVersions.some(authority => authority.authorityType === "release_manifest" && authority.authorityId === metadata.curriculumRelease.releaseManifestId && authority.sourceHash === metadata.curriculumRelease.releaseManifestSha256)

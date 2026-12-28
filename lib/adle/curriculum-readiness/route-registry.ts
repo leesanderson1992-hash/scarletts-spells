@@ -1,3 +1,4 @@
+import {pluralDefinition} from '../plurals/definition';
 import { DYNAMIC_SUFFIX_PROFILE_KEYS } from "@/lib/adle/morphology/dynamic-suffix-profile-keys";
 import type {
   LessonActivityKind,
@@ -93,9 +94,13 @@ const pluralRoute:CurriculumRouteDefinition={
  wordCounts:{lesson:[6,6],authentic:[1,6],transfer:[0,5]},coverageRequirements:["unique_dictation_sentences"],
 };
 
+const es=pluralDefinition('D4_INF_PLURALS_ES');
+const pluralEsRoute:CurriculumRouteDefinition={...pluralRoute,routeId:es.route,supportedMicroSkillKeys:[es.skill],payloadKind:es.payload,recipes:[{recipeKey:es.route,recipeVersion:'v1'}],runtimeAdapterKey:es.adapter,rendererKey:es.renderer};
+
 export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[] = [
   // Registration describes capability; current release authority and the
   // environment-bound loader still control admission and activation.
+  ...(process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')==='https://qkpjbajicacbrphthibk.supabase.co'?[pluralEsRoute]:[]),
   ...(["https://qkpjbajicacbrphthibk.supabase.co","https://wwohrqtunajrbwxyssjf.supabase.co"].includes(process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "")??"")?[pluralRoute]:[]),
   {
     routeId:"irregular_past_word_lab",routeVersion:"v1",supportedMicroSkillKeys:["D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PAST"],

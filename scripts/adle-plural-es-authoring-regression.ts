@@ -28,8 +28,19 @@ async function main(){
  assert.throws(()=>pluralWorkbookChoice({display_word:'boxes',part_of_speech:'noun',plural_teaching_base:'box',plural_meaning_activity:'Meaning Match'},REGULAR_PLURAL_SKILL));
  assert.throws(()=>pluralWorkbookChoice({display_word:'faces',part_of_speech:'noun',plural_teaching_base:'face',plural_meaning_activity:'Meaning Match'},ES_PLURAL_SKILL));
  assert.throws(()=>pluralWorkbookChoice({display_word:'watches',part_of_speech:'verb',plural_teaching_base:'watch',plural_meaning_activity:'Meaning Match'},ES_PLURAL_SKILL),/plural noun/);
- assert.equal(isPluralWorkbookSkill(ES_PLURAL_SKILL),false,'Native save paths remain -s-only');
- assert.equal(supportsReviewWorkbook(ES_PLURAL_SKILL),false,'Authoring must not enable a native importer or publisher');
- console.log('Plural -es native authoring: round-trip/retry, support separation, dropdowns, invalid base, noun scope and closed native route passed.');
+ assert.equal(isPluralWorkbookSkill(ES_PLURAL_SKILL),true);
+ const previous={url:process.env.NEXT_PUBLIC_SUPABASE_URL,flag:process.env.ADLE_PLURAL_ES_NATIVE_WORKBOOK,environment:process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT};
+ try {
+  process.env.ADLE_PLURAL_ES_NATIVE_WORKBOOK='enabled';
+  process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT='production';
+  process.env.NEXT_PUBLIC_SUPABASE_URL='https://wwohrqtunajrbwxyssjf.supabase.co';
+  assert.equal(supportsReviewWorkbook(ES_PLURAL_SKILL),false,'Production importer remains closed');
+  process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT='staging';
+  process.env.NEXT_PUBLIC_SUPABASE_URL='https://qkpjbajicacbrphthibk.supabase.co';
+  assert.equal(supportsReviewWorkbook(ES_PLURAL_SKILL),true,'Explicit staging gate enables native review');
+  delete process.env.ADLE_PLURAL_ES_NATIVE_WORKBOOK;
+  assert.equal(supportsReviewWorkbook(ES_PLURAL_SKILL),false,'Staging also requires the explicit flag');
+ } finally {process.env.NEXT_PUBLIC_SUPABASE_URL=previous.url;process.env.ADLE_PLURAL_ES_NATIVE_WORKBOOK=previous.flag;process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT=previous.environment;}
+ console.log('Plural -es native workbook: round-trip/retry, support separation, dropdowns, invalid base, noun scope and staging-only gate passed.');
 }
 void main();

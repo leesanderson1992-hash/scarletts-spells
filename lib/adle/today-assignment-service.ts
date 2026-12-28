@@ -1,4 +1,4 @@
-import {PLURAL_S_SKILL} from "./plurals/contracts";
+import {pluralSkillForRoute} from './plurals/definition';
 import {preparePluralAssignment} from "./plurals/readiness-loader";
 import {IRREGULAR_PAST_SKILL} from "./irregular-past/contracts";
 import {prepareIrregularPastAssignment} from "./irregular-past/readiness-loader";
@@ -596,8 +596,8 @@ export async function ensureParentAdleTodayAssignment(params: {
       else generatedAssignmentId = await persistSpecialistSnapshotV3(supabaseSpecialistSnapshotV3PersistencePort(params.serviceClient), {
         parentUserId: params.parentUserId, childId: params.childId, planDate: practiceDate,
         header: prepared.header, items: prepared.items, snapshot: prepared.snapshot, intakes: [] });
-    } else if (routeId === "plural_s_word_lab") {
-      const prepared=await preparePluralAssignment({client:params.serviceClient,childId:params.childId,parentUserId:params.parentUserId,date:practiceDate,microSkillKey:PLURAL_S_SKILL,learningItems:facts.learningItems,environmentKey,allowOneWordBackup:true});
+    } else if (pluralSkillForRoute(routeId)) {
+      const prepared=await preparePluralAssignment({client:params.serviceClient,childId:params.childId,parentUserId:params.parentUserId,date:practiceDate,microSkillKey:pluralSkillForRoute(routeId)!,learningItems:facts.learningItems,environmentKey,allowOneWordBackup:true});
       if(prepared.status!=="ready")blockerCode=prepared.reason;
       else generatedAssignmentId=await persistSpecialistSnapshotV3(supabaseSpecialistSnapshotV3PersistencePort(params.serviceClient),{parentUserId:params.parentUserId,childId:params.childId,planDate:practiceDate,header:prepared.header,items:prepared.items,snapshot:prepared.snapshot,intakes:[]});
     } else if (routeId === "irregular_past_word_lab") {

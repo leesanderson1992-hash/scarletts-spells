@@ -1,7 +1,7 @@
-/** Authoring contract only. This does not enable a route, importer or publisher. */
+/** Shared plural authoring contract; environment gates control native operations. */
 export const REGULAR_PLURAL_SKILL = "D4_INF_PLURALS_S";
-export const isPluralWorkbookSkill = (skill: unknown): skill is typeof REGULAR_PLURAL_SKILL =>
-  skill === REGULAR_PLURAL_SKILL;
+export const isPluralWorkbookSkill = (skill: unknown): skill is typeof REGULAR_PLURAL_SKILL | typeof ES_PLURAL_SKILL =>
+  skill === REGULAR_PLURAL_SKILL || skill === ES_PLURAL_SKILL;
 
 /** File preparation only: -es has no enabled native importer or runtime yet. */
 export const ES_PLURAL_SKILL = "D4_INF_PLURALS_ES";

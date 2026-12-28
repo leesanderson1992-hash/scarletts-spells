@@ -1,3 +1,4 @@
+import {pluralSpellingApplies} from './definition';
 import type {CanonicalPart} from '@/lib/teaching-dictionary-manager/canonical-morphology';
 import type {BinSortProgress,SortItem} from '@/components/adle/activities/shared/bin-sort';
 import type {CanonicalWordPair} from '@/components/adle/morphology/meaning-connection-activity';
@@ -13,13 +14,19 @@ export function ordered<T>(items:readonly T[],seed:string):T[]{let n=[...seed].r
 export type Lesson=ReturnType<typeof compilePluralLesson>;
 export function compilePluralLesson(pool:readonly Word[],ids:string[],runId:string){
  if(!ids.length||ids.length>6||new Set(ids).size!==ids.length)throw Error('Choose one to six different approved target words.');
- const words=ids.map(id=>{const w=pool.find(w=>w.id===id);if(!w||!w.wordId||!w.base.wordId||!w.ipa||!w.base.ipa||w.parts.map(p=>p.surfaceText).join('')!==w.word||w.base.parts.map(p=>p.surfaceText).join('')!==w.base.word||w.word!==w.base.word+'s'||/(s|sh|ch|x|z)$/i.test(w.base.word))throw Error('Invalid regular-s target.');return w;});
+ const first=pool.find(w=>w.id===ids[0]);const es=!!first&&first.word===first.base.word+'es';
+ const words=ids.map(id=>{const w=pool.find(w=>w.id===id);if(!w||!w.wordId||!w.base.wordId||!w.ipa||!w.base.ipa||w.parts.map(p=>p.surfaceText).join('')!==w.word||w.base.parts.map(p=>p.surfaceText).join('')!==w.base.word||!pluralSpellingApplies(w.word,w.base.word,es?'es':'s'))throw Error('Invalid regular-s target.');return w;});
  const bases=[...words.filter(w=>w.singularSortEligible!==false),...pool.filter(w=>w.singularSortEligible!==false)].filter((w,i,a)=>a.findIndex(p=>p.base.wordId===w.base.wordId&&p.base.senseId===w.base.senseId)===i).slice(0,Math.min(3,words.length)).map(w=>w.base);
  const items:SortItem[]=ordered([...words.map(w=>({id:'plural:'+w.id,text:w.word,destination:'plural'})),...bases.map(b=>({id:`singular:${b.wordId}:${b.senseId}`,text:b.word,destination:'singular'}))],runId+':sort');
  const pairs:CanonicalWordPair[]=words.map(w=>({pairId:w.id,singular:{wordId:w.base.wordId,senseId:w.base.senseId,word:w.base.word},plural:{wordId:w.wordId,senseId:w.senseId,word:w.word}}));
- const choices=words.map(w=>({id:w.id,sentence:`Singular noun: ${w.base.word}. Check the ending and shoot the plural noun.`,answer:w.word,choices:ordered([w.word,w.base.word+"'s",w.base.word+'es'],runId+':'+w.id)})).map(p=>({...p,choiceIds:p.choices.map(t=>p.id+':'+t)}));
+ const choices=words.map(w=>({id:w.id,sentence:`Singular noun: ${w.base.word}. Check the ending and shoot the plural noun.`,answer:w.word,choices:ordered(es?[w.word,w.base.word+'s',w.base.word+'iz']:[w.word,w.base.word+"'s",w.base.word+'es'],runId+':'+w.id)})).map(p=>({...p,choiceIds:p.choices.map(t=>p.id+':'+t)}));
  if(choices.some(p=>new Set(p.choices).size!==3))throw Error('Plural choices must be distinct.');
- const teaching:TeachingPagesConfig={comparisonOverviewVersion:3,pageCountPolicy:'four_reading_pages_v1',pages:[
+ const teaching:TeachingPagesConfig={comparisonOverviewVersion:3,pageCountPolicy:'four_reading_pages_v1',pages:es?[
+  {type:'teaching',id:'singular-plural',title:'What is a plural?',paragraphs:[],pluralReading:'multiplication'},
+  {type:'teaching',id:'sidekick',title:'When S needs a sidekick!',paragraphs:[],pluralReading:'es-sidekick'},
+  {type:'teaching',id:'suspects',title:'Spot the suspects!',paragraphs:[],pluralReading:'es-suspects'},
+  {type:'teaching',id:'already-e',title:'Is E already on the team?',paragraphs:[],pluralReading:'es-already-e'}
+ ]:[
   {type:'teaching',id:'singular-plural',title:'What is a plural?',paragraphs:[],pluralReading:'multiplication'},
   {type:'teaching',id:'power-s',title:'The power of S!',paragraphs:[],pluralReading:'power'},
   {type:'teaching',id:'sound-switch',title:'The sneaky sound switch',paragraphs:[],pluralReading:'sounds'},

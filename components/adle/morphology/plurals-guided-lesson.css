@@ -183,3 +183,10 @@
  .plural-fizz-picture{width:76px;height:100px}.plural-fizz-copy{gap:6px}
  .plural-fizz-copy ul{gap:3px 8px;font-size:12px}
 }
+.plural-es-suspects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;width:100%;max-width:45rem;margin:.3rem auto;text-align:center}
+.plural-es-suspects section{border-radius:.8rem;background:#eaf6ef;padding:.3rem .5rem}
+.plural-es-suspects section:nth-child(even){background:#f0eafb}
+.plural-es-suspects h2{margin:0!important;font-size:1.4em!important}.plural-es-suspects p{margin:.1rem 0!important}
+.plural-reading[data-plural-slide^="es-"]{font-size:clamp(.76rem,1.16vw,.94rem);gap:.34rem}
+.plural-reading[data-plural-slide^="es-"] .plural-tip ul{margin:.15rem auto;text-align:left;max-width:37rem}
+@media(max-width:560px){.plural-es-suspects{grid-template-columns:repeat(2,minmax(0,1fr))}}

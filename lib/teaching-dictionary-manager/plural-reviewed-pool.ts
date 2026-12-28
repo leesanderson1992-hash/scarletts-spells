@@ -1,3 +1,4 @@
+import {pluralDefinition,type PluralSkill} from '@/lib/adle/plurals/definition';
 import 'server-only';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {PLURAL_S_SKILL,pluralWordIssues,type PluralWord} from '@/lib/adle/plurals/contracts';
@@ -7,20 +8,21 @@ import {edCanonicalFacts} from './ed-overview-recipe';
 import {semanticJson} from '@/lib/adle/inflection/semantic-json';
 import {requirePluralReviewEnvironment} from './plural-staging-scope';
 
-export async function loadPluralPool(db:SupabaseClient){
+export async function loadPluralPool(db:SupabaseClient,skill:PluralSkill=PLURAL_S_SKILL){
+ const config=pluralDefinition(skill);
  const environment=requirePluralReviewEnvironment();
- const {ids,assigned}=await loadPluralRoster(db);
+ const {ids,assigned}=await loadPluralRoster(db,skill);
  const words:PluralWord[]=[],blocked:{wordId:string;word:string;reason:string}[]=[];
  if(!ids.length)return {words,blocked};
  const relations=await db.from('teaching_dictionary_plural_form_versions').select('*').in('canonical_word_id',ids).order('reviewed_at',{ascending:false});
  if(relations.error)throw Error('Could not read the approved singular/plural relationships.');
- const choices=relations.data.length?await db.from('teaching_dictionary_current_plural_s_choices').select('*').eq('environment_key',environment).in('relationship_id',relations.data.map(r=>r.id)).order('reviewed_at',{ascending:false}):{data:[],error:null};
+ const choices=relations.data.length?await db.from(config.choices).select('*').eq('environment_key',environment).in('relationship_id',relations.data.map(r=>r.id)).order('reviewed_at',{ascending:false}):{data:[],error:null};
  if(choices.error)throw Error('Could not read the regular plural lesson decisions.');
  const allIds=[...new Set([...ids,...relations.data.map(r=>r.base_word_id)])];
  const [bundles,metadata,bindings,anchors]=await Promise.all([
   loadReviewedMeaningBundles(db,allIds),
   db.from('canonical_teaching_dictionary_word_metadata').select('canonical_word_id,written_syllable_breakdown').in('canonical_word_id',allIds).eq('row_status','active').eq('review_status','approved_for_first_exposure').order('created_at',{ascending:false}),
-  db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key',environment).eq('micro_skill_key',PLURAL_S_SKILL).in('canonical_word_id',ids),
+  db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key',environment).eq('micro_skill_key',skill).in('canonical_word_id',ids),
   db.from('teaching_dictionary_families_with_current_meaning').select('family_key,canonical_base_word_id,canonical_base_sense_id').in('canonical_base_word_id',allIds).eq('is_current_family',true).eq('review_status','approved'),
  ]);
  if(metadata.error||bindings.error||anchors.error)throw Error('Could not read the selected plural meanings and spoken divisions.');
@@ -50,7 +52,7 @@ export async function loadPluralPool(db:SupabaseClient){
    relationshipId:relation.id,familyKey:relation.family_key,meaningActivity:choice.meaning_activity,singularSortEligible:choice.singular_sort_eligible,
    approvalRef:'plural-choice:'+choice.id,learningItemId:null};
   if(!assigned.has(id)){reject('Reviewed facts are saved. Complete the pending family or assignment review before publication.');continue;}
-  const issues=pluralWordIssues(word);if(issues.length)reject(issues.join(', '));else words.push(word);
+  const issues=pluralWordIssues(word,skill);if(issues.length)reject(issues.join(', '));else words.push(word);
  }
  return {words:words.sort((a,b)=>a.word.localeCompare(b.word,'en-GB')),blocked};
 }

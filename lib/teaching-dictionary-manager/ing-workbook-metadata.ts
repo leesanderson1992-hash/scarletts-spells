@@ -14,7 +14,7 @@ export function workbookMetadataAnalysis(bundle:MultiSenseCsvBundle,skill:string
 }
 
 /** Reuse the reviewed Dictionary publisher; no route publication or assignment here. */
-export async function saveIngWorkbookMetadata(db:SupabaseClient,actor:string,bundle:MultiSenseCsvBundle,senseId:string,facts:SuffixWorkbookFacts|undefined,endingLabel:'-ing'|'-ed'|'-s'='-ing',spokenDivisions?:string){
+export async function saveIngWorkbookMetadata(db:SupabaseClient,actor:string,bundle:MultiSenseCsvBundle,senseId:string,facts:SuffixWorkbookFacts|undefined,endingLabel:'-ing'|'-ed'|'-s'|'-es'='-ing',spokenDivisions?:string){
   // Reused meanings/parts do not imply unchanged spoken divisions. The shared
   // division reviewer is idempotent and retains the approved pronunciation.
   if(spokenDivisions)await saveReviewedSchwaDivisions(db,bundle.displayWord,bundle.wordId,spokenDivisions,actor);

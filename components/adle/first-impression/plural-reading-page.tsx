@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import {useState} from 'react';
 
-export type PluralReadingLayout='multiplication'|'power'|'sounds'|'stop';
+export type PluralReadingLayout='multiplication'|'power'|'sounds'|'stop'|'es-sidekick'|'es-suspects'|'es-already-e';
 // Owner-authored teaching examples, coded here without a Dictionary dependency.
 const snake='https://images.openai.com/static-rsc-4/cM_IR-bkvU8A6WFHPMoV_MfjGBlh3N1ujJFpgKIHtYsKQAbyNYP73m7JgzzFWaht5m7uSAFFITyJMxV54yFHFRgoIsCrBmWDJ2-6sNg7a1BsnwP5xc9HDCk6RX-fHyd31xiX6q7lKurPAEauGpCpa5TzcbZU9FZeScG02xTBums?purpose=inline';
 const bee='https://images.openai.com/static-rsc-4/2tVi78A1OX3TkdGP-n4K8EspvmuMnQJ2sf2CKuXbWQY8uX1lRMzHdgYW5h9_J9Ta-G8J_CW_X0dDt7GN0RMdpidFzZGpoCYJxJ3lDkG8GrecpV9nwbeZC-7FbpL11MlgTOFRPXdCkqIfpNvEtPKBXrtVg0MMPnxEZtZ7CKIZOcQwv6vSTanWOROCZJnC56OE?purpose=inline';
@@ -42,6 +42,29 @@ export function PluralReadingPage({layout,title}:{layout:PluralReadingLayout;tit
     </div>
    </section>
    <p className="plural-tip"><strong>Top tip:</strong> The sound may change, but the spelling rule stays the same — just add <strong>-s</strong>!</p>
+  </>}
+  {layout==='es-sidekick'&&<>
+   <p>Adding <strong>-s</strong> is usually the easiest way to create a plural. But some words end in sounds that make adding another /s/ or /z/ sound awkward to pronounce.</p>
+   <p>Imagine trying to say <strong>brushs</strong> or <strong>boxs</strong>. It&apos;s a bit of a tongue-twister!</p>
+   <p>Luckily, the letter <strong>e</strong> comes to the rescue. It creates an extra syllable, making the plural much easier to pronounce.</p>
+   <table><thead><tr><th>Singular</th><th>Transformation</th><th>Plural</th></tr></thead><tbody>{[['Witch','witch','witches'],['Fox','fox','foxes'],['Witness','witness','witnesses'],['Ambush','ambush','ambushes']].map(([singular,base,plural])=><tr key={base}><td>{singular}</td><td>{base} + <strong>es</strong></td><td>{plural}</td></tr>)}</tbody></table>
+   <p>The <strong>-es</strong> ending makes an extra <strong>/iz/</strong> sound.</p>
+   <p className="plural-tip"><strong>Spelling rule:</strong> Preserve the base word and add <strong>-es</strong>.</p>
+  </>}
+  {layout==='es-suspects'&&<>
+   <p>How do we know when to call upon our new spelling sidekick?</p><p>Look out for nouns ending in these letters:</p>
+   <div className="plural-es-suspects">{[['s','virus','viruses'],['ss','boss','bosses'],['sh','crash','crashes'],['ch','witch','witches'],['x','box','boxes'],['z','waltz','waltzes']].map(([ending,base,plural])=><section key={ending}><h2>-{ending}</h2><p>{base} → <strong>{plural}</strong></p></section>)}</div>
+   <p>These words typically end in hissing, buzzing or shushing sounds. Adding <strong>-es</strong> creates a separate syllable so the plural can be pronounced clearly.</p>
+   <p className="plural-tip"><strong>Top tip:</strong> Say the singular and plural aloud. Can you hear an extra syllable appearing?<br/><em>Fox</em> (1 syllable) → <em>Foxes</em> (2 syllables)</p>
+   <p>Watch out! Some words ending in <strong>-ch</strong> make a /k/ sound, such as <em>stomach</em>. These usually just add <strong>-s</strong>.</p>
+  </>}
+  {layout==='es-already-e'&&<>
+   <p>Before you add <strong>-es</strong>, check whether the word already ends in a silent <strong>e</strong>.</p>
+   <p>If it does, you only need to add <strong>-s</strong>, even though the plural gains an extra /iz/ syllable.</p>
+   <table><thead><tr><th>Add -es</th><th>Already has an e: add -s</th></tr></thead><tbody>{[['witch','witches','niche','niches'],['buzz','buzzes','maze','mazes'],['class','classes','horse','horses'],['wish','wishes','face','faces']].map(([base,plural,other,others])=><tr key={base}><td>{base} → <strong>{plural}</strong></td><td>{other} → <strong>{others}</strong></td></tr>)}</tbody></table>
+   <p>Why recruit another <strong>e</strong> when there&apos;s already one doing the job?</p>
+   <div className="plural-tip"><strong>Remember:</strong><ul><li>Listen for the extra /iz/ syllable.</li><li>Inspect the ending of the base word.</li><li>If an <strong>e</strong> is needed, add <strong>-es</strong>.</li><li>If the silent <strong>e</strong> is already there, just add <strong>-s</strong>.</li></ul></div>
+   <p><strong>Let your ears detect the sound, but your eyes decide the spelling!</strong></p>
   </>}
   {layout==='stop'&&<>
    <p>Adding <strong>-s</strong> works for most nouns, but some words refuse to cooperate.</p>

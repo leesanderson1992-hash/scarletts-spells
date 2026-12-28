@@ -811,7 +811,7 @@ export async function importReviewedMultiSenseAsActor(
       }
       if(workbook && typeof skill === "string" && (skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill) || isIrregularPastSkill(skill) || isPluralWorkbookSkill(skill)) && (!reuseSupporting || reviewedSupportRevision)){
         const selected=workbookMetadataAnalysis(bundle,skill);
-        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isPluralWorkbookSkill(skill)?"-s":isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)?"-ed":"-ing",(isIrregularPastSkill(skill)||isPluralWorkbookSkill(skill))&&reuseEdFacts?divisions[0]:undefined);}
+        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isPluralWorkbookSkill(skill)?(skill==='D4_INF_PLURALS_ES'?"-es":"-s"):isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)?"-ed":"-ing",(isIrregularPastSkill(skill)||isPluralWorkbookSkill(skill))&&reuseEdFacts?divisions[0]:undefined);}
         catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:"Could not save -ing Dictionary metadata."});continue;}
       }
         if(workbook && isIrregularPastSkill(skill)){
@@ -892,7 +892,7 @@ export async function importReviewedMultiSenseAsActor(
             try{
               const [current]=await loadReviewedMeaningBundles(db,[wordId]);
               if(!current)throw Error('The reviewed plural meaning could not be read back.');
-              await savePluralChoice(db,actor.id,current,analysis.senseId,pluralFacts.get(rows[index]));
+              await savePluralChoice(db,actor.id,current,analysis.senseId,pluralFacts.get(rows[index]),skillKey);
               const assigned=await saveBulkSkillApprovalsAsActor({microSkillKey:skillKey,applyWordIds:[wordId],excludeWordIds:[],clearWordIds:[],deassignWordIds:[],senseIds:{[wordId]:analysis.senseId},requestId:randomUUID(),sourceKind:'teaching_dictionary_import',workbookReadback:true,allowReassignment:false},actor.id);
               if(!assigned.ok)throw Error(assigned.blocked[0]?.reason??assigned.error??'Resolve the word assignment before Publish.');
               approved+=assigned.approvedCount;alreadyApproved+=assigned.alreadyAssignedCount;

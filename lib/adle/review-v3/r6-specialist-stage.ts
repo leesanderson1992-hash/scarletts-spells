@@ -1,4 +1,4 @@
-import {PLURAL_S_SKILL} from "../plurals/contracts";
+import {pluralSkillForRoute} from '../plurals/definition';
 import {preparePluralAssignment} from "../plurals/readiness-loader";
 import {IRREGULAR_PAST_SKILL} from "../irregular-past/contracts";
 import {prepareIrregularPastAssignment} from "../irregular-past/readiness-loader";
@@ -120,7 +120,7 @@ async function append(input: {
     };
   }
   const routeId = (input.snapshot as { route?: { routeId?: string } })?.route?.routeId;
-  const rpc = routeId === "greek_root_word_lab" ? "append_adle_greek_root_stage_r6" : routeId === "latin_root_word_lab" ? "append_adle_latin_root_stage_r6" : routeId === "homophone_contextual_choice" ? "append_adle_homophone_contextual_stage_r6" : routeId === "comparative_superlative_word_lab" ? "append_adle_comparative_stage_r6" : routeId === "plural_s_word_lab" ? "append_adle_plural_s_stage_r6" : routeId === "irregular_past_word_lab" ? "append_adle_irregular_past_stage_r6" : routeId === "ed_ending_sounds_word_lab" ? "append_adle_ed_sounds_stage_r6" : routeId === "ing_endings_word_lab" ? "append_adle_ing_stage_r6" : routeId === "homophone_word_lab" ? "append_adle_homophone_stage_r6" : routeId === "weak_vowel_word_lab" ? "append_adle_weak_vowel_stage_r6" : "append_adle_specialist_stage_r6";
+  const rpc = routeId === "greek_root_word_lab" ? "append_adle_greek_root_stage_r6" : routeId === "latin_root_word_lab" ? "append_adle_latin_root_stage_r6" : routeId === "homophone_contextual_choice" ? "append_adle_homophone_contextual_stage_r6" : routeId === "comparative_superlative_word_lab" ? "append_adle_comparative_stage_r6" : routeId === "plural_es_word_lab" ? "append_adle_plural_es_stage_r6" : routeId === "plural_s_word_lab" ? "append_adle_plural_s_stage_r6" : routeId === "irregular_past_word_lab" ? "append_adle_irregular_past_stage_r6" : routeId === "ed_ending_sounds_word_lab" ? "append_adle_ed_sounds_stage_r6" : routeId === "ing_endings_word_lab" ? "append_adle_ing_stage_r6" : routeId === "homophone_word_lab" ? "append_adle_homophone_stage_r6" : routeId === "weak_vowel_word_lab" ? "append_adle_weak_vowel_stage_r6" : "append_adle_specialist_stage_r6";
   const result = await input.client.rpc(rpc, {
     p_daily_assignment_id: input.assignmentId,
     p_snapshot: input.snapshot,
@@ -292,8 +292,8 @@ async function ensureSpecialistStageR6Internal(input: {
     return append({ client: input.serviceClient, assignmentId: input.assignmentId, snapshot: prepared.snapshot,
       items: prepared.items, lessonRouteMetadata: prepared.header.lessonRouteMetadata });
   }
-  if(routeId==="plural_s_word_lab"){
-    const prepared=await preparePluralAssignment({client:input.serviceClient,childId:input.childId,parentUserId:input.parentUserId,date:input.assignmentDate,microSkillKey:PLURAL_S_SKILL,learningItems:facts.learningItems,environmentKey,allowOneWordBackup:true});
+  if(pluralSkillForRoute(routeId)){
+    const prepared=await preparePluralAssignment({client:input.serviceClient,childId:input.childId,parentUserId:input.parentUserId,date:input.assignmentDate,microSkillKey:pluralSkillForRoute(routeId)!,learningItems:facts.learningItems,environmentKey,allowOneWordBackup:true});
     if(prepared.status!=="ready")return {outcome:"blocked",assignmentId:input.assignmentId,blockerCode:prepared.reason};
     return append({client:input.serviceClient,assignmentId:input.assignmentId,snapshot:prepared.snapshot,items:prepared.items,lessonRouteMetadata:prepared.header.lessonRouteMetadata});
   }

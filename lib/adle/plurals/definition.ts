@@ -1,0 +1,15 @@
+/** Historical -s identities stay stable; -es has separate release authority. */
+export const PLURAL_DEFINITIONS = {
+ D4_INF_PLURALS_S:{skill:'D4_INF_PLURALS_S',ending:'s',route:'plural_s_word_lab',routeKey:'plural_s_word_lab:v1',members:'plural_s_word_members',reading:'plural_s_reading_v1',payload:'plural_s_lesson_v1',adapter:'plural_s_v1',renderer:'plural_s_guided',choices:'teaching_dictionary_current_plural_s_choices',label:'Regular plurals with -s'},
+ D4_INF_PLURALS_ES:{skill:'D4_INF_PLURALS_ES',ending:'es',route:'plural_es_word_lab',routeKey:'plural_es_word_lab:v1',members:'plural_es_word_members',reading:'plural_es_reading_v1',payload:'plural_es_lesson_v1',adapter:'plural_es_v1',renderer:'plural_es_guided',choices:'teaching_dictionary_current_plural_es_choices',label:'Plurals with -es'},
+} as const;
+export type PluralSkill=keyof typeof PLURAL_DEFINITIONS;
+export type PluralDefinition=typeof PLURAL_DEFINITIONS[PluralSkill];
+export function pluralDefinition(skill:PluralSkill='D4_INF_PLURALS_S'):PluralDefinition {
+ const value=PLURAL_DEFINITIONS[skill];if(!value)throw Error('Unknown plural skill.');return value;
+}
+export function isPluralSkill(value:unknown):value is PluralSkill{return typeof value==='string'&&Object.hasOwn(PLURAL_DEFINITIONS,value);}
+export function pluralSkillForRoute(route:unknown):PluralSkill|null{return route==='plural_s_word_lab'?'D4_INF_PLURALS_S':route==='plural_es_word_lab'?'D4_INF_PLURALS_ES':null;}
+export function pluralSpellingApplies(word:string,base:string,ending:'s'|'es'){
+ return word===base+ending&&(ending==='es'?/(s|sh|ch|x|z)$/i.test(base)&&!['quiz','fez'].includes(base):!/(s|sh|ch|x|z|[^aeiou]y)$/i.test(base));
+}

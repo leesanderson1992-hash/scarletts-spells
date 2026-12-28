@@ -1,3 +1,4 @@
+import {pluralDefinition} from '@/lib/adle/plurals/definition';
 import { isSchwaWorkbookSkill } from "./weak-vowel-workbook";
 import { homophoneReviewRoute } from "./homophone-review-contract";
 import { isCompoundWorkbookSkill, COMPOUND_WORKBOOK_ROUTE } from "./compound-workbook";
@@ -34,7 +35,7 @@ const specialistRoutes: Readonly<Record<string, string>> = {
 };
 
 export function specialistWorkbookRoute(skill: unknown) {
-  if(pluralNativeWorkbookEnabled(skill))return 'plural_s_word_lab';
+  if(pluralNativeWorkbookEnabled(skill))return pluralDefinition(skill).route;
   if (ingReviewEnvironment() !== null && homophoneReviewRoute(skill)) return homophoneReviewRoute(skill);
   if (ingReviewEnvironment() !== null && isCompoundWorkbookSkill(skill)) return COMPOUND_WORKBOOK_ROUTE;
   if (prefixWorkbookEnabled(skill)) return PREFIX_WORKBOOK_ROUTE;

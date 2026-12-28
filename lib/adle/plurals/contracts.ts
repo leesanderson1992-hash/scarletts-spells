@@ -1,3 +1,4 @@
+import {pluralDefinition,pluralSpellingApplies,type PluralSkill} from './definition';
 import type {DegreeWord} from '../inflection/contracts';
 import {auditCanonicalMorphology} from '@/lib/teaching-dictionary-manager/canonical-morphology';
 import {senseSetErrors} from '@/lib/teaching-dictionary-manager/senses';
@@ -30,13 +31,14 @@ export interface PluralWord {
 }
 
 /** The route consumes selected noun facts, never a same-spelling verb sense. */
-export function pluralWordIssues(word:PluralWord):string[] {
+export function pluralWordIssues(word:PluralWord,skill:PluralSkill=PLURAL_S_SKILL):string[] {
   const issues:string[]=[];
   if(!word.canonicalWordId||!word.baseCanonicalWordId||!word.senseId||!word.baseSenseId||
     !word.relationshipId||!word.familyKey||!word.approvalRef) issues.push('approved_plural_relationship_required');
   if(word.partOfSpeech!=='noun'||word.basePartOfSpeech!=='noun') issues.push('selected_noun_meanings_required');
-  if(word.word!==word.base+'s'||/(s|sh|ch|x|z|[^aeiou]y)$/i.test(word.base))
+  if(!pluralSpellingApplies(word.word,word.base,pluralDefinition(skill).ending))
     issues.push('regular_s_spelling_required');
+  if(pluralDefinition(skill).ending==='es'&&!/[szʃʒ]$/.test((word.baseFacts?.pronunciation?.ipa??'').replace(/[\/ˈˌ.\s]/g,'')))issues.push('hissing_base_sound_required');
   if(typeof word.singularSortEligible!=='boolean'||word.meaningActivity!=='match_only')
     issues.push('reviewed_plural_lesson_decisions_required');
   for(const [spelling,senseId,facts] of [[word.word,word.senseId,word.facts],[word.base,word.baseSenseId,word.baseFacts]] as const) {
@@ -60,8 +62,8 @@ export function pluralWordIssues(word:PluralWord):string[] {
 }
 
 /** One projection for every activity; full facts remain in the issued authority. */
-export function pluralActivityWord(word:PluralWord):Word {
-  const issues=pluralWordIssues(word);
+export function pluralActivityWord(word:PluralWord,skill:PluralSkill=PLURAL_S_SKILL):Word {
+  const issues=pluralWordIssues(word,skill);
   if(issues.length) throw Error(issues.join(', '));
   const fact=(wordId:string,spelling:string,facts:PluralFacts)=>({wordId,word:spelling,senseId:facts.senseId,
     definition:facts.meaning,ipa:facts.pronunciation.ipa,syllables:facts.pronunciation.spokenSyllableCount!,
@@ -72,13 +74,13 @@ export function pluralActivityWord(word:PluralWord):Word {
 }
 
 /** Distinct spelling credit is independent of family ancestry and meaning IDs. */
-export function compileCanonicalPluralLesson(words:readonly PluralWord[],assignmentKey:string,supports:readonly PluralWord[]=[]) {
+export function compileCanonicalPluralLesson(words:readonly PluralWord[],assignmentKey:string,supports:readonly PluralWord[]=[],skill:PluralSkill=PLURAL_S_SKILL) {
   if(!assignmentKey||!words.length||words.length>6||
     new Set(words.map(w=>w.canonicalWordId)).size!==words.length||
     new Set(words.map(w=>w.word)).size!==words.length)
     throw Error('one_to_six_distinct_plural_words_required');
-  const targets=words.map(pluralActivityWord);
-  const pool=[...targets,...supports.map(pluralActivityWord)].filter((w,i,a)=>a.findIndex(other=>other.id===w.id)===i);
+  const targets=words.map(w=>pluralActivityWord(w,skill));
+  const pool=[...targets,...supports.map(w=>pluralActivityWord(w,skill))].filter((w,i,a)=>a.findIndex(other=>other.id===w.id)===i);
   const lesson=compilePluralLesson(pool,targets.map(w=>w.id),assignmentKey);
   if(!lesson.bases.length)throw Error('approved_countable_singular_support_required');
   return lesson;

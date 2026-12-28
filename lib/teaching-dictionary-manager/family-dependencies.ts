@@ -138,7 +138,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
       }
       const analysis = bundle.analyses.find(analysis => analysis.senseId === row.sense_id)!;
       const relationship = isPluralWorkbookSkill(row.micro_skill_key)
-        ? bundle.displayWord===row.base_form+'s'?'regular_inflection':'derived'
+        ? bundle.displayWord===row.base_form+(row.micro_skill_key==='D4_INF_PLURALS_ES'?'es':'s')?'regular_inflection':'derived'
         : row.micro_skill_key.startsWith("D4_INF_") ? "regular_inflection" : "derived";
       const wholeBase = bundle.displayWord === row.base_form && analysis.parts.length === 1;
       const linked = existingLinks.data.some(link => link.family_key === family.family_key) ? { error: null } : await db.rpc("review_teaching_dictionary_sense_family_membership", {
@@ -157,7 +157,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
       if(environment===pluralReviewEnvironment()&&isPluralWorkbookSkill(row.micro_skill_key)){
         if(row.context.dictionaryOnly===true){await finish('ready','Supporting Dictionary family linked. This entry is not a lesson target.');ready++;continue;}
         if(!row.context.pluralFacts){await finish('needs_review','Family linked. Review the complete singular base and plural lesson decisions in the native workbook.');continue;}
-        await savePluralChoice(db,row.reviewed_by,bundle,row.sense_id,row.context.pluralFacts);
+        await savePluralChoice(db,row.reviewed_by,bundle,row.sense_id,row.context.pluralFacts,row.micro_skill_key);
         const assigned=await saveBulkSkillApprovalsAsActor({microSkillKey:row.micro_skill_key,applyWordIds:[row.canonical_word_id],excludeWordIds:[],clearWordIds:[],deassignWordIds:[],senseIds:{[row.canonical_word_id]:row.sense_id},requestId:randomUUID(),sourceKind:'teaching_dictionary_import',workbookReadback:true,allowReassignment:false},row.reviewed_by);
         if(!assigned.ok){await finish('needs_review',assigned.blocked[0]?.reason??assigned.error??'Review the current assignment before Publish.');continue;}
         changed+=assigned.approvedCount;await finish('ready','Reviewed plural facts, family and choices are ready. Publish the ready words from Preview.');ready++;continue;

@@ -1,3 +1,5 @@
+import {resolveAdleRouteActivationEnvironment} from '@/lib/adle/route-activation-environment';
+import {pluralDefinition} from '@/lib/adle/plurals/definition';
 import {pluralNativeWorkbookEnabled} from '@/lib/teaching-dictionary-manager/plural-staging-scope';
 import {loadPluralBulkReview,pluralWorkbookData} from '@/lib/teaching-dictionary-manager/plural-bulk-review';
 import {loadPluralRelease} from '@/lib/adle/plurals/readiness-loader';
@@ -48,7 +50,7 @@ export async function GET(request: Request) {
   const batch = Number(params.get("batch") ?? "1");
   if (!canUpdateIngLesson() || !supportsReviewWorkbook(skill))
     return new Response("Workbook review is unavailable for this lesson.", { status: 404 });
-  if(scope==="blank"&&pluralNativeWorkbookEnabled(skill))return downloadWorkbook(await buildReviewWorkbook({skill,title:"Regular plurals with -s",bundles:[],notes:new Map(),families:new Map()}),`teaching-dictionary-blank-${skill}.xlsx`);
+  if(scope==="blank"&&pluralNativeWorkbookEnabled(skill))return downloadWorkbook(await buildReviewWorkbook({skill,title:pluralDefinition(skill).label,bundles:[],notes:new Map(),families:new Map()}),`teaching-dictionary-blank-${skill}.xlsx`);
   if(scope==="blank"&&isIrregularPastSkill(skill))return downloadWorkbook(await buildReviewWorkbook({skill,title:"Irregular past partners",bundles:[],notes:new Map(),families:new Map()}),`teaching-dictionary-blank-${skill}.xlsx`);
   if(scope==="blank"&&isEdWorkbookSkill(skill))return downloadWorkbook(await buildReviewWorkbook({skill,title:skill===ED_REGULAR_SKILL?"Regular -ed":skill===ED_DROP_E_SKILL?"Drop final e before -ed":skill===ED_Y_TO_I_SKILL?"Change final y to i before -ed":skill===ED_DOUBLING_SKILL?"Double the final consonant before -ed":"The three sounds of -ed",bundles:[],notes:new Map(),families:new Map()}),`teaching-dictionary-blank-${skill}.xlsx`);
   if (scope === "blank" && isStagingIngSkill(skill)) return downloadWorkbook(await buildReviewWorkbook({skill, title: STAGING_ING_LESSONS[skill], bundles: [], notes: new Map(), families: new Map()}), `teaching-dictionary-blank-${skill}.xlsx`);
@@ -79,10 +81,10 @@ export async function GET(request: Request) {
 
   const db = createServiceRoleClient();
   if(pluralNativeWorkbookEnabled(skill)){
-    const review=await loadPluralBulkReview(db),active=scope==='pool'?await loadPluralRelease({client:db,environmentKey:'staging'}):null;
+    const review=await loadPluralBulkReview(db,false,skill),active=scope==='pool'?await loadPluralRelease({client:db,environmentKey:resolveAdleRouteActivationEnvironment()??'local',microSkillKey:skill}):null;
     const ids=scope==='pool'?review.current.map(w=>w.canonicalWordId):review.rows.slice((batch-1)*ING_REVIEW_BATCH_SIZE,batch*ING_REVIEW_BATCH_SIZE).map(r=>r.id);
     if(!ids.length&&batch>1)return new Response('No words need review in this batch.',{status:404});
-    return downloadWorkbook(await buildReviewWorkbook({skill,title:'Regular plurals with -s',...await pluralWorkbookData(db,ids,active?.words)}),`teaching-dictionary-${scope}-${skill}-${batch}.xlsx`);
+    return downloadWorkbook(await buildReviewWorkbook({skill,title:pluralDefinition(skill).label,...await pluralWorkbookData(db,ids,active?.words,skill)}),`teaching-dictionary-${scope}-${skill}-${batch}.xlsx`);
   }
   if(isIrregularPastSkill(skill)){
     const review=await loadIrregularPastBulkReview(db),ids=scope==='pool'?review.current.map(w=>w.canonicalWordId):review.rows.slice((batch-1)*ING_REVIEW_BATCH_SIZE,batch*ING_REVIEW_BATCH_SIZE).map(r=>r.id);

@@ -1,5 +1,6 @@
+import type {PluralSkill} from '@/lib/adle/plurals/definition';
 import {ingReviewEnvironment} from './ing-staging-scope';
-import {isPluralWorkbookSkill} from './plural-workbook-contract';
+import {isPluralWorkbookSkill,ES_PLURAL_SKILL} from './plural-workbook-contract';
 
 /** Bind every native plural operation to the configured database/environment. */
 export const pluralReviewEnvironment = ingReviewEnvironment;
@@ -8,6 +9,7 @@ export function requirePluralReviewEnvironment(){
  if(!environment)throw Error('Choose a configured regular plural Dictionary environment.');
  return environment;
 }
-export function pluralNativeWorkbookEnabled(skill:unknown){
+export function pluralNativeWorkbookEnabled(skill:unknown):skill is PluralSkill{
+ if(skill===ES_PLURAL_SKILL)return pluralReviewEnvironment()==='staging'&&process.env.ADLE_PLURAL_ES_NATIVE_WORKBOOK==='enabled';
  return isPluralWorkbookSkill(skill)&&pluralReviewEnvironment()!==null&&process.env.ADLE_PLURAL_NATIVE_WORKBOOK==='enabled';
 }
