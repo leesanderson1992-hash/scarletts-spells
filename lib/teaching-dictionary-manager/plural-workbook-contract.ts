@@ -3,10 +3,11 @@ export const REGULAR_PLURAL_SKILL = "D4_INF_PLURALS_S";
 export const isPluralWorkbookSkill = (skill: unknown): skill is typeof REGULAR_PLURAL_SKILL | typeof ES_PLURAL_SKILL =>
   skill === REGULAR_PLURAL_SKILL || skill === ES_PLURAL_SKILL;
 
-/** File preparation only: -es has no enabled native importer or runtime yet. */
 export const ES_PLURAL_SKILL = "D4_INF_PLURALS_ES";
+/** Local file authoring only; this does not enable an -ies importer or route. */
+export const IES_PLURAL_SKILL = "D4_INF_PLURALS_IES";
 export const isPluralAuthoringWorkbookSkill = (skill: unknown) =>
-  isPluralWorkbookSkill(skill) || skill === ES_PLURAL_SKILL;
+  isPluralWorkbookSkill(skill) || skill === IES_PLURAL_SKILL;
 
 export const PLURAL_WORKBOOK_FIELDS = ["plural_teaching_base", "plural_base_sense", "plural_meaning_activity", "plural_singular_sort"] as const;
 export const PLURAL_MEANING_ACTIVITIES = { match_only: "Meaning Match", transformation: "Meaning Change" } as const;
@@ -23,7 +24,10 @@ export function pluralWorkbookChoice(row: Record<string, string>, skill: string 
     row.plural_meaning_activity === key || row.plural_meaning_activity === label)?.[0];
   if (!activity) throw new Error("Choose Meaning Match or Meaning Change for the plural meaning activity.");
   const base = row.plural_teaching_base?.trim();
-  if (skill === ES_PLURAL_SKILL) {
+  if (skill === IES_PLURAL_SKILL) {
+    if (!base || !/[^aeiou]y$/i.test(base) || `${base.slice(0, -1)}ies`.toLowerCase() !== row.display_word?.toLowerCase())
+      throw new Error("The -ies plural must use its complete consonant-y singular base, change y to i and add es.");
+  } else if (skill === ES_PLURAL_SKILL) {
     if (!base || `${base}es`.toLowerCase() !== row.display_word?.toLowerCase() || !/(s|sh|ch|x|z)$/i.test(base))
       throw new Error("The -es plural must keep its complete singular base and add es after a reviewed hissing ending.");
   } else if (skill !== REGULAR_PLURAL_SKILL || !base || `${base}s`.toLowerCase() !== row.display_word?.toLowerCase() || /(s|sh|ch|x|z|[^aeiou]y)$/i.test(base)) {
