@@ -44,3 +44,54 @@ A fresh read-only existing-base snapshot covers thirty words and matches the pri
 The earlier evidence note incorrectly attributed dictionary to the Years 3–4 list: the DfE appendix places it in Years 5–6. The approved dictionaries age remains middle_primary. This base batch explicitly proposes upper_primary for dictionary and requests approval of the corresponding dictionaries revision; neither is silently changed. Source notes are corrected while before images and approved word values remain intact. Category/cemetery's four-syllable forms remain valid alternatives when proposing selected three-syllable British forms. Native alternate-pronunciation preservation must be proved before applying those variant choices.
 
 After owner review of the bases, update the approved supporting facts through standard native reviewed-revision actions, then review family links/lesson decisions and existing plural targets. Production and staging remain untouched. No deployment, upload, assignment or exclusion change has occurred.
+
+## Existing-base approval, fuller pronunciation and family review
+
+The owner approved the existing-base changes and the subsequent careful British
+pronunciation re-review. The local native workbook now retains category and
+cemetery at four syllables, updates categories and cemeteries to the same full
+forms, applies dictionary/dictionaries upper-primary age alignment and carries
+the approved contextual part glosses into the new plural analyses. Other existing
+frequency/complexity bands remain unchanged. The earlier three-syllable selection
+proposal is superseded; it is not applied or required as an alternative.
+
+Thirty existing singular supports are updated or reused, alongside the two new
+berry compounds. Twenty-one existing supports require reviewed facts/metadata or
+legacy confirmation; nine unchanged supports keep Reuse approved facts. Fly's
+verb, spy's noun/verb and variety's range meaning and analyses are preserved.
+Country and lolly receive their separately approved noun contexts; original legacy
+before images remain intact. All eight existing plural target bundles remain
+unchanged pending their separate review.
+
+Actual native reader/CSV/re-read checks pass for the 32 supporting spellings and
+the revised 26 missing-entry spellings. These are file-level checks, not claims of
+family readiness, upload, publication or activity coverage. The full workbook
+remains a review artifact. Before images, base-approval application, structural
+reuse verification and final verification receipts are retained under the ignored
+local evidence directory.
+
+The next owner review is family-links-and-lesson-decisions.md/.json: 24 pairs can
+reuse existing families, eight need new selected-meaning families (commun root;
+country nation; fairy; fly insect; lolly sweet; spy person; variety type; whole
+strawberry), plus separate retained countryside and frozen-lolly contexts. Existing
+broad/verb/range families are preserved. Blueberry keeps its own canonical entry
+and its blue + berry analysis and component memberships. Biography retains both
+bio and graph memberships. No family selections are applied by inference.
+
+A real native supporting-file read reproduces an outstanding multiple-component
+preservation gap: biography has two authoring family links and zero after the
+flat writer/CSV round-trip. The future native controls/importer must preserve both
+memberships, with a regression and actual round-trip proof, before staging upload.
+Do not collapse its analysis, invent a single replacement family or claim the
+workbook currently resolves this gap. Blueberry requires the same two-component
+coverage. Bound-root family handling for commun also needs staging proof; no
+standalone commun spelling or new lesson target is invented.
+
+Proposed per-pair lesson choices are the complete selected singular noun sense,
+Meaning Match, Yes for singular counting examples, and change-y-to-i/add-es.
+The previously approved eight-stage plan remains: teaching/Meet, Bin Sort, Match,
+all-target Scrabble (minimum three with eligible practice), one untimed Archery
+round at 0.4-second feedback, Cover Check, Dictation and scrolling Reflection/
+Finish. These reviewed choices await owner approval, followed by the eight
+existing plural target facts. Production and staging remain untouched; no
+assignments, exclusions, database approvals, routes or deployments changed.
