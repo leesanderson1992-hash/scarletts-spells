@@ -51,3 +51,15 @@ published pool compilation, Finish/reload/stale retry, original-record preservat
 blank/Active export equality, unchanged import, partial save/Publish/resume and
 rollback/republish proofs are still pending. No final staging success, audio
 listening proof or Production release is claimed by this checkpoint.
+
+The actual browser upload exposed a narrow family-only reuse blocker. The -ies
+importer now accepts explicit additive component selections when every existing
+membership remains present. The staging-only component RPC validates and saves
+those links without creating another shared meaning/parts approval. Replacements
+and removals remain blocked, and -s/-es retain their existing reuse policy. A real
+staging importer regression runs inside rollback: explicit new family saved,
+canonical revision and request count unchanged, replacement rejected. Two
+preparation mappings that confused the new fly/spy noun senses with existing
+verb families were corrected through scoped membership review on staging; verb
+contexts remain intact. The browser created strawberry's exact approved noun
+family successfully. Original upload receipts and before images are retained.

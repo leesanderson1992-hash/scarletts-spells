@@ -680,7 +680,7 @@ export async function importReviewedMultiSenseAsActor(
           const authority = reviewedWorkbookAuthority(bundle, current);
           bundle = authority.bundle;
           replacedFields = authority.replacedFields;
-          const pluralReuse=workbook&&isPluralWorkbookSkill(skill)&&!dictionaryOnly?reusablePluralWorkbookFacts(bundle,current,replacedFields):null;
+          const pluralReuse=workbook&&isPluralWorkbookSkill(skill)&&!dictionaryOnly?reusablePluralWorkbookFacts(bundle,current,replacedFields,skill==='D4_INF_PLURALS_IES'):null;
           if(pluralReuse){bundle=pluralReuse;replacedFields=[];}
           else if(workbook&&isPluralWorkbookSkill(skill)&&!dictionaryOnly&&current&&replacedFields.length&&replacedFields.every(field=>field==='family links'))
             throw Error('The approved meaning and parts are unchanged. Review the different family/component explicitly in Family assignment or on the word page; shared facts have not been reapproved.');
