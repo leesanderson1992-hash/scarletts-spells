@@ -18,6 +18,7 @@ export function pluralActivityDeclarations(lesson: NativePluralLessonV1): Omit<S
   const activity=nativePluralActivityLesson(lesson);
   add('plural-sort','MEANING_SORT','meaning','guided_practice',{items:activity.items,bins:[{id:'singular',label:'Singular'},{id:'plural',label:'Plural'}]},lesson.words.map(w=>w.canonicalWordId));
   add('plural-match','MEANING_MATCH','singular_to_plural','guided_practice',{pairs:activity.pairs},lesson.words.map(w=>w.canonicalWordId));
+  for(const word of activity.buildWords)add(`build:${word.wordId}`,'SCRABBLE','ing_tiles','guided_practice',{word:{word:word.word,base:word.base.word,canonicalWordId:word.wordId}},[word.wordId]);
   for(const [index,question] of activity.choices.entries())add(`archery:${lesson.words[index].canonicalWordId}`,'BALLOON_POP','untimed_sentence_choice','guided_practice',{question},[lesson.words[index].canonicalWordId]);
   for (const word of lesson.words) add(`cover:${word.canonicalWordId}`, "COVER_CHECK", "whole_word", "lesson_production", { canonicalWordId: word.canonicalWordId, word: word.word, splitPoints: [] }, [word.canonicalWordId]);
   for (const word of lesson.words) add(`dictation:${word.canonicalWordId}`, "DICTATION", "whole_sentence", "lesson_dictation", { canonicalWordId: word.canonicalWordId, word: word.word, sentence: word.facts.dictationSentence, audioText: word.facts.dictationSentence,
@@ -30,7 +31,7 @@ export function pluralAssignmentItems(lesson: NativePluralLessonV1, childId: str
   const items: AssignmentItemDraft[] = [];
   for (const activity of pluralActivityDeclarations(lesson)) {
     const ids: (string | null)[] = activity.activityId === "teaching-pages" ? [null, null]
-      : activity.sectionKey === "lesson_production" || activity.sectionKey === "lesson_dictation" || activity.activityId.startsWith("archery:") ? [activity.wordSnapshotIds[0] ?? null] : [null];
+      : activity.sectionKey === "lesson_production" || activity.sectionKey === "lesson_dictation" || activity.activityId.startsWith("archery:") || activity.activityId.startsWith("build:") ? [activity.wordSnapshotIds[0] ?? null] : [null];
     ids.forEach((canonicalWordId, index) => {
       const position = items.length + 1;
       const word = lesson.words.find(w => w.canonicalWordId === canonicalWordId);
@@ -84,7 +85,7 @@ export function validatePluralSnapshotV3(value: unknown, context: { lessonRouteM
     if (snapshot.route.routeId!==config.route || snapshot.compilerVersion !== SPECIALIST_SNAPSHOT_V3_COMPILER_VERSION || snapshot.validatorVersion !== SPECIALIST_SNAPSHOT_V3_VALIDATOR_VERSION || snapshot.canonicalContractRegistryVersion !== SPECIALIST_SNAPSHOT_V3_REGISTRY_VERSION
       || snapshot.route.routeVersion !== "v1" || snapshot.recipe.recipeKey !== config.route || snapshot.recipe.recipeVersion !== "v1" || snapshot.payload.kind !== config.payload || snapshot.payload.version !== 1
       || !validateNativePluralLesson(snapshot.payload.resolvedLesson) || pluralContentFingerprint(snapshot.payload.resolvedLesson)!==snapshot.payload.resolvedLesson.contentFingerprint || snapshot.runtime.adapterKey !== config.adapter || snapshot.runtime.rendererKey !== config.renderer
-      || snapshot.assignment.generationSource !== "adle_composer_v1" || snapshot.assignment.itemCount !== 3 * snapshot.payload.resolvedLesson.words.length + 5
+      || snapshot.assignment.generationSource !== "adle_composer_v1" || snapshot.assignment.itemCount !== 3 * snapshot.payload.resolvedLesson.words.length + 5 + nativePluralActivityLesson(snapshot.payload.resolvedLesson).buildWords.length
       || snapshot.taxonomy.microSkillKey !== snapshot.payload.resolvedLesson.microSkillKey || (context.assignmentGenerationSource !== undefined && context.assignmentGenerationSource !== "adle_composer_v1")) return bad("specialist_payload_mismatch");
     const metadata = context.lessonRouteMetadata as AssignmentHeaderDraft["lessonRouteMetadata"];
     if (context.lessonRouteMetadata !== undefined && (!metadata || metadata.metadataSchemaVersion !== 2 || metadata.route.routeId !== snapshot.route.routeId || metadata.route.routeVersion !== "v1"

@@ -25,7 +25,7 @@ export function selectPluralLesson(input:{pool:readonly PluralWord[];learningIte
  if(chosen.length<(input.allowOneWordBackup?1:2))throw Error('plural_insufficient_published_targets');
  const targets=chosen.map(i=>({...input.pool.find(w=>w.canonicalWordId===i.canonicalWordId)!,learningItemId:i.learningItemId}));
  const practice=ordered(input.pool.filter(w=>!seen.has(w.canonicalWordId)).sort((a,b)=>a.word.localeCompare(b.word,'en-GB')),input.assignmentKey+':practice').slice(0,6-targets.length).map(w=>({...w,learningItemId:null}));
- const words=[...targets,...practice],activity=compileCanonicalPluralLesson(words,input.assignmentKey,[],config.skill);
+ const words=[...targets,...practice],activity=compileCanonicalPluralLesson(words,input.assignmentKey,[],config.skill,targets.map(w=>w.canonicalWordId+':'+w.senseId));
  const body={schemaVersion:1 as const,routeId:config.route,routeKey:config.routeKey,microSkillKey:config.skill,
   assignmentKey:input.assignmentKey,practiceDate:input.date,authority:'reviewed_content' as const,words,
   targets:targets.map(w=>({canonicalWordId:w.canonicalWordId,senseId:w.senseId,learningItemId:w.learningItemId})),

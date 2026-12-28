@@ -35,5 +35,5 @@ export function validateNativePluralLesson(value:unknown):value is NativePluralL
 
 export function nativePluralActivityLesson(lesson:NativePluralLessonV1){
  if(!validateNativePluralLesson(lesson))throw Error('plural_issued_lesson_invalid');
- return compileCanonicalPluralLesson(lesson.words,lesson.assignmentKey,[],lesson.microSkillKey);
+ return compileCanonicalPluralLesson(lesson.words,lesson.assignmentKey,[],lesson.microSkillKey,lesson.targets.map(w=>w.canonicalWordId+':'+w.senseId));
 }

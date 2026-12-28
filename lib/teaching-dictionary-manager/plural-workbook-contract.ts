@@ -1,10 +1,10 @@
 /** Shared plural authoring contract; environment gates control native operations. */
 export const REGULAR_PLURAL_SKILL = "D4_INF_PLURALS_S";
-export const isPluralWorkbookSkill = (skill: unknown): skill is typeof REGULAR_PLURAL_SKILL | typeof ES_PLURAL_SKILL =>
-  skill === REGULAR_PLURAL_SKILL || skill === ES_PLURAL_SKILL;
+export const isPluralWorkbookSkill = (skill: unknown): skill is typeof REGULAR_PLURAL_SKILL | typeof ES_PLURAL_SKILL | typeof IES_PLURAL_SKILL =>
+  skill === REGULAR_PLURAL_SKILL || skill === ES_PLURAL_SKILL || skill === IES_PLURAL_SKILL;
 
 export const ES_PLURAL_SKILL = "D4_INF_PLURALS_ES";
-/** Local file authoring only; this does not enable an -ies importer or route. */
+/** Native operations require the separate exact staging environment gate. */
 export const IES_PLURAL_SKILL = "D4_INF_PLURALS_IES";
 export const isPluralAuthoringWorkbookSkill = (skill: unknown) =>
   isPluralWorkbookSkill(skill) || skill === IES_PLURAL_SKILL;

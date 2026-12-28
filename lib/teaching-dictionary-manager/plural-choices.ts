@@ -24,7 +24,8 @@ export async function savePluralChoice(db:SupabaseClient,actor:string,bundle:Mul
  const anchors=await db.from('teaching_dictionary_families_with_current_meaning').select('family_key').eq('canonical_base_word_id',base.wordId).eq('canonical_base_sense_id',senses[0].id).eq('is_current_family',true).eq('review_status','approved');
  if(anchors.error)throw Error('Could not read the complete noun family anchors.');
  const baseFamilies=new Set([...links(baseAnalysis),...anchors.data.map(a=>a.family_key)]);
- const families=[...new Set(links(analysis).filter(key=>baseFamilies.has(key)))];
+ let families=[...new Set(links(analysis).filter(key=>baseFamilies.has(key)))];
+ if(skill==='D4_INF_PLURALS_IES'&&families.length>1){const part=[...(analysis?.parts??[])].reverse().find(p=>['base','root'].includes(p.kind)&&(analysis?.familyLinks??[]).some(l=>l.componentPartId===p.id&&families.includes(l.familyKey)));const anchors=(analysis?.familyLinks??[]).filter(l=>l.componentPartId===part?.id&&families.includes(l.familyKey));if(anchors.length===1)families=[anchors[0].familyKey];}
  if(families.length!==1)throw Error('Resolve the shared selected-sense family memberships without changing the complete teaching base.');
  const metadata=await db.from('canonical_teaching_dictionary_word_metadata').select('canonical_word_id,written_syllable_breakdown').in('canonical_word_id',[bundle.wordId,base.wordId]).eq('row_status','active').eq('review_status','approved_for_first_exposure').order('created_at',{ascending:false});
  if(metadata.error)throw Error('Could not read the approved spoken divisions.');

@@ -74,14 +74,14 @@ export function pluralActivityWord(word:PluralWord,skill:PluralSkill=PLURAL_S_SK
 }
 
 /** Distinct spelling credit is independent of family ancestry and meaning IDs. */
-export function compileCanonicalPluralLesson(words:readonly PluralWord[],assignmentKey:string,supports:readonly PluralWord[]=[],skill:PluralSkill=PLURAL_S_SKILL) {
+export function compileCanonicalPluralLesson(words:readonly PluralWord[],assignmentKey:string,supports:readonly PluralWord[]=[],skill:PluralSkill=PLURAL_S_SKILL,buildTargetIds?:readonly string[]) {
   if(!assignmentKey||!words.length||words.length>6||
     new Set(words.map(w=>w.canonicalWordId)).size!==words.length||
     new Set(words.map(w=>w.word)).size!==words.length)
     throw Error('one_to_six_distinct_plural_words_required');
   const targets=words.map(w=>pluralActivityWord(w,skill));
   const pool=[...targets,...supports.map(w=>pluralActivityWord(w,skill))].filter((w,i,a)=>a.findIndex(other=>other.id===w.id)===i);
-  const lesson=compilePluralLesson(pool,targets.map(w=>w.id),assignmentKey);
+  const lesson=compilePluralLesson(pool,targets.map(w=>w.id),assignmentKey,buildTargetIds);
   if(!lesson.bases.length)throw Error('approved_countable_singular_support_required');
   return lesson;
 }

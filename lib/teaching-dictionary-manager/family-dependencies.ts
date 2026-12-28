@@ -138,7 +138,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
       }
       const analysis = bundle.analyses.find(analysis => analysis.senseId === row.sense_id)!;
       const relationship = isPluralWorkbookSkill(row.micro_skill_key)
-        ? bundle.displayWord===row.base_form+(row.micro_skill_key==='D4_INF_PLURALS_ES'?'es':'s')?'regular_inflection':'derived'
+        ? bundle.displayWord===(row.micro_skill_key==='D4_INF_PLURALS_IES'?row.base_form.slice(0,-1)+'ies':row.base_form+(row.micro_skill_key==='D4_INF_PLURALS_ES'?'es':'s'))?'regular_inflection':'derived'
         : row.micro_skill_key.startsWith("D4_INF_") ? "regular_inflection" : "derived";
       const wholeBase = bundle.displayWord === row.base_form && analysis.parts.length === 1;
       const linked = existingLinks.data.some(link => link.family_key === family.family_key) ? { error: null } : await db.rpc("review_teaching_dictionary_sense_family_membership", {

@@ -11,7 +11,7 @@ export async function PluralLessonPanel({wordId,skill=PLURAL_S_SKILL}:{wordId:st
  const db=createServiceRoleClient(),[word]=await loadReviewedMeaningBundles(db,[wordId]);if(!word)return null;
  const choices=await db.from(config.choices).select('sense_id,relationship_id,singular_sort_eligible').eq('environment_key','staging').eq('canonical_word_id',wordId);
  if(choices.error)throw Error('Could not read the plural lesson choices.');
- const baseWord=await db.from('canonical_teaching_dictionary_words').select('id,display_word').eq('normalised_word',word.displayWord.slice(0,-config.ending.length).toLowerCase()).eq('dialect_code','en-GB').eq('row_status','active').maybeSingle();
+ const baseWord=await db.from('canonical_teaching_dictionary_words').select('id,display_word').eq('normalised_word',(config.ending==='ies'?word.displayWord.slice(0,-3)+'y':word.displayWord.slice(0,-config.ending.length)).toLowerCase()).eq('dialect_code','en-GB').eq('row_status','active').maybeSingle();
  if(baseWord.error)throw Error('Could not read the complete singular base.');
  const [base]=baseWord.data?await loadReviewedMeaningBundles(db,[baseWord.data.id]):[];
  const nouns=word.senseSet.senses.filter(s=>s.partOfSpeech==='noun'&&word.analyses.some(a=>a.senseId===s.id)),bases=base?.senseSet.senses.filter(s=>s.partOfSpeech==='noun'&&base.analyses.some(a=>a.senseId===s.id))??[];

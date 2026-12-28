@@ -97,7 +97,11 @@ const pluralRoute:CurriculumRouteDefinition={
 const es=pluralDefinition('D4_INF_PLURALS_ES');
 const pluralEsRoute:CurriculumRouteDefinition={...pluralRoute,routeId:es.route,supportedMicroSkillKeys:[es.skill],payloadKind:es.payload,recipes:[{recipeKey:es.route,recipeVersion:'v1'}],runtimeAdapterKey:es.adapter,rendererKey:es.renderer};
 
+const ies=pluralDefinition('D4_INF_PLURALS_IES');
+const pluralIesRoute:CurriculumRouteDefinition={...pluralEsRoute,routeId:ies.route,supportedMicroSkillKeys:[ies.skill],payloadKind:ies.payload,recipes:[{recipeKey:ies.route,recipeVersion:'v1'}],runtimeAdapterKey:ies.adapter,rendererKey:ies.renderer,intentionalItemCounts:[26,27,28,29]};
+
 export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[] = [
+  ...(process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')==='https://qkpjbajicacbrphthibk.supabase.co'&&process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT==='staging'?[pluralIesRoute]:[]),
   // Registration describes capability; current release authority and the
   // environment-bound loader still control admission and activation.
   ...(["https://qkpjbajicacbrphthibk.supabase.co","https://wwohrqtunajrbwxyssjf.supabase.co"].includes(process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')??'')?[pluralEsRoute]:[]),

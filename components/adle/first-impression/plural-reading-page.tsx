@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import {useState} from 'react';
 
-export type PluralReadingLayout='multiplication'|'power'|'sounds'|'stop'|'es-sidekick'|'es-suspects'|'es-already-e';
+export type PluralReadingLayout='multiplication'|'power'|'sounds'|'stop'|'es-sidekick'|'es-suspects'|'es-already-e'|'ies-battle'|'ies-sounds'|'ies-rewind';
 // Owner-authored teaching examples, coded here without a Dictionary dependency.
 const snake='https://images.openai.com/static-rsc-4/cM_IR-bkvU8A6WFHPMoV_MfjGBlh3N1ujJFpgKIHtYsKQAbyNYP73m7JgzzFWaht5m7uSAFFITyJMxV54yFHFRgoIsCrBmWDJ2-6sNg7a1BsnwP5xc9HDCk6RX-fHyd31xiX6q7lKurPAEauGpCpa5TzcbZU9FZeScG02xTBums?purpose=inline';
 const bee='https://images.openai.com/static-rsc-4/2tVi78A1OX3TkdGP-n4K8EspvmuMnQJ2sf2CKuXbWQY8uX1lRMzHdgYW5h9_J9Ta-G8J_CW_X0dDt7GN0RMdpidFzZGpoCYJxJ3lDkG8GrecpV9nwbeZC-7FbpL11MlgTOFRPXdCkqIfpNvEtPKBXrtVg0MMPnxEZtZ7CKIZOcQwv6vSTanWOROCZJnC56OE?purpose=inline';
@@ -65,6 +65,26 @@ export function PluralReadingPage({layout,title}:{layout:PluralReadingLayout;tit
    <p>Why recruit another <strong>e</strong> when there&apos;s already one doing the job?</p>
    <div className="plural-tip"><strong>Remember:</strong><ul><li>Listen for the extra /iz/ syllable.</li><li>Inspect the ending of the base word.</li><li>If an <strong>e</strong> is needed, add <strong>-es</strong>.</li><li>If the silent <strong>e</strong> is already there, just add <strong>-s</strong>.</li></ul></div>
    <p><strong>Let your ears detect the sound, but your eyes decide the spelling!</strong></p>
+  </>}
+  {layout==='ies-battle'&&<>
+   <p>Not every noun can become plural by simply adding <strong>-s</strong>. Some nouns ending in <strong>-y</strong> undergo a transformation.</p>
+   <p>But not every <strong>y</strong> is destined to disappear. Its survival depends entirely on the letter standing immediately before it!</p>
+   <div className="plural-panels"><section><h2>Consonant + Y</h2><p><strong>The y must go!</strong></p><p>Change <strong>y</strong> to <strong>i</strong> and add <strong>-es</strong>.</p><ul>{[['cit','cities'],['arm','armies'],['bab','babies'],['myster','mysteries']].map(([stem,plural])=><li key={stem}>{stem}<del>y</del> → <strong>{plural}</strong></li>)}</ul></section><section><h2>Vowel + Y</h2><p><strong>The y survives!</strong></p><p>Preserve the base word and add <strong>-s</strong>.</p><ul>{['boy','monkey','day','journey'].map(base=><li key={base}>{base} → <strong>{base}s</strong></li>)}</ul></section></div>
+   <p className="plural-tip">Think of the vowels <strong>a, e, i, o, u</strong> as Y’s personal bodyguards. If a vowel stands directly before the <strong>y</strong>, it protects it from disappearing!</p>
+  </>}
+  {layout==='ies-sounds'&&<>
+   <p>English has laid another spelling trap. The /eez/ sound at the end of a plural noun can be spelt in different ways.</p><p>Say these words aloud. Can you hear a difference between their ending sounds?</p>
+   <table><thead><tr><th>Change Y to I and add -ES</th><th>Keep Y and add -S</th></tr></thead><tbody>{[['Pupp','Monk'],['Stor','Journ'],['Myster','Vall'],['Part','Troll']].map(([left,right])=><tr key={left}><td>{left}<strong>ies</strong></td><td>{right}<strong>eys</strong></td></tr>)}</tbody></table>
+   <p><strong>They all end with the same /eez/ sound!</strong></p><p>Your ears alone cannot tell you which spelling to use. You need to investigate the original singular word.</p>
+   <p>Interestingly, the same spelling rule applies when the <strong>y</strong> makes an /igh/ sound.</p><div className="plural-equations">{[['Spy','spies'],['Fly','flies'],['Sky','skies']].map(([base,plural])=><p key={base}>{base} → <strong>{plural}</strong></p>)}</div>
+   <p className="plural-tip"><strong>The rule depends on the letters, not the sounds!</strong></p>
+  </>}
+  {layout==='ies-rewind'&&<>
+   <p>What should you do if you’re writing a plural noun and you’re unsure how to spell its ending?</p>
+   <div className="plural-ies-steps"><section><h2>Step 1 – Rewind</h2><p>Travel back to the singular form of the noun.</p></section><section><h2>Step 2 – Inspect</h2><p>Find the final <strong>y</strong> and look one letter to the left.</p></section><section><h2>Step 3 – Transform</h2><p>Decide whether the <strong>y</strong> survives.</p></section></div>
+   <div className="plural-panels"><section><h2>Mysteries → mystery</h2><p><strong>R</strong> is a consonant. Change <strong>Y</strong> to <strong>I</strong> and add <strong>-ES</strong>.</p></section><section><h2>Journeys → journey</h2><p><strong>E</strong> is a vowel. Keep <strong>Y</strong> and add <strong>-S</strong>.</p></section></div>
+   <div className="plural-mantra"><h2>Your memory trick</h2><p>Vowel nearby? Protect the Y!<br/>Consonant instead? It’s IES ahead!</p></div>
+   <p>Whenever the sound leaves you guessing, rewind to the singular word and let its spelling reveal the answer.</p>
   </>}
   {layout==='stop'&&<>
    <p>Adding <strong>-s</strong> works for most nouns, but some words refuse to cooperate.</p>

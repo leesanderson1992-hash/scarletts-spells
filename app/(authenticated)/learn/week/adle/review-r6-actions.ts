@@ -340,7 +340,7 @@ export async function persistAdleSpecialistCheckpointR6Action(request: {
       if (replayVersion !== null) return { stateVersion: replayVersion };
     }
   }
-  if (isPluralSnapshotV3(header.data.compiled_lesson_snapshot) || ["plural_s_v1","plural_es_v1"].includes(request.adapterKey)) {
+  if (isPluralSnapshotV3(header.data.compiled_lesson_snapshot) || ["plural_s_v1","plural_es_v1","plural_ies_v1"].includes(request.adapterKey)) {
     const validated = validatePluralSnapshotV3(header.data.compiled_lesson_snapshot);
     if (!validated.ok || !isPluralSnapshotV3(validated.snapshot)) throw new Error("plural_checkpoint_contract_invalid");
     const config=pluralDefinition(validated.snapshot.payload.resolvedLesson.microSkillKey);

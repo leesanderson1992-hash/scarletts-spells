@@ -210,3 +210,26 @@
  .plurals-preview[data-plural-ending=es] .meet-word-origin{min-height:20px}
  .plurals-preview[data-plural-ending=es] .meet-word-origin>p{font-size:9px}
 }
+
+.plurals-preview[data-plural-ending="ies"] .plural-reading { font-size:clamp(.78rem,1.35vh,1rem); gap:.45rem; }
+.plural-ies-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6rem; }
+.plural-ies-steps section { padding:.65rem; border-radius:1rem; background:#f5ead7; }
+.plurals-scrabble [data-ing-scrabble-state] { gap:.5rem; }
+.plurals-scrabble .scrabble-slots,.plurals-scrabble .scrabble-bank { padding:.6rem; }
+.plurals-scrabble .scrabble-tile { min-height:2.5rem; min-width:2rem; font-size:1.2rem; }
+@media(max-width:650px){.plural-ies-steps {grid-template-columns:1fr;} }
+
+@media(min-width:1024px) and (max-height:760px){
+ .plurals-preview[data-plural-ending=ies] [data-teaching-page-type=meet_words]{gap:6px}
+ .plurals-preview[data-plural-ending=ies] [data-teaching-page-type=meet_words] header h1{font-size:20px;margin-top:0;line-height:1.1}
+ .plurals-preview[data-plural-ending=ies] [data-teaching-page-type=meet_words] header p{font-size:10px;line-height:1.1}
+ .plurals-preview[data-plural-ending=ies] [aria-label="Lesson words"]{gap:7px}
+ .plurals-preview[data-plural-ending=ies] .word-lab-workspace .meet-word-card{padding:7px}
+ .plurals-preview[data-plural-ending=ies] .meet-word-content{gap:4px}
+ .plurals-preview[data-plural-ending=ies] .word-lab-workspace .meet-word-card .meet-word-title{font-size:20px;line-height:1.1}
+ .plurals-preview[data-plural-ending=ies] .word-lab-workspace .meet-word-card .meet-word-definition{font-size:12px;line-height:1.25}
+ .plurals-preview[data-plural-ending=ies] .meet-word-parts :is(th,td){padding:3px 4px;font-size:11px;line-height:1.2}
+ .plurals-preview[data-plural-ending=ies] .meet-word-origin{min-height:20px}
+ .plurals-preview[data-plural-ending=ies] .meet-word-origin>p{font-size:9px}
+}
+.plurals-preview[data-plural-ending=ies] .plural-reading{background:#fff8e7;color:#684313;border-color:#e5c77c;border-left-color:#c41070;font-size:clamp(.84rem,1.35vh,1rem)}

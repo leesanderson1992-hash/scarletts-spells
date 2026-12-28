@@ -18,7 +18,7 @@ export function PluralsNativeLesson(props:{lesson:NativePluralLessonV1;initialPr
   current.current=next;setP(next);await props.onCheckpoint?.(next);setError('');
  }catch(e){setError(e instanceof Error?e.message:'Your answers are kept. Please retry saving.');throw e;}}
  async function finish(){if(finishing.current)return;finishing.current=true;setPending(true);setError('');try{
-  const prior=current.current,next={...finishPluralProgress(prior,lesson.words),revision:prior.revision};
+  const prior=current.current,next={...finishPluralProgress(prior,lesson.words,lesson),revision:prior.revision};
   if(!pluralProgressTransitionValid(prior,next,context))throw Error('Complete each activity and reflection before finishing.');
   await props.onFinish(next);current.current=next;setP(next);
  }catch(e){finishing.current=false;setError(e instanceof Error?e.message:'Your answers are kept. Please try Finish again.');}finally{setPending(false);}}
