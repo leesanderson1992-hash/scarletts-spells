@@ -6,10 +6,16 @@ export const isPluralWorkbookSkill = (skill: unknown): skill is typeof REGULAR_P
 export const ES_PLURAL_SKILL = "D4_INF_PLURALS_ES";
 /** Native operations require the separate exact configured environment gate. */
 export const IES_PLURAL_SKILL = "D4_INF_PLURALS_IES";
+/** File preparation only: -ves remains unavailable to native upload/Publish. */
+export const VES_PLURAL_SKILL = "D4_INF_PLURALS_VES";
 export const isPluralAuthoringWorkbookSkill = (skill: unknown) =>
-  isPluralWorkbookSkill(skill) || skill === IES_PLURAL_SKILL;
+  isPluralWorkbookSkill(skill) || skill === VES_PLURAL_SKILL;
+export const hasPluralComponentFamilyColumns = (skill: string) =>
+  skill === IES_PLURAL_SKILL || skill === VES_PLURAL_SKILL;
 
 export const PLURAL_WORKBOOK_FIELDS = ["plural_teaching_base", "plural_base_sense", "plural_meaning_activity", "plural_singular_sort"] as const;
+export const pluralWorkbookFields = (skill: string) => skill === VES_PLURAL_SKILL
+  ? [...PLURAL_WORKBOOK_FIELDS, "plural_accept_s_variant"] as const : PLURAL_WORKBOOK_FIELDS;
 export const PLURAL_MEANING_ACTIVITIES = { match_only: "Meaning Match", transformation: "Meaning Change" } as const;
 export type PluralWorkbookChoice = {
   plural_teaching_base: string;
@@ -17,6 +23,8 @@ export type PluralWorkbookChoice = {
   plural_meaning_activity: keyof typeof PLURAL_MEANING_ACTIVITIES;
   /** Older authoring sheets remain readable; native save requires a decision. */
   plural_singular_sort?: 'Yes'|'No';
+  /** Reviewed alternative spelling policy; authoring only until -ves runtime exists. */
+  plural_accept_s_variant?: 'Yes'|'No';
 };
 
 export function pluralWorkbookChoice(row: Record<string, string>, skill: string = REGULAR_PLURAL_SKILL): PluralWorkbookChoice {
@@ -24,7 +32,14 @@ export function pluralWorkbookChoice(row: Record<string, string>, skill: string 
     row.plural_meaning_activity === key || row.plural_meaning_activity === label)?.[0];
   if (!activity) throw new Error("Choose Meaning Match or Meaning Change for the plural meaning activity.");
   const base = row.plural_teaching_base?.trim();
-  if (skill === IES_PLURAL_SKILL) {
+  if (skill === VES_PLURAL_SKILL) {
+    const plural = base?.endsWith('fe') ? base.slice(0,-2)+'ves'
+      : base?.endsWith('f') && !base.endsWith('ff') ? base.slice(0,-1)+'ves' : null;
+    if (!base || plural?.toLowerCase() !== row.display_word?.toLowerCase())
+      throw new Error("The -ves plural must use its complete singular noun base and change final f or fe to ves.");
+    if(row.plural_accept_s_variant&&!['Yes','No'].includes(row.plural_accept_s_variant))
+      throw new Error('Choose Yes or No for the accepted -s alternative.');
+  } else if (skill === IES_PLURAL_SKILL) {
     if (!base || !/[^aeiou]y$/i.test(base) || `${base.slice(0, -1)}ies`.toLowerCase() !== row.display_word?.toLowerCase())
       throw new Error("The -ies plural must use its complete consonant-y singular base, change y to i and add es.");
   } else if (skill === ES_PLURAL_SKILL) {
@@ -37,5 +52,6 @@ export function pluralWorkbookChoice(row: Record<string, string>, skill: string 
   if(row.plural_singular_sort&&!['Yes','No'].includes(row.plural_singular_sort))throw Error('Choose Yes or No for the singular counting example.');
   return { plural_teaching_base: base, plural_base_sense: row.plural_base_sense?.trim() ?? "",
     plural_meaning_activity: activity as PluralWorkbookChoice["plural_meaning_activity"],
-    ...(row.plural_singular_sort?{plural_singular_sort:row.plural_singular_sort as 'Yes'|'No'}:{}) };
+    ...(row.plural_singular_sort?{plural_singular_sort:row.plural_singular_sort as 'Yes'|'No'}:{}),
+    ...(skill===VES_PLURAL_SKILL&&row.plural_accept_s_variant?{plural_accept_s_variant:row.plural_accept_s_variant as 'Yes'|'No'}:{}) };
 }
