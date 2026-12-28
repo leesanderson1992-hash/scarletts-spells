@@ -29,9 +29,19 @@ export function PluralReadingPage({layout,title}:{layout:PluralReadingLayout;tit
    <p>No disappearing letters. No doubling letters. No complicated transformations. Just one powerful little letter!</p>
   </>}
   {layout==='sounds'&&<>
-   <p>The plural <strong>-s</strong> is a master of disguise. It can make two different sounds!</p>
+   <p>The plural <strong>-s</strong> is a master of disguise. Listen for its different sounds!</p>
    <div className="plural-panels plural-sounds">{[{title:'The hissing S',sound:'s',animal:'snake' as const,src:snake,words:['cats','books','cups','bats']},{title:'The buzzing S',sound:'z',animal:'bee' as const,src:bee,words:['dogs','pens','frogs','drums']}].map(group=><section key={group.sound}><h2>{group.title}</h2><SoundPicture src={group.src} animal={group.animal}/><p>Sounds like <strong>/{group.sound}/</strong>.</p><ul>{group.words.map(word=><li key={word}>{word.slice(0,-1)}<strong>s</strong></li>)}</ul></section>)}</div>
-   <p className="plural-tip"><strong>Top tip:</strong> Don’t let your ears trick you! Even when you hear a buzzing /z/ sound, the plural ending is still spelt <strong>-s</strong> in these words.</p>
+   <section className="plural-fizz" aria-labelledby="plural-fizz-title">
+    <h2 id="plural-fizz-title">The /iz/ in Fizz</h2>
+    <div className="plural-fizz-body">
+     <Image className="plural-fizz-picture" src="/adle/plurals/happy-fizzy-drink.png" alt="A happy fizzy drink with sparkling bubbles" width={160} height={160}/>
+     <div className="plural-fizz-copy">
+      <p>If a word ends in a silent <strong>-e</strong> immediately after a hissing or buzzing sound, we still only add <strong>-s</strong>, but the silent <strong>e</strong> comes to life! Together, the <strong>e</strong> and <strong>s</strong> make an extra syllable (/iz/).</p>
+      <ul>{[['face','faces'],['rose','roses'],['bridge','bridges'],['horse','horses']].map(([base,plural])=><li key={base}>{base} → <strong>{plural}</strong></li>)}</ul>
+     </div>
+    </div>
+   </section>
+   <p className="plural-tip"><strong>Top tip:</strong> The sound may change, but the spelling rule stays the same — just add <strong>-s</strong>!</p>
   </>}
   {layout==='stop'&&<>
    <p>Adding <strong>-s</strong> works for most nouns, but some words refuse to cooperate.</p>
