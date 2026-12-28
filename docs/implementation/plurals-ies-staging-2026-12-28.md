@@ -136,3 +136,44 @@ cards fit at 1280×720. A bounded follow-up increases shorter-slide and Meet-car
 text on short desktop windows; the longest sound-comparison page keeps its
 readable fitted size. The learner proof restarts from the beginning after this
 layout refinement. The initial layout fixture is retained without reset.
+
+### Revised design and reminders: completed staging proof
+
+Final application SHA 3fcbaf5f24b289482f0327710cd5d5f43f4cb5c4, Preview
+https://scarletts-spells-je8gjogrw-leesanderson1992-hashs-projects.vercel.app
+(deployment dpl_A8oBDoDjqArF5gzt4xZ1DnVAKzex). All four teaching pages and the
+six larger, distinctly coloured Meet cards fit at 1280×720 without clipping.
+The shorter pages use 16 px body text on that laptop viewport; the long
+sound-comparison page retains a fitted 14 px size. Wider/taller windows expand
+text and spacing further.
+
+The fresh proof used actual CUA browser controls through every activity and
+Finish. First wrong Scrabble Check showed ADIE's “what ahead?” cue; reload kept
+that cue and the attempted board. Second wrong Check showed the glowing yellow
+rule box and correct cemetery → cemeteries model. Reload preserved that state,
+and the spoken-rule Continue advanced normally. All remaining five builds
+were completed correctly; the next word did not inherit the previous reminder.
+Bin Sort, Match, Archery, Cover Check and Dictation covered wrong/correct answers
+and saved reloads. Reflection retained the original incorrect target and the
+separate capital/full-stop feedback in one vertical scrolling page.
+
+Finish, stale-tab Finish retry and reload passed. The verifier found one
+completion, 28 attempt events, 12 individual skill routes, one reflection, six
+taught words, five scheduled correct words and the incorrect target still
+pending. Both saved wrong build checks survived; guided/modelled events have
+null correctness and do not create independent correct-spelling credit. No
+extra attempts, scores, reflections or rewards appeared after retries.
+
+Preservation checks: fourteen original progress/resolver/allocation tables,
+fifty-one other activation heads, six outside-scope canonical tables and all
+seven canonical-table fingerprints for the 67 target/support entries remained
+unchanged. Only new disposable fixture progress and the -ies disposable child
+allowlist were added. Production still serves
+48d1c6e0835d852e42f2d52b01956930f4e172a4 and has no -ies activation head.
+The final Preview error/fatal log scan was empty. Audio controls were exercised;
+independent audible-quality review remains with the owner. A separate unfinished
+owner lesson is open at the first teaching page. Production remains untouched.
+
+Receipts: outputs/plurals-ies-reminders-20261228/browser-layouts.json,
+browser-proof-progress.json, browser-finish-retry.json, learner-verification.json,
+preservation.json, dictionary-preservation.json and owner-preview-opened.json.
