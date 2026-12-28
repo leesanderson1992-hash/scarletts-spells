@@ -1,7 +1,7 @@
 "use client";
 import { playInteractionSound } from "./sound";
 import { AnswerFeedback } from "./answer-feedback";
-import { analyseDictationSentence } from "@/lib/adle/morphology/dictation-context";
+import { acceptedDictationSentence,analyseDictationSentence } from "@/lib/adle/morphology/dictation-context";
 import { LessonFooterAction } from "@/components/adle/first-impression/lesson-footer";
 
 import { LESSON_ACTIVITY_COPY } from "@/lib/adle/lesson-activity-copy";
@@ -24,6 +24,7 @@ export interface SentenceDictationProps {
   correctSentence: string;
   feedbackIcons?: boolean;
   feedbackTargetTokenIndex?: number;
+  acceptedTargetSpellings?:readonly string[];
   value: string;
   checked: boolean;
   stepLabel: string;
@@ -114,7 +115,7 @@ function TwoWordGaps(props: TwoWordGapsProps) {
 }
 function WholeSentenceDictation(props: SentenceDictationProps) {
   const answerCorrect=props.checked && props.feedbackIcons
-    ? Number.isInteger(props.feedbackTargetTokenIndex) ? analyseDictationSentence(props.correctSentence,props.value,props.feedbackTargetTokenIndex!).targetCorrect
+    ? Number.isInteger(props.feedbackTargetTokenIndex) ? analyseDictationSentence(props.correctSentence,props.value,props.feedbackTargetTokenIndex!,props.acceptedTargetSpellings).targetCorrect
       : props.value.trim()===props.correctSentence.trim() : null;
   const inputId = useId();
   const comparisonId = useId();
@@ -212,7 +213,7 @@ function WholeSentenceDictation(props: SentenceDictationProps) {
           <div id={comparisonId} aria-live="polite">
             <DiffReveal
               attempt={props.value}
-              expected={props.correctSentence}
+              expected={Number.isInteger(props.feedbackTargetTokenIndex)?acceptedDictationSentence(props.correctSentence,props.value,props.feedbackTargetTokenIndex!,props.acceptedTargetSpellings):props.correctSentence}
               mode="sentence"
             />
           </div>

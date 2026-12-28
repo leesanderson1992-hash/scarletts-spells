@@ -47,6 +47,7 @@ const requirements: Record<string, readonly string[]> = {
   weak_vowel_word_lab: ["weak_vowel_lesson_content"],
   homophone_word_lab: ["homophone_lesson_content"],
   plural_s_word_lab:["plural_s_word_members","teaching_content","teaching_dictionary_closure"],
+  plural_ves_word_lab:["plural_ves_word_members","teaching_content","teaching_dictionary_closure"],
   plural_ies_word_lab:["plural_ies_word_members","teaching_content","teaching_dictionary_closure"],
   plural_es_word_lab:["plural_es_word_members", "plural_ies_word_members","teaching_content","teaching_dictionary_closure"],
   irregular_past_word_lab:["irregular_past_word_members","teaching_content","teaching_dictionary_closure"],

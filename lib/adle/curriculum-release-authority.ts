@@ -12,7 +12,7 @@ export const ADLE_CURRICULUM_DEPENDENCY_TYPES = [
   "compound_structure",
   "adjective_degree_families",
   "irregular_past_word_members",
-  "plural_s_word_members", "plural_es_word_members", "plural_ies_word_members",
+  "plural_s_word_members", "plural_es_word_members", "plural_ies_word_members", "plural_ves_word_members",
   "ed_sound_word_members",
   "ing_word_members",
   "teaching_content",
@@ -156,7 +156,7 @@ export function validateAdleCurriculumReleaseManifestV2(
           Number(input.route.payloadVersion) === 1
         : route.routeId === "comparative_superlative_word_lab"
           ? route.routeVersion === "v1" && input.route.activationRouteKey === "comparative_superlative_word_lab:v1" && Number(input.route.payloadVersion) === 1
-          : (route.routeId === "plural_s_word_lab" || route.routeId === "plural_es_word_lab" || route.routeId === "plural_ies_word_lab")
+          : (route.routeId === "plural_s_word_lab" || route.routeId === "plural_es_word_lab" || route.routeId === "plural_ies_word_lab" || route.routeId === "plural_ves_word_lab")
             ? route.routeVersion === "v1" && input.route.activationRouteKey === `${route.routeId}:v1` && Number(input.route.payloadVersion) === 1
           : route.routeId === "irregular_past_word_lab"
             ? route.routeVersion === "v1" && input.route.activationRouteKey === "irregular_past_word_lab:v1" && Number(input.route.payloadVersion) === 1
@@ -246,8 +246,8 @@ export function validateAdleCurriculumReleaseManifestV2(
           ? ["adjective_degree_families", "teaching_content", "teaching_dictionary_closure"]
         : isRecord(input.route) && input.route.routeId === "ing_endings_word_lab"
           ? ["ing_word_members", "teaching_content", "teaching_dictionary_closure"]
-        : isRecord(input.route) && (input.route.routeId === "plural_s_word_lab" || input.route.routeId === "plural_es_word_lab" || input.route.routeId === "plural_ies_word_lab")
-          ? [input.route.routeId === "plural_ies_word_lab" ? "plural_ies_word_members" : input.route.routeId === "plural_es_word_lab" ? "plural_es_word_members" : "plural_s_word_members", "teaching_content", "teaching_dictionary_closure"]
+        : isRecord(input.route) && (input.route.routeId === "plural_s_word_lab" || input.route.routeId === "plural_es_word_lab" || input.route.routeId === "plural_ies_word_lab" || input.route.routeId === "plural_ves_word_lab")
+          ? [input.route.routeId === "plural_ves_word_lab" ? "plural_ves_word_members" : input.route.routeId === "plural_ies_word_lab" ? "plural_ies_word_members" : input.route.routeId === "plural_es_word_lab" ? "plural_es_word_members" : "plural_s_word_members", "teaching_content", "teaching_dictionary_closure"]
         : isRecord(input.route) && input.route.routeId === "irregular_past_word_lab"
           ? ["irregular_past_word_members", "teaching_content", "teaching_dictionary_closure"]
         : isRecord(input.route) && input.route.routeId === "ed_ending_sounds_word_lab"

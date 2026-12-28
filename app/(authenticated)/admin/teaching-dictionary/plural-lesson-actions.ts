@@ -17,8 +17,8 @@ export async function savePluralLessonChoices(form:FormData){
   if(!pluralNativeWorkbookEnabled(skill))throw Error('Regular plural choices are not enabled in this environment.');
   const [word]=await loadReviewedMeaningBundles(db,[id]);
   if(!word||word.sourceSenseReviewedAt!==form.get('source_revision'))throw Error('The approved facts changed. Reload before saving these choices.');
-  const senseId=String(form.get('sense_id')),base=String(form.get('base')),baseSense=String(form.get('base_sense'));
-  await savePluralChoice(db,actor.id,word,senseId,{plural_teaching_base:base,plural_base_sense:baseSense,plural_meaning_activity:'match_only',plural_singular_sort:String(form.get('singular_sort')) as 'Yes'|'No'},skill);
+  const senseId=String(form.get('sense_id')),context=skill==='D4_INF_PLURALS_VES'?String(form.get('base_context')??'').split('|'):null,base=context?.[0]??String(form.get('base')),baseSense=context?.[1]??String(form.get('base_sense'));
+  await savePluralChoice(db,actor.id,word,senseId,{plural_teaching_base:base,plural_base_sense:baseSense,plural_meaning_activity:'match_only',plural_singular_sort:String(form.get('singular_sort')) as 'Yes'|'No',...(skill==='D4_INF_PLURALS_VES'?{plural_accept_s_variant:String(form.get('accept_s_variant')) as 'Yes'|'No'}:{})},skill);
   const result=await saveBulkSkillApprovalsAsActor({microSkillKey:skill,applyWordIds:[id],excludeWordIds:[],clearWordIds:[],deassignWordIds:[],senseIds:{[id]:senseId},requestId:crypto.randomUUID(),sourceKind:'teaching_dictionary_import',allowReassignment:false},actor.id);
   if(!result.ok)throw Error(result.blocked[0]?.reason??result.error??'The current assignment decision blocks this word.');
   revalidateTag(TEACHING_DICTIONARY_EVIDENCE_TAG,{expire:0});

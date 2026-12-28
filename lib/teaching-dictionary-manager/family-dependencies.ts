@@ -137,7 +137,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
         await finish("needs_review", "A different family has already been linked. Review that choice on the word page."); continue;
       }
       const analysis = bundle.analyses.find(analysis => analysis.senseId === row.sense_id)!;
-      const relationship = isPluralWorkbookSkill(row.micro_skill_key)
+      const relationship = row.micro_skill_key==='D4_INF_PLURALS_VES' ? (bundle.displayWord===row.base_form?'free_base':(bundle.analyses.find(a=>a.senseId===row.sense_id)?.parts.filter(p=>['base','root'].includes(p.kind)).length??0)>1?'derived':'irregular_inflection') : isPluralWorkbookSkill(row.micro_skill_key)
         ? bundle.displayWord===(row.micro_skill_key==='D4_INF_PLURALS_IES'?row.base_form.slice(0,-1)+'ies':row.base_form+(row.micro_skill_key==='D4_INF_PLURALS_ES'?'es':'s'))?'regular_inflection':'derived'
         : row.micro_skill_key.startsWith("D4_INF_") ? "regular_inflection" : "derived";
       const wholeBase = bundle.displayWord === row.base_form && analysis.parts.length === 1;

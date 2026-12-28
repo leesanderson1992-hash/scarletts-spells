@@ -187,6 +187,7 @@ export function analyseDictationSentence(
   expectedSentence: string,
   attemptedSentence: string,
   targetTokenIndex: number,
+  acceptedSpellings: readonly string[] = [],
 ): DictationSentenceAnalysisV1 {
   const expected = sentenceTokens(expectedSentence);
   const attempted = sentenceTokens(attemptedSentence);
@@ -226,6 +227,7 @@ export function analyseDictationSentence(
     });
   }
 
+  if(targetAttemptedToken&&acceptedSpellings.includes(targetAttemptedToken.toLocaleLowerCase('en-GB'))){targetCorrect=true;targetEdit=undefined;}
   return {
     policyVersion: DICTATION_TARGET_CONTEXT_POLICY_VERSION,
     targetExpectedToken: target.surface,
@@ -234,4 +236,15 @@ export function analyseDictationSentence(
     ...(targetEdit ? { targetEdit } : {}),
     contextSlips,
   };
+}
+
+/** Compare typography against a reviewed variant without changing the raw attempt. */
+export function acceptedDictationSentence(expected:string,attempt:string,index:number,accepted:readonly string[]=[]):string {
+ if(!accepted.length)return expected;
+ const result=analyseDictationSentence(expected,attempt,index,accepted),word=result.targetAttemptedToken;
+ if(!result.targetCorrect||!word||!accepted.includes(word.toLocaleLowerCase('en-GB')))return expected;
+ const tokens=expected.split(/(\s+)/u),at=index*2;
+ const spelling=word.toLocaleLowerCase('en-GB');
+ tokens[at]=tokens[at].replace(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/u,old=>/^[A-Z]/.test(old)?spelling[0].toUpperCase()+spelling.slice(1):spelling);
+ return tokens.join('');
 }

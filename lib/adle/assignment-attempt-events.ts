@@ -68,6 +68,7 @@ export function buildLessonAttemptEvents(params: {
   guidedAttempts: ReadonlyMap<string, string>;
   probeAttempts: ReadonlyMap<string, string>;
   correctness?: "normalised_token" | "exact_governed_form";
+  acceptedSpellingsByWord?:ReadonlyMap<string,readonly string[]>;
 }): AssignmentAttemptEventWrite[] {
   const correct = params.correctness === "exact_governed_form"
     ? isExactGovernedFormCorrect
@@ -93,7 +94,7 @@ export function buildLessonAttemptEvents(params: {
       events.push({
         ...attemptEventBase(params.context, item),
         attemptText,
-        isCorrect: correct(attemptText, item.targetWord),
+        isCorrect: correct(attemptText, item.targetWord) || (params.acceptedSpellingsByWord?.get(item.canonicalWordId)??[]).includes(attemptText.trim().toLocaleLowerCase("en-GB")),
         attemptKind: "lesson_production",
         evidenceClass: "first_exposure_lesson_attempt",
         sourceRef: params.sourceRef,
@@ -107,7 +108,7 @@ export function buildLessonAttemptEvents(params: {
         attemptText: params.correctness === "exact_governed_form"
           ? attemptText
           : params.dictationRawAttempts?.get(item.canonicalWordId) ?? attemptText,
-        isCorrect: correct(attemptText, item.targetWord),
+        isCorrect: correct(attemptText, item.targetWord) || (params.acceptedSpellingsByWord?.get(item.canonicalWordId)??[]).includes(attemptText.trim().toLocaleLowerCase("en-GB")),
         attemptKind: "lesson_dictation",
         evidenceClass: "first_exposure_lesson_attempt",
         sourceRef: params.sourceRef,

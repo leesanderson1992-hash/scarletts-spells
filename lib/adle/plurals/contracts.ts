@@ -23,6 +23,7 @@ export interface PluralWord {
   basePartOfSpeech:'noun';
   baseFacts:PluralFacts;
   singularSortEligible:boolean;
+  acceptedSpellings?:readonly string[];
   relationshipId:string;
   familyKey:string;
   meaningActivity:'match_only'|'transformation';
@@ -39,6 +40,7 @@ export function pluralWordIssues(word:PluralWord,skill:PluralSkill=PLURAL_S_SKIL
   if(!pluralSpellingApplies(word.word,word.base,pluralDefinition(skill).ending))
     issues.push('regular_s_spelling_required');
   if(pluralDefinition(skill).ending==='es'&&!/[szʃʒ]$/.test((word.baseFacts?.pronunciation?.ipa??'').replace(/[\/ˈˌ.\s]/g,'')))issues.push('hissing_base_sound_required');
+  if(pluralDefinition(skill).ending==='ves'&&(!Array.isArray(word.acceptedSpellings)||word.acceptedSpellings.length>1||word.acceptedSpellings.some(s=>!['scarf','hoof'].includes(word.base)||s!==word.base+'s')))issues.push('reviewed_plural_variants_required');
   if(typeof word.singularSortEligible!=='boolean'||word.meaningActivity!=='match_only')
     issues.push('reviewed_plural_lesson_decisions_required');
   for(const [spelling,senseId,facts] of [[word.word,word.senseId,word.facts],[word.base,word.baseSenseId,word.baseFacts]] as const) {
@@ -70,7 +72,7 @@ export function pluralActivityWord(word:PluralWord,skill:PluralSkill=PLURAL_S_SK
     stress:facts.pronunciation.stressPattern,divisions:facts.spokenDivisions,parts:facts.parts,
     sentence:facts.dictationSentence,targetPosition:facts.dictationTargetTokenIndex});
   return {...fact(word.canonicalWordId,word.word,word.facts),id:`${word.canonicalWordId}:${word.senseId}`,
-    base:fact(word.baseCanonicalWordId,word.base,word.baseFacts),singularSortEligible:word.singularSortEligible};
+    base:fact(word.baseCanonicalWordId,word.base,word.baseFacts),singularSortEligible:word.singularSortEligible,...(word.acceptedSpellings?{acceptedSpellings:word.acceptedSpellings}:{})};
 }
 
 /** Distinct spelling credit is independent of family ancestry and meaning IDs. */

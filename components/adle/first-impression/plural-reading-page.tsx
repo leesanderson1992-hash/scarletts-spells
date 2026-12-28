@@ -3,13 +3,16 @@
 import Image from 'next/image';
 import {useState} from 'react';
 
-export type PluralReadingLayout='multiplication'|'power'|'sounds'|'stop'|'es-sidekick'|'es-suspects'|'es-already-e'|'ies-battle'|'ies-sounds'|'ies-rewind';
+export type PluralReadingLayout='multiplication'|'power'|'sounds'|'stop'|'es-sidekick'|'es-suspects'|'es-already-e'|'ies-battle'|'ies-sounds'|'ies-rewind'|'ves-transform'|'ves-sounds'|'ves-stubborn';
 // Owner-authored teaching examples, coded here without a Dictionary dependency.
 const snake='https://images.openai.com/static-rsc-4/cM_IR-bkvU8A6WFHPMoV_MfjGBlh3N1ujJFpgKIHtYsKQAbyNYP73m7JgzzFWaht5m7uSAFFITyJMxV54yFHFRgoIsCrBmWDJ2-6sNg7a1BsnwP5xc9HDCk6RX-fHyd31xiX6q7lKurPAEauGpCpa5TzcbZU9FZeScG02xTBums?purpose=inline';
 const bee='https://images.openai.com/static-rsc-4/2tVi78A1OX3TkdGP-n4K8EspvmuMnQJ2sf2CKuXbWQY8uX1lRMzHdgYW5h9_J9Ta-G8J_CW_X0dDt7GN0RMdpidFzZGpoCYJxJ3lDkG8GrecpV9nwbeZC-7FbpL11MlgTOFRPXdCkqIfpNvEtPKBXrtVg0MMPnxEZtZ7CKIZOcQwv6vSTanWOROCZJnC56OE?purpose=inline';
 function SoundPicture({src,animal}:{src:string;animal:'snake'|'bee'}){
  const [loaded,setLoaded]=useState(false),[failed,setFailed]=useState(false);
  return <span className="plural-picture"><span className="plural-animal" role="img" aria-label={animal} style={{visibility:loaded?'hidden':'visible'}}>{animal==='snake'?'🐍':'🐝'}</span>{!failed&&<Image src={src} alt={animal==='snake'?'A green snake hissing':'A flying bee'} unoptimized loading="eager" width={100} height={80} style={{opacity:loaded?1:0}} onLoad={()=>setLoaded(true)} onError={()=>setFailed(true)}/>}</span>;
+}
+function MotorPicture({vibrating}:{vibrating:boolean}){
+ return <svg className="plural-motor-picture" viewBox="0 0 220 100" role="img" aria-label={vibrating?'A motor vibrating, with motion lines':'A quiet motor with no vibration'}><rect x="40" y="76" width="120" height="12" rx="6" fill="#53617d"/><rect x="48" y="23" width="104" height="55" rx="16" fill={vibrating?'#9b7bda':'#62ac9a'} stroke="#394b6b" strokeWidth="3"/><path d="M152 43h30v15h-30" fill="#bfc8db" stroke="#394b6b" strokeWidth="3"/><path d="M36 35h13v30H36z" fill="#d3dced" stroke="#394b6b" strokeWidth="3"/><circle cx="83" cy="44" r="4" fill="#273453"/><circle cx="116" cy="44" r="4" fill="#273453"/><path d="M88 58q12 12 24 0" fill="none" stroke="#273453" strokeWidth="3" strokeLinecap="round"/>{vibrating?<g fill="none" stroke="#9464ce" strokeWidth="4" strokeLinecap="round"><path d="M24 26q-12 24 0 48M12 20q-14 30 0 60M191 26q13 24 0 48M203 20q14 30 0 60"/></g>:null}</svg>;
 }
 export function PluralReadingPage({layout,title}:{layout:PluralReadingLayout;title:string}){
  return <article className="plural-reading" data-plural-slide={layout} aria-label={title}>
@@ -20,6 +23,29 @@ export function PluralReadingPage({layout,title}:{layout:PluralReadingLayout;tit
    <div className="plural-panels"><p><strong>Singular</strong> means there is just one.</p><p><strong>Plural</strong> means there is more than one.</p></div>
    <table><thead><tr><th>Singular (one)</th><th>Plural (more than one)</th></tr></thead><tbody>{[['One dragon','Three dragons'],['One goblin','Seven goblins'],['One alien','Ten aliens'],['One monster','A hundred monsters']].map(([one,many])=><tr key={one}><td>{one}</td><td>{many}</td></tr>)}</tbody></table>
    <p>There are different spelling rules for transforming singular nouns into plurals. Let’s unlock the most common one!</p>
+  </>}
+
+  {layout==='ves-transform'&&<>
+   <p>Imagine a pack of hungry <strong className="plural-intentional-error">wolfs</strong> approaching a village, armed with <strong className="plural-intentional-error">knifes</strong>, ready to steal some <strong className="plural-intentional-error">loafs</strong> of bread.</p>
+   <p><strong>Something doesn’t look quite right!</strong></p>
+   <p>Some nouns ending in <strong>-f</strong> or <strong>-fe</strong> undergo a special transformation when they become plural. The <strong>f</strong> sound changes to a <strong>v</strong> sound, and the spelling changes too.</p>
+   <div className="plural-ves-equations">{[['wol','f','wolves'],['lea','f','leaves'],['kni','fe','knives'],['li','fe','lives']].map(([stem,ending,plural])=><p key={plural}><span>{stem}<del>{ending}</del></span><span aria-hidden="true">→</span><strong>{plural}</strong></p>)}</div>
+   <p className="plural-tip"><strong>Spelling rule:</strong> Replace the final <strong>-f</strong> or <strong>-fe</strong> with <strong>-ves</strong>.</p>
+  </>}
+  {layout==='ves-sounds'&&<>
+   <p>Unlike some plural spelling rules, this time your ears can provide a valuable clue!</p>
+   <p>Place your top teeth gently against your bottom lip and make the <strong>/f/</strong> sound. Now make the <strong>/v/</strong> sound.</p>
+   <p>Can you feel the vibration in your throat when you make the /v/ sound?</p>
+   <div className="plural-panels plural-ves-motors">{[{title:'The silent motor',vibrating:false,sound:'f',copy:'No vibration',words:['Leaf','Thief','Shelf','Wolf']},{title:'The vibrating motor',vibrating:true,sound:'v',copy:'Vibration',words:['Leaves','Thieves','Shelves','Wolves']}].map(group=><section key={group.sound}><h2>{group.title}</h2><MotorPicture vibrating={group.vibrating}/><p><strong>/{group.sound}/</strong> – {group.copy}</p><ul>{group.words.map(word=><li key={word}>{word}</li>)}</ul></section>)}</div>
+   <p>Listen carefully as you transform each word into its plural. Can you hear the <strong>/f/</strong> changing into <strong>/v/</strong>?</p>
+   <p className="plural-tip"><strong>Top tip:</strong> If the /f/ sound transforms into /v/ when you say the plural, replace <strong>-f</strong> or <strong>-fe</strong> with <strong>-ves</strong>.</p>
+  </>}
+  {layout==='ves-stubborn'&&<>
+   <p>Not every <strong>f</strong> is willing to transform. Some stubborn nouns refuse to change and simply add <strong>-s</strong>.</p>
+   <table><thead><tr><th>Transform into -ves</th><th>Preserve and add -s</th></tr></thead><tbody>{[['Wolf','wolves','Roof','roofs'],['Shelf','shelves','Cliff','cliffs'],['Thief','thieves','Chief','chiefs'],['Loaf','loaves','Belief','beliefs'],['Knife','knives','Safe','safes']].map(([one,many,keep,plural])=><tr key={one}><td>{one} → <strong>{many}</strong></td><td>{keep} → <strong>{plural}</strong></td></tr>)}</tbody></table>
+   <p>There are even some flexible words, such as <strong>dwarf</strong>, that accept both <em>dwarfs</em> and <em>dwarves</em>.</p>
+   <p>Unfortunately, there is no completely reliable spelling rule to predict which nouns will transform. Listening carefully and becoming familiar with these words are your best weapons.</p>
+   <section className="plural-mantra"><h2>Your memory trick</h2><p><strong>If F turns to V, it’s VES you need!</strong><br/><strong>If F stays the same, just add S to the game!</strong></p></section>
   </>}
   {layout==='power'&&<>
    <p>The letter <strong>s</strong> has an incredible superpower: it can multiply things!</p>

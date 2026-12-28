@@ -220,54 +220,56 @@
 @media(max-width:650px){.plural-ies-steps {grid-template-columns:1fr;} }
 
 @media(min-width:1024px) and (max-height:760px){
- .plurals-preview[data-plural-ending=ies] [data-teaching-page-type=meet_words]{gap:6px}
- .plurals-preview[data-plural-ending=ies] [data-teaching-page-type=meet_words] header h1{font-size:20px;margin-top:0;line-height:1.1}
- .plurals-preview[data-plural-ending=ies] [data-teaching-page-type=meet_words] header p{font-size:10px;line-height:1.1}
- .plurals-preview[data-plural-ending=ies] [aria-label="Lesson words"]{gap:7px}
- .plurals-preview[data-plural-ending=ies] .word-lab-workspace .meet-word-card{padding:7px}
- .plurals-preview[data-plural-ending=ies] .meet-word-content{gap:4px}
- .plurals-preview[data-plural-ending=ies] .word-lab-workspace .meet-word-card .meet-word-title{font-size:20px;line-height:1.1}
- .plurals-preview[data-plural-ending=ies] .word-lab-workspace .meet-word-card .meet-word-definition{font-size:12px;line-height:1.25}
- .plurals-preview[data-plural-ending=ies] .meet-word-parts :is(th,td){padding:3px 4px;font-size:11px;line-height:1.2}
- .plurals-preview[data-plural-ending=ies] .meet-word-origin{min-height:20px}
- .plurals-preview[data-plural-ending=ies] .meet-word-origin>p{font-size:9px}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) [data-teaching-page-type=meet_words]{gap:6px}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) [data-teaching-page-type=meet_words] header h1{font-size:20px;margin-top:0;line-height:1.1}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) [data-teaching-page-type=meet_words] header p{font-size:10px;line-height:1.1}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) [aria-label="Lesson words"]{gap:7px}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .word-lab-workspace .meet-word-card{padding:7px}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-content{gap:4px}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .word-lab-workspace .meet-word-card .meet-word-title{font-size:20px;line-height:1.1}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .word-lab-workspace .meet-word-card .meet-word-definition{font-size:12px;line-height:1.25}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-parts :is(th,td){padding:3px 4px;font-size:11px;line-height:1.2}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-origin{min-height:20px}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-origin>p{font-size:9px}
 }
-.plurals-preview[data-plural-ending=ies] .plural-reading{background:#fff8e7;color:#684313;border-color:#e5c77c;border-left-color:#c41070;font-size:clamp(.84rem,1.35vh,1rem)}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-reading{background:#fff8e7;color:#684313;border-color:#e5c77c;border-left-color:#c41070;font-size:clamp(.84rem,1.35vh,1rem)}
 
 /* Owner-approved roomy pink layout with contrasting teaching and word cards. */
-.plurals-preview[data-plural-ending=ies] .word-lab-task>*{max-width:none;width:100%}
-.plurals-preview[data-plural-ending=ies] .plural-reading{max-width:none;width:100%;font-size:clamp(15px,1.8vh,19px);line-height:1.5;gap:clamp(10px,1.5vh,18px);padding:clamp(14px,2vh,26px);background:#ffe2ef;color:#651b42;border:2px solid #ed86b2;border-top:7px solid #c41070;border-radius:18px}
-.plurals-preview[data-plural-ending=ies] .plural-reading h1{font-size:clamp(24px,3vh,32px)}
-.plurals-preview[data-plural-ending=ies] .plural-reading h2{font-size:clamp(17px,2.2vh,22px)}
-.plurals-preview[data-plural-ending=ies] .plural-panels>*{padding:clamp(12px,1.7vh,20px);background:#e4d8ff;border-color:#9c7bd3;color:#33214e}
-.plurals-preview[data-plural-ending=ies] .plural-panels>:nth-child(2){background:#c9efde;border-color:#60a78c;color:#153e30}
-.plurals-preview[data-plural-ending=ies] .plural-tip,.plurals-preview[data-plural-ending=ies] .plural-mantra{background:#fff0b3;color:#5b3b00;border:1px solid #c5a43c;border-left:5px solid #ba8a14;border-radius:13px;padding:12px 16px}
-.plurals-preview[data-plural-ending=ies] .plural-reading :is(th,td):first-child{background:#e4d8ff;color:#33214e;border-bottom-color:#b59add}
-.plurals-preview[data-plural-ending=ies] .plural-reading :is(th,td):nth-child(2){background:#c9efde;color:#153e30;border-bottom-color:#8bc4ac}
-.plurals-preview[data-plural-ending=ies] .plural-ies-steps section:nth-child(1){background:#d4eaff;color:#183c60}
-.plurals-preview[data-plural-ending=ies] .plural-ies-steps section:nth-child(2){background:#e4d8ff;color:#33214e}
-.plurals-preview[data-plural-ending=ies] .plural-ies-steps section:nth-child(3){background:#c9efde;color:#153e30}
-.plurals-preview[data-plural-ending=ies] [data-teaching-page-type=meet_words]{width:100%;max-width:none;gap:16px}
-.plurals-preview[data-plural-ending=ies] [aria-label="Lesson words"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
-.plurals-preview[data-plural-ending=ies] .word-lab-workspace .meet-word-card{padding:clamp(10px,1.6vh,18px);border-width:1px;border-top-width:5px;color:#172039}
-.plurals-preview[data-plural-ending=ies] .meet-word-card:nth-child(6n+1){background:#e4d8ff!important;border-color:#9c7bd3!important}
-.plurals-preview[data-plural-ending=ies] .meet-word-card:nth-child(6n+2){background:#c9efde!important;border-color:#60a78c!important}
-.plurals-preview[data-plural-ending=ies] .meet-word-card:nth-child(6n+3){background:#d4eaff!important;border-color:#82b1da!important}
-.plurals-preview[data-plural-ending=ies] .meet-word-card:nth-child(6n+4){background:#fff0b3!important;border-color:#c5a43c!important}
-.plurals-preview[data-plural-ending=ies] .meet-word-card:nth-child(6n+5){background:#ffdfc9!important;border-color:#d8a27d!important}
-.plurals-preview[data-plural-ending=ies] .meet-word-card:nth-child(6n+6){background:#dce1ff!important;border-color:#979fd5!important}
-.plurals-preview[data-plural-ending=ies] .word-lab-workspace .meet-word-card .meet-word-title{font-size:clamp(23px,3vh,30px);line-height:1.15}
-.plurals-preview[data-plural-ending=ies] .word-lab-workspace .meet-word-card .meet-word-definition{font-size:clamp(13px,1.65vh,16px);line-height:1.4}
-.plurals-preview[data-plural-ending=ies] .meet-word-parts :is(th,td){font-size:clamp(12px,1.5vh,14px);line-height:1.3;padding:5px}
-.plurals-preview[data-plural-ending=ies] .meet-word-origin>p{font-size:11px}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .word-lab-task>*{max-width:none;width:100%}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-reading{max-width:none;width:100%;font-size:clamp(15px,1.8vh,19px);line-height:1.5;gap:clamp(10px,1.5vh,18px);padding:clamp(14px,2vh,26px);background:#ffe2ef;color:#651b42;border:2px solid #ed86b2;border-top:7px solid #c41070;border-radius:18px}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-reading h1{font-size:clamp(24px,3vh,32px)}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-reading h2{font-size:clamp(17px,2.2vh,22px)}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-panels>*{padding:clamp(12px,1.7vh,20px);background:#e4d8ff;border-color:#9c7bd3;color:#33214e}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-panels>:nth-child(2){background:#c9efde;border-color:#60a78c;color:#153e30}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-tip,.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-mantra{background:#fff0b3;color:#5b3b00;border:1px solid #c5a43c;border-left:5px solid #ba8a14;border-radius:13px;padding:12px 16px}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-reading :is(th,td):first-child{background:#e4d8ff;color:#33214e;border-bottom-color:#b59add}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-reading :is(th,td):nth-child(2){background:#c9efde;color:#153e30;border-bottom-color:#8bc4ac}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-ies-steps section:nth-child(1){background:#d4eaff;color:#183c60}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-ies-steps section:nth-child(2){background:#e4d8ff;color:#33214e}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-ies-steps section:nth-child(3){background:#c9efde;color:#153e30}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) [data-teaching-page-type=meet_words]{width:100%;max-width:none;gap:16px}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) [aria-label="Lesson words"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .word-lab-workspace .meet-word-card{padding:clamp(10px,1.6vh,18px);border-width:1px;border-top-width:5px;color:#172039}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-card:nth-child(6n+1){background:#e4d8ff!important;border-color:#9c7bd3!important}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-card:nth-child(6n+2){background:#c9efde!important;border-color:#60a78c!important}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-card:nth-child(6n+3){background:#d4eaff!important;border-color:#82b1da!important}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-card:nth-child(6n+4){background:#fff0b3!important;border-color:#c5a43c!important}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-card:nth-child(6n+5){background:#ffdfc9!important;border-color:#d8a27d!important}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-card:nth-child(6n+6){background:#dce1ff!important;border-color:#979fd5!important}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .word-lab-workspace .meet-word-card .meet-word-title{font-size:clamp(23px,3vh,30px);line-height:1.15}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .word-lab-workspace .meet-word-card .meet-word-definition{font-size:clamp(13px,1.65vh,16px);line-height:1.4}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-parts :is(th,td){font-size:clamp(12px,1.5vh,14px);line-height:1.3;padding:5px}
+.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-origin>p{font-size:11px}
 .plural-build-remember{display:grid;gap:14px;padding:24px;border:2px solid #ba8a14;border-radius:18px;background:#fff0b3;color:#5b3b00;box-shadow:0 0 0 5px #ba8a1425,0 0 28px #e7be5880;font-size:clamp(17px,2.5vh,23px);line-height:1.5}
 .plural-build-remember h3{font-size:25px;font-weight:850;color:#a90059}.plural-build-model{font-size:30px}
-@media(min-width:1024px) and (max-height:760px){.plurals-preview[data-plural-ending=ies] .plural-reading{font-size:14px;gap:8px;padding:12px}.plurals-preview[data-plural-ending=ies] .plural-reading :is(th,td){padding:5px 10px}.plurals-preview[data-plural-ending=ies] .plural-panels>*{padding:10px}.plurals-preview[data-plural-ending=ies] .meet-word-parts :is(th,td){padding:3px 4px;font-size:11px}}
-@media(max-width:767px){.plurals-preview[data-plural-ending=ies] [aria-label="Lesson words"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.plurals-preview[data-plural-ending=ies] [aria-label="Lesson words"]{grid-template-columns:1fr}.plural-build-remember{padding:16px}}
+@media(min-width:1024px) and (max-height:760px){.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-reading{font-size:14px;gap:8px;padding:12px}.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-reading :is(th,td){padding:5px 10px}.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-panels>*{padding:10px}.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-parts :is(th,td){padding:3px 4px;font-size:11px}}
+@media(max-width:767px){.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) [aria-label="Lesson words"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) [aria-label="Lesson words"]{grid-template-columns:1fr}.plural-build-remember{padding:16px}}
 @media(min-width:1024px) and (max-height:760px){
- .plurals-preview[data-plural-ending=ies] .plural-reading:not([data-plural-slide=ies-sounds]){font-size:16px;gap:12px;padding:18px}
- .plurals-preview[data-plural-ending=ies] .word-lab-workspace .meet-word-card{padding:12px}
- .plurals-preview[data-plural-ending=ies] .word-lab-workspace .meet-word-card .meet-word-definition{font-size:14px;line-height:1.4}
- .plurals-preview[data-plural-ending=ies] .meet-word-parts :is(th,td){font-size:12px;line-height:1.3;padding:4px}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .plural-reading:not([data-plural-slide=ies-sounds]){font-size:16px;gap:12px;padding:18px}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .word-lab-workspace .meet-word-card{padding:12px}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .word-lab-workspace .meet-word-card .meet-word-definition{font-size:14px;line-height:1.4}
+ .plurals-preview:is([data-plural-ending=ies],[data-plural-ending=ves]) .meet-word-parts :is(th,td){font-size:12px;line-height:1.3;padding:4px}
 }
+
+.plural-ves-equations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.plural-ves-equations p{display:grid;gap:8px;padding:14px;border-radius:14px;background:#e4d8ff;color:#33214e;font-size:clamp(21px,3vh,30px)}.plural-ves-equations p:nth-child(even){background:#c9efde;color:#153e30}.plural-ves-equations del,.plural-intentional-error{text-decoration:line-through;text-decoration-color:#b53267;text-decoration-thickness:3px}.plural-motor-picture{width:170px;max-width:100%;height:76px;margin:auto}.plural-ves-motors ul{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0}.plural-ves-motors section{display:grid;gap:6px}.plurals-preview[data-plural-ending=ves] .plural-reading[data-plural-slide=ves-sounds]{font-size:clamp(14px,1.7vh,18px);gap:10px}.plurals-preview[data-plural-ending=ves] .plural-reading[data-plural-slide=ves-stubborn]{gap:10px}@media(min-width:1024px) and (max-height:760px){.plurals-preview[data-plural-ending=ves] .plural-reading[data-plural-slide=ves-sounds]{font-size:14px;gap:7px;padding:12px}.plural-ves-motors section{padding:8px}.plural-motor-picture{height:58px}.plural-ves-equations p{padding:10px;font-size:23px}}@media(max-width:650px){.plural-ves-equations{grid-template-columns:repeat(2,minmax(0,1fr))}}

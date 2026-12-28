@@ -9,7 +9,7 @@ export function pluralCompletionFacts(lesson:NativePluralLessonV1,progress:Progr
  if(!pluralProgressValid(progress,{lesson:activity,source:lesson.contentFingerprint,date:lesson.practiceDate})||!progress.finished)throw Error('plural_completion_incomplete');
  const producedWords:ProducedWordAttempt[]=lesson.words.map(w=>{
   const key=w.canonicalWordId+':'+w.senseId,raw=progress.dictationAttempts[key];
-  const result=analyseDictationSentence(w.facts.dictationSentence,raw,w.facts.dictationTargetTokenIndex);
+  const result=analyseDictationSentence(w.facts.dictationSentence,raw,w.facts.dictationTargetTokenIndex,w.acceptedSpellings);
   return {canonicalWordId:w.canonicalWordId,attemptText:result.targetAttemptedToken??'',correct:result.targetCorrect};
  });
  const wordPolicies:CompletionWordPolicy[]=lesson.words.map(w=>({canonicalWordId:w.canonicalWordId,evidenceEligible:w.learningItemId!==null,
@@ -24,7 +24,7 @@ export function pluralCompletionPartitions(input:{lesson:NativePluralLessonV1;ch
  if(new Set(input.attempts.map(a=>a.canonicalWordId)).size!==input.attempts.length||targets.some(t=>!input.learningItems.some(i=>i.learningItemId===t.learningItemId&&i.canonicalWordId===t.canonicalWordId&&i.microSkillKey===l.microSkillKey&&i.childId===input.childId&&i.rowStatus==='active'&&['pending','pending_reteach','in_lesson'].includes(i.itemStatus))))throw Error('plural_completion_lineage_changed');
  const bundleId=input.bundleIdsBySkill.get(l.microSkillKey);if(!bundleId)throw Error('plural_completion_bundle_required');
  return [{microSkillKey:l.microSkillKey,sourceRef:input.sourceRef+':'+l.microSkillKey,completion:onLessonCompleted(input.policy,{childId:input.childId,microSkillKey:l.microSkillKey,completedOn:input.completedOn,sourceRef:input.sourceRef+':'+l.microSkillKey,bundleId,
-  producedWords:targets.map(t=>{const a=input.attempts.find(a=>a.canonicalWordId===t.canonicalWordId),w=l.words.find(w=>w.canonicalWordId===t.canonicalWordId);if(!a||!w||a.correct!==(a.attemptText.trim().toLocaleLowerCase('en-GB')===w.word))throw Error('plural_completion_attempt_mismatch');return a;}),
+  producedWords:targets.map(t=>{const a=input.attempts.find(a=>a.canonicalWordId===t.canonicalWordId),w=l.words.find(w=>w.canonicalWordId===t.canonicalWordId);if(!a||!w||a.correct!==[w.word,...(w.acceptedSpellings??[])].includes(a.attemptText.trim().toLocaleLowerCase('en-GB')))throw Error('plural_completion_attempt_mismatch');return a;}),
   wordPolicies:targets.map(t=>({canonicalWordId:t.canonicalWordId,evidenceEligible:true,scheduleEligible:!input.scheduleExcludedWordIds?.has(t.canonicalWordId),learningItemTransitionEligible:true,rewardEligible:true})),
   learningItems:input.learningItems.filter(i=>targets.some(t=>t.learningItemId===i.learningItemId))})}];
 }

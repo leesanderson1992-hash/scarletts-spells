@@ -49,7 +49,7 @@ export async function loadPluralPool(db:SupabaseClient,skill:PluralSkill=PLURAL_
   }
   const word:PluralWord={canonicalWordId:id,word:bundle.displayWord.toLocaleLowerCase('en-GB'),senseId:relation.sense_id,partOfSpeech:'noun',facts,
    baseCanonicalWordId:base.wordId,base:base.displayWord.toLocaleLowerCase('en-GB'),baseSenseId:relation.base_sense_id,basePartOfSpeech:'noun',baseFacts,
-   relationshipId:relation.id,familyKey:relation.family_key,meaningActivity:choice.meaning_activity,singularSortEligible:choice.singular_sort_eligible,
+   relationshipId:relation.id,familyKey:relation.family_key,meaningActivity:choice.meaning_activity,singularSortEligible:choice.singular_sort_eligible,...(skill==='D4_INF_PLURALS_VES'?{acceptedSpellings:choice.accepted_spellings}:{}),
    approvalRef:'plural-choice:'+choice.id,learningItemId:null};
   if(!assigned.has(id)){reject('Reviewed facts are saved. Complete the pending family or assignment review before publication.');continue;}
   const issues=pluralWordIssues(word,skill);if(issues.length)reject(issues.join(', '));else words.push(word);

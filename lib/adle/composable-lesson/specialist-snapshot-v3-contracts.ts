@@ -301,6 +301,6 @@ export type CompiledIrregularPastSpecialistSnapshotV3 = Omit<CompiledIngSpeciali
 };
 
 export type CompiledPluralSpecialistSnapshotV3 = Omit<CompiledIngSpecialistSnapshotV3,"route"|"recipe"|"payload"|"runtime"> & {
- route:{routeId:"plural_s_word_lab" | "plural_es_word_lab" | "plural_ies_word_lab";routeVersion:"v1"};recipe:{recipeKey:"plural_s_word_lab" | "plural_es_word_lab" | "plural_ies_word_lab";recipeVersion:"v1"};
- payload:{kind:"plural_s_lesson_v1" | "plural_es_lesson_v1" | "plural_ies_lesson_v1";version:1;resolvedLesson:NativePluralLessonV1};runtime:{adapterKey:"plural_s_v1" | "plural_es_v1" | "plural_ies_v1";rendererKey:"plural_s_guided" | "plural_es_guided" | "plural_ies_guided"};
+ route:{routeId:"plural_s_word_lab" | "plural_es_word_lab" | "plural_ies_word_lab" | "plural_ves_word_lab";routeVersion:"v1"};recipe:{recipeKey:"plural_s_word_lab" | "plural_es_word_lab" | "plural_ies_word_lab" | "plural_ves_word_lab";recipeVersion:"v1"};
+ payload:{kind:"plural_s_lesson_v1" | "plural_es_lesson_v1" | "plural_ies_lesson_v1" | "plural_ves_lesson_v1";version:1;resolvedLesson:NativePluralLessonV1};runtime:{adapterKey:"plural_s_v1" | "plural_es_v1" | "plural_ies_v1" | "plural_ves_v1";rendererKey:"plural_s_guided" | "plural_es_guided" | "plural_ies_guided" | "plural_ves_guided"};
 };

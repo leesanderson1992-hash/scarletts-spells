@@ -14,12 +14,12 @@ async function main(){
  for(const [base,word] of [['roof','roofs'],['cliff','cliffs'],['glove','gloves'],['knife','knifes']])assert.throws(()=>pluralWorkbookChoice(choice(word,base),skill),/complete singular noun base/);
  assert.throws(()=>pluralWorkbookChoice({...choice('lives','life'),part_of_speech:'verb'},skill),/noun meaning/);
  assert.throws(()=>pluralWorkbookChoice({...choice('scarves','scarf'),plural_accept_s_variant:'Maybe'},skill),/Yes or No/);
- assert(isPluralAuthoringWorkbookSkill(skill));assert(!isPluralWorkbookSkill(skill));assert(!isPluralSkill(skill));
+ assert(isPluralAuthoringWorkbookSkill(skill));assert(isPluralWorkbookSkill(skill));assert(isPluralSkill(skill));
  const saved={...process.env};
  try{
   for(const [environment,project] of [['staging','qkpjbajicacbrphthibk'],['production','wwohrqtunajrbwxyssjf']]){
    Object.assign(process.env,{ADLE_ROUTE_ACTIVATION_ENVIRONMENT:environment,NEXT_PUBLIC_SUPABASE_URL:`https://${project}.supabase.co`,ADLE_PLURAL_NATIVE_WORKBOOK:'enabled',ADLE_PLURAL_ES_NATIVE_WORKBOOK:'enabled',ADLE_PLURAL_IES_NATIVE_WORKBOOK:'enabled',ADLE_PLURAL_VES_NATIVE_WORKBOOK:'enabled'});
-   assert(!pluralNativeWorkbookEnabled(skill));assert(!supportsReviewWorkbook(skill));
+   assert.equal(pluralNativeWorkbookEnabled(skill),environment==='staging');assert.equal(supportsReviewWorkbook(skill),environment==='staging');delete process.env.ADLE_PLURAL_VES_NATIVE_WORKBOOK;assert(!pluralNativeWorkbookEnabled(skill));assert(!supportsReviewWorkbook(skill));
   }
  }finally{for(const key of Object.keys(process.env))if(!(key in saved))delete process.env[key];Object.assign(process.env,saved);}
  const make=(plural:boolean):MultiSenseCsvBundle=>({wordId:'',displayWord:plural?'scarves':'scarf',sourceSenseReviewedAt:'',senseSet:{pronunciations:[{id:'uk',ipa:plural?'/ˈskɑːvz/':'/ˈskɑːf/',spokenSyllableCount:1,stressPattern:'primary'}],senses:[{id:'noun',partOfSpeech:'noun',definition:plural?'Cloths worn around the neck.':'A cloth worn around the neck.',pronunciationId:'uk',dictationSentence:plural?'We wore scarves.':'I wore a scarf.',dictationTargetTokenIndex:plural?2:3}]},analyses:[{senseId:'noun',parts:[{id:'base',kind:'base',sourceText:'scarf',surfaceText:plural?'scarv':'scarf',gloss:'a cloth worn around the neck',displayRange:{start:0,end:5}},...(plural?[{id:'ending',kind:'suffix' as const,sourceText:'es',surfaceText:'es',gloss:'more than one',displayRange:{start:5,end:7}}]:[])],joins:plural?[{afterPartId:'base',beforePartId:'ending',joinType:'none'}]:[],transformations:plural?[{type:'change_final_f_to_v',sourcePartId:'base',sourceText:'scarf',surfaceText:'scarv',explanation:'Change f to v before es.'}]:[],wordSum:plural?'scarf + es → scarves':'scarf → scarf',familyKey:'',componentPartId:'',relationshipKind:'',familyLinks:[{familyKey:'scarf_noun_family',componentPartId:'base',relationshipKind:plural?'irregular_inflection':'free_base'}],requestedSkillKeys:[]}]});
@@ -34,6 +34,6 @@ async function main(){
  assert(variantCol>0);assert.equal(sh.getCell(4,variantCol).value,'Yes');assert.equal(sh.getCell(4,variantCol).dataValidation.type,'list');
  assert.equal(sh.getCell(4,heads.indexOf('Part 1 family key')).dataValidation.type,'list');
  sh.getCell(4,variantCol).value='Maybe';const bad=Buffer.from(await wb.xlsx.writeBuffer());await assert.rejects(()=>readReviewWorkbook(bad.buffer.slice(bad.byteOffset,bad.byteOffset+bad.byteLength) as ArrayBuffer,skill),/Yes or No/);
- console.log('VES authoring: f/fe validation, noun identity, accepted-variant dropdown and roundtrip, family preservation, retry and input preservation passed; native upload/runtime remain disabled in both configured environments.');
+ console.log('VES authoring: f/fe validation, noun identity, accepted-variant dropdown and roundtrip, family preservation, retry and input preservation passed; native workbook requires exact staging environment and its own flag; Production stays disabled.');
 }
 void main();

@@ -680,7 +680,7 @@ export async function importReviewedMultiSenseAsActor(
           const authority = reviewedWorkbookAuthority(bundle, current);
           bundle = authority.bundle;
           replacedFields = authority.replacedFields;
-          const pluralReuse=workbook&&isPluralWorkbookSkill(skill)&&!dictionaryOnly?reusablePluralWorkbookFacts(bundle,current,replacedFields,skill==='D4_INF_PLURALS_IES'):null;
+          const pluralReuse=workbook&&isPluralWorkbookSkill(skill)&&!dictionaryOnly?reusablePluralWorkbookFacts(bundle,current,replacedFields,(skill==='D4_INF_PLURALS_IES'||skill==='D4_INF_PLURALS_VES')):null;
           if(pluralReuse){bundle=pluralReuse;replacedFields=[];}
           else if(workbook&&isPluralWorkbookSkill(skill)&&!dictionaryOnly&&current&&replacedFields.length&&replacedFields.every(field=>field==='family links'))
             throw Error('The approved meaning and parts are unchanged. Review the different family/component explicitly in Family assignment or on the word page; shared facts have not been reapproved.');
@@ -812,14 +812,14 @@ export async function importReviewedMultiSenseAsActor(
       }
       if(workbook && typeof skill === "string" && (skill in ING_RULE_FOR_SKILL || isEdWorkbookSkill(skill) || isIrregularPastSkill(skill) || isPluralWorkbookSkill(skill)) && (!reuseSupporting || reviewedSupportRevision)){
         const selected=workbookMetadataAnalysis(bundle,skill);
-        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isPluralWorkbookSkill(skill)?(skill==='D4_INF_PLURALS_IES'?"-ies":skill==='D4_INF_PLURALS_ES'?"-es":"-s"):isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)?"-ed":"-ing",(isIrregularPastSkill(skill)||isPluralWorkbookSkill(skill))&&reuseEdFacts?divisions[0]:undefined);}
+        if(selected)try{await saveIngWorkbookMetadata(db,actor.id,{...bundle,wordId},selected.senseId,suffixFacts.get(rows[bundle.senseSet.senses.findIndex(s=>s.id===selected.senseId)]),isPluralWorkbookSkill(skill)?(skill==='D4_INF_PLURALS_VES'?"-ves":skill==='D4_INF_PLURALS_IES'?"-ies":skill==='D4_INF_PLURALS_ES'?"-es":"-s"):isEdWorkbookSkill(skill)||isIrregularPastSkill(skill)?"-ed":"-ing",(isIrregularPastSkill(skill)||isPluralWorkbookSkill(skill))&&reuseEdFacts?divisions[0]:undefined);}
         catch(error){issues.push({word,wordId,rows,reason:error instanceof Error?error.message:"Could not save -ing Dictionary metadata."});continue;}
       }
-      if(workbook && skill==='D4_INF_PLURALS_IES'){
+      if(workbook && (skill==='D4_INF_PLURALS_IES'||skill==='D4_INF_PLURALS_VES')){
         const memberships=bundle.analyses.flatMap(a=>(a.familyLinks??[]).map(link=>({senseId:a.senseId,...link})));
         if(memberships.length){
           const [saved]=await loadReviewedMeaningBundles(db,[wordId]);
-          const linked=saved?await db.rpc('review_plural_ies_component_memberships_v1',{p_word:wordId,p_revision:saved.sourceSenseReviewedAt,p_memberships:memberships,p_actor:actor.id,p_environment:resolveAdleRouteActivationEnvironment()}):null;
+          const linked=saved?await db.rpc(`review_plural_${pluralDefinition(skill).ending}_component_memberships_v1`,{p_word:wordId,p_revision:saved.sourceSenseReviewedAt,p_memberships:memberships,p_actor:actor.id,p_environment:resolveAdleRouteActivationEnvironment()}):null;
           if(!linked||linked.error){issues.push({word,wordId,rows,reason:linked?.error?.message??'Could not verify the current component families. Retry this row.'});continue;}
         }
       }
