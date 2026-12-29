@@ -24,11 +24,11 @@ function seededOrder<T>(values: readonly T[], seed: string): T[] {
 type ConnectionCard = { id: string; leftText: string; rightText: string; componentMeanings?: readonly string[]; componentToWholeRelationship?: string };
 type ConnectionProps = { appearance?: "discus"; title?: string; eyebrow?: string; instruction?: string; wrongFeedback?: string; continueLabel?: string; targets: readonly ConnectionCard[]; leftHeading?: string; rightHeading?: string; shuffleSeed?: string; muted?: boolean; feedbackIcons?: boolean; initialConnected?: readonly string[]; initialMisses?: Readonly<Record<string, number>>; onProgress?: (progress: { connected: string[]; misses: Record<string, number> }) => void; onComplete: (progress: { connected: string[]; misses: Record<string, number> }) => void };
 type SharedConnectionProps = Omit<ConnectionProps, 'targets'>;
-export interface CanonicalWordPair { pairId:string; singular:{wordId:string;senseId:string;word:string}; plural:{wordId:string;senseId:string;word:string} }
+export interface CanonicalWordPair { pairId:string; singular:{wordId:string;senseId:string;word:string;label?:string}; plural:{wordId:string;senseId:string;word:string;label?:string} }
 
 /** Word pairs are display bindings with two explicit identities, never definitions. */
 export function WordPairConnectionActivity(props: SharedConnectionProps & {pairs:readonly CanonicalWordPair[]}) {
- const targets=useMemo(()=>props.pairs.map(p=>({id:p.pairId,leftText:p.singular.word,rightText:p.plural.word,componentToWholeRelationship:`The plural of ${p.singular.word} is ${p.plural.word}.`})),[props.pairs]);
+ const targets=useMemo(()=>props.pairs.map(p=>({id:p.pairId,leftText:p.singular.label??p.singular.word,rightText:p.plural.label??p.plural.word,componentToWholeRelationship:`The plural of ${p.singular.word} is ${p.plural.word}.`})),[props.pairs]);
  return <ConnectionBoard {...props} targets={targets} leftHeading="Singular" rightHeading="Plural" />;
 }
 export function MeaningConnectionActivity(props: SharedConnectionProps & {targets:readonly MeaningConnectionTarget[]}) {

@@ -10,7 +10,7 @@ import { CanonicalWordFacts } from "./canonical-word-facts";
 import { ingScrabbleSpelling, modelIngScrabbleBoard, initialIngScrabbleBoard, moveIngTile, validIngScrabbleBoard, type IngScrabbleBoard } from "@/lib/adle/ing/scrabble";
 
 export interface IngScrabbleProps {
-  wordKind?: "irregular_past"|"plural_ies"|"plural_ves";wholeFormAssembly?:boolean;
+  wordKind?: "irregular_past"|"plural_ies"|"plural_ves"|"irregular_plural";wholeFormAssembly?:boolean;
   word: { acceptedSpellings?:readonly string[];canonicalWordId: string; base: string; word: string; microSkillKey?: string; baseFacts?: import("@/lib/adle/inflection/contracts").DegreeWord["facts"] };
   stepLabel: string;
   muted?: boolean;
@@ -27,11 +27,12 @@ export interface IngScrabbleProps {
 
 /** WORD_ASSEMBLY.ing_scrabble@1: one movable tile set for the base and target. */
 export function IngScrabble(props: IngScrabbleProps) {
+  const irregularPlural=props.wordKind==="irregular_plural";
   const ves=props.wordKind==="plural_ves";
-  const plural=props.wordKind==="plural_ies"||ves;
+  const plural=props.wordKind==="plural_ies"||ves||irregularPlural;
   const past=props.wordKind==="irregular_past";
   const boardWord=past&&props.wholeFormAssembly?{...props.word,base:""}:props.word;
-  const ending = ves?"ves":plural?"ies":past?"":wordEnding(props.word.microSkillKey??"");
+  const ending = irregularPlural?"":ves?"ves":plural?"ies":past?"":wordEnding(props.word.microSkillKey??"");
   const [board, setBoard] = useState(() => props.initialBoard && validIngScrabbleBoard(props.initialBoard, boardWord,past) ? props.initialBoard : initialIngScrabbleBoard(boardWord,past));
   const [selected, setSelected] = useState<string | null>(null);
   const [complete, setComplete] = useState(props.initialComplete === true);
@@ -93,7 +94,7 @@ export function IngScrabble(props: IngScrabbleProps) {
       if(model){setBoard(model);setComplete(true);setSelected(null);}
       props.onIncorrect?.(ingScrabbleSpelling(board),model);
       setFeedback("Remember the rule we are learning.");playInteractionSound("resist",props.muted);
-      if(!props.muted)speakAuthoredNarration(ves?(next.length===1?"Remember the rule we are learning. If F turns to V, it is what you need? If F stays the same, just add S to the game!":"Remember. If F turns to V, it is V E S you need! If F stays the same, just add S to the game! Say this rule out loud, then continue."):next.length===1?"Remember the rule we are learning. Vowel nearby? Protect the Y! Consonant instead? It’s what ahead?":"Remember. Vowel nearby? Protect the Y! Consonant instead? It’s I E S ahead! Say this rule out loud, then move on.","guide");
+      if(!props.muted)speakAuthoredNarration(irregularPlural?"Some plurals change; some stay the same. Say the singular, then spell its plural.":ves?(next.length===1?"Remember the rule we are learning. If F turns to V, it is what you need? If F stays the same, just add S to the game!":"Remember. If F turns to V, it is V E S you need! If F stays the same, just add S to the game! Say this rule out loud, then continue."):next.length===1?"Remember the rule we are learning. Vowel nearby? Protect the Y! Consonant instead? It’s what ahead?":"Remember. Vowel nearby? Protect the Y! Consonant instead? It’s I E S ahead! Say this rule out loud, then move on.","guide");
     } else { setFeedback(past?"That is not the past partner yet. Move the tiles and try again.":`That is not the -${ending} spelling yet. Move the tiles and try again.`); playInteractionSound("resist", props.muted); }
   }
   const tileClass = `scrabble-tile relative inline-grid min-h-14 min-w-12 place-items-center rounded-lg border-2 border-amber-900/50 bg-gradient-to-br from-amber-100 via-amber-200 to-amber-400 px-2 text-2xl font-black text-amber-950 shadow-[0_7px_0_#92400e,0_11px_12px_rgba(0,0,0,.3)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 ${reducedMotion ? "" : "transition-transform hover:-translate-y-1"}`;
@@ -101,9 +102,9 @@ export function IngScrabble(props: IngScrabbleProps) {
     <AnswerFeedback enabled={props.feedbackIcons} correct={answerResult} attemptKey={answerAttempt} sound={false} />
     <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-200">{props.stepLabel}</p>
     <h2 className="text-2xl font-black text-white">{plural?"Build the plural":past?"Build the complete past partner":props.word.baseFacts?`Build the -${ending} word`:"Build the action happening now"}</h2>
-    {modelled?<section className="plural-build-remember" aria-label="Remember the plural rule"><h3>Remember</h3><p>{ves?<>If F turns to V, it’s <strong>VES</strong> you need!<br/>If F stays the same, just add S to the game!</>:<>Vowel nearby? Protect the Y!<br/>Consonant instead? It’s <strong>IES</strong> ahead!</>}</p><strong className="plural-build-model">{props.word.base} → {props.word.word}</strong><p>Say this rule out loud, then move on.</p></section>:null}
+    {modelled?<section className="plural-build-remember" aria-label="Remember the plural rule"><h3>Remember</h3><p>{irregularPlural?<>Some plurals change; some stay the same.<br/>Say the singular, then spell its plural.</>:ves?<>If F turns to V, it’s <strong>VES</strong> you need!<br/>If F stays the same, just add S to the game!</>:<>Vowel nearby? Protect the Y!<br/>Consonant instead? It’s <strong>IES</strong> ahead!</>}</p><strong className="plural-build-model">{props.word.base} → {props.word.word}</strong><p>Say this rule out loud, then move on.</p></section>:null}
     {props.word.baseFacts?<CanonicalWordFacts word={props.word.base} facts={props.word.baseFacts}/>:null}
-    {!modelled?<><p className="text-cyan-100">{ves?"Keep the complete singular in view. Replace its final F or FE with V, E and S.":plural?"Keep the complete singular in view. Remove Y and add I, E and S to build the plural.":past?"Move, remove and replace the tiles to build the complete past form. Some past forms keep exactly the same spelling.":`Move, remove, and replace the base-word tiles. Add letters from the box to make the -${ending} word.`}</p>
+    {!modelled?<><p className="text-cyan-100">{irregularPlural?"Keep the singular in view. Move, remove or replace letters to form its plural. Some words stay unchanged.":ves?"Keep the complete singular in view. Replace its final F or FE with V, E and S.":plural?"Keep the complete singular in view. Remove Y and add I, E and S to build the plural.":past?"Move, remove and replace the tiles to build the complete past form. Some past forms keep exactly the same spelling.":`Move, remove, and replace the base-word tiles. Add letters from the box to make the -${ending} word.`}</p>
     <div className="scrabble-slots flex flex-wrap justify-center gap-2 rounded-3xl border border-cyan-300/30 bg-slate-950/40 p-5" aria-label="Word building slots">
       {board.slots.map((id, index) => <button key={index} type="button" data-ing-slot={index} data-ing-tile-id={id ?? undefined} disabled={complete} aria-label={`Slot ${index + 1}${id ? `: ${tiles.get(id)?.letter}` : ": empty"}`} aria-pressed={!!id && selected === id}
         onPointerDown={event => { if (id) start(event, id); }} onPointerUp={release} onClick={() => slotClick(index)}

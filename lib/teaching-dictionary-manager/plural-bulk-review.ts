@@ -49,6 +49,7 @@ export async function pluralWorkbookData(db:SupabaseClient,ids:string[],publishe
    pluralFacts.set(b.wordId+':'+s.id,{plural_teaching_base:active?.senseId===s.id?active.base:bases.data.find(w=>w.id===relation?.base_word_id)?.display_word??'',
     plural_base_sense:active?.senseId===s.id?active.baseSenseId:relation?.base_sense_id??'',
     plural_meaning_activity:active?.senseId===s.id?active.meaningActivity:choice?.meaning_activity??'match_only',
+    ...(skill==='D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PLURALS'?{plural_accept_regular_variant:choice?.accepted_spellings?.length?'Yes' as const:'No' as const,plural_number_use:relation?.noun_number_forms?.singular?.includes(b.displayWord)?'Singular and plural' as const:'Plural only' as const,plural_context_sentence:relation?.noun_number_forms?.context?.sentence??s.dictationSentence??'',plural_context_target_position:String((relation?.noun_number_forms?.context?.targetTokenIndex??s.dictationTargetTokenIndex??0)+1),plural_regular_variant:choice?.regular_variant??'None'}:{}),
     ...(skill==='D4_INF_PLURALS_VES'?{plural_accept_s_variant:(active?.senseId===s.id?active.acceptedSpellings?.length:choice?.accepted_spellings?.length)?'Yes' as const:'No' as const}:{}),
     ...(active?.senseId===s.id?{plural_singular_sort:active.singularSortEligible?'Yes' as const:'No' as const}:choice?{plural_singular_sort:choice.singular_sort_eligible?'Yes' as const:'No' as const}:{})});
    if(!b.analyses.some(a=>a.senseId===s.id)&&!selectedSenseIds.get(b.wordId)?.includes(s.id))preservedSenseKeys.add(b.wordId+':'+s.id);

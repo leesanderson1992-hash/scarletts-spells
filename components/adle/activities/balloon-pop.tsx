@@ -17,6 +17,7 @@ export interface BalloonWord {
 }
 
 export interface BalloonPrompt {
+  choiceFeedback?:Readonly<Record<string,string>>;
   /** Required only when opting into snapshot-bound untimed progress. */
   id?: string;
   choiceIds?: readonly string[];

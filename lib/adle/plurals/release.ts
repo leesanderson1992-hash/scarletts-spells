@@ -7,10 +7,10 @@ import {PLURAL_REFLECTION_PROMPT} from './native-lesson';
 export const PLURAL_TEACHING_CONTENT={schemaVersion:1,microSkillKey:PLURAL_S_SKILL,teachingVersion:1,
  readingContentVersion:'plural_s_reading_v1',stageSequence:['teaching','sort','match','archery','cover','dictation','reflection'],
  reflectionPrompt:PLURAL_REFLECTION_PROMPT} as const;
-export function pluralTeachingContent(skill:PluralSkill=PLURAL_S_SKILL){const c=pluralDefinition(skill);return {...PLURAL_TEACHING_CONTENT,microSkillKey:c.skill,readingContentVersion:c.reading,...((c.ending==='ies'||c.ending==='ves')?{stageSequence:['teaching','sort','match','build','archery','cover','dictation','reflection']}: {})};}
+export function pluralTeachingContent(skill:PluralSkill=PLURAL_S_SKILL){const c=pluralDefinition(skill);return {...PLURAL_TEACHING_CONTENT,microSkillKey:c.skill,readingContentVersion:c.reading,...((c.ending==='ies'||c.ending==='ves'||c.ending==='irregular')?{stageSequence:['teaching','sort','match','build','archery','cover','dictation','reflection']}: {})};}
 export const pluralDictionaryClosure=(words:readonly PluralWord[],skill:PluralSkill=PLURAL_S_SKILL)=>({schemaVersion:1,microSkillKey:skill,
  capability:`plural_${pluralDefinition(skill).ending}_selected_noun_word_and_sentence_audio`,words:words.map(w=>({canonicalWordId:w.canonicalWordId,senseId:w.senseId,
- facts:w.facts,baseCanonicalWordId:w.baseCanonicalWordId,baseSenseId:w.baseSenseId,baseFacts:w.baseFacts}))});
+ facts:w.facts,...(w.numberForms?{numberForms:w.numberForms}:{}),baseCanonicalWordId:w.baseCanonicalWordId,baseSenseId:w.baseSenseId,baseFacts:w.baseFacts}))});
 
 export function buildPluralReleasePackage(words:readonly PluralWord[],releaseKey:string,skill:PluralSkill=PLURAL_S_SKILL){
  const config=pluralDefinition(skill);

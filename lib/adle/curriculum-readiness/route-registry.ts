@@ -103,7 +103,11 @@ const pluralIesRoute:CurriculumRouteDefinition={...pluralEsRoute,routeId:ies.rou
 const ves=pluralDefinition('D4_INF_PLURALS_VES');
 const pluralVesRoute:CurriculumRouteDefinition={...pluralIesRoute,routeId:ves.route,supportedMicroSkillKeys:[ves.skill],payloadKind:ves.payload,recipes:[{recipeKey:ves.route,recipeVersion:'v1'}],runtimeAdapterKey:ves.adapter,rendererKey:ves.renderer};
 
+const irregularPlural=pluralDefinition('D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PLURALS');
+const irregularPluralRoute:CurriculumRouteDefinition={...pluralVesRoute,routeId:irregularPlural.route,supportedMicroSkillKeys:[irregularPlural.skill],payloadKind:irregularPlural.payload,recipes:[{recipeKey:irregularPlural.route,recipeVersion:'v1'}],runtimeAdapterKey:irregularPlural.adapter,rendererKey:irregularPlural.renderer};
+
 export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[] = [
+  ...(process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')==='https://qkpjbajicacbrphthibk.supabase.co'&&process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT==='staging'&&process.env.ADLE_IRREGULAR_PLURAL_NATIVE_WORKBOOK==='enabled'?[irregularPluralRoute]:[]),
   ...(((process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')==='https://qkpjbajicacbrphthibk.supabase.co'&&process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT==='staging')||
     (process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')==='https://wwohrqtunajrbwxyssjf.supabase.co'&&process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT==='production'))&&process.env.ADLE_PLURAL_VES_NATIVE_WORKBOOK==='enabled'?[pluralVesRoute]:[]),
   ...(["https://qkpjbajicacbrphthibk.supabase.co","https://wwohrqtunajrbwxyssjf.supabase.co"].includes(process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')??'')?[pluralIesRoute]:[]),

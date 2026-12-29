@@ -6,7 +6,7 @@ import {archeryReady,correctionPrompts,ready,type Lesson,type Progress} from './
 export interface PluralProgressContext {lesson:Lesson;source:string;date:string}
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const same=(a:unknown,b:unknown)=>semanticJson(a)===semanticJson(b);
-const stages=(l:Lesson)=>['teaching','activity:sort','activity:match',...((l.ending==='ies'||l.ending==='ves')?['activity:build']:[]),'activity:archery','cover','dictation','reflection'];
+const stages=(l:Lesson)=>['teaching','activity:sort','activity:match',...((l.ending==='ies'||l.ending==='ves'||l.ending==='irregular')?['activity:build']:[]),'activity:archery','cover','dictation','reflection'];
 
 /** Validate every answer against the frozen lesson, including claimed correctness. */
 export function pluralProgressValid(value:unknown,context:PluralProgressContext):value is Progress {
@@ -22,7 +22,7 @@ export function pluralProgressValid(value:unknown,context:PluralProgressContext)
     !count(p.revision)||typeof p.finished!=='boolean'||![0,1].includes(p.finishCount)||
     p.finishCount!==Number(p.finished)||!index(p.coverIndex)||!index(p.dictationIndex)||
     !text(p.reflection)||!record(p.sort)||!record(p.match))return false;
-  const sortIds=l.items.map(i=>i.id),destination=(v:unknown)=>v==='singular'||v==='plural';
+  const sortIds=l.items.map(i=>i.id),destination=(v:unknown)=>v==='singular'||v==='plural'||l.ending==='irregular'&&v==='both';
   if(!map(p.sort.firstChoices,sortIds,destination)||!map(p.sort.placements,sortIds,destination)||
     !map(p.sort.misses,sortIds,count)||Object.entries(p.sort.placements).some(([id,v])=>
       v!==l.items.find(i=>i.id===id)?.destination||!Object.hasOwn(p.sort.firstChoices,id))||
@@ -37,7 +37,7 @@ export function pluralProgressValid(value:unknown,context:PluralProgressContext)
     const prompts=correctionPrompts(p,l,pass).map(q=>({...q,choices:q.choices.map((text,i)=>({id:q.choiceIds[i],text}))}));
     if(!untimedProgressValid(p.archery[pass],prompts))return false;
   }
-  if((l.ending==='ies'||l.ending==='ves')){
+  if((l.ending==='ies'||l.ending==='ves'||l.ending==='irregular')){
    const b=p.build,buildIds=l.buildWords.map(w=>w.id);
    if(!b||!count(b.index)||b.index>=buildIds.length||!Array.isArray(b.completed)||new Set(b.completed).size!==b.completed.length||b.completed.some(id=>!buildIds.includes(id))||!record(b.boards))return false;
    for(const [id,board]of Object.entries(b.boards)){const w=l.buildWords.find(w=>w.id===id);if(!w||!validIngScrabbleBoard(board,{canonicalWordId:w.wordId,base:w.base.word,word:w.word}))return false;}
@@ -71,9 +71,9 @@ export function pluralProgressTransitionValid(previous:unknown,next:unknown,cont
    !increasing(previous.sort.misses,next.sort.misses)||!increasing(previous.match.misses,next.match.misses)||
    previous.match.connected.some(id=>!next.match.connected.includes(id))||
    !frozen(previous.coverAttempts,next.coverAttempts)||!frozen(previous.dictationAttempts,next.dictationAttempts))return false;
- if((context.lesson.ending==='ies'||context.lesson.ending==='ves')&&previous.build&&next.build&&Object.entries(previous.build.wrongAttempts??{}).some(([id,old])=>old.some((a,i)=>next.build!.wrongAttempts?.[id]?.[i]!==a)))return false;
- if((context.lesson.ending==='ies'||context.lesson.ending==='ves')&&previous.build&&next.build&&previous.build.completed.some(id=>!same(previous.build!.wrongAttempts?.[id]??[],next.build!.wrongAttempts?.[id]??[])))return false;
- if((context.lesson.ending==='ies'||context.lesson.ending==='ves')&&previous.build&&next.build&&(next.build.index<previous.build.index||previous.build.completed.some(id=>!next.build!.completed.includes(id)||!same(previous.build!.boards[id],next.build!.boards[id]))))return false;
+ if((context.lesson.ending==='ies'||context.lesson.ending==='ves'||context.lesson.ending==='irregular')&&previous.build&&next.build&&Object.entries(previous.build.wrongAttempts??{}).some(([id,old])=>old.some((a,i)=>next.build!.wrongAttempts?.[id]?.[i]!==a)))return false;
+ if((context.lesson.ending==='ies'||context.lesson.ending==='ves'||context.lesson.ending==='irregular')&&previous.build&&next.build&&previous.build.completed.some(id=>!same(previous.build!.wrongAttempts?.[id]??[],next.build!.wrongAttempts?.[id]??[])))return false;
+ if((context.lesson.ending==='ies'||context.lesson.ending==='ves'||context.lesson.ending==='irregular')&&previous.build&&next.build&&(next.build.index<previous.build.index||previous.build.completed.some(id=>!next.build!.completed.includes(id)||!same(previous.build!.boards[id],next.build!.boards[id]))))return false;
  return previous.archery.every((round,pass)=>{
    const current=next.archery[pass];
    return !!current&&frozen(round.answers,current.answers)&&

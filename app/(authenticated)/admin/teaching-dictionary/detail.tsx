@@ -711,7 +711,7 @@ export async function TeachingDictionaryDetail({
           </div>
         }
       />
-      {wordId && word && ([PLURAL_S_SKILL,'D4_INF_PLURALS_ES','D4_INF_PLURALS_IES','D4_INF_PLURALS_VES'] as const).filter(skill=>initial.skillKeys.includes(skill)||savedRequests.some(row=>row.micro_skill_key===skill)).map(skill=><Suspense key={skill} fallback={<p>Loading plural lesson choices…</p>}><PluralLessonPanel wordId={wordId} skill={skill}/></Suspense>)}
+      {wordId && word && (['D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PLURALS',PLURAL_S_SKILL,'D4_INF_PLURALS_ES','D4_INF_PLURALS_IES','D4_INF_PLURALS_VES'] as const).filter(skill=>initial.skillKeys.includes(skill)||savedRequests.some(row=>row.micro_skill_key===skill)).map(skill=><Suspense key={skill} fallback={<p>Loading plural lesson choices…</p>}><PluralLessonPanel wordId={wordId} skill={skill}/></Suspense>)}
       {wordId && word && (initial.skillKeys.includes(OUS_SKILL) || savedRequests.some(row => row.micro_skill_key === OUS_SKILL)) && <Suspense fallback={<p>Loading meaning activity choices…</p>}>
         <OusWordMeaningPanel id={wordId} word={word.display_word} />
       </Suspense>}

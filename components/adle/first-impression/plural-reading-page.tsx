@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import {useState} from 'react';
 
-export type PluralReadingLayout='multiplication'|'power'|'sounds'|'stop'|'es-sidekick'|'es-suspects'|'es-already-e'|'ies-battle'|'ies-sounds'|'ies-rewind'|'ves-transform'|'ves-sounds'|'ves-stubborn';
+export type PluralReadingLayout='irregular-inside'|'irregular-whole'|'irregular-same'|'multiplication'|'power'|'sounds'|'stop'|'es-sidekick'|'es-suspects'|'es-already-e'|'ies-battle'|'ies-sounds'|'ies-rewind'|'ves-transform'|'ves-sounds'|'ves-stubborn';
 // Owner-authored teaching examples, coded here without a Dictionary dependency.
 const snake='https://images.openai.com/static-rsc-4/cM_IR-bkvU8A6WFHPMoV_MfjGBlh3N1ujJFpgKIHtYsKQAbyNYP73m7JgzzFWaht5m7uSAFFITyJMxV54yFHFRgoIsCrBmWDJ2-6sNg7a1BsnwP5xc9HDCk6RX-fHyd31xiX6q7lKurPAEauGpCpa5TzcbZU9FZeScG02xTBums?purpose=inline';
 const bee='https://images.openai.com/static-rsc-4/2tVi78A1OX3TkdGP-n4K8EspvmuMnQJ2sf2CKuXbWQY8uX1lRMzHdgYW5h9_J9Ta-G8J_CW_X0dDt7GN0RMdpidFzZGpoCYJxJ3lDkG8GrecpV9nwbeZC-7FbpL11MlgTOFRPXdCkqIfpNvEtPKBXrtVg0MMPnxEZtZ7CKIZOcQwv6vSTanWOROCZJnC56OE?purpose=inline';
@@ -25,6 +25,9 @@ export function PluralReadingPage({layout,title}:{layout:PluralReadingLayout;tit
    <p>There are different spelling rules for transforming singular nouns into plurals. Let’s unlock the most common one!</p>
   </>}
 
+  {layout==='irregular-inside'&&<><p>Some nouns change inside when there is more than one. Learn the singular and plural together.</p><div className="plural-panels">{[['foot','feet'],['tooth','teeth'],['man','men'],['woman','women'],['mouse','mice'],['goose','geese']].map(([one,many])=><section key={one}><strong>{one} → {many}</strong></section>)}</div><p className="plural-tip">These are memory groups, not a rule for changing every noun. Say the pair, then spell the whole plural.</p></>}
+  {layout==='irregular-whole'&&<><p>Some plurals need a different whole form. Adding s does not give the irregular form we are learning.</p><div className="plural-panels">{[['child','children'],['person','people'],['ox','oxen'],['die','dice']].map(([one,many])=><section key={one}><strong>{one} → {many}</strong></section>)}</div><p>Learn each pair together. An apostrophe does not make a noun plural.</p><p className="plural-tip">Some plurals change; some stay the same. Say the singular, then spell its plural.</p></>}
+  {layout==='irregular-same'&&<><p>Sometimes the word stays exactly the same. The number and sentence tell us whether there is one or more than one.</p><table><thead><tr><th>Singular</th><th>Plural</th></tr></thead><tbody>{['sheep','deer','fish','series','species'].map(word=><tr key={word}><td>one {word}</td><td>three {word}</td></tr>)}</tbody></table><div className="plural-panels"><p><strong>Both</strong> means this spelling can name one or more than one.</p><p>Dice can also mean one game cube in British English. We are learning the pair <strong>die → dice</strong>.</p></div><p className="plural-tip">Check the meaning and quantity. Don’t add extra letters to an unchanged plural.</p></>}
   {layout==='ves-transform'&&<>
    <p>Imagine a pack of hungry <strong className="plural-intentional-error">wolfs</strong> approaching a village, armed with <strong className="plural-intentional-error">knifes</strong>, ready to steal some <strong className="plural-intentional-error">loafs</strong> of bread.</p>
    <p><strong>Something doesn’t look quite right!</strong></p>

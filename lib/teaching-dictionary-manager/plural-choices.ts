@@ -33,6 +33,11 @@ export async function savePluralChoice(db:SupabaseClient,actor:string,bundle:Mul
  if(metadata.error)throw Error('Could not read the approved spoken divisions.');
  const facts=edCanonicalFacts(bundle,senseId,metadata.data.find(m=>m.canonical_word_id===bundle.wordId)?.written_syllable_breakdown??''),baseFacts=edCanonicalFacts(base,senses[0].id,metadata.data.find(m=>m.canonical_word_id===base.wordId)?.written_syllable_breakdown??'');
  if(!facts||!baseFacts)throw Error('Complete the selected meaning, pronunciation, parts, spoken divisions and sentence for the plural and its complete singular base.');
+ if(config.ending==='irregular'){
+  const sentence=choice.plural_context_sentence??'',index=Number(choice.plural_context_target_position)-1;
+  const result=await db.rpc('save_reviewed_plural_irregular_choice',{p_word:bundle.wordId,p_sense:senseId,p_word_revision:bundle.sourceSenseReviewedAt,p_base:base.wordId,p_base_sense:senses[0].id,p_base_revision:base.sourceSenseReviewedAt,p_family:families[0],p_word_facts:facts,p_base_facts:baseFacts,p_meaning_activity:choice.plural_meaning_activity,p_singular_sort:choice.plural_singular_sort==='Yes',p_environment:environment,p_actor:actor,p_source:'Owner-approved irregular-plural native workbook',p_number_use:choice.plural_number_use,p_context_sentence:sentence,p_context_position:index,p_regular_variant:choice.plural_regular_variant,p_accept_regular_variant:choice.plural_accept_regular_variant==='Yes'});
+  if(result.error)throw Error('Could not save reviewed irregular noun grammar: '+result.error.message);return result.data as string;
+ }
  const result=await db.rpc(`save_reviewed_plural_${config.ending}_choice`,{p_word:bundle.wordId,p_sense:senseId,p_word_revision:bundle.sourceSenseReviewedAt,p_base:base.wordId,p_base_sense:senses[0].id,p_base_revision:base.sourceSenseReviewedAt,p_family:families[0],p_word_facts:facts,p_base_facts:baseFacts,p_meaning_activity:choice.plural_meaning_activity,p_singular_sort:choice.plural_singular_sort==='Yes',p_environment:environment,p_actor:actor,p_source:'Owner-approved plural native workbook',...(skill==='D4_INF_PLURALS_VES'?{p_accept_s_variant:choice.plural_accept_s_variant==='Yes'}:{})});
  if(result.error)throw Error('Could not save the reviewed singular/plural connection: '+result.error.message);
  return result.data as string;

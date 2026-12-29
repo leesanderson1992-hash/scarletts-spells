@@ -32,6 +32,7 @@ export function supabaseSpecialistSnapshotV3PersistencePort(
       const environmentKey = prefix ? resolveAdleRouteActivationEnvironment() : null;
       if (prefix && !environmentKey) throw new Error("persistSpecialistSnapshotV3:prefix environment unavailable");
       const rpc = routeId === "comparative_superlative_word_lab" ? "persist_adle_comparative_daily_plan_v3"
+        : routeId === "irregular_plural_word_lab" ? "persist_adle_plural_irregular_daily_plan_v3"
         : routeId === "plural_ves_word_lab" ? "persist_adle_plural_ves_daily_plan_v3"
         : routeId === "plural_ies_word_lab" ? "persist_adle_plural_ies_daily_plan_v3"
         : routeId === "plural_es_word_lab" ? "persist_adle_plural_es_daily_plan_v3"
@@ -96,7 +97,7 @@ export async function persistSpecialistSnapshotV3(
       || item.domainModule !== "spelling"
       || item.sourceType !== (baseWord ? "adle_base_word_family_pilot" : "adle_composer")
       || item.status !== "ready")
-    || ((baseWord || input.snapshot.route.routeId === "comparative_superlative_word_lab" || (input.snapshot.route.routeId === "irregular_past_word_lab" || (input.snapshot.route.routeId === "plural_s_word_lab" || input.snapshot.route.routeId === "plural_es_word_lab" || input.snapshot.route.routeId === "plural_ies_word_lab" || input.snapshot.route.routeId === "plural_ves_word_lab")) || input.snapshot.route.routeId === "ed_ending_sounds_word_lab" || input.snapshot.route.routeId === "ing_endings_word_lab" || input.snapshot.route.routeId === "homophone_word_lab" || input.snapshot.route.routeId === "weak_vowel_word_lab" || input.snapshot.route.routeId === "latin_root_word_lab" || input.snapshot.route.routeId === "greek_root_word_lab") && input.intakes.length !== 0)
+    || ((baseWord || input.snapshot.route.routeId === "comparative_superlative_word_lab" || (input.snapshot.route.routeId === "irregular_past_word_lab" || (input.snapshot.route.routeId === "plural_s_word_lab" || input.snapshot.route.routeId === "plural_es_word_lab" || input.snapshot.route.routeId === "plural_ies_word_lab" || input.snapshot.route.routeId === "plural_ves_word_lab" || input.snapshot.route.routeId === "irregular_plural_word_lab")) || input.snapshot.route.routeId === "ed_ending_sounds_word_lab" || input.snapshot.route.routeId === "ing_endings_word_lab" || input.snapshot.route.routeId === "homophone_word_lab" || input.snapshot.route.routeId === "weak_vowel_word_lab" || input.snapshot.route.routeId === "latin_root_word_lab" || input.snapshot.route.routeId === "greek_root_word_lab") && input.intakes.length !== 0)
     || input.intakes.some((intake) => intake.childId !== input.childId)) {
     throw new Error("persistSpecialistSnapshotV3: durable assignment identity mismatch");
   }

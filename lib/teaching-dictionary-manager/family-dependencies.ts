@@ -52,19 +52,23 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
   }
   // Old application workers use the generic claimers. Native -ves decisions
   // require the worker that understands their reviewed alternatives and parts.
+  const irregularEnabled=process.env.ADLE_IRREGULAR_PLURAL_NATIVE_WORKBOOK==='enabled'&&environment==='staging'&&environment===pluralReviewEnvironment();
+  const irregularClaimed=irregularEnabled?(wordId?await db.rpc('claim_plural_irregular_family_dependencies_for_word',{p_environment:environment,p_limit:limit,p_word:wordId}):await db.rpc('claim_plural_irregular_family_dependencies',{p_environment:environment,p_limit:limit,p_base:base??null})):{data:[],error:null};
+  if(irregularClaimed.error)throw Error('Could not claim irregular-plural family reviews.');
+  const nativeRemaining=Math.max(0,limit-(irregularClaimed.data?.length??0));
   const vesEnabled = process.env.ADLE_PLURAL_VES_NATIVE_WORKBOOK === "enabled"
     && environment === pluralReviewEnvironment();
-  const vesClaimed = vesEnabled ? wordId
-    ? await db.rpc("claim_plural_ves_family_dependencies_for_word", { p_environment: environment, p_limit: limit, p_word: wordId })
-    : await db.rpc("claim_plural_ves_family_dependencies", { p_environment: environment, p_limit: limit, p_base: base ?? null })
+  const vesClaimed = vesEnabled&&nativeRemaining>0 ? wordId
+    ? await db.rpc("claim_plural_ves_family_dependencies_for_word", { p_environment: environment, p_limit: nativeRemaining, p_word: wordId })
+    : await db.rpc("claim_plural_ves_family_dependencies", { p_environment: environment, p_limit: nativeRemaining, p_base: base ?? null })
     : { data: [], error: null };
   if (vesClaimed.error) throw new Error("Could not claim saved -ves family reviews.");
-  const remaining = Math.max(0, limit - (vesClaimed.data?.length ?? 0));
+  const remaining = Math.max(0, nativeRemaining - (vesClaimed.data?.length ?? 0));
   const claimed = remaining === 0 ? { data: [], error: null } : wordId
     ? await db.rpc("claim_dictionary_family_dependencies_for_word", { p_environment: environment, p_limit: remaining, p_word: wordId })
     : await db.rpc("claim_dictionary_family_dependencies", { p_environment: environment, p_limit: remaining, p_base: base ?? null });
   if (claimed.error) throw new Error("Could not claim saved family reviews.");
-  const rows = [...(vesClaimed.data ?? []), ...(claimed.data ?? [])] as FamilyDependency[];
+  const rows = [...(irregularClaimed.data??[]), ...(vesClaimed.data ?? []), ...(claimed.data ?? [])] as FamilyDependency[];
   let ready = 0, changed = 0;
   for (const claimedRow of rows) {
     let row = claimedRow;
@@ -147,7 +151,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
         await finish("needs_review", "A different family has already been linked. Review that choice on the word page."); continue;
       }
       const analysis = bundle.analyses.find(analysis => analysis.senseId === row.sense_id)!;
-      const relationship = row.micro_skill_key==='D4_INF_PLURALS_VES' ? (bundle.displayWord===row.base_form?'free_base':(bundle.analyses.find(a=>a.senseId===row.sense_id)?.parts.filter(p=>['base','root'].includes(p.kind)).length??0)>1?'derived':'irregular_inflection') : isPluralWorkbookSkill(row.micro_skill_key)
+      const relationship = (row.micro_skill_key==='D4_INF_PLURALS_VES'||row.micro_skill_key==='D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PLURALS') ? (bundle.displayWord===row.base_form?'free_base':(bundle.analyses.find(a=>a.senseId===row.sense_id)?.parts.filter(p=>['base','root'].includes(p.kind)).length??0)>1?'derived':'irregular_inflection') : isPluralWorkbookSkill(row.micro_skill_key)
         ? bundle.displayWord===(row.micro_skill_key==='D4_INF_PLURALS_IES'?row.base_form.slice(0,-1)+'ies':row.base_form+(row.micro_skill_key==='D4_INF_PLURALS_ES'?'es':'s'))?'regular_inflection':'derived'
         : row.micro_skill_key.startsWith("D4_INF_") ? "regular_inflection" : "derived";
       const wholeBase = bundle.displayWord === row.base_form && analysis.parts.length === 1;

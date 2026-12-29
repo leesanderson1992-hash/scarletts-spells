@@ -1,3 +1,4 @@
+import {IRREGULAR_PLURAL_SKILL,validNounNumberForms,type NounNumberForms} from './number-forms';
 import {pluralDefinition,pluralSpellingApplies,type PluralSkill} from './definition';
 import type {DegreeWord} from '../inflection/contracts';
 import {auditCanonicalMorphology} from '@/lib/teaching-dictionary-manager/canonical-morphology';
@@ -24,6 +25,7 @@ export interface PluralWord {
   baseFacts:PluralFacts;
   singularSortEligible:boolean;
   acceptedSpellings?:readonly string[];
+  numberForms?:NounNumberForms;
   relationshipId:string;
   familyKey:string;
   meaningActivity:'match_only'|'transformation';
@@ -37,7 +39,7 @@ export function pluralWordIssues(word:PluralWord,skill:PluralSkill=PLURAL_S_SKIL
   if(!word.canonicalWordId||!word.baseCanonicalWordId||!word.senseId||!word.baseSenseId||
     !word.relationshipId||!word.familyKey||!word.approvalRef) issues.push('approved_plural_relationship_required');
   if(word.partOfSpeech!=='noun'||word.basePartOfSpeech!=='noun') issues.push('selected_noun_meanings_required');
-  if(!pluralSpellingApplies(word.word,word.base,pluralDefinition(skill).ending))
+  if(skill===IRREGULAR_PLURAL_SKILL?(!validNounNumberForms(word.numberForms)||!word.numberForms.plural.includes(word.word)||!word.numberForms.singular.includes(word.base)||word.numberForms.context.senseId!==word.senseId||word.numberForms.context.number!=='plural'||word.numberForms.context.sentence!==word.facts.dictationSentence||word.numberForms.context.targetTokenIndex!==word.facts.dictationTargetTokenIndex):!pluralSpellingApplies(word.word,word.base,pluralDefinition(skill).ending as 's'|'es'|'ies'|'ves'))
     issues.push('regular_s_spelling_required');
   if(pluralDefinition(skill).ending==='es'&&!/[szʃʒ]$/.test((word.baseFacts?.pronunciation?.ipa??'').replace(/[\/ˈˌ.\s]/g,'')))issues.push('hissing_base_sound_required');
   if(pluralDefinition(skill).ending==='ves'&&(!Array.isArray(word.acceptedSpellings)||word.acceptedSpellings.length>1||word.acceptedSpellings.some(s=>!['scarf','hoof'].includes(word.base)||s!==word.base+'s')))issues.push('reviewed_plural_variants_required');
@@ -72,7 +74,7 @@ export function pluralActivityWord(word:PluralWord,skill:PluralSkill=PLURAL_S_SK
     stress:facts.pronunciation.stressPattern,divisions:facts.spokenDivisions,parts:facts.parts,
     sentence:facts.dictationSentence,targetPosition:facts.dictationTargetTokenIndex});
   return {...fact(word.canonicalWordId,word.word,word.facts),id:`${word.canonicalWordId}:${word.senseId}`,
-    base:fact(word.baseCanonicalWordId,word.base,word.baseFacts),singularSortEligible:word.singularSortEligible,...(word.acceptedSpellings?{acceptedSpellings:word.acceptedSpellings}:{})};
+    ...(word.numberForms?{numberForms:word.numberForms}:{}),base:fact(word.baseCanonicalWordId,word.base,word.baseFacts),singularSortEligible:word.singularSortEligible,...(word.acceptedSpellings?{acceptedSpellings:word.acceptedSpellings}:{})};
 }
 
 /** Distinct spelling credit is independent of family ancestry and meaning IDs. */

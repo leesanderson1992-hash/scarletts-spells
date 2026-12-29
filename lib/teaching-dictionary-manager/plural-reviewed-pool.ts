@@ -40,16 +40,18 @@ export async function loadPluralPool(db:SupabaseClient,skill:PluralSkill=PLURAL_
   const facts=edCanonicalFacts(bundle,relation.sense_id,metadata.data.find(m=>m.canonical_word_id===id)?.written_syllable_breakdown??'');
   const baseFacts=edCanonicalFacts(base,relation.base_sense_id,metadata.data.find(m=>m.canonical_word_id===base.wordId)?.written_syllable_breakdown??'');
   if(!facts||!baseFacts){reject('Complete meaning, British pronunciation/stress, spoken divisions, canonical parts and exact sentence context for the plural and complete singular base.');continue;}
-  if(semanticJson(facts)!==semanticJson(relation.word_facts)||semanticJson(baseFacts)!==semanticJson(relation.base_facts)){
+  const originalWordFacts=relation.word_facts;
+  if(semanticJson(facts)!==semanticJson(originalWordFacts)||semanticJson(baseFacts)!==semanticJson(relation.base_facts)){
    reject('The approved selected facts changed. Confirm the current singular/plural connection in the native workbook.');continue;
   }
   const membership=(b:typeof bundle,sense:string)=>b.analyses.find(a=>a.senseId===sense)?.familyLinks?.some(l=>l.familyKey===relation.family_key);
   if(!membership(bundle,relation.sense_id)||!(membership(base,relation.base_sense_id)||anchors.data.some(a=>a.family_key===relation.family_key&&a.canonical_base_word_id===base.wordId&&a.canonical_base_sense_id===relation.base_sense_id))){
    reject('Review the current selected-sense family connections while preserving the complete noun base.');continue;
   }
+  if(skill==='D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PLURALS'){const context=relation.noun_number_forms?.context;if(!context||context.senseId!==relation.sense_id){reject('Review the canonical plural sentence context.');continue;}facts.dictationSentence=context.sentence;facts.dictationTargetTokenIndex=context.targetTokenIndex;}
   const word:PluralWord={canonicalWordId:id,word:bundle.displayWord.toLocaleLowerCase('en-GB'),senseId:relation.sense_id,partOfSpeech:'noun',facts,
    baseCanonicalWordId:base.wordId,base:base.displayWord.toLocaleLowerCase('en-GB'),baseSenseId:relation.base_sense_id,basePartOfSpeech:'noun',baseFacts,
-   relationshipId:relation.id,familyKey:relation.family_key,meaningActivity:choice.meaning_activity,singularSortEligible:choice.singular_sort_eligible,...(skill==='D4_INF_PLURALS_VES'?{acceptedSpellings:choice.accepted_spellings}:{}),
+   relationshipId:relation.id,familyKey:relation.family_key,meaningActivity:choice.meaning_activity,singularSortEligible:choice.singular_sort_eligible,...((skill==='D4_INF_PLURALS_VES'||skill==='D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PLURALS')?{acceptedSpellings:choice.accepted_spellings}:{}),...(skill==='D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PLURALS'?{numberForms:relation.noun_number_forms}:{}),
    approvalRef:'plural-choice:'+choice.id,learningItemId:null};
   if(!assigned.has(id)){reject('Reviewed facts are saved. Complete the pending family or assignment review before publication.');continue;}
   const issues=pluralWordIssues(word,skill);if(issues.length)reject(issues.join(', '));else words.push(word);
