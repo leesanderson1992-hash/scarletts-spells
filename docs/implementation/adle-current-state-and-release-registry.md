@@ -1,6 +1,33 @@
 # ADLE Current State and Lesson Release Registry
 
-Updated: 2026-12-28
+Updated: 2026-12-29
+
+## 2026-12-29 plural -ves — Production
+
+`plural_ves_word_lab:v1` retains `D4_INF_PLURALS_VES` and is released for all
+eligible Production learners with 20 approved noun targets and 24 supporting
+Dictionary entries. The application SHA is
+`1ee0fc6d54bb6eaf3855a28646e477318bb05b2d`, deployment
+`dpl_5bV1NfmitPBQKLuvBTJCHVbAS5kB`. The owner's teaching pages, all-target
+Scrabble reminders/model, single untimed Archery round, standard Cover/Dictation
+and scrolling Reflection are live. Scarfs/hoofs are accepted reviewed variants.
+
+The exact-SHA automated Chrome staging lesson passed Finish, stale-tab retry
+and reload. Production native 44-entry upload, family resolution, Publish/retry,
+Active export equality and unchanged original-file retry passed. All 20 atomic
+admissions and 120 actual target/practice compilations passed. Fourteen original
+progress/resolver/allocation tables, 114 original other activation heads and six
+outside-scope canonical tables remain unchanged. Older generic family workers
+cannot claim the native -ves decisions; dedicated service-only claimers preserve
+other routes' claimability.
+
+The tested candidate was promoted without rebuilding. Public authenticated HEAD,
+seven admin pages and both native workbooks passed. Policy/scheduler cutover was
+07:29:42 UTC; the natural 07:30 delivery returned HTTP 200 on the released SHA.
+The monitor passed with zero unrecorded sends and no new deployment error/fatal
+entries in the final scan. Future project hold and disabled automatic main
+deployment are preserved. See the [release record](plurals-ves-production-release-2026-12-29.md).
+Other plurals and the irregular-plural identity retain their existing authority.
 
 ## 2026-12-28 plural -ies — Production
 
