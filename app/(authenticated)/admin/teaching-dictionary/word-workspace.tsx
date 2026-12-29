@@ -116,7 +116,7 @@ type Skill = {
   skill_family_key: string;
   skill_cluster_key: string;
 };
-type Family = { revision?: number; rootOrigin?: string; rootExamples?: string[]; name: string; displayName?: string; meaning?: string; pronunciation?: string; baseWordId?: string; baseSenseId?: string; words: { id: string; word: string }[] };
+type Family = import("@/lib/teaching-dictionary-manager/base-family-summary").FamilySummary;
 type Field = {
   key: string;
   label: string;
@@ -1223,6 +1223,17 @@ export function WordWorkspace(props: {
                         familyName={item.displayName ?? item.name} isBase={item.baseWordId === word.id} />
                     </span>
                   ))}
+                  {!!item.history?.length && <details className="basis-full">
+                    <summary className="w-fit cursor-pointer font-medium">History</summary>
+                    <ul className="mt-2 space-y-2 border-l border-[var(--border)] pl-3">
+                      {item.history.map(entry => <li key={entry.familyKey}>
+                        <p>{entry.meaning}</p>
+                        <p className="text-xs text-[color:var(--mid)]">
+                          Earlier family record · <code>{entry.familyKey}</code> · Revision {entry.revision}
+                        </p>
+                      </li>)}
+                    </ul>
+                  </details>}
                 </div>
               ))
             ) : (
