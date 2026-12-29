@@ -104,7 +104,8 @@ const ves=pluralDefinition('D4_INF_PLURALS_VES');
 const pluralVesRoute:CurriculumRouteDefinition={...pluralIesRoute,routeId:ves.route,supportedMicroSkillKeys:[ves.skill],payloadKind:ves.payload,recipes:[{recipeKey:ves.route,recipeVersion:'v1'}],runtimeAdapterKey:ves.adapter,rendererKey:ves.renderer};
 
 export const ADLE_CURRICULUM_ROUTE_REGISTRY: readonly CurriculumRouteDefinition[] = [
-  ...(process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')==='https://qkpjbajicacbrphthibk.supabase.co'&&process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT==='staging'&&process.env.ADLE_PLURAL_VES_NATIVE_WORKBOOK==='enabled'?[pluralVesRoute]:[]),
+  ...(((process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')==='https://qkpjbajicacbrphthibk.supabase.co'&&process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT==='staging')||
+    (process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')==='https://wwohrqtunajrbwxyssjf.supabase.co'&&process.env.ADLE_ROUTE_ACTIVATION_ENVIRONMENT==='production'))&&process.env.ADLE_PLURAL_VES_NATIVE_WORKBOOK==='enabled'?[pluralVesRoute]:[]),
   ...(["https://qkpjbajicacbrphthibk.supabase.co","https://wwohrqtunajrbwxyssjf.supabase.co"].includes(process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')??'')?[pluralIesRoute]:[]),
   // Registration describes capability; current release authority and the
   // environment-bound loader still control admission and activation.

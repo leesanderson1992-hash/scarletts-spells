@@ -50,11 +50,21 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
     const seeded = await db.rpc("enqueue_dictionary_suffix_fact_refresh", { p_environment: environment, p_word: wordId });
     if (seeded.error) throw new Error("Could not queue the approved Dictionary facts for their assigned suffix lessons.");
   }
-  const claimed = wordId
-    ? await db.rpc("claim_dictionary_family_dependencies_for_word", { p_environment: environment, p_limit: limit, p_word: wordId })
-    : await db.rpc("claim_dictionary_family_dependencies", { p_environment: environment, p_limit: limit, p_base: base ?? null });
+  // Old application workers use the generic claimers. Native -ves decisions
+  // require the worker that understands their reviewed alternatives and parts.
+  const vesEnabled = process.env.ADLE_PLURAL_VES_NATIVE_WORKBOOK === "enabled"
+    && environment === pluralReviewEnvironment();
+  const vesClaimed = vesEnabled ? wordId
+    ? await db.rpc("claim_plural_ves_family_dependencies_for_word", { p_environment: environment, p_limit: limit, p_word: wordId })
+    : await db.rpc("claim_plural_ves_family_dependencies", { p_environment: environment, p_limit: limit, p_base: base ?? null })
+    : { data: [], error: null };
+  if (vesClaimed.error) throw new Error("Could not claim saved -ves family reviews.");
+  const remaining = Math.max(0, limit - (vesClaimed.data?.length ?? 0));
+  const claimed = remaining === 0 ? { data: [], error: null } : wordId
+    ? await db.rpc("claim_dictionary_family_dependencies_for_word", { p_environment: environment, p_limit: remaining, p_word: wordId })
+    : await db.rpc("claim_dictionary_family_dependencies", { p_environment: environment, p_limit: remaining, p_base: base ?? null });
   if (claimed.error) throw new Error("Could not claim saved family reviews.");
-  const rows = claimed.data as FamilyDependency[];
+  const rows = [...(vesClaimed.data ?? []), ...(claimed.data ?? [])] as FamilyDependency[];
   let ready = 0, changed = 0;
   for (const claimedRow of rows) {
     let row = claimedRow;
