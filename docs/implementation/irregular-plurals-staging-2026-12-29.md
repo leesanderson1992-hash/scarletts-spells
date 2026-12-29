@@ -47,11 +47,47 @@ are intentionally excluded from this branch's commits.
 
 ## Verification status
 
-Implementation in progress. No staging publication, browser Finish proof,
-exact-SHA preview or audible-quality claim has been made. Before completion,
-prove native upload/partial resume, family creation/reuse, Publish/retry,
-unchanged Active import, canonical activity coverage, actual disposable learner
-Finish/reload/stale-tab retry and preservation, then show the tested preview.
+The tested staging application is commit
+`b1da2272371d4c386717d0e0cf01a04d7f0919bc`, deployed at
+https://scarletts-spells-qult0vnfj-leesanderson1992-hashs-projects.vercel.app.
+All 15 targets are published to disposable staging learners only. A fresh real
+Chrome run completed all teaching/activity stages, the named Finish action,
+reload and stale-tab Finish retry with no browser errors. Verification found
+28 attempt events, 12 individual microskill routes, one reflection, six taught
+words, five scheduled correct words and one incorrect word still pending.
+Snapshots, first answers, progress and rewards do not duplicate on retry.
+
+The native workbook saved all 25 spellings / 27 contexts, including supporting
+facts and staged family identities. Pause/reload/Resume, full Active/blank
+browser downloads, exact selected word/meaning/fact equality and unchanged
+Active reimport passed. Reimport did not create approvals or alter current
+metadata, canonical grammar, morphology events or activation currentness.
+The actual atomic publisher passed partial 14-word Publish/retry and full
+republish/stale-head rejection in a rolled-back transaction. Application and
+atomic SQL intake readiness accepted all 15 released pairs and rejected a
+child outside the allowlist. Parent-source intake persistence was not exercised
+by this preview proof.
+
+Original 14 protected progress/resolver/allocation tables, six outside-scope
+Dictionary tables and all 53 other lesson heads/currentness remain unchanged;
+only new disposable learner fixtures are excluded from progress comparisons.
+Production remains on deployment `dpl_5bV1NfmitPBQKLuvBTJCHVbAS5kB`, application
+commit `1ee0fc6d54bb6eaf3855a28646e477318bb05b2d`, verified read-only.
+No Production migration, Dictionary write, deployment or cutover was performed.
+The owner preview is a separate unattempted fixture opened in Chrome.
+Playback controls passed; audible quality has not been independently heard.
+
+After each runtime repair the full proof restarted from teaching with a fresh
+disposable learner, preserving earlier fixtures. The session screen/checkpoint
+dispatch now includes the irregular adapter. Scrabble permits a complete shorter
+form such as mouse → mice with trailing empty slots, while rejecting internal
+gaps and retaining existing regular assembly behavior. Focused regressions,
+old -ves runtime, cold-start environment isolation, typecheck and lint passed.
+
+Detailed coverage and private receipts are retained in
+`outputs/irregular-plurals-staging-20261229/staging-summary.md` and its named
+JSON/browser evidence. The full updated staging native workbook is
+`outputs/irregular-plurals-staging-20261229/staging-complete-native-workbook.xlsx`.
 
 The first native Publish was atomically rejected because its database closure
 comparison omitted canonical number forms and the release-dependency type
