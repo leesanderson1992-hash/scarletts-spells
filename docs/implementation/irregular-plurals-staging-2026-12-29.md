@@ -52,3 +52,11 @@ exact-SHA preview or audible-quality claim has been made. Before completion,
 prove native upload/partial resume, family creation/reuse, Publish/retry,
 unchanged Active import, canonical activity coverage, actual disposable learner
 Finish/reload/stale-tab retry and preservation, then show the tested preview.
+
+The first native Publish was atomically rejected because its database closure
+comparison omitted canonical number forms and the release-dependency type
+constraint lacked the irregular member type. Two additive staging migrations
+repair that release boundary. An actual transactional publisher regression
+accepts the full 15-word canonical package and rejects an otherwise correctly
+hashed package missing the number forms; all test writes roll back. Original
+progress tables and 53 unrelated activation heads are unchanged.
