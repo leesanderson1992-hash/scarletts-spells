@@ -2,20 +2,20 @@ import "server-only";
 /* eslint-disable @typescript-eslint/no-explicit-any -- reviewed overlay tables precede generated client types */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { resolveAdleRouteActivationEnvironment } from "@/lib/adle/route-activation-environment";
-import { familyDisplayName, lexicalFamilyDisplayName, legacyFamilyBase } from "./family-display-name";
+import { familyDisplayName, adminLexicalFamilyDisplayName, earlierFamilyDisplayName, legacyFamilyBase } from "./family-display-name";
 
 export type FamilySummary = { name: string; displayName?: string; meaning?: string; pronunciation?: string;
   revision?: number; rootOrigin?: string; rootExamples?: string[]; baseWordId?: string; baseSenseId?: string; baseKind?: string; aliases?: string[]; compatibilityMeanings?: string[];
-  history?: { familyKey: string; revision: number; meaning: string }[];
+  history?: { familyKey: string; revision: number; meaning: string; label: string }[];
   words: { id: string; word: string }[] };
 
 export function reviewedFamilyHistory(
   currentKey: string,
-  approvedRevisions: Iterable<{ family_key: string; canonical_family_key: string; revision: number; base_meaning: string }>,
+  approvedRevisions: Iterable<{ family_key: string; canonical_family_key: string; revision: number; base_meaning: string; base_lemma: string }>,
 ): NonNullable<FamilySummary["history"]> {
   return [...approvedRevisions]
     .filter(row => row.canonical_family_key === currentKey && row.family_key !== currentKey)
-    .map(row => ({ familyKey: row.family_key, revision: row.revision, meaning: row.base_meaning }));
+    .map(row => ({ familyKey: row.family_key, revision: row.revision, meaning: row.base_meaning, label: earlierFamilyDisplayName(row.base_lemma) }));
 }
 
 /** A failed compatibility read must not masquerade as an empty family list or
@@ -208,7 +208,7 @@ export async function loadWordBaseFamilies(
             .map(row => String(row.base_meaning)),
           history: reviewedFamilyHistory(key, bySource.values()),
           name: key,
-          displayName: lexicalFamilyDisplayName(latest.get(key)),
+          displayName: adminLexicalFamilyDisplayName(latest.get(key)),
           meaning: String(latest.get(key)?.base_meaning ?? ""),
           baseWordId: latest.get(key)?.canonical_base_word_id ?? undefined,
           baseSenseId: latest.get(key)?.canonical_base_sense_id ?? undefined,

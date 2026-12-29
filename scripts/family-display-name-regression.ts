@@ -33,3 +33,13 @@ assert.equal(aliased.length,1);
 assert.equal(aliased[0].meaning,'Show happiness');
 assert.deepEqual(aliased[0].words.map(word=>word.word),['smile','smiled']);
 console.log('PASS: recorded legacy aliases use current meaning and preserve all members');
+
+const stop = { family_key: "stop_verb_stop_editorial_pilot_base_family", revision: 1, base_lemma: "stop",
+  base_part_of_speech: "verb", base_kind: "free_base" as const, base_meaning: "To come to a halt." };
+const previousStop = { ...stop, family_key: "stop_verb_base_family", is_current_family: false };
+const stopResults = familySearchResults([previousStop, stop], "stop");
+assert.deepEqual(stopResults.map(({ id, name }) => ({ id, name })), [
+  { id: stop.family_key, name: "Stop (verb) — To come to a halt" },
+]);
+assert.equal(lexicalFamilyDisplayName(stop), "stop (base) — To come to a halt",
+  "Workbook presentation keeps the existing label and selection key");

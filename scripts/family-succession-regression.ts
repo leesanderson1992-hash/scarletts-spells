@@ -12,7 +12,7 @@ async function main() {
   const otherSense = { ...current, family_key: 'busy-different', canonical_family_key: 'busy-different', base_meaning: 'A deliberately distinct reviewed meaning.' };
   assert.deepEqual(familySearchResults([old, current, otherSense], 'busy').map(f => f.id), ['busy-different', 'busy-current'], 'Archive only the reviewed duplicate; keep distinct meanings searchable');
   assert.deepEqual(reviewedFamilyHistory(current.family_key, [old, current, otherSense]), [
-    { familyKey: old.family_key, revision: 1, meaning: old.base_meaning },
+    { familyKey: old.family_key, revision: 1, meaning: old.base_meaning, label: "Earlier Busy family" },
   ], 'Only an approved predecessor appears in History');
   assert.deepEqual(reviewedFamilyHistory(otherSense.family_key, [old, current, otherSense]), []);
   const dependency = { confirmed_family_key: old.family_key, expected_meaning: old.base_meaning, base_form: 'busy', base_kind: 'free_base' };

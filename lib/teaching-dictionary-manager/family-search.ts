@@ -1,4 +1,4 @@
-import { lexicalFamilyDisplayName } from "./family-display-name";
+import { adminLexicalFamilyDisplayName } from "./family-display-name";
 
 /** Search approved family lemmas, not the common `_base_family` key suffix. */
 export type FamilySearchRow = {
@@ -25,7 +25,7 @@ export function familySearchResults(rows: readonly FamilySearchRow[], term: stri
     if (!previous || row.revision > previous.revision) latest.set(row.family_key, row);
   }
   return [...latest.values()].map((row) => ({
-    kind: "lexical" as const, id: row.family_key, name: lexicalFamilyDisplayName(row),
+    kind: "lexical" as const, id: row.family_key, name: adminLexicalFamilyDisplayName(row),
     meaning: row.base_meaning, baseLemma: row.base_lemma, baseKind: row.base_kind,
   })).sort((a, b) =>
     Number(b.baseLemma.toLocaleLowerCase("en-GB") === term) -

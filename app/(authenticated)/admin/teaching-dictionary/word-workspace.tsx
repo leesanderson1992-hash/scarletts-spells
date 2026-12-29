@@ -1227,10 +1227,12 @@ export function WordWorkspace(props: {
                     <summary className="w-fit cursor-pointer font-medium">History</summary>
                     <ul className="mt-2 space-y-2 border-l border-[var(--border)] pl-3">
                       {item.history.map(entry => <li key={entry.familyKey}>
+                        <p className="font-medium">{entry.label}</p>
                         <p>{entry.meaning}</p>
-                        <p className="text-xs text-[color:var(--mid)]">
-                          Earlier family record · <code>{entry.familyKey}</code> · Revision {entry.revision}
-                        </p>
+                        <details className="text-xs text-[color:var(--mid)]">
+                          <summary className="w-fit cursor-pointer">Record details</summary>
+                          <p><code>{entry.familyKey}</code> · Revision {entry.revision}</p>
+                        </details>
                       </li>)}
                     </ul>
                   </details>}

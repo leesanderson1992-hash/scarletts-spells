@@ -1,6 +1,6 @@
 "use client";
 
-import { lexicalFamilyDisplayName } from "@/lib/teaching-dictionary-manager/family-display-name";
+import { adminLexicalFamilyDisplayName } from "@/lib/teaching-dictionary-manager/family-display-name";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -53,7 +53,7 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
       && part.id && String(part.sourceText).toLowerCase() === family.base_lemma).map(part => ({ family, part })));
   const chosen = matches.find(row => `${row.family.family_key}:${row.part.id}` === familyChoice);
   const visibleMatches = matches.filter(({ family }) => family === chosen?.family ||
-    lexicalFamilyDisplayName(family).toLowerCase().includes(familySearch.trim().toLowerCase()));
+    adminLexicalFamilyDisplayName(family).toLowerCase().includes(familySearch.trim().toLowerCase()));
   const firstPart = typedParts[0];
   const baseParts = typedParts.filter(part => part.kind === "base" && part.id && part.sourceText);
   const basePart = baseParts.find(part => part.id === basePartId) ?? (baseParts.length === 1 ? baseParts[0] : undefined);
@@ -215,9 +215,9 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
       <p>Lesson use · Irregular plural meaning and spelling practice</p>
     </div>)}
     {currentLinks.map(link => <div key={link.id} className="flex flex-wrap items-center gap-2 text-sm">
-      <span><strong>{families.has(link.family_key) ? lexicalFamilyDisplayName(families.get(link.family_key)!) : `${typedParts.find(part => part.id === link.component_part_id)?.sourceText ?? "Family"} — ${link.base_meaning ?? ""}`}</strong> · {link.relationship_kind.replaceAll("_", " ")}</span>
+      <span><strong>{families.has(link.family_key) ? adminLexicalFamilyDisplayName(families.get(link.family_key)!) : `${typedParts.find(part => part.id === link.component_part_id)?.sourceText ?? "Family"} — ${link.base_meaning ?? ""}`}</strong> · {link.relationship_kind.replaceAll("_", " ")}</span>
       <FamilyRemoveButton wordId={props.wordId} word={props.displayWord} familyKey={link.family_key}
-        familyName={families.has(link.family_key) ? lexicalFamilyDisplayName(families.get(link.family_key)!) : link.family_key}
+        familyName={families.has(link.family_key) ? adminLexicalFamilyDisplayName(families.get(link.family_key)!) : link.family_key}
         isBase={families.get(link.family_key)?.canonical_base_word_id === props.wordId} />
     </div>)}
     <div className="flex flex-wrap gap-2">
@@ -284,7 +284,7 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
             setRelationship(match?.family.canonical_base_word_id === props.wordId ? "free_base" : "derived"); }}>
           <option value="">Choose family and part</option>{visibleMatches.map(row =>
             <option key={`${row.family.family_key}:${row.part.id}`} value={`${row.family.family_key}:${row.part.id}`}>
-              {lexicalFamilyDisplayName(row.family)} · {row.part.sourceText}
+              {adminLexicalFamilyDisplayName(row.family)} · {row.part.sourceText}
             </option>)}
         </select></label>
         <label className="text-sm">Relationship <select className={field} value={relationship}
