@@ -21,6 +21,7 @@ import {
 } from "@/lib/teaching-dictionary-manager/contracts";
 import { isUuid } from "@/lib/writing-engine/whole-writing/knowledge-review";
 import { loadWordRootLanguageAssignments } from "@/lib/teaching-dictionary-manager/root-language-loader";
+import { loadStagingIrregularPluralLinks } from '@/lib/teaching-dictionary-manager/staging-irregular-plural-links';
 import { loadWordBaseFamiliesForEditor } from "@/lib/teaching-dictionary-manager/base-family-summary";
 import { loadWeakVowelFamilyPrefill } from "@/lib/teaching-dictionary-manager/weak-vowel-family-prefill";
 import { fingerprintSnapshotValue } from "@/lib/adle/composable-lesson/canonical-fingerprint";
@@ -374,6 +375,7 @@ export async function TeachingDictionaryDetail({
   if (reviewedSenses?.error) throw new Error("TEACHING_SENSE_SET_READ_FAILED");
   if (candidateFamilyLinks?.error) throw new Error("TEACHING_CANDIDATE_FAMILY_READ_FAILED");
   if (senseAnalyses?.error || senseFamilyLinks?.error) throw new Error("TEACHING_SENSE_MORPHOLOGY_READ_FAILED");
+  const savedIrregularPluralLinks = wordId ? await loadStagingIrregularPluralLinks(db, [wordId]) : [];
   const lessonRequests = await loadEditorLessonRequests(db, wordId, environment);
   const savedRequests = lessonRequests.requests;
   const familySourceTexts = [...new Set([morphology?.morphology_parts,
@@ -665,6 +667,7 @@ export async function TeachingDictionaryDetail({
         baseFamiliesUnavailable={baseFamilyRead.unavailable}
         rootLanguageAssignments={rootLanguageAssignments}
         grammaticalLinks={grammaticalLinks}
+        savedIrregularPluralLinks={savedIrregularPluralLinks}
         familyReviewContext={{ error: params.family_error }}
         overviewReviewed={
           publicationBlockers(initial, word?.normalised_word ?? draft?.normalised_word ?? "").length === 0 &&

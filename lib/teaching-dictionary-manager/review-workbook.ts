@@ -1,5 +1,5 @@
 import {senseSetErrors,type DictionaryPronunciation} from './senses';
-import {VES_PLURAL_SKILL,hasPluralComponentFamilyColumns,isPluralAuthoringWorkbookSkill,pluralWorkbookFields,PLURAL_MEANING_ACTIVITIES,pluralWorkbookChoice,type PluralWorkbookChoice} from './plural-workbook-contract';
+import {IRREGULAR_PLURAL_SKILL,VES_PLURAL_SKILL,hasPluralComponentFamilyColumns,isPluralAuthoringWorkbookSkill,pluralWorkbookFields,PLURAL_MEANING_ACTIVITIES,pluralWorkbookChoice,type PluralWorkbookChoice} from './plural-workbook-contract';
 import {isIrregularPastSkill,IRREGULAR_PAST_FIELDS,pastWorkbookLabels,PAST_SUBJECT_LABELS,PAST_BUILD_LABELS,type IrregularPastChoice} from './irregular-past-workbook';
 import {PAST_PATTERN_LABELS} from '@/lib/adle/irregular-past/contracts';
 import {ED_REGULAR_SKILL,isEdWorkbookSkill,ED_FUNCTION_LABELS,ED_WORKBOOK_FIELDS,type EdWorkbookChoice} from './ed-workbook-contract';
@@ -86,6 +86,7 @@ const label = (key: string) => ({
   lesson_review_status:"Review status (read only)", spreadsheet_fixes:"Fix in spreadsheet", lesson_development:"Needs lesson development", publication_requirements:"Other publishing requirements",
   root_family_root:"Associated root",root_family_origin:"Family origin (read only)",root_family_meaning:"Root meaning (read only)",
   written_syllable_breakdown: "Dictionary spoken syllable divisions", activity_cut_source: "Activity cut source", activity_syllables: "Alternative activity divisions (optional)", spoken_syllable_count: "Spoken syllable count",
+  saved_plural_relationship: 'Saved relationship (from Dictionary)',
   display_word: "Word", definition: "Meaning", family_key: "Word family",
   component_to_whole_relationship: "How the parts make the meaning", use_in_lesson: "Use in lesson", needs_review: "Needs review", ipa: "IPA",
 }[key] ?? key.replace(/^part_(\d+)_/, "Part $1 ").replaceAll("_", " ").replace(/^./, char => char.toUpperCase()));
@@ -93,6 +94,7 @@ const workbookLabel = (skill: string, key: string) => key === prefixMeaningKey ?
 
 export async function buildReviewWorkbook(input: { skill: string; title: string; bundles: MultiSenseCsvBundle[];
   supportingWordKeys?:ReadonlySet<string>; reviewedSupportingKeys?:ReadonlySet<string>; selectedSenseIds?:ReadonlyMap<string,readonly string[]>;
+  savedPluralRelationships?: ReadonlyMap<string,string>;
   pastFacts?: ReadonlyMap<string,IrregularPastChoice>; preservedSenseKeys?:ReadonlySet<string>;
   greekRootChoices?: boolean;
   wordContext?: readonly GreekWordContext[];
@@ -109,13 +111,14 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
   comparativeFacts?: ReadonlyMap<string, ComparativeWorkbookFacts>;
   affixChoices?: {prefix:Record<string,string[]>;suffix:Record<string,string[]>};
   latinRootReview?: ReadonlyMap<string, LatinRootWorkbookReview> }) {
-  const keys = [...workbookKeys(input.skill), ...(hasPluralComponentFamilyColumns(input.skill) ? COMPONENT_FAMILY_CSV_COLUMNS : [])];
+  const keys: string[] = [...workbookKeys(input.skill), ...(hasPluralComponentFamilyColumns(input.skill) ? COMPONENT_FAMILY_CSV_COLUMNS : [])];
+  if (input.savedPluralRelationships?.size) keys.splice(keys.indexOf('plural_teaching_base'), 0, 'saved_plural_relationship');
   const workbook = new ExcelJS.Workbook();
   if(isGreekRootReviewSkill(input.skill))workbook.calcProperties.fullCalcOnLoad=true;
   if(input.greekRootChoices && isGreekRootReviewSkill(input.skill))addGreekRootChoices(workbook);
   const sheet = workbook.addWorksheet(sheetName, { views: [{ state: "frozen", xSplit: 1, ySplit: headerRow }] });
   sheet.columns = keys.map(key => ({ key, width: key === "parts_meaning_explanation" ? 64 : key === partSummaryKey ? 54 : ["spreadsheet_fixes", "lesson_development", "publication_requirements"].includes(key) ? 54 : key === "definition" || key === "needs_review" || key === "written_syllable_breakdown" ? 43
-    : key === "family_key" || key === "dictation_sentence" ? 36 : 23, hidden: hidden.has(key) || isRootReviewWorkbook(input.skill) && key === "needs_review" || isHomophoneReviewSkill(input.skill) && ["family_key", "component_part_id", "relationship_kind"].includes(key) }));
+    : key === 'saved_plural_relationship' ? 55 : key === "family_key" || key === "dictation_sentence" ? 36 : 23, hidden: hidden.has(key) || isRootReviewWorkbook(input.skill) && key === "needs_review" || isHomophoneReviewSkill(input.skill) && ["family_key", "component_part_id", "relationship_kind"].includes(key) }));
   sheet.getCell("A1").value = input.title;
   sheet.getCell("A1").font = { bold: true, size: 15, color: { argb: "FF0F172A" } };
   sheet.getCell("A2").value = input.skill;
@@ -239,7 +242,7 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     const rootFacts=input.rootReviewFacts?.get(entry.canonical_word_id);
     const latinReview=(input.rootLessonReview?.get(entry.canonical_word_id)||input.rootLessonReview?.get(entry.display_word.toLowerCase()))||input.latinRootReview?.get(entry.canonical_word_id);
     const ousChoice = input.ousMeaningChoices?.get(ousMeaningChoiceKey(entry.canonical_word_id, entry.sense_id));
-    const row = sheet.addRow({ ...entry, ...input.pastFacts?.get(`${entry.canonical_word_id||entry.display_word.toLowerCase()}:${entry.sense_id}`),plural_fact_action:input.preservedSenseKeys?.has(`${entry.canonical_word_id}:${entry.sense_id}`)?"Reuse this approved meaning":"Save reviewed facts",past_fact_action:input.preservedSenseKeys?.has(`${entry.canonical_word_id}:${entry.sense_id}`)?"Reuse this approved meaning":"Save reviewed facts", ...input.comparativeFacts?.get(entry.canonical_word_id || entry.display_word.toLowerCase()), meaning_activity: ousMeaningActivityLabel(ousChoice?.activity), meaning_activity_revision: ousChoice?.revision ?? "", parts_meaning_explanation: input.mentExplanations?.get(`${entry.canonical_word_id}:${entry.sense_id}`) ?? "", written_syllable_breakdown: input.dictionaryDivisions?.get(entry.canonical_word_id || entry.display_word.toLowerCase()) ?? "", root_family_root:rootFacts?.root??"",root_family_origin:rootFacts?.origin??"",root_family_meaning:rootFacts?.meaning??"", ...input.schwaFacts?.get(entry.canonical_word_id), ...input.suffixFacts?.get(entry.canonical_word_id || entry.display_word.toLowerCase()), ...input.edFacts?.get(`${entry.canonical_word_id||entry.display_word.toLowerCase()}:${entry.sense_id}`), ...input.pluralFacts?.get(`${entry.canonical_word_id||entry.display_word.toLowerCase()}:${entry.sense_id}`), component_to_whole_relationship: input.compoundFacts?.get(entry.canonical_word_id)?.componentToWholeRelationship ?? "", use_in_lesson: latinReview?.status === "Excluded" ? "No" : (input.selectedSenseIds?.get(entry.canonical_word_id || entry.display_word.toLowerCase())?.includes(entry.sense_id)||input.requestedSenses?.get(entry.canonical_word_id || entry.display_word.toLowerCase()) === entry.sense_id) ? "Yes" : "Review", needs_review: notes,
+    const row = sheet.addRow({ ...entry, saved_plural_relationship: input.savedPluralRelationships?.get(entry.canonical_word_id+':'+entry.sense_id) ?? '', ...input.pastFacts?.get(`${entry.canonical_word_id||entry.display_word.toLowerCase()}:${entry.sense_id}`),plural_fact_action:input.preservedSenseKeys?.has(`${entry.canonical_word_id}:${entry.sense_id}`)?"Reuse this approved meaning":"Save reviewed facts",past_fact_action:input.preservedSenseKeys?.has(`${entry.canonical_word_id}:${entry.sense_id}`)?"Reuse this approved meaning":"Save reviewed facts", ...input.comparativeFacts?.get(entry.canonical_word_id || entry.display_word.toLowerCase()), meaning_activity: ousMeaningActivityLabel(ousChoice?.activity), meaning_activity_revision: ousChoice?.revision ?? "", parts_meaning_explanation: input.mentExplanations?.get(`${entry.canonical_word_id}:${entry.sense_id}`) ?? "", written_syllable_breakdown: input.dictionaryDivisions?.get(entry.canonical_word_id || entry.display_word.toLowerCase()) ?? "", root_family_root:rootFacts?.root??"",root_family_origin:rootFacts?.origin??"",root_family_meaning:rootFacts?.meaning??"", ...input.schwaFacts?.get(entry.canonical_word_id), ...input.suffixFacts?.get(entry.canonical_word_id || entry.display_word.toLowerCase()), ...input.edFacts?.get(`${entry.canonical_word_id||entry.display_word.toLowerCase()}:${entry.sense_id}`), ...input.pluralFacts?.get(`${entry.canonical_word_id||entry.display_word.toLowerCase()}:${entry.sense_id}`), component_to_whole_relationship: input.compoundFacts?.get(entry.canonical_word_id)?.componentToWholeRelationship ?? "", use_in_lesson: latinReview?.status === "Excluded" ? "No" : (input.selectedSenseIds?.get(entry.canonical_word_id || entry.display_word.toLowerCase())?.includes(entry.sense_id)||input.requestedSenses?.get(entry.canonical_word_id || entry.display_word.toLowerCase()) === entry.sense_id) ? "Yes" : "Review", needs_review: notes,
       lesson_review_status:latinReview?.status??"", spreadsheet_fixes:latinReview?.spreadsheetFixes.join("\n")??"",
       lesson_development:latinReview?.lessonDevelopment.join("\n")??"", publication_requirements:latinReview?.publicationRequirements.join("\n")??"" });
     if(isPluralAuthoringWorkbookSkill(input.skill)){const value=row.getCell("plural_meaning_activity").text as keyof typeof PLURAL_MEANING_ACTIVITIES;row.getCell("plural_meaning_activity").value=PLURAL_MEANING_ACTIVITIES[value]??value;}
@@ -524,7 +527,10 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
   const prefixWorkbook = isPrefixWorkbookSkill(skill) ? prefixWorkbooks[skill] : null;
   const legacyPrefixForm = skill === NEGATIVE_PREFIX_SKILL && sheet?.getCell(headerRow, 5).value === "Prefix form";
   const hasPrefixChoice = prefixWorkbook && (sheet?.getCell(headerRow, 5).value === workbookLabel(skill, prefixMeaningKey) || legacyPrefixForm);
-  const currentLayoutKeys = skill === UN_PREFIX_SKILL && !hasPrefixChoice ? workbookKeys(skill).filter(key => key !== prefixMeaningKey) : workbookKeys(skill);
+  const originalLayoutKeys = skill === UN_PREFIX_SKILL && !hasPrefixChoice ? workbookKeys(skill).filter(key => key !== prefixMeaningKey) : workbookKeys(skill);
+  const currentLayoutKeys = [...originalLayoutKeys];
+  if (skill === IRREGULAR_PLURAL_SKILL && (sheet?.getRow(headerRow).values as unknown[])?.includes(label('saved_plural_relationship')))
+    currentLayoutKeys.splice(currentLayoutKeys.indexOf('plural_teaching_base'), 0, 'saved_plural_relationship');
   // Preserve uploads of Greek files downloaded before the readable summary.
   const allKeys = isGreekRootReviewSkill(skill) && sheet?.getCell(headerRow,5).value!==label(partSummaryKey)
     ? currentLayoutKeys.filter(key=>key!==partSummaryKey) : currentLayoutKeys;
@@ -573,7 +579,7 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
       if (!row.hasValues) continue;
       const address = index + (dictionaryOnly ? SUPPORTING_ROW_OFFSET : 0);
       const entry = Object.fromEntries(sourceKeys.map((key, column) => {
-        if (key === partSummaryKey || isRootReviewWorkbook(skill) && latinGuidanceKeys.includes(key)) return [key, ""];
+        if (key === partSummaryKey || key === 'saved_plural_relationship' || isRootReviewWorkbook(skill) && latinGuidanceKeys.includes(key)) return [key, ""];
         const value = row.getCell(column + 1).value;
         if (value !== null && typeof value !== "string" && typeof value !== "number")
           throw new Error(`${workbookRowLabel(address)} must contain plain text or numbers.`);
@@ -625,6 +631,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   batch?: { offset: number; size: number };
   decisions: WorkbookFamilyDecision[];
   resolve: (base: string, decision: WorkbookFamilyDecision) => Promise<WorkbookFamily | null>;
+  reuseSavedPluralRelationship?: (wordId: string, senseId: string, choice: PluralWorkbookChoice) => Promise<boolean>;
 }) {
   const {groups,pronunciationVariants,hasPrefixChoice,legacyPrefixForm,legacySchwa} = options?.sourceCacheKey
     ? await workbookSourceCache.read(options.sourceCacheKey,file,skill,()=>readWorkbookSource(file,skill))
@@ -756,6 +763,9 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
         (row[`part_${index}_id`] || `part_${index}`) === row.component_part_id);
       const base = part ? row[`part_${part}_underlying_form`].toLocaleLowerCase("en-GB") : "";
       const decision = decisions.get(rowNumber) ?? (row.family_key ? { row: rowNumber, familyKey: row.family_key } : null);
+      const plural = pluralFacts.get(rowNumber);
+      if (!decision && skill === IRREGULAR_PLURAL_SKILL && row.canonical_word_id && plural
+        && await options?.reuseSavedPluralRelationship?.(row.canonical_word_id, row.sense_id, plural)) continue;
       if (!decision || !base || !part) {
         tasks.push({ row: rowNumber, word: row.display_word, meaning: row.definition, base, sentence: row.dictation_sentence,
           senseId: row.sense_id, componentPartId: part ? row[`part_${part}_id`] || `part_${part}` : "",

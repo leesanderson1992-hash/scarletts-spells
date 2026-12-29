@@ -4,6 +4,7 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import {PLURAL_S_SKILL,pluralWordIssues,type PluralWord} from '@/lib/adle/plurals/contracts';
 import {loadPluralRoster} from './plural-roster';
 import {loadReviewedMeaningBundles} from './multi-sense-export';
+import {loadStagingIrregularPluralLinks} from './staging-irregular-plural-links';
 import {edCanonicalFacts} from './ed-overview-recipe';
 import {semanticJson} from '@/lib/adle/inflection/semantic-json';
 import {requirePluralReviewEnvironment} from './plural-staging-scope';
@@ -19,8 +20,9 @@ export async function loadPluralPool(db:SupabaseClient,skill:PluralSkill=PLURAL_
  const choices=relations.data.length?await db.from(config.choices).select('*').eq('environment_key',environment).in('relationship_id',relations.data.map(r=>r.id)).order('reviewed_at',{ascending:false}):{data:[],error:null};
  if(choices.error)throw Error('Could not read the regular plural lesson decisions.');
  const allIds=[...new Set([...ids,...relations.data.map(r=>r.base_word_id)])];
- const [bundles,metadata,bindings,anchors]=await Promise.all([
+ const [bundles,savedIrregularLinks,metadata,bindings,anchors]=await Promise.all([
   loadReviewedMeaningBundles(db,allIds),
+  loadStagingIrregularPluralLinks(db,ids,skill),
   db.from('canonical_teaching_dictionary_word_metadata').select('canonical_word_id,written_syllable_breakdown').in('canonical_word_id',allIds).eq('row_status','active').eq('review_status','approved_for_first_exposure').order('created_at',{ascending:false}),
   db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key',environment).eq('micro_skill_key',skill).in('canonical_word_id',ids),
   db.from('teaching_dictionary_families_with_current_meaning').select('family_key,canonical_base_word_id,canonical_base_sense_id').in('canonical_base_word_id',allIds).eq('is_current_family',true).eq('review_status','approved'),
@@ -45,7 +47,9 @@ export async function loadPluralPool(db:SupabaseClient,skill:PluralSkill=PLURAL_
    reject('The approved selected facts changed. Confirm the current singular/plural connection in the native workbook.');continue;
   }
   const membership=(b:typeof bundle,sense:string)=>b.analyses.find(a=>a.senseId===sense)?.familyLinks?.some(l=>l.familyKey===relation.family_key);
-  if(!membership(bundle,relation.sense_id)||!(membership(base,relation.base_sense_id)||anchors.data.some(a=>a.family_key===relation.family_key&&a.canonical_base_word_id===base.wordId&&a.canonical_base_sense_id===relation.base_sense_id))){
+  const savedIrregular=savedIrregularLinks.some(link=>link.word_id===id&&link.sense_id===relation.sense_id
+   &&link.base_id===base.wordId&&link.base_sense_id===relation.base_sense_id&&link.family_key===relation.family_key);
+  if(!(membership(bundle,relation.sense_id)||savedIrregular)||!(membership(base,relation.base_sense_id)||anchors.data.some(a=>a.family_key===relation.family_key&&a.canonical_base_word_id===base.wordId&&a.canonical_base_sense_id===relation.base_sense_id))){
    reject('Review the current selected-sense family connections while preserving the complete noun base.');continue;
   }
   if(skill==='D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PLURALS'){const context=relation.noun_number_forms?.context;if(!context||context.senseId!==relation.sense_id){reject('Review the canonical plural sentence context.');continue;}facts.dictationSentence=context.sentence;facts.dictationTargetTokenIndex=context.targetTokenIndex;}

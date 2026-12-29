@@ -78,6 +78,7 @@ import { FormatHint } from "./format-hint";
 import { WeakVowelRouteEditor } from "./weak-vowel-route-editor";
 import { SenseEditor } from "./sense-editor";
 import { DictationListen } from "./dictation-listen";
+import type { SavedIrregularPluralLink } from '@/lib/teaching-dictionary-manager/staging-irregular-plural-links';
 import { SenseMorphologyReview } from "./sense-morphology-review";
 import { familyDisplayName, legacyFamilyBase } from "@/lib/teaching-dictionary-manager/family-display-name";
 import { MultiSenseCsvPanel } from "./multi-sense-csv-panel";
@@ -315,6 +316,7 @@ export function WordWorkspace(props: {
     familyLinks: CandidateFamilyLink[] }>;
   senseAnalyses: { id: string; sense_id: string; morphology_parts: unknown[];
     morphology_joins: unknown[]; morphology_transformations: unknown[]; word_sum: string }[];
+  savedIrregularPluralLinks?: SavedIrregularPluralLink[];
   senseFamilyMemberships: { id: string; sense_id: string; sense_morphology_id: string;
     family_key: string; component_part_id: string; relationship_kind: string; base_meaning: string }[];
   senseFamilyOptions: { family_key: string; base_lemma: string; base_kind: string;
@@ -1129,7 +1131,7 @@ export function WordWorkspace(props: {
                 className="break-words rounded-lg border border-[var(--border)] p-2 text-left text-sm aria-pressed:border-[var(--scarlett)] aria-pressed:bg-[var(--mist)]">
                 <span className="block font-medium">{sense.definition || "New meaning"}</span>
                 <span className="block text-xs text-[color:var(--mid)]">
-                  {[sense.partOfSpeech, approved ? (familyLinked ? "Approved · Family linked" : "Approved · Family needed") : "Needs approval"].filter(Boolean).join(" · ")}
+                  {[sense.partOfSpeech, approved ? (props.savedIrregularPluralLinks?.some(link => link.sense_id === sense.id) ? "Approved · Irregular plural link saved" : familyLinked ? "Approved · Family linked" : "Approved · Family needed") : "Needs approval"].filter(Boolean).join(" · ")}
                 </span>
               </button>;
             })}
@@ -1172,6 +1174,7 @@ export function WordWorkspace(props: {
                 panel={panel} openNext={() => setOverviewView("family")}
                 wordId={props.wordId} displayWord={props.approvedWord ?? payload.displayWord}
                 selectedSenseId={activeSenseId} senses={props.approvedSenseSet.senses}
+                savedIrregularPluralLinks={props.savedIrregularPluralLinks}
                 analyses={props.senseAnalyses} links={props.senseFamilyMemberships} families={props.senseFamilyOptions}
                 shared={{ parts: props.approvedCandidateMorphology?.parts as unknown[] ?? [],
                   joins: props.approvedCandidateMorphology?.joins as unknown[] ?? [],

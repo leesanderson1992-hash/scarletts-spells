@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { generatedWordSum } from "@/lib/teaching-dictionary-manager/authoring";
 import { PartSequenceEditor, asParts } from "./part-sequence-editor";
+import type { SavedIrregularPluralLink } from '@/lib/teaching-dictionary-manager/staging-irregular-plural-links';
 import { RootFamilyReview } from "./root-family-review";
 import { FamilyRemoveButton } from "./family-remove-button";
 import { TransformationEditor } from "./transformation-editor";
@@ -26,6 +27,7 @@ const field = "w-full rounded border border-[var(--border)] bg-white px-2 py-1.5
 function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
   senseId: string; senseDefinition: string; canCreateFreeBase: boolean; current: Analysis | null;
   shared: { parts: unknown[]; joins: unknown[]; transformations: unknown[] };
+  savedIrregularPluralLinks?: SavedIrregularPluralLink[];
   families: Family[]; links: Link[]; affixCatalog: AffixCatalog; panel: "parts" | "family";
   openNext: () => void; suggestions: Suggestion[] }) {
   const router = useRouter();
@@ -198,13 +200,20 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
     definition={props.senseDefinition} approved={props.families.some(family => family.base_kind === "bound_root"
       && family.canonical_base_word_id === props.wordId && family.canonical_base_sense_id === props.senseId)} />;
 
+  const savedPlurals = props.savedIrregularPluralLinks?.filter(link => link.sense_id === props.senseId) ?? [];
   return <div className="grid gap-4">
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--paper)] p-3">
       <p className="font-semibold">{typedParts.length ? generatedWordSum(parts, props.displayWord) : "Word parts needed"}</p>
-      <span className={currentLinks.length ? "text-sm text-emerald-800" : "text-sm text-amber-900"}>
-        {currentLinks.length > 1 ? `✓ ${currentLinks.length} families linked` : currentLinks.length ? "✓ Family linked" : "Family needed"}
+      <span className={currentLinks.length || savedPlurals.length ? "text-sm text-emerald-800" : "text-sm text-amber-900"}>
+        {savedPlurals.length ? "✓ Irregular plural link saved" : currentLinks.length > 1 ? `✓ ${currentLinks.length} families linked` : currentLinks.length ? "✓ Family linked" : "Family needed"}
       </span>
     </div>
+    {savedPlurals.map(link => <div key={link.family_key} className="rounded-lg border border-[var(--border)] p-3 text-sm">
+      <p className="font-semibold"><Link className="underline" href={`/admin/teaching-dictionary/${link.base_id}`}>{link.base}</Link> → {props.displayWord}</p>
+      <p>Relationship saved · Irregular plural</p>
+      <p>Spelling clue · Learn the changed spelling</p>
+      <p>Lesson use · Irregular plural meaning and spelling practice</p>
+    </div>)}
     {currentLinks.map(link => <div key={link.id} className="flex flex-wrap items-center gap-2 text-sm">
       <span><strong>{families.has(link.family_key) ? lexicalFamilyDisplayName(families.get(link.family_key)!) : `${typedParts.find(part => part.id === link.component_part_id)?.sourceText ?? "Family"} — ${link.base_meaning ?? ""}`}</strong> · {link.relationship_kind.replaceAll("_", " ")}</span>
       <FamilyRemoveButton wordId={props.wordId} word={props.displayWord} familyKey={link.family_key}
@@ -296,6 +305,7 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
 export function SenseMorphologyReview(props: { wordId: string; displayWord: string;
   senses: { id: string; definition: string; partOfSpeech: string }[];
   selectedSenseId: string;
+  savedIrregularPluralLinks?: SavedIrregularPluralLink[];
   analyses: Analysis[]; links: Link[]; families: Family[];
   shared: { parts: unknown[]; joins: unknown[]; transformations: unknown[] };
   affixCatalog: AffixCatalog; panel: "parts" | "family"; openNext: () => void; suggestions: Suggestion[] }) {
@@ -310,6 +320,6 @@ export function SenseMorphologyReview(props: { wordId: string; displayWord: stri
       canCreateFreeBase={sense.partOfSpeech !== "root"}
       current={current} shared={props.shared} families={props.families}
       panel={props.panel} openNext={props.openNext} suggestions={props.suggestions}
-      links={props.links} affixCatalog={props.affixCatalog} />
+      links={props.links} savedIrregularPluralLinks={props.savedIrregularPluralLinks} affixCatalog={props.affixCatalog} />
   </section>;
 }

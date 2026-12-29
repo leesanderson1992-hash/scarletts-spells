@@ -4,6 +4,7 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import type {MultiSenseCsvBundle} from './multi-sense-csv';
 import type {PluralWorkbookChoice} from './plural-workbook-contract';
 import {loadReviewedMeaningBundles} from './multi-sense-export';
+import {loadStagingIrregularPluralLinks} from './staging-irregular-plural-links';
 import {edCanonicalFacts} from './ed-overview-recipe';
 import {pluralNativeWorkbookEnabled,requirePluralReviewEnvironment} from './plural-staging-scope';
 
@@ -28,6 +29,10 @@ export async function savePluralChoice(db:SupabaseClient,actor:string,bundle:Mul
  const baseFamilies=new Set([...links(baseAnalysis),...anchors.data.map(a=>a.family_key)]);
  let families=[...new Set(links(analysis).filter(key=>baseFamilies.has(key)))];
  if((skill==='D4_INF_PLURALS_IES'||skill==='D4_INF_PLURALS_VES')&&families.length>1){const part=[...(analysis?.parts??[])].reverse().find(p=>['base','root'].includes(p.kind)&&(analysis?.familyLinks??[]).some(l=>l.componentPartId===p.id&&families.includes(l.familyKey)));const anchors=(analysis?.familyLinks??[]).filter(l=>l.componentPartId===part?.id&&families.includes(l.familyKey));if(anchors.length===1)families=[anchors[0].familyKey];}
+ if(families.length===0&&config.ending==='irregular'){
+  const saved=await loadStagingIrregularPluralLinks(db,[bundle.wordId],skill);
+  families=[...new Set(saved.filter(link=>link.sense_id===senseId&&link.base_id===base.wordId&&link.base_sense_id===senses[0].id).map(link=>link.family_key))];
+ }
  if(families.length!==1)throw Error('Resolve the shared selected-sense family memberships without changing the complete teaching base.');
  const metadata=await db.from('canonical_teaching_dictionary_word_metadata').select('canonical_word_id,written_syllable_breakdown').in('canonical_word_id',[bundle.wordId,base.wordId]).eq('row_status','active').eq('review_status','approved_for_first_exposure').order('created_at',{ascending:false});
  if(metadata.error)throw Error('Could not read the approved spoken divisions.');
