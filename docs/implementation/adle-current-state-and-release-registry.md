@@ -2,6 +2,25 @@
 
 Updated: 2026-12-29
 
+## 2026-12-29 irregular plurals — Production
+
+`irregular_plural_word_lab:v1` is released for all eligible learners with 13
+approved targets. Feet and teeth remain assigned and visibly blocked outside
+the published pool, pending cross-ADLE family/grammar alignment. Historical
+skill identity is retained under Plurals. Application SHA
+`959407f91b0c634d445ce73dd9478890e7fb6ddd`, deployment
+`dpl_2xX9NUvj6wHeHMF667AbE22q3EfY`, promoted without rebuilding.
+
+Fresh headless native-browser staging Finish/stale-tab/reload, Production native
+workbook/Publish retries and exact Active equality passed. All 13 atomic
+admissions,78 actual target/practice compilations and3 snapshot cases passed.
+All115 original other heads,14 original progress/resolver tables and6 outside
+canonical tables preserved. Public authenticated readbacks/pages/workbooks,
+14:42:29 UTC cutover, natural14:45 UTC scheduler HTTP 200, monitor and0 unrecorded sends
+passed; final error/fatal scan empty. Future project hold/disabled main
+autodeploy retained. No global family-alignment change implemented. See the
+[release record](irregular-plurals-production-release-2026-12-29.md).
+
 ## 2026-12-29 plural -ves — Production
 
 `plural_ves_word_lab:v1` retains `D4_INF_PLURALS_VES` and is released for all

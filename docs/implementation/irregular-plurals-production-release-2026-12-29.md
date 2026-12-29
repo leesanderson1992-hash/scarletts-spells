@@ -1,69 +1,96 @@
-# Irregular plurals — controlled Production release
+# Irregular plurals — controlled Production release,29 December 2026
 
-The owner authorised final staging release-readiness checks and, if successful,
-the controlled Production release on 29 December 2026, preserving existing
-progress and other lessons. Scope: 15 reviewed targets, 25 Dictionary spellings,
-27 meaning contexts, nine existing noun families and seven new noun families.
-Retain the historical irregular-plural UUID/key while moving it under Plurals.
-Die → dice, separate mouse meanings, canonical Both-bin number forms,
-sentence-gap Archery, one pass and 400 ms feedback retain the approved design.
+The owner approved a partial release of13 ready targets with feet and teeth
+remaining blocked. Released application SHA
+`959407f91b0c634d445ce73dd9478890e7fb6ddd`, deployment
+`dpl_2xX9NUvj6wHeHMF667AbE22q3EfY`, promoted unchanged to
+https://scarletts-spells.vercel.app. Later documentation commits are not the
+application deployment SHA.
 
-## Preparation
+## Scope and preserved authority
 
-Fresh Production before-images show 19 existing spellings, six missing entries,
-four current assignments, 115 activation heads and 21 protected tables. There
-are no legacy queue rows requiring a parent-cluster update. Existing unselected
-meanings, exclusions, resolver identities, allocations, snapshots and history
-remain protected. The native workbook has all 25 spellings / 27 contexts and
-preserves the die verb.
+Released: children,deer,dice,fish,geese,men,mice,oxen,people,series,sheep,
+species,women. Feet/teeth retain their approved facts, assignments, saved
+relationships and history; they remain visibly blocked and outside the native
+published roster. The historical irregular-plural UUID/key is retained under
+D4_INF_PLURALS. Original preparation covered25 spellings/27 meaning contexts,
+9 reused/7 new noun families and separate die verb/noun and mouse meanings.
 
-Migration 20261229110500 installs the existing reviewed irregular-plural schema
-chain only where absent, then extends explicit environment boundaries to the
-matching staging/Production projects. It preserves service-only publication,
-Production all-eligible scope, staging child allowlists and all existing plural
-functions. The same transaction performs the approved identity-preserving
-cluster move. Installation plus idempotent repeat passed in rolled-back
-transactions on both databases without changing activation heads.
+The lesson has four teaching pages, combined Meet, Singular/Plural/Both sort,
+singular/plural Match, all-target Scrabble, one untimed sentence-gap Archery
+round with400 ms feedback and summary, Cover Check, whole-sentence Dictation and
+one scrolling Reflection. Canonical number forms support Both and British dice;
+fishes is the explicit accepted alternative. Static teaching examples remain
+coded; activity word facts are approved published Dictionary facts.
 
-At this checkpoint Production schema, Dictionary and deployment have not been
-changed. Final exact-SHA staging Finish/reload/retry, source-scoped intake,
-native Production candidate upload/Publish, preservation and release gates
-remain required before promotion. Use the existing browser's tabs for owner
-review and native workflow checks; do not leave separate Chrome applications.
+## Repairs and deferred family alignment
 
-The project future hold and disabled automatic main deployment stay enabled.
-No manual recovery POST is permitted. Fresh exact-SHA provider approval,
-candidate/public authenticated HEAD, policy/scheduler cutover, monitor, natural
-scheduler delivery and the send ledger are required for this release.
+The exact-SHA candidate includes environment-bound native authoring/intake and
+service-only atomic gates. Migration20261229110500 preserves prior plural
+functions and performs the identity-preserving cluster move;20261229114500
+adds the exact irregular route to the intake release constraint. Installation,
+idempotent repeat and source-scoped parent intake passed in staging rollback
+proofs; Production schema transaction preserved21 protected tables and115 heads.
 
-Evidence is retained locally under outputs/irregular-plurals-release-20261229.
-The earlier full staging lesson proof is retained separately under
-outputs/irregular-plurals-staging-20261229; it does not substitute for the final
-release-SHA proof. Audible quality is for owner listening; playback controls
-alone do not establish it.
+An initial candidate was superseded before promotion. Focused regressions
+reproduced and verified the staging-only family worker guard repair and native
+component-family column roundtrip repair. The finalSHAincludes both. No global
+family visibility policy was changed.
 
-The full source-scoped intake regression caught a missing route in the atomic
-candidate-authority constraint. Migration 20261229114500 adds only the new route
-to the existing release-bound predicate, preserving every older route condition.
-Its installation/repeat rehearsals pass on staging and Production in rollback.
-The actual staging application preserves all 21 protected tables and heads.
-Family-claimer isolation passed with ordinary routes still claimable and the
-new claimers service-only, with all regression writes rolled back.
+The owner's feet Save succeeded: latest immutable relationship is irregular
+inflection. Older grammatical classifications deliberately hide feet/teeth from
+the spelling-only membership view; plural saving currently demands that visible
+spelling membership. Their blocker is a read/eligibility mismatch, not missing
+facts or failed Save. Further shared family/grammar alignment is a separate
+owner-reviewed design task, not part of this release.
 
-## Candidate family-worker blocker
+## Validation
 
-The first Production candidate's native upload saved all 25 entries, but its
-irregular family dependency claimer still required staging. No irregular lesson
-was published or candidate promoted. The shared worker now uses the same exact
-project/environment and own-feature-flag gate as native authoring. A cold-start
-regression failed for Production before the repair and passes for both allowed
-environments, disabled flags and cross-environment rejection after it. A fresh
-exact-SHA staging Finish/reload/stale-tab proof is required before replacement
-candidate release. Existing Production workbook/family saves are retained.
+Real headless Chromium executed native browser controls without extra Chrome
+applications. CUA was unavailable; these are not CUA proofs or CLI action stubs.
+A fresh disposable staging lesson using six queued targets from the approved 13
+passed all stages, wrong/correct feedback, Archery summary/reload, playback
+controls, spelling/punctuation separation, Reflection and named Finish followed
+by stale-tab retry/reload. The staging published pool remained 15; no prior test
+progress was reset. Database verifier:28 attempts,12 individual skill routes,
+1 reflection,5 correct scheduled,1 wrong pending, frozen snapshot and no duplicate
+progress/rewards. Playback success is not independent audible-quality review.
 
-The native irregular workbook also omitted component-family columns used by the
-shared membership RPC. Explicit existing-family choices roundtripped only as the
-legacy projection, so reused target facts could retain no membership. A focused
-roundtrip regression reproduced the missing membership array; including irregular
-plurals in the existing component-column contract preserves it without another
-canonical approval or changes to parts. Both repairs precede a fresh full proof.
+Production native blank/Active exports, upload pause/reload/resume, unchanged
+original Active retry and Publish/stale retry passed.13saved,0 new canonical
+approvals on unchanged imports; retry reused the activation revision. Active
+exports equal13 word AND selected-meaning identities, shared facts, number forms,
+plural contexts and lesson decisions. Actual13 target/practice compiler coverage
+passed78 cases,13 atomic admissions and3 snapshot compilations. All25 prepared word
+bands match approved facts;27 meaning contexts and three unchanged prior approval
+timestamps plus die's preserved verb were checked.
+
+All115 original other activation heads,14 original progress/resolver tables,
+6 outside-scope canonical tables and assignment/exclusion authority outside the
+roster were preserved. Four preexisting noncurrent heads remain unchanged; this
+release did not reactivate or reclassify them.
+
+## Public release and safety
+
+Fresh exact-SHA provider approval reused unchanged approved AI terms under the
+owner's2026-10-09 standing permission. Candidate/public authenticated HEAD
+readbacks passed. Public eight authenticated admin pages and blank/full native
+workbooks returned 200; Active export equals the native13 pool. Policy/scheduler
+cutover14:42:29 UTC; natural14:45 UTC scheduler deliveryHTTP 200 on the exactSHA and
+runtime. Monitor passed with0 unrecorded sends. Final deployment error/fatal scan
+returned no entries. Project future hold and disabled automatic main deployment
+are retained. No manual recovery POST or Production learner fixture was used.
+Project-wide preexisting advisories are retained separately; irregular-specific
+security findings are service-only RLS INFOs, not exposed client permissions.
+
+## Evidence and handoff
+
+Local evidence: outputs/irregular-plurals-13-release-20261229/, including
+production-release-summary.md/.json and browser-proof/. Earlier immutable
+before-images/schema proofs: outputs/irregular-plurals-release-20261229/;
+production-before-r2.private.json is the authoritative original baseline.
+Safety: worker-repair/live-safety.json. Final preservation:
+preservation-final-thirteen.json. Actual family alignment handoff:
+outputs/irregular-plurals-13-release-20261229/family-alignment-handoff-final.md.
+The earlier release-pending handoffs are superseded; next chat covers only
+read-only family alignment/design review before authorised implementation.
