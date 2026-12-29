@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MultiSenseImportState } from "../multi-sense-actions";
 import { workbookRowLabel } from "@/lib/teaching-dictionary-manager/workbook-row-reference";
+import { displayPluralWorkbookSaveMessage } from "@/lib/teaching-dictionary-manager/plural-workbook-contract";
 import { WorkbookUpload } from "./workbook-upload";
 
 
@@ -91,7 +92,7 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
       </li>)}</ul>
     </details>}
     {result.lessons?.map(row => <p key={`${row.wordId}:${row.meaning}`}>
-      <strong>{row.word}</strong> · {row.meaning} · {row.approval} · {row.release}
+      <strong>{row.word}</strong> · {row.meaning} · {row.approval} · {displayPluralWorkbookSaveMessage(row.skillKey, row.release)}
       {row.draftId && <> · <Link prefetch={false} className="font-semibold underline"
         href={`/admin/teaching-dictionary/${row.wordId}?draft=${row.draftId}#td-route-${row.skillKey}`}>Open lesson draft</Link></>}
     </p>)}

@@ -16,6 +16,18 @@ export const isPluralAuthoringWorkbookSkill = (skill: unknown) =>
 export const hasPluralComponentFamilyColumns = (skill: string) =>
   skill === IES_PLURAL_SKILL || skill === VES_PLURAL_SKILL || skill === IRREGULAR_PLURAL_SKILL;
 
+const regularPluralSaveMessage = "Reviewed regular plural facts and lesson decisions saved. Publish the ready roster from Preview.";
+const irregularPluralSaveMessage = "Reviewed irregular plural facts and lesson decisions saved. Publish the ready roster from Preview.";
+
+export function pluralWorkbookSaveMessage(skill: string) {
+  return skill === IRREGULAR_PLURAL_SKILL ? irregularPluralSaveMessage : regularPluralSaveMessage;
+}
+
+/** Older saved upload results contain the regular-plural message for every plural skill. */
+export function displayPluralWorkbookSaveMessage(skill: string, message: string | undefined) {
+  return message === regularPluralSaveMessage ? pluralWorkbookSaveMessage(skill) : message;
+}
+
 export const PLURAL_WORKBOOK_FIELDS = ["plural_teaching_base", "plural_base_sense", "plural_meaning_activity", "plural_singular_sort"] as const;
 export const IRREGULAR_PLURAL_FIELDS=['plural_number_use','plural_context_sentence','plural_context_target_position','plural_regular_variant','plural_accept_regular_variant'] as const;
 export const pluralWorkbookFields = (skill: string) => skill===IRREGULAR_PLURAL_SKILL?[...PLURAL_WORKBOOK_FIELDS,...IRREGULAR_PLURAL_FIELDS] as const:skill === VES_PLURAL_SKILL

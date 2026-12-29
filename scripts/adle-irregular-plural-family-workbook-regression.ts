@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {buildReviewWorkbook,readReviewWorkbook} from '../lib/teaching-dictionary-manager/review-workbook';
 import {prepareReviewedCsv,type MultiSenseCsvBundle} from '../lib/teaching-dictionary-manager/multi-sense-csv';
-import {IRREGULAR_PLURAL_SKILL} from '../lib/teaching-dictionary-manager/plural-workbook-contract';
+import {displayPluralWorkbookSaveMessage,IRREGULAR_PLURAL_SKILL,pluralWorkbookSaveMessage,REGULAR_PLURAL_SKILL} from '../lib/teaching-dictionary-manager/plural-workbook-contract';
 
 async function main(){
  const bundle:MultiSenseCsvBundle={wordId:'',displayWord:'feet',sourceSenseReviewedAt:'',senseSet:{pronunciations:[{id:'uk',ipa:'/ˈfiːt/',spokenSyllableCount:1,stressPattern:'primary'}],senses:[{id:'noun',definition:'More than one foot.',partOfSpeech:'noun',pronunciationId:'uk',dictationSentence:'My feet are warm.',dictationTargetTokenIndex:1}]},analyses:[{senseId:'noun',parts:[{id:'base',kind:'base',sourceText:'foot',surfaceText:'feet',gloss:'The part at the end of a leg.',displayRange:{start:0,end:4}}],joins:[],transformations:[{type:'other_reviewed_change',sourcePartId:'base',sourceText:'foot',surfaceText:'feet',explanation:'Learn the irregular plural feet.'}],wordSum:'foot → feet',familyKey:'foot_noun_family',componentPartId:'base',relationshipKind:'irregular_inflection',familyLinks:[{familyKey:'foot_noun_family',componentPartId:'base',relationshipKind:'irregular_inflection'}],requestedSkillKeys:[]}]};
@@ -41,6 +41,13 @@ async function main(){
  assert(grammarRow.bundle, grammarRow.error);
  assert.equal(grammarRow.bundle.analyses[0].familyKey, '');
  assert.equal(grammarRow.bundle.analyses[0].familyLinks?.length ?? 0, 0);
+ const regularMessage = pluralWorkbookSaveMessage(REGULAR_PLURAL_SKILL);
+ const irregularMessage = pluralWorkbookSaveMessage(IRREGULAR_PLURAL_SKILL);
+ assert.match(regularMessage, /Reviewed regular plural facts/);
+ assert.match(irregularMessage, /Reviewed irregular plural facts/);
+ assert.equal(displayPluralWorkbookSaveMessage(IRREGULAR_PLURAL_SKILL, regularMessage), irregularMessage);
+ assert.equal(displayPluralWorkbookSaveMessage(REGULAR_PLURAL_SKILL, regularMessage), regularMessage);
+ assert.equal(displayPluralWorkbookSaveMessage(IRREGULAR_PLURAL_SKILL, 'Review the complete singular base.'), 'Review the complete singular base.');
  console.log('Irregular native workbook preserves explicit component family memberships.');
 }
 void main();

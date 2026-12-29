@@ -1,6 +1,6 @@
 import {reusablePluralWorkbookFacts} from './plural-workbook-authority';
 import {createPluralWorkbookFamily} from './plural-family-resolution';
-import {isPluralWorkbookSkill,type PluralWorkbookChoice} from './plural-workbook-contract';
+import {displayPluralWorkbookSaveMessage,isPluralWorkbookSkill,pluralWorkbookSaveMessage,type PluralWorkbookChoice} from './plural-workbook-contract';
 import {loadStagingIrregularPluralLinks, stagingIrregularPluralLinksEnabled} from './staging-irregular-plural-links';
 import {savePluralChoice} from './plural-choices';
 import {pluralDefinition} from '@/lib/adle/plurals/definition';
@@ -450,7 +450,10 @@ export async function importReviewedMultiSenseAsActor(
         words += saved.words ?? 0;
         approved += saved.approved ?? 0;
         alreadyApproved += saved.alreadyApproved ?? 0;
-        lessons.push(...(saved.lessons ?? []));
+        lessons.push(...(saved.lessons ?? []).map(lesson => ({
+          ...lesson,
+          release: displayPluralWorkbookSaveMessage(lesson.skillKey, lesson.release),
+        })));
         issues.push(...(saved.issues ?? []));
         conflicts.push(...(saved.conflicts ?? []));
         familyTasks = familyTasks?.filter((task) => !rows.includes(task.row));
@@ -912,7 +915,8 @@ export async function importReviewedMultiSenseAsActor(
               const assigned=await saveBulkSkillApprovalsAsActor({microSkillKey:skillKey,applyWordIds:[wordId],excludeWordIds:[],clearWordIds:[],deassignWordIds:[],senseIds:{[wordId]:analysis.senseId},requestId:randomUUID(),sourceKind:'teaching_dictionary_import',workbookReadback:true,allowReassignment:false},actor.id);
               if(!assigned.ok)throw Error(assigned.blocked[0]?.reason??assigned.error??'Resolve the word assignment before Publish.');
               approved+=assigned.approvedCount;alreadyApproved+=assigned.alreadyAssignedCount;
-              lesson.approval='Ready to publish';lesson.release='Reviewed regular plural facts and lesson decisions saved. Publish the ready roster from Preview.';
+              lesson.approval = 'Ready to publish';
+              lesson.release = pluralWorkbookSaveMessage(skillKey);
             }catch(error){issues.push({word,wordId,rows:[rows[index]],reason:error instanceof Error?error.message:'Review the singular/plural connection.'});}
             continue;
           }
