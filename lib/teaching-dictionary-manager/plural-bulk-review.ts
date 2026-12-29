@@ -2,7 +2,7 @@ import {pluralDefinition,type PluralSkill} from '@/lib/adle/plurals/definition';
 import {requirePluralReviewEnvironment} from './plural-staging-scope';
 import 'server-only';
 import type {SupabaseClient} from '@supabase/supabase-js';
-import {loadStagingIrregularPluralLinks,savedPluralLinkLabel} from './staging-irregular-plural-links';
+import {loadSavedIrregularPluralLinks,savedPluralLinkLabel} from './saved-irregular-plural-links';
 import {loadPluralPool} from './plural-reviewed-pool';
 import {loadPluralRelease} from '@/lib/adle/plurals/readiness-loader';
 import {PLURAL_S_SKILL,type PluralWord} from '@/lib/adle/plurals/contracts';
@@ -34,7 +34,7 @@ export async function pluralWorkbookData(db:SupabaseClient,ids:string[],publishe
  const relations=ids.length?await db.from('teaching_dictionary_plural_form_versions').select('*').in('canonical_word_id',ids).order('reviewed_at',{ascending:false}):{data:[],error:null};
  if(relations.error)throw Error('Could not read the reviewed complete singular bases.');
  const [savedIrregularLinks,choices,bindings,bases]=await Promise.all([
-  loadStagingIrregularPluralLinks(db,ids,skill),
+  loadSavedIrregularPluralLinks(db,ids,skill),
   relations.data.length?db.from(config.choices).select('*').eq('environment_key',environment).in('relationship_id',relations.data.map(r=>r.id)).order('reviewed_at',{ascending:false}):{data:[],error:null},
   ids.length?db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key',environment).eq('micro_skill_key',skill).in('canonical_word_id',ids):{data:[],error:null},
   relations.data.length?db.from('canonical_teaching_dictionary_words').select('id,display_word').in('id',[...new Set(relations.data.map(r=>r.base_word_id))]):{data:[],error:null},

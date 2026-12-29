@@ -4,7 +4,7 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import {PLURAL_S_SKILL,pluralWordIssues,type PluralWord} from '@/lib/adle/plurals/contracts';
 import {loadPluralRoster} from './plural-roster';
 import {loadReviewedMeaningBundles} from './multi-sense-export';
-import {loadStagingIrregularPluralLinks} from './staging-irregular-plural-links';
+import {loadSavedIrregularPluralLinks} from './saved-irregular-plural-links';
 import {edCanonicalFacts} from './ed-overview-recipe';
 import {semanticJson} from '@/lib/adle/inflection/semantic-json';
 import {requirePluralReviewEnvironment} from './plural-staging-scope';
@@ -22,7 +22,7 @@ export async function loadPluralPool(db:SupabaseClient,skill:PluralSkill=PLURAL_
  const allIds=[...new Set([...ids,...relations.data.map(r=>r.base_word_id)])];
  const [bundles,savedIrregularLinks,metadata,bindings,anchors]=await Promise.all([
   loadReviewedMeaningBundles(db,allIds),
-  loadStagingIrregularPluralLinks(db,ids,skill),
+  loadSavedIrregularPluralLinks(db,ids,skill),
   db.from('canonical_teaching_dictionary_word_metadata').select('canonical_word_id,written_syllable_breakdown').in('canonical_word_id',allIds).eq('row_status','active').eq('review_status','approved_for_first_exposure').order('created_at',{ascending:false}),
   db.from('teaching_dictionary_effective_lesson_sense_bindings').select('canonical_word_id,sense_id').eq('environment_key',environment).eq('micro_skill_key',skill).in('canonical_word_id',ids),
   db.from('teaching_dictionary_families_with_current_meaning').select('family_key,canonical_base_word_id,canonical_base_sense_id').in('canonical_base_word_id',allIds).eq('is_current_family',true).eq('review_status','approved'),

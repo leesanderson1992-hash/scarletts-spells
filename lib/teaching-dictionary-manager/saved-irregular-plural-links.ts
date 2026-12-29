@@ -13,14 +13,16 @@ export type SavedIrregularPluralLink = {
   component_id: string;
 };
 
-export function stagingIrregularPluralLinksEnabled(skill = IRREGULAR_PLURAL_SKILL as string) {
-  return skill === IRREGULAR_PLURAL_SKILL && pluralReviewEnvironment() === 'staging'
-    && pluralNativeWorkbookEnabled(skill);
+export function savedIrregularPluralLinksEnabled(skill = IRREGULAR_PLURAL_SKILL as string) {
+  return skill === IRREGULAR_PLURAL_SKILL && pluralNativeWorkbookEnabled(skill);
 }
 
-export async function loadStagingIrregularPluralLinks(db: SupabaseClient, ids: string[], skill?: string) {
-  if (!ids.length || !stagingIrregularPluralLinksEnabled(skill)) return [];
-  const { data, error } = await db.rpc('staging_irregular_plural_saved_links', { p_words: ids });
+export async function loadSavedIrregularPluralLinks(db: SupabaseClient, ids: string[], skill?: string) {
+  if (!ids.length || !savedIrregularPluralLinksEnabled(skill)) return [];
+  const functionName = pluralReviewEnvironment() === 'production'
+    ? 'production_irregular_plural_saved_links'
+    : 'staging_irregular_plural_saved_links';
+  const { data, error } = await db.rpc(functionName, { p_words: ids });
   if (error) throw new Error('Could not read the saved irregular plural relationships.');
   return (data ?? []) as SavedIrregularPluralLink[];
 }

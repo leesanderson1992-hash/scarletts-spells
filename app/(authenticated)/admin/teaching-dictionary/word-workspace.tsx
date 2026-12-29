@@ -78,7 +78,7 @@ import { FormatHint } from "./format-hint";
 import { WeakVowelRouteEditor } from "./weak-vowel-route-editor";
 import { SenseEditor } from "./sense-editor";
 import { DictationListen } from "./dictation-listen";
-import type { SavedIrregularPluralLink } from '@/lib/teaching-dictionary-manager/staging-irregular-plural-links';
+import type { SavedIrregularPluralLink } from '@/lib/teaching-dictionary-manager/saved-irregular-plural-links';
 import { SenseMorphologyReview } from "./sense-morphology-review";
 import { familyDisplayName, legacyFamilyBase } from "@/lib/teaching-dictionary-manager/family-display-name";
 import { MultiSenseCsvPanel } from "./multi-sense-csv-panel";

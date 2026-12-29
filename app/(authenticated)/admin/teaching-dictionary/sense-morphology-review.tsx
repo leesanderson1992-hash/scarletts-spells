@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { generatedWordSum } from "@/lib/teaching-dictionary-manager/authoring";
 import { PartSequenceEditor, asParts } from "./part-sequence-editor";
-import type { SavedIrregularPluralLink } from '@/lib/teaching-dictionary-manager/staging-irregular-plural-links';
+import type { SavedIrregularPluralLink } from '@/lib/teaching-dictionary-manager/saved-irregular-plural-links';
 import { RootFamilyReview } from "./root-family-review";
 import { FamilyRemoveButton } from "./family-remove-button";
 import { TransformationEditor } from "./transformation-editor";

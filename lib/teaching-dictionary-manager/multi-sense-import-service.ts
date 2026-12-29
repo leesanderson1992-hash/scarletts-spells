@@ -1,7 +1,7 @@
 import {reusablePluralWorkbookFacts} from './plural-workbook-authority';
 import {createPluralWorkbookFamily} from './plural-family-resolution';
 import {displayPluralWorkbookSaveMessage,isPluralWorkbookSkill,pluralWorkbookSaveMessage,type PluralWorkbookChoice} from './plural-workbook-contract';
-import {loadStagingIrregularPluralLinks, stagingIrregularPluralLinksEnabled} from './staging-irregular-plural-links';
+import {loadSavedIrregularPluralLinks, savedIrregularPluralLinksEnabled} from './saved-irregular-plural-links';
 import {savePluralChoice} from './plural-choices';
 import {pluralDefinition} from '@/lib/adle/plurals/definition';
 import type {DictionaryPronunciation} from './senses';
@@ -295,8 +295,8 @@ export async function importReviewedMultiSenseAsActor(
         sourceCacheKey: actor.id + ":" + resolveAdleRouteActivationEnvironment(),
         decisions,
         batch,
-        reuseSavedPluralRelationship: stagingIrregularPluralLinksEnabled(skill) ? async (wordId, senseId, choice) => {
-          const links = await loadStagingIrregularPluralLinks(db, [wordId], skill);
+        reuseSavedPluralRelationship: savedIrregularPluralLinksEnabled(skill) ? async (wordId, senseId, choice) => {
+          const links = await loadSavedIrregularPluralLinks(db, [wordId], skill);
           return links.filter(link => link.sense_id === senseId
             && link.base === choice.plural_teaching_base.toLocaleLowerCase('en-GB')
             && link.base_sense_id === choice.plural_base_sense).length === 1;
