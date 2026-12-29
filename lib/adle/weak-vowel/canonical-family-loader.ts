@@ -5,6 +5,16 @@ import type { DetectiveFamilyV1 } from "../word-lab/family-tree-detective";
 
 /** Only reviewed, sense-specific Dictionary membership supplies new family exploration. */
 export async function loadSchwaDictionaryFamily(db: SupabaseClient, wordId: string, senseId: string, familyKey: string): Promise<DetectiveFamilyV1 | null> {
+  const identity = await db.from("teaching_dictionary_families_with_current_meaning")
+    .select("family_key,canonical_family_key,review_status")
+    .eq("family_key", familyKey).order("revision", { ascending: false }).limit(1);
+  if (identity.error) throw new Error("Could not load the approved Dictionary family.");
+  const reviewed = identity.data[0];
+  if (!reviewed || reviewed.review_status !== "approved") return null;
+  // Immutable publications can name a reviewed predecessor. Membership and
+  // spelling checks still use the exact sense in its recorded successor.
+  if (reviewed.canonical_family_key && reviewed.canonical_family_key !== familyKey)
+    return loadSchwaDictionaryFamily(db, wordId, senseId, reviewed.canonical_family_key);
   const [families, links] = await Promise.all([
     db.from("teaching_dictionary_families_with_current_meaning").select("family_key,revision,base_lemma,canonical_base_word_id,review_status")
       .eq("family_key", familyKey).order("revision", { ascending: false }).limit(1),
