@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {buildReviewWorkbook,readReviewWorkbook} from '../lib/teaching-dictionary-manager/review-workbook';
+import {prepareReviewedCsv,type MultiSenseCsvBundle} from '../lib/teaching-dictionary-manager/multi-sense-csv';
+import {IRREGULAR_PLURAL_SKILL} from '../lib/teaching-dictionary-manager/plural-workbook-contract';
+
+async function main(){
+ const bundle:MultiSenseCsvBundle={wordId:'',displayWord:'feet',sourceSenseReviewedAt:'',senseSet:{pronunciations:[{id:'uk',ipa:'/ˈfiːt/',spokenSyllableCount:1,stressPattern:'primary'}],senses:[{id:'noun',definition:'More than one foot.',partOfSpeech:'noun',pronunciationId:'uk',dictationSentence:'My feet are warm.',dictationTargetTokenIndex:1}]},analyses:[{senseId:'noun',parts:[{id:'base',kind:'base',sourceText:'foot',surfaceText:'feet',gloss:'The part at the end of a leg.',displayRange:{start:0,end:4}}],joins:[],transformations:[{type:'other_reviewed_change',sourcePartId:'base',sourceText:'foot',surfaceText:'feet',explanation:'Learn the irregular plural feet.'}],wordSum:'foot → feet',familyKey:'foot_noun_family',componentPartId:'base',relationshipKind:'irregular_inflection',familyLinks:[{familyKey:'foot_noun_family',componentPartId:'base',relationshipKind:'irregular_inflection'}],requestedSkillKeys:[]}]};
+ const bytes=await buildReviewWorkbook({skill:IRREGULAR_PLURAL_SKILL,title:'Explicit irregular family roundtrip',bundles:[bundle],notes:new Map(),families:new Map([['foot',['foot_noun_family']]]),selectedSenseIds:new Map([['feet',['noun']]]),pluralFacts:new Map([['feet:noun',{plural_teaching_base:'foot',plural_base_sense:'noun',plural_meaning_activity:'match_only',plural_singular_sort:'Yes',plural_number_use:'Plural only',plural_context_sentence:'My feet are warm.',plural_context_target_position:'2',plural_regular_variant:'None',plural_accept_regular_variant:'No'}]])});
+ const result=await readReviewWorkbook(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer,IRREGULAR_PLURAL_SKILL,{decisions:[],resolve:async()=>({key:'foot_noun_family',base:'foot',meaning:'The part at the end of a leg.',partOfSpeech:'noun',kind:'free_base'})});
+ assert.equal(result.pendingFamilies.length,0);const [entry]=prepareReviewedCsv(result.csv);assert(entry.bundle,entry.error!);assert.deepEqual(entry.bundle.analyses[0].familyLinks,bundle.analyses[0].familyLinks,'Explicit family memberships must reach the environment-bound membership RPC, including when canonical facts are reused.');
+ console.log('Irregular native workbook preserves explicit component family memberships.');
+}
+void main();

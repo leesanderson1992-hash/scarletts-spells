@@ -14,7 +14,7 @@ export const VES_PLURAL_SKILL = "D4_INF_PLURALS_VES";
 export const isPluralAuthoringWorkbookSkill = (skill: unknown) =>
   isPluralWorkbookSkill(skill) || skill === VES_PLURAL_SKILL;
 export const hasPluralComponentFamilyColumns = (skill: string) =>
-  skill === IES_PLURAL_SKILL || skill === VES_PLURAL_SKILL;
+  skill === IES_PLURAL_SKILL || skill === VES_PLURAL_SKILL || skill === IRREGULAR_PLURAL_SKILL;
 
 export const PLURAL_WORKBOOK_FIELDS = ["plural_teaching_base", "plural_base_sense", "plural_meaning_activity", "plural_singular_sort"] as const;
 export const IRREGULAR_PLURAL_FIELDS=['plural_number_use','plural_context_sentence','plural_context_target_position','plural_regular_variant','plural_accept_regular_variant'] as const;

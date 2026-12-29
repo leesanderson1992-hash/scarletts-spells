@@ -60,3 +60,10 @@ regression failed for Production before the repair and passes for both allowed
 environments, disabled flags and cross-environment rejection after it. A fresh
 exact-SHA staging Finish/reload/stale-tab proof is required before replacement
 candidate release. Existing Production workbook/family saves are retained.
+
+The native irregular workbook also omitted component-family columns used by the
+shared membership RPC. Explicit existing-family choices roundtripped only as the
+legacy projection, so reused target facts could retain no membership. A focused
+roundtrip regression reproduced the missing membership array; including irregular
+plurals in the existing component-column contract preserves it without another
+canonical approval or changes to parts. Both repairs precede a fresh full proof.
