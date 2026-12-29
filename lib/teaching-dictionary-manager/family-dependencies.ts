@@ -1,4 +1,4 @@
-import {pluralReviewEnvironment} from './plural-staging-scope';
+import {pluralReviewEnvironment,pluralNativeWorkbookEnabled} from './plural-staging-scope';
 import {isPluralWorkbookSkill,type PluralWorkbookChoice} from './plural-workbook-contract';
 import {savePluralChoice} from './plural-choices';
 import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
@@ -52,7 +52,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
   }
   // Old application workers use the generic claimers. Native -ves decisions
   // require the worker that understands their reviewed alternatives and parts.
-  const irregularEnabled=process.env.ADLE_IRREGULAR_PLURAL_NATIVE_WORKBOOK==='enabled'&&environment==='staging'&&environment===pluralReviewEnvironment();
+  const irregularEnabled=pluralNativeWorkbookEnabled('D4_INF_IRREGULAR_INFLECTIONS_IRREGULAR_PLURALS')&&environment===pluralReviewEnvironment();
   const irregularClaimed=irregularEnabled?(wordId?await db.rpc('claim_plural_irregular_family_dependencies_for_word',{p_environment:environment,p_limit:limit,p_word:wordId}):await db.rpc('claim_plural_irregular_family_dependencies',{p_environment:environment,p_limit:limit,p_base:base??null})):{data:[],error:null};
   if(irregularClaimed.error)throw Error('Could not claim irregular-plural family reviews.');
   const nativeRemaining=Math.max(0,limit-(irregularClaimed.data?.length??0));

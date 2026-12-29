@@ -49,3 +49,14 @@ Its installation/repeat rehearsals pass on staging and Production in rollback.
 The actual staging application preserves all 21 protected tables and heads.
 Family-claimer isolation passed with ordinary routes still claimable and the
 new claimers service-only, with all regression writes rolled back.
+
+## Candidate family-worker blocker
+
+The first Production candidate's native upload saved all 25 entries, but its
+irregular family dependency claimer still required staging. No irregular lesson
+was published or candidate promoted. The shared worker now uses the same exact
+project/environment and own-feature-flag gate as native authoring. A cold-start
+regression failed for Production before the repair and passes for both allowed
+environments, disabled flags and cross-environment rejection after it. A fresh
+exact-SHA staging Finish/reload/stale-tab proof is required before replacement
+candidate release. Existing Production workbook/family saves are retained.
