@@ -7,7 +7,7 @@ import { AnswerFeedback } from "./answer-feedback";
 import { playInteractionSound } from "./sound";
 import { useReducedMotion } from "./motion";
 import { CanonicalWordFacts } from "./canonical-word-facts";
-import { ingScrabbleSpelling, modelIngScrabbleBoard, initialIngScrabbleBoard, moveIngTile, validIngScrabbleBoard, type IngScrabbleBoard } from "@/lib/adle/ing/scrabble";
+import { ingScrabbleReadyToCheck, ingScrabbleSpelling, modelIngScrabbleBoard, initialIngScrabbleBoard, moveIngTile, validIngScrabbleBoard, type IngScrabbleBoard } from "@/lib/adle/ing/scrabble";
 
 export interface IngScrabbleProps {
   wordKind?: "irregular_past"|"plural_ies"|"plural_ves"|"irregular_plural";wholeFormAssembly?:boolean;
@@ -83,7 +83,7 @@ export function IngScrabble(props: IngScrabbleProps) {
   function check() {
     if(complete)return;
     if(ves&&props.word.acceptedSpellings?.includes(ingScrabbleSpelling(board))){setAnswerResult(null);setFeedback(`That is also a correct plural. For this round, practise the -ves form: ${props.word.word}.`);return;}
-    if(board.slots.some(id=>id===null))return;
+    if(!ingScrabbleReadyToCheck(board,irregularPlural))return;
     setAnswerAttempt(value => value + 1);
     setAnswerResult(ingScrabbleSpelling(board) === props.word.word);
     if (ingScrabbleSpelling(board) === props.word.word) {
@@ -116,6 +116,6 @@ export function IngScrabble(props: IngScrabbleProps) {
     </div>
     </>:null}
     <p role="status" aria-live="polite" className="min-h-6 font-semibold text-cyan-100">{(modelled?"Say the rule out loud, then continue.":feedback) || (selected ? `Letter ${tiles.get(selected)?.letter} selected. Choose a slot or return it to the box.` : "Select a tile, then choose where it goes. You can also drag it.")}</p>
-    {complete ? <button type="button" autoFocus disabled={props.continueDisabled} onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950 disabled:opacity-40">{modelled?"I’ve said the rule — Continue":"Continue"}</button> : <button type="button" disabled={board.slots.some(id => id === null)&&!(ves&&props.word.acceptedSpellings?.includes(ingScrabbleSpelling(board)))} onClick={check} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950 disabled:opacity-40">Check word</button>}
+    {complete ? <button type="button" autoFocus disabled={props.continueDisabled} onClick={props.onContinue} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950 disabled:opacity-40">{modelled?"I’ve said the rule — Continue":"Continue"}</button> : <button type="button" disabled={!ingScrabbleReadyToCheck(board,irregularPlural)&&!(ves&&props.word.acceptedSpellings?.includes(ingScrabbleSpelling(board)))} onClick={check} className="mx-auto min-h-12 rounded-full bg-cyan-300 px-7 font-black text-slate-950 disabled:opacity-40">Check word</button>}
   </section>;
 }

@@ -67,6 +67,13 @@ export function ingScrabbleSpelling(board: IngScrabbleBoard): string {
   return board.slots.map(id => id ? byId.get(id) ?? "" : "").join("").toLocaleLowerCase("en-GB");
 }
 
+/** Removing letters can leave spare slots after a complete irregular form. */
+export function ingScrabbleReadyToCheck(board: IngScrabbleBoard, allowTrailingEmpty = false): boolean {
+  if (!allowTrailingEmpty) return board.slots.every(id => id !== null);
+  const last = board.slots.findLastIndex(id => id !== null);
+  return last >= 0 && board.slots.slice(0, last + 1).every(id => id !== null);
+}
+
 export function validIngScrabbleBoard(board: unknown, word: Pick<IngLessonWordV1, "base" | "word" | "canonicalWordId">, wholeWord = false): board is IngScrabbleBoard {
   if (!board || typeof board !== "object") return false;
   const value = board as IngScrabbleBoard;

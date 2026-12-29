@@ -1,3 +1,4 @@
+import {ingScrabbleReadyToCheck,initialIngScrabbleBoard,modelIngScrabbleBoard} from '../lib/adle/ing/scrabble';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
@@ -44,3 +45,11 @@ const forged=structuredClone(progress);const both=activity.items.find(i=>i.desti
 assert(!pluralProgressValid({...progress,archery:[emptyUntimedProgress()]},{lesson:activity,source:lesson.contentFingerprint,date}));
 if(process.env.IRREGULAR_FIXTURE_OUTPUT)writeFileSync(process.env.IRREGULAR_FIXTURE_OUTPUT,JSON.stringify({words,snapshot:snapshot.snapshot,progress},null,2),{mode:0o600});
 console.log('Irregular plurals: canonical Both, exact sentence masking, valid alternative feedback, six target builds, immutable snapshot and non-skippable progress passed.');
+
+const shortened={canonicalWordId:randomUUID(),base:'mouse',word:'mice'};
+const miceBoard=modelIngScrabbleBoard(shortened);
+assert(ingScrabbleReadyToCheck(miceBoard,true),'Mice can be checked after removing a letter');
+assert(!ingScrabbleReadyToCheck(miceBoard),'Regular assembly still requires every slot');
+assert(!ingScrabbleReadyToCheck({...miceBoard,slots:miceBoard.slots.map(()=>null)},true));
+const gap=structuredClone(miceBoard);gap.slots[1]=null;assert(!ingScrabbleReadyToCheck(gap,true),'Internal gaps remain incomplete');
+assert(ingScrabbleReadyToCheck(initialIngScrabbleBoard({canonicalWordId:randomUUID(),base:'deer',word:'deer'}),true));
