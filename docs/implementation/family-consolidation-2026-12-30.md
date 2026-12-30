@@ -54,6 +54,18 @@ feedback/task links; route-by-route relationship contract; dependency-led legacy
 cleanup; eventual retirement of competing authoring logic. Meter and ambiguous
 meaning/classification cases remain editorial holds, not automatic merges.
 
+Native Preview checks subsequently passed two existing-family creation retries,
+a native workbook download and two saved completed-lesson reloads. Full native
+workbook imports with both Actual keys passed in rollback transactions. The
+Preview also exposed known expensive inflection/root-language reads timing out.
+The bounded follow-up, 20261230094442_scope_family_dictionary_reads.sql, disables
+JIT only for the two existing inflection read functions and adds a backend-only,
+word-scoped root-language read over the unchanged view. It is installed in
+staging only. Exact old/new projection comparisons and real API reads pass;
+the two measured API reads completed in 845 ms and 717 ms. No predicates,
+eligibility rules, relationship facts or global database settings were changed.
+The native proof must restart on the repaired application build before release.
+
 The three other-thread dirty documents, including docs/decision-log.md, are
 preserved. This receipt records the approved decision without editing that
 concurrently owned decision log.
