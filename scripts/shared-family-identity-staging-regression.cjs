@@ -105,6 +105,30 @@ const checks = [];
     await db.query('release savepoint different_meaning_id');
     checks.push('Identical wording with another meaning ID requires explicit equivalence review');
 
+    await db.query('savepoint legacy_meaning_review');
+    const otherSense=structuredClone(senseSet);
+    otherSense.senses.push({...otherSense.senses[0],id:'distinct-meaning',definition:'A different reviewed meaning.'});
+    await q('update teaching_dictionary_reviewed_sense_sets set sense_set=$2 where canonical_word_id=$1',[newWord,JSON.stringify(otherSense)]);
+    assert.equal((await q("select resolve_reviewed_family_identity_v1($1,'distinct-meaning','free_base') family",[newWord]))[0].family,null);
+    await q(`insert into canonical_teaching_dictionary_lexical_base_families
+      (family_key,revision,base_lemma,base_part_of_speech,base_kind,canonical_base_word_id,
+       base_meaning,source_reference,review_status,reviewed_by,reviewed_at,approval_reference,semantic_fingerprint)
+      select $1,1,base_lemma,base_part_of_speech,base_kind,canonical_base_word_id,
+        'An older differently worded description.',source_reference,review_status,reviewed_by,reviewed_at,approval_reference,semantic_fingerprint
+      from canonical_teaching_dictionary_lexical_base_families where family_key=$2`,[otherKey,key]);
+    await rejects(()=>q("select resolve_reviewed_family_identity_v1($1,'distinct-meaning','free_base')",[newWord]),/FAMILY_IDENTITY_MEANING_REVIEW_REQUIRED/);
+    await db.query('rollback to savepoint legacy_meaning_review');
+    await db.query('release savepoint legacy_meaning_review');
+    checks.push('Unanchored older wording requires meaning review; an anchored distinct meaning still permits a separate family');
+    await db.query('savepoint removed_anchor_review');
+    const replacedSense=structuredClone(senseSet);
+    replacedSense.senses=[{...replacedSense.senses[0],id:'replacement',definition:'A replacement reviewed meaning.'}];
+    await q('update teaching_dictionary_reviewed_sense_sets set sense_set=$2 where canonical_word_id=$1',[newWord,JSON.stringify(replacedSense)]);
+    await rejects(()=>q("select resolve_reviewed_family_identity_v1($1,'replacement','free_base')",[newWord]),/FAMILY_IDENTITY_MEANING_REVIEW_REQUIRED/);
+    await db.query('rollback to savepoint removed_anchor_review');
+    await db.query('release savepoint removed_anchor_review');
+    checks.push('An anchor whose meaning was removed requires review before another edition');
+
     const [root]=await q(`select distinct on(f.family_key) f.* from teaching_dictionary_families_with_current_meaning f
       where f.base_lemma='port' and f.base_kind='bound_root' and f.is_current_family and f.review_status='approved' order by f.family_key,f.revision desc`);
     assert(root);

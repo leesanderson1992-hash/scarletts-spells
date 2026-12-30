@@ -1,7 +1,7 @@
 /** Shared feedback for individual, suggestion and workbook family decisions. */
 export function familyIdentityFeedback(message: string): string | null {
   if (message.includes("FAMILY_IDENTITY_MEANING_REVIEW_REQUIRED"))
-    return "An existing family uses another meaning record with the same definition. Review those meanings before creating another family.";
+    return "An existing family’s meaning needs review. Confirm which reviewed meaning it represents before creating another family.";
   if (message.includes("FAMILY_IDENTITY_KIND_CONFLICT"))
     return "This meaning and family disagree about being a whole-word base or a root. Review the existing family first.";
   if (message.includes("FAMILY_IDENTITY_CONFLICT"))

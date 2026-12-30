@@ -69,6 +69,10 @@ editing and bulk workbooks must follow the same atomic identity policy. A retry
 reuses an existing valid family; competing identities require review. Matching
 definition text does not equate different meaning IDs without a recorded review.
 Historical keys resolve through reviewed succession rather than being deleted.
+An unanchored or missing legacy meaning must be reviewed before creating a
+possibly parallel family under newer wording. Once an existing family has a
+confirmed current meaning, a genuinely different reviewed meaning can still
+have its own family.
 
 A complete teaching base may itself have internal morphology. Preserve that
 analysis while recording the base used for the intended explanation. Relationship

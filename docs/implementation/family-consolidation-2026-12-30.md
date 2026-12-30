@@ -10,8 +10,9 @@ Review: outputs/adle-family-alignment/system-consolidation-review-20261230/revie
 
 ## First slice: shared identity
 
-Status: implemented on the family-consolidation/shared-identity branch; database
-migration installed in staging only. No Production changes yet. The earlier full
+Status: shared identity, access repair, stable reads and compact task navigation
+are released in Production at application bb9c78d652a755575c827edaaff52a1d7d1abc74.
+The final legacy-meaning creation guard below is currently staging-only. The earlier full
 Cry proposal is on a separate branch and is not included in this slice.
 
 The editor, suggestion wrapper, root creation and complete noun/verb adapters
@@ -162,3 +163,48 @@ changes no compiler, release admission or child eligibility. Default (135),
 staging (140) and Production-environment (140) contract inventories pass. The
 native navigation proof now explicitly requires a 200 lesson-readiness response,
 rather than treating a visible panel as sufficient.
+
+## First Production release and exact-meaning alignment
+
+Production application bb9c78d652a755575c827edaaff52a1d7d1abc74 was promoted
+with exact-SHA provider approval, authenticated candidate/public readbacks,
+preserved terms and limits, and successful natural scheduler delivery. The
+safety monitor passed with zero unrecorded sends. Native public admin navigation
+preserves the exact meaning and saved task, opens lesson information and reloads
+successfully. Task records did not change during navigation.
+
+All 280 existing Production saved assignments and twelve fact/registry/lesson
+projections were preserved through the application/database release. The original
+419 staging snapshots are unchanged; one labelled disposable QA assignment was
+added. Its temporary child scope was restored to the original eight-child scope.
+The project hold and disabled automatic main deployment remain intact.
+
+Of 89 exact-meaning legacy candidates, conservative screening held 43 (including
+competing same-role families and combined definitions). Forty-six were aligned
+to their unique already-approved complete-base meaning in Production. No family
+key, family revision, definition, word membership, workbook alias, assignment or
+lesson was added, merged or removed by this metadata alignment. The evidence
+is in outputs/adle-family-alignment/shared-identity-20261230/.
+
+Staging lacks matching current reviews for those Production records. Isolated
+staging mirrors tested all 46 definition/role cases and rolled back every fixture;
+no existing staging review was overwritten. An exact Production rollback
+rehearsal then checked the real records. Post-apply verification confirms fourteen
+fact projections, 280 snapshots, all 116 activation heads (112 current, four
+already paused), and actual proficiency grouping results are unchanged. Grouping
+inputs and word/skill group results match for 3,084 words and 133 skills. This
+preserves outcomes for the same evidence/date without changing proficiency policy.
+
+## Final prevention guard
+
+The new rollback regression reproduced a gap: newer wording could create a
+parallel family while a same-role legacy family lacked an explicit current
+meaning. 20261230111203_require_review_before_replacing_unanchored_family.sql
+requires meaning review in that case, or when an existing anchor's meaning was
+removed. Exact existing retries still reuse their key. Once the older meaning is
+confirmed and present, a genuinely different reviewed meaning may still have
+its own family. No automatic meaning equivalence or merge is introduced.
+The shared individual/workbook feedback now explains this review requirement
+without assuming the definitions are identical. All thirteen staging regression
+checks pass and fixture writes roll back. Production rehearsal and final Preview
+verification are required before this final guard is released.
