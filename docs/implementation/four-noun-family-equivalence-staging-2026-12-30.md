@@ -49,3 +49,10 @@ release controls and scheduler remain untouched.
 The three other-thread dirty documents remain excluded: decision-log.md,
 adle-daily-assignment-composer-contract.md and
 adle-ready-lesson-selection-fix-2026-12-28.md.
+
+The first admin browser pass reproduced an intermittent word-scoped root-language
+RPC timeout while opening Cat. Its POST read was absent from the editor’s
+existing bounded retry allowlist. A focused regression reproduces the failure;
+adding this named read retains the two-attempt deadline, exact request and
+write/authentication exclusions. The repaired Preview restarts the four-word
+browser proof from the beginning. No root/family data rules change.

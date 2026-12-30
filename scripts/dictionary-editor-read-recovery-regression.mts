@@ -14,6 +14,21 @@ for (const [path, method] of [["/rest/v1/teaching_dictionary_root_language_assig
   assert.equal(requests.length, 2);
   assert.deepEqual(requests[0], requests[1], "Retry must retain the exact word filter/body and authentication");
 }
+// The word-scoped root-language RPC is a read even though PostgREST uses POST.
+let rootSends = 0;
+const rootRead = dictionaryEditorReadFetch(origin, async (input, init) => {
+  const request = new Request(input, init);
+  assert.equal(request.method, "POST");
+  assert.equal(await request.text(), JSON.stringify({ p_word: "fixture-word" }));
+  return ++rootSends === 1
+    ? Response.json({ code: "57014", message: "canceling statement due to statement timeout" }, { status: 500 })
+    : Response.json([]);
+});
+assert.equal((await rootRead(`${origin}/rest/v1/rpc/teaching_dictionary_word_root_language_assignments`, {
+  method: "POST", body: JSON.stringify({ p_word: "fixture-word" }),
+})).status, 200);
+assert.equal(rootSends, 2);
+
 for (const [path, method, status, expected] of [
   ["/rest/v1/rpc/publish_adle_greek_bulk_review_v1", "POST", 503, 1],
   ["/rest/v1/rpc/publish_teaching_dictionary_lesson", "POST", 503, 1],
