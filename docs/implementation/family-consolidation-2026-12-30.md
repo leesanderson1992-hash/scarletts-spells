@@ -75,13 +75,24 @@ not evidence that a third party has used it.
 The family migration creates no views or view grants; this issue predates it.
 No Production access, application, scheduler or AI control was changed.
 
-The broader rollout is paused for owner review of this out-of-scope security
-repair. A narrow proposed SQL patch is stored outside the deployable migrations
+The owner subsequently explicitly authorised applying and verifying the access
+repair in both environments, then continuing consolidation autonomously.
+Migration 20261230093015_restrict_internal_writing_view_access.sql is applied in
+staging and Production. Anonymous and ordinary authenticated SELECT are denied
+on all eight views; backend service-role SELECT succeeds on all eight. Existing
+view definitions, route heads and registry membership fingerprints are unchanged,
+as are all 419 staging and 280 Production saved assignment snapshots. Anonymous
+staging HTTP access is denied. Both environments now report no critical security
+advisories. No application, scheduler, AI control, lesson or learner record changed.
+
+The rollout hold for this issue is cleared. The original proposed SQL patch is
+stored outside the deployable migrations
 directory at outputs/adle-family-alignment/shared-identity-20261230/
 proposed-internal-view-access-repair.sql. It removes anonymous and ordinary
 authenticated view access while explicitly preserving backend service-role
 SELECT. A staging transaction proved all eight role boundaries and backend
-SELECT, then rolled back. The patch has not been applied in either environment.
+SELECT, then rolled back. After owner approval, the versioned migration above
+was applied and independently verified in both environments.
 
 Supabase advisory explanation:
 https://supabase.com/docs/guides/database/database-linter?lint=0010_security_definer_view
