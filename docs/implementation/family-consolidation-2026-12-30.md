@@ -108,3 +108,22 @@ was applied and independently verified in both environments.
 
 Supabase advisory explanation:
 https://supabase.com/docs/guides/database/database-linter?lint=0010_security_definer_view
+
+## Native proof and stable root reads
+
+The repaired c185322 application passed the full native irregular-plural lesson
+through Finish, stale-tab retry, reload and summary reload. The verifier confirms
+one completion, 28 attempt events, 12 individual-skill routes, one reflection,
+no duplicate progress/rewards, and an unchanged compiled snapshot. Teeth was the
+deliberately incorrect first target; feet was answered correctly. These are
+explicit disposable staging fixtures, not an ordinary parent-review proof.
+
+Concurrent editor reads still exposed a reusable-plan timeout. Follow-ups
+20261230100045_stable_word_root_read_plan.sql and
+20261230100710_avoid_unrelated_root_graph_reads.sql retain the authoritative view
+for every positive root case, with a historical-source superset precheck for
+unrelated words. All 181 current root-assigned staging words pass that precheck;
+none is omitted. Six-word old/new read comparisons and the native editor retry,
+workbook download and saved-lesson reload checks pass. These migrations remain
+staging-only pending the guarded application release. No global planner setting
+or teaching eligibility has changed.
