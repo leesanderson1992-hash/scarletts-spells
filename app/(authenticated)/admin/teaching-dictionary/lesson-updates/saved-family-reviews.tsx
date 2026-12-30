@@ -58,7 +58,7 @@ export async function SavedFamilyReviews({ db, environment, skill, focusedTask }
         return <li key={row.id} id={`saved-review-task-${row.id}`} className="scroll-mt-6 py-2">
           <strong>{bundle?.displayWord ?? row.base_form}</strong> · {sense?.definition ?? row.expected_meaning}
           <p className="text-sm">{row.detail}</p>
-          <Link prefetch={false} className="text-sm underline" href={savedReviewWordHref(row.canonical_word_id, row.sense_id, true)}>Open lesson information</Link>
+          <a className="text-sm underline" href={savedReviewWordHref(row.canonical_word_id, row.sense_id, true)}>Open lesson information</a>
         </li>;
       })}</ul>
     </section>
@@ -80,8 +80,8 @@ export async function SavedFamilyReviews({ db, environment, skill, focusedTask }
     <details open={ready.some(row => row.id === focusedTask)} className="border-t pt-3">
       <summary className="cursor-pointer font-semibold">Ready for lesson review ({ready.length})</summary>
       <ul className="mt-3 divide-y">{ready.map(row => <li key={row.id} id={`saved-review-task-${row.id}`} className="scroll-mt-6 py-2">
-        <Link prefetch={false} className="font-semibold underline" href={savedReviewWordHref(row.canonical_word_id, row.sense_id, true)}>
-          {bundles.find(bundle => bundle.wordId === row.canonical_word_id)?.displayWord ?? row.base_form} · {familyNames.get(row.confirmed_family_key ?? "") ?? familyDisplayName({ base: row.base_form, meaning: row.expected_meaning, kind: row.base_kind })}</Link>
+        <a className="font-semibold underline" href={savedReviewWordHref(row.canonical_word_id, row.sense_id, true)}>
+          {bundles.find(bundle => bundle.wordId === row.canonical_word_id)?.displayWord ?? row.base_form} · {familyNames.get(row.confirmed_family_key ?? "") ?? familyDisplayName({ base: row.base_form, meaning: row.expected_meaning, kind: row.base_kind })}</a>
         <p className="text-sm">{row.detail}</p>
       </li>)}</ul>
     </details>
