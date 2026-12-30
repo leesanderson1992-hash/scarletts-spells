@@ -1,5 +1,6 @@
 import {isEdSoundSkill,ED_SOUND_SKILLS} from '@/lib/adle/ed-sounds/contracts';
 import Link from "next/link";
+import { savedReviewWordHref } from "@/lib/teaching-dictionary-manager/saved-review-task-links";
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { loadSavedFamilyReviews } from "@/lib/teaching-dictionary-manager/family-dependencies";
 import { loadReviewedMeaningBundles } from "@/lib/teaching-dictionary-manager/multi-sense-export";
@@ -11,17 +12,18 @@ import { saveSchwaWorkbookDetails } from "./schwa-actions";
 import { ActionSubmitButton } from "../action-submit-button";
 import { familyDisplayName, lexicalFamilyDisplayName } from "@/lib/teaching-dictionary-manager/family-display-name";
 
-export async function SavedFamilyReviews({ db, environment, skill }: {
-  db: ReturnType<typeof createServiceRoleClient>; environment: string; skill: string;
+export async function SavedFamilyReviews({ db, environment, skill, focusedTask }: {
+  db: ReturnType<typeof createServiceRoleClient>; environment: string; skill: string; focusedTask?: string;
 }) {
-  const rows = isEdSoundSkill(skill)?(await Promise.all(ED_SOUND_SKILLS.map(key=>loadSavedFamilyReviews(db,environment,key)))).flat():await loadSavedFamilyReviews(db, environment, skill);
+  const rows = isEdSoundSkill(skill)?(await Promise.all(ED_SOUND_SKILLS.map(key=>loadSavedFamilyReviews(db,environment,key,undefined,focusedTask)))).flat():await loadSavedFamilyReviews(db, environment, skill, undefined, focusedTask);
   if (!rows.length) return <p>No saved family assignments for this lesson. Upload a reviewed workbook to add words.</p>;
   const bundles = await loadReviewedMeaningBundles(db, [...new Set(rows.map(row => row.canonical_word_id))]);
   const multiple = bundles.filter(bundle => bundle.analyses.some(analysis => (analysis.familyLinks?.length ?? 0) > 1));
   const lessons = isSchwaWorkbookSkill(skill) && multiple.length
     ? await loadSchwaWorkbookQueue(db, skill, multiple.map(bundle => bundle.wordId), false) : [];
   const pending = rows.filter(row => !row.family_resolved);
-  const resolved = rows.filter(row => row.family_resolved);
+  const lessonNeeded = rows.filter(row => row.family_resolved && row.status !== "ready");
+  const ready = rows.filter(row => row.family_resolved && row.status === "ready");
   const familyKeys = [...new Set(rows.flatMap(row => row.confirmed_family_key ? [row.confirmed_family_key] : []))];
   const familyNames = new Map<string, string>();
   if (familyKeys.length) {
@@ -40,11 +42,26 @@ export async function SavedFamilyReviews({ db, environment, skill }: {
       baseMeaning: row.expected_meaning, senseId: row.sense_id, componentPartId: row.component_part_id, detail: row.detail };
   });
   return <div className="space-y-4">
-    <p>The word reviews listed below are saved. Assign an existing family or create a free-base family here. Approved word-page changes update this queue automatically; publishing remains your decision.</p>
+    <p>Saved tasks for this lesson. Resolve the relationship first, then complete any lesson information. Publishing remains your decision.</p>
     <SavedFamilyReviewRefresh skill={skill} pending={pending.length > 0}
       signature={JSON.stringify(rows.map(({ id, status, detail, updated_at }) => ({ id, status, detail, updated_at })))} />
-    <h3 className="font-semibold">Needs family assignment ({pending.length})</h3>
-    <SavedFamilyAssignments tasks={tasks} skill={skill} />
+    <details open={pending.some(row => row.id === focusedTask) || (!lessonNeeded.length && pending.length > 0)} className="border-b pb-3">
+      <summary className="cursor-pointer font-semibold">Relationships to resolve ({pending.length})</summary>
+      <div className="mt-3"><SavedFamilyAssignments tasks={tasks} skill={skill} focusedTask={focusedTask} /></div>
+    </details>
+    <section aria-label="Lesson information needed">
+      <h3 className="font-semibold">Lesson information needed ({lessonNeeded.length})</h3>
+      {!lessonNeeded.length && <p className="text-sm">No outstanding lesson information in these saved reviews.</p>}
+      <ul className="divide-y">{lessonNeeded.map(row => {
+        const bundle = bundles.find(bundle => bundle.wordId === row.canonical_word_id);
+        const sense = bundle?.senseSet.senses.find(sense => sense.id === row.sense_id);
+        return <li key={row.id} id={`saved-review-task-${row.id}`} className="scroll-mt-6 py-2">
+          <strong>{bundle?.displayWord ?? row.base_form}</strong> · {sense?.definition ?? row.expected_meaning}
+          <p className="text-sm">{row.detail}</p>
+          <Link prefetch={false} className="text-sm underline" href={savedReviewWordHref(row.canonical_word_id, row.sense_id, true)}>Open lesson information</Link>
+        </li>;
+      })}</ul>
+    </section>
     {lessons.map(lesson => {
       const bundle = multiple.find(bundle => bundle.wordId === lesson.wordId)!;
       const analysis = bundle.analyses.find(analysis => analysis.senseId === lesson.payload.skillSenseIds?.[skill]);
@@ -60,15 +77,15 @@ export async function SavedFamilyReviews({ db, environment, skill }: {
         <ActionSubmitButton pendingLabel="Saving lesson family…" className="rounded border px-3 py-2">Save lesson family and recheck</ActionSubmitButton>
       </form>;
     })}
-    <details className="rounded-xl border bg-white p-4">
-      <summary className="cursor-pointer font-semibold">Family resolved ({resolved.length})</summary>
-      <ul className="mt-3 divide-y">{resolved.map(row => <li key={row.id} className="py-2">
-        <Link prefetch={false} className="font-semibold underline" href={`/admin/teaching-dictionary/${row.canonical_word_id}`}>
+    <details open={ready.some(row => row.id === focusedTask)} className="border-t pt-3">
+      <summary className="cursor-pointer font-semibold">Ready for lesson review ({ready.length})</summary>
+      <ul className="mt-3 divide-y">{ready.map(row => <li key={row.id} id={`saved-review-task-${row.id}`} className="scroll-mt-6 py-2">
+        <Link prefetch={false} className="font-semibold underline" href={savedReviewWordHref(row.canonical_word_id, row.sense_id, true)}>
           {bundles.find(bundle => bundle.wordId === row.canonical_word_id)?.displayWord ?? row.base_form} · {familyNames.get(row.confirmed_family_key ?? "") ?? familyDisplayName({ base: row.base_form, meaning: row.expected_meaning, kind: row.base_kind })}</Link>
         <p className="text-sm">{row.detail}</p>
       </li>)}</ul>
     </details>
     <Link prefetch={false} className="font-semibold underline" href={`?skill=${encodeURIComponent(skill)}&view=preview`}>Open current lesson checks and publish preview</Link>
-    {rows.length === 100 && <p className="text-sm">Showing the latest 100 saved reviews for this lesson.</p>}
+    {rows.length >= 100 && <p className="text-sm">Showing the latest 100 saved reviews per lesson, plus the linked task when older.</p>}
   </div>;
 }

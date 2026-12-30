@@ -127,3 +127,18 @@ none is omitted. Six-word old/new read comparisons and the native editor retry,
 workbook download and saved-lesson reload checks pass. These migrations remain
 staging-only pending the guarded application release. No global planner setting
 or teaching eligibility has changed.
+
+## Compact Family-to-lesson task navigation
+
+The existing member chips and removal controls are retained. A lazy, admin-only
+read in Family shows outstanding saved review tasks for the selected word meaning.
+Each links to the same saved dependency ID under its lesson, including older
+tasks outside the latest 100. The existing lesson review queue separates
+relationships to resolve, outstanding lesson information, and ready-for-review
+items using stored family-resolution and readiness states. Exact task detail
+remains visible; this does not infer new eligibility or publish readiness.
+Existing Schwa component-family choices and explicit assignment/recheck controls
+remain in place. No new task store, background writer or learner policy is added.
+
+TypeScript, scoped lint and authority-document checks passed for the earlier
+shared-identity slice; final navigation Preview proof is pending.

@@ -8,6 +8,7 @@ import type { GrammaticalLink } from "@/lib/teaching-dictionary-manager/grammati
 import { normaliseWrittenSyllableBreakdown } from "@/lib/teaching-dictionary-manager/authoring";
 import { TransformationEditor } from "./transformation-editor";
 import { FamilyRemoveButton } from "./family-remove-button";
+import { FamilyLessonTasks } from "./family-lesson-tasks";
 
 import {
   activityTransformationText,
@@ -1253,6 +1254,8 @@ export function WordWorkspace(props: {
             </div>
           </details>
           </>}
+          {props.wordId && activeSenseId && <FamilyLessonTasks key={activeSenseId}
+            wordId={props.wordId} senseId={activeSenseId} name={name} />}
           </div>
           <div data-overview-view="details" hidden={overviewView !== "details"} className="space-y-4">
             <h3 className="text-base font-semibold">Word details</h3>

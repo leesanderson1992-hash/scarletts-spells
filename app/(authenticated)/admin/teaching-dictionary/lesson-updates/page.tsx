@@ -5,6 +5,7 @@ import {isIrregularPastSkill} from "@/lib/adle/irregular-past/contracts";
 import {isEdSoundSkill} from '@/lib/adle/ed-sounds/contracts';
 import {EdPublishPanel} from './ed-publish-panel';
 import { Suspense } from "react";
+import { isUuid } from "@/lib/writing-engine/whole-writing/knowledge-review";
 import { DIA_PREFIX_SKILL, DIA_PREFIX_MEANINGS } from "@/lib/teaching-dictionary-manager/dia-prefix";
 import { PublicationForm } from "./publication-form";
 import { suffixReviewFirstEnabled, suffixCurriculumRuntimeEnabled, SUFFIX_SKILL_SUCCESSORS } from "@/lib/adle/morphology/suffix-curriculum";
@@ -70,7 +71,7 @@ const button = "rounded-lg bg-[var(--scarlett)] px-4 py-2 font-semibold text-whi
 const card = "space-y-3 rounded-xl border border-[var(--border)] bg-white p-5";
 
 export default async function LessonUpdates({ searchParams }: {
-  searchParams: Promise<{ error?: string; published?: string; ment_explanation_saved?: string; skill?: string; cluster?: string; family?: string; view?: string }>;
+  searchParams: Promise<{ error?: string; published?: string; ment_explanation_saved?: string; skill?: string; cluster?: string; family?: string; view?: string; task?: string }>;
 }) {
   const actor = await requireAdminUser();
   const params = await searchParams;
@@ -204,7 +205,7 @@ export default async function LessonUpdates({ searchParams }: {
     <BulkReviewFlow key={selected} families={families} clusters={clusters} skills={skills} selected={selected}
       exportHeading={latinRoots?`Export ${rootWorkflow(selected).language} root review workbook`:undefined}
       exportControls={latinGroups ? <LatinRootReviewExports groups={latinGroups} skill={selected} /> : undefined}
-      savedReviews={view === "families" && params.skill && resolveAdleRouteActivationEnvironment() ? <SavedFamilyReviews db={db} environment={resolveAdleRouteActivationEnvironment()!} skill={params.skill} /> : null}
+      savedReviews={view === "families" && params.skill && resolveAdleRouteActivationEnvironment() ? <SavedFamilyReviews db={db} environment={resolveAdleRouteActivationEnvironment()!} skill={params.skill} focusedTask={params.task && isUuid(params.task) ? params.task : undefined} /> : null}
       familyGuidance={schwaSkill ? "Family exploration is optional. Link or create a family in this flow when you choose to use it." : undefined}
       familyRequired={!isHomophoneReviewSkill(selected) && !schwaSkill} initialFamily={params.family ?? ""} initialCluster={params.cluster ?? ""} supported={supported} view={view}
       fullPoolSize={specialist && isEdSoundSkill(selected) ? new Set(specialist.current.map(word=>word.canonicalWordId)).size : specialist?.current.length ?? base?.current.length ?? suffix?.current.length ?? update?.current.length ?? null}

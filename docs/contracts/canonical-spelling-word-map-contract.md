@@ -78,6 +78,12 @@ automatically admitted as preserved-base spelling clues. A word can retain
 several reviewed meaning/component memberships; a lesson choice does not remove
 the other memberships.
 
+The compact Family window links outstanding saved review tasks for the selected
+word meaning to the same task under its lesson. Relationships to resolve, lesson
+information needed and ready-for-review items use the existing dependency records;
+viewing or following a link does not assign, recheck or publish anything. Older
+linked tasks remain reachable outside the latest-review page limit.
+
 Shared family review and lesson-content tasks remain distinct. Dictionary facts
 do not grant word–skill assignments or learner progress. Identity-only cleanup
 preserves saved snapshots and reviewed proficiency groups; any deliberate change

@@ -222,13 +222,28 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
   return { checked: rows.length, ready, changed };
 }
 
-export async function loadSavedFamilyReviews(db: Db, environment: string, skill?: string) {
+export async function loadSavedFamilyReviews(db: Db, environment: string, skill?: string,
+  scope?: { wordId: string; senseId: string }, focusedTask?: string) {
+  const columns = "id,canonical_word_id,sense_id,micro_skill_key,component_part_id,base_form,base_kind,expected_meaning,confirmed_family_key,status,detail,family_resolved,updated_at";
   let query = db.from("teaching_dictionary_family_dependencies")
-    .select("id,canonical_word_id,sense_id,micro_skill_key,component_part_id,base_form,base_kind,expected_meaning,status,detail,family_resolved,updated_at")
+    .select(columns)
     .eq("environment_key", environment).order("updated_at", { ascending: false }).limit(100);
   if (skill) query = query.eq("micro_skill_key", skill);
+  if (scope) query = query.eq("canonical_word_id", scope.wordId).eq("sense_id", scope.senseId);
   const result = await query;
   if (result.error) throw new Error("Could not load saved family reviews.");
+  // A saved link must still reach its exact task after it leaves the latest 100.
+  if (focusedTask && skill && !scope && !result.data.some(row => row.id === focusedTask)) {
+    const focused = await db.from("teaching_dictionary_family_dependencies").select(columns)
+      .eq("environment_key", environment).eq("micro_skill_key", skill).eq("id", focusedTask).maybeSingle();
+    if (focused.error) throw new Error("Could not load the linked saved review.");
+    if (focused.data) result.data.push(focused.data);
+  }
   const deassigned = skill ? await loadLessonDeassignments(db, environment, skill, { forReview: true }) : new Set<string>();
+  if (scope && !skill) {
+    const exclusions = new Map(await Promise.all([...new Set(result.data.map(row => row.micro_skill_key))]
+      .map(async key => [key, await loadLessonDeassignments(db, environment, key, { forReview: true })] as const)));
+    return result.data.filter(row => !exclusions.get(row.micro_skill_key)?.has(row.canonical_word_id)) as FamilyDependency[];
+  }
   return result.data.filter(row => !deassigned.has(row.canonical_word_id)) as FamilyDependency[];
 }
