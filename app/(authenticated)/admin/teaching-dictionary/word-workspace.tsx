@@ -1172,9 +1172,11 @@ export function WordWorkspace(props: {
             <div key={panel} id={panel === "family" ? "td-family-review" : "td-parts-review"} data-overview-view={panel} hidden={overviewView !== panel} className="space-y-4">
               {panel === "family" && props.familyReviewContext.family && <section className="rounded border border-[var(--border)] bg-[var(--paper)] p-3 text-sm"
                 aria-label="Resolve family review" data-family-review-context={props.familyReviewContext.family.family_key}>
-                <h3 className="font-semibold">Review existing family: {props.familyReviewContext.family.base_lemma} · {props.familyReviewContext.family.base_part_of_speech}{props.familyReviewContext.family.base_kind === "bound_root" ? " · bound root" : ""}</h3>
+                <h3 className="font-semibold">{props.familyReviewContext.family.canonical_base_sense_id ? "Confirmed family meaning" : "Review family meaning"}: {props.familyReviewContext.family.base_lemma} · {props.familyReviewContext.family.base_part_of_speech}{props.familyReviewContext.family.base_kind === "bound_root" ? " · bound root" : ""}</h3>
                 <p className="mt-1">{props.familyReviewContext.family.base_meaning}</p>
-                <p className="mt-1 text-xs">Select the correct reviewed meaning and matching parts, then confirm the link to this existing family. Reviewing this page does not save or create anything.</p>
+                <p className="mt-1 text-xs">{props.familyReviewContext.family.canonical_base_sense_id
+                  ? "This family has a confirmed Dictionary meaning. Existing word and membership approvals stay in place."
+                  : "Choose which Dictionary meaning defines this older family. Existing word and membership approvals stay in place; a missing family meaning reference does not undo them."} Opening this page saves nothing.</p>
                 <div className="mt-2 flex flex-wrap gap-4 text-xs"><a className="underline" href="#td-meaning-view">Review meanings →</a>
                   <a className="underline" href="#td-parts-review">Review word parts →</a>
                   <a className="underline" href={familyManagementHref({ family: props.familyReviewContext.family.family_key })}>Back to this family →</a></div>

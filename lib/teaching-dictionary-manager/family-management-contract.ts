@@ -68,6 +68,15 @@ export function familyReviewWordHref(family: ManagedFamily, view: "family" | "me
 export function familyResolutionLinks(family: ManagedFamily) {
   return family.reviewReasons.flatMap(reason => reason === "Compare records sharing this meaning"
     ? [{ label: "Compare families", href: familyManagementHref({ compare: family.family_key }) }]
-    : [{ label: reason === "Confirm the base meaning" ? "Review base meaning" : "Review family revision",
+    : [{ label: ["Confirm the base meaning", "Choose the family meaning"].includes(reason) ? "Review family meaning" : "Review family revision",
       href: familyReviewWordHref(family) }]);
+}
+
+/** An approved membership and a confirmed family meaning are separate facts. */
+export function familyBaseMeaningReviewState(family: { canonical_base_sense_id?: string | null } | undefined,
+  senseId: string, hasApprovedBaseLink: boolean) {
+  if (!family) return null;
+  if (family.canonical_base_sense_id === senseId) return "confirmed";
+  if (family.canonical_base_sense_id) return "different_meaning";
+  return hasApprovedBaseLink ? "confirm_existing" : "choose_meaning";
 }

@@ -109,6 +109,14 @@ their separate review controls. Direct issue links open the existing Dictionary
 family/meaning controls or an exact-meaning comparison. Opening a link saves
 nothing; saved lesson tasks retain their existing IDs and lesson authority.
 
+A [staged meaning-reference correction](../implementation/approved-family-base-reconciliation-2026-12-30.md)
+reuses an existing current approved whole-base membership to confirm a missing
+legacy family meaning reference, with currentness and conflict checks. It adds
+no new membership approval. The editor distinguishes an approved word/link from
+the family's defining-meaning decision; existing approvals are not requested
+again merely because an older family lacks that reference. The Production
+release of this correction remains pending verification.
+
 Shared family review and lesson-content tasks remain distinct. Dictionary facts
 do not grant word–skill assignments or learner progress. Identity-only cleanup
 preserves saved snapshots and reviewed proficiency groups; any deliberate change

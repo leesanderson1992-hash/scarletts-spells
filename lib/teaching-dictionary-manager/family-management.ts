@@ -46,7 +46,7 @@ export async function loadManagedFamilyIndex(db: SupabaseClient) {
   }
   return [...latest.values()].map(row => ({ ...row, reviewReasons: [
     ...(row.review_status !== "approved" ? ["Family revision needs review"] : []),
-    ...(row.base_kind === "free_base" && !row.canonical_base_sense_id ? ["Confirm the base meaning"] : []),
+    ...(row.base_kind === "free_base" && !row.canonical_base_sense_id ? ["Choose the family meaning"] : []),
     ...((identities.get(`${row.canonical_base_word_id}:${row.canonical_base_sense_id}`)?.size ?? 0) > 1
       ? ["Compare records sharing this meaning"] : []),
   ] })).sort((a, b) => a.base_lemma.localeCompare(b.base_lemma, "en-GB")

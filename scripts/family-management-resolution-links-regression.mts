@@ -6,7 +6,7 @@ const family: ManagedFamily = { family_key: "access_noun_base_family", canonical
   base_part_of_speech: "noun", canonical_base_word_id: "4bd8fc3b-7ec2-503b-b11a-1af0b51f2d3b",
   canonical_base_sense_id: null, review_status: "approved", is_current_family: true, reviewReasons: ["Confirm the base meaning"] };
 const missing = familyResolutionLinks(family);
-assert.equal(missing[0].label, "Review base meaning");
+assert.equal(missing[0].label, "Review family meaning");
 const destination = new URL(missing[0].href, "https://example.invalid");
 assert.equal(destination.pathname, `/admin/teaching-dictionary/${family.canonical_base_word_id}`);
 assert.equal(destination.searchParams.get("family_review"), family.family_key);
