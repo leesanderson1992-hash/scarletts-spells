@@ -56,3 +56,55 @@ choice; no link is preselected. The regression retains both Cry meaning sources
 and both component sources while displaying one word. Exact base/member matches
 also sort ahead of incidental definition matches in search. The new Preview
 repeats the full native admin endpoint proof after this repair.
+
+## Verified staging result
+
+The fresh Preview at application SHA
+`1eb27738b43cc9027631fc1fa361594108b4b543` passes eleven native headless browser
+checks: real removal review/cancel, exact whole-word multi-family search, base
+and grammatical protection, both Looks meanings, History/review filters, one
+word chip with an explicit unselected meaning/component choice, real Cry task
+states, exact saved-task navigation/reload, disposable native removal with an
+identical POST retry/reload, and an existing completed lesson reopening/reloading.
+The repeated request creates one withdrawal audit event per decision. The
+disposable membership is restored through the existing approval authority.
+
+Four complete native workbook imports pass with all writes rolled back: current
+and older-layout fifteen-word irregular-plural files, and current/older-key
+four-word -s files. Reviewed meanings/pronunciations and published releases stay
+unchanged. Five plural lesson compilations and the irregular-past review pool
+match the before baseline. All 180,096 original word/skill group resolutions and
+four fixed-evidence/date proficiency calculations match. The two labelled QA
+words are excluded from that original-input comparison.
+
+All pre-existing rows in fifteen teaching/task projections, all 422 saved
+assignment snapshot values, 54 route heads/scopes/currentness results and seven
+original learner projections are preserved. The proof adds only one labelled
+QA family, two QA words with reviewed parts/meanings, their membership audit
+events, and one QA saved dependency task. No learner assignment, attempt,
+progress or proficiency evidence is added. No original teaching membership is
+edited by the browser proof; real meaning/component removals are tested inside
+rollback transactions.
+
+Real Love expands with its existing outstanding saved lesson task. Cry uses its
+actual saved state, without inventing the three illustrative tasks from the
+mock-up. The layout passes native checks at 1380, 1040, 390 and 320 pixels.
+TypeScript, scoped lint, the member-display regression and authority-document
+checks pass. The staging critical security check completes without findings;
+the repaired Preview's error/fatal query returns no groups in the verification
+window.
+
+Production remains at application SHA
+`bb305143c33bc9f9420874c30607892f400b1efd`; its scheduler remains enabled on that
+SHA. The new writer is absent there. A read-only comparison preserves thirteen
+Production fact projections, 2,146 spelling memberships, 280 saved snapshots,
+116 route heads/scopes/currentness checks and all original learner evidence.
+Main remains at documentation SHA `79562c6870cfe6e0dc7ecb1ccf2f7ce59ab57534`.
+No Production migration, deployment, promotion, policy/control change or Git push
+is performed for this trial.
+
+Preview: https://scarletts-spells-m1416vlvy-leesanderson1992-hashs-projects.vercel.app/admin/teaching-dictionary/families
+
+Local review starts at
+`outputs/adle-family-alignment/compact-family-list-staging/review-summary.md`.
+The three other-thread document hashes remain unchanged and excluded from commits.
