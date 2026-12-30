@@ -403,6 +403,7 @@ export function WordWorkspace(props: {
   const automaticRootSkills = rootSkillsForMeaning(props.rootLanguageAssignments, activeSenseId, selectedMeaning?.partOfSpeech === "root");
   const definitionChanged = Boolean(activeSense && selectedMeaning && activeSense.definition !== selectedMeaning.definition);
   const familyMeanings = props.senseFamilyMemberships;
+  const activeSavedRelationships = props.reviewedFamilyRelationships?.filter(link => link.sense_id === activeSenseId) ?? [];
   const dictationRecordingSources = new Map(props.dictationRecordingSources);
   const activeSenseFamilyKeys = new Set((props.approvedCandidateSenseFacts[activeSenseId]?.familyLinks ?? [])
     .map(link => link.family_key));
@@ -1196,7 +1197,7 @@ export function WordWorkspace(props: {
           </p> : <>
           {!!props.grammaticalLinks?.length && <details className="mt-4 rounded-lg border border-[var(--border)] p-3">
             <summary className="cursor-pointer font-semibold">Grammatical relationships</summary>
-            <p className="mt-2 text-sm text-[color:var(--mid)]">Historical grammatical classifications are preserved here. The selected meaning’s saved relationship and spelling explanation are shown above; lesson requirements are checked separately.</p>
+            <p className="mt-2 text-sm text-[color:var(--mid)]">Historical grammatical classifications are preserved here. The current reviewed relationship and each lesson’s requirements determine lesson use.</p>
             <ul className="mt-2 space-y-2 text-sm">{props.grammaticalLinks.map(link => <li key={`${link.family_key}:${link.canonical_word_id}`}>
               {link.canonical_base_word_id ? <Link className="underline" href={`/admin/teaching-dictionary/${link.canonical_base_word_id}`}>{link.base_lemma}</Link> : link.base_lemma}
               {" → "}<Link className="underline" href={`/admin/teaching-dictionary/${link.canonical_word_id}`}>{link.display_word}</Link>
@@ -1205,7 +1206,7 @@ export function WordWorkspace(props: {
           </details>}
 
           <details id="td-base-family" className="mt-4 border-t border-[var(--border)] pt-3">
-            <summary className="cursor-pointer font-semibold">{activeSenseFamilies.length ? "Family members" : "More family options"}</summary>
+            <summary className="cursor-pointer font-semibold">{activeSenseFamilies.length ? "Family members" : activeSavedRelationships.length ? "Saved relationship details" : "More family options"}</summary>
             <div className="mt-2">
             {activeSenseFamilies.length ? (
               activeSenseFamilies.map((item) => (
@@ -1244,7 +1245,9 @@ export function WordWorkspace(props: {
               ))
             ) : (
               <p className="mt-2 text-sm text-[color:var(--mid)]">
-                No reviewed family is linked to this meaning.
+                {activeSavedRelationships.length
+                  ? "This meaning has a saved relationship. Its spelling explanation and lesson requirements are shown above."
+                  : "No reviewed relationship is linked to this meaning."}
               </p>
             )}
             {props.familyReviewContext.error && <p role="alert" className="mt-2 rounded bg-rose-50 p-2 text-sm text-rose-900">

@@ -61,3 +61,10 @@ learner evidence and dictionary/registry/lesson records must remain unchanged.
 
 Evidence: `outputs/adle-family-alignment/shared-relationships-staging/`.
 The three other-thread documents remain untouched and excluded from commits.
+
+The first native Preview reproduced a remaining contradictory empty-state
+message: Feet showed its saved relationship, then “No reviewed family is linked”
+below. The bounded follow-up changes only the Family display status/details to
+recognise the selected meaning’s current reviewed relationship. It changes no
+admission, writer or metadata facts. The fresh Preview repeats the native checks
+and explicitly rejects that misleading empty message when a relationship exists.

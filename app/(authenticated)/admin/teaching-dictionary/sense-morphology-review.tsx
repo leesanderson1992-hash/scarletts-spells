@@ -203,11 +203,12 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
       && family.canonical_base_word_id === props.wordId && family.canonical_base_sense_id === props.senseId)} />;
 
   const savedPlurals = props.savedIrregularPluralLinks?.filter(link => link.sense_id === props.senseId) ?? [];
+  const savedRelationships = props.reviewedFamilyRelationships?.filter(link => link.sense_id === props.senseId) ?? [];
   return <div className="grid gap-4">
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--paper)] p-3">
       <p className="font-semibold">{typedParts.length ? generatedWordSum(parts, props.displayWord) : "Word parts needed"}</p>
-      <span className={currentLinks.length || savedPlurals.length ? "text-sm text-emerald-800" : "text-sm text-amber-900"}>
-        {savedPlurals.length ? "✓ Irregular plural link saved" : currentLinks.length > 1 ? `✓ ${currentLinks.length} families linked` : currentLinks.length ? "✓ Family linked" : "Family needed"}
+      <span className={currentLinks.length || savedPlurals.length || savedRelationships.length ? "text-sm text-emerald-800" : "text-sm text-amber-900"}>
+        {savedPlurals.length ? "✓ Irregular plural link saved" : currentLinks.length > 1 ? `✓ ${currentLinks.length} families linked` : currentLinks.length ? "✓ Family linked" : savedRelationships.length ? "✓ Relationship saved" : "Family needed"}
       </span>
     </div>
     {savedPlurals.map(link => <div key={link.family_key} className="rounded-lg border border-[var(--border)] p-3 text-sm">
