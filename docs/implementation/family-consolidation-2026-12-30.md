@@ -11,8 +11,9 @@ Review: outputs/adle-family-alignment/system-consolidation-review-20261230/revie
 ## First slice: shared identity
 
 Status: shared identity, access repair, stable reads and compact task navigation
-are released in Production at application bb9c78d652a755575c827edaaff52a1d7d1abc74.
-The final legacy-meaning creation guard below is currently staging-only. The earlier full
+and the legacy-meaning creation guard are released in Production at application
+4022b7152f66994246e9d11d8f91bf6fe31d3be0. Both environments preserve backend
+access; existing lessons and proficiency grouping remain intact. The earlier full
 Cry proposal is on a separate branch and is not included in this slice.
 
 The editor, suggestion wrapper, root creation and complete noun/verb adapters
@@ -49,10 +50,9 @@ version returned by the connected migration tool.
   shared identity lock, then reuses the original family after retry. All changes
   were rolled back.
 
-Preview/native browser, workbook and relevant lesson Finish/retry
-checks are still required before release. Remaining phases: compact shared
-feedback/task links; route-by-route relationship contract; dependency-led legacy
-cleanup; eventual retirement of competing authoring logic. Meter and ambiguous
+The later native proof and release results below close this initial verification
+list. Remaining phased work includes route-by-route relationship access,
+dependency-led semantic cleanup and retirement of compatibility logic. Meter and ambiguous
 meaning/classification cases remain editorial holds, not automatic merges.
 
 Native Preview checks subsequently passed two existing-family creation retries,
@@ -61,11 +61,11 @@ workbook imports with both Actual keys passed in rollback transactions. The
 Preview also exposed known expensive inflection/root-language reads timing out.
 The bounded follow-up, 20261230094442_scope_family_dictionary_reads.sql, disables
 JIT only for the two existing inflection read functions and adds a backend-only,
-word-scoped root-language read over the unchanged view. It is installed in
-staging only. Exact old/new projection comparisons and real API reads pass;
+word-scoped root-language read over the unchanged view. It was first installed in
+staging and subsequently included in the guarded Production release below. Exact old/new projection comparisons and real API reads pass;
 the two measured API reads completed in 845 ms and 717 ms. No predicates,
 eligibility rules, relationship facts or global database settings were changed.
-The native proof must restart on the repaired application build before release.
+The restarted native proof on the repaired application build is recorded below.
 
 The three other-thread dirty documents, including docs/decision-log.md, are
 preserved. This receipt records the approved decision without editing that
@@ -86,7 +86,8 @@ database-role access is independently confirmed. This is an access exposure,
 not evidence that a third party has used it.
 
 The family migration creates no views or view grants; this issue predates it.
-No Production access, application, scheduler or AI control was changed.
+At that assessment, no Production access, application, scheduler or AI control
+had been changed.
 
 The owner subsequently explicitly authorised applying and verifying the access
 repair in both environments, then continuing consolidation autonomously.
@@ -125,8 +126,8 @@ Concurrent editor reads still exposed a reusable-plan timeout. Follow-ups
 for every positive root case, with a historical-source superset precheck for
 unrelated words. All 181 current root-assigned staging words pass that precheck;
 none is omitted. Six-word old/new read comparisons and the native editor retry,
-workbook download and saved-lesson reload checks pass. These migrations remain
-staging-only pending the guarded application release. No global planner setting
+workbook download and saved-lesson reload checks pass. These migrations were installed in
+staging first, then included in the guarded Production release below. No global planner setting
 or teaching eligibility has changed.
 
 ## Compact Family-to-lesson task navigation
@@ -141,8 +142,8 @@ remains visible; this does not infer new eligibility or publish readiness.
 Existing Schwa component-family choices and explicit assignment/recheck controls
 remain in place. No new task store, background writer or learner policy is added.
 
-TypeScript, scoped lint and authority-document checks passed for the earlier
-shared-identity slice; final navigation Preview proof is pending.
+TypeScript, scoped lint and authority-document checks passed. The protected
+Preview and public navigation proofs below complete this workflow verification.
 
 The navigation proof exposed a slow generic plan in the existing lexical-member
 RPC on a multi-family word. 20261230102653_stable_lexical_member_read_plan.sql
@@ -151,7 +152,7 @@ the unchanged view. Staging comparisons cover both scopes, the 500-key bound
 and null scope. This remains a backend-only, read-only function. The same proof
 also found that a cached client transition could retain a hidden editor panel;
 new exact-meaning word links use ordinary page navigation so the existing hash
-reveal runs on arrival. A fresh Preview proof is required for these repairs.
+reveal runs on arrival. The subsequent fresh Preview proof passed for these repairs.
 
 The navigation runtime-log review then identified an existing fatal omission in
 routeContentContractFor: newer plural and irregular-past routes were registered
@@ -206,5 +207,45 @@ confirmed and present, a genuinely different reviewed meaning may still have
 its own family. No automatic meaning equivalence or merge is introduced.
 The shared individual/workbook feedback now explains this review requirement
 without assuming the definitions are identical. All thirteen staging regression
-checks pass and fixture writes roll back. Production rehearsal and final Preview
-verification are required before this final guard is released.
+checks pass and fixture writes roll back. Production rollback rehearsal, final Preview/native checks, authenticated
+candidate/public readbacks, and the exact-SHA guarded release passed. The safety
+monitor and natural scheduler delivery passed with zero unrecorded sends.
+Production native task navigation and reload passed on the released build.
+
+## Second safe batch and current boundary
+
+A closer review cleared 22 of the initially held definition-alternative cases:
+the alternatives name examples, media, recipients, functions or synonymous
+wording within one meaning (for example, a camera taking photographs or videos).
+Definitions and approved parts were preserved. The same isolated staging proof,
+exact Production rollback rehearsal and post-apply checks passed for this batch.
+
+There are now 68 exact-meaning anchors aligned across both batches. Combined
+post-apply verification confirms fourteen fact projections, all 280 original
+Production snapshots, 116 activation heads and actual proficiency grouping
+inputs/results are unchanged. The final staging readback preserves all original
+419 snapshots and the original child scope; the single additional snapshot is
+the labelled disposable native proof. Both environments report no critical
+security issues after the release. All three other-thread dirty documents
+remain unchanged and excluded from these commits.
+
+Twenty-one candidate words remain held, plus Meter's existing classification
+case. A fresh read-only dependency trace is at
+outputs/adle-family-alignment/shared-identity-20261230/held-family-dependency-trace.json.
+The review packet next-meaning-review.md describes the first bounded batch.
+Book, Car, Cat and Dog have distinct saved meaning/pronunciation records; the
+current exact-facts equivalence guard cannot merge them. A broader explicitly
+reviewed meaning-equivalence rule is a product decision. No definitions,
+pronunciation records or guard predicates were changed to force a merge. Ignore
+and Star also expose substantive meaning distinctions. Bookshelf remains a
+valid Book + Shelf component-family example.
+
+A final census leaves 721 approved current free-base families without explicit
+meaning anchors: 543 have no reviewed meaning for that stored family role, 123
+need a comparison between existing and reviewed wording, and 55 have an exact
+meaning but still need part/overlap/editorial review. These are review categories,
+not counts of duplicate families or broken lessons. Existing lesson building
+continues; no bulk new assignments, task records or dictionary reviews were
+created for this remainder. The wider relationship-reader consolidation and
+retirement of compatibility paths remain phased work; their route-specific
+admission and saved-source boundaries are unchanged.
