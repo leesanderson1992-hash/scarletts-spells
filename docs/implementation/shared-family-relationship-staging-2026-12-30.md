@@ -1,5 +1,9 @@
 # Shared family relationship handling — staging trial
 
+This dated receipt records the staging-only trial. The owner subsequently
+authorised the separately verified
+[Production release](shared-family-relationship-production-release-2026-12-30.md).
+
 The owner authorised staging implementation and verification, with results for
 review before release. Production changes are not authorised for this trial.
 Authority: [canonical word map](../contracts/canonical-spelling-word-map-contract.md).

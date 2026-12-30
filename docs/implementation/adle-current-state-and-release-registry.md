@@ -1,6 +1,25 @@
 # ADLE Current State and Lesson Release Registry
 
-Updated: 2026-12-29
+Updated: 2026-12-30
+
+## 2026-12-30 shared family relationship handling — Production
+
+The shared exact-sense/component relationship reader and common Dictionary/
+workbook feedback are released at application SHA
+`bb305143c33bc9f9420874c30607892f400b1efd`, migration `20261230202408`.
+Saved kind, spelling explanation and route-specific admission remain separate.
+Existing spelling memberships, separate meanings and component links, older
+workbook layouts/keys, lessons, saved snapshots and levelling are preserved.
+Specialist route authorities remain in place.
+
+The five current plural pools remain irregular 15, -s 55, -es 20, -ies 32 and
+-ves 20. Feet and teeth are already in the current fifteen-target irregular
+release; the thirteen-target entry below records the earlier release state.
+This relationship release adds no targets or assignments. Public Dictionary,
+native workbook compatibility, compiled-lesson, same-evidence proficiency and
+preservation checks pass. See the
+[Production relationship receipt](shared-family-relationship-production-release-2026-12-30.md)
+and [native staging proof](shared-family-relationship-staging-2026-12-30.md).
 
 ## 2026-12-29 irregular plurals — Production
 
