@@ -142,3 +142,12 @@ remain in place. No new task store, background writer or learner policy is added
 
 TypeScript, scoped lint and authority-document checks passed for the earlier
 shared-identity slice; final navigation Preview proof is pending.
+
+The navigation proof exposed a slow generic plan in the existing lexical-member
+RPC on a multi-family word. 20261230102653_stable_lexical_member_read_plan.sql
+separates its existing word and bounded-family scopes into dynamic reads over
+the unchanged view. Staging comparisons cover both scopes, the 500-key bound
+and null scope. This remains a backend-only, read-only function. The same proof
+also found that a cached client transition could retain a hidden editor panel;
+new exact-meaning word links use ordinary page navigation so the existing hash
+reveal runs on arrival. A fresh Preview proof is required for these repairs.
