@@ -46,3 +46,13 @@ snapshots/levelling membership. Native Preview and final preservation receipts
 are recorded separately in `outputs/adle-family-alignment/compact-family-list-staging/`.
 
 The three other-thread documents remain untouched and excluded from commits.
+
+The first native Preview passed removal, exact request retry/reload, task-ID
+navigation, workbook compatibility and completed-lesson reload. Its screenshot
+also reproduced repeated word chips for distinct retained meaning IDs. A bounded
+display repair groups each word into one chip without collapsing its approvals.
+If several removable links exist, × requires an explicit meaning/component
+choice; no link is preselected. The regression retains both Cry meaning sources
+and both component sources while displaying one word. Exact base/member matches
+also sort ahead of incidental definition matches in search. The new Preview
+repeats the full native admin endpoint proof after this repair.

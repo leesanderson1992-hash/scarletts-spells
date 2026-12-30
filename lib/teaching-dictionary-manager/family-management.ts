@@ -55,7 +55,10 @@ export async function findManagedFamilies(db: SupabaseClient, index: ManagedFami
   const oldMatches = index.filter(row => [row.family_key, row.base_lemma, row.base_meaning]
     .some(value => value.toLocaleLowerCase("en-GB").includes(text)));
   for (const row of oldMatches) { matches.add(row.family_key); matches.add(row.canonical_family_key); }
-  return index.filter(row => matches.has(row.family_key));
+  const priority = (row: ManagedFamily) => row.base_lemma.toLocaleLowerCase("en-GB") === text ? 0
+    : links.some(link => link.canonical_family_key === row.family_key) ? 1
+    : row.base_lemma.toLocaleLowerCase("en-GB").startsWith(text) ? 2 : 3;
+  return index.filter(row => matches.has(row.family_key)).sort((a, b) => priority(a) - priority(b));
 }
 
 export async function loadManagedFamilyRowMembers(db: SupabaseClient, index: ManagedFamily[], page: ManagedFamily[]) {

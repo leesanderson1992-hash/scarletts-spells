@@ -22,6 +22,18 @@ export type ManagedFamilyDetail = {
   history: { familyKey: string; revision: number; meaning: string; status: string }[];
 };
 
+/** Display one word chip while retaining every independently reviewed source. */
+export function groupManagedMembers(members: readonly ManagedMember[]) {
+  const words = new Map<string, { wordId: string; word: string; members: ManagedMember[] }>();
+  for (const member of members) {
+    const id = member.link.canonical_word_id;
+    const entry = words.get(id) ?? { wordId: id, word: member.word, members: [] };
+    entry.members.push(member);
+    words.set(id, entry);
+  }
+  return [...words.values()];
+}
+
 /** A row is one exact meaning/component, never all meanings of a spelling. */
 export function managedMemberRemovalReason(link: ReviewedFamilyRelationship, baseWordId: string | null) {
   if (link.canonical_word_id === baseWordId || link.relationship_kind === "free_base")

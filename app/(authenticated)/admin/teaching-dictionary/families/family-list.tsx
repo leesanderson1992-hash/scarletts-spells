@@ -3,11 +3,11 @@
 import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { familyRelationshipFeedback } from "@/lib/teaching-dictionary-manager/family-relationship";
-import { familyManagementHref, type ManagedFamily, type ManagedFamilyDetail, type ManagedMember } from "@/lib/teaching-dictionary-manager/family-management-contract";
+import { familyManagementHref, groupManagedMembers, type ManagedFamily, type ManagedFamilyDetail, type ManagedMember } from "@/lib/teaching-dictionary-manager/family-management-contract";
 import { savedReviewTaskHref, savedReviewWordHref } from "@/lib/teaching-dictionary-manager/saved-review-task-links";
 import { removeManagedFamilyMember } from "./actions";
 
-type Removal = { family: ManagedFamily; member: ManagedMember; requestId: string };
+type Removal = { family: ManagedFamily; word: string; choices: ManagedMember[]; member: ManagedMember | null; requestId: string };
 const wordHref = (member: ManagedMember) => savedReviewWordHref(member.link.canonical_word_id, member.link.sense_id, false);
 
 export function FamilyManagementList({ families, members, initialFamily, initialDetail }: {
@@ -43,15 +43,16 @@ export function FamilyManagementList({ families, members, initialFamily, initial
   }
 
   function confirmRemoval() {
-    if (!removal) return;
+    if (!removal?.member) return;
     const selected = removal;
+    const selectedMember = removal.member;
     start(async () => {
       try {
-        const result = await removeManagedFamilyMember({ wordId: selected.member.link.canonical_word_id,
-          membershipId: selected.member.link.id, requestId: selected.requestId });
+        const result = await removeManagedFamilyMember({ wordId: selectedMember.link.canonical_word_id,
+          membershipId: selectedMember.link.id, requestId: selected.requestId });
         if (!result.ok) { setErrors(previous => ({ ...previous, [selected.family.family_key]: result.error ?? "The link could not be removed." })); return; }
-        setRemoved(previous => new Set([...previous, selected.member.link.id]));
-        setNotice(`${selected.member.word}: the selected meaning/component membership was removed. Original records and other links are kept.`);
+        setRemoved(previous => new Set([...previous, selectedMember.link.id]));
+        setNotice(`${selectedMember.word}: the selected meaning/component membership was removed. Original records and other links are kept.`);
         setRemoval(null);
         await load(selected.family.family_key);
         router.refresh();
@@ -82,15 +83,14 @@ export function FamilyManagementList({ families, members, initialFamily, initial
             {family.is_current_family && family.reviewReasons.length > 0 && <p className="mt-1 text-xs text-amber-900">{family.reviewReasons.join(" · ")}</p>}
           </div>
           <div className="family-list-members">
-            {family.is_current_family ? currentMembers.map(member => {
-              const componentWord = member.link.component?.sourceText;
-              const multipleComponents = member.link.morphology_parts.filter(part => part && typeof part === "object"
-                && "kind" in part && ["base", "root"].includes(String(part.kind))).length > 1;
-              return <span className="family-list-member" key={member.link.id} data-membership-id={member.link.id}>
-                <a href={wordHref(member)} title={`${member.meaning}${multipleComponents ? ` · ${componentWord} component` : ""}`}>{member.word}{multipleComponents && <span className="text-[color:var(--mid)]"> · {String(componentWord)}</span>}</a>
-                {member.removable && <button type="button" disabled={pending} className="family-list-remove"
-                  aria-label={`Remove ${member.word} from ${family.base_lemma}: ${member.meaning} (${member.link.component_part_id})`}
-                  onClick={() => { setNotice(""); setRemoval({ family, member, requestId: crypto.randomUUID() }); setOpen(key); if (!detail) void load(key); }}>×</button>}
+            {family.is_current_family ? groupManagedMembers(currentMembers).map(group => {
+              const member = group.members[0];
+              const choices = group.members.filter(candidate => candidate.removable);
+              return <span className="family-list-member" key={group.wordId} data-member-word={group.word} data-membership-id={member.link.id}>
+                <a href={wordHref(member)} title={group.members.map(candidate => `${candidate.meaning} · ${String(candidate.link.component?.sourceText ?? "reviewed")} component`).join("; ")}>{group.word}{group.members.length > 1 && <span className="text-[color:var(--mid)]"> · {group.members.length} links</span>}</a>
+                {choices.length > 0 && <button type="button" disabled={pending} className="family-list-remove"
+                  aria-label={`Review removal of ${group.word} from ${family.base_lemma}`}
+                  onClick={() => { setNotice(""); setRemoval({ family, word: group.word, choices, member: choices.length === 1 ? choices[0] : null, requestId: crypto.randomUUID() }); setOpen(key); if (!detail) void load(key); }}>×</button>}
               </span>;
             }) : <span className="text-xs text-[color:var(--mid)]">Older record retained</span>}
             {family.is_current_family && !currentMembers.length && <span className="text-xs text-[color:var(--mid)]">No current exact-meaning members. Older references are in details.</span>}
@@ -101,10 +101,15 @@ export function FamilyManagementList({ families, members, initialFamily, initial
           </div>
         </div>
         {removal?.family.family_key === key && <div className="family-list-confirm" role="region" aria-label="Review membership removal">
-          <strong>Remove {removal.member.word} from this family?</strong>
-          <p>{removal.member.meaning}</p>
-          <p className="text-xs">Only the selected meaning and {String(removal.member.link.component?.sourceText ?? "reviewed")} component are removed. Other meanings/components, workbook keys and saved lessons stay intact. Future lesson readiness may need review.</p>
-          <div className="mt-2 flex flex-wrap gap-3"><button type="button" disabled={pending} className="rounded border px-3 py-1 font-semibold" onClick={confirmRemoval}>{pending ? "Removing…" : "Remove membership"}</button>
+          <strong>Remove a {removal.word} membership from this family?</strong>
+          {removal.choices.length > 1 && <label className="my-2 grid gap-1 text-xs">Choose the exact meaning and component
+            <select className="min-w-0 rounded border bg-[var(--white)] px-2 py-2 text-sm" value={removal.member?.link.id ?? ""} disabled={pending}
+              onChange={event => setRemoval({ ...removal, member: removal.choices.find(candidate => candidate.link.id === event.target.value) ?? null, requestId: crypto.randomUUID() })}>
+              <option value="">Choose a reviewed link</option>{removal.choices.map(candidate => <option key={candidate.link.id} value={candidate.link.id}>{candidate.meaning} · {String(candidate.link.component?.sourceText ?? "reviewed")} ({candidate.link.component_part_id})</option>)}
+            </select></label>}
+          {removal.member && <p>{removal.member.meaning}</p>}
+          <p className="text-xs">Only the selected meaning/component is removed. Other meanings/components, workbook keys and saved lessons stay intact. Future lesson readiness may need review.</p>
+          <div className="mt-2 flex flex-wrap gap-3"><button type="button" disabled={pending || !removal.member} className="rounded border px-3 py-1 font-semibold disabled:opacity-50" onClick={confirmRemoval}>{pending ? "Removing…" : "Remove membership"}</button>
             <button type="button" disabled={pending} className="underline" onClick={() => setRemoval(null)}>Cancel</button></div>
         </div>}
         {errors[key] && <p className="px-4 pb-3 text-sm text-rose-900" role="alert">{errors[key]} <button type="button" className="underline" onClick={() => void load(key)}>Reload details</button></p>}
