@@ -129,3 +129,27 @@ other save occurs just by following the link.
 This follow-up changes navigation and initial display state only. Existing
 membership writers, workbook contracts, lessons, snapshots, levelling, and the
 staging-only release boundary remain unchanged.
+
+The direct-link Preview is verified at application SHA
+`87ebeb6b1566a9bca9524ed81cafc441b6a0e4d4`:
+https://scarletts-spells-i0xiu4ms4-leesanderson1992-hashs-projects.vercel.app/admin/teaching-dictionary/families?filter=review
+
+Fresh headless browser checks cover every staged review row (48), Access's
+direct family/meaning/parts/return navigation, Buy's two-record comparison and
+exact selected family, the shared reviewed sense, rejected cross-word review
+context, narrow layout and an existing completed lesson reopening/reloading.
+The proof observes zero browser POSTs and no client errors. It performs no save,
+approval or family/meaning edit. An exact HTML-label locator was corrected in
+the proof harness; the inspected page already had the correct selected controls.
+The complete read-only proof then passed from its start.
+
+The fifteen original teaching/task projections, 422 saved snapshots, 54 route
+heads/scopes/currentness checks and seven learner projections remain preserved.
+The earlier QA fixture is unchanged. The repaired Preview's error/fatal log query
+returns no groups. TypeScript, scoped lint, resolution-link/member regressions
+and authority documentation checks pass. This is still staging-only, with no
+new migration, Production change or Git push for the navigation follow-up.
+
+Evidence: `resolution-links-browser-proof.json`, `review-issues-with-direct-links.png`,
+`access-direct-family-review.png`, `buy-family-comparison.png` and
+`final-preservation.json` in the same local receipt directory.
