@@ -233,10 +233,13 @@ Twenty-one candidate words remain held, plus Meter's existing classification
 case. A fresh read-only dependency trace is at
 outputs/adle-family-alignment/shared-identity-20261230/held-family-dependency-trace.json.
 The review packet next-meaning-review.md describes the first bounded batch.
-Book, Car, Cat and Dog have distinct saved meaning/pronunciation records; the
-current exact-facts equivalence guard cannot merge them. A broader explicitly
-reviewed meaning-equivalence rule is a product decision. No definitions,
-pronunciation records or guard predicates were changed to force a merge. Ignore
+At this checkpoint Book, Car, Cat and Dog had distinct saved meaning/pronunciation
+records that the exact-facts guard could not merge. The owner subsequently
+approved an explicit reviewed-equivalence decision, tested it in staging and
+released the four merges to Production. See the
+[four-noun release receipt](four-noun-family-production-release-2026-12-30.md).
+Their original meaning/pronunciation records remain intact; the original strict
+exact-facts path is retained. Ignore
 and Star also expose substantive meaning distinctions. Bookshelf remains a
 valid Book + Shelf component-family example.
 

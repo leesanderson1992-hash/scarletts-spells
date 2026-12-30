@@ -93,14 +93,15 @@ do not grant word–skill assignments or learner progress. Identity-only cleanup
 preserves saved snapshots and reviewed proficiency groups; any deliberate change
 to evidence grouping requires a separate comparison with the same evidence/date.
 
-A staging-only reviewed-equivalence trial also supports explicitly approved
+A reviewed-equivalence decision supports explicitly approved
 same-meaning pairs with different definition wording or stress-marker placement.
 The immutable succession stores both exact meaning/pronunciation snapshots and
 approved whole-base analyses, bound to the word, family keys, reviewer and source.
 It requires the same word class, example target and phonemes; later fact changes
 invalidate the mapping and require review. It never infers equivalence from
-text similarity or rewrites either meaning. Production keeps its existing
-exact-facts rule until a separate release is approved.
+text similarity or rewrites either meaning. The original exact-facts path remains
+available alongside the approved explicit decision. See the
+[four-noun Production release](../implementation/four-noun-family-production-release-2026-12-30.md).
 
 The phased implementation and environment status are recorded in
 [the family consolidation receipt](../implementation/family-consolidation-2026-12-30.md).
