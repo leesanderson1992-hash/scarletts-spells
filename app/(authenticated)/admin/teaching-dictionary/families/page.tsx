@@ -4,13 +4,13 @@ import { requireAdminUser } from "@/lib/admin/access";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { familyManagementEnabled, findManagedFamilies, loadManagedFamilyIndex, loadManagedFamilyRowMembers, loadManagedFamilyDetail } from "@/lib/teaching-dictionary-manager/family-management";
 import { resolveAdleRouteActivationEnvironment } from "@/lib/adle/route-activation-environment";
-import { FAMILY_MANAGEMENT_PATH, familyManagementHref } from "@/lib/teaching-dictionary-manager/family-management-contract";
+import { FAMILY_MANAGEMENT_PATH, familyManagementHref, familyReviewWordHref } from "@/lib/teaching-dictionary-manager/family-management-contract";
 import { FamilyManagementList } from "./family-list";
 import "./family-list.css";
 
 export const dynamic = "force-dynamic";
 export default async function FamilyManagementPage({ searchParams }: {
-  searchParams: Promise<{ q?: string; filter?: string; page?: string; family?: string }>;
+  searchParams: Promise<{ q?: string; filter?: string; page?: string; family?: string; compare?: string }>;
 }) {
   await requireAdminUser();
   if (!familyManagementEnabled()) notFound();
@@ -23,11 +23,16 @@ export default async function FamilyManagementPage({ searchParams }: {
   const matching = await findManagedFamilies(db, index, q);
   const selected = params.family && /^[a-z0-9_]{1,240}$/.test(params.family)
     ? index.find(f => f.family_key === params.family) : undefined;
+  const compareTarget = params.compare && /^[a-z0-9_]{1,240}$/.test(params.compare)
+    ? index.find(f => f.family_key === params.compare) : undefined;
+  const compared = compareTarget?.canonical_base_word_id && compareTarget.canonical_base_sense_id
+    ? index.filter(f => f.is_current_family && f.canonical_base_word_id === compareTarget.canonical_base_word_id
+      && f.canonical_base_sense_id === compareTarget.canonical_base_sense_id) : [];
   const filtered = matching.filter(row => filter === "history" ? !row.is_current_family
     : row.is_current_family && (filter !== "review" || row.reviewReasons.length > 0));
   const pageCount = Math.max(1, Math.ceil(filtered.length / 20));
   const page = Math.min(requestedPage, pageCount);
-  const shown = selected ? [selected] : filtered.slice((page - 1) * 20, page * 20);
+  const shown = compared.length ? compared : selected ? [selected] : filtered.slice((page - 1) * 20, page * 20);
   const environment = resolveAdleRouteActivationEnvironment();
   const [members, initialDetail] = await Promise.all([
     loadManagedFamilyRowMembers(db, index, shown),
@@ -45,9 +50,15 @@ export default async function FamilyManagementPage({ searchParams }: {
         aria-current={filter === value ? "page" : undefined} className={`rounded px-3 py-2 text-sm ${filter === value ? "bg-rose-50 font-semibold text-pink-700" : ""}`}
         href={familyManagementHref({ q, filter: value })}>{label}</Link>)}</nav>
     </form>
-    <div className="mb-2 flex flex-wrap justify-between gap-2 text-xs text-[color:var(--mid)]"><p>{selected ? "Selected family" : `${filtered.length.toLocaleString("en-GB")} families · page ${page} of ${pageCount}`}</p>{(selected || q) && <Link prefetch={false} className="underline" href={familyManagementHref({ filter })}>Show family list</Link>}</div>
-    <FamilyManagementList key={`${filter}:${q}:${page}:${selected?.family_key ?? ""}`} families={shown} members={members} initialFamily={selected?.family_key} initialDetail={initialDetail} />
-    {!selected && pageCount > 1 && <nav className="mt-3 flex justify-between text-sm" aria-label="Family pages">
+    <div className="mb-2 flex flex-wrap justify-between gap-2 text-xs text-[color:var(--mid)]"><p>{compared.length ? `${compared.length} family records share this reviewed meaning` : selected ? "Selected family" : `${filtered.length.toLocaleString("en-GB")} families · page ${page} of ${pageCount}`}</p>{(selected || q || compared.length > 0) && <Link prefetch={false} className="underline" href={familyManagementHref({ filter: compared.length ? "review" : filter })}>Back to family list</Link>}</div>
+    {compared.length > 0 && compareTarget && <section className="mb-3 rounded border border-[var(--border)] bg-[var(--white)] p-3 text-sm" aria-label="Family meaning comparison">
+      <h2 className="font-semibold">Compare {compareTarget.base_lemma} families</h2>
+      <p className="mt-1 text-xs">Review the meanings, base/root roles and member links before deciding whether these records should merge. This comparison changes no records.</p>
+      <div className="mt-2 flex flex-wrap gap-4 text-xs"><a className="font-semibold underline" href={familyReviewWordHref(compareTarget, "meaning")}>Review shared meaning →</a>
+        <a className="font-semibold underline" href={familyReviewWordHref(compareTarget)}>Review this family link →</a></div>
+    </section>}
+    <FamilyManagementList key={`${filter}:${q}:${page}:${selected?.family_key ?? ""}:${compareTarget?.family_key ?? ""}`} families={shown} members={members} initialFamily={selected?.family_key} initialDetail={initialDetail} comparison={compared.length > 0} />
+    {!selected && !compared.length && pageCount > 1 && <nav className="mt-3 flex justify-between text-sm" aria-label="Family pages">
       {page > 1 ? <Link prefetch={false} className="underline" href={familyManagementHref({ q, filter, page: page - 1 })}>← Previous</Link> : <span />}
       {page < pageCount && <Link prefetch={false} className="underline" href={familyManagementHref({ q, filter, page: page + 1 })}>Next →</Link>}
     </nav>}

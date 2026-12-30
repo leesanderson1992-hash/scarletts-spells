@@ -36,6 +36,7 @@ import { resolveAdleRouteActivationEnvironment } from "@/lib/adle/route-activati
 import { OUS_SKILL } from "@/lib/teaching-dictionary-manager/ous-meaning-activity";
 import { OusWordMeaningPanel } from "./ous-word-meaning-panel";
 import { WordWorkspace } from "./word-workspace";
+import { loadFamilyReviewContext } from "@/lib/teaching-dictionary-manager/family-management";
 import { DraftHistory } from "./draft-history";
 import { BritishRecordingPanel } from "./british-recording-panel";
 import { approvedBritishRecording } from "@/lib/teaching-dictionary-manager/british-recordings";
@@ -60,6 +61,7 @@ type Params = CatalogueQuery & {
   publish_error?: string;
   family_error?: string;
   manual_family?: string;
+  family_review?: string;
 };
 
 export async function TeachingDictionaryDetail({
@@ -71,6 +73,7 @@ export async function TeachingDictionaryDetail({
 }) {
   await requireAdminUser();
   const db = createServiceRoleClient({ retryDictionaryEditorReads: true });
+  const requestedFamilyReview = await loadFamilyReviewContext(db, wordId, params.family_review);
   const [
     wordResult,
     draftResult,
@@ -672,7 +675,7 @@ export async function TeachingDictionaryDetail({
         grammaticalLinks={grammaticalLinks}
         reviewedFamilyRelationships={reviewedFamilyRelationships}
         savedIrregularPluralLinks={savedIrregularPluralLinks}
-        familyReviewContext={{ error: params.family_error }}
+        familyReviewContext={{ error: params.family_error, family: requestedFamilyReview ?? undefined }}
         overviewReviewed={
           publicationBlockers(initial, word?.normalised_word ?? draft?.normalised_word ?? "").length === 0 &&
           (activeDraft

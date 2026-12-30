@@ -29,6 +29,7 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
   senseId: string; senseDefinition: string; canCreateFreeBase: boolean; current: Analysis | null;
   shared: { parts: unknown[]; joins: unknown[]; transformations: unknown[] };
   reviewedFamilyRelationships?: ReviewedFamilyRelationship[];
+  focusFamilyKey?: string;
   savedIrregularPluralLinks?: SavedIrregularPluralLink[];
   families: Family[]; links: Link[]; affixCatalog: AffixCatalog; panel: "parts" | "family";
   openNext: () => void; suggestions: Suggestion[] }) {
@@ -40,14 +41,20 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
     (props.current?.morphology_transformations ?? props.shared.transformations) as Transformation[]);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
-  const [familyMode, setFamilyMode] = useState<"find" | "create" | null>(null);
+  const [familyMode, setFamilyMode] = useState<"find" | "create" | null>(props.focusFamilyKey ? "find" : null);
   const [baseEntry, setBaseEntry] = useState<Awaited<ReturnType<typeof findReviewedFamilyBase>>>(null);
   const [baseSenseId, setBaseSenseId] = useState("");
   const [basePartId, setBasePartId] = useState("");
-  const [familyChoice, setFamilyChoice] = useState("");
+  const [familyChoice, setFamilyChoice] = useState(() => {
+    const family = props.families.find(row => row.family_key === props.focusFamilyKey);
+    const matches = family ? asParts(props.current?.morphology_parts ?? props.shared.parts).filter(part =>
+      part.kind === (family.base_kind === "bound_root" ? "root" : "base")
+      && String(part.sourceText).toLowerCase() === family.base_lemma) : [];
+    return matches.length === 1 ? `${family!.family_key}:${matches[0].id}` : "";
+  });
   const [familySearch, setFamilySearch] = useState("");
   const [searchedFamilies, setSearchedFamilies] = useState<Family[]>([]);
-  const [relationship, setRelationship] = useState("derived");
+  const [relationship, setRelationship] = useState(props.families.find(family => family.family_key === props.focusFamilyKey)?.canonical_base_word_id === props.wordId ? "free_base" : "derived");
   const typedParts = asParts(parts);
   const families = new Map([...props.families, ...searchedFamilies].map(family => [family.family_key, family]));
   const matches = [...families.values()].flatMap(family => typedParts.filter(part =>
@@ -314,6 +321,7 @@ export function SenseMorphologyReview(props: { wordId: string; displayWord: stri
   senses: { id: string; definition: string; partOfSpeech: string }[];
   selectedSenseId: string;
   reviewedFamilyRelationships?: ReviewedFamilyRelationship[];
+  focusFamilyKey?: string;
   savedIrregularPluralLinks?: SavedIrregularPluralLink[];
   analyses: Analysis[]; links: Link[]; families: Family[];
   shared: { parts: unknown[]; joins: unknown[]; transformations: unknown[] };
@@ -323,13 +331,14 @@ export function SenseMorphologyReview(props: { wordId: string; displayWord: stri
   const current = props.analyses.find(row => row.sense_id === senseId) ?? null;
   if (!sense) return null;
   return <section id={props.panel === "parts" ? "td-canonical-parts" : "td-sense-morphology"} className="scroll-mt-6">
-    <MeaningAnalysisEditor key={`${senseId}:${current?.id ?? "new"}`} wordId={props.wordId}
+    <MeaningAnalysisEditor key={`${senseId}:${current?.id ?? "new"}:${props.focusFamilyKey ?? ""}`} wordId={props.wordId}
       displayWord={props.displayWord} senseId={senseId}
       senseDefinition={sense.definition}
       canCreateFreeBase={sense.partOfSpeech !== "root"}
       current={current} shared={props.shared} families={props.families}
       panel={props.panel} openNext={props.openNext} suggestions={props.suggestions}
       reviewedFamilyRelationships={props.reviewedFamilyRelationships}
+      focusFamilyKey={props.focusFamilyKey}
       links={props.links} savedIrregularPluralLinks={props.savedIrregularPluralLinks} affixCatalog={props.affixCatalog} />
   </section>;
 }

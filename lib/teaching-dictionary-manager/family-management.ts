@@ -12,6 +12,16 @@ export function familyManagementEnabled() {
   return process.env.ADLE_FAMILY_MANAGEMENT === "enabled";
 }
 
+/** Carry only the requested family's own base-word context into the existing editor. */
+export async function loadFamilyReviewContext(db: SupabaseClient, wordId: string | null, key?: string) {
+  if (!familyManagementEnabled() || !wordId || !key || !/^[a-z0-9_]{1,240}$/.test(key)) return null;
+  const result = await db.from("teaching_dictionary_families_with_current_meaning").select(columns)
+    .eq("family_key", key).eq("canonical_base_word_id", wordId).eq("is_current_family", true)
+    .order("revision", { ascending: false }).limit(1).maybeSingle();
+  if (result.error) throw new Error("The requested family review could not load. Return to the family list and retry.");
+  return result.data ? { ...result.data, reviewReasons: [] } as ManagedFamily : null;
+}
+
 /** Explicit pagination: a REST row cap must never masquerade as the whole catalogue. */
 async function allRows<T>(query: () => any): Promise<T[]> {
   const rows: T[] = [];

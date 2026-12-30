@@ -1,5 +1,6 @@
 "use client";
 import type { ReviewedFamilyRelationship } from '@/lib/teaching-dictionary-manager/family-relationship';
+import { familyManagementHref, type ManagedFamily } from "@/lib/teaching-dictionary-manager/family-management-contract";
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/root-workflow";
 import { WordLessonProgressPanel } from "./word-lesson-progress-panel";
 import { withNativeWordLessonProgress, type WordLessonProgress } from "@/lib/teaching-dictionary-manager/word-lesson-progress";
@@ -362,7 +363,7 @@ export function WordWorkspace(props: {
   baseFamiliesUnavailable?: boolean;
   rootLanguageAssignments: RootLanguageAssignment[];
   grammaticalLinks?: GrammaticalLink[];
-  familyReviewContext: { error?: string };
+  familyReviewContext: { error?: string; family?: ManagedFamily };
   advanced: ReactNode;
   recordingSettings: ReactNode;
   saved?: boolean;
@@ -1151,7 +1152,7 @@ export function WordWorkspace(props: {
               ))}
             </nav>
             {(["meaning", "pronunciation"] as const).map(panel => (
-              <div key={panel} data-overview-view={panel} hidden={overviewView !== panel}>
+              <div key={panel} id={panel === "meaning" ? "td-meaning-view" : "td-pronunciation-view"} data-overview-view={panel} hidden={overviewView !== panel}>
                 {overviewView === panel && payload.senseSet && <SenseEditor panel={panel} value={payload.senseSet} word={payload.displayWord}
                   approvedWord={props.approvedWord} approvedSenseSet={props.approvedSenseSet} wordRecordingSrc={props.wordClip?.src}
                   recordingSources={dictationRecordingSources} onChange={senseSet => change({ senseSet })}
@@ -1168,7 +1169,16 @@ export function WordWorkspace(props: {
               </div>
             ))}
           {(["parts", "family"] as const).map(panel => (
-            <div key={panel} data-overview-view={panel} hidden={overviewView !== panel} className="space-y-4">
+            <div key={panel} id={panel === "family" ? "td-family-review" : "td-parts-review"} data-overview-view={panel} hidden={overviewView !== panel} className="space-y-4">
+              {panel === "family" && props.familyReviewContext.family && <section className="rounded border border-[var(--border)] bg-[var(--paper)] p-3 text-sm"
+                aria-label="Resolve family review" data-family-review-context={props.familyReviewContext.family.family_key}>
+                <h3 className="font-semibold">Review existing family: {props.familyReviewContext.family.base_lemma} · {props.familyReviewContext.family.base_part_of_speech}{props.familyReviewContext.family.base_kind === "bound_root" ? " · bound root" : ""}</h3>
+                <p className="mt-1">{props.familyReviewContext.family.base_meaning}</p>
+                <p className="mt-1 text-xs">Select the correct reviewed meaning and matching parts, then confirm the link to this existing family. Reviewing this page does not save or create anything.</p>
+                <div className="mt-2 flex flex-wrap gap-4 text-xs"><a className="underline" href="#td-meaning-view">Review meanings →</a>
+                  <a className="underline" href="#td-parts-review">Review word parts →</a>
+                  <a className="underline" href={familyManagementHref({ family: props.familyReviewContext.family.family_key })}>Back to this family →</a></div>
+              </section>}
               {props.wordId && !activeSense && activeSenseId && <div className="flex flex-wrap items-center gap-3">
                 <p className="text-sm">Approve this meaning before reviewing its word parts or family.</p>
                 <ActionSubmitButton form={formId} name="review_section" value="meaning" pending={saving}
@@ -1180,7 +1190,9 @@ export function WordWorkspace(props: {
                 selectedSenseId={activeSenseId} senses={props.approvedSenseSet.senses}
                 reviewedFamilyRelationships={props.reviewedFamilyRelationships}
                 savedIrregularPluralLinks={props.savedIrregularPluralLinks}
-                analyses={props.senseAnalyses} links={props.senseFamilyMemberships} families={props.senseFamilyOptions}
+                analyses={props.senseAnalyses} links={props.senseFamilyMemberships}
+                focusFamilyKey={props.familyReviewContext.family?.family_key}
+                families={props.familyReviewContext.family ? [...props.senseFamilyOptions, props.familyReviewContext.family] : props.senseFamilyOptions}
                 shared={{ parts: props.approvedCandidateMorphology?.parts as unknown[] ?? [],
                   joins: props.approvedCandidateMorphology?.joins as unknown[] ?? [],
                   transformations: props.approvedMorphologyTransformations }}

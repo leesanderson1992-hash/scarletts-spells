@@ -108,3 +108,24 @@ Preview: https://scarletts-spells-m1416vlvy-leesanderson1992-hashs-projects.verc
 Local review starts at
 `outputs/adle-family-alignment/compact-family-list-staging/review-summary.md`.
 The three other-thread document hashes remain unchanged and excluded from commits.
+
+## Direct links from review issues
+
+The owner requested direct links beside the review problems. Missing anchors now
+offer **Review base meaning**; competing identities offer **Compare families**.
+The comparison scopes the same exact base-word/meaning identity, retaining each
+record's members and base/root role, and gives each row its own **Review this
+family** link. It does not infer that the records are duplicates or merge them.
+
+Dictionary links carry the exact existing family key and anchored sense when
+present. The server validates that the requested family belongs to this base
+word before showing review context. An unanchored family does not invent a sense
+ID. The Family tab opens at its existing controls; one matching reviewed part
+can preselect the requested family, while multiple components still require a
+choice. The reviewer selects the correct meaning before confirming. Meaning,
+word-part and return links remain directly available. No approval, creation or
+other save occurs just by following the link.
+
+This follow-up changes navigation and initial display state only. Existing
+membership writers, workbook contracts, lessons, snapshots, levelling, and the
+staging-only release boundary remain unchanged.

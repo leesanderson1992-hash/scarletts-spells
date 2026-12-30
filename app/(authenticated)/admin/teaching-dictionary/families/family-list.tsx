@@ -3,15 +3,15 @@
 import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { familyRelationshipFeedback } from "@/lib/teaching-dictionary-manager/family-relationship";
-import { familyManagementHref, groupManagedMembers, type ManagedFamily, type ManagedFamilyDetail, type ManagedMember } from "@/lib/teaching-dictionary-manager/family-management-contract";
+import { familyManagementHref, familyResolutionLinks, familyReviewWordHref, groupManagedMembers, type ManagedFamily, type ManagedFamilyDetail, type ManagedMember } from "@/lib/teaching-dictionary-manager/family-management-contract";
 import { savedReviewTaskHref, savedReviewWordHref } from "@/lib/teaching-dictionary-manager/saved-review-task-links";
 import { removeManagedFamilyMember } from "./actions";
 
 type Removal = { family: ManagedFamily; word: string; choices: ManagedMember[]; member: ManagedMember | null; requestId: string };
 const wordHref = (member: ManagedMember) => savedReviewWordHref(member.link.canonical_word_id, member.link.sense_id, false);
 
-export function FamilyManagementList({ families, members, initialFamily, initialDetail }: {
-  families: ManagedFamily[]; members: Record<string, ManagedMember[]>; initialFamily?: string; initialDetail?: ManagedFamilyDetail;
+export function FamilyManagementList({ families, members, initialFamily, initialDetail, comparison = false }: {
+  families: ManagedFamily[]; members: Record<string, ManagedMember[]>; initialFamily?: string; initialDetail?: ManagedFamilyDetail; comparison?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(initialFamily ?? "");
@@ -81,6 +81,10 @@ export function FamilyManagementList({ families, members, initialFamily, initial
             <p className="text-xs text-[color:var(--mid)]">{family.base_part_of_speech}{family.base_kind === "bound_root" ? " · bound root" : ""}{!family.is_current_family ? " · History" : ""}</p>
             <p className="mt-1 text-xs">{family.base_meaning}</p>
             {family.is_current_family && family.reviewReasons.length > 0 && <p className="mt-1 text-xs text-amber-900">{family.reviewReasons.join(" · ")}</p>}
+            {family.is_current_family && family.reviewReasons.length > 0 && <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs" data-family-resolution-links>
+              {(comparison ? [{ label: "Review this family", href: familyReviewWordHref(family) }] : familyResolutionLinks(family)).map(link => <a key={link.href} className="font-semibold underline" href={link.href}>{link.label} →</a>)}
+            </div>}
+            {comparison && <details className="mt-1 text-xs"><summary className="cursor-pointer">Record · revision {family.revision}</summary><code className="break-all">{family.family_key}</code></details>}
           </div>
           <div className="family-list-members">
             {family.is_current_family ? groupManagedMembers(currentMembers).map(group => {
@@ -132,7 +136,7 @@ export function FamilyManagementList({ families, members, initialFamily, initial
                 <p>{familyRelationshipFeedback(member.link, member.word)}</p>
                 {member.removalReason && <p className="text-[color:var(--mid)]">{member.removalReason}</p>}
               </li>)}</ul>
-              {family.canonical_base_word_id && <a className="inline-block py-2 underline" href={`/admin/teaching-dictionary/${family.canonical_base_word_id}${family.canonical_base_sense_id ? `?sense=${encodeURIComponent(family.canonical_base_sense_id)}` : ""}#td-base-family`}>Manage the family meaning in Dictionary →</a>}
+              {family.canonical_base_word_id && <a className="inline-block py-2 underline" href={familyReviewWordHref(family)}>Manage the family meaning in Dictionary →</a>}
             </details>
             <details className="mt-3 text-xs"><summary className="cursor-pointer font-medium">History and older references</summary>
               {detail.history.map(row => <p className="mt-2" key={`${row.familyKey}:${row.revision}`}>Earlier {family.base_lemma} family · revision {row.revision} · {row.status}<br />{row.meaning}<br /><code className="break-all">{row.familyKey}</code></p>)}
