@@ -54,10 +54,50 @@ specialist verb-form, comparison, root or affix authorities, nor make every save
 family membership eligible for their teaching purpose. Broader adapter retirement
 remains phased work after adoption and review.
 
-Full workbook and protected Preview/native Finish verification are in progress.
-Any disposable test-child scope extension must be restored. The pretrial
-baseline contains 421 existing assignment saved-snapshot values; original
-learner evidence and dictionary/registry/lesson records must remain unchanged.
+Verification is complete on the protected staging Preview at application SHA
+`a270f4af38e275a5616f9bd57b152f2549ab2937`. Native browser checks pass for nine
+meaning-specific Dictionary views: Actual, Actually, Books, Bookshelf, Feet,
+Teeth, Women and both reviewed Looks meanings. Every view returns a 200 native
+lesson-readiness response. The three irregular words’ workbook feedback exactly
+matches their Dictionary feedback. Bookshelf retains its two component families;
+the two Looks meanings retain separate memberships.
+
+Eight complete native workbook imports pass in rollback transactions. They cover
+all 15 currently published irregular-plural targets in both current and older
+layouts, four-word workbooks for each regular plural route, older Book/Car/Cat/Dog
+family keys, and a three-word irregular-past workbook with the optional column.
+All selected meanings/pronunciations and current lesson releases/pools remain
+unchanged. These are native service imports; browser checks exercise the real
+workbook download and inspect its returned bytes without committing an upload.
+
+A fresh labelled disposable learner completes all eight native irregular-plural
+stages, including feet, teeth and women, through Finish, stale-tab Finish retry
+and reload. The independent verifier confirms one completion, 28 attempt events,
+12 skill routes, one reflection, six taught words, five correct-word review
+schedules and no duplicate progress/rewards. One deliberate incorrect target
+stays pending. Speech controls were exercised; this is not an independent
+listening assessment. No progress checkpoint was injected or reset.
+
+The temporary test-child scope was restored through the native revision API.
+The completed assignment remains readable after restoration. All 421 original
+assignment saved-snapshot values, all original learner evidence, dictionary facts,
+classifications, registry groups/aliases, lesson bindings and drafts are unchanged.
+The single additional assignment and its evidence belong only to this disposable
+staging child. All 54 route release identities and original scopes are preserved;
+the scoped test adds/restores revisions only for its own temporary allowlist.
+
+TypeScript, scoped lint, shared-feedback/read-recovery regressions, nine grouped
+database checks and authority-document checks pass. The critical security check
+completed without findings; the repaired Preview's error/fatal log query returned
+no groups in the verification window.
+
+Production was accessed read-only. Its eight checked fact/group/activation
+projections, public application and scheduler SHA remain unchanged at
+`796addbb1fc6dcba14464826cf13a98cbe0c76a5`; the new relationship reader is absent
+there. There was no Production migration, deploy, promotion, control change or
+Git push in this trial. Release remains held for owner review.
+
+Preview: https://scarletts-spells-n7s85knd3-leesanderson1992-hashs-projects.vercel.app
 
 Evidence: `outputs/adle-family-alignment/shared-relationships-staging/`.
 The three other-thread documents remain untouched and excluded from commits.
