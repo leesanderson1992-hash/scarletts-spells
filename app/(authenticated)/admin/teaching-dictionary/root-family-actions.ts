@@ -1,4 +1,5 @@
 "use server";
+import { familyIdentityFeedback } from "@/lib/teaching-dictionary-manager/family-identity-feedback";
 import { requireAdminUser } from "@/lib/admin/access";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { updateTag, revalidatePath } from "next/cache";
@@ -17,7 +18,7 @@ export async function approveRootFamily(input: { wordId: string; senseId: string
     p_pronunciation_applicability: input.pronunciationApplicability,
     p_ipa: input.pronunciationApplicability === "not_applicable" ? null : input.ipa.trim(), p_actor: actor.id,
   });
-  if (result.error) return { ok: false, error: "Approve this bound-root meaning and its single root part first. Supply reviewed origin and pronunciation details." };
+  if (result.error) return { ok: false, error: familyIdentityFeedback(result.error.message) ?? "Approve this bound-root meaning and its single root part first. Supply reviewed origin and pronunciation details." };
   updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
   revalidatePath(`/admin/teaching-dictionary/${input.wordId}`);
   revalidatePath("/admin/recommend-dictionary-entries");

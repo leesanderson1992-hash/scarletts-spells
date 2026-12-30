@@ -1,0 +1,87 @@
+# Family consolidation — 30 December 2026
+
+Owner direction: work through the approved consolidation plan autonomously,
+pausing for substantive teaching decisions, unverified preservation risks or
+unavailable verification access. Keep lesson building moving. Do not replace the
+microskill hierarchy or globally unhide grammatical relationships.
+
+Authority: [canonical word-map contract](../contracts/canonical-spelling-word-map-contract.md).
+Review: outputs/adle-family-alignment/system-consolidation-review-20261230/review.md.
+
+## First slice: shared identity
+
+Status: implemented on the family-consolidation/shared-identity branch; database
+migration installed in staging only. No Production changes yet. The earlier full
+Cry proposal is on a separate branch and is not included in this slice.
+
+The editor, suggestion wrapper, root creation and complete noun/verb adapters
+now share one transaction lock and reviewed identity resolver. Existing keys are
+reused. Unchanged membership retries do not add another approval. Conflicting
+identities, different meaning IDs without reviewed equivalence, stale morphology
+and incompatible base/root kinds produce explicit review feedback. Existing
+recorded meaning equivalence remains supported. Native workbook and individual
+feedback use the same wording.
+
+The old CSV compatibility constructor remains available for its existing
+publisher, but cannot create a parallel family where an exact current identity
+already exists. Older signatures and historical references remain supported.
+
+Migration: 20261230091024_shared_reviewed_family_identity.sql. The file was first
+created with the Supabase CLI, then aligned to the actual staging migration
+version returned by the connected migration tool.
+
+## Verification so far
+
+- Reproduced the pre-change native retry failure: SENSE_FREE_BASE_ALREADY_EXISTS.
+- Rollback-only staging regression passes native creation/retry, suggestion
+  convergence, complete noun/verb reuse, root reuse, legacy creation guard,
+  conflicting identities, stale morphology, kind conflicts and explicit Cry
+  meaning equivalence. Fixtures are fully rolled back.
+- The resolver is executable only by the service role; anonymous and ordinary
+  authenticated roles cannot call it.
+- After staging installation and regression, fingerprints of twelve existing
+  fact/registry/activation/draft/binding projections are identical. All 419 saved
+  assignment snapshots are identical. No learner attempt was created by these
+  checks.
+- TypeScript and scoped ESLint passed before the final documentation update.
+- A two-connection staging check confirmed competing authoring waits on the
+  shared identity lock, then reuses the original family after retry. All changes
+  were rolled back.
+
+Preview/native browser, workbook and relevant lesson Finish/retry
+checks are still required before release. Remaining phases: compact shared
+feedback/task links; route-by-route relationship contract; dependency-led legacy
+cleanup; eventual retirement of competing authoring logic. Meter and ambiguous
+meaning/classification cases remain editorial holds, not automatic merges.
+
+The three other-thread dirty documents, including docs/decision-log.md, are
+preserved. This receipt records the approved decision without editing that
+concurrently owned decision log.
+
+## Serious concern: existing internal-view access
+
+The staging security advisory reported eight existing definer views with public
+access. Read-only Production checks found anonymous and ordinary authenticated
+SELECT grants on four of those views. Executing count-only queries as the
+anonymous database role succeeded: writing_enrichment_replay_status and
+writing_enrichment_event_resolution_metrics each contain 3,181 rows;
+writing_current_occurrence_interpretations and writing_enrichment_rejection_metrics
+are currently empty. No row contents were retrieved. A staging anonymous HTTP
+HEAD also succeeded for the interpretation view; Production HTTP verification
+was not completed because the cached publishable key was unavailable. The
+database-role access is independently confirmed. This is an access exposure,
+not evidence that a third party has used it.
+
+The family migration creates no views or view grants; this issue predates it.
+No Production access, application, scheduler or AI control was changed.
+
+The broader rollout is paused for owner review of this out-of-scope security
+repair. A narrow proposed SQL patch is stored outside the deployable migrations
+directory at outputs/adle-family-alignment/shared-identity-20261230/
+proposed-internal-view-access-repair.sql. It removes anonymous and ordinary
+authenticated view access while explicitly preserving backend service-role
+SELECT. A staging transaction proved all eight role boundaries and backend
+SELECT, then rolled back. The patch has not been applied in either environment.
+
+Supabase advisory explanation:
+https://supabase.com/docs/guides/database/database-linter?lint=0010_security_definer_view

@@ -61,6 +61,31 @@ Reviewed duplicate families use explicit succession records. Current family
 selection resolves the canonical key and unions its historical memberships;
 old workbook references and immutable lesson snapshots retain compatibility.
 
+### Shared family identity and lesson use
+
+Family authoring resolves the current reviewed base/root and exact base meaning
+before creating another identity. Individual editing, family suggestions, root
+editing and bulk workbooks must follow the same atomic identity policy. A retry
+reuses an existing valid family; competing identities require review. Matching
+definition text does not equate different meaning IDs without a recorded review.
+Historical keys resolve through reviewed succession rather than being deleted.
+
+A complete teaching base may itself have internal morphology. Preserve that
+analysis while recording the base used for the intended explanation. Relationship
+kind, usefulness for a spelling explanation and route-specific lesson use are
+separate decisions. Grammatical forms remain valid relationships without being
+automatically admitted as preserved-base spelling clues. A word can retain
+several reviewed meaning/component memberships; a lesson choice does not remove
+the other memberships.
+
+Shared family review and lesson-content tasks remain distinct. Dictionary facts
+do not grant word–skill assignments or learner progress. Identity-only cleanup
+preserves saved snapshots and reviewed proficiency groups; any deliberate change
+to evidence grouping requires a separate comparison with the same evidence/date.
+
+The phased implementation and environment status are recorded in
+[the family consolidation receipt](../implementation/family-consolidation-2026-12-30.md).
+
 ## Current Phase 5 Teaching Dictionary boundary
 
 ### Reviewed adjective-degree family v1 (2026-09-29)

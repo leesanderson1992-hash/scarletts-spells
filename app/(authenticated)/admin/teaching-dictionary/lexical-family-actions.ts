@@ -8,6 +8,7 @@ import { requireAdminUser } from "@/lib/admin/access";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { TEACHING_DICTIONARY_EVIDENCE_TAG } from "@/lib/teaching-dictionary-manager/evidence-authority";
 import { isUuid } from "@/lib/writing-engine/whole-writing/knowledge-review";
+import { familyIdentityFeedback } from "@/lib/teaching-dictionary-manager/family-identity-feedback";
 
 const field = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
@@ -121,13 +122,14 @@ export async function createLexicalFreeBaseFamily(form: FormData) {
       p_reviewer: actor.id,
       p_approval_reference: `Teaching Dictionary family approval ${requestId}`,
     });
-    if (result.error) throw new Error(result.error.message.match(/(?:LEXICAL_FAMILY|SENSE_FAMILY)_[A-Z_]+/)?.[0] ?? "LEXICAL_FAMILY_CREATE_FAILED");
+    if (result.error) throw new Error(result.error.message.match(/(?:FAMILY_IDENTITY|LEXICAL_FAMILY|SENSE_FAMILY|SENSE_FREE_BASE)_[A-Z_]+/)?.[0] ?? "LEXICAL_FAMILY_CREATE_FAILED");
     updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
     scheduleFamilyDependencyRecheck();
     revalidatePath(`/admin/teaching-dictionary/${wordId}`);
   } catch (error) {
-    failure = error instanceof Error && /^(?:LEXICAL_FAMILY|SENSE_FAMILY)_[A-Z_]+$/.test(error.message)
-      ? error.message : "LEXICAL_FAMILY_CREATE_FAILED";
+    failure = error instanceof Error ? familyIdentityFeedback(error.message)
+      ?? (/^(?:LEXICAL_FAMILY|SENSE_FAMILY|SENSE_FREE_BASE)_[A-Z_]+$/.test(error.message)
+        ? error.message : "LEXICAL_FAMILY_CREATE_FAILED") : "LEXICAL_FAMILY_CREATE_FAILED";
   }
   redirect(`/admin/teaching-dictionary/${wordId}${failure ? `?family_error=${failure}` : ""}#base-family-review`);
 }

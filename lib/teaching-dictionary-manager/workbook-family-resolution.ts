@@ -5,6 +5,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import type { CanonicalPart } from "./canonical-morphology";
 import type { DictionarySenseSet } from "./senses";
 import { generatedWordSum } from "./authoring";
+import { familyIdentityFeedback } from "./family-identity-feedback";
 
 type Db = ReturnType<typeof createServiceRoleClient>;
 export type WorkbookFamily = { key: string; base: string; meaning: string; partOfSpeech: string; kind: "free_base" | "bound_root" };
@@ -77,13 +78,8 @@ export async function createWorkbookFamily(db: Db, actor: string, base: string, 
   const choice = bases.find(item => item.senseId === senseId);
   if (!choice) throw new Error(`Choose a reviewed ${basePartOfSpeech ? basePartOfSpeech + " " : ""}meaning for the base.`);
   if(choice.completeDerived){
-    const existing=await db.from("teaching_dictionary_families_with_current_meaning").select("family_key,canonical_base_sense_id,base_meaning")
-      .eq("base_lemma",base).eq("is_current_family",true).eq("review_status","approved");
-    if(existing.error)throw Error("Could not check the complete verb family.");
-    const same=existing.data.filter(f=>f.canonical_base_sense_id===senseId||!f.canonical_base_sense_id&&f.base_meaning===choice.meaning);
-    if(same.length>1)throw Error("Choose the exact reviewed complete verb family.");
-    const saved=await db.rpc("review_complete_verb_base_family",{p_word:choice.wordId,p_sense:senseId,p_existing_family:same[0]?.family_key??null,p_actor:actor,p_source:"Owner-approved complete verb base; preserve deeper canonical morphology"});
-    if(saved.error)throw Error("Could not approve the complete verb family: "+saved.error.message);
+    const saved=await db.rpc("review_complete_verb_base_family",{p_word:choice.wordId,p_sense:senseId,p_existing_family:null,p_actor:actor,p_source:"Owner-approved complete verb base; preserve deeper canonical morphology"});
+    if(saved.error)throw Error(familyIdentityFeedback(saved.error.message)??"Could not approve the complete verb family: "+saved.error.message);
     const family=await approvedWorkbookFamily(db,saved.data);if(!family)throw Error("Complete verb family readback failed.");return family;
   }
   const currentParts = await db.from("teaching_dictionary_current_sense_morphology").select("id")
@@ -96,22 +92,14 @@ export async function createWorkbookFamily(db: Db, actor: string, base: string, 
       p_sense_id: choice.senseId, p_parts: parts, p_joins: [], p_transformations: [], p_word_sum: generatedWordSum(parts, base), p_actor: actor });
     if (approved.error) throw new Error("The reviewed whole-base parts could not be approved.");
   }
-  const existing = async () => {
-    const result = await db.from("teaching_dictionary_families_with_current_meaning").select("family_key").eq("is_current_family", true)
-      .eq("canonical_base_word_id", choice.wordId).eq("canonical_base_sense_id", choice.senseId)
-      .order("revision", { ascending: false }).limit(1).maybeSingle();
-    if (result.error) throw new Error("Could not check whether this family already exists.");
-    return result.data?.family_key ? approvedWorkbookFamily(db, result.data.family_key) : null;
-  };
-  const prior = await existing();
-  if (prior) return prior;
   const created = await db.rpc("create_reviewed_free_base_family_from_sense", {
     p_request_id: randomUUID(), p_base_word_id: choice.wordId, p_base_sense_id: choice.senseId,
     p_word_id: choice.wordId, p_word_sense_id: choice.senseId, p_component_part_id: choice.partId,
     p_relationship_kind: "free_base", p_reviewer: actor, p_source_reference: "Bulk review workbook family decision",
   });
-  const family = created.error || typeof created.data !== "string"
-    ? await existing() : await approvedWorkbookFamily(db, created.data);
+  if (created.error) throw new Error(familyIdentityFeedback(created.error.message)
+    ?? "The family could not be saved. Check the reviewed base and its word parts.");
+  const family = typeof created.data === "string" ? await approvedWorkbookFamily(db, created.data) : null;
   if (!family) throw new Error("The family could not be created. Check the reviewed base and its word parts.");
   return family;
 }

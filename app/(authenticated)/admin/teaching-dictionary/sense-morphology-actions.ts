@@ -8,6 +8,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { TEACHING_DICTIONARY_EVIDENCE_TAG } from "@/lib/teaching-dictionary-manager/evidence-authority";
 import { isUuid } from "@/lib/writing-engine/whole-writing/knowledge-review";
 import { generatedWordSum } from "@/lib/teaching-dictionary-manager/authoring";
+import { familyIdentityFeedback } from "@/lib/teaching-dictionary-manager/family-identity-feedback";
 import { standardiseTransformations, type Transformation } from "@/lib/teaching-dictionary-manager/transformations";
 
 export async function findSenseFamilies(forms: string[]) {
@@ -172,19 +173,7 @@ export async function createSenseFreeBaseFamily(input: { wordId: string; senseId
       if (approved.error) return { ok: false, error: "The base word’s parts could not be approved. Open its Word parts tab to review them." };
     }
   }
-  // Repeated clicks and retries should link the same reviewed family.
-  const existing = await db.from("teaching_dictionary_families_with_current_meaning")
-    .select("family_key,review_status").eq("is_current_family", true).eq("canonical_base_word_id", baseWordId).eq("canonical_base_sense_id", baseSenseId)
-    .order("revision", { ascending: false }).limit(1).maybeSingle();
-  if (existing.error) return { ok: false, error: "Could not check existing families. Try again." };
-  if (existing.data?.review_status === "approved") {
-    const current = await db.from("teaching_dictionary_current_sense_morphology").select("id")
-      .eq("canonical_word_id", input.wordId).eq("sense_id", input.senseId).single();
-    if (current.error) return { ok: false, error: "Approve this meaning’s Word parts before linking the family." };
-    return reviewSenseFamilyMembership({ wordId: input.wordId, senseId: input.senseId, morphologyId: current.data.id,
-      familyKey: existing.data.family_key, componentPartId: input.componentPartId,
-      relationshipKind: baseWordId === input.wordId ? "free_base" : input.relationshipKind ?? "derived", action: "approve" });
-  }
+  // Identity resolution, membership and retry handling share one SQL transaction.
   const result = await db.rpc("create_reviewed_free_base_family_from_sense", {
     p_request_id: randomUUID(), p_base_word_id: baseWordId, p_base_sense_id: baseSenseId,
     p_word_id: input.wordId, p_word_sense_id: input.senseId,
@@ -192,7 +181,7 @@ export async function createSenseFreeBaseFamily(input: { wordId: string; senseId
     p_reviewer: actor.id,
     p_source_reference: "Teaching Dictionary reviewed meaning free-base family",
   });
-  if (result.error) return { ok: false, error: result.error.message.match(/SENSE_FREE_BASE_[A-Z_]+/)?.[0]
+  if (result.error) return { ok: false, error: familyIdentityFeedback(result.error.message) ?? result.error.message.match(/SENSE_FREE_BASE_[A-Z_]+/)?.[0]
     ?.replaceAll("_", " ").toLowerCase() ?? "The family could not be created." };
   updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
   revalidatePath(`/admin/teaching-dictionary/${input.wordId}`);
