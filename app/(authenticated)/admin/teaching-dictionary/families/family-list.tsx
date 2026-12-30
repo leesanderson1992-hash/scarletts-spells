@@ -1,0 +1,146 @@
+"use client";
+
+import { useCallback, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { familyRelationshipFeedback } from "@/lib/teaching-dictionary-manager/family-relationship";
+import { familyManagementHref, type ManagedFamily, type ManagedFamilyDetail, type ManagedMember } from "@/lib/teaching-dictionary-manager/family-management-contract";
+import { savedReviewTaskHref, savedReviewWordHref } from "@/lib/teaching-dictionary-manager/saved-review-task-links";
+import { removeManagedFamilyMember } from "./actions";
+
+type Removal = { family: ManagedFamily; member: ManagedMember; requestId: string };
+const wordHref = (member: ManagedMember) => savedReviewWordHref(member.link.canonical_word_id, member.link.sense_id, false);
+
+export function FamilyManagementList({ families, members, initialFamily, initialDetail }: {
+  families: ManagedFamily[]; members: Record<string, ManagedMember[]>; initialFamily?: string; initialDetail?: ManagedFamilyDetail;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(initialFamily ?? "");
+  const [details, setDetails] = useState<Record<string, ManagedFamilyDetail>>(() => initialDetail ? { [initialDetail.family.family_key]: initialDetail } : {});
+  const [loading, setLoading] = useState<Record<string, boolean>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [removal, setRemoval] = useState<Removal | null>(null);
+  const [removed, setRemoved] = useState<Set<string>>(new Set());
+  const [notice, setNotice] = useState("");
+  const [pending, start] = useTransition();
+
+  const load = useCallback(async (key: string) => {
+    setLoading(previous => ({ ...previous, [key]: true }));
+    setErrors(previous => ({ ...previous, [key]: "" }));
+    try {
+      const response = await fetch(`/api/admin/teaching-dictionary/families/detail?family=${encodeURIComponent(key)}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("The family details could not load. Retry.");
+      const detail = await response.json() as ManagedFamilyDetail;
+      setDetails(previous => ({ ...previous, [key]: detail }));
+    } catch {
+      setErrors(previous => ({ ...previous, [key]: "The family details could not load. Retry." }));
+    } finally { setLoading(previous => ({ ...previous, [key]: false })); }
+  }, []);
+
+  function toggle(family: ManagedFamily) {
+    const next = open === family.family_key ? "" : family.family_key;
+    setOpen(next);
+    if (next && !details[next] && !loading[next]) void load(next);
+  }
+
+  function confirmRemoval() {
+    if (!removal) return;
+    const selected = removal;
+    start(async () => {
+      try {
+        const result = await removeManagedFamilyMember({ wordId: selected.member.link.canonical_word_id,
+          membershipId: selected.member.link.id, requestId: selected.requestId });
+        if (!result.ok) { setErrors(previous => ({ ...previous, [selected.family.family_key]: result.error ?? "The link could not be removed." })); return; }
+        setRemoved(previous => new Set([...previous, selected.member.link.id]));
+        setNotice(`${selected.member.word}: the selected meaning/component membership was removed. Original records and other links are kept.`);
+        setRemoval(null);
+        await load(selected.family.family_key);
+        router.refresh();
+      } catch {
+        setErrors(previous => ({ ...previous, [selected.family.family_key]: "The result could not be confirmed. Retry this same decision or reload to check it." }));
+      }
+    });
+  }
+
+  return <div className="family-management-list">
+    <div className="family-list-columns" aria-hidden="true"><span>Family and meaning</span><span>Current reviewed members</span><span>Lesson tasks</span></div>
+    {!families.length && <p className="p-4 text-sm">No families match this search and filter.</p>}
+    {families.map(family => {
+      const key = family.family_key;
+      const detail = details[key];
+      const expanded = open === key;
+      const currentMembers = (detail?.members ?? members[key] ?? []).filter(member => !removed.has(member.link.id));
+      const outstanding = detail?.tasks.filter(task => task.status !== "ready");
+      const lessonGroups = new Map<string, NonNullable<typeof outstanding>>();
+      for (const task of outstanding ?? []) lessonGroups.set(task.lesson, [...(lessonGroups.get(task.lesson) ?? []), task]);
+      return <article key={key} className={`family-list-entry ${expanded ? "family-list-open" : ""}`} data-family-key={key}>
+        <div className="family-list-row">
+          <div className="family-list-name">
+            <button className="text-left font-semibold" type="button" aria-expanded={expanded} aria-controls={`family-detail-${key}`}
+              onClick={() => toggle(family)}><span aria-hidden="true">{expanded ? "▾" : "▸"} </span>{family.base_lemma}</button>
+            <p className="text-xs text-[color:var(--mid)]">{family.base_part_of_speech}{family.base_kind === "bound_root" ? " · bound root" : ""}{!family.is_current_family ? " · History" : ""}</p>
+            <p className="mt-1 text-xs">{family.base_meaning}</p>
+            {family.is_current_family && family.reviewReasons.length > 0 && <p className="mt-1 text-xs text-amber-900">{family.reviewReasons.join(" · ")}</p>}
+          </div>
+          <div className="family-list-members">
+            {family.is_current_family ? currentMembers.map(member => {
+              const componentWord = member.link.component?.sourceText;
+              const multipleComponents = member.link.morphology_parts.filter(part => part && typeof part === "object"
+                && "kind" in part && ["base", "root"].includes(String(part.kind))).length > 1;
+              return <span className="family-list-member" key={member.link.id} data-membership-id={member.link.id}>
+                <a href={wordHref(member)} title={`${member.meaning}${multipleComponents ? ` · ${componentWord} component` : ""}`}>{member.word}{multipleComponents && <span className="text-[color:var(--mid)]"> · {String(componentWord)}</span>}</a>
+                {member.removable && <button type="button" disabled={pending} className="family-list-remove"
+                  aria-label={`Remove ${member.word} from ${family.base_lemma}: ${member.meaning} (${member.link.component_part_id})`}
+                  onClick={() => { setNotice(""); setRemoval({ family, member, requestId: crypto.randomUUID() }); setOpen(key); if (!detail) void load(key); }}>×</button>}
+              </span>;
+            }) : <span className="text-xs text-[color:var(--mid)]">Older record retained</span>}
+            {family.is_current_family && !currentMembers.length && <span className="text-xs text-[color:var(--mid)]">No current exact-meaning members. Older references are in details.</span>}
+          </div>
+          <div className="text-xs">
+            {detail && <p>{outstanding?.length ?? 0} outstanding saved {outstanding?.length === 1 ? "review" : "reviews"}</p>}
+            <button type="button" className="mt-1 underline" onClick={() => toggle(family)}>{expanded ? "Hide details" : "View tasks"} →</button>
+          </div>
+        </div>
+        {removal?.family.family_key === key && <div className="family-list-confirm" role="region" aria-label="Review membership removal">
+          <strong>Remove {removal.member.word} from this family?</strong>
+          <p>{removal.member.meaning}</p>
+          <p className="text-xs">Only the selected meaning and {String(removal.member.link.component?.sourceText ?? "reviewed")} component are removed. Other meanings/components, workbook keys and saved lessons stay intact. Future lesson readiness may need review.</p>
+          <div className="mt-2 flex flex-wrap gap-3"><button type="button" disabled={pending} className="rounded border px-3 py-1 font-semibold" onClick={confirmRemoval}>{pending ? "Removing…" : "Remove membership"}</button>
+            <button type="button" disabled={pending} className="underline" onClick={() => setRemoval(null)}>Cancel</button></div>
+        </div>}
+        {errors[key] && <p className="px-4 pb-3 text-sm text-rose-900" role="alert">{errors[key]} <button type="button" className="underline" onClick={() => void load(key)}>Reload details</button></p>}
+        <div id={`family-detail-${key}`} className="family-list-details" hidden={!expanded}>
+          {loading[key] && <p role="status" className="text-sm">Loading saved family details…</p>}
+          {detail && <>
+            {!family.is_current_family && <p className="mb-3 text-sm">This record is kept under History. <a className="underline" href={familyManagementHref({ family: family.canonical_family_key })}>Open the current family</a>.</p>}
+            <h2 className="text-sm font-semibold">Outstanding lesson tasks</h2>
+            {!outstanding?.length && <p className="py-2 text-xs">No outstanding saved review tasks for these memberships. Lesson approval and publication remain separate.</p>}
+            {[...lessonGroups].map(([lesson, tasks]) => <section key={lesson} className="border-b border-[var(--border)] py-2">
+              <h3 className="text-sm font-medium">{lesson}</h3>
+              {tasks.map(task => <div key={task.id} className="mt-1 flex flex-wrap items-start justify-between gap-2 text-xs" data-family-task={task.id}>
+                <div className="min-w-0 flex-1"><a className="underline" href={savedReviewWordHref(task.wordId, task.senseId, task.familyResolved)}>{task.word}</a> · {task.detail}</div>
+                <a className="underline" href={savedReviewTaskHref(task)}>Open lesson task →</a>
+              </div>)}
+            </section>)}
+            <details className="mt-3 text-xs"><summary className="cursor-pointer font-medium">Meaning, members and spelling explanations</summary>
+              <ul className="divide-y divide-[var(--border)]">{currentMembers.map(member => <li key={member.link.id} className="py-2">
+                <a className="underline" href={wordHref(member)}>{member.word}</a> · {member.meaning}
+                <p>{familyRelationshipFeedback(member.link, member.word)}</p>
+                {member.removalReason && <p className="text-[color:var(--mid)]">{member.removalReason}</p>}
+              </li>)}</ul>
+              {family.canonical_base_word_id && <a className="inline-block py-2 underline" href={`/admin/teaching-dictionary/${family.canonical_base_word_id}${family.canonical_base_sense_id ? `?sense=${encodeURIComponent(family.canonical_base_sense_id)}` : ""}#td-base-family`}>Manage the family meaning in Dictionary →</a>}
+            </details>
+            <details className="mt-3 text-xs"><summary className="cursor-pointer font-medium">History and older references</summary>
+              {detail.history.map(row => <p className="mt-2" key={`${row.familyKey}:${row.revision}`}>Earlier {family.base_lemma} family · revision {row.revision} · {row.status}<br />{row.meaning}<br /><code className="break-all">{row.familyKey}</code></p>)}
+              {!detail.history.length && <p className="mt-2">No earlier family revisions in this source.</p>}
+              {detail.legacyMembers.length > 0 && <div className="mt-2"><p>Older member references need exact-meaning review; they are not new approvals:</p>
+                <div className="mt-1 flex flex-wrap gap-3">{detail.legacyMembers.map(word => <a key={word.wordId} className="underline" href={`/admin/teaching-dictionary/${word.wordId}#td-base-family`}>{word.word}</a>)}</div></div>}
+              <p className="mt-2">Older workbook keys and original records are retained. Levelling groups are unchanged by this list.</p>
+            </details>
+            <button className="mt-3 text-xs underline" type="button" disabled={loading[key]} onClick={() => void load(key)}>Refresh saved tasks</button>
+          </>}
+        </div>
+      </article>;
+    })}
+    {notice && <p className="border-t p-3 text-sm" role="status">{notice}</p>}
+  </div>;
+}

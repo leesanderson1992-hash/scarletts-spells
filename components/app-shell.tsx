@@ -55,6 +55,7 @@ const recommendDictionary: NavItem[] = [
 ];
 const dictionaryNav: NavItem[] = [
   { label: "Catalogue", href: CATALOGUE_PATH, icon: "▤" },
+  { label: "Word families", href: `${CATALOGUE_PATH}/families`, icon: "⌘" },
   { label: "Import words", href: `${CATALOGUE_PATH}/import`, icon: "↑" },
   { label: "Bulk assign to micro-skills", href: `${CATALOGUE_PATH}/bulk-assign`, icon: "✓" },
   { label: "Bulk review lesson words", href: `${CATALOGUE_PATH}/lesson-updates`, icon: "↻" },

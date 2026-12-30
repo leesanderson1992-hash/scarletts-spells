@@ -1,0 +1,16 @@
+.family-management-list{border:1px solid var(--border);border-radius:8px;background:var(--white);overflow:clip}
+.family-list-columns,.family-list-row{display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,1.8fr) 145px;gap:16px;padding:12px 16px;align-items:start}
+.family-list-columns{font-size:12px;color:var(--mid);padding-block:8px}
+.family-list-entry{border-top:1px solid var(--border)}
+.family-list-open{background:color-mix(in srgb,var(--scarlett) 5%,var(--white))}
+.family-list-members{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.family-list-member{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);background:var(--white);border-radius:5px;padding-left:7px;font-size:13px;min-height:28px;max-width:100%}
+.family-list-member a{overflow-wrap:anywhere;padding-block:3px}
+.family-list-remove{width:28px;min-height:28px;border-radius:4px;font-size:18px;color:var(--mid)}
+.family-list-remove:hover{background:color-mix(in srgb,var(--scarlett) 12%,var(--white))}
+.family-list-remove:disabled{opacity:.5}
+.family-list-details{padding:0 16px 14px 32px}
+.family-list-details[hidden]{display:none}
+.family-list-confirm{margin:0 16px 12px;padding:10px;border:1px solid var(--border);border-radius:5px;font-size:13px;background:var(--white)}
+@media(max-width:640px){.family-list-columns{display:none}.family-list-row{grid-template-columns:minmax(0,1fr) 110px;gap:8px;padding:12px}.family-list-name{grid-column:1/-1}.family-list-details{padding-inline:12px}}
+@media(pointer:coarse){.family-list-remove{min-width:44px;min-height:44px}}

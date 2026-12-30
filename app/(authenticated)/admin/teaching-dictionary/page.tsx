@@ -108,6 +108,8 @@ export default async function TeachingDictionaryPage({ searchParams }: { searchP
         <h1 className="text-3xl font-semibold">Catalogue</h1>
       </div>
       <div className="flex flex-wrap gap-2">
+        <Link className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-semibold"
+          prefetch={false} href={`${CATALOGUE_PATH}/families`}>Word families</Link>
         <Link id="word-csv-import" className="scroll-mt-16 rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-semibold"
           prefetch={false} href={`${CATALOGUE_PATH}/import`}>Import words</Link>
         <Link className="rounded-lg bg-[var(--scarlett)] px-4 py-2 text-sm font-semibold text-[color:var(--ink)]"

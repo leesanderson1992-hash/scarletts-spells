@@ -1,0 +1,43 @@
+import type { ReviewedFamilyRelationship } from "./family-relationship";
+
+export const FAMILY_MANAGEMENT_PATH = "/admin/teaching-dictionary/families";
+export type ManagedFamily = {
+  family_key: string; canonical_family_key: string; revision: number;
+  base_lemma: string; base_meaning: string; base_kind: string; base_part_of_speech: string;
+  canonical_base_word_id: string | null; canonical_base_sense_id: string | null;
+  review_status: string; is_current_family: boolean; reviewReasons: string[];
+};
+export type ManagedMember = {
+  link: ReviewedFamilyRelationship; word: string; meaning: string; removable: boolean;
+  removalReason: string | null;
+};
+export type ManagedFamilyTask = {
+  id: string; skillKey: string; lesson: string; word: string; wordId: string;
+  senseId: string; detail: string; status: string; familyResolved: boolean;
+};
+export type ManagedFamilyDetail = {
+  family: ManagedFamily; members: ManagedMember[];
+  legacyMembers: { wordId: string; word: string }[];
+  tasks: ManagedFamilyTask[];
+  history: { familyKey: string; revision: number; meaning: string; status: string }[];
+};
+
+/** A row is one exact meaning/component, never all meanings of a spelling. */
+export function managedMemberRemovalReason(link: ReviewedFamilyRelationship, baseWordId: string | null) {
+  if (link.canonical_word_id === baseWordId || link.relationship_kind === "free_base")
+    return "Family base — manage its meaning in the Dictionary.";
+  if (!link.spelling_projection_member)
+    return "Grammatical relationship — review it in the Dictionary.";
+  if (!link.is_current_family || link.family_key !== link.canonical_family_key)
+    return "Older source link — review it in the Dictionary.";
+  return null;
+}
+
+export function familyManagementHref(input: { q?: string; filter?: string; page?: number; family?: string }) {
+  const params = new URLSearchParams();
+  if (input.q) params.set("q", input.q);
+  if (input.filter && input.filter !== "current") params.set("filter", input.filter);
+  if (input.page && input.page > 1) params.set("page", String(input.page));
+  if (input.family) params.set("family", input.family);
+  return `${FAMILY_MANAGEMENT_PATH}${params.size ? `?${params}` : ""}`;
+}
