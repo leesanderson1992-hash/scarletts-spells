@@ -100,12 +100,14 @@ information needed and ready-for-review items use the existing dependency record
 viewing or following a link does not assign, recheck or publish anything. Older
 linked tasks remain reachable outside the latest-review page limit.
 
-A [condensed family management staging trial](../implementation/compact-family-management-staging-2026-12-30.md)
+The [released condensed family manager](../implementation/compact-family-management-production-release-2026-12-30.md)
 extends this navigation to a Dictionary-wide list. Its × control withdraws one
 current exact-meaning/component approval through the existing reviewed event
 authority; it does not remove other meanings/components or edit aliases, grammar,
 saved lessons or levelling groups. Base anchors and grammatical links retain
-their separate review controls. This trial is not yet released to Production.
+their separate review controls. Direct issue links open the existing Dictionary
+family/meaning controls or an exact-meaning comparison. Opening a link saves
+nothing; saved lesson tasks retain their existing IDs and lesson authority.
 
 Shared family review and lesson-content tasks remain distinct. Dictionary facts
 do not grant word–skill assignments or learner progress. Identity-only cleanup

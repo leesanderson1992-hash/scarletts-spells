@@ -2,6 +2,18 @@
 
 Updated: 2026-12-30
 
+## 2026-12-30 condensed family management — Production
+
+The Dictionary-wide condensed family list and direct issue/lesson-task links
+are released at application SHA `2c1e756e57a29ae0eb2de692f183f833638c5488`,
+migration `20261230215505`. Current, Needs review and History retain reviewed
+meaning/component distinctions and older workbook keys. The × control confirms
+one exact approval; base anchors, grammar and older source links remain protected.
+This release performs no family merges or meaning cleanup. Existing lessons,
+snapshots, component links and levelling remain preserved. See the
+[Production family manager receipt](compact-family-management-production-release-2026-12-30.md)
+and [staging proof](compact-family-management-staging-2026-12-30.md).
+
 ## 2026-12-30 shared family relationship handling — Production
 
 The shared exact-sense/component relationship reader and common Dictionary/

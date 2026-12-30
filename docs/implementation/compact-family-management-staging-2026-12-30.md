@@ -153,3 +153,12 @@ new migration, Production change or Git push for the navigation follow-up.
 Evidence: `resolution-links-browser-proof.json`, `review-issues-with-direct-links.png`,
 `access-direct-family-review.png`, `buy-family-comparison.png` and
 `final-preservation.json` in the same local receipt directory.
+
+## Subsequent owner-authorised Production release
+
+The owner subsequently authorised this list and its direct review links for
+Production. Application SHA `2c1e756e57a29ae0eb2de692f183f833638c5488` is
+released; the app/migration files match the final staging build above. See the
+[Production receipt](compact-family-management-production-release-2026-12-30.md)
+for promotion, preservation, live checks and runtime observations. The earlier
+staging-only statements above describe that trial's boundary at the time.
