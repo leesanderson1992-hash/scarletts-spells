@@ -82,6 +82,15 @@ automatically admitted as preserved-base spelling clues. A word can retain
 several reviewed meaning/component memberships; a lesson choice does not remove
 the other memberships.
 
+A staging trial provides one bounded exact-sense/component relationship reader
+with saved kind, grammatical provenance and the existing spelling projection
+kept distinct. Shared Dictionary/workbook feedback describes the spelling
+explanation; it does not grant lesson admission. Current native choices,
+publication/intake checks and proficiency authorities retain their own rules.
+See [the staged relationship trial](../implementation/shared-family-relationship-staging-2026-12-30.md)
+for scope, preservation evidence and release status. Production remains on its
+previous readers until a separately approved release.
+
 The compact Family window links outstanding saved review tasks for the selected
 word meaning to the same task under its lesson. Relationships to resolve, lesson
 information needed and ready-for-review items use the existing dependency records;

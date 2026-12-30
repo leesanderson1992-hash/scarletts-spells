@@ -2,6 +2,7 @@ import "server-only";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import type { MultiSenseCsvBundle } from "./multi-sense-csv";
 import type { DictionarySenseSet } from "./senses";
+import { loadReviewedFamilyRelationships } from './reviewed-family-relationships';
 
 export async function loadReviewedMeaningBundles(db: ReturnType<typeof createServiceRoleClient>, ids: string[]) {
   if (!ids.length) return [];
@@ -13,11 +14,9 @@ export async function loadReviewedMeaningBundles(db: ReturnType<typeof createSer
     db.from("teaching_dictionary_current_sense_morphology")
       .select("id,canonical_word_id,sense_id,morphology_parts,morphology_joins,morphology_transformations,word_sum")
       .in("canonical_word_id", ids),
-    db.from("teaching_dictionary_current_sense_family_memberships")
-      .select("canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind")
-      .in("canonical_word_id", ids),
+    loadReviewedFamilyRelationships(db, ids),
   ]);
-  if (word.error || reviewed.error || analyses.error || links.error)
+  if (word.error || reviewed.error || analyses.error)
     throw new Error("MULTI_SENSE_CSV_EXPORT_READ_FAILED");
   const bundles: MultiSenseCsvBundle[] = word.data.flatMap(item => {
     const source = reviewed.data.find(row => row.canonical_word_id === item.id);
@@ -29,9 +28,10 @@ export async function loadReviewedMeaningBundles(db: ReturnType<typeof createSer
       const analysis = (analyses.data ?? []).find(row => row.canonical_word_id === item.id
         && row.sense_id === sense.id);
       if (!analysis) return [];
-      const matching = (links.data ?? []).filter(row => row.canonical_word_id === item.id
+      const relationships = links.filter(row => row.canonical_word_id === item.id
         && row.sense_id === sense.id
         && row.sense_morphology_id === analysis.id);
+      const matching = relationships.filter(row => row.spelling_projection_member);
       const family = matching.length === 1 ? matching[0] : null;
       return [{ senseId: sense.id,
         parts: analysis.morphology_parts as MultiSenseCsvBundle["analyses"][number]["parts"],
@@ -40,7 +40,8 @@ export async function loadReviewedMeaningBundles(db: ReturnType<typeof createSer
         wordSum: analysis.word_sum, familyKey: family?.family_key ?? "",
         componentPartId: family?.component_part_id ?? "",
         relationshipKind: family?.relationship_kind ?? "",
-        familyLinks: matching.map(link => ({ familyKey: link.family_key, componentPartId: link.component_part_id, relationshipKind: link.relationship_kind })), requestedSkillKeys: [] }];
+        familyLinks: matching.map(link => ({ familyKey: link.family_key, componentPartId: link.component_part_id, relationshipKind: link.relationship_kind })),
+        familyRelationships: relationships, requestedSkillKeys: [] }];
     }) }];
   });
   return bundles;

@@ -4,6 +4,7 @@ import { normaliseWord } from "./contracts";
 import { targetOccurrences } from "./authoring";
 import { senseSetErrors, type DictionarySenseSet } from "./senses";
 import { resolveTransformationType, suggestTransformation } from "./transformations";
+import type { ReviewedFamilyRelationship } from './family-relationship';
 
 /** One complete reviewed bundle per spelling. Every sense has its own parts and family choice. */
 export type MultiSenseCsvBundle = {
@@ -22,6 +23,8 @@ export type MultiSenseCsvBundle = {
     relationshipKind: string;
     /** All reviewed component memberships; familyKey is only the legacy single-family projection. */
     familyLinks?: { familyKey: string; componentPartId: string; relationshipKind: string }[];
+    /** Saved facts including grammatical forms; this does not change familyLinks admission. */
+    familyRelationships?: ReviewedFamilyRelationship[];
     requestedSkillKeys: string[];
   }[];
 };

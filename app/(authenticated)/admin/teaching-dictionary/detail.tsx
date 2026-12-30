@@ -1,3 +1,4 @@
+import { loadReviewedFamilyRelationships } from '@/lib/teaching-dictionary-manager/reviewed-family-relationships';
 import {PluralLessonPanel} from './plural-lesson-panel';
 import {PLURAL_S_SKILL} from '@/lib/adle/plurals/contracts';
 import { loadEditorLessonRequests } from "@/lib/teaching-dictionary-manager/editor-lesson-requests";
@@ -375,7 +376,9 @@ export async function TeachingDictionaryDetail({
   if (reviewedSenses?.error) throw new Error("TEACHING_SENSE_SET_READ_FAILED");
   if (candidateFamilyLinks?.error) throw new Error("TEACHING_CANDIDATE_FAMILY_READ_FAILED");
   if (senseAnalyses?.error || senseFamilyLinks?.error) throw new Error("TEACHING_SENSE_MORPHOLOGY_READ_FAILED");
-  const savedIrregularPluralLinks = wordId ? await loadSavedIrregularPluralLinks(db, [wordId]) : [];
+  const [savedIrregularPluralLinks, reviewedFamilyRelationships] = wordId ? await Promise.all([
+    loadSavedIrregularPluralLinks(db, [wordId]), loadReviewedFamilyRelationships(db, [wordId]),
+  ]) : [[], []];
   const lessonRequests = await loadEditorLessonRequests(db, wordId, environment);
   const savedRequests = lessonRequests.requests;
   const familySourceTexts = [...new Set([morphology?.morphology_parts,
@@ -667,6 +670,7 @@ export async function TeachingDictionaryDetail({
         baseFamiliesUnavailable={baseFamilyRead.unavailable}
         rootLanguageAssignments={rootLanguageAssignments}
         grammaticalLinks={grammaticalLinks}
+        reviewedFamilyRelationships={reviewedFamilyRelationships}
         savedIrregularPluralLinks={savedIrregularPluralLinks}
         familyReviewContext={{ error: params.family_error }}
         overviewReviewed={

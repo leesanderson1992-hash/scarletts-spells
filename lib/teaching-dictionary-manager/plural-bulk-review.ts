@@ -52,7 +52,7 @@ export async function pluralWorkbookData(db:SupabaseClient,ids:string[],publishe
    const available=savedIrregularLinks.filter(link=>link.word_id===b.wordId&&link.sense_id===s.id
     &&(!relation||(link.base_id===relation.base_word_id&&link.base_sense_id===relation.base_sense_id&&link.family_key===relation.family_key)));
    const saved=available.length===1?available[0]:undefined;
-   if(saved)savedPluralRelationships.set(b.wordId+':'+s.id,savedPluralLinkLabel(saved.base,b.displayWord));
+   if(saved)savedPluralRelationships.set(b.wordId+':'+s.id,savedPluralLinkLabel(saved.base,b.displayWord,saved.relationship));
    pluralFacts.set(b.wordId+':'+s.id,{plural_teaching_base:active?.senseId===s.id?active.base:bases.data.find(w=>w.id===relation?.base_word_id)?.display_word??saved?.base??'',
     plural_base_sense:active?.senseId===s.id?active.baseSenseId:relation?.base_sense_id??saved?.base_sense_id??'',
     plural_meaning_activity:active?.senseId===s.id?active.meaningActivity:choice?.meaning_activity??'match_only',

@@ -1,5 +1,6 @@
 "use client";
 
+import { familyRelationshipFeedback, type ReviewedFamilyRelationship } from '@/lib/teaching-dictionary-manager/family-relationship';
 import { adminLexicalFamilyDisplayName } from "@/lib/teaching-dictionary-manager/family-display-name";
 import { useState, useTransition } from "react";
 import Link from "next/link";
@@ -27,6 +28,7 @@ const field = "w-full rounded border border-[var(--border)] bg-white px-2 py-1.5
 function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
   senseId: string; senseDefinition: string; canCreateFreeBase: boolean; current: Analysis | null;
   shared: { parts: unknown[]; joins: unknown[]; transformations: unknown[] };
+  reviewedFamilyRelationships?: ReviewedFamilyRelationship[];
   savedIrregularPluralLinks?: SavedIrregularPluralLink[];
   families: Family[]; links: Link[]; affixCatalog: AffixCatalog; panel: "parts" | "family";
   openNext: () => void; suggestions: Suggestion[] }) {
@@ -210,11 +212,16 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
     </div>
     {savedPlurals.map(link => <div key={link.family_key} className="rounded-lg border border-[var(--border)] p-3 text-sm">
       <p className="font-semibold"><Link className="underline" href={`/admin/teaching-dictionary/${link.base_id}`}>{link.base}</Link> → {props.displayWord}</p>
-      <p>Relationship saved · Irregular plural</p>
-      <p>Spelling clue · Learn the changed spelling</p>
-      <p>Lesson use · Irregular plural meaning and spelling practice</p>
+      <p data-family-relationship-feedback>{link.relationship
+        ? familyRelationshipFeedback(link.relationship, props.displayWord, true)
+        : 'Saved irregular plural · Learn the changed spelling · Lesson requirements checked separately'}</p>
     </div>)}
+    {(props.reviewedFamilyRelationships ?? []).filter(link => link.sense_id === props.senseId
+      && !link.spelling_projection_member && !savedPlurals.some(saved => saved.family_key === link.family_key && saved.component_id === link.component_part_id))
+      .map(link => <p key={link.id} data-family-relationship-feedback className="text-sm">{familyRelationshipFeedback(link, props.displayWord)}</p>)}
     {currentLinks.map(link => <div key={link.id} className="flex flex-wrap items-center gap-2 text-sm">
+      {props.reviewedFamilyRelationships?.find(saved => saved.id === link.id) ? <span className="basis-full text-[color:var(--mid)]" data-family-relationship-feedback>
+        {familyRelationshipFeedback(props.reviewedFamilyRelationships.find(saved => saved.id === link.id)!, props.displayWord)}</span> : null}
       <span><strong>{families.has(link.family_key) ? adminLexicalFamilyDisplayName(families.get(link.family_key)!) : `${typedParts.find(part => part.id === link.component_part_id)?.sourceText ?? "Family"} — ${link.base_meaning ?? ""}`}</strong> · {link.relationship_kind.replaceAll("_", " ")}</span>
       <FamilyRemoveButton wordId={props.wordId} word={props.displayWord} familyKey={link.family_key}
         familyName={families.has(link.family_key) ? adminLexicalFamilyDisplayName(families.get(link.family_key)!) : link.family_key}
@@ -305,6 +312,7 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
 export function SenseMorphologyReview(props: { wordId: string; displayWord: string;
   senses: { id: string; definition: string; partOfSpeech: string }[];
   selectedSenseId: string;
+  reviewedFamilyRelationships?: ReviewedFamilyRelationship[];
   savedIrregularPluralLinks?: SavedIrregularPluralLink[];
   analyses: Analysis[]; links: Link[]; families: Family[];
   shared: { parts: unknown[]; joins: unknown[]; transformations: unknown[] };
@@ -320,6 +328,7 @@ export function SenseMorphologyReview(props: { wordId: string; displayWord: stri
       canCreateFreeBase={sense.partOfSpeech !== "root"}
       current={current} shared={props.shared} families={props.families}
       panel={props.panel} openNext={props.openNext} suggestions={props.suggestions}
+      reviewedFamilyRelationships={props.reviewedFamilyRelationships}
       links={props.links} savedIrregularPluralLinks={props.savedIrregularPluralLinks} affixCatalog={props.affixCatalog} />
   </section>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import type { ReviewedFamilyRelationship } from '@/lib/teaching-dictionary-manager/family-relationship';
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/root-workflow";
 import { WordLessonProgressPanel } from "./word-lesson-progress-panel";
 import { withNativeWordLessonProgress, type WordLessonProgress } from "@/lib/teaching-dictionary-manager/word-lesson-progress";
@@ -317,6 +318,7 @@ export function WordWorkspace(props: {
     familyLinks: CandidateFamilyLink[] }>;
   senseAnalyses: { id: string; sense_id: string; morphology_parts: unknown[];
     morphology_joins: unknown[]; morphology_transformations: unknown[]; word_sum: string }[];
+  reviewedFamilyRelationships?: ReviewedFamilyRelationship[];
   savedIrregularPluralLinks?: SavedIrregularPluralLink[];
   senseFamilyMemberships: { id: string; sense_id: string; sense_morphology_id: string;
     family_key: string; component_part_id: string; relationship_kind: string; base_meaning: string }[];
@@ -1132,7 +1134,7 @@ export function WordWorkspace(props: {
                 className="break-words rounded-lg border border-[var(--border)] p-2 text-left text-sm aria-pressed:border-[var(--scarlett)] aria-pressed:bg-[var(--mist)]">
                 <span className="block font-medium">{sense.definition || "New meaning"}</span>
                 <span className="block text-xs text-[color:var(--mid)]">
-                  {[sense.partOfSpeech, approved ? (props.savedIrregularPluralLinks?.some(link => link.sense_id === sense.id) ? "Approved · Irregular plural link saved" : familyLinked ? "Approved · Family linked" : "Approved · Family needed") : "Needs approval"].filter(Boolean).join(" · ")}
+                  {[sense.partOfSpeech, approved ? (props.savedIrregularPluralLinks?.some(link => link.sense_id === sense.id) ? "Approved · Irregular plural link saved" : familyLinked ? "Approved · Family linked" : props.reviewedFamilyRelationships?.some(link => link.sense_id === sense.id) ? "Approved · Relationship saved" : "Approved · Family needed") : "Needs approval"].filter(Boolean).join(" · ")}
                 </span>
               </button>;
             })}
@@ -1175,6 +1177,7 @@ export function WordWorkspace(props: {
                 panel={panel} openNext={() => setOverviewView("family")}
                 wordId={props.wordId} displayWord={props.approvedWord ?? payload.displayWord}
                 selectedSenseId={activeSenseId} senses={props.approvedSenseSet.senses}
+                reviewedFamilyRelationships={props.reviewedFamilyRelationships}
                 savedIrregularPluralLinks={props.savedIrregularPluralLinks}
                 analyses={props.senseAnalyses} links={props.senseFamilyMemberships} families={props.senseFamilyOptions}
                 shared={{ parts: props.approvedCandidateMorphology?.parts as unknown[] ?? [],
@@ -1193,7 +1196,7 @@ export function WordWorkspace(props: {
           </p> : <>
           {!!props.grammaticalLinks?.length && <details className="mt-4 rounded-lg border border-[var(--border)] p-3">
             <summary className="cursor-pointer font-semibold">Grammatical relationships</summary>
-            <p className="mt-2 text-sm text-[color:var(--mid)]">Related forms are preserved here. These links are separate from spelling families and are not used as spelling clues.</p>
+            <p className="mt-2 text-sm text-[color:var(--mid)]">Historical grammatical classifications are preserved here. The selected meaning’s saved relationship and spelling explanation are shown above; lesson requirements are checked separately.</p>
             <ul className="mt-2 space-y-2 text-sm">{props.grammaticalLinks.map(link => <li key={`${link.family_key}:${link.canonical_word_id}`}>
               {link.canonical_base_word_id ? <Link className="underline" href={`/admin/teaching-dictionary/${link.canonical_base_word_id}`}>{link.base_lemma}</Link> : link.base_lemma}
               {" → "}<Link className="underline" href={`/admin/teaching-dictionary/${link.canonical_word_id}`}>{link.display_word}</Link>
