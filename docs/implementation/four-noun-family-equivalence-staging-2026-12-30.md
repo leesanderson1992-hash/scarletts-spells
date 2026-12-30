@@ -39,12 +39,53 @@ unchanged; proficiency results match using the same controlled evidence/date.
 The retained keys are book_noun_review_base_family, car_noun_review_base_family,
 cat_noun_review_base_family and dog_noun_review_base_family.
 
-Full workbook import and protected Preview/native browser checks are still in
-progress. The named child proof must reach Finish, stale-tab retry, reload and
-verification. Any disposable route-scope extension must be restored afterward.
-Evidence: outputs/adle-family-alignment/book-car-cat-dog-staging/. Production
-was accessed for read-only source/baseline checks only; its application, data,
-release controls and scheduler remain untouched.
+Full workbook imports pass for all four words using Production older keys,
+additional staging older keys and current keys. A fourth complete import also
+uses the older base meaning IDs. Each import preserves the selected native
+lesson release and all meaning records; test imports were rolled back.
+
+The protected staging Preview at application SHA
+`00aebf7d7c8ca05201e66d5b34d661ed278370cb` passes all four native
+Dictionary Family/History/reload checks. Bookshelf displays both Book and Shelf;
+its two Shelf membership events are unchanged. The native workbook download
+also passes.
+
+The disposable native -s lesson containing books, cars, cats and dogs reaches
+Finish, stale-tab Finish retry and reload. Its verifier confirms one completion,
+22 attempt events, 12 skill routes, one reflection, six taught words and five
+correct-word review schedules, with no duplicated evidence or rewards. One
+intentional incorrect production/dictation answer stays pending. The four
+teaching pages were traversed on the first browser attempt; the test resumed
+from saved matching after correcting its regular-plural label expectations.
+No learner checkpoint was injected or reset. Speech controls were exercised;
+this is not an independent listening assessment.
+
+The temporary test-child route-scope extension is restored through the native
+revision API. The completed assignment remains readable after restoration.
+All 420 original assignment snapshots, meaning/pronunciation/parts records,
+lesson bindings/drafts, levelling groups/members/aliases and other route heads
+remain unchanged. The single additional completed assignment belongs to this
+labelled disposable staging child.
+
+Checks: reviewed equivalence regression (11 grouped checks), shared family
+identity regression (13 checks), bounded editor read recovery, TypeScript,
+scoped lint and ADLE authority documentation check pass. The staging critical
+security check is complete with no findings; the repaired Preview's error/fatal
+runtime-log query returns no groups for this proof window.
+
+Production readbacks confirm unchanged scoped family data and original 280
+saved snapshots, absence of the new staging migration, and the existing public
+application/scheduler SHA `4022b7152f66994246e9d11d8f91bf6fe31d3be0`.
+No Production write, promotion or scheduler/control change was performed.
+
+Preview: https://scarletts-spells-d2fs46u53-leesanderson1992-hashs-projects.vercel.app
+
+Evidence: `outputs/adle-family-alignment/book-car-cat-dog-staging/`, including
+`staging-apply.json`, `staging-verify.json`, `full-workbook-proof.json`,
+`older-meaning-workbook-proof.json`, `admin-browser-proof.json`,
+`native-s-finish-verification.json`, `staging-scope-restored.json`,
+`completed-after-scope-restore.json`, `final-preservation.json`,
+`production-preservation.json` and `production-readback.json`.
 
 The three other-thread dirty documents remain excluded: decision-log.md,
 adle-daily-assignment-composer-contract.md and
