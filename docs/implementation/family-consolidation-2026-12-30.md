@@ -151,3 +151,14 @@ and null scope. This remains a backend-only, read-only function. The same proof
 also found that a cached client transition could retain a hidden editor panel;
 new exact-meaning word links use ordinary page navigation so the existing hash
 reveal runs on arrival. A fresh Preview proof is required for these repairs.
+
+The navigation runtime-log review then identified an existing fatal omission in
+routeContentContractFor: newer plural and irregular-past routes were registered
+but absent from its admin readiness-description switch. The existing regression
+reproduced ROUTE_READINESS_CONTRACT_MISSING:irregular_past_word_lab; the native
+endpoint logged the same failure for plural_s_word_lab. Six native inflection
+routes now receive the existing governed/released-member description. This
+changes no compiler, release admission or child eligibility. Default (135),
+staging (140) and Production-environment (140) contract inventories pass. The
+native navigation proof now explicitly requires a 200 lesson-readiness response,
+rather than treating a visible panel as sufficient.

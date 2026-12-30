@@ -27,6 +27,17 @@ for (const contract of contracts) {
 assert.equal(routeContentContractFor("unknown", "D4_UNKNOWN"), null);
 assert.equal(routeContentContractFor("homophone_word_lab", "D4_UNKNOWN"), null);
 
+// Every registered native inflection route needs an admin description, even
+// though its own compiler and activation authority still decide admission.
+for (const routeId of ["plural_s_word_lab", "plural_es_word_lab", "plural_ies_word_lab",
+  "plural_ves_word_lab", "irregular_plural_word_lab", "irregular_past_word_lab"]) {
+  const route = ADLE_CURRICULUM_ROUTE_REGISTRY.find(row => row.routeId === routeId);
+  if (route) for (const skill of route.supportedMicroSkillKeys) {
+    assert.deepEqual(routeContentContractFor(routeId, skill)?.readiness,
+      { releasePreflight: "governed_compiler", selectedWordValidation: "released_member" });
+  }
+}
+
 const homophone = contracts.find((item) => item.routeId === "homophone_word_lab")!;
 assert.deepEqual(homophone.wordCounts.lesson, [2, 4]);
 assert(homophone.coverageRequirements.includes("distinct_forms"));
