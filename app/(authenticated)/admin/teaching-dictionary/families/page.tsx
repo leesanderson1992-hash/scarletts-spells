@@ -62,6 +62,6 @@ export default async function FamilyManagementPage({ searchParams }: {
       {page > 1 ? <Link prefetch={false} className="underline" href={familyManagementHref({ q, filter, page: page - 1 })}>← Previous</Link> : <span />}
       {page < pageCount && <Link prefetch={false} className="underline" href={familyManagementHref({ q, filter, page: page + 1 })}>Next →</Link>}
     </nav>}
-    <p className="mt-3 text-xs text-[color:var(--mid)]">Needs review flags missing meaning anchors, draft revisions or competing identities. It is not a count of duplicate families or broken lessons.</p>
+    <p className="mt-3 text-xs text-[color:var(--mid)]">Needs review lists family meaning decisions, unfinished revisions and records to compare. Existing word approvals stay in place.</p>
   </main>;
 }

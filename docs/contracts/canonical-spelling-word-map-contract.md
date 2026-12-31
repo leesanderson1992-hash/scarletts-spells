@@ -114,8 +114,11 @@ reuses an existing current approved whole-base membership to confirm a missing
 legacy family meaning reference, with currentness and conflict checks. It adds
 no new membership approval. The editor distinguishes an approved word/link from
 the family's defining-meaning decision; existing approvals are not requested
-again merely because an older family lacks that reference. The Production
-release of this correction remains pending verification.
+again merely because an older family lacks that reference. An identity-only membership transfer may avoid new lesson-content/intake work
+only within its reviewed succession transaction, with the same approved
+word/meaning/parts/relationship and matching reviewer/source. Other fact changes
+retain their refresh paths. The Production release of this correction remains
+pending verification.
 
 Shared family review and lesson-content tasks remain distinct. Dictionary facts
 do not grant word–skill assignments or learner progress. Identity-only cleanup

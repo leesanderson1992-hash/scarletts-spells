@@ -33,3 +33,27 @@ release. The migration is installed only in staging at this checkpoint.
 The duplicate dependency review and native Preview checks continue. Production
 release and final preservation evidence will be recorded here after completion.
 Evidence directory: outputs/adle-family-alignment/approved-base-reconciliation-20261230/.
+
+## Queue-preservation follow-up, 31 December
+
+The full native staged confirmation, stale-tab retry, reload, cleared-review
+flag and existing completed-lesson reload pass. All 22 original staging fact,
+task and learner projections, 422 snapshots and 54 route heads are preserved;
+only the labelled word fixture and its single reference are added.
+
+Relationship review identified 27 unanchored same-meaning duplicate pairs and
+two additional anchored pairs, Laugh and Play. Play's recording/music meaning
+remains separate. Use is held by the existing different-example compatibility
+condition; its reviewed example sentences are not rewritten. Production rollback
+rehearsals preserve relationships, 280 snapshots, 116 heads and same-evidence
+levelling after the combined 100-reference/29-merge batch.
+
+The broader preservation check reproduced five unnecessary saved lesson tasks
+from the older membership queue trigger. The bounded fix recognises an exact
+transfer inside the transaction that records its reviewed succession, with the
+same word/sense/morphology/component/relationship, reviewer and source reference.
+It preserves normal approval, withdrawal, meaning and part refresh paths. It
+provides no global or caller-controlled skip flag. Both task and intake callbacks
+retain their original behavior outside this verified identity-only transfer.
+Staging callback-spy regressions verify both paths and roll back all fixtures.
+The new guard is not yet released to Production at this checkpoint.
