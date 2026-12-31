@@ -150,7 +150,10 @@ export async function loadWordBaseFamilies(
   if (lexicalMatches.length) {
     const keys = [...new Set(lexicalMatches.map((row) => String(row.family_key)))];
     const matches = await read(db.from("teaching_dictionary_families_with_current_meaning")
-      .select("family_key,canonical_family_key").in("family_key", keys));
+      .select("family_key,canonical_family_key,review_status").in("family_key", keys));
+    // Retiring an editor family leaves its proficiency registry intact. That
+    // registry must not make the retired card appear current again.
+    for (const row of matches) if (row.review_status === "retired") lexicalSuccessorKeys.add(String(row.family_key));
     const canonicalKeys = [...new Set(matches.map(row => String(row.canonical_family_key)))];
     const revisions = await read(db.from("teaching_dictionary_families_with_current_meaning")
       .select("family_key,canonical_family_key,revision,base_lemma,base_kind,base_part_of_speech,base_meaning,canonical_base_word_id,canonical_base_sense_id")
