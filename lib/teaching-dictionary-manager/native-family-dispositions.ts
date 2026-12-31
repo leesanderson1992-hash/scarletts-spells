@@ -4,7 +4,7 @@ export type NativeFamilyDispositionLink={familyKey:string;targetFamilyKey:string
 /** Only explicitly reviewed retirements participate; never infer a verb pair from spelling. */
 export async function loadNativeFamilyDispositionLinks(db:SupabaseClient,scope:{wordId?:string;families?:string[]}):Promise<NativeFamilyDispositionLink[]>{
  let query=db.from("teaching_dictionary_family_disposition_versions").select("family_key,version,mappings").order("version",{ascending:false}).limit(1000);
- if(scope.wordId)query=query.contains("mappings",[{wordId:scope.wordId}]);
+ if(scope.wordId)query=query.contains("mappings",JSON.stringify([{wordId:scope.wordId}]));
  else if(scope.families?.length)query=query.in("family_key",scope.families);
  else return [];
  const result=await query;if(result.error||result.data.length===1000)throw Error("The reviewed grammatical parent links could not load safely.");
