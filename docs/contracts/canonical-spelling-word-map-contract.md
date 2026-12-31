@@ -74,14 +74,16 @@ possibly parallel family under newer wording. Once an existing family has a
 confirmed current meaning, a genuinely different reviewed meaning can still
 have its own family.
 
-The owner-approved `REVIEWED_CORE_FAMILIES_V1_STAGING` trial adds an explicit
-reviewed core shared by related meaning references for Apply, Operate and Cream.
-A context, lesson or word-class change alone does not create another family.
-The precise word meanings remain intact; genuine unrelated meanings and roots
-stay separate. This is a staged extension to the Production identity policy
-above, pending review before release. See the
-[core-family staging record](../implementation/reviewed-core-families-staging-2026-12-31.md)
-for the model, environment scope and preservation evidence.
+The owner approved `REVIEWED_CORE_FAMILIES_V1` for Production release on
+2026-12-31, following the `REVIEWED_CORE_FAMILIES_V1_STAGING` trial. Its initial
+reviewed scope is Apply, Operate and Cream: an explicit core shared by related
+meaning references. A context, lesson or word-class change alone does not create
+another family. Precise word meanings remain intact; genuinely unrelated
+meanings and roots retain separate reviewed identities. Unknown or changed
+meaning facts require review rather than silently creating or joining a family.
+See the [core-family model and staging evidence](../implementation/reviewed-core-families-staging-2026-12-31.md)
+and [Production release record](../implementation/core-family-production-release-2026-12-31.md)
+for the reviewed mappings, activation and preservation evidence.
 
 A complete teaching base may itself have internal morphology. Preserve that
 analysis while recording the base used for the intended explanation. Relationship
