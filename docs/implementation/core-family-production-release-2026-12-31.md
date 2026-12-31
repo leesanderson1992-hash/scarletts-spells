@@ -69,3 +69,39 @@ unreviewed classification object, and confirms the original guard clauses remain
 The installed staging authoring/workbook regression passes again afterwards.
 The application UI remains byte-identical to the final R3 proof; the additional
 release changes are this compatibility repair, its test and authority documents.
+
+## Completed release
+
+Released application: `90662b62893b6fbf697dc7b48b5a58c05606f45b`.
+Production deployment: `dpl_HuF7Pew7L7Zz1byyZoqjEyz5hJjy`.
+The verified Production build was pushed to main and promoted without rebuilding.
+The public alias, exact-SHA provider approval and scheduler bind to that source.
+A natural scheduler delivery returned 200; the monitor passed and unrecorded
+sends remained zero. No post-promotion error logs were returned for the checked
+window, and critical database health/security/performance checks completed with
+no findings.
+
+All 138 readiness entries (134 released lessons across 18 route types) match
+the baseline. All 280 compiled saved snapshots and 116 release heads/currentness
+values are preserved. Existing facts, approval IDs, drafts, authentic learner
+evidence and all 410,172 word–skill group mappings remain intact. Nonempty fixed
+synthetic evidence (1,536 events) produces unchanged results across 133 skills.
+All six named family workbook keys work. The complete live supporting workbook
+exports eight words and thirteen meanings. Public native checks pass for three
+family pages, seven base-meaning Dictionary panels, ice cream's two visible
+component families and six lesson previews/workbook exports with reloads.
+No new Production learner interactions or child Finish playthroughs were made.
+
+Only four missing reviewed base/component approval links were added. Original
+Ice approval identity and both operation meanings are preserved. No new word,
+family, word–skill assignment or proficiency registry group was created.
+
+An initial candidate Dictionary read timed out while broad audits ran together.
+Six isolated reads passed, then the complete browser proof passed with the broad
+audit serialized. A browser-process interruption resumed only assertions already
+recorded as complete. These recoveries remain in the release evidence.
+
+[Final release receipt](../../outputs/adle-family-alignment/core-meaning-release-20261231/release-summary.md)
+contains direct Production links and the detailed preservation, workbook,
+readiness, levelling, browser, platform and scheduler receipts. Three other-thread
+dirty documents were kept unchanged and excluded from these commits.

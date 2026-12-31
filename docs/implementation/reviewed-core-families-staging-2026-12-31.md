@@ -6,8 +6,10 @@ The owner approved a staging trial of one shared core family for related uses of
 Apply, Operate and Cream, preserving workbook keys, lessons and levelling and
 bringing back results before release. This supersedes the earlier proposal to
 split these examples by contextual use. Policy identifier:
-`REVIEWED_CORE_FAMILIES_V1_STAGING`. Production remains on its previous release;
-this document does not authorise a Production migration or promotion.
+`REVIEWED_CORE_FAMILIES_V1_STAGING`. The owner subsequently approved the
+Production release under `REVIEWED_CORE_FAMILIES_V1`; see the
+[Production release record](core-family-production-release-2026-12-31.md).
+This document retains the earlier staging model and proof history.
 
 A complete meaningful base may have deeper canonical morphology. Related uses,
 changes of word class and lesson examples do not each require a family. Genuine
@@ -141,6 +143,7 @@ bounded repairs remain documented in the evidence.
 The [final trial receipt](../../outputs/adle-family-alignment/core-meaning-staging-20261231/trial-summary.md)
 includes direct staging links for each family, Dictionary entry, workbook and
 lesson preview, plus preservation and regression receipts. This is a staging
-trial awaiting the owner's release review, not a Production release or fresh
-child Finish playthrough of every lesson. Production remains at
-`d80f489f90b8075af649fd350b411596be0e8b20`.
+trial subsequently reviewed and approved by the owner. It is not a fresh child
+Finish playthrough of every lesson. At this staging checkpoint Production was
+`d80f489f90b8075af649fd350b411596be0e8b20`; the subsequent activation and live
+checks are recorded in the Production release record above.
