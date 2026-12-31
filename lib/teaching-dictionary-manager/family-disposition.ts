@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -30,11 +31,11 @@ export async function loadFamilyDispositionReview(db: SupabaseClient, familyKey:
     throw Error("The older family review could not load safely.");
   const sameBase=await db.from("teaching_dictionary_families_with_current_meaning").select("family_key").eq("canonical_base_word_id",family.data.canonical_base_word_id).eq("is_current_family",true).eq("review_status","approved");
   if(sameBase.error)throw Error("The current teaching-base families could not load.");
-  const related=sameBase.data.length?await db.from("teaching_dictionary_current_sense_family_memberships").select("canonical_word_id").in("family_key",sameBase.data.map(f=>f.family_key)).limit(501):{data:[],error:null};
+  const related=sameBase.data.length?await reviewedSpellingFamilyMemberships(db, { familyKeys: sameBase.data.map(f=>f.family_key) }).select("canonical_word_id").in("family_key",sameBase.data.map(f=>f.family_key)).limit(501):{data:[],error:null};
   if(related.error||related.data!.length>500)throw Error("Use a narrower family member review.");
   const ids = [...new Set([family.data.canonical_base_word_id,...raw.data!.map(r=>r.canonical_word_id),...events.data!.map(r=>r.canonical_word_id),...related.data!.map(r=>r.canonical_word_id)])].filter(Boolean);
   const [links,verbs,sets,words,families] = await Promise.all([
-    db.from("teaching_dictionary_current_sense_family_memberships").select("canonical_word_id,sense_id,component_part_id,family_key,relationship_kind").in("canonical_word_id",ids).neq("family_key",familyKey),
+    reviewedSpellingFamilyMemberships(db, { wordIds: ids }).select("canonical_word_id,sense_id,component_part_id,family_key,relationship_kind").in("canonical_word_id",ids).neq("family_key",familyKey),
     db.from("teaching_dictionary_verb_form_versions").select("id,canonical_word_id,sense_id,family_key").in("canonical_word_id",ids).order("reviewed_at",{ascending:false}),
     db.from("teaching_dictionary_reviewed_sense_sets").select("canonical_word_id,sense_set").in("canonical_word_id",ids),
     db.from("canonical_teaching_dictionary_words").select("id,display_word").in("id",ids),

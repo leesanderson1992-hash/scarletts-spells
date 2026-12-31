@@ -94,6 +94,12 @@ for the native child Finish/retry/reload proof. Specialist verb-form, comparison
 root and affix authorities remain in place; this read and its feedback do not
 replace those route-specific decisions.
 
+Spelling consumers use the bounded shared-relationship adapter while retaining
+the exact spelling-projection fields and exclusions required by publication and
+intake. Grammatical visibility does not grant spelling or lesson eligibility.
+The [cross-lesson consolidation receipt](../implementation/family-consolidation-all-completed-lessons-2026-12-31.md)
+records adoption, corpus parity, legacy carry-forward and environment status.
+
 The compact Family window links outstanding saved review tasks for the selected
 word meaning to the same task under its lesson. Relationships to resolve, lesson
 information needed and ready-for-review items use the existing dependency records;

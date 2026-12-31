@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import "server-only";
 import { DIA_PREFIX_SKILL } from "./dia-prefix";
 import { loadDiaPrefixChoice } from "./prefix-lesson-choices";
@@ -44,7 +45,7 @@ export async function preparePrefixWorkbookDraft(db: Db, bundle: MultiSenseCsvBu
       .eq("id", wordId).single(),
     db.from("canonical_teaching_dictionary_word_metadata").select("has_schwa,written_syllable_breakdown,grapheme_notes,morphology_notes,irregularity_notes")
       .eq("canonical_word_id", wordId).eq("row_status", "active").order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    db.from("teaching_dictionary_current_sense_family_memberships").select("component_part_id,base_meaning")
+    reviewedSpellingFamilyMemberships(db, { wordIds: [wordId] }).select("component_part_id,base_meaning")
       .eq("canonical_word_id", wordId).eq("sense_id", senseId).eq("family_key", analysis.familyKey),
     db.from("teaching_dictionary_manager_drafts").select("id,payload,source_reference")
       .eq("canonical_word_id", wordId).order("created_at", { ascending: false }).limit(1).maybeSingle(),

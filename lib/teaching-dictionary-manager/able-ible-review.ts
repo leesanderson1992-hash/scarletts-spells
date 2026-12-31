@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import { wiseMeaningBin } from "@/lib/adle/morphology/wise-meaning";
 import { loadOusTeachingBase } from "./ous-teaching-base";
 import { ousTeachingBaseLessonFacts } from "./ous-teaching-base-facts";
@@ -65,7 +66,7 @@ export async function prepareAbleIbleWord(db: Db, bundle: MultiSenseCsvBundle, s
   const [profile, memberships, existing, word, metadata] = await Promise.all([
     db.from("canonical_teaching_dictionary_suffix_profiles").select("id,source_row_hash,meaning_bins").eq("micro_skill_key", skill)
       .eq("row_status", "active").eq("review_status", "approved_for_first_exposure").single(),
-    db.from("teaching_dictionary_current_sense_family_memberships").select("family_key,component_part_id,base_meaning")
+    reviewedSpellingFamilyMemberships(db, { wordIds: [wordId] }).select("family_key,component_part_id,base_meaning")
       .eq("canonical_word_id", wordId).eq("sense_id", senseId),
     db.from("teaching_dictionary_route_content_versions").select("id,draft_id,content")
       .eq("canonical_word_id", wordId).eq("route_id", ABLE_IBLE_ROUTE).eq("micro_skill_key", skill)

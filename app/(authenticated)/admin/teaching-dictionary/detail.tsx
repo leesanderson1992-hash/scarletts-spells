@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import { loadReviewedFamilyRelationships } from '@/lib/teaching-dictionary-manager/reviewed-family-relationships';
 import { ADLE_CURRICULUM_ROUTE_REGISTRY } from '@/lib/adle/curriculum-readiness/route-registry';
 import {PluralLessonPanel} from './plural-lesson-panel';
@@ -373,7 +374,7 @@ export async function TeachingDictionaryDetail({
     db.from("teaching_dictionary_current_sense_morphology")
       .select("id,canonical_word_id,sense_id,morphology_parts,morphology_joins,morphology_transformations,word_sum")
       .eq("canonical_word_id", wordId),
-    db.from("teaching_dictionary_current_sense_family_memberships")
+    reviewedSpellingFamilyMemberships(db, { wordIds: [wordId] })
       .select("id,canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind,base_meaning")
       .eq("canonical_word_id", wordId),
   ]) : [null, null, null, null];

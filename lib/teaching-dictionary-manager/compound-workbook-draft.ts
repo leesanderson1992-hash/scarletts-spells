@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import "server-only";
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import type { CompoundWordMicroSkillKey } from "@/lib/adle/morphology/compound-word-structure-v2";
@@ -22,7 +23,7 @@ export async function stageCompoundWorkbookDraft(db: Db, actorId: string, bundle
     db.from("teaching_dictionary_manager_drafts").select("id,payload").eq("canonical_word_id", bundle.wordId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     db.from("canonical_teaching_dictionary_words").select("id,normalised_word,display_word").in("normalised_word", analysis.parts.map(part => part.sourceText.toLowerCase())).eq("row_status", "active").eq("review_status", "approved_for_first_exposure"),
     db.from("teaching_dictionary_reviewed_sense_sets").select("reviewed_at").eq("canonical_word_id", bundle.wordId).single(),
-    db.from("teaching_dictionary_current_sense_family_memberships").select("component_part_id,base_meaning").eq("canonical_word_id", bundle.wordId).eq("sense_id", senseId),
+    reviewedSpellingFamilyMemberships(db, { wordIds: [bundle.wordId] }).select("component_part_id,base_meaning").eq("canonical_word_id", bundle.wordId).eq("sense_id", senseId),
   ]);
   if (memberships.error || revision.error || word.error || metadata.error || previous.error || componentWords.error) throw new Error("Could not read the compound's dictionary facts.");
   const parts = inheritFamilyPartMeanings(analysis.parts, memberships.data);

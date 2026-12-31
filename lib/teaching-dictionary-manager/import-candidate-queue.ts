@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import "server-only";
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { candidateDecisionIsCurrent, type CandidateDecisionEvent } from "./candidate-decision-current";
@@ -47,7 +48,7 @@ export async function loadImportCandidateRequests(db: Db, draftIds: readonly str
       db.from("teaching_dictionary_current_sense_morphology")
         .select("id,canonical_word_id,sense_id,morphology_parts,morphology_joins,word_sum")
         .in("canonical_word_id", ids),
-      db.from("teaching_dictionary_current_sense_family_memberships")
+      reviewedSpellingFamilyMemberships(db, { wordIds: ids })
         .select("id,canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind,base_meaning")
         .in("canonical_word_id", ids),
       db.from("teaching_dictionary_current_candidate_decisions")

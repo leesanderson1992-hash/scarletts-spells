@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import { scopeBaseWordIntakeActivation } from "./base-word-intake-scope";
 import { extendAssignedBaseWordMembers } from "./base-word-assigned-members";
 import { hasUsefulSpellingConnection } from "../spelling-family-connection";
@@ -66,7 +67,7 @@ export async function loadPublishedBaseFamilyWords(client: SupabaseClient, activ
     const [current, analyses, links] = await Promise.all([
       loadCurrentLessonSenses(client, batch, [skill]),
       client.from("teaching_dictionary_current_sense_morphology").select("id,canonical_word_id,sense_id,morphology_parts,morphology_joins,morphology_transformations,word_sum").in("canonical_word_id", batch),
-      client.from("teaching_dictionary_current_sense_family_memberships").select("canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind,base_meaning").in("canonical_word_id", batch),
+      reviewedSpellingFamilyMemberships(client, { wordIds: batch }).select("canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind,base_meaning").in("canonical_word_id", batch),
     ]);
     if (analyses.error || links.error) throw new Error("Could not read the published Base Word dictionary facts.");
     for (const [key, sense] of current) senses.set(key, sense);
@@ -135,7 +136,7 @@ export async function projectPublishedBaseWordRelease(client: SupabaseClient, ac
   intakeWordIds?: readonly string[]) {
   let relatedAssignedIds = intakeWordIds;
   if (intakeWordIds) {
-    const links = await client.from("teaching_dictionary_current_sense_family_memberships")
+    const links = await reviewedSpellingFamilyMemberships(client, { wordIds: [...intakeWordIds] })
       .select("family_key").in("canonical_word_id", [...intakeWordIds]);
     if (links.error) throw new Error("Could not scope the intake target families.");
     const keys = [...new Set(links.data.map(link => link.family_key))];
@@ -151,7 +152,7 @@ export async function projectPublishedBaseWordRelease(client: SupabaseClient, ac
       .eq("review_status", "approved").eq("base_kind", "free_base") : { data: [], error: null };
     if (relatedFamilies.error) throw new Error("Could not scope related intake families.");
     const relatedKeys = [...new Set(relatedFamilies.data.map(family => family.family_key))];
-    const related = relatedKeys.length ? await client.from("teaching_dictionary_current_sense_family_memberships")
+    const related = relatedKeys.length ? await reviewedSpellingFamilyMemberships(client, { familyKeys: relatedKeys })
       .select("canonical_word_id").in("family_key", relatedKeys) : { data: [], error: null };
     if (related.error) throw new Error("Could not scope related intake members.");
     relatedAssignedIds = [...new Set([...intakeWordIds, ...related.data.map(member => member.canonical_word_id)])];

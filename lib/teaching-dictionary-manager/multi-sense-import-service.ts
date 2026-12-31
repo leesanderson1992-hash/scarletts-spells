@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import {reusablePluralWorkbookFacts} from './plural-workbook-authority';
 import {createPluralWorkbookFamily} from './plural-family-resolution';
 import {displayPluralWorkbookSaveMessage,isPluralWorkbookSkill,pluralWorkbookSaveMessage,type PluralWorkbookChoice} from './plural-workbook-contract';
@@ -584,8 +585,7 @@ export async function importReviewedMultiSenseAsActor(
         bundle.wordId
       ) {
         const [current] = await loadReviewedMeaningBundles(db, [bundle.wordId]);
-        const links = await db
-          .from("teaching_dictionary_current_sense_family_memberships")
+        const links = await reviewedSpellingFamilyMemberships(db, { wordIds: [bundle.wordId] })
           .select("sense_id,component_part_id")
           .eq("canonical_word_id", bundle.wordId);
         if (links.error) {

@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import { auditCanonicalMorphology } from "@/lib/teaching-dictionary-manager/canonical-morphology";
 import { reuseApprovedLegacyDictionaryFacts } from "@/lib/teaching-dictionary-manager/reuse-approved-legacy-facts";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -27,7 +28,7 @@ export async function loadBaseWordFamilyAnchors(db: SupabaseClient, wordIds: rea
       db.from("teaching_dictionary_current_sense_morphology").select("id,canonical_word_id,sense_id,morphology_parts,morphology_joins,word_sum").in("canonical_word_id", batch),
       db.from("teaching_dictionary_families_with_current_meaning").select("family_key,revision,review_status,base_kind,base_meaning,canonical_base_word_id,canonical_base_sense_id").eq("is_current_family", true)
         .in("canonical_base_word_id", batch).order("revision", { ascending: false }),
-      db.from("teaching_dictionary_current_sense_family_memberships")
+      reviewedSpellingFamilyMemberships(db, { wordIds: batch })
         .select("canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind").in("canonical_word_id", batch),
       db.from("teaching_dictionary_reviewed_sense_sentences").select("id,canonical_word_id,sense_id,sentence,target_token_index,source_row_hash").in("canonical_word_id", batch),
     ]);

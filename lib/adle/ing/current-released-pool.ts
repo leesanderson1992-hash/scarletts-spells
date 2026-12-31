@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import {isEdEndingSkill} from "./contracts";
 import {loadRegularEdWords} from "@/lib/teaching-dictionary-manager/ed-regular-words";
 import {semanticJson} from "../inflection/semantic-json";
@@ -54,7 +55,7 @@ export async function currentReleasedIngWordIds(input: {
       read<CandidateAnalysisRow>(input.client.from("teaching_dictionary_current_sense_morphology")
         .select("id,canonical_word_id,sense_id,morphology_parts,morphology_joins,word_sum")
         .in("canonical_word_id", ids)),
-      read<CandidateLinkRow>(input.client.from("teaching_dictionary_current_sense_family_memberships")
+      read<CandidateLinkRow>(reviewedSpellingFamilyMemberships(input.client, { wordIds: ids })
         .select("id,canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind")
         .in("canonical_word_id", ids)),
       read<CandidateDecisionEvent & { canonical_word_id: string }>(input.client.from("teaching_dictionary_current_candidate_decisions")

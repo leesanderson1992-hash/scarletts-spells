@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import {pluralReviewEnvironment,pluralNativeWorkbookEnabled} from './plural-staging-scope';
 import {isPluralWorkbookSkill,type PluralWorkbookChoice} from './plural-workbook-contract';
 import {savePluralChoice} from './plural-choices';
@@ -86,7 +87,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
       if (!bundle || !morphology.data) {
         await finish("needs_review", "Approve the current meaning and word parts on the word page. Saved drafts do not replace approved facts."); continue;
       }
-      const currentLinks = await db.from("teaching_dictionary_current_sense_family_memberships")
+      const currentLinks = await reviewedSpellingFamilyMemberships(db, { wordIds: [row.canonical_word_id] })
         .select("family_key,component_part_id").eq("canonical_word_id", row.canonical_word_id)
         .eq("sense_id", row.sense_id).eq("sense_morphology_id", morphology.data.id);
       if (currentLinks.error) throw new Error("Could not read the current approved family links.");
@@ -144,7 +145,7 @@ export async function recheckWaitingFamilyWords(db: Db, environment: "staging" |
           await finish("waiting", "The bound-root family needs its dedicated reviewed root entry and origin."); continue;
         }
       }
-      const existingLinks = await db.from("teaching_dictionary_current_sense_family_memberships").select("family_key")
+      const existingLinks = await reviewedSpellingFamilyMemberships(db, { wordIds: [row.canonical_word_id] }).select("family_key")
         .eq("canonical_word_id", row.canonical_word_id).eq("sense_id", row.sense_id).eq("component_part_id", row.component_part_id);
       if (existingLinks.error) throw new Error("Could not check current family choices.");
       if (existingLinks.data.some(link => link.family_key !== family.family_key)) {

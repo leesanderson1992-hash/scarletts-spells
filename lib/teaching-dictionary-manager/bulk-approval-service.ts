@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import { loadNestedSuffixBases, nestedSuffixKey } from "./nested-suffix-base";
 import { mergeSuffixAuthorityInputs } from "@/lib/adle/word-skill-relationships/suffix-skill-merge";
 import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationships/pair-decision-veto";
@@ -144,7 +145,7 @@ export async function saveBulkSkillApprovalsAsActor(input: {
       snapshotFacts ? db.from("teaching_dictionary_current_sense_morphology")
         .select("id,canonical_word_id,sense_id,morphology_parts,morphology_joins,morphology_transformations,word_sum")
         .in("canonical_word_id", applyWordIds) : Promise.resolve({ data: [], error: null }),
-      snapshotFacts ? db.from("teaching_dictionary_current_sense_family_memberships")
+      snapshotFacts ? reviewedSpellingFamilyMemberships(db, { wordIds: applyWordIds })
         .select("id,canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind,base_meaning")
         .in("canonical_word_id", applyWordIds) : Promise.resolve({ data: [], error: null }),
     ]);

@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadReviewedMeaningBundles } from "./multi-sense-export";
@@ -11,7 +12,7 @@ export async function loadLessonRevalidationBundles(db: SupabaseClient, ids: str
   if (!ids.length) return [];
   const [bundles, links, words, metadata] = await Promise.all([
     loadReviewedMeaningBundles(db, ids),
-    db.from("teaching_dictionary_current_sense_family_memberships")
+    reviewedSpellingFamilyMemberships(db, { wordIds: ids })
       .select("canonical_word_id,sense_id,family_key,component_part_id,base_meaning").in("canonical_word_id", ids),
     db.from("canonical_teaching_dictionary_words").select("id,age_band,frequency_band,complexity_band").in("id", ids),
     db.from("canonical_teaching_dictionary_word_metadata").select("canonical_word_id,written_syllable_breakdown,has_schwa")

@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CanonicalPart } from "./canonical-morphology";
@@ -27,7 +28,7 @@ export async function loadSuffixAdjectiveSource(db: SupabaseClient, parts: reado
   if (word.error || !word.data) throw new Error("Add or review the related adjective in the Dictionary before publishing this suffix lesson.");
   const [review, families] = await Promise.all([
     db.from("teaching_dictionary_reviewed_sense_sets").select("sense_set,reviewed_at").eq("canonical_word_id", word.data.id).maybeSingle(),
-    db.from("teaching_dictionary_current_sense_family_memberships").select("sense_id,family_key")
+    reviewedSpellingFamilyMemberships(db, { wordIds: [word.data.id] }).select("sense_id,family_key")
       .eq("canonical_word_id", word.data.id).eq("family_key", familyKey),
   ]);
   const set = review.data?.sense_set as DictionarySenseSet | undefined;

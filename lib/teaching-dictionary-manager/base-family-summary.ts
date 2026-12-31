@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import "server-only";
 /* eslint-disable @typescript-eslint/no-explicit-any -- reviewed overlay tables precede generated client types */
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -136,7 +137,7 @@ export async function loadWordBaseFamilies(
   // immutable revisions do not appear as duplicate memberships.
   const [legacyLexicalMatches, senseLexicalMatches, rootAnchors, rootOnlyEntry] = await Promise.all([
     read(db.rpc("teaching_dictionary_lexical_members_read_v1", { p_word: wordId })),
-    read(db.from("teaching_dictionary_current_sense_family_memberships")
+    read(reviewedSpellingFamilyMemberships(db, { wordIds: [wordId] })
       .select("family_key,current_family_revision").eq("canonical_word_id", wordId)),
     read(db.from("teaching_dictionary_families_with_current_meaning")
       .select("family_key,revision").eq("canonical_base_word_id", wordId)
@@ -167,7 +168,7 @@ export async function loadWordBaseFamilies(
       const historicalMembers = (await read(
         db.rpc("teaching_dictionary_lexical_members_read_v1", { p_families: [...bySource.keys()] }),
       )).filter((row) => bySource.get(row.family_key)?.revision === row.revision);
-      const reviewedSenseMembers = await read(db.from("teaching_dictionary_current_sense_family_memberships")
+      const reviewedSenseMembers = await read(reviewedSpellingFamilyMemberships(db, { familyKeys: [...bySource.keys()] })
         .select("family_key,current_family_revision,canonical_word_id")
         .in("family_key", [...bySource.keys()]));
       const currentMembers = [...new Map([...historicalMembers,

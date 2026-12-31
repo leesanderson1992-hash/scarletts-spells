@@ -1,4 +1,5 @@
 "use server";
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 
 import { randomUUID } from "node:crypto";
 import { updateTag, revalidatePath } from "next/cache";
@@ -81,7 +82,7 @@ export async function previewIngReview(form: FormData) {
   const [sets, parts, links] = ids.length ? await Promise.all([
     db.from("teaching_dictionary_reviewed_sense_sets").select("canonical_word_id,sense_set,reviewed_at").in("canonical_word_id", ids),
     db.from("teaching_dictionary_current_sense_morphology").select("*").in("canonical_word_id", ids).limit(1000),
-    db.from("teaching_dictionary_current_sense_family_memberships").select("id,canonical_word_id,sense_id,family_key,component_part_id,relationship_kind")
+    reviewedSpellingFamilyMemberships(db, { wordIds: ids }).select("id,canonical_word_id,sense_id,family_key,component_part_id,relationship_kind")
       .in("canonical_word_id", ids).limit(1000),
   ]) : [{ data: [], error: null }, { data: [], error: null }, { data: [], error: null }];
   if (sets.error || parts.error || links.error || parts.data.length === 1000 || links.data.length === 1000)

@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "./spelling-family-memberships";
 import {discoverLessonWordIds as discoverWordIds} from "./lesson-word-scope";
 import {isEdEndingSkill} from "@/lib/adle/ing/contracts";
 import {loadRegularEdWords} from "./ed-regular-words";
@@ -45,11 +46,13 @@ type RouteWordCounts = { candidates: number; approvedRelationships: number; tech
   generatedReadyIng: number; approvedGeneratedIng: number };
 
 async function readPages(client: SupabaseClient, table: string, columns: string, filter: (query: any) => any,
-  orderColumn = "id"): Promise<any[]> {
+  orderColumn = "id", wordIds?: readonly string[]): Promise<any[]> {
   const rows: any[] = [];
   for (let offset = 0; ; offset += 500) {
     const started = performance.now();
-    const { data, error } = await filter(client.from(table).select(columns)).order(orderColumn).range(offset, offset + 499);
+    const source = table === "teaching_dictionary_current_sense_family_memberships"
+      ? reviewedSpellingFamilyMemberships(client, { wordIds: wordIds ?? [] }) : client.from(table);
+    const { data, error } = await filter(source.select(columns)).order(orderColumn).range(offset, offset + 499);
     recordAdleReadPage(table, data ?? [], performance.now() - started);
     if (error) throw new Error(`route word status ${table}: ${error.message}`);
     rows.push(...(data ?? []));
@@ -63,7 +66,8 @@ async function readByIds(client: SupabaseClient, table: string, columns: string,
   const batches: any[][] = [];
   for (let offset = 0; offset < unique.length; offset += 100) {
     batches.push(await readPages(client, table, columns,
-      (query) => filter(query.in(column, unique.slice(offset, offset + 100))), orderColumn));
+      (query) => filter(query.in(column, unique.slice(offset, offset + 100))), orderColumn,
+      unique.slice(offset, offset + 100)));
   }
   return batches.flat();
 }

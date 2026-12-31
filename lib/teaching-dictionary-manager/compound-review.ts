@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import "server-only";
 import type { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { loadActivatedCompoundWordReleaseV2 } from "@/lib/adle/morphology/compound-word-release-loader";
@@ -36,7 +37,7 @@ export async function loadCompoundBulkReview(db: Db, skill: CompoundWordMicroSki
     db.from("canonical_teaching_dictionary_words").select("id,display_word").in("id", ids).eq("row_status", "active"),
     loadReviewedMeaningBundles(db, ids), loadCurrentLessonSenses(db, ids, [skill]),
     loadCurrentPairDeassignments({ client: db, environmentKey: environment, pairs: ids.map(canonicalWordId => ({ canonicalWordId, microSkillKey: skill })) }),
-    db.from("teaching_dictionary_current_sense_family_memberships").select("canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind").in("canonical_word_id", ids),
+    reviewedSpellingFamilyMemberships(db, { wordIds: ids }).select("canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind").in("canonical_word_id", ids),
     db.from("teaching_dictionary_current_sense_morphology").select("id,canonical_word_id,sense_id").in("canonical_word_id", ids),
   ]);
   if (words.error || memberships.error || analyses.error) throw new Error("Could not read assigned compound words.");
@@ -76,7 +77,7 @@ export async function loadCompoundBulkReview(db: Db, skill: CompoundWordMicroSki
 export async function prefillCompoundWorkbook(db: Db, skill: CompoundWordMicroSkillKey, bundles: MultiSenseCsvBundle[]) {
   const release = await compoundReviewSource(db, skill);
   const compoundFacts = new Map<string, { componentToWholeRelationship: string }>();
-  const links = bundles.length ? await db.from("teaching_dictionary_current_sense_family_memberships")
+  const links = bundles.length ? await reviewedSpellingFamilyMemberships(db, { wordIds: bundles.map(bundle => bundle.wordId) })
     .select("canonical_word_id,sense_id,family_key,component_part_id,relationship_kind").in("canonical_word_id", bundles.map(bundle => bundle.wordId)) : { data: [], error: null };
   if (links.error) throw new Error("Could not read the compound component families.");
   const prepared = bundles.map(bundle => {

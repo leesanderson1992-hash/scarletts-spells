@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fingerprintSnapshotValue } from "../composable-lesson/canonical-fingerprint";
@@ -18,7 +19,7 @@ export async function loadSchwaDictionaryFamily(db: SupabaseClient, wordId: stri
   const [families, links] = await Promise.all([
     db.from("teaching_dictionary_families_with_current_meaning").select("family_key,revision,base_lemma,canonical_base_word_id,review_status")
       .eq("family_key", familyKey).order("revision", { ascending: false }).limit(1),
-    db.from("teaching_dictionary_current_sense_family_memberships").select("canonical_word_id,sense_id")
+    reviewedSpellingFamilyMemberships(db, { familyKeys: [familyKey] }).select("canonical_word_id,sense_id")
       .eq("family_key", familyKey),
   ]);
   if (families.error || links.error) throw new Error("Could not load the approved Dictionary family.");

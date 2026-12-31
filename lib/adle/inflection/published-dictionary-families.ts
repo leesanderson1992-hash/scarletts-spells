@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import { loadPublishedWritingAssociations } from "@/lib/writing-engine/whole-writing/knowledge-repository";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadCurrentLessonSenses } from "@/lib/teaching-dictionary-manager/lesson-sense-projection";
@@ -24,7 +25,7 @@ export async function publishedDictionaryDegreeFamilies(input: {
     loadCurrentLessonSenses(client, ids, [skill]),
     client.from("teaching_dictionary_current_sense_morphology").select("id,canonical_word_id,sense_id,morphology_parts")
       .in("canonical_word_id", ids),
-    client.from("teaching_dictionary_current_sense_family_memberships").select("canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind")
+    reviewedSpellingFamilyMemberships(client, { wordIds: ids }).select("canonical_word_id,sense_id,sense_morphology_id,family_key,component_part_id,relationship_kind")
       .in("canonical_word_id", ids),
     loadCurrentPairDeassignments({ client, environmentKey,
       pairs: ids.map(canonicalWordId => ({ canonicalWordId, microSkillKey: skill })) }),

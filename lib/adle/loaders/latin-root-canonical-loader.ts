@@ -1,3 +1,4 @@
+import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import {DEFAULT_ROOT_SKILL,type RootReviewSkill} from "@/lib/teaching-dictionary-manager/root-workflow";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -23,7 +24,7 @@ export async function loadCanonicalLatinRootFacts(client: SupabaseClient, family
   if (!familyKeys.length) return { families: [], words: [] };
   const [familyRows, links] = await Promise.all([
     rows<RootRow>(client.from("teaching_dictionary_root_skill_families").select("family_key,revision,root_word_id,root_sense_id,root_text,origin_language,micro_skill_key").in("family_key", [...familyKeys])),
-    rows<LinkRow>(client.from("teaching_dictionary_current_sense_family_memberships").select("canonical_word_id,sense_id,sense_morphology_id,family_key,current_family_revision,component_part_id").in("family_key", [...familyKeys])),
+    rows<LinkRow>(reviewedSpellingFamilyMemberships(client, { familyKeys: [...familyKeys] }).select("canonical_word_id,sense_id,sense_morphology_id,family_key,current_family_revision,component_part_id").in("family_key", [...familyKeys])),
   ]);
   const latest = new Map<string, RootRow>();
   for (const family of familyRows) if (!latest.has(family.family_key) || latest.get(family.family_key)!.revision < family.revision) latest.set(family.family_key, family);
