@@ -123,6 +123,7 @@ export function FamilyManagementList({ families, members, initialFamily, initial
             {!family.is_current_family && <p className="mb-3 text-sm">This record is kept under History. {detail.retainedFamilyKey || family.canonical_family_key !== family.family_key
               ? <a className="underline" href={familyManagementHref({ family: detail.retainedFamilyKey ?? family.canonical_family_key })}>Open the retained family</a>
               : <a className="underline" href={family.canonical_base_word_id ? `/admin/teaching-dictionary/${family.canonical_base_word_id}#td-family-review` : `/admin/teaching-dictionary?q=${encodeURIComponent(family.base_lemma)}`}>Review current word relationships</a>}.</p>}
+            {!family.is_current_family && <a className="mb-3 inline-block text-xs font-semibold underline" href={`/admin/teaching-dictionary/families/history-review?family=${key}`}>Review older workbook links →</a>}
             <h2 className="text-sm font-semibold">Outstanding lesson tasks</h2>
             {!outstanding?.length && <p className="py-2 text-xs">No outstanding saved review tasks for these memberships. Lesson approval and publication remain separate.</p>}
             {[...lessonGroups].map(([lesson, tasks]) => <section key={lesson} className="border-b border-[var(--border)] py-2">
@@ -141,7 +142,7 @@ export function FamilyManagementList({ families, members, initialFamily, initial
               {family.canonical_base_word_id && <a className="inline-block py-2 underline" href={familyReviewWordHref(family)}>Manage the family meaning in Dictionary →</a>}
             </details>
             <details className="mt-3 text-xs"><summary className="cursor-pointer font-medium">History and older references</summary>
-              {detail.history.map(row => <p className="mt-2" key={`${row.familyKey}:${row.revision}`}><a className="underline" href={familyManagementHref({ filter: "history", family: row.familyKey })}>{row.label ?? `Earlier ${family.base_lemma} family`}</a> · revision {row.revision} · {row.status}<br />{row.meaning}<br /><code className="break-all">{row.familyKey}</code></p>)}
+              {detail.history.map(row => <p className="mt-2" key={`${row.familyKey}:${row.revision}`}><a className="underline" href={familyManagementHref({ filter: "history", family: row.familyKey })}>{row.label ?? `Earlier ${family.base_lemma} family`}</a> · revision {row.revision} · {row.status}<br />{row.meaning}<br /><code className="break-all">{row.familyKey}</code><br /><a className="underline" href={`/admin/teaching-dictionary/families/history-review?family=${row.familyKey}`}>Review older workbook links →</a></p>)}
               {!detail.history.length && <p className="mt-2">No earlier family revisions in this source.</p>}
               {detail.legacyMembers.length > 0 && <div className="mt-2"><p>Older member references need exact-meaning review; they are not new approvals:</p>
                 <div className="mt-1 flex flex-wrap gap-3">{detail.legacyMembers.map(word => <a key={word.wordId} className="underline" href={`/admin/teaching-dictionary/${word.wordId}#td-base-family`}>{word.word}</a>)}</div></div>}

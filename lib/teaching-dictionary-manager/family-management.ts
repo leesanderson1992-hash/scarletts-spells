@@ -179,8 +179,11 @@ export async function loadManagedFamilyDetail(db: SupabaseClient, environment: s
     for (const word of extraWords.data ?? []) words.set(word.id, word.display_word);
   }
   const excluded = new Map(exclusions);
-  const retainedFamilyKey = family.review_status === "retired"
-    ? await reviewedRetiredFamilyTarget(db, key) : null;
+  // A changed disposition must stay navigable so the admin can re-review it.
+  let retainedFamilyKey: string | null = null;
+  if (family.review_status === "retired") {
+    try { retainedFamilyKey = await reviewedRetiredFamilyTarget(db, key); } catch { /* History remains readable; strict workbook reads still fail closed. */ }
+  }
   return { family, members, legacyMembers, retainedFamilyKey, tasks: candidates.filter(task => !excluded.get(task.micro_skill_key)?.has(task.canonical_word_id))
     .map(task => ({ id: task.id, skillKey: task.micro_skill_key, lesson: names.get(task.micro_skill_key) ?? task.micro_skill_key,
       word: words.get(task.canonical_word_id) ?? "Dictionary word", wordId: task.canonical_word_id, senseId: task.sense_id,

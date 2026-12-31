@@ -36,6 +36,7 @@ function FamilyDecision({ task, skill, saving, onResolve, savedWordId }: {
   return <section className="space-y-3 rounded-xl border border-[var(--border)] p-4">
     <h3 className="text-lg font-semibold">{savedWordId ? <Link className="underline" href={`/admin/teaching-dictionary/${savedWordId}`} target="_blank">{task.word} · Open word page</Link> : task.word}</h3>
     <p>{task.meaning}</p>
+    {task.reviewFamilyKey && <p className="text-sm"><Link className="font-semibold underline" href={`/admin/teaching-dictionary/families/history-review?family=${encodeURIComponent(task.reviewFamilyKey)}`}>Review this older workbook key →</Link></p>}
     {task.sentence && <p className="text-sm text-[color:var(--mid)]">{task.sentence}</p>}
     <p className="rounded-lg bg-[color:var(--mist)] p-2 text-sm">{savedWordId ? "Saved dictionary review" : `Workbook row ${task.row}`} · {task.baseKind === "bound_root" ? "Root" : "Base"} <strong>{task.base || "needs review"}</strong></p>
     {!task.base ? <p>Approve the underlying base/root in Word parts on the word page. This review will update automatically.</p>

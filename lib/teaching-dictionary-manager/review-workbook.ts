@@ -49,7 +49,7 @@ export function workbookRequestedSkill(skill:string,row:Record<string,string>):s
 }
 
 export type WorkbookFamilyTask = { row: number; word: string; meaning: string; base: string; sentence: string;
-  senseId?: string; componentPartId?: string; baseKind?: "free_base" | "bound_root"; baseMeaning?: string };
+  senseId?: string; componentPartId?: string; baseKind?: "free_base" | "bound_root"; baseMeaning?: string; reviewFamilyKey?: string };
 export type WorkbookFamilyDecision = { row: number; familyKey?: string; createSenseId?: string };
 
 const isRootReviewWorkbook=(skill:unknown)=>isLatinRootReviewSkill(skill)||isGreekRootReviewSkill(skill);
@@ -635,7 +635,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
   sourceCacheKey?: string;
   batch?: { offset: number; size: number };
   decisions: WorkbookFamilyDecision[];
-  resolve: (base: string, decision: WorkbookFamilyDecision) => Promise<WorkbookFamily | null>;
+  resolve: (base: string, decision: WorkbookFamilyDecision, context?: import("./workbook-family-resolution").WorkbookFamilyContext) => Promise<WorkbookFamily | null>;
   reuseSavedPluralRelationship?: (wordId: string, senseId: string, choice: PluralWorkbookChoice) => Promise<boolean>;
 }) {
   const {groups,pronunciationVariants,hasPrefixChoice,legacyPrefixForm,legacySchwa} = options?.sourceCacheKey
@@ -722,10 +722,10 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
           const kind = row[`part_${index}_kind`];
           if (!["base", "root"].includes(kind) || !row[`part_${index}_family_relationship`])
             throw new Error(`${workbookRowLabel(rowNumber)}: choose a base/root component and its family relationship.`);
-          const family = options && key !== "Needs family review" ? await options.resolve(base, { row: rowNumber, familyKey: key }) : null;
+          const family = options && key !== "Needs family review" ? await options.resolve(base, { row: rowNumber, familyKey: key }, { wordId: row.canonical_word_id, senseId: row.sense_id, componentPartId: row[`part_${index}_id`], definition: row.definition }) : null;
           if (key === "Needs family review" || options && (!family || family.base !== base || (kind === "root") !== (family.kind === "bound_root"))) {
             tasks.push({ row: rowNumber, word: row.display_word, meaning: row.definition, base, sentence: row.dictation_sentence,
-              senseId: row.sense_id, componentPartId: row[`part_${index}_id`], baseKind: kind === "root" ? "bound_root" : "free_base", baseMeaning: row[`part_${index}_meaning`] });
+              senseId: row.sense_id, componentPartId: row[`part_${index}_id`], baseKind: kind === "root" ? "bound_root" : "free_base", baseMeaning: row[`part_${index}_meaning`], reviewFamilyKey: key });
             row[field] = ""; row[`part_${index}_family_relationship`] = "";
           } else row[field] = family?.key ?? key;
         }
@@ -742,8 +742,26 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
       if (row.family_key === "Needs family review") row.family_key = "";
       const pluralSupportingFamily=dictionaryOnly&&isPluralAuthoringWorkbookSkill(skill)&&pluralTeachingFamilies.has(row.family_key);
       if(isPluralAuthoringWorkbookSkill(skill)&&(dictionaryOnly&&!pluralSupportingFamily||!dictionaryOnly&&row.use_in_lesson!=='Yes')){
-        if(options&&row.family_key&&!await options.resolve('',{row:rowNumber,familyKey:row.family_key})){row.family_key='';row.component_part_id='';row.relationship_kind='';}
+        if(options&&row.family_key){
+          const retained=await options.resolve('',{row:rowNumber,familyKey:row.family_key},{wordId:row.canonical_word_id,senseId:row.sense_id,componentPartId:row.component_part_id||undefined,definition:row.definition});
+          if(retained)row.family_key=retained.key;
+          else {row.family_key='';row.component_part_id='';row.relationship_kind='';}
+        }
         continue;
+      }
+      if (options && row.family_key && !isIrregularPastSkill(skill) &&
+        (((dictionaryOnly || row.use_in_lesson !== "Yes") && !pluralSupportingFamily) || isHomophoneReviewSkill(skill) || isSchwaWorkbookSkill(skill) && row.family_exploration !== "Use approved family")) {
+        const sourceKey = row.family_key;
+        const component = partIndexes.find(i => (row[`part_${i}_id`] || `part_${i}`) === row.component_part_id)
+          ?? partIndexes.find(i => ["base", "root"].includes(row[`part_${i}_kind`]));
+        const resolved = await options.resolve(component ? row[`part_${component}_underlying_form`].toLowerCase() : "",
+          {row:rowNumber,familyKey:sourceKey}, {wordId:row.canonical_word_id,senseId:row.sense_id,componentPartId:row.component_part_id||undefined,definition:row.definition});
+        if (resolved) row.family_key = resolved.key;
+        else {
+          tasks.push({row:rowNumber,word:row.display_word,meaning:row.definition,base:component?row[`part_${component}_underlying_form`]:"",sentence:row.dictation_sentence,
+            senseId:row.sense_id,componentPartId:row.component_part_id,reviewFamilyKey:sourceKey});
+          row.family_key="";row.component_part_id="";row.relationship_kind="";
+        }
       }
       if (((dictionaryOnly || row.use_in_lesson !== "Yes")&&!pluralSupportingFamily) || isIrregularPastSkill(skill)) continue;
       if (isHomophoneReviewSkill(skill) || isSchwaWorkbookSkill(skill) && row.family_exploration !== "Use approved family") {
@@ -778,7 +796,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
           baseMeaning: part ? row[`part_${part}_meaning`] : "" });
         continue;
       }
-      const family = options ? await options.resolve(base, decision) : null;
+      const family = options ? await options.resolve(base, decision, { wordId: row.canonical_word_id, senseId: row.sense_id, componentPartId: row[`part_${part}_id`] || `part_${part}`, definition: row.definition }) : null;
       if (options && (!family || family.base !== base || (row[`part_${part}_kind`] === "root") !== (family.kind === "bound_root"))) {
         // Historical/exported keys can cease to match the current approved family.
         // Save reviewed facts as a partial review, without approving the bad link.

@@ -33,3 +33,31 @@ export async function removeManagedFamilyMember(input: ManagedRemovalInput) {
   // No task worker, assignment, publication or proficiency write is run by this control.
   return result;
 }
+
+export async function previewManagedFamilyDisposition(familyKey: string, mappings: import("@/lib/teaching-dictionary-manager/family-disposition").FamilyDispositionMapping[]) {
+  await requireAdminUser();
+  if (!familyManagementEnabled()) return {ok:false,error:"Family management is not enabled here."};
+  try {
+    const {checkedDispositionMappings}=await import("@/lib/teaching-dictionary-manager/family-disposition");
+    if(!/^[a-z0-9_]{1,240}$/.test(familyKey))throw Error("Choose an older family record.");
+    const result=await createServiceRoleClient().rpc("preview_family_disposition_v2",{p_family:familyKey,p_mappings:checkedDispositionMappings(mappings)});
+    if(result.error) return {ok:false,error:"The selected relationships need a current Dictionary approval before re-review. Open the linked word and check its meaning and parts."};
+    return {ok:true,preview:result.data as {fingerprint:string;version:number;mappings:{facts:{sourceSense:{definition:string};targetSense:{definition:string}}}[]}};
+  }catch(error){return {ok:false,error:error instanceof Error?error.message:"The review could not be checked."};}
+}
+
+export async function saveManagedFamilyDisposition(input: {familyKey:string;version:number;fingerprint:string;requestId:string;reason:string;mappings:import("@/lib/teaching-dictionary-manager/family-disposition").FamilyDispositionMapping[]}) {
+  const actor=await requireAdminUser();
+  if(!familyManagementEnabled())return {ok:false,error:"Family management is not enabled here."};
+  try{
+    const {checkedDispositionMappings}=await import("@/lib/teaching-dictionary-manager/family-disposition");
+    if(!/^[a-z0-9_]{1,240}$/.test(input.familyKey)||!Number.isInteger(input.version)||input.version<0||!/^[a-f0-9]{32}$/.test(input.fingerprint)||input.reason.trim().length<8||input.reason.length>2000)throw Error("Check the selected mappings and add a review note.");
+    const mappings=checkedDispositionMappings(input.mappings),db=createServiceRoleClient();
+    const result=await db.rpc("review_family_disposition_v2",{p_request:input.requestId,p_family:input.familyKey,p_expected_version:input.version,p_mappings:mappings,p_actor:actor.id,p_reason:input.reason.trim(),p_expected_facts:input.fingerprint});
+    if(result.error)return {ok:false,error:"The family or reviewed facts changed. Check the mappings again before saving. Existing History is unchanged."};
+    updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);revalidatePath(FAMILY_MANAGEMENT_PATH);
+    revalidatePath(FAMILY_MANAGEMENT_PATH+"/history-review");
+    for(const id of new Set(mappings.map(m=>m.wordId)))revalidatePath(`/admin/teaching-dictionary/${id}`);
+    return {ok:true,version:result.data as number};
+  }catch(error){return {ok:false,error:error instanceof Error?error.message:"The review could not be saved."};}
+}

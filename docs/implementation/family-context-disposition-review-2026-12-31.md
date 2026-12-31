@@ -1,0 +1,11 @@
+# Meaning-specific older workbook keys and family re-review
+
+The owner authorised completing the reviewed family batch in staging and releasing passing cases together with Have, Lolly, People and Used. Operate remains on hold. Keep original workbook keys, source records, saved lessons and proficiency groups.
+
+The shared workbook reader supplies the exact word, meaning and component when resolving a retired key. An explicit reviewed disposition chooses the current approved membership or native verb-form authority. Ambiguous rows become family review tasks with direct links. A spelling alone never chooses between meanings. Existing succession and single-target retirement readers remain available.
+
+Disposition decisions are immutable versions. The admin opens **Review older workbook links** under History, checks current approved destinations, adds a note and saves a new review. A database-generated preview fingerprint and expected version bind the exact facts shown, rejecting concurrent reviews or changed facts. Retry IDs are idempotent and cannot overwrite a prior decision. Earlier decisions remain visible. The normal admin allowlist guards actions; the tables and RPCs remain backend-only with RLS and revoked public/anonymous/authenticated access.
+
+The review records source and target meanings, pronunciations and canonical analyses, and a current approved membership or native Get → got authority. Membership withdrawal or changed facts blocks reuse. Identical membership reapproval retains compatibility. Historical source members remain provenance, not new approvals. Retired inflection meanings cannot be recreated as free bases. The original empty-retirement and reviewed-equivalence checks remain intact.
+
+The change creates no learner assignment, word–skill approval, lesson publication or proficiency group. A separate controlled data batch and preservation proof are required before Production release. Staging SQL regression covers exact-context reuse, ambiguity, stale previews, optimistic concurrency, retry safety, immutable history, backend-only privileges and preserved issued snapshots. Final browser and workbook proofs must follow the exact released application SHA.

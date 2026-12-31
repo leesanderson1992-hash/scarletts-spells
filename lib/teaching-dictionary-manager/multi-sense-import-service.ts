@@ -301,7 +301,7 @@ export async function importReviewedMultiSenseAsActor(
             && link.base === choice.plural_teaching_base.toLocaleLowerCase('en-GB')
             && link.base_sense_id === choice.plural_base_sense).length === 1;
         } : undefined,
-        resolve: async (base, decision) => {
+        resolve: async (base, decision, context) => {
           if (isRootReviewSkill(skill)) {
             if (decision.createSenseId)
               throw new Error("Choose an existing approved root family.");
@@ -335,7 +335,7 @@ export async function importReviewedMultiSenseAsActor(
                 decision.createSenseId,
                 workbookBasePartOfSpeech(skill),
               )
-            : approvedWorkbookFamily(db, decision.familyKey ?? "", true);
+            : approvedWorkbookFamily(db, decision.familyKey ?? "", true, context);
         },
       });
       pronunciationVariants=workbookPronunciationVariants;
