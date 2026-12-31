@@ -12,7 +12,7 @@ import { suffixCurriculumEnabled, suffixCurriculumDefinition } from "@/lib/adle/
 import { joinedPartSurface } from "@/lib/adle/morphology/part-surface";
 import { isRootReviewSkill, rootWorkflow } from "./root-workflow";
 import { canonicalStructureBlockers, dictationVariantBlockers, dictationVariants, generatedWordSum, targetOccurrences, writtenSyllableBlockers, type DictationVariant, type ReviewedTransformation } from "./authoring";
-import { ADLE_CURRICULUM_ROUTE_REGISTRY } from "@/lib/adle/curriculum-readiness/route-registry";
+import { ADLE_CURRICULUM_ROUTE_REGISTRY, type CurriculumRouteDefinition } from "@/lib/adle/curriculum-readiness/route-registry";
 import { weakVowelRouteBlockers } from "./weak-vowel-authoring";
 import { auditCanonicalMorphology } from "./canonical-morphology";
 import { compoundLessonParts } from "./compound-lesson-parts";
@@ -163,10 +163,10 @@ export function normaliseWord(value: string) {
   return value.trim().toLocaleLowerCase("en-GB").replace(/[’ʼ]/g, "'");
 }
 
-export function routeForSkill(key: string) {
-  if (isRootReviewSkill(key)) return ADLE_CURRICULUM_ROUTE_REGISTRY.find(route => route.routeId === rootWorkflow(key).routeId && route.supportedMicroSkillKeys.includes(key)) ?? null;
-  return ADLE_CURRICULUM_ROUTE_REGISTRY.find((route) => route.routeId === "homophone_contextual_choice"
-    && route.supportedMicroSkillKeys.includes(key)) ?? ADLE_CURRICULUM_ROUTE_REGISTRY.find((route) => route.routeId !== "generic_composer"
+export function routeForSkill(key: string, definitions: readonly CurriculumRouteDefinition[] = ADLE_CURRICULUM_ROUTE_REGISTRY) {
+  if (isRootReviewSkill(key)) return definitions.find(route => route.routeId === rootWorkflow(key).routeId && route.supportedMicroSkillKeys.includes(key)) ?? null;
+  return definitions.find((route) => route.routeId === "homophone_contextual_choice"
+    && route.supportedMicroSkillKeys.includes(key)) ?? definitions.find((route) => route.routeId !== "generic_composer"
     && route.supportedMicroSkillKeys.includes(key)) ?? null;
 }
 
@@ -450,10 +450,10 @@ export function routeWithSingleProfileDefaults(route: RouteContentDraft, profile
 /** A selected specialist skill needs a route draft before its activity
  * requirements can be assessed. Create that draft on the server so a save is
  * not dependent on client-side form preparation. */
-export function routeContentsForSelectedSkills(payload: WordDraftPayload): RouteContentDraft[] {
+export function routeContentsForSelectedSkills(payload: WordDraftPayload, definitions: readonly CurriculumRouteDefinition[] = ADLE_CURRICULUM_ROUTE_REGISTRY): RouteContentDraft[] {
   const routeContents = [...payload.routeContents];
   for (const microSkillKey of payload.skillKeys) {
-    const route = routeForSkill(microSkillKey);
+    const route = routeForSkill(microSkillKey, definitions);
     if (!route || routeContents.some((content) => content.microSkillKey === microSkillKey && content.routeId === route.routeId)) continue;
     routeContents.push({
       routeId: route.routeId,
@@ -467,7 +467,7 @@ export function routeContentsForSelectedSkills(payload: WordDraftPayload): Route
   return routeContents.map((route) => routeWithSharedFacts(route, payload));
 }
 
-export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftPayload) {
+export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftPayload, definitions: readonly CurriculumRouteDefinition[] = ADLE_CURRICULUM_ROUTE_REGISTRY) {
   const route = routeWithSharedFacts(routeInput, payload);
   const blockers: string[] = [];
   const selectedSense = payload.senseSet?.senses.find(sense =>
@@ -495,7 +495,7 @@ export function routeBlockers(routeInput: RouteContentDraft, payload: WordDraftP
       !targetOccurrences(selectedSense.dictationSentence, payload.displayWord)
         .includes(selectedSense.dictationTargetTokenIndex!)))
     blockers.push("Add a reviewed sentence for this meaning and select its target word.");
-  const definition = ADLE_CURRICULUM_ROUTE_REGISTRY.find((candidate) =>
+  const definition = definitions.find((candidate) =>
     candidate.routeId === route.routeId && candidate.routeVersion === route.routeVersion);
   if (!definition) return ["This ADLE route/version has no runtime adapter."];
   if (!definition.supportedMicroSkillKeys.includes(route.microSkillKey)) blockers.push("The micro skill is not supported by this route.");

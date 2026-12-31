@@ -30,7 +30,8 @@ import { StagingWordPublish } from "./staging-word-publish";
 import { useRouter } from "next/navigation";
 import { hydrateWorkspaceFacts } from "@/lib/teaching-dictionary-manager/workspace-hydration";
 import { loadWordFamilyReview } from "./family-review-loader";
-import { activityVariantsForRoute } from "@/lib/adle/composable-lesson/activity-variants";
+import { activityVariantsForRoute as resolveActivityVariantsForRoute } from "@/lib/adle/composable-lesson/activity-variants";
+import type { CurriculumRouteDefinition } from "@/lib/adle/curriculum-readiness/route-registry";
 import { SearchableAssignmentMenu } from "./searchable-assignment-menu";
 import { assessWordActivities } from "@/lib/teaching-dictionary-manager/activity-assessment";
 import { ACTIVITY_LABELS } from "@/lib/teaching-dictionary-manager/activity-matrix";
@@ -38,7 +39,7 @@ import {
   DICTIONARY_BANDS,
   publicationBlockers,
   routeContentsForSelectedSkills,
-  routeForSkill,
+  routeForSkill as resolveRouteForSkill,
   routeWithSharedFacts,
   sharedRouteContentKeys,
   type WordDraftPayload,
@@ -296,6 +297,7 @@ function Editable({
 }
 
 export function WordWorkspace(props: {
+  routeDefinitions: readonly CurriculumRouteDefinition[];
   wordId: string | null;
   stagingWordPublishing: boolean;
   currentMorphologyId: string | null;
@@ -371,6 +373,11 @@ export function WordWorkspace(props: {
   overviewReviewed: boolean;
 }) {
   const router = useRouter();
+  // Private route gates are resolved by the server. Hydration and subsequent
+  // editing must use the same serializable authoring inventory.
+  const routeForSkill = (key: string) => resolveRouteForSkill(key, props.routeDefinitions);
+  const activityVariantsForRoute = (routeId: string, key: string) =>
+    resolveActivityVariantsForRoute(routeId, key, props.routeDefinitions);
   const [payload, setPayload] = useState<WordDraftPayload>(() => normaliseWordPronunciations(prefillDictionaryMeanings(prefillWeakVowelDrafts({
     payload: {
       ...props.initial,
@@ -731,7 +738,7 @@ export function WordWorkspace(props: {
     change({ metadata: { ...payload.metadata, [key]: value } });
   }
   function routeContent(key: string): RouteContentDraft | undefined {
-    return routeContentsForSelectedSkills(meaningPayload(key)).find(
+    return routeContentsForSelectedSkills(meaningPayload(key), props.routeDefinitions).find(
       (route) => route.microSkillKey === key,
     );
   }
@@ -849,7 +856,7 @@ export function WordWorkspace(props: {
       (row) => row.routeId === route.routeId && row.microSkillKey === key,
     );
     const requirements = [
-      ...routeRequirements(content, meaningPayload(key)),
+      ...routeRequirements(content, meaningPayload(key), undefined, props.routeDefinitions),
       ...publicationBlockers(
         meaningPayload(key),
         props.normalisedWord || payload.displayWord.toLowerCase(),
@@ -1634,6 +1641,7 @@ export function WordWorkspace(props: {
                     checks.find(row => row.key === key)?.ready);
                 const activityChecks = route?.newAssignmentCapable && lessonUsesActiveSense && payload.skillSenseIds?.[key]
                   ? assessWordActivities({
+                    routeDefinitions: props.routeDefinitions,
                     microSkillKey: key,
                     payload: meaningPayload(key),
                     routeContent: routeContent(key) ?? null,

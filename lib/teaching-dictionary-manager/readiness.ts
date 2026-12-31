@@ -2,6 +2,7 @@ import {
   emptyMetadata, emptyMorphology, routeBlockers, routeWithSharedFacts,
   type RouteContentDraft, type WordDraftPayload,
 } from "./contracts";
+import type { CurriculumRouteDefinition } from "@/lib/adle/curriculum-readiness/route-registry";
 
 export type ReadinessRequirement = {
   label: string;
@@ -30,15 +31,16 @@ export function hasReleasedRouteContent(kind: "prefix" | "suffix" | "base" | nul
 }
 
 /** Keep the manager's checklist in lockstep with the publication validator. */
-export function routeRequirements(route: RouteContentDraft, payload: WordDraftPayload, needsReview: (editTarget: string) => boolean = () => false): ReadinessRequirement[] {
+export function routeRequirements(route: RouteContentDraft, payload: WordDraftPayload, needsReview: (editTarget: string) => boolean = () => false,
+  definitions?: readonly CurriculumRouteDefinition[]): ReadinessRequirement[] {
   const emptyPayload: WordDraftPayload = {
     ...payload,
     definition: "", dictationSentence: "", ageBand: "", frequencyBand: "", complexityBand: "",
     metadata: emptyMetadata(), canonicalMorphology: emptyMorphology(),
   };
   const emptyRoute: RouteContentDraft = { ...route, wordMeaning: "", wordSum: "", content: {} };
-  const all = routeBlockers(emptyRoute, emptyPayload);
-  const missing = new Set(routeBlockers(route, payload));
+  const all = routeBlockers(emptyRoute, emptyPayload, definitions);
+  const missing = new Set(routeBlockers(route, payload, definitions));
   return [...new Set([...all, ...missing])].map((label) => {
     const editTarget = requirementEditTarget(label, route.microSkillKey);
     return {

@@ -1,4 +1,4 @@
-import { ADLE_CURRICULUM_ROUTE_REGISTRY } from "../curriculum-readiness/route-registry";
+import { ADLE_CURRICULUM_ROUTE_REGISTRY, type CurriculumRouteDefinition } from "../curriculum-readiness/route-registry";
 import { getSharedAffixProfileMapping } from "../morphology/shared-affix-profile-registry";
 import {
   getActivityRequirement,
@@ -101,8 +101,9 @@ function variantKey(
 export function activityVariantsForRoute(
   routeId: string,
   microSkillKey: string,
+  definitions: readonly CurriculumRouteDefinition[] = ADLE_CURRICULUM_ROUTE_REGISTRY,
 ): readonly ActivityVariant[] {
-  const route = ADLE_CURRICULUM_ROUTE_REGISTRY.find((candidate) =>
+  const route = definitions.find((candidate) =>
     candidate.routeId === routeId
     && (candidate.compatibilityScope.kind === "generic_composer_fallback"
       || candidate.supportedMicroSkillKeys.includes(microSkillKey)));

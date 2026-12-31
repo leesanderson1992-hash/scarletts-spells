@@ -165,6 +165,11 @@ a published lesson also requires a checked content update with the same word
 scope. Preserve issued snapshots and their completion authority; an unchanged
 activation-head count alone does not prove the intake pool remains usable.
 
+The Dictionary editor receives the server-resolved authoring route inventory.
+Its first render, selected route drafts, activity variants and readiness fields
+use that same snapshot in the browser. Private environment gates remain on the
+server; serialized authoring metadata grants no assignment or release authority.
+
 ## Current Phase 5 Teaching Dictionary boundary
 
 ### Reviewed adjective-degree family v1 (2026-09-29)

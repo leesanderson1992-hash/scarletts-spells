@@ -2,6 +2,7 @@ import { activityVariantsForRoute, type ActivityVariant } from "../adle/composab
 import type { LessonActivityKind } from "../adle/composable-lesson/contracts";
 import { routeForSkill, type RouteContentDraft, type WordDraftPayload } from "./contracts";
 import { routeRequirements, type ReadinessRequirement } from "./readiness";
+import type { CurriculumRouteDefinition } from "@/lib/adle/curriculum-readiness/route-registry";
 
 export const WORD_ACTIVITY_ASSESSMENT_VERSION =
   "teaching_dictionary_word_activity_v1" as const;
@@ -79,8 +80,9 @@ export function assessWordActivities(input: {
   releasedMember: boolean;
   needsReview?: (editTarget: string) => boolean;
   selectedActivityKinds?: ReadonlySet<LessonActivityKind>;
+  routeDefinitions?: readonly CurriculumRouteDefinition[];
 }): readonly WordActivityAssessment[] {
-  const route = routeForSkill(input.microSkillKey);
+  const route = routeForSkill(input.microSkillKey, input.routeDefinitions);
   if (!route) return [];
   const content = input.routeContent ?? {
     routeId: route.routeId,
@@ -90,8 +92,8 @@ export function assessWordActivities(input: {
     wordSum: input.payload.canonicalMorphology.wordSum,
     content: {},
   };
-  const checks = routeRequirements(content, input.payload, input.needsReview);
-  return activityVariantsForRoute(route.routeId, input.microSkillKey).map((variant) => {
+  const checks = routeRequirements(content, input.payload, input.needsReview, input.routeDefinitions);
+  return activityVariantsForRoute(route.routeId, input.microSkillKey, input.routeDefinitions).map((variant) => {
     const used = variant.enabled
       && (!input.selectedActivityKinds || input.selectedActivityKinds.has(variant.kind));
     const requirements = checks.filter((check) =>

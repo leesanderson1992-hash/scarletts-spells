@@ -1,4 +1,5 @@
 import { loadReviewedFamilyRelationships } from '@/lib/teaching-dictionary-manager/reviewed-family-relationships';
+import { ADLE_CURRICULUM_ROUTE_REGISTRY } from '@/lib/adle/curriculum-readiness/route-registry';
 import {PluralLessonPanel} from './plural-lesson-panel';
 import {PLURAL_S_SKILL} from '@/lib/adle/plurals/contracts';
 import { loadEditorLessonRequests } from "@/lib/teaching-dictionary-manager/editor-lesson-requests";
@@ -609,6 +610,7 @@ export async function TeachingDictionaryDetail({
         to check lesson publishing.
       </div>}
       <WordWorkspace
+        routeDefinitions={ADLE_CURRICULUM_ROUTE_REGISTRY}
         key={`${activeDraft?.id ?? wordId}:${fingerprintSnapshotValue(JSON.parse(JSON.stringify(initial)))}`}
         wordId={wordId}
         stagingWordPublishing={canUpdateIngLesson()}
