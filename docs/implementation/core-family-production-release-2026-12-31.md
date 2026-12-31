@@ -49,3 +49,23 @@ The deployed build receives its exact-SHA provider approval under the owner's
 2026-10-09 standing permission. AI project, model, endpoint, retention, data
 sharing, runtime/config fingerprints, learner authorisations and request/spend
 limits remain unchanged. No further family cases are part of this release.
+
+## Migration compatibility check
+
+The initial Production attempt stopped at `CORE_FAMILY_SUCCESSION_PREIMAGE_CHANGED`
+and rolled back completely. Production predates the separate classification
+review field/guard present in staging. The initial core migration now recognises
+both existing validator preimages and reads the optional field through the row's
+JSON representation. It retains each environment's original equivalence,
+reclassification, classification and sense-split guards without installing
+staging-only features in Production.
+
+`20261231172937_core_family_succession_schema_compatibility.sql` aligns an already
+installed staging validator with that optional-field handling. The focused
+`scripts/core-family-schema-compatibility-regression.cjs` runs Production's exact
+validator preimage in a rolled-back staging transaction, exercises all three
+core History links against a row without the optional column, rejects an
+unreviewed classification object, and confirms the original guard clauses remain.
+The installed staging authoring/workbook regression passes again afterwards.
+The application UI remains byte-identical to the final R3 proof; the additional
+release changes are this compatibility repair, its test and authority documents.

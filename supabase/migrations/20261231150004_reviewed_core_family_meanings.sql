@@ -150,7 +150,7 @@ begin
    or new.equivalence_review->>'sourceSenseId' is distinct from old_effective.canonical_base_sense_id
    or new.equivalence_review->'oldFamily' is distinct from to_jsonb(old_family)
    or new.equivalence_review->'canonicalFamily' is distinct from to_jsonb(target)
-   or new.classification_review is not null or new.reclassification_reason is not null
+   or nullif(to_jsonb(new)->'classification_review','null'::jsonb) is not null or new.reclassification_reason is not null
    or not exists(select 1 from teaching_dictionary_core_family_reviews c
     where c.id::text=new.equivalence_review->>'coreReviewId' and c.family_key=new.canonical_family_key
      and c.reviewed_by=new.reviewed_by and c.source_reference=new.source_reference and c.reviewed_at>=transaction_timestamp())
@@ -160,9 +160,12 @@ begin
    then raise exception 'CORE_FAMILY_SUCCESSION_REVIEW_REQUIRED';end if;
   return new;
  end if;
- if old_effective.base_kind='free_base' and target_effective.base_kind='free_base'$new$;
+$new$;
+ -- Production predates the separate staged classification-review guard. Keep
+ -- either preimage intact; do not install that unrelated feature here.
+ if position(needle in body)=0 then needle:=' if new.reclassification_reason is not null then';end if;
  if position(needle in body)=0 then raise exception 'CORE_FAMILY_SUCCESSION_PREIMAGE_CHANGED';end if;
- execute replace(body,needle,replacement);
+ execute overlay(body placing replacement||needle from position(needle in body) for length(needle));
 
  select pg_get_functiondef('public.review_teaching_dictionary_sense_family_membership(uuid,uuid,text,uuid,text,text,text,text,uuid,text)'::regprocedure) into body;
  needle:=$old$  if p_relationship_kind='free_base' and (v_family.base_kind<>'free_base'$old$;
