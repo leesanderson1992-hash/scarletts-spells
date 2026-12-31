@@ -326,6 +326,7 @@ export function WordWorkspace(props: {
   senseFamilyMemberships: { id: string; sense_id: string; sense_morphology_id: string;
     family_key: string; component_part_id: string; relationship_kind: string; base_meaning: string }[];
   senseFamilyOptions: { family_key: string; base_lemma: string; base_kind: string;
+    core_meaning?: string | null; core_sense_ids?: string[];
     base_meaning: string; canonical_base_word_id: string | null; canonical_base_sense_id?: string | null }[];
   staleLessonSenseKeys: string[];
   approvedLessonSenseKeys: string[];
@@ -1181,7 +1182,7 @@ export function WordWorkspace(props: {
               {panel === "family" && props.familyReviewContext.family && <section className="rounded border border-[var(--border)] bg-[var(--paper)] p-3 text-sm"
                 aria-label="Resolve family review" data-family-review-context={props.familyReviewContext.family.family_key}>
                 <h3 className="font-semibold">{props.familyReviewContext.family.canonical_base_sense_id ? "Confirmed family meaning" : "Review family meaning"}: {props.familyReviewContext.family.base_lemma} · {props.familyReviewContext.family.base_part_of_speech}{props.familyReviewContext.family.base_kind === "bound_root" ? " · bound root" : ""}</h3>
-                <p className="mt-1">{props.familyReviewContext.family.base_meaning}</p>
+                <p className="mt-1">{props.familyReviewContext.family.core_meaning ?? props.familyReviewContext.family.base_meaning}</p>
                 <p className="mt-1 text-xs">{props.familyReviewContext.family.canonical_base_sense_id
                   ? "This family has a confirmed Dictionary meaning. Existing word and membership approvals stay in place."
                   : "Choose which Dictionary meaning defines this older family. Existing word and membership approvals stay in place; a missing family meaning reference does not undo them."} Opening this page saves nothing.</p>

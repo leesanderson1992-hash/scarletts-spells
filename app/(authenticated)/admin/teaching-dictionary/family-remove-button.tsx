@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { removeSpellingFamilyMember } from "./sense-morphology-actions";
+import { removeManagedFamilyMember } from "./families/actions";
 
-export function FamilyRemoveButton({ wordId, word, familyKey, familyName, isBase = false }: {
-  wordId: string; word: string; familyKey: string; familyName: string; isBase?: boolean;
+export function FamilyRemoveButton({ wordId, word, familyKey, familyName, membershipId, isBase = false }: {
+  wordId: string; word: string; familyKey: string; familyName: string; membershipId?: string; isBase?: boolean;
 }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
@@ -22,7 +23,9 @@ export function FamilyRemoveButton({ wordId, word, familyKey, familyName, isBase
         setError("");
         start(async () => {
           try {
-            const result = await removeSpellingFamilyMember({ wordId, familyKey });
+            const result = membershipId
+              ? await removeManagedFamilyMember({ wordId, membershipId, requestId: crypto.randomUUID() })
+              : await removeSpellingFamilyMember({ wordId, familyKey });
             if (!result.ok) setError(result.error ?? "The family link could not be removed.");
             else { setRemoved(true); router.refresh(); }
           } catch { setError("The family link could not be removed. Try again."); }

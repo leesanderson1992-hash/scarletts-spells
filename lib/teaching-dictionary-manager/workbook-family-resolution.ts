@@ -7,9 +7,10 @@ import type { DictionarySenseSet } from "./senses";
 import { generatedWordSum } from "./authoring";
 import { familyIdentityFeedback } from "./family-identity-feedback";
 import { reviewedRetiredFamilyTarget } from "./reviewed-retired-family";
+import { withCoreFamilySummaries } from "./core-family-summaries";
 
 type Db = ReturnType<typeof createServiceRoleClient>;
-export type WorkbookFamily = { key: string; base: string; meaning: string; partOfSpeech: string; kind: "free_base" | "bound_root" };
+export type WorkbookFamily = { key: string; base: string; meaning: string; coreMeaning?: string | null; partOfSpeech: string; kind: "free_base" | "bound_root" };
 export type WorkbookBaseChoice = { wordId: string; senseId: string; partId: string; meaning: string; partOfSpeech: string; completeDerived?: boolean };
 
 export class WorkbookFamilyReviewError extends Error {
@@ -28,7 +29,7 @@ export async function approvedWorkbookFamily(db: Db, key: string, includeRoots =
     .select("family_key,base_lemma,base_meaning,base_part_of_speech,base_kind,review_status,canonical_family_key")
     .eq("family_key", key).order("revision", { ascending: false }).limit(1).maybeSingle();
   if (result.error) throw new Error("Could not read the approved word family.");
-  const row = result.data;
+  const row = result.data ? (await withCoreFamilySummaries(db, [result.data]))[0] : null;
   if (row?.canonical_family_key && row.canonical_family_key !== row.family_key)
     return approvedWorkbookFamily(db, row.canonical_family_key, includeRoots, context, visited);
   if (row?.review_status === "retired") {
@@ -51,7 +52,7 @@ export async function approvedWorkbookFamily(db: Db, key: string, includeRoots =
     if(known.size&&!known.has(row.canonical_family_key??row.family_key))return null;
   }
   return row?.review_status === "approved" && (row.base_kind === "free_base" || (includeRoots && row.base_kind === "bound_root"))
-    ? { key: row.family_key, base: row.base_lemma, meaning: row.base_meaning, partOfSpeech: row.base_part_of_speech, kind: row.base_kind } : null;
+    ? { key: row.family_key, base: row.base_lemma, meaning: row.base_meaning, coreMeaning: row.core_meaning, partOfSpeech: row.base_part_of_speech, kind: row.base_kind } : null;
 }
 
 type WorkbookBasePartOfSpeech = "verb" | "adjective" | null;
@@ -94,11 +95,11 @@ export async function loadWorkbookFamilyChoices(db: Db, base: string, includeRoo
   if (familyRows.error) throw new Error("Could not load the approved word families.");
   const families: WorkbookFamily[] = [];
   const seen = new Set<string>();
-  for (const row of familyRows.data) {
+  for (const row of await withCoreFamilySummaries(db, familyRows.data)) {
     if (seen.has(row.family_key)) continue;
     seen.add(row.family_key);
     if (row.review_status === "approved" && (row.base_kind === "free_base" || (includeRoots && row.base_kind === "bound_root")))
-      families.push({ key: row.family_key, base: row.base_lemma, meaning: row.base_meaning, partOfSpeech: row.base_part_of_speech, kind: row.base_kind });
+      families.push({ key: row.family_key, base: row.base_lemma, meaning: row.base_meaning, coreMeaning: row.core_meaning, partOfSpeech: row.base_part_of_speech, kind: row.base_kind });
   }
   return { families, ...reviewedBases, basePartOfSpeech };
 }

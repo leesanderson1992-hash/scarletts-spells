@@ -1,5 +1,7 @@
 /** Shared feedback for individual, suggestion and workbook family decisions. */
 export function familyIdentityFeedback(message: string): string | null {
+  if (message.includes("CORE_FAMILY_MEANING_REVIEW_REQUIRED"))
+    return "This base already has a shared core family. Review whether this meaning belongs to it before creating another family.";
   if (message.includes("FAMILY_IDENTITY_RETIRED_USE_PARENT"))
     return "This inflected form already has a reviewed parent family. Use that relationship in the Dictionary instead of creating a standalone family.";
   if (message.includes("FAMILY_RETIREMENT_REVIEW_CHANGED"))

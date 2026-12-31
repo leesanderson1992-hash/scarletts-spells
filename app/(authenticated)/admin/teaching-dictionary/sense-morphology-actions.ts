@@ -1,4 +1,5 @@
 "use server";
+import { withCoreFamilySummaries } from "@/lib/teaching-dictionary-manager/core-family-summaries";
 import { scheduleFamilyDependencyRecheck } from "@/lib/teaching-dictionary-manager/family-dependency-scheduling";
 
 import { randomUUID } from "node:crypto";
@@ -15,12 +16,13 @@ export async function findSenseFamilies(forms: string[]) {
   await requireAdminUser();
   const bases = [...new Set(forms.map(form => form.trim().toLocaleLowerCase("en-GB")).filter(Boolean))];
   if (!bases.length || bases.length > 12 || bases.some(base => base.length > 120)) return [];
-  const result = await createServiceRoleClient().from("teaching_dictionary_families_with_current_meaning")
+  const db = createServiceRoleClient();
+  const result = await db.from("teaching_dictionary_families_with_current_meaning")
     .select("family_key,revision,base_lemma,base_kind,base_part_of_speech,base_meaning,canonical_base_word_id,canonical_base_sense_id,review_status").eq("is_current_family", true)
     .in("base_lemma", bases).order("revision", { ascending: false });
   if (result.error) throw new Error("Could not load matching families.");
   const seen = new Set<string>();
-  return result.data.filter(family => {
+  return (await withCoreFamilySummaries(db, result.data)).filter(family => {
     if (seen.has(family.family_key)) return false;
     seen.add(family.family_key);
     return family.review_status === "approved";
@@ -82,7 +84,7 @@ export async function reviewSenseFamilyMembership(input: { wordId: string; sense
     p_action: input.action, p_actor: actor.id,
     p_source_reference: `Teaching Dictionary meaning family ${input.action}`,
   });
-  if (result.error) return { ok: false, error: result.error.message.match(/SENSE_FAMILY_[A-Z_]+/)?.[0]
+  if (result.error) return { ok: false, error: familyIdentityFeedback(result.error.message) ?? result.error.message.match(/SENSE_FAMILY_[A-Z_]+/)?.[0]
     ?.replaceAll("_", " ").toLowerCase() ?? "The family link could not be approved." };
   updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
   revalidatePath(`/admin/teaching-dictionary/${input.wordId}`);

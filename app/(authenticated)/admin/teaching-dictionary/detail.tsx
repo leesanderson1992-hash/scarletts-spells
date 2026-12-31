@@ -1,3 +1,4 @@
+import { withCoreFamilySummaries } from "@/lib/teaching-dictionary-manager/core-family-summaries";
 import { reviewedSpellingFamilyMemberships } from "@/lib/teaching-dictionary-manager/spelling-family-memberships";
 import { loadReviewedFamilyRelationships } from '@/lib/teaching-dictionary-manager/reviewed-family-relationships';
 import { ADLE_CURRICULUM_ROUTE_REGISTRY } from '@/lib/adle/curriculum-readiness/route-registry';
@@ -398,7 +399,7 @@ export async function TeachingDictionaryDetail({
     : { data: [], error: null };
   if (matchingFamilies.error) throw new Error("TEACHING_SENSE_FAMILY_OPTIONS_READ_FAILED");
   const latestFamilies = new Map<string, NonNullable<typeof matchingFamilies.data>[number]>();
-  for (const family of matchingFamilies.data ?? []) if (!latestFamilies.has(family.family_key))
+  for (const family of await withCoreFamilySummaries(db, matchingFamilies.data ?? [])) if (!latestFamilies.has(family.family_key))
     latestFamilies.set(family.family_key, family);
   const lessonSenseBindings = wordId && environment
     ? await db.from("teaching_dictionary_lesson_sense_bindings")

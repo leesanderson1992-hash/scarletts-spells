@@ -7,6 +7,7 @@ export type FamilySearchRow = {
   revision: number;
   base_lemma: string;
   base_meaning: string;
+  core_meaning?: string | null;
   base_kind: "free_base" | "bound_root";
   base_part_of_speech?: string;
 };
@@ -26,7 +27,7 @@ export function familySearchResults(rows: readonly FamilySearchRow[], term: stri
   }
   return [...latest.values()].map((row) => ({
     kind: "lexical" as const, id: row.family_key, name: adminLexicalFamilyDisplayName(row),
-    meaning: row.base_meaning, baseLemma: row.base_lemma, baseKind: row.base_kind,
+    meaning: row.core_meaning ?? row.base_meaning, baseLemma: row.base_lemma, baseKind: row.base_kind,
   })).sort((a, b) =>
     Number(b.baseLemma.toLocaleLowerCase("en-GB") === term) -
       Number(a.baseLemma.toLocaleLowerCase("en-GB") === term) ||

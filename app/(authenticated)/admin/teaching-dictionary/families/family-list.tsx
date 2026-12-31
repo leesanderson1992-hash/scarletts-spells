@@ -79,7 +79,7 @@ export function FamilyManagementList({ families, members, initialFamily, initial
             <button className="text-left font-semibold" type="button" aria-expanded={expanded} aria-controls={`family-detail-${key}`}
               onClick={() => toggle(family)}><span aria-hidden="true">{expanded ? "▾" : "▸"} </span>{family.base_lemma}</button>
             <p className="text-xs text-[color:var(--mid)]">{family.base_part_of_speech}{family.base_kind === "bound_root" ? " · bound root" : ""}{!family.is_current_family ? " · History" : ""}</p>
-            <p className="mt-1 text-xs">{family.base_meaning}</p>
+            <p className="mt-1 text-xs">{family.core_meaning ?? family.base_meaning}</p>
             {family.is_current_family && family.reviewReasons.length > 0 && <p className="mt-1 text-xs text-amber-900">{family.reviewReasons.join(" · ")}</p>}
             {family.is_current_family && family.reviewReasons.length > 0 && <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs" data-family-resolution-links>
               {(comparison ? [{ label: "Review this family", href: familyReviewWordHref(family) }] : familyResolutionLinks(family)).map(link => <a key={link.href} className="font-semibold underline" href={link.href}>{link.label} →</a>)}

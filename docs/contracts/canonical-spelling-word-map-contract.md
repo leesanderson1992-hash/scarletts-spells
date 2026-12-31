@@ -74,6 +74,15 @@ possibly parallel family under newer wording. Once an existing family has a
 confirmed current meaning, a genuinely different reviewed meaning can still
 have its own family.
 
+The owner-approved `REVIEWED_CORE_FAMILIES_V1_STAGING` trial adds an explicit
+reviewed core shared by related meaning references for Apply, Operate and Cream.
+A context, lesson or word-class change alone does not create another family.
+The precise word meanings remain intact; genuine unrelated meanings and roots
+stay separate. This is a staged extension to the Production identity policy
+above, pending review before release. See the
+[core-family staging record](../implementation/reviewed-core-families-staging-2026-12-31.md)
+for the model, environment scope and preservation evidence.
+
 A complete teaching base may itself have internal morphology. Preserve that
 analysis while recording the base used for the intended explanation. Relationship
 kind, usefulness for a spelling explanation and route-specific lesson use are

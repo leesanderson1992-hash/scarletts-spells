@@ -20,6 +20,7 @@ type Suggestion = { label: string; parts: unknown[]; joins: unknown[]; transform
 type Analysis = { id: string; sense_id: string; morphology_parts: unknown[];
   morphology_joins: unknown[]; morphology_transformations: unknown[]; word_sum: string };
 type Family = { base_part_of_speech?: string; family_key: string; base_lemma: string; base_kind: string; base_meaning: string;
+  core_meaning?: string | null; core_sense_ids?: string[];
   canonical_base_word_id: string | null; canonical_base_sense_id?: string | null; revision?: number };
 type Link = { id: string; sense_id: string; sense_morphology_id: string;
   family_key: string; component_part_id: string; relationship_kind: string; base_meaning?: string };
@@ -46,7 +47,7 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
   const [familyMode, setFamilyMode] = useState<"find" | "create" | null>(() => {
     const family = props.families.find(row => row.family_key === props.focusFamilyKey);
     const meaningConfirmed = family?.canonical_base_word_id === props.wordId
-      && family?.canonical_base_sense_id === props.senseId;
+      && familyBaseMeaningReviewState(family, props.senseId, false) === "confirmed";
     return props.focusFamilyKey && !meaningConfirmed
       && !props.links.some(link => link.family_key === props.focusFamilyKey && link.sense_id === props.senseId
         && link.sense_morphology_id === props.current?.id) ? "find" : null;
@@ -85,7 +86,8 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
   const focusedFamily = props.focusFamilyKey ? families.get(props.focusFamilyKey) : undefined;
   const approvedBaseLink = currentLinks.find(link => link.family_key === props.focusFamilyKey
     && link.relationship_kind === "free_base" && focusedFamily?.canonical_base_word_id === props.wordId);
-  const baseMeaningState = familyBaseMeaningReviewState(focusedFamily, props.senseId, Boolean(approvedBaseLink));
+  const baseMeaningState = focusedFamily?.canonical_base_word_id === props.wordId
+    ? familyBaseMeaningReviewState(focusedFamily, props.senseId, Boolean(approvedBaseLink)) : null;
   const [meaningConfirmed, setMeaningConfirmed] = useState(false);
   function confirmBaseMeaning() {
     if (!focusedFamily?.revision || !approvedBaseLink) return;
@@ -245,7 +247,8 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
           <p className="mt-1 text-xs">Confirm only if they describe the same meaning. If the older definition combines different meanings, review those meanings first.</p>
           <button type="button" className="mt-2 w-fit rounded border px-3 py-2 font-semibold" disabled={pending}
             onClick={confirmBaseMeaning}>{pending ? "Confirming…" : "Confirm this family meaning"}</button>
-        </> : baseMeaningState === "different_meaning" ? <p>This family uses another confirmed meaning. Select that meaning to review its existing link.</p>
+        </> : baseMeaningState === "core_review_required" ? <p>This base has a shared core family. Review this meaning’s relationship to that core before creating another family.</p>
+        : baseMeaningState === "different_meaning" ? <p>This family uses another confirmed meaning. Select that meaning to review its existing link.</p>
           : <p>This older family needs a defining Dictionary meaning. Review the meaning and its parts before confirming a base-word link.</p>}
     </section>}
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--paper)] p-3">
@@ -268,6 +271,7 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
         {familyRelationshipFeedback(props.reviewedFamilyRelationships.find(saved => saved.id === link.id)!, props.displayWord)}</span> : null}
       <span><strong>{families.has(link.family_key) ? adminLexicalFamilyDisplayName(families.get(link.family_key)!) : `${typedParts.find(part => part.id === link.component_part_id)?.sourceText ?? "Family"} — ${link.base_meaning ?? ""}`}</strong> · {link.relationship_kind.replaceAll("_", " ")}</span>
       <FamilyRemoveButton wordId={props.wordId} word={props.displayWord} familyKey={link.family_key}
+        membershipId={families.get(link.family_key)?.core_meaning ? link.id : undefined}
         familyName={families.has(link.family_key) ? adminLexicalFamilyDisplayName(families.get(link.family_key)!) : link.family_key}
         isBase={families.get(link.family_key)?.canonical_base_word_id === props.wordId} />
     </div>)}

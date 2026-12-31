@@ -4,6 +4,8 @@ export const FAMILY_MANAGEMENT_PATH = "/admin/teaching-dictionary/families";
 export type ManagedFamily = {
   family_key: string; canonical_family_key: string; revision: number;
   base_lemma: string; base_meaning: string; base_kind: string; base_part_of_speech: string;
+  core_meaning?: string | null;
+  core_sense_ids?: string[];
   canonical_base_word_id: string | null; canonical_base_sense_id: string | null;
   review_status: string; is_current_family: boolean; reviewReasons: string[];
 };
@@ -43,7 +45,9 @@ export function managedMemberRemovalReason(link: ReviewedFamilyRelationship, bas
     return "Family base — manage its meaning in the Dictionary.";
   if (!link.spelling_projection_member)
     return "Grammatical relationship — review it in the Dictionary.";
-  if (!link.is_current_family || link.family_key !== link.canonical_family_key)
+  // The shared reader grants currentness to a reviewed core alias while keeping
+  // its original source key for exact withdrawal. SQL verifies that review again.
+  if (!link.is_current_family)
     return "Older source link — review it in the Dictionary.";
   return null;
 }
@@ -76,9 +80,10 @@ export function familyResolutionLinks(family: ManagedFamily) {
 }
 
 /** An approved membership and a confirmed family meaning are separate facts. */
-export function familyBaseMeaningReviewState(family: { canonical_base_sense_id?: string | null } | undefined,
+export function familyBaseMeaningReviewState(family: { canonical_base_sense_id?: string | null; core_meaning?: string | null; core_sense_ids?: string[] } | undefined,
   senseId: string, hasApprovedBaseLink: boolean) {
   if (!family) return null;
+  if (family.core_meaning) return family.core_sense_ids?.includes(senseId) ? "confirmed" : "core_review_required";
   if (family.canonical_base_sense_id === senseId) return "confirmed";
   if (family.canonical_base_sense_id) return "different_meaning";
   return hasApprovedBaseLink ? "confirm_existing" : "choose_meaning";

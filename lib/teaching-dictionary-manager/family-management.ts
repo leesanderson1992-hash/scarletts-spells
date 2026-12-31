@@ -6,6 +6,7 @@ import { loadLessonDeassignments } from "./lesson-deassignments";
 import { managedMemberRemovalReason, type ManagedFamily, type ManagedFamilyDetail } from "./family-management-contract";
 import {loadNativeFamilyDispositionLinks} from "./native-family-dispositions";
 import { reviewedRetiredFamilyTarget } from "./reviewed-retired-family";
+import { withCoreFamilySummaries } from "./core-family-summaries";
 
 const columns = "family_key,canonical_family_key,revision,base_lemma,base_meaning,base_kind,base_part_of_speech,canonical_base_word_id,canonical_base_sense_id,review_status,is_current_family";
 type FamilyRow = Omit<ManagedFamily, "reviewReasons">;
@@ -21,7 +22,7 @@ export async function loadFamilyReviewContext(db: SupabaseClient, wordId: string
     .eq("family_key", key).eq("canonical_base_word_id", wordId).eq("is_current_family", true)
     .order("revision", { ascending: false }).limit(1).maybeSingle();
   if (result.error) throw new Error("The requested family review could not load. Return to the family list and retry.");
-  return result.data ? { ...result.data, reviewReasons: [] } as ManagedFamily : null;
+  return result.data ? { ...(await withCoreFamilySummaries(db, [result.data]))[0], reviewReasons: [] } as ManagedFamily : null;
 }
 
 /** Explicit pagination: a REST row cap must never masquerade as the whole catalogue. */
@@ -46,7 +47,7 @@ export async function loadManagedFamilyIndex(db: SupabaseClient) {
     const identity = `${row.canonical_base_word_id}:${row.canonical_base_sense_id}`;
     identities.set(identity, new Set([...(identities.get(identity) ?? []), row.family_key]));
   }
-  return [...latest.values()].map(row => ({ ...row, reviewReasons: [
+  return (await withCoreFamilySummaries(db, [...latest.values()])).map(row => ({ ...row, reviewReasons: [
     ...(row.review_status !== "approved" ? ["Family revision needs review"] : []),
     ...(row.base_kind === "free_base" && !row.canonical_base_sense_id ? ["Choose the family meaning"] : []),
     ...((identities.get(`${row.canonical_base_word_id}:${row.canonical_base_sense_id}`)?.size ?? 0) > 1

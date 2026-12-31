@@ -1,0 +1,103 @@
+# Reviewed core families: Apply, Operate and Cream
+
+## Authority and environment
+
+The owner approved a staging trial of one shared core family for related uses of
+Apply, Operate and Cream, preserving workbook keys, lessons and levelling and
+bringing back results before release. This supersedes the earlier proposal to
+split these examples by contextual use. Policy identifier:
+`REVIEWED_CORE_FAMILIES_V1_STAGING`. Production remains on its previous release;
+this document does not authorise a Production migration or promotion.
+
+A complete meaningful base may have deeper canonical morphology. Related uses,
+changes of word class and lesson examples do not each require a family. Genuine
+unrelated homonyms and roots retain their separate reviewed identities. The
+canonical word-map contract remains the authority for relationships, spelling
+eligibility, lesson admission and the separate proficiency system.
+
+## Model and implementation
+
+An immutable, versioned core review records a family summary and the explicitly
+accepted base-meaning references. Each reference pins its current Dictionary
+meaning, pronunciation and canonical morphology. This is a decision that the
+meanings belong to a shared core, not a claim that their definitions or examples
+are interchangeable. A primary base meaning remains available for compatibility.
+
+The shared resolver reuses the core family for an accepted meaning. An unknown
+or changed meaning needs review rather than silently generating another family.
+Existing independently reviewed homonyms and bound roots remain separate.
+Backend-only functions, fixed search paths, RLS, expected-review checks and the
+existing admin allowlist retain the authoring boundary. No meaning similarity
+heuristic, spelling-only match or global unhide is introduced.
+
+Reviewed successions put older keys under History. Current spelling readers
+project accepted older approvals to the canonical core key while preserving
+their original event IDs, meaning/component facts and withdrawal source. The
+shared relationship reader retains the source key for audit and exact removal.
+The × writer rechecks the core review before accepting withdrawal from such a
+source. Other historical or grammatical sources keep their earlier restrictions.
+
+Family management, Dictionary family selection/search and workbook choices show
+the reviewed core summary. The summary does not replace saved word definitions,
+word-part glosses or issued lesson content. A related base meaning already
+reviewed into the core is shown as confirmed; it is not asked to establish a
+second contextual family.
+
+Migrations:
+
+- `20261231150004_reviewed_core_family_meanings.sql`
+- `20261231154244_preserve_independent_core_family_meanings.sql`
+
+The second migration preserves an already approved independent homonym while
+retaining the review requirement for an unknown or changed core meaning.
+Production must receive the reviewed schema before any separately approved
+application deployment that reads the new summary view.
+
+## Named staging mapping
+
+| Core family | Canonical key | Historical keys retained |
+| --- | --- | --- |
+| Apply | `apply_verb_base_family` | `apply_verb_y_ed_base_apply_verb_1_base_family` |
+| Operate | `operate_verb_base_family` | `operate_verb_ion_machine_base_family`; `operate_verb_legacy_sense_ca506c2f_f9ba_5e9c_beab_5356e8a05331_base_family` |
+| Cream | `cream_noun_base_family` | No additional family merged; older revisions remain readable. |
+
+Apply retains apply, applied and applicable. Operate retains operate, both
+reviewed operation meanings and co-operate. Cream retains cream and its reviewed
+ice cream component, alongside ice cream's separate Ice link. No new standalone
+skin cream entry or plausible extra family member is inserted.
+
+Staging initially had the newer Apply family, two Apply meanings, cream without
+a reviewed sense family, and an existing ice cream → Ice link. Operate,
+operation, co-operate and applicable were absent. Labelled mirrors of their
+existing Production words, meanings and parts supply the named trial. Existing
+staged meanings are retained; the third Production Apply review meaning is
+tested as an additional related-meaning review inside a rolled-back trial.
+Original raw-member provenance is retained in the source inventory; it is not
+forged against different staged global morphology IDs. No word–skill binding,
+learner assignment or proficiency registry group is created by the mirrors.
+
+## Verification and current checkpoint
+
+The disposable full rehearsal preserves all original staged facts and approval
+IDs, 422 compiled snapshots, 54 release heads/currentness values, learner-evidence
+hashes and existing word–skill/group mappings. It saves accepted base meanings
+through the individual editor and workbook creator, resolves all six named
+keys, and round-trips the complete eight-word/twelve-meaning support workbook
+twice without redundant approvals. Exact removal/retry keeps Operation's other
+meaning. Changed facts and unreviewed meanings fail closed; the separate Ice
+component remains present.
+
+Numerical checks compare all 180,936 existing staged word–skill mappings and
+fixed evidence/date results across 84 skills. They remain unchanged, including
+after the four labelled missing-word mirrors are added. These comparisons do
+not write authentic learner evidence.
+
+Evidence directory:
+`outputs/adle-family-alignment/core-meaning-staging-20261231/`.
+The installed-stage integration runner is
+`scripts/core-family-meaning-regression.cjs`; supply the prepared staging manifest
+and output directory. Its authoring, workbook and removal trials roll back.
+
+Native Preview/browser validation and the final live preservation readback are
+recorded in the final trial receipt when complete. This checkpoint is not a
+Production release or a fresh child Finish playthrough of every lesson.
