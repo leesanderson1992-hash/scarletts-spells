@@ -48,6 +48,7 @@ Migrations:
 - `20261231150004_reviewed_core_family_meanings.sql`
 - `20261231154244_preserve_independent_core_family_meanings.sql`
 - `20261231161620_bound_requested_inflection_authorities.sql`
+- `20261231170236_bound_core_family_alias_projection.sql`
 
 The second migration preserves an already approved independent homonym while
 retaining the review requirement for an unknown or changed core meaning.
@@ -57,6 +58,12 @@ timeouts in the existing unscoped hash work. Null scopes retain the full read;
 all activation, manifest, fingerprint and member validation remains in place.
 A transactional parity regression covers all 447 released members and 27 word
 and skill scopes in both RPC versions.
+The fourth migration first rejects ordinary non-alias keys, validates each
+scoped core History key once in the shared reader, and reuses that trusted result
+in the spelling projection. It preserves every field for all 1,550 words with
+saved family events and all six named workbook keys. This addresses the second
+Dictionary refresh timeout observed on R2. The installed authoring/import
+regression is rerun after this repair.
 Production must receive the reviewed schema before any separately approved
 application deployment that reads the new summary view.
 
@@ -95,9 +102,12 @@ meaning. Changed facts and unreviewed meanings fail closed; the separate Ice
 component remains present.
 
 Numerical checks compare all 180,936 existing staged word–skill mappings and
-fixed evidence/date results across 84 skills. They remain unchanged, including
-after the four labelled missing-word mirrors are added. These comparisons do
-not write authentic learner evidence.
+fixed evidence/date results across 84 skills. Every skill comparison has
+nonempty synthetic evidence: 1,134 events in total. They remain unchanged,
+including after the four labelled missing-word mirrors are added. These
+comparisons do not write authentic learner evidence. The read-only runner is
+`scripts/core-family-levelling-regression.cjs`; it requires the frozen pre-change
+inventory and report path.
 
 Evidence directory:
 `outputs/adle-family-alignment/core-meaning-staging-20261231/`.
