@@ -158,6 +158,9 @@ inflection cannot be recreated as its own free base. Historical source members
 and existing proficiency registry identities remain intact. This mechanism is
 in staging pending owner review; Production still uses the existing succession
 handling. It does not relax the reviewed-equivalence or empty-retirement guards.
+An admin action to record a new version of a retirement disposition after facts
+change is still required before broader rollout; an existing receipt must not
+be overwritten to make an older workbook pass.
 
 Routine owner-approved Dictionary definitions/examples may be corrected in
 Production using the existing audited meaning review. A changed fact pinned by
