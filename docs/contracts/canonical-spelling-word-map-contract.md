@@ -148,19 +148,32 @@ available alongside the approved explicit decision. See the
 The phased implementation and environment status are recorded in
 [the family consolidation receipt](../implementation/family-consolidation-2026-12-30.md).
 
-An explicitly reviewed retirement may retain a particular current relationship
-without declaring different contextual meanings equivalent. The staging
-retirement reader pins the original family, exact source and target senses,
-source analysis and an immutable retained membership approval. Renewing that
-same approval is allowed; withdrawal or changed meaning/parts requires review.
-Older workbook keys resolve through that checked disposition. A retired
-inflection cannot be recreated as its own free base. Historical source members
-and existing proficiency registry identities remain intact. This mechanism is
-in staging pending owner review; Production still uses the existing succession
-handling. It does not relax the reviewed-equivalence or empty-retirement guards.
-An admin action to record a new version of a retirement disposition after facts
-change is still required before broader rollout; an existing receipt must not
-be overwritten to make an older workbook pass.
+An explicitly reviewed retirement may retain particular current relationships
+without declaring different contextual meanings equivalent. Production resolves
+older workbook keys using the exact word, selected meaning and component. The
+review pins the original family, source and target senses and pronunciations,
+canonical analyses, and current membership or explicitly reviewed native
+verb-form authority. Ambiguous rows require a meaning choice. Renewing the same
+membership approval retains compatibility; withdrawal or changed facts blocks
+reuse and supplies a direct admin review link. A valid older key for a different
+meaning never implicitly assigns that meaning to another family.
+
+Under History, **Review older workbook links** shows approved destinations and
+earlier exact meaning/destination snapshots. Saving records an immutable new
+version after checking the displayed facts; a database preview fingerprint and
+expected version reject stale facts and concurrent reviews. Idempotent retry
+cannot overwrite another decision. The normal admin allowlist guards actions;
+disposition tables and functions remain backend-only. Single-target compatibility
+readers remain available; a mixed key never supplies an arbitrary default.
+
+Retired inflection meanings cannot be recreated as free bases. Dictionary and
+Family management show explicitly reviewed Get → got as a grammatical form,
+without inventing a spelling membership or suffix analysis. Native workbook
+feedback uses that saved relationship and checks lesson requirements separately.
+Historical source members, issued snapshots and proficiency registry identities
+remain intact. The reviewed-equivalence and empty-retirement guards are unchanged.
+See the [reviewed family batch release](../implementation/reviewed-family-batch-production-release-2026-12-31.md)
+and [implementation details](../implementation/family-context-disposition-review-2026-12-31.md).
 
 Routine owner-approved Dictionary definitions/examples may be corrected in
 Production using the existing audited meaning review. A changed fact pinned by
