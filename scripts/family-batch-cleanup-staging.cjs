@@ -5,9 +5,13 @@ const fs = require("fs"),
   env = require("util").parseEnv(fs.readFileSync(".env.staging.local", "utf8")),
   project = "qkpjbajicacbrphthibk",
   D = "outputs/adle-family-alignment/batch-cleanup-staging-20261231/",
-  plan = JSON.parse(fs.readFileSync(D + "reviewed-plan.private.json")),
+  batchLabel = process.env.FAMILY_BATCH_LABEL ?? "legacy",
+  planFile = process.env.FAMILY_BATCH_PLAN_FILE ?? "reviewed-plan.private.json",
+  plan = JSON.parse(fs.readFileSync(D + planFile)),
   source = JSON.parse(fs.readFileSync(D + "production-inventory.private.json")),
   mode = process.argv[2];
+a(/^[a-z0-9-]{1,32}$/.test(batchLabel));
+a(/^[a-z0-9._-]+\.json$/.test(planFile));
 a.equal(project, "qkpjbajicacbrphthibk");
 a.equal(
   env.NEXT_PUBLIC_SUPABASE_URL,
@@ -15,9 +19,9 @@ a.equal(
 );
 a(env.SUPABASE_STAGING_DB_URL.includes(project));
 a(["rehearse", "apply"].includes(mode));
-if (mode === "apply")
+if (mode === "apply" && require.main === module)
   a(
-    !fs.existsSync(D + "legacy-batch-apply.json"),
+    !fs.existsSync(D + batchLabel + "-batch-apply.json"),
     "Do not repeat an applied batch",
   );
 const pg = new Client({
@@ -81,6 +85,8 @@ async function stage(e) {
   let sense = set?.sense_set.senses.find(
     (s) => norm(s.definition) === norm(e.coreMeaning),
   );
+  if (e.preferredStageSenseId)
+    sense = set?.sense_set.senses.find((s) => s.id === e.preferredStageSenseId);
   if (!sense && relatedStage[e.word])
     sense = set?.sense_set.senses.find((s) => s.id === relatedStage[e.word]);
   if (set && !sense)
@@ -159,23 +165,81 @@ async function stage(e) {
       for (const m of analyses)
         m.senseId = m.senseId.replace(e.wordId, word.id);
     }
-    await q(
-      "select import_reviewed_teaching_dictionary_word($1,$2,$3,$4,$5,$6,$7,$8)",
-      [
-        e.requestId,
-        word.id,
-        word.display_word,
-        "",
-        JSON.stringify(senses),
-        JSON.stringify(analyses),
-        actor,
-        sourceRef,
-      ],
-    );
+    if (e.modernOnly)
+      await q(
+        "select review_teaching_dictionary_multi_sense_csv($1,$2,$3,$4,$5,$6,$7)",
+        [
+          e.requestId,
+          word.id,
+          null,
+          JSON.stringify(senses),
+          JSON.stringify(
+            analyses.map(
+              ({ familyKey, componentPartId, relationshipKind, ...m }) => m,
+            ),
+          ),
+          actor,
+          sourceRef,
+        ],
+      );
+    else
+      await q(
+        "select import_reviewed_teaching_dictionary_word($1,$2,$3,$4,$5,$6,$7,$8)",
+        [
+          e.requestId,
+          word.id,
+          word.display_word,
+          "",
+          JSON.stringify(senses),
+          JSON.stringify(analyses),
+          actor,
+          sourceRef,
+        ],
+      );
     sense = senses.senses[0];
   }
   a(sense);
-  if (set) {
+  if (
+    e.retainedFamilyDescriptor &&
+    !e.preferredStageTarget &&
+    e.retainedFamilyDescriptor.family_key !== e.familyKey &&
+    e.retainedFamilyDescriptor.canonical_base_sense_id === sense.id &&
+    !(
+      await q(
+        "select f.family_key from teaching_dictionary_families_with_current_meaning f where f.canonical_base_word_id=$1 and f.is_current_family and f.review_status='approved' and f.base_kind='free_base' and f.family_key<>$2 and (f.canonical_base_sense_id=$3 or exists(select 1 from teaching_dictionary_reviewed_family_relationships_v1(array[$1::uuid]) r where r.canonical_family_key=f.family_key and r.spelling_projection_member and r.sense_id=$3))",
+        [word.id, e.familyKey, sense.id],
+      )
+    ).length &&
+    !(
+      await q(
+        "select family_key from canonical_teaching_dictionary_lexical_base_families where family_key=$1",
+        [e.retainedFamilyDescriptor.family_key],
+      )
+    ).length
+  ) {
+    const raw = source.rawFamilies.find(
+        (f) => f.family_key === e.familyKey && f.revision === e.revision,
+      ),
+      row = {
+        ...raw,
+        ...e.retainedFamilyDescriptor,
+        canonical_base_word_id: word.id,
+        review_status: "draft",
+        reviewed_by: actor,
+        reviewed_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+        source_reference: sourceRef,
+      };
+    await q(
+      "insert into canonical_teaching_dictionary_lexical_base_families select * from jsonb_populate_record(null::canonical_teaching_dictionary_lexical_base_families,$1)",
+      [JSON.stringify(row)],
+    );
+    await q(
+      "update canonical_teaching_dictionary_lexical_base_families set review_status='approved' where family_key=$1 and revision=$2",
+      [row.family_key, row.revision],
+    );
+  }
+  if (set || e.modernOnly) {
     family = (
       await q(
         "select * from teaching_dictionary_families_with_current_meaning where family_key=$1 order by revision desc limit 1",
@@ -206,11 +270,15 @@ async function stage(e) {
             p.sourceText === word.display_word &&
             p.surfaceText === word.display_word,
         );
-      a(part, "Keep the independently reviewed staged internal morphology");
-      await q(
-        "select approve_teaching_dictionary_spelling_family_member($1,$2,$3,$4,$5,$6,'free_base',$7)",
-        [e.requestId, word.id, sense.id, m.id, e.familyKey, part.id, actor],
+      a(
+        part || e.coreOnly,
+        "Keep the independently reviewed staged internal morphology",
       );
+      if (part)
+        await q(
+          "select approve_teaching_dictionary_spelling_family_member($1,$2,$3,$4,$5,$6,'free_base',$7)",
+          [e.requestId, word.id, sense.id, m.id, e.familyKey, part.id, actor],
+        );
     }
   }
   family = (
@@ -228,15 +296,16 @@ async function stage(e) {
         "select * from teaching_dictionary_families_with_current_meaning where canonical_base_word_id=$1 and is_current_family and review_status='approved' and base_kind='free_base' and family_key<>$2",
         [word.id, e.familyKey],
       )
-    ).filter(
-      (f) =>
-        f.canonical_base_sense_id === sense.id ||
-        links.some(
-          (l) =>
-            l.canonical_family_key === f.family_key &&
-            l.sense_id === sense.id &&
-            l.spelling_projection_member,
-        ),
+    ).filter((f) =>
+      e.preferredStageTarget
+        ? f.family_key === e.preferredStageTarget
+        : f.canonical_base_sense_id === sense.id ||
+          links.some(
+            (l) =>
+              l.canonical_family_key === f.family_key &&
+              l.sense_id === sense.id &&
+              l.spelling_projection_member,
+          ),
     );
   a(
     other.length <= 1,
@@ -270,7 +339,9 @@ async function stage(e) {
       coreMeaning:
         e.word === "outrage"
           ? "Something shocking or seriously unfair, or the strong anger it causes."
-          : (core?.core_meaning ?? e.coreMeaning),
+          : e.forceCoreMeaning
+            ? e.coreMeaning
+            : (core?.core_meaning ?? e.coreMeaning),
       primarySense: family.canonical_base_sense_id ?? sense.id,
       senseIds: [...ids],
       ...(other.length
@@ -305,21 +376,38 @@ async function stage(e) {
         ". Original keys, lessons and levelling retained.",
     ],
   );
-  a(
+  if (!e.coreOnly)
+    a(
+      (
+        await q(
+          "select id from teaching_dictionary_spelling_family_memberships_v1(null,$1)",
+          [[e.familyKey]],
+        )
+      ).length > 0,
+      "The original workbook key must remain usable",
+    );
+  a.equal(
     (
       await q(
-        "select id from teaching_dictionary_spelling_family_memberships_v1(null,$1)",
-        [[e.familyKey]],
+        "select reviewed_core_family_accepts_meaning_v1($1,$2,$3) accepted",
+        [target.family_key, word.id, sense.id],
       )
-    ).length > 0,
-    "The original workbook key must remain usable",
+    )[0].accepted,
+    true,
   );
+  const currentTarget = (
+    await q(
+      "select base_meaning from teaching_dictionary_families_with_current_meaning where family_key=$1 and is_current_family",
+      [target.family_key],
+    )
+  )[0];
   return {
     word: e.word,
     sourceKey: e.familyKey,
     retainedKey: target.family_key,
     targetRevision: target.revision,
-    targetMeaning: target.base_meaning,
+    targetMeaning: currentTarget.base_meaning,
+    coreReferenceOnly: !!e.coreOnly,
     action,
     newWord,
     newDictionaryFacts: !set,
@@ -328,7 +416,7 @@ async function stage(e) {
     stagingMeaningReused: sense.id,
   };
 }
-(async () => {
+async function run() {
   await pg.connect();
   try {
     await q("begin");
@@ -339,7 +427,10 @@ async function stage(e) {
       held = [];
     if (mode === "apply")
       fs.writeFileSync(
-        D + "staging-before.private.json",
+        D +
+          (batchLabel === "legacy"
+            ? "staging-before.private.json"
+            : batchLabel + "-staging-before.private.json"),
         JSON.stringify(before),
         { mode: 0o600 },
       );
@@ -371,10 +462,39 @@ async function stage(e) {
     const after =
         await require("./helpers/admin-family-review/state.cjs").capture(q),
       comparableBefore = structuredClone(before);
-    for (const r of results.filter((r) => r.action === "merge"))
+    for (const r of results.filter(
+      (r) => r.action === "merge" || r.action === "keep",
+    ))
       for (const m of comparableBefore.facts
         .teaching_dictionary_current_sense_family_memberships)
         if (m.family_key === r.sourceKey) m.base_meaning = r.targetMeaning;
+    // Preserve the historical row while allowing the explicitly reviewed
+    // first-syllable stress label for twenty to be stored canonically.
+    if (results.some((r) => r.word === "twenty")) {
+      const entry = plan.entries.find((e) => e.word === "twenty"),
+        old =
+          comparableBefore.facts.canonical_teaching_dictionary_word_metadata.find(
+            (m) => m.id === entry.sourceIds.metadata,
+          ),
+        next = after.facts.canonical_teaching_dictionary_word_metadata.find(
+          (m) => m.id === old?.id,
+        );
+      if (old && next && old.row_status !== next.row_status) {
+        const active =
+          after.facts.canonical_teaching_dictionary_word_metadata.find(
+            (m) =>
+              m.canonical_word_id === next.canonical_word_id &&
+              m.row_status === "active",
+          );
+        a.equal(old.stress_pattern, "first");
+        a.equal(next.row_status, "superseded");
+        a.equal(active.stress_pattern, "primary-unstressed");
+        a.equal(active.phoneme_hint, old.phoneme_hint);
+        a.equal(active.syllables, old.syllables);
+        old.row_status = next.row_status;
+        old.updated_at = next.updated_at;
+      }
+    }
     const preservation =
       require("./helpers/admin-family-review/state.cjs").preserve(
         comparableBefore,
@@ -389,7 +509,7 @@ async function stage(e) {
       );
     await q(mode === "apply" ? "commit" : "rollback");
     fs.writeFileSync(
-      D + "legacy-batch-" + mode + ".json",
+      D + batchLabel + "-batch-" + mode + ".json",
       JSON.stringify(
         {
           passed: true,
@@ -423,7 +543,10 @@ async function stage(e) {
     await pg.query("rollback").catch(() => {});
     await pg.end();
   }
-})().catch((e) => {
-  console.error(e.stack?.slice(0, 3500));
-  process.exitCode = 1;
-});
+}
+module.exports = { pg, q, stage, source, actor, env, D };
+if (require.main === module)
+  run().catch((e) => {
+    console.error(e.stack?.slice(0, 3500));
+    process.exitCode = 1;
+  });

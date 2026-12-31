@@ -156,6 +156,7 @@ for (const word of [
     "Related roles need precise Dictionary definitions/examples retained together; do not approve a mismatched class or example.";
 held.ever =
   "Review the emphasis/indefinite component role in however, whatever and whatsoever alongside the temporal base meaning.";
+a(!fs.existsSync(D + "reviewed-plan.private.json"), "Do not overwrite the frozen reviewed manifest");
 const entries = [];
 for (const q of p.queue.rows) {
   const f = p.families.find(
