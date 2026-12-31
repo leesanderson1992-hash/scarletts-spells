@@ -19,7 +19,8 @@ export type ManagedFamilyDetail = {
   family: ManagedFamily; members: ManagedMember[];
   legacyMembers: { wordId: string; word: string }[];
   tasks: ManagedFamilyTask[];
-  history: { familyKey: string; revision: number; meaning: string; status: string }[];
+  retainedFamilyKey?: string | null;
+  history: { familyKey: string; revision: number; meaning: string; status: string; label?: string }[];
 };
 
 /** Display one word chip while retaining every independently reviewed source. */

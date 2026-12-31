@@ -148,6 +148,23 @@ available alongside the approved explicit decision. See the
 The phased implementation and environment status are recorded in
 [the family consolidation receipt](../implementation/family-consolidation-2026-12-30.md).
 
+An explicitly reviewed retirement may retain a particular current relationship
+without declaring different contextual meanings equivalent. The staging
+retirement reader pins the original family, exact source and target senses,
+source analysis and an immutable retained membership approval. Renewing that
+same approval is allowed; withdrawal or changed meaning/parts requires review.
+Older workbook keys resolve through that checked disposition. A retired
+inflection cannot be recreated as its own free base. Historical source members
+and existing proficiency registry identities remain intact. This mechanism is
+in staging pending owner review; Production still uses the existing succession
+handling. It does not relax the reviewed-equivalence or empty-retirement guards.
+
+Routine owner-approved Dictionary definitions/examples may be corrected in
+Production using the existing audited meaning review. A changed fact pinned by
+a published lesson also requires a checked content update with the same word
+scope. Preserve issued snapshots and their completion authority; an unchanged
+activation-head count alone does not prove the intake pool remains usable.
+
 ## Current Phase 5 Teaching Dictionary boundary
 
 ### Reviewed adjective-degree family v1 (2026-09-29)

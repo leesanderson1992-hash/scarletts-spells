@@ -69,6 +69,17 @@ export async function loadWordBaseFamilies(
   db: SupabaseClient,
   wordId: string,
 ): Promise<FamilySummary[]> {
+  const withRetirementHistory = async (families: FamilySummary[]) => {
+    if (!families.length) return families;
+    const retired = await db.rpc("reviewed_retired_family_history_v1", { p_targets: families.map(f => f.name) });
+    if (retired.error) throw new Error("TEACHING_FAMILY_RETIREMENT_HISTORY_READ_FAILED", { cause: { code: retired.error.code } });
+    for (const row of retired.data ?? []) {
+      const family = families.find(f => f.name === row.target_family_key);
+      if (family) family.history = [...(family.history ?? []), { familyKey: row.family_key, revision: row.revision,
+        meaning: row.base_meaning, label: `Earlier ${row.base_lemma} family${row.mode === "grammatical_parent" ? " — parent relationship retained" : ""}` }];
+    }
+    return families;
+  };
   const read = async (query: PromiseLike<any>): Promise<any[]> => {
     const result = await query;
     if (result.error) throw new Error("TEACHING_FAMILY_SUMMARY_READ_FAILED", { cause: { code: result.error.code } });
@@ -245,7 +256,7 @@ export async function loadWordBaseFamilies(
     ...wordReviews.flatMap((row) => row.legacy_family_id || row.definition_id
       ? [String(row.legacy_family_id ?? row.definition_id)] : []),
   ])];
-  if (!candidateIds.length) return mergeWordFamilySummaries(registryFamilies, lexicalFamilies, [], lexicalSuccessorKeys);
+  if (!candidateIds.length) return withRetirementHistory(mergeWordFamilySummaries(registryFamilies, lexicalFamilies, [], lexicalSuccessorKeys));
   const reviewIds = wordReviews.map((row) => String(row.id));
   const releaseIds = [...new Set(wordReviews.map((row) => String(row.word_skill_release_id)))];
   const [wordWithdrawals, wordSkillWithdrawals] = await Promise.all([
@@ -264,7 +275,7 @@ export async function loadWordBaseFamilies(
     else activeForWord.add(id);
   }
   const familyIds = [...activeForWord];
-  if (!familyIds.length) return mergeWordFamilySummaries(registryFamilies, lexicalFamilies, [], lexicalSuccessorKeys);
+  if (!familyIds.length) return withRetirementHistory(mergeWordFamilySummaries(registryFamilies, lexicalFamilies, [], lexicalSuccessorKeys));
   const legacyIds = familyIds.filter((id) => wordLegacy.some((row) => row.base_word_family_id === id) ||
     wordReviews.some((row) => row.legacy_family_id === id));
   const definitionIds = familyIds.filter((id) => !legacyIds.includes(id));
@@ -346,5 +357,5 @@ export async function loadWordBaseFamilies(
       )
       .sort((a, b) => a.word.localeCompare(b.word, "en-GB")),
   }));
-  return mergeWordFamilySummaries(registryFamilies, lexicalFamilies, adleFamilies, lexicalSuccessorKeys);
+  return withRetirementHistory(mergeWordFamilySummaries(registryFamilies, lexicalFamilies, adleFamilies, lexicalSuccessorKeys));
 }

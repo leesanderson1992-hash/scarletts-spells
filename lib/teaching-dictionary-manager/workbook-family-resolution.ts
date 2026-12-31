@@ -6,19 +6,26 @@ import type { CanonicalPart } from "./canonical-morphology";
 import type { DictionarySenseSet } from "./senses";
 import { generatedWordSum } from "./authoring";
 import { familyIdentityFeedback } from "./family-identity-feedback";
+import { reviewedRetiredFamilyTarget } from "./reviewed-retired-family";
 
 type Db = ReturnType<typeof createServiceRoleClient>;
 export type WorkbookFamily = { key: string; base: string; meaning: string; partOfSpeech: string; kind: "free_base" | "bound_root" };
 export type WorkbookBaseChoice = { wordId: string; senseId: string; partId: string; meaning: string; partOfSpeech: string; completeDerived?: boolean };
 
-export async function approvedWorkbookFamily(db: Db, key: string, includeRoots = false): Promise<WorkbookFamily | null> {
+export async function approvedWorkbookFamily(db: Db, key: string, includeRoots = false, visited = new Set<string>()): Promise<WorkbookFamily | null> {
+  if (visited.has(key)) throw new Error("This family's History links need review.");
+  visited.add(key);
   const result = await db.from("teaching_dictionary_families_with_current_meaning")
     .select("family_key,base_lemma,base_meaning,base_part_of_speech,base_kind,review_status,canonical_family_key")
     .eq("family_key", key).order("revision", { ascending: false }).limit(1).maybeSingle();
   if (result.error) throw new Error("Could not read the approved word family.");
   const row = result.data;
   if (row?.canonical_family_key && row.canonical_family_key !== row.family_key)
-    return approvedWorkbookFamily(db, row.canonical_family_key, includeRoots);
+    return approvedWorkbookFamily(db, row.canonical_family_key, includeRoots, visited);
+  if (row?.review_status === "retired") {
+    const retained = await reviewedRetiredFamilyTarget(db, row.family_key);
+    return retained ? approvedWorkbookFamily(db, retained, includeRoots, visited) : null;
+  }
   return row?.review_status === "approved" && (row.base_kind === "free_base" || (includeRoots && row.base_kind === "bound_root"))
     ? { key: row.family_key, base: row.base_lemma, meaning: row.base_meaning, partOfSpeech: row.base_part_of_speech, kind: row.base_kind } : null;
 }

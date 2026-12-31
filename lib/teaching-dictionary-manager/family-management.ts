@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadReviewedFamilyRelationships } from "./reviewed-family-relationships";
 import { loadLessonDeassignments } from "./lesson-deassignments";
 import { managedMemberRemovalReason, type ManagedFamily, type ManagedFamilyDetail } from "./family-management-contract";
+import { reviewedRetiredFamilyTarget } from "./reviewed-retired-family";
 
 const columns = "family_key,canonical_family_key,revision,base_lemma,base_meaning,base_kind,base_part_of_speech,canonical_base_word_id,canonical_base_sense_id,review_status,is_current_family";
 type FamilyRow = Omit<ManagedFamily, "reviewReasons">;
@@ -107,13 +108,17 @@ export async function loadManagedFamilyDetail(db: SupabaseClient, environment: s
   const index = await loadManagedFamilyIndex(db);
   const family = index.find(row => row.family_key === key);
   if (!family) throw new Error("This family is unavailable. Refresh the list.");
-  const sources = index.filter(row => row.canonical_family_key === family.canonical_family_key).map(row => row.family_key);
+  const retiredHistory = family.is_current_family
+    ? await db.rpc("reviewed_retired_family_history_v1", { p_targets: [family.family_key] }) : { data: [], error: null };
+  if (retiredHistory.error) throw new Error("This family's reviewed History could not load. Refresh and retry.");
+  const sources = [...new Set([...index.filter(row => row.canonical_family_key === family.canonical_family_key).map(row => row.family_key),
+    ...(retiredHistory.data ?? []).map((row: { family_key: string }) => row.family_key)])];
   const [events, legacy, revisions] = await Promise.all([
     allRows<{ canonical_word_id: string }>(() => db.from("teaching_dictionary_sense_family_membership_events")
       .select("id,canonical_word_id").in("family_key", sources).order("id")),
     db.rpc("teaching_dictionary_lexical_members_read_v1", { p_families: sources }),
-    allRows<{ family_key: string; revision: number; base_meaning: string; review_status: string }>(() =>
-      db.from("teaching_dictionary_families_with_current_meaning").select("family_key,revision,base_meaning,review_status")
+    allRows<{ family_key: string; revision: number; base_lemma: string; base_meaning: string; review_status: string }>(() =>
+      db.from("teaching_dictionary_families_with_current_meaning").select("family_key,revision,base_lemma,base_meaning,review_status")
         .in("family_key", sources).order("family_key").order("revision", { ascending: false })),
   ]);
   if (legacy.error || (legacy.data?.length ?? 0) >= 1000) throw new Error("Older membership references could not load safely.");
@@ -174,10 +179,13 @@ export async function loadManagedFamilyDetail(db: SupabaseClient, environment: s
     for (const word of extraWords.data ?? []) words.set(word.id, word.display_word);
   }
   const excluded = new Map(exclusions);
-  return { family, members, legacyMembers, tasks: candidates.filter(task => !excluded.get(task.micro_skill_key)?.has(task.canonical_word_id))
+  const retainedFamilyKey = family.review_status === "retired"
+    ? await reviewedRetiredFamilyTarget(db, key) : null;
+  return { family, members, legacyMembers, retainedFamilyKey, tasks: candidates.filter(task => !excluded.get(task.micro_skill_key)?.has(task.canonical_word_id))
     .map(task => ({ id: task.id, skillKey: task.micro_skill_key, lesson: names.get(task.micro_skill_key) ?? task.micro_skill_key,
       word: words.get(task.canonical_word_id) ?? "Dictionary word", wordId: task.canonical_word_id, senseId: task.sense_id,
       detail: task.detail, status: task.status, familyResolved: task.family_resolved })),
     history: revisions.filter(row => row.family_key !== family.family_key || row.revision !== family.revision)
-      .map(row => ({ familyKey: row.family_key, revision: row.revision, meaning: row.base_meaning, status: row.review_status })) };
+      .map(row => ({ familyKey: row.family_key, revision: row.revision, meaning: row.base_meaning, status: row.review_status,
+        label: `Earlier ${row.base_lemma} family` })) };
 }

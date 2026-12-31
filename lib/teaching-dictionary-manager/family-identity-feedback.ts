@@ -1,5 +1,9 @@
 /** Shared feedback for individual, suggestion and workbook family decisions. */
 export function familyIdentityFeedback(message: string): string | null {
+  if (message.includes("FAMILY_IDENTITY_RETIRED_USE_PARENT"))
+    return "This inflected form already has a reviewed parent family. Use that relationship in the Dictionary instead of creating a standalone family.";
+  if (message.includes("FAMILY_RETIREMENT_REVIEW_CHANGED"))
+    return "This family's retained relationship changed. Review its Dictionary meaning and word parts before using the older key.";
   if (message.includes("FAMILY_IDENTITY_MEANING_REVIEW_REQUIRED"))
     return "An existing family’s meaning needs review. Confirm which reviewed meaning it represents before creating another family.";
   if (message.includes("FAMILY_IDENTITY_KIND_CONFLICT"))
