@@ -3,6 +3,22 @@ import { createHash } from "node:crypto";
 export interface V2GroupWord {
   id: string;
   normalisedWord: string;
+  baseInferenceEligible?: boolean;
+}
+
+/** QA Dictionary mirrors must not reinterpret established learner groups.
+ * Explicit reviewed membership and a word's own morphology still apply. */
+export function dictionaryWordForV2Groups(word: {
+  id: string;
+  normalised_word: string;
+  source_sheet?: string | null;
+}, environment: string): V2GroupWord {
+  return {
+    id: word.id,
+    normalisedWord: word.normalised_word,
+    baseInferenceEligible: !(environment === "staging" &&
+      word.source_sheet === "Owner-authorised family batch staging mirror"),
+  };
 }
 
 export interface V2FamilyMember {
@@ -114,7 +130,8 @@ export function deriveV2WordGroups(input: {
     }
     if (roots.size) morphologyRoots.set(row.canonical_word_id, roots);
   }
-  const dictionaryForms = new Set(input.words.map((word) => word.normalisedWord));
+  const inferenceWords = input.words.filter((word) => word.baseInferenceEligible !== false);
+  const dictionaryForms = new Set(inferenceWords.map((word) => word.normalisedWord));
   const inferredBase = (word: string): string | null => {
     const candidates = new Set<string>();
     for (const suffix of ["ing", "ed", "es", "s", "er", "est", "ly", "ness", "ful", "less", "ment", "able", "ible", "tion"]) {
@@ -139,7 +156,7 @@ export function deriveV2WordGroups(input: {
       byWordId.set(word.id, { key: `word:${base ?? word.normalisedWord}`, source: "exact_word", resolved: !base });
     }
   }
-  const idByForm = new Map(input.words.map((word) => [word.normalisedWord, word.id]));
+  const idByForm = new Map(inferenceWords.map((word) => [word.normalisedWord, word.id]));
   for (const word of input.words) {
     const group = byWordId.get(word.id);
     if (!group || group.source === "released_base_family") continue;

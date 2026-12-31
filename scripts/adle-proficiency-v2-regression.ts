@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { BASE_WORD_MERGE_PROFICIENCY_VERSION, calculateProficiencyV2, isV2ScoredEvent, type V2Evidence, type V2SkillInput } from "../lib/adle/proficiency/v2";
-import { deriveV2WordGroups } from "../lib/adle/proficiency/v2-groups";
+import { deriveV2WordGroups, dictionaryWordForV2Groups } from "../lib/adle/proficiency/v2-groups";
 import { isAdleCoverCheckSource } from "../lib/adle/proficiency/v2-source-policy";
 
 const asOf = "2026-10-23";
@@ -176,4 +176,27 @@ assert.equal(modernMorphology.byWordId.get("ice")?.key, "root:ice",
   "reviewed modern morphology identifies a base without an exact-word fallback");
 assert.equal(modernMorphology.byWordId.get("misplace")?.source, "exact_word",
   "an affix-labelled part must not be guessed into a base family");
+// A staging mirror can create a second suffix candidate, or turn an existing
+// exact-word base into a different inferred base. Neither changes old progress.
+const existingWords = ["ride", "riding", "shelves", "flexible", "flexibility"].map(word =>
+  dictionaryWordForV2Groups({ id: word, normalised_word: word }, "staging"));
+const qaWords = ["rid", "shelve", "flex"].map(word => ({ id: word, normalised_word: word,
+  source_sheet: "Owner-authorised family batch staging mirror" }));
+const flexMorphology = [{ canonical_word_id: "flexibility", morphology_parts: [{ kind: "base", sourceText: "flexible" }],
+  analysis_status: "approved", row_status: "active", review_status: "approved_for_first_exposure" }];
+const beforeMirrors = deriveV2WordGroups({ words: existingWords, morphology: flexMorphology });
+const withMirrors = deriveV2WordGroups({ words: [...existingWords,
+  ...qaWords.map(word => dictionaryWordForV2Groups(word, "staging"))], morphology: flexMorphology });
+for (const word of existingWords) assert.deepEqual(withMirrors.forSkill(word.id, "D4_INF_TEST"),
+  beforeMirrors.forSkill(word.id, "D4_INF_TEST"), `QA mirror changed ${word.normalisedWord}`);
+const ordinaryImports = deriveV2WordGroups({ words: [...existingWords,
+  ...qaWords.map(word => dictionaryWordForV2Groups(word, "production"))], morphology: flexMorphology });
+assert.notDeepEqual(ordinaryImports.byWordId.get("riding"), beforeMirrors.byWordId.get("riding"),
+  "Production and ordinary imports keep their existing behaviour");
+const explicitQa = deriveV2WordGroups({ words: qaWords.map(word => dictionaryWordForV2Groups(word, "staging")),
+  morphology: [{ ...flexMorphology[0], canonical_word_id: "rid" }],
+  canonicalFamilies: [{ id: "reviewed-qa", decision_status: "owner_reviewed" }],
+  canonicalMembers: [{ canonical_family_id: "reviewed-qa", canonical_word_id: "flex", source_family_keys: [] }] });
+assert.equal(explicitQa.byWordId.get("rid")?.key, "root:flexible", "QA own morphology remains available");
+assert.equal(explicitQa.byWordId.get("flex")?.key, "family:reviewed-qa", "Explicit reviewed groups remain authoritative");
 console.log("ADLE proficiency V2 regression passed");

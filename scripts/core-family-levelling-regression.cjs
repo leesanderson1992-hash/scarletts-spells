@@ -34,7 +34,7 @@ require("tsx/cjs");
     await q("begin isolation level repeatable read read only");
     const input = {
         words: await q(
-          "select id,normalised_word as \"normalisedWord\" from canonical_teaching_dictionary_words where row_status='active' order by id",
+          "select id,normalised_word,source_sheet from canonical_teaching_dictionary_words where row_status='active' order by id",
         ),
         canonicalFamilies: await q(
           "select id,decision_status,canonical_base_word_id from canonical_teaching_dictionary_base_family_registry order by id",
@@ -58,8 +58,9 @@ require("tsx/cjs");
         )
       ).map((r) => r.micro_skill_key);
     await q("rollback");
-    const { deriveV2WordGroups } = require("../lib/adle/proficiency/v2-groups"),
+    const { deriveV2WordGroups, dictionaryWordForV2Groups } = require("../lib/adle/proficiency/v2-groups"),
       { calculateProficiencyV2 } = require("../lib/adle/proficiency/v2");
+    input.words = input.words.map(word => dictionaryWordForV2Groups(word, environment));
     const current = deriveV2WordGroups(input);
     const prior = JSON.parse(fs.readFileSync(baselinePath)),
       before = deriveV2WordGroups(prior.input),

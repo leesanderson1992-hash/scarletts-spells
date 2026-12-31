@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadDailyPlanFacts } from "@/lib/adle/loaders/composer-facts-loader";
 import { loadLearnerEvidenceProjection } from "@/lib/adle/proficiency/evidence/repository";
-import { deriveV2WordGroups } from "@/lib/adle/proficiency/v2-groups";
+import { deriveV2WordGroups, dictionaryWordForV2Groups } from "@/lib/adle/proficiency/v2-groups";
 import { loadHomophoneContextEvidence } from "@/lib/parent-insights/homophone-evidence";
 import { calculateProficiencyV2, type V2Evidence, type V2SkillResult } from "@/lib/adle/proficiency/v2";
 import { contributingV2Words, type ParentV2EvidenceWord } from "@/lib/parent-insights/v2-evidence-words";
@@ -102,7 +102,7 @@ export async function loadParentV2Dashboard(childId: string, asOf: string): Prom
     loadDailyPlanFacts(client, { childId, today: asOf, relationshipEnvironment: environment, wordReadMode: "scoped" }),
     loadPublishedWritingAssociations(client, environment),
     client.from("children").select("id").eq("id", childId).maybeSingle(),
-    all<any>(client, "canonical_teaching_dictionary_words", "id,normalised_word,display_word,row_status,review_status"),
+    all<any>(client, "canonical_teaching_dictionary_words", "id,normalised_word,display_word,row_status,review_status,source_sheet"),
     all<any>(client, "micro_skill_catalog", "micro_skill_key,display_name,skill_family_key,skill_cluster_key,is_active", "micro_skill_key"),
     all<any>(client, "micro_skill_families", "skill_family_key,display_name", "skill_family_key"),
     all<any>(client, "micro_skill_clusters", "skill_cluster_key,display_name", "skill_cluster_key"),
@@ -120,7 +120,7 @@ export async function loadParentV2Dashboard(childId: string, asOf: string): Prom
   const projection = await loadLearnerEvidenceProjection({ client, relationshipAuthority: authority, learnerId: childId });
   const activeWords = words.filter((word) => word.row_status === "active");
   const baseWordMergeEnabled = process.env.ADLE_BASE_WORD_MERGE_ENABLED === "true";
-  const groupAuthority = deriveV2WordGroups({ words: activeWords.map((word) => ({ id: word.id, normalisedWord: word.normalised_word })),
+  const groupAuthority = deriveV2WordGroups({ words: activeWords.map((word) => dictionaryWordForV2Groups(word, environment)),
     canonicalFamilies, canonicalMembers,
     legacyFamilies: legacyFamilies.map(row => ({ ...row,
       micro_skill_key: suffixSkillForNewWork(baseWordMergeEnabled ? baseWordSkillForNewWork(row.micro_skill_key) : row.micro_skill_key) })),
