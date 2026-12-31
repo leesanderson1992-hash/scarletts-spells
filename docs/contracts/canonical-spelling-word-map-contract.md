@@ -109,7 +109,7 @@ their separate review controls. Direct issue links open the existing Dictionary
 family/meaning controls or an exact-meaning comparison. Opening a link saves
 nothing; saved lesson tasks retain their existing IDs and lesson authority.
 
-A [staged meaning-reference correction](../implementation/approved-family-base-reconciliation-2026-12-30.md)
+The [released meaning-reference correction](../implementation/approved-family-base-reconciliation-2026-12-30.md)
 reuses an existing current approved whole-base membership to confirm a missing
 legacy family meaning reference, with currentness and conflict checks. It adds
 no new membership approval. The editor distinguishes an approved word/link from
@@ -117,8 +117,11 @@ the family's defining-meaning decision; existing approvals are not requested
 again merely because an older family lacks that reference. An identity-only membership transfer may avoid new lesson-content/intake work
 only within its reviewed succession transaction, with the same approved
 word/meaning/parts/relationship and matching reviewer/source. Other fact changes
-retain their refresh paths. The Production release of this correction remains
-pending verification.
+retain their refresh paths. Production application SHA
+`38704659d176d0733e3703141a5dff146639fada` records 100 existing-approved
+meaning references and 29 reviewed duplicate successions. Older keys and source
+records remain under History; separate meanings, deeper morphology, published
+lessons, snapshots and proficiency groups are preserved.
 
 Shared family review and lesson-content tasks remain distinct. Dictionary facts
 do not grant word–skill assignments or learner progress. Identity-only cleanup

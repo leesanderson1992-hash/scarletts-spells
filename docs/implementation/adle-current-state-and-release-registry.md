@@ -1,6 +1,20 @@
 # ADLE Current State and Lesson Release Registry
 
-Updated: 2026-12-30
+Updated: 2026-12-31
+
+## 2026-12-31 existing approvals and reviewed family duplicates — Production
+
+Application `38704659d176d0733e3703141a5dff146639fada`, migrations
+`20261230232248` and `20261230235611`, confirms 100 missing family meaning
+references from existing approved links and puts 29 reviewed duplicates under
+History. The Dictionary distinguishes family meaning confirmation from word/link
+approval. Both workbook keys, original meanings, component and grammatical
+links, saved lessons and levelling remain preserved. Identity-only transfers in
+the reviewed succession transaction create no new lesson-content/intake work;
+normal approval and fact-change refresh paths remain active. The original 717
+records are classified: 590 genuine preparation/meaning decisions remain, plus
+Meter’s two comparison rows and the Poten draft. No lesson roster or assignment
+was changed. See the [release receipt](approved-family-base-reconciliation-2026-12-30.md).
 
 ## 2026-12-30 condensed family management — Production
 
