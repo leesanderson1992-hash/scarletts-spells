@@ -191,7 +191,13 @@ export async function loadManagedFamilyDetail(db: SupabaseClient, environment: s
   if(disposition.error)throw Error("The older-key review could not load.");
   const targetKeys=new Set<string>((disposition.data?.mappings??[]).map((m:{targetFamilyKey:string})=>m.targetFamilyKey));
   const retainedFamilies=index.filter(f=>f.is_current_family&&targetKeys.has(f.family_key)).map(f=>({key:f.family_key,meaning:f.base_meaning,base:f.base_lemma}));
-  return { family, members, legacyMembers, nativeForms, retainedFamilyKey, retainedFamilies, tasks: candidates.filter(task => !excluded.get(task.micro_skill_key)?.has(task.canonical_word_id))
+  const reviews = process.env.ADLE_FAMILY_REVIEW_CONTROLS === "enabled"
+    ? await db.from("teaching_dictionary_family_admin_reviews").select("request_id,action,reason,reviewed_at")
+      .in("family_key", sources).order("reviewed_at", { ascending: false }).limit(30)
+    : { data: [], error: null };
+  if (reviews.error) throw Error("The family review history could not load. Refresh and retry.");
+  return { family, members, legacyMembers, nativeForms, retainedFamilyKey, retainedFamilies,
+    reviews: (reviews.data ?? []).map(row => ({ requestId: row.request_id, action: row.action, reason: row.reason, at: row.reviewed_at })), tasks: candidates.filter(task => !excluded.get(task.micro_skill_key)?.has(task.canonical_word_id))
     .map(task => ({ id: task.id, skillKey: task.micro_skill_key, lesson: names.get(task.micro_skill_key) ?? task.micro_skill_key,
       word: words.get(task.canonical_word_id) ?? "Dictionary word", wordId: task.canonical_word_id, senseId: task.sense_id,
       detail: task.detail, status: task.status, familyResolved: task.family_resolved })),

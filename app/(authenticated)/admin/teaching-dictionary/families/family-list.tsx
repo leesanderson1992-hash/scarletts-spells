@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 import { familyRelationshipFeedback } from "@/lib/teaching-dictionary-manager/family-relationship";
 import { familyManagementHref, familyResolutionLinks, familyReviewWordHref, groupManagedMembers, type ManagedFamily, type ManagedFamilyDetail, type ManagedMember } from "@/lib/teaching-dictionary-manager/family-management-contract";
 import { savedReviewTaskHref, savedReviewWordHref } from "@/lib/teaching-dictionary-manager/saved-review-task-links";
+import type { FamilyReviewQueueRow } from "@/lib/teaching-dictionary-manager/family-review-queue";
+import { CoreFamilyReview } from "./core-review";
 import { removeManagedFamilyMember } from "./actions";
 
 type Removal = { family: ManagedFamily; word: string; choices: ManagedMember[]; member: ManagedMember | null; requestId: string };
 const wordHref = (member: ManagedMember) => savedReviewWordHref(member.link.canonical_word_id, member.link.sense_id, false);
 
-export function FamilyManagementList({ families, members, initialFamily, initialDetail, comparison = false }: {
-  families: ManagedFamily[]; members: Record<string, ManagedMember[]>; initialFamily?: string; initialDetail?: ManagedFamilyDetail; comparison?: boolean;
+export function FamilyManagementList({ families, members, initialFamily, initialDetail, queueRows = {}, reviewControls = false, comparison = false }: {
+  families: ManagedFamily[]; members: Record<string, ManagedMember[]>; initialFamily?: string; initialDetail?: ManagedFamilyDetail; queueRows?: Record<string,FamilyReviewQueueRow>; reviewControls?: boolean; comparison?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(initialFamily ?? "");
@@ -20,6 +22,7 @@ export function FamilyManagementList({ families, members, initialFamily, initial
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [removal, setRemoval] = useState<Removal | null>(null);
   const [removed, setRemoved] = useState<Set<string>>(new Set());
+  const [reviewFocus,setReviewFocus]=useState({key:"",sequence:0});
   const [notice, setNotice] = useState("");
   const [pending, start] = useTransition();
 
@@ -80,7 +83,9 @@ export function FamilyManagementList({ families, members, initialFamily, initial
               onClick={() => toggle(family)}><span aria-hidden="true">{expanded ? "▾" : "▸"} </span>{family.base_lemma}</button>
             <p className="text-xs text-[color:var(--mid)]">{family.base_part_of_speech}{family.base_kind === "bound_root" ? " · bound root" : ""}{!family.is_current_family ? " · History" : ""}</p>
             <p className="mt-1 text-xs">{family.core_meaning ?? family.base_meaning}</p>
-            {family.is_current_family && family.reviewReasons.length > 0 && <p className="mt-1 text-xs text-amber-900">{family.reviewReasons.join(" · ")}</p>}
+            {queueRows[key] && <p className="mt-1 text-xs text-amber-900">{queueRows[key].reason}</p>}
+            {reviewControls && family.is_current_family && <button type="button" className="mt-1 text-xs font-semibold underline" onClick={()=>{setOpen(key);setReviewFocus(previous=>({key,sequence:previous.sequence+1}));if(!detail)void load(key);}}>Review this core →</button>}
+            {family.is_current_family && family.reviewReasons.length > 0 && !queueRows[key] && <p className="mt-1 text-xs text-amber-900">{family.reviewReasons.join(" · ")}</p>}
             {family.is_current_family && family.reviewReasons.length > 0 && <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs" data-family-resolution-links>
               {(comparison ? [{ label: "Review this family", href: familyReviewWordHref(family) }] : familyResolutionLinks(family)).map(link => <a key={link.href} className="font-semibold underline" href={link.href}>{link.label} →</a>)}
             </div>}
@@ -126,7 +131,8 @@ export function FamilyManagementList({ families, members, initialFamily, initial
             {!family.is_current_family && (detail.retainedFamilies?.length??0)>1 && <p className="mb-3 text-xs">Reviewed destinations: {detail.retainedFamilies!.map((target,i)=><span key={target.key}>{i>0?' · ':''}<a className="underline" href={familyManagementHref({family:target.key})}>{target.base}: {target.meaning}</a></span>)}</p>}
             {!family.is_current_family && <a className="mb-3 inline-block text-xs font-semibold underline" href={`/admin/teaching-dictionary/families/history-review?family=${key}`}>Review older workbook links →</a>}
             {!!detail.nativeForms?.length&&<div className="mb-3 text-xs"><strong>Grammatical forms</strong>{detail.nativeForms.map(link=><p key={`${link.familyKey}:${link.wordId}:${link.senseId}`} className="mt-1"><a className="underline" href={`/admin/teaching-dictionary/${link.wordId}?sense=${encodeURIComponent(link.senseId)}#td-family-review`}>{link.base} → {link.word}</a> · {link.current?'Reviewed irregular past; learn the changed spelling':'Earlier decision needs re-review'} · <a className="underline" href={`/admin/teaching-dictionary/families/history-review?family=${link.familyKey}`}>Review older workbook links →</a></p>)}</div>}
-            <h2 className="text-sm font-semibold">Outstanding lesson tasks</h2>
+            {expanded && reviewControls && family.is_current_family && <CoreFamilyReview key={`${key}:${reviewFocus.key===key?reviewFocus.sequence:0}`} autoOpen={reviewFocus.key===key} familyKey={key} onSaved={() => load(key)} />}
+            <h2 className="mt-3 text-sm font-semibold">Outstanding lesson tasks</h2>
             {!outstanding?.length && <p className="py-2 text-xs">No outstanding saved review tasks for these memberships. Lesson approval and publication remain separate.</p>}
             {[...lessonGroups].map(([lesson, tasks]) => <section key={lesson} className="border-b border-[var(--border)] py-2">
               <h3 className="text-sm font-medium">{lesson}</h3>
@@ -144,6 +150,7 @@ export function FamilyManagementList({ families, members, initialFamily, initial
               {family.canonical_base_word_id && <a className="inline-block py-2 underline" href={familyReviewWordHref(family)}>Manage the family meaning in Dictionary →</a>}
             </details>
             <details className="mt-3 text-xs"><summary className="cursor-pointer font-medium">History and older references</summary>
+              {detail.reviews?.map(review => <p className="mt-2" key={review.requestId}><strong>{({ keep: "Shared core confirmed", merge: "Duplicate merged", retire: "Unused family retired", member: "Member added" } as Record<string,string>)[review.action] ?? "Family reviewed"}</strong> · {new Date(review.at).toLocaleDateString("en-GB",{timeZone:"UTC"})}<br />{review.reason}</p>)}
               {detail.history.map(row => <p className="mt-2" key={`${row.familyKey}:${row.revision}`}><a className="underline" href={familyManagementHref({ filter: "history", family: row.familyKey })}>{row.label ?? `Earlier ${family.base_lemma} family`}</a> · revision {row.revision} · {row.status}<br />{row.meaning}<br /><code className="break-all">{row.familyKey}</code><br /><a className="underline" href={`/admin/teaching-dictionary/families/history-review?family=${row.familyKey}`}>Review older workbook links →</a></p>)}
               {!detail.history.length && <p className="mt-2">No earlier family revisions in this source.</p>}
               {detail.legacyMembers.length > 0 && <div className="mt-2"><p>Older member references need exact-meaning review; they are not new approvals:</p>

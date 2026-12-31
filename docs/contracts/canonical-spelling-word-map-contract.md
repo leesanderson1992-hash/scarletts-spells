@@ -1331,6 +1331,33 @@ A dictation variant binds its sentence, exact target occurrence, audio text and 
 
 Launch publishes the complete reviewed profile/group and records the reviewer, release and member compiler witnesses. It creates no assignment and does not enable an inactive route. Enabled global releases use the existing `all_eligible` scope, with the normal word queue and scheduler deciding selection. The admin word workflow has no child eligibility controls. Atomic replacement and audited rollback preserve prior authorities. Operational details and rollout status are owned by [the manager implementation](../implementation/teaching-dictionary-manager.md) and [the release receipt](../implementation/teaching-dictionary-adle-launch-2026-10-15.md).
 
+## Compact family review controls — staging candidate (2026-12-31)
+
+`ADMIN_FAMILY_REVIEW_CONTROLS_V1_STAGING` implements the existing
+`REVIEWED_CORE_FAMILIES_V1` policy in the compact family list. It requires both
+`ADLE_FAMILY_MANAGEMENT=enabled` and `ADLE_FAMILY_REVIEW_CONTROLS=enabled`.
+The additional flag is enabled only on the reviewed staging Preview; it is not
+a Production rollout decision.
+
+An authenticated admin can preview and explicitly confirm a shared core,
+merge same-written-base free-base records after reviewing their related
+meanings, retire an unused unreferenced record, or add an existing approved
+meaning/component through the shared spelling-family approval writer. Roots,
+unrelated meanings and grammatical relationships keep their existing review
+paths. Noun/verb class, lesson context and meaning count alone never establish
+equivalence. Existing accepted core meanings and approved base self-links
+cannot be dropped by these controls. Referenced retirements link to the
+existing reviewed History mapping workflow.
+
+Every save binds a named current reviewer, reason, idempotent request and fresh
+dependency preview. Immutable audit history retains source facts. Merges retain
+old workbook keys and approval IDs under History. Saved lessons, assignments,
+word–skill links and proficiency groups are not rewritten. A read-only queue
+classifies missing defining-meaning references for review; it does not approve
+or merge records. Environment-specific catalogues must not be presented as
+identical. The staging implementation and receipts are recorded in
+[the compact review proof](../implementation/admin-family-review-staging-2026-12-31.md).
+
 ## Admin dictionary filtering and readiness projection (2026-10-24)
 
 The Teaching Dictionary list filters dictionary facts in Postgres and pages before fetching word-level detail. Its `evidence_approved` and `route_blocked` filters receive exact word identities from the governed word–skill relationship interpreter; SQL must not infer approval from a spelling substring or a draft assignment. The list is a projection, not an additional approval authority. Its status-filter query is `teaching_dictionary_admin_filtered_page`, introduced by migration `20261024210000_teaching_dictionary_admin_filtered_page.sql`.

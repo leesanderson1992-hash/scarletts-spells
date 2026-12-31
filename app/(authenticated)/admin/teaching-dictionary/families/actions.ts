@@ -61,3 +61,28 @@ export async function saveManagedFamilyDisposition(input: {familyKey:string;vers
     return {ok:true,version:result.data as number};
   }catch(error){return {ok:false,error:error instanceof Error?error.message:"The review could not be saved."};}
 }
+
+export async function getFamilyCoreReviewContext(key:string) {
+  await requireAdminUser();
+  const service=await import("@/lib/teaching-dictionary-manager/family-core-review");
+  if(!service.familyReviewControlsEnabled())return {ok:false as const,error:"Family review controls are not enabled here."};
+  try{return {ok:true as const,context:await service.loadFamilyCoreReviewContext(createServiceRoleClient(),key)}}catch(e){return {ok:false as const,error:e instanceof Error?e.message:"The family review could not load."};}
+}
+export async function previewFamilyCoreReview(input:{familyKey:string;action:import("@/lib/teaching-dictionary-manager/family-core-review").FamilyReviewAction;payload:import("@/lib/teaching-dictionary-manager/family-core-review").FamilyReviewPayload}) {
+  await requireAdminUser();
+  const service=await import("@/lib/teaching-dictionary-manager/family-core-review");
+  if(!service.familyReviewControlsEnabled())return {ok:false as const,error:"Family review controls are not enabled here."};
+  try{return {ok:true as const,preview:await service.previewFamilyCoreReviewAsActor(createServiceRoleClient(),input)}}catch(e){return {ok:false as const,error:e instanceof Error?e.message:"The review could not be checked."};}
+}
+export async function saveFamilyCoreReview(input:{familyKey:string;action:import("@/lib/teaching-dictionary-manager/family-core-review").FamilyReviewAction;payload:import("@/lib/teaching-dictionary-manager/family-core-review").FamilyReviewPayload;requestId:string;fingerprint:string;reason:string}) {
+  const actor=await requireAdminUser();
+  const service=await import("@/lib/teaching-dictionary-manager/family-core-review");
+  if(!service.familyReviewControlsEnabled())return {ok:false as const,error:"Family review controls are not enabled here."};
+  try{const result=await service.saveFamilyCoreReviewAsActor(createServiceRoleClient(),actor.id,input);updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);revalidatePath(FAMILY_MANAGEMENT_PATH);revalidatePath("/admin/teaching-dictionary/lesson-updates");revalidatePath("/admin/teaching-dictionary");return {ok:true as const,result};}catch(e){return {ok:false as const,error:e instanceof Error?e.message:"The review could not be saved."};}
+}
+export async function searchFamilyMemberChoices(key:string,word:string) {
+  await requireAdminUser();
+  const service=await import("@/lib/teaching-dictionary-manager/family-core-review");
+  if(!service.familyReviewControlsEnabled())return {ok:false as const,error:"Family review controls are not enabled here."};
+  try{return {ok:true as const,choices:await service.findFamilyMemberChoices(createServiceRoleClient(),key,word)}}catch(e){return {ok:false as const,error:e instanceof Error?e.message:"The word could not load."};}
+}

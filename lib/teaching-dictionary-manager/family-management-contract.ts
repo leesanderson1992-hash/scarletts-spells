@@ -24,6 +24,7 @@ export type ManagedFamilyDetail = {
   nativeForms?: {familyKey:string;wordId:string;senseId:string;word:string;base:string;current:boolean}[];
   retainedFamilyKey?: string | null;
   retainedFamilies?: {key:string;meaning:string;base:string}[];
+  reviews?: { requestId: string; action: string; reason: string; at: string }[];
   history: { familyKey: string; revision: number; meaning: string; status: string; label?: string }[];
 };
 
@@ -52,13 +53,14 @@ export function managedMemberRemovalReason(link: ReviewedFamilyRelationship, bas
   return null;
 }
 
-export function familyManagementHref(input: { q?: string; filter?: string; page?: number; family?: string; compare?: string }) {
+export function familyManagementHref(input: { q?: string; filter?: string; page?: number; family?: string; compare?: string; queue?: string }) {
   const params = new URLSearchParams();
   if (input.q) params.set("q", input.q);
   if (input.filter && input.filter !== "current") params.set("filter", input.filter);
   if (input.page && input.page > 1) params.set("page", String(input.page));
   if (input.family) params.set("family", input.family);
   if (input.compare) params.set("compare", input.compare);
+  if (input.queue) params.set("queue", input.queue);
   return `${FAMILY_MANAGEMENT_PATH}${params.size ? `?${params}` : ""}`;
 }
 
