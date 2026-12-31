@@ -115,6 +115,32 @@ The installed-stage integration runner is
 `scripts/core-family-meaning-regression.cjs`; supply the prepared staging manifest
 and output directory. Its authoring, workbook and removal trials roll back.
 
-Native Preview/browser validation and the final live preservation readback are
-recorded in the final trial receipt when complete. This checkpoint is not a
-Production release or a fresh child Finish playthrough of every lesson.
+## Completed staging proof
+
+Final Preview R3 is application SHA
+`1149e8b5389f3cb315506786686290b9b1fe6759`, deployment
+`dpl_9pVCLhBKcE5oVZ67tqL6rwirx6nY`. All three family pages, six base-meaning
+Dictionary panels, native related-meaning Save/retry/reload and the complete
+eight-word/twelve-meaning workbook save/reload pass. Six relevant lesson
+previews and native workbook exports pass; an older completed lesson reopens
+and reloads. No lesson publication or new learner evidence is created.
+
+The final live audit preserves all existing facts and approval IDs, 422 compiled
+snapshots, 54 release heads/currentness values, drafts, learner-evidence hashes
+and word–skill/group mappings. Native saving adds only the previously missing
+Apply request-meaning base link, reusing the existing core. Repeating Save and
+the workbook creates no additional family or approval event.
+
+All 75 effective lesson readiness results across 17 released route types match
+the baseline. Only exact duplicate display-preview entries in the baseline are
+normalised; content hashes and every other field match. The final R3 runtime
+error-log readback returns no errors; critical health, security and performance
+checks are complete with no findings. Earlier R1/R2 read timeouts and the two
+bounded repairs remain documented in the evidence.
+
+The [final trial receipt](../../outputs/adle-family-alignment/core-meaning-staging-20261231/trial-summary.md)
+includes direct staging links for each family, Dictionary entry, workbook and
+lesson preview, plus preservation and regression receipts. This is a staging
+trial awaiting the owner's release review, not a Production release or fresh
+child Finish playthrough of every lesson. Production remains at
+`d80f489f90b8075af649fd350b411596be0e8b20`.
