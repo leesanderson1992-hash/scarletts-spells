@@ -43,9 +43,14 @@ function MeaningAnalysisEditor(props: { wordId: string; displayWord: string;
     (props.current?.morphology_transformations ?? props.shared.transformations) as Transformation[]);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
-  const [familyMode, setFamilyMode] = useState<"find" | "create" | null>(() => props.focusFamilyKey
-    && !props.links.some(link => link.family_key === props.focusFamilyKey && link.sense_id === props.senseId
-      && link.sense_morphology_id === props.current?.id) ? "find" : null);
+  const [familyMode, setFamilyMode] = useState<"find" | "create" | null>(() => {
+    const family = props.families.find(row => row.family_key === props.focusFamilyKey);
+    const meaningConfirmed = family?.canonical_base_word_id === props.wordId
+      && family?.canonical_base_sense_id === props.senseId;
+    return props.focusFamilyKey && !meaningConfirmed
+      && !props.links.some(link => link.family_key === props.focusFamilyKey && link.sense_id === props.senseId
+        && link.sense_morphology_id === props.current?.id) ? "find" : null;
+  });
   const [baseEntry, setBaseEntry] = useState<Awaited<ReturnType<typeof findReviewedFamilyBase>>>(null);
   const [baseSenseId, setBaseSenseId] = useState("");
   const [basePartId, setBasePartId] = useState("");

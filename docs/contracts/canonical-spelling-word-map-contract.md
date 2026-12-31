@@ -123,6 +123,13 @@ meaning references and 29 reviewed duplicate successions. Older keys and source
 records remain under History; separate meanings, deeper morphology, published
 lessons, snapshots and proficiency groups are preserved.
 
+A family's defining Dictionary meaning may name a complete word whose canonical
+parts still point to a deeper base or root. Confirming that reference creates no
+new spelling membership or overlapping whole-word morpheme. The editor keeps
+the linking form closed when that focused word/meaning is already confirmed;
+explicit member linking remains available. See the
+[first meaning/parts batch](../implementation/family-meaning-parts-batch-01-2026-12-31.md).
+
 Shared family review and lesson-content tasks remain distinct. Dictionary facts
 do not grant word–skill assignments or learner progress. Identity-only cleanup
 preserves saved snapshots and reviewed proficiency groups; any deliberate change
