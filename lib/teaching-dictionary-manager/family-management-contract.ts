@@ -19,7 +19,9 @@ export type ManagedFamilyDetail = {
   family: ManagedFamily; members: ManagedMember[];
   legacyMembers: { wordId: string; word: string }[];
   tasks: ManagedFamilyTask[];
+  nativeForms?: {familyKey:string;wordId:string;senseId:string;word:string;base:string;current:boolean}[];
   retainedFamilyKey?: string | null;
+  retainedFamilies?: {key:string;meaning:string;base:string}[];
   history: { familyKey: string; revision: number; meaning: string; status: string; label?: string }[];
 };
 

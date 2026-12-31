@@ -171,7 +171,7 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
         <p>Choose Yes on the meaning you want to teach and fix the flagged fields. {familyRequired ? "Leave any family you need to look up blank." : "Existing meanings and approved lesson examples are prefilled for review."}</p>
         <WorkbookUpload key={selected} skill={selected} onPending={setPending} onResult={uploadedResult}
           onFileChange={() => { setFileChanged(true);  }} />
-        {showResult && result.error && <p role="alert" className="text-rose-800">{result.error} Your file is still selected; correct it or retry.</p>}
+        {showResult && result.error && <p role="alert" className="text-rose-800">{result.error} Your file is still selected; correct it or retry. {result.familyReviewHref&&<a className="font-semibold underline" href={result.familyReviewHref}>Review this older workbook key →</a>}</p>}
         {results}
         {showResult && Boolean(result.issues?.length) && <ul className="list-disc space-y-1 pl-5 text-rose-900">
           {result.issues?.map((issue, index) => <li key={index}><strong>{issue.word}</strong> · {issue.reason}</li>)}
@@ -181,7 +181,7 @@ export function BulkReviewFlow({ families, clusters, skills, selected, initialFa
       </section>}
       {step === 2 && <section className="space-y-3 rounded-2xl border border-[var(--border)] bg-white p-5">
         <h2 className="text-xl font-semibold">Resolve word families</h2>
-        {showResult && result.error && <p role="alert" className="text-rose-800">{result.error}</p>}
+        {showResult && result.error && <p role="alert" className="text-rose-800">{result.error} {result.familyReviewHref&&<a className="font-semibold underline" href={result.familyReviewHref}>Review this older workbook key →</a>}</p>}
         {showResult && result.issues?.map((issue, index) => <p key={index} className="text-rose-800">{issue.word} · {issue.reason}</p>)}
         {savedReviews}
         {results}

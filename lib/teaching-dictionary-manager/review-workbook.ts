@@ -117,6 +117,11 @@ export async function buildReviewWorkbook(input: { skill: string; title: string;
     analysis.familyRelationships?.length ? [[`${bundle.wordId}:${analysis.senseId}`,
       analysis.familyRelationships.map(link => familyRelationshipFeedback(link, bundle.displayWord)).join('\n')] as const] : [])));
   for (const [key, value] of input.savedPluralRelationships ?? []) savedRelationships.set(key, value);
+  for(const bundle of input.bundles)for(const sense of bundle.senseSet.senses){
+    const past=input.pastFacts?.get(`${bundle.wordId}:${sense.id}`);
+    if(past?.past_base&&past.past_base_family&&past.past_build_mode)savedRelationships.set(`${bundle.wordId}:${sense.id}`,
+      `${past.past_base} → ${bundle.displayWord} · Saved irregular past · ${past.past_build_mode==='unchanged'?'Spelling unchanged':'Learn the changed spelling'} · Lesson requirements checked separately`);
+  }
   if (savedRelationships.size) keys.splice(isPluralAuthoringWorkbookSkill(input.skill) ? keys.indexOf('plural_teaching_base') : keys.length, 0, 'saved_plural_relationship');
   const workbook = new ExcelJS.Workbook();
   if(isGreekRootReviewSkill(input.skill))workbook.calcProperties.fullCalcOnLoad=true;
@@ -796,7 +801,7 @@ export async function readReviewWorkbook(file: ArrayBuffer, skill: string, optio
           baseMeaning: part ? row[`part_${part}_meaning`] : "" });
         continue;
       }
-      const family = options ? await options.resolve(base, decision, { wordId: row.canonical_word_id, senseId: row.sense_id, componentPartId: row[`part_${part}_id`] || `part_${part}`, definition: row.definition }) : null;
+      const family = options ? await options.resolve(base, decision, { wordId: row.canonical_word_id, senseId: row.sense_id, componentPartId: row[`part_${part}_id`] || `part_${part}`, definition: row.definition, explicitDecision: decisions.has(rowNumber) }) : null;
       if (options && (!family || family.base !== base || (row[`part_${part}_kind`] === "root") !== (family.kind === "bound_root"))) {
         // Historical/exported keys can cease to match the current approved family.
         // Save reviewed facts as a partial review, without approving the bad link.

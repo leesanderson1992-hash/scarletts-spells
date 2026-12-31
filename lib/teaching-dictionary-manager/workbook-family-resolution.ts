@@ -12,7 +12,14 @@ type Db = ReturnType<typeof createServiceRoleClient>;
 export type WorkbookFamily = { key: string; base: string; meaning: string; partOfSpeech: string; kind: "free_base" | "bound_root" };
 export type WorkbookBaseChoice = { wordId: string; senseId: string; partId: string; meaning: string; partOfSpeech: string; completeDerived?: boolean };
 
-export type WorkbookFamilyContext = { wordId: string; senseId: string; componentPartId?: string; definition?: string };
+export class WorkbookFamilyReviewError extends Error {
+  readonly reviewHref: string;
+  constructor(key: string) {
+    super("This older family link needs a fresh admin review. Existing Dictionary facts are kept.");
+    this.reviewHref = `/admin/teaching-dictionary/families/history-review?family=${encodeURIComponent(key)}`;
+  }
+}
+export type WorkbookFamilyContext = { wordId: string; senseId: string; componentPartId?: string; definition?: string; explicitDecision?: boolean };
 
 export async function approvedWorkbookFamily(db: Db, key: string, includeRoots = false, context?: WorkbookFamilyContext, visited = new Set<string>()): Promise<WorkbookFamily | null> {
   if (visited.has(key)) throw new Error("This family's History links need review.");
@@ -28,11 +35,20 @@ export async function approvedWorkbookFamily(db: Db, key: string, includeRoots =
     const disposition = await db.rpc("resolve_family_disposition_v2", { p_family: row.family_key,
       p_word: context?.wordId || null, p_sense: context?.senseId || null,
       p_component: context?.componentPartId ?? null, p_definition: context?.definition ?? null });
-    if (disposition.error) throw new Error(`The older family “${row.family_key}” needs an admin re-review. Open its History record in Word families.`);
-    if (disposition.data?.handled) return disposition.data.target
-      ? approvedWorkbookFamily(db, disposition.data.target, includeRoots, context, visited) : null;
+    if (disposition.error) throw new WorkbookFamilyReviewError(row.family_key);
+    if (disposition.data?.handled) {
+      const target = disposition.data.target ?? (!context ? await reviewedRetiredFamilyTarget(db, row.family_key) : null);
+      return target ? approvedWorkbookFamily(db, target, includeRoots, context, visited) : null;
+    }
     const retained = await reviewedRetiredFamilyTarget(db, row.family_key);
     return retained ? approvedWorkbookFamily(db, retained, includeRoots, context, visited) : null;
+  }
+  if (row?.review_status === "approved" && context?.wordId && context.senseId && !context.explicitDecision) {
+    const saved=await db.rpc("teaching_dictionary_reviewed_family_relationships_v1",{p_words:[context.wordId]});
+    if(saved.error)throw new Error("Could not check the workbook row's existing reviewed relationships.");
+    const known=new Set((saved.data??[]).filter((l:{sense_id:string;component_part_id:string})=>l.sense_id===context.senseId&&(!context.componentPartId||l.component_part_id===context.componentPartId))
+      .map((l:{canonical_family_key:string})=>l.canonical_family_key));
+    if(known.size&&!known.has(row.canonical_family_key??row.family_key))return null;
   }
   return row?.review_status === "approved" && (row.base_kind === "free_base" || (includeRoots && row.base_kind === "bound_root"))
     ? { key: row.family_key, base: row.base_lemma, meaning: row.base_meaning, partOfSpeech: row.base_part_of_speech, kind: row.base_kind } : null;

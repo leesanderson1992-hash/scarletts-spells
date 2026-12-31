@@ -56,7 +56,7 @@ export function WorkbookUpload({ skill, onResult, onPending, onFileChange }: {
         form.set("workbook_batch_size", String(size)); form.set("workbook_batch_offset", String(current.offset));
         const request = await fetch("/api/admin/teaching-dictionary/workbook-upload", { method: "POST", body: form });
         const response: MultiSenseImportState = await request.json();
-        if (response.error || !response.progress) { onResult({ ...current.result, error: response.error ?? "The batch could not finish. Retry to resume safely." }, false); break; }
+        if (response.error || !response.progress) { onResult({ ...current.result, error: response.error ?? "The batch could not finish. Retry to resume safely.", familyReviewHref:response.familyReviewHref }, false); break; }
         const result = mergeResult(current.result, response);
         const finished = response.progress.nextOffset >= response.progress.total;
         result.uploadComplete = finished && !result.issues?.length;

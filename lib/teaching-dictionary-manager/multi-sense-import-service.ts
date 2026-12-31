@@ -69,6 +69,7 @@ import { resolveAdleRouteActivationEnvironment } from "@/lib/adle/route-activati
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { MAX_DICTIONARY_CSV_BYTES } from "@/lib/teaching-dictionary-manager/csv";
 import {
+  WorkbookFamilyReviewError,
   approvedWorkbookFamily,
   createWorkbookFamily,
 } from "@/lib/teaching-dictionary-manager/workbook-family-resolution";
@@ -163,6 +164,7 @@ export type MultiSenseImportState = {
   alreadyApproved?: number;
   issues?: ImportIssue[];
   error?: string;
+  familyReviewHref?: string;
 };
 
 function importIssue(message: string) {
@@ -373,6 +375,7 @@ export async function importReviewedMultiSenseAsActor(
     return {
       error:
         error instanceof Error ? error.message : "The sheet format is invalid.",
+      ...(error instanceof WorkbookFamilyReviewError ? {familyReviewHref:error.reviewHref} : {}),
     };
   }
   entries = entries.map((entry) =>

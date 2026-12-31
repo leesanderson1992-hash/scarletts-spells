@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadReviewedFamilyRelationships } from "./reviewed-family-relationships";
 import { loadLessonDeassignments } from "./lesson-deassignments";
 import { managedMemberRemovalReason, type ManagedFamily, type ManagedFamilyDetail } from "./family-management-contract";
+import {loadNativeFamilyDispositionLinks} from "./native-family-dispositions";
 import { reviewedRetiredFamilyTarget } from "./reviewed-retired-family";
 
 const columns = "family_key,canonical_family_key,revision,base_lemma,base_meaning,base_kind,base_part_of_speech,canonical_base_word_id,canonical_base_sense_id,review_status,is_current_family";
@@ -149,7 +150,8 @@ export async function loadManagedFamilyDetail(db: SupabaseClient, environment: s
   // These remain provenance references, never silently promoted to current exact-meaning members.
   const legacyIds = [...new Set((legacy.data ?? []).filter((row: any) =>
     index.some(f => f.family_key === row.family_key && f.revision === row.revision)).map((row: any) => row.canonical_word_id))] as string[];
-  const legacyMembers = legacyIds.filter(id => words.has(id) && !members.some(member => member.link.canonical_word_id === id))
+  const nativeForms=(await loadNativeFamilyDispositionLinks(db,{families:sources})).filter(l=>l.targetFamilyKey===family.family_key||l.familyKey===family.family_key);
+  const legacyMembers = legacyIds.filter(id => !nativeForms.some(l=>l.wordId===id) && words.has(id) && !members.some(member => member.link.canonical_word_id === id))
     .map(id => ({ wordId: id, word: words.get(id)! })).sort((a, b) => a.word.localeCompare(b.word, "en-GB"));
   const taskColumns = "id,canonical_word_id,sense_id,component_part_id,micro_skill_key,confirmed_family_key,status,detail,family_resolved";
   const scopedTasks = await Promise.all([
@@ -184,7 +186,11 @@ export async function loadManagedFamilyDetail(db: SupabaseClient, environment: s
   if (family.review_status === "retired") {
     try { retainedFamilyKey = await reviewedRetiredFamilyTarget(db, key); } catch { /* History remains readable; strict workbook reads still fail closed. */ }
   }
-  return { family, members, legacyMembers, retainedFamilyKey, tasks: candidates.filter(task => !excluded.get(task.micro_skill_key)?.has(task.canonical_word_id))
+  const disposition = family.review_status === "retired" ? await db.from("teaching_dictionary_family_disposition_versions").select("mappings").eq("family_key",key).order("version",{ascending:false}).limit(1).maybeSingle() : {data:null,error:null};
+  if(disposition.error)throw Error("The older-key review could not load.");
+  const targetKeys=new Set<string>((disposition.data?.mappings??[]).map((m:{targetFamilyKey:string})=>m.targetFamilyKey));
+  const retainedFamilies=index.filter(f=>f.is_current_family&&targetKeys.has(f.family_key)).map(f=>({key:f.family_key,meaning:f.base_meaning,base:f.base_lemma}));
+  return { family, members, legacyMembers, nativeForms, retainedFamilyKey, retainedFamilies, tasks: candidates.filter(task => !excluded.get(task.micro_skill_key)?.has(task.canonical_word_id))
     .map(task => ({ id: task.id, skillKey: task.micro_skill_key, lesson: names.get(task.micro_skill_key) ?? task.micro_skill_key,
       word: words.get(task.canonical_word_id) ?? "Dictionary word", wordId: task.canonical_word_id, senseId: task.sense_id,
       detail: task.detail, status: task.status, familyResolved: task.family_resolved })),

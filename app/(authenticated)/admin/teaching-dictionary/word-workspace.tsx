@@ -411,6 +411,7 @@ export function WordWorkspace(props: {
   const automaticRootSkills = rootSkillsForMeaning(props.rootLanguageAssignments, activeSenseId, selectedMeaning?.partOfSpeech === "root");
   const definitionChanged = Boolean(activeSense && selectedMeaning && activeSense.definition !== selectedMeaning.definition);
   const familyMeanings = props.senseFamilyMemberships;
+  const activeGrammaticalLinks = props.grammaticalLinks?.filter(link=>!link.sense_id||link.sense_id===activeSenseId)??[];
   const activeSavedRelationships = props.reviewedFamilyRelationships?.filter(link => link.sense_id === activeSenseId) ?? [];
   const dictationRecordingSources = new Map(props.dictationRecordingSources);
   const activeSenseFamilyKeys = new Set((props.approvedCandidateSenseFacts[activeSenseId]?.familyLinks ?? [])
@@ -1216,13 +1217,14 @@ export function WordWorkspace(props: {
             Family details could not be loaded. Your existing links are kept. Family editing is paused until this check succeeds.
             {" "}<button type="button" className="font-semibold underline" onClick={() => router.refresh()}>Retry family details</button>
           </p> : <>
-          {!!props.grammaticalLinks?.length && <details className="mt-4 rounded-lg border border-[var(--border)] p-3">
+          {!!activeGrammaticalLinks.length && <details className="mt-4 rounded-lg border border-[var(--border)] p-3">
             <summary className="cursor-pointer font-semibold">Grammatical relationships</summary>
             <p className="mt-2 text-sm text-[color:var(--mid)]">Historical grammatical classifications are preserved here. The current reviewed relationship and each lesson’s requirements determine lesson use.</p>
-            <ul className="mt-2 space-y-2 text-sm">{props.grammaticalLinks.map(link => <li key={`${link.family_key}:${link.canonical_word_id}`}>
+            <ul className="mt-2 space-y-2 text-sm">{activeGrammaticalLinks.map(link => <li key={`${link.family_key}:${link.canonical_word_id}:${link.sense_id??"history"}:${link.relation_kind}`}>
               {link.canonical_base_word_id ? <Link className="underline" href={`/admin/teaching-dictionary/${link.canonical_base_word_id}`}>{link.base_lemma}</Link> : link.base_lemma}
               {" → "}<Link className="underline" href={`/admin/teaching-dictionary/${link.canonical_word_id}`}>{link.display_word}</Link>
-              {" · "}{link.relation_kind === "contraction" ? "Contraction" : "Grammatical form"}
+              {" · "}{link.relation_kind === "reviewed_past_form" ? link.current ? "Reviewed irregular past · Learn the changed spelling · Lesson requirements checked separately" : "Earlier past-form decision needs re-review" : link.relation_kind === "contraction" ? "Contraction" : "Grammatical form"}
+              {link.review_family_key && <Link className="ml-2 underline" href={`/admin/teaching-dictionary/families/history-review?family=${link.review_family_key}`}>Review older workbook links →</Link>}
             </li>)}</ul>
           </details>}
 
