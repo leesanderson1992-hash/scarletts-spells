@@ -2,6 +2,20 @@
 
 Updated: 2026-12-31
 
+## 2026-12-31 first family meaning/parts batch — Production
+
+Application `b57037dc67e323407a4dbeec75fd1ffd757a3be6` records sixteen current family
+defining meanings and puts the older Separate adjective record under History.
+Existing reviewed meanings and canonical parts are reused; no spelling
+membership, assignment or proficiency group is created. Complete-word family
+confirmation preserves deeper base/root relationships and keeps the linking
+form closed when its defining meaning is already confirmed. Separate's verb
+meaning, both workbook keys, all saved lessons, drafts/tasks and levelling
+remain preserved. All 36 cases were reviewed: 17 complete and 19 held for
+meaning, word-class or grammatical-role decisions. Needs review is 576 rows,
+including 573 missing-reference cases. No schema change was needed. See the
+[batch release receipt](family-meaning-parts-batch-01-2026-12-31.md).
+
 ## 2026-12-31 existing approvals and reviewed family duplicates — Production
 
 Application `38704659d176d0733e3703141a5dff146639fada`, migrations
