@@ -47,9 +47,16 @@ Migrations:
 
 - `20261231150004_reviewed_core_family_meanings.sql`
 - `20261231154244_preserve_independent_core_family_meanings.sql`
+- `20261231161620_bound_requested_inflection_authorities.sql`
 
 The second migration preserves an already approved independent homonym while
 retaining the review requirement for an unknown or changed core meaning.
+The third migration bounds inflection authority fingerprint work to authorities
+containing the requested words. A native Dictionary refresh exposed statement
+timeouts in the existing unscoped hash work. Null scopes retain the full read;
+all activation, manifest, fingerprint and member validation remains in place.
+A transactional parity regression covers all 447 released members and 27 word
+and skill scopes in both RPC versions.
 Production must receive the reviewed schema before any separately approved
 application deployment that reads the new summary view.
 
