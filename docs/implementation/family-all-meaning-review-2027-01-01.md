@@ -1,8 +1,16 @@
 # All 19 held meaning records — one review batch
 
+**Current status:** the owner approved all nineteen proposals below. All nineteen
+are saved in staging and have passed the complete data and workbook checks.
+Native browser verification reached ten words before staging database access
+failed. None of these nineteen is released in Production. See the
+[staging proof and recovery checkpoint](family-nineteen-meaning-staging-2027-01-01.md)
+for the completed checks, the separate released Scissors repair, and the exact
+remaining release steps. The proposals below record the original review.
+
 The owner requested the next meaning batch, then asked to cover more than six at a time. This review covers all 19 remaining meaning records together. It applies the existing [reviewed core-family policy](../contracts/canonical-spelling-word-map-contract.md); it does not introduce a new family model.
 
-Nine records have a proposed shared core; ten need distinct core groups (including Mean’s two already separate current records). Exact Dictionary senses and lesson eligibility remain independent of that family grouping. These are teaching recommendations awaiting owner review; none of these nineteen semantic decisions has been applied. Same spelling, word class, lesson context or etymology alone does not authorise a merge. The proposed shared cores use the specific related meanings reviewed here.
+Nine records have a proposed shared core; ten need distinct core groups (including Mean’s two already separate current records). Exact Dictionary senses and lesson eligibility remain independent of that family grouping. The owner approved these specific recommendations for staging tests and release of passing cases. Same spelling, word class, lesson context or etymology alone does not authorise a merge. The proposed shared cores use the specific related meanings reviewed here.
 
 | Word | What differs | Recommendation |
 |---|---|---|
