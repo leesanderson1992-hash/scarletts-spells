@@ -34,4 +34,28 @@ decisions, withdrawals, History, new words, unavailable reads and pagination.
 The native proof covers the catalogue, word editor, pending short-o link,
 three Log families, History, new-word page and reload. The preservation proof
 compares staging facts, lesson heads/snapshots and the same learner reports
-before and after the display change. Final results follow the Preview proof.
+before and after the display change.
+
+## Completed staging proof
+
+Preview application SHA: `01cda4ad16e1ef1c12268883e8b544fda2699a73`.
+Preview: https://scarletts-spells-cesdfy4rb-leesanderson1992-hashs-projects.vercel.app
+
+Focused regression, TypeScript validation and the Preview build passed. Native
+Chromium checks passed for the catalogue, editor, pending lesson-link review
+destination, all three current Log families, History, the new-word page and
+reload. The browser performed no writes and reported no client errors. Log
+shows Dictionary: Approved, Family: Approved and Lesson links: 1 in review.
+
+Read-only before/after comparisons preserved all existing facts and approval
+IDs, word/skill/group mappings, learner evidence, 422 saved snapshots and 54
+release heads. The same learner's 137 Parent V2 outcomes and 16 legacy reports
+were unchanged. The final post-browser integrity comparison also passed.
+Log remains approved and its short-o link remains in review; no approval,
+assignment or publication was changed.
+
+The Preview uses the staging database with its AI release hold enabled.
+Production was not promoted or modified; its application remains
+`686d7672a639562bbd68a47f90f6557e414898ab`. Temporary browser authentication
+and cookie files were removed after the proof. This candidate is available
+for owner review in staging only.
