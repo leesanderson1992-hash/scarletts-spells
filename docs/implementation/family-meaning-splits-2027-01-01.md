@@ -1,5 +1,9 @@
 # Separate meaning families — staging and Production proof
 
+Subsequent review: [all 19 remaining meaning records](family-all-meaning-review-2027-01-01.md)
+are now presented as one owner-review batch. Ever's separate clear reference
+repair is also verified in that follow-up; its queue counts are the newer checkpoint.
+
 The owner approved staging tests and release of Bank, Bat, Fan, Jam, Light and
 Pupil, keeping their two meanings separate and preserving workbook keys,
 lessons and levelling. All six passed and are released. This uses the existing
