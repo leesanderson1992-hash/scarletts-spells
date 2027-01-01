@@ -256,7 +256,7 @@ export async function loadFamilyReviewQueue(
           ),
         ].sort(),
         familyHref: familyManagementHref({ family: f.family_key }),
-        dictionaryHref: familyReviewWordHref(f, task?.view ?? "family"),
+        dictionaryHref: task?.href ?? familyReviewWordHref(f, task?.view ?? "family"),
       };
     })
     .sort(

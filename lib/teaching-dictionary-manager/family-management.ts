@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadReviewedFamilyRelationships } from "./reviewed-family-relationships";
 import { loadLessonDeassignments } from "./lesson-deassignments";
 import { managedMemberRemovalReason, type ManagedFamily, type ManagedFamilyDetail } from "./family-management-contract";
-import {loadNativeFamilyDispositionLinks} from "./native-family-dispositions";
+import {loadNativeFamilyDispositionLinks,loadNativePresentFormLinks} from "./native-family-dispositions";
 import { reviewedRetiredFamilyTarget } from "./reviewed-retired-family";
 import { withCoreFamilySummaries } from "./core-family-summaries";
 
@@ -151,7 +151,8 @@ export async function loadManagedFamilyDetail(db: SupabaseClient, environment: s
   // These remain provenance references, never silently promoted to current exact-meaning members.
   const legacyIds = [...new Set((legacy.data ?? []).filter((row: any) =>
     index.some(f => f.family_key === row.family_key && f.revision === row.revision)).map((row: any) => row.canonical_word_id))] as string[];
-  const nativeForms=(await loadNativeFamilyDispositionLinks(db,{families:sources})).filter(l=>l.targetFamilyKey===family.family_key||l.familyKey===family.family_key);
+  const [retiredForms,presentForms]=await Promise.all([loadNativeFamilyDispositionLinks(db,{families:sources}),loadNativePresentFormLinks(db,{families:sources})]);
+  const nativeForms=[...new Map([...presentForms,...retiredForms].map(link=>[JSON.stringify([link.wordId,link.senseId,link.targetFamilyKey,link.grammaticalForm]),link])).values()].filter(l=>l.targetFamilyKey===family.family_key||l.familyKey===family.family_key);
   const legacyMembers = legacyIds.filter(id => !nativeForms.some(l=>l.wordId===id) && words.has(id) && !members.some(member => member.link.canonical_word_id === id))
     .map(id => ({ wordId: id, word: words.get(id)! })).sort((a, b) => a.word.localeCompare(b.word, "en-GB"));
   const taskColumns = "id,canonical_word_id,sense_id,component_part_id,micro_skill_key,confirmed_family_key,status,detail,family_resolved";

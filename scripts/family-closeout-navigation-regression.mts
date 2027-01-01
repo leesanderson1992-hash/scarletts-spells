@@ -8,6 +8,8 @@ assert.equal(task.view, "pronunciation");
 assert.equal(familyReviewWordHref(family, task.view), "/admin/teaching-dictionary/word?family_review=chocolate_noun_base_family#td-pronunciation-view");
 assert.match(task.detail, /sentence recording does not approve/);
 assert.match(familyCloseoutTask("am_verb_base_family")!.detail, /relationship is agreed/);
+assert.match(familyCloseoutTask("is_verb_base_family")!.detail, /present-form link is reviewed/);
+assert.match(familyCloseoutTask("is_verb_base_family")!.href!, /3ab638ff-4189-51ee-b223-8a7735d2643d#td-pronunciation-view$/);
 assert.match(familyCloseoutTask("meter_bound_root_base_family")!.detail, /Teaching decision/);
 assert.match(familyCloseoutTask("poten_bound_root_base_family")!.detail, /retained approved revision/);
 assert.equal(familyCloseoutTask("future_unknown_family"), null, "Packet navigation must not become a general classification rule");
