@@ -1,0 +1,28 @@
+const fs=require('fs'),a=require('assert/strict'),{createHash}=require('crypto'),{chromium,expect:E}=require('@playwright/test');
+const environment=process.argv[2],D='outputs/adle-family-alignment/final-fifteen-20270101/';a(['staging','production'].includes(environment));const label=process.env.FAMILY_FINAL_BATCH||'core';a(['core','your'].includes(label));
+const applied=JSON.parse(fs.readFileSync(D+environment+'-'+label+'-apply.json'));a(applied.passed);
+const base=environment==='staging'?JSON.parse(fs.readFileSync('outputs/adle-family-alignment/batch-cleanup-release-20261231/scope-r1-deploy.json')).urls[0]:'https://scarletts-spells.vercel.app';
+const state=JSON.parse(fs.readFileSync(D+'browser-auth-'+(environment==='staging'?'stage':'production')+'.private.json')),expect=E.configure({timeout:60000});
+if(environment==='staging')for(const line of fs.readFileSync('.tmp/final-core-stage.cookies','utf8').split('\n')){if(!line||line.startsWith('#')&&!line.startsWith('#HttpOnly_'))continue;const f=line.replace(/^#HttpOnly_/,'').split('\t');if(f.length===7)state.cookies.push({domain:f[0],path:f[2],secure:f[3]==='TRUE',expires:Number(f[4])||-1,name:f[5],value:f[6],httpOnly:line.startsWith('#HttpOnly_'),sameSite:'Lax'});}
+(async()=>{const browser=await chromium.launch({headless:true}),ctx=await browser.newContext({storageState:state,viewport:{width:1360,height:1000},serviceWorkers:'block'}),p=await ctx.newPage(),errors=[],writes=[],checks=[];
+ p.setDefaultNavigationTimeout(120000);p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.method()==='POST'&&r.url().startsWith(base))writes.push(new URL(r.url()).pathname);});
+ try{for(const r of applied.results){const fingerprint=createHash('sha256').update(JSON.stringify(r)).digest('hex'),file=D+environment+'-'+label+'-native-'+r.word+'.json';
+   if(process.argv.includes('--resume')&&fs.existsSync(file)){const c=JSON.parse(fs.readFileSync(file));a(c.passed&&c.fingerprint===fingerprint);checks.push(c);continue;}
+   console.log({environment,word:r.word,step:'family'});
+   for(const key of new Set(r.targets.map(t=>t.targetFamilyKey))){const response=await ctx.request.get(base+'/api/admin/teaching-dictionary/families/detail?family='+encodeURIComponent(key),{timeout:150000});a.equal(response.status(),200);const detail=await response.json();
+     if(r.kind==='grammatical_past')a(detail.nativeForms.some(f=>f.wordId===r.wordId&&f.current&&f.base===r.base),'Native grammatical link missing');
+     else a(detail.members.some(m=>m.word.toLowerCase()===r.word),'Current member missing');
+     if(r.kind!=='whole_word_correction')a(detail.history.some(h=>h.familyKey===r.sourceKey),'Original family missing from History');
+     const page=await p.goto(base+'/admin/teaching-dictionary/families?compare='+encodeURIComponent(key),{waitUntil:'domcontentloaded'});a.equal(page.status(),200);await expect(p.locator('[data-family-key="'+key+'"]')).toBeVisible();
+   }
+   const response=await p.goto(base+'/admin/teaching-dictionary/'+r.wordId+'?sense='+encodeURIComponent(r.targets[0].senseId)+'&family_review='+encodeURIComponent(r.targets[0].targetFamilyKey)+'#td-family-review',{waitUntil:'domcontentloaded'});a.equal(response.status(),200);await expect(p.locator('.td-word-workspace')).toHaveAttribute('data-overview-hydrated-ms',/^\d+$/);
+   await p.getByRole('navigation',{name:'Overview views'}).getByRole('button',{name:'Family',exact:true}).click();
+   if(r.kind==='grammatical_past')await expect(p.locator('body')).toContainText('Grammatical');else await expect(p.locator('body')).toContainText('Family linked');
+   if(r.kind==='whole_word_correction'){const grammar=p.locator('details').filter({has:p.locator('summary',{hasText:'Grammatical relationships'})});await grammar.locator('summary').click();await expect(grammar).toContainText('you');await expect(grammar).toContainText('Grammatical form');await expect(p.locator('body')).toContainText('your → your');}
+   await p.reload({waitUntil:'domcontentloaded'});await expect(p.locator('.td-word-workspace')).toHaveAttribute('data-overview-hydrated-ms',/^\d+$/);
+   a.deepEqual(errors,[]);a.deepEqual(writes,[]);const check={passed:true,word:r.word,fingerprint,originalKeyRetained:true,originalKeyInHistory:r.kind!=='whole_word_correction',wordAndReload:true,targets:r.targets.map(t=>t.targetFamilyKey)};checks.push(check);fs.writeFileSync(file,JSON.stringify(check,null,2));console.log({environment,word:r.word,passed:true});
+  }
+  if(environment==='production'){const response=await ctx.request.get(base+'/api/admin/teaching-dictionary/families/review-queue',{timeout:180000});a.equal(response.status(),200);const queue=await response.json();for(const r of applied.results)a(!queue.rows.some(row=>row.familyKey===r.sourceKey));fs.writeFileSync(D+'production-queue.private.json',JSON.stringify(queue),{mode:0o600});}
+  const result={passed:true,environment,words:applied.selected,checks,readOnly:true,browserWrites:writes,clientErrors:errors};fs.writeFileSync(D+environment+'-'+label+'-native.json',JSON.stringify(result,null,2));console.log({passed:true,environment,words:checks.length});
+ }catch(e){await p.screenshot({path:D+environment+'-'+label+'-native-failure.png',fullPage:true,timeout:10000}).catch(()=>{});fs.writeFileSync(D+environment+'-'+label+'-native-failure.private.json',JSON.stringify({error:e.message,url:p.url(),body:(await p.locator('body').innerText({timeout:5000}).catch(()=>'' )).slice(-10000),completed:checks.map(c=>c.word)},null,2),{mode:0o600});throw e;}finally{await browser.close();}
+})().catch(e=>{console.error(e.stack?.slice(0,3000));process.exitCode=1});
