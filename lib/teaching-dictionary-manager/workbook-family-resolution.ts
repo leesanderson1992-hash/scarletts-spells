@@ -30,9 +30,7 @@ export async function approvedWorkbookFamily(db: Db, key: string, includeRoots =
     .eq("family_key", key).order("revision", { ascending: false }).limit(1).maybeSingle();
   if (result.error) throw new Error("Could not read the approved word family.");
   const row = result.data ? (await withCoreFamilySummaries(db, [result.data]))[0] : null;
-  if (row?.canonical_family_key && row.canonical_family_key !== row.family_key)
-    return approvedWorkbookFamily(db, row.canonical_family_key, includeRoots, context, visited);
-  if (row?.review_status === "retired") {
+  if (row && (row.review_status === "retired" || row.canonical_family_key && row.canonical_family_key !== row.family_key)) {
     const disposition = await db.rpc("resolve_family_disposition_v2", { p_family: row.family_key,
       p_word: context?.wordId || null, p_sense: context?.senseId || null,
       p_component: context?.componentPartId ?? null, p_definition: context?.definition ?? null });
@@ -41,6 +39,8 @@ export async function approvedWorkbookFamily(db: Db, key: string, includeRoots =
       const target = disposition.data.target ?? (!context ? await reviewedRetiredFamilyTarget(db, row.family_key) : null);
       return target ? approvedWorkbookFamily(db, target, includeRoots, context, visited) : null;
     }
+    if (row.canonical_family_key && row.canonical_family_key !== row.family_key)
+      return approvedWorkbookFamily(db, row.canonical_family_key, includeRoots, context, visited);
     const retained = await reviewedRetiredFamilyTarget(db, row.family_key);
     return retained ? approvedWorkbookFamily(db, retained, includeRoots, context, visited) : null;
   }
