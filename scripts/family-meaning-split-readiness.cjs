@@ -1,0 +1,5 @@
+const {fs,a,pg,q}=require('./helpers/family-batch-release/common.cjs');
+const R=require('./helpers/family-batch-release/readiness.cjs');
+const D='outputs/adle-family-alignment/meaning-split-six-20270101/';
+const baseline=JSON.parse(fs.readFileSync('outputs/adle-family-alignment/batch-cleanup-release-20261231/production-readiness-public.private.json'));
+(async()=>{await pg.connect();try{await q('begin isolation level repeatable read read only');await q('set local jit=off');const scopes=await R.scopes(q);a.deepEqual(scopes,baseline.scopes);const rows=await R.capture(pg,scopes,D,'production'),comparison=R.compare(baseline.rows,rows);await q('rollback');fs.writeFileSync(D+'production-readiness.private.json',JSON.stringify({scopes,rows}),{mode:0o600});fs.writeFileSync(D+'production-readiness.json',JSON.stringify({passed:true,readOnly:true,...comparison},null,2));console.log({passed:true,...comparison});}finally{await pg.end()}})().catch(e=>{console.error(e.stack?.slice(0,4000));process.exitCode=1});

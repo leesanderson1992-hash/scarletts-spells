@@ -1359,6 +1359,11 @@ or merge records. Environment-specific catalogues must not be presented as
 identical. The staging implementation and receipts are recorded in
 [the compact review proof](../implementation/admin-family-review-staging-2026-12-31.md).
 
+The first six reviewed mixed-meaning records have been split into distinct
+current families using this policy; older keys retain exact meaning mappings
+under History. Their staging, workbook, lesson and levelling checks are in
+[the meaning-family release receipt](../implementation/family-meaning-splits-2027-01-01.md).
+
 ## Admin dictionary filtering and readiness projection (2026-10-24)
 
 The Teaching Dictionary list filters dictionary facts in Postgres and pages before fetching word-level detail. Its `evidence_approved` and `route_blocked` filters receive exact word identities from the governed word–skill relationship interpreter; SQL must not infer approval from a spelling substring or a draft assignment. The list is a projection, not an additional approval authority. Its status-filter query is `teaching_dictionary_admin_filtered_page`, introduced by migration `20261024210000_teaching_dictionary_admin_filtered_page.sql`.

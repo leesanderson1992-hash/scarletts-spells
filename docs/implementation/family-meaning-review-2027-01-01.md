@@ -1,5 +1,10 @@
 # First meaning-review batch and clear confirmations
 
+Subsequent status: the owner approved all six proposed splits; their completed
+staging and Production proof is recorded in
+[the meaning-family release receipt](family-meaning-splits-2027-01-01.md).
+The counts below describe the earlier review checkpoint.
+
 The owner requested the first batch of the 29 remaining meaning records and
 continued autonomous resolution of clear cases. This applies the existing
 [reviewed core-family policy](../contracts/canonical-spelling-word-map-contract.md)
