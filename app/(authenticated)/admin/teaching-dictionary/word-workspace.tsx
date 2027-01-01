@@ -1240,7 +1240,7 @@ export function WordWorkspace(props: {
             <ul className="mt-2 space-y-2 text-sm">{activeGrammaticalLinks.map(link => <li key={`${link.family_key}:${link.canonical_word_id}:${link.sense_id??"history"}:${link.relation_kind}`}>
               {link.canonical_base_word_id ? <Link className="underline" href={`/admin/teaching-dictionary/${link.canonical_base_word_id}`}>{link.base_lemma}</Link> : link.base_lemma}
               {" → "}<Link className="underline" href={`/admin/teaching-dictionary/${link.canonical_word_id}`}>{link.display_word}</Link>
-              {" · "}{link.relation_kind === "reviewed_past_form" ? link.current ? "Reviewed irregular past · Learn the changed spelling · Lesson requirements checked separately" : "Earlier past-form decision needs re-review" : link.relation_kind === "contraction" ? "Contraction" : "Grammatical form"}
+              {" · "}{link.relation_kind === "reviewed_present_form" ? link.current ? "Reviewed present form · Learn the changed spelling · Lesson requirements checked separately" : "Earlier present-form decision needs re-review" : link.relation_kind === "reviewed_past_form" ? link.current ? "Reviewed irregular past · Learn the changed spelling · Lesson requirements checked separately" : "Earlier past-form decision needs re-review" : link.relation_kind === "contraction" ? "Contraction" : "Grammatical form"}
               {link.review_family_key && <Link className="ml-2 underline" href={`/admin/teaching-dictionary/families/history-review?family=${link.review_family_key}`}>Review older workbook links →</Link>}
             </li>)}</ul>
           </details>}

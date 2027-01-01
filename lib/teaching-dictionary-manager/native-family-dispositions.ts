@@ -1,6 +1,6 @@
 import "server-only";
 import type {SupabaseClient} from "@supabase/supabase-js";
-export type NativeFamilyDispositionLink={familyKey:string;targetFamilyKey:string;wordId:string;senseId:string;word:string;baseWordId:string;base:string;current:boolean};
+export type NativeFamilyDispositionLink={familyKey:string;targetFamilyKey:string;wordId:string;senseId:string;word:string;baseWordId:string;base:string;grammaticalForm:string;current:boolean};
 /** Only explicitly reviewed retirements participate; never infer a verb pair from spelling. */
 export async function loadNativeFamilyDispositionLinks(db:SupabaseClient,scope:{wordId?:string;families?:string[]}):Promise<NativeFamilyDispositionLink[]>{
  let query=db.from("teaching_dictionary_family_disposition_versions").select("family_key,version,mappings").order("version",{ascending:false}).limit(1000);
@@ -13,7 +13,7 @@ export async function loadNativeFamilyDispositionLinks(db:SupabaseClient,scope:{
  for(const row of latest.values())for(const m of row.mappings??[]){
   if(!m.verbFormId||scope.wordId&&m.wordId!==scope.wordId)continue;
   const checked=await db.rpc("resolve_family_disposition_v2",{p_family:row.family_key,p_word:m.wordId,p_sense:m.senseId,p_component:m.componentPartId});
-  links.push({familyKey:row.family_key,targetFamilyKey:m.targetFamilyKey,wordId:m.wordId,senseId:m.senseId,baseWordId:m.facts.targetWordId,current:!checked.error&&checked.data?.target===m.targetFamilyKey});
+  links.push({familyKey:row.family_key,targetFamilyKey:m.targetFamilyKey,wordId:m.wordId,senseId:m.senseId,baseWordId:m.facts.targetWordId,grammaticalForm:m.facts.grammaticalForm??'simple_past',current:!checked.error&&checked.data?.target===m.targetFamilyKey});
  }
  if(!links.length)return [];
  const words=await db.from("canonical_teaching_dictionary_words").select("id,display_word").in("id",[...new Set(links.flatMap(l=>[l.wordId,l.baseWordId]))]);

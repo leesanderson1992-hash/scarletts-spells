@@ -36,7 +36,7 @@ export async function loadFamilyDispositionReview(db: SupabaseClient, familyKey:
   const ids = [...new Set([family.data.canonical_base_word_id,...raw.data!.map(r=>r.canonical_word_id),...events.data!.map(r=>r.canonical_word_id),...related.data!.map(r=>r.canonical_word_id)])].filter(Boolean);
   const [links,verbs,sets,words,families] = await Promise.all([
     reviewedSpellingFamilyMemberships(db, { wordIds: ids }).select("canonical_word_id,sense_id,component_part_id,family_key,relationship_kind").in("canonical_word_id",ids).neq("family_key",familyKey),
-    db.from("teaching_dictionary_verb_form_versions").select("id,canonical_word_id,sense_id,family_key").in("canonical_word_id",ids).order("reviewed_at",{ascending:false}),
+    db.from("teaching_dictionary_verb_form_versions").select("id,canonical_word_id,sense_id,family_key,grammatical_form").in("canonical_word_id",ids).order("reviewed_at",{ascending:false}),
     db.from("teaching_dictionary_reviewed_sense_sets").select("canonical_word_id,sense_set").in("canonical_word_id",ids),
     db.from("canonical_teaching_dictionary_words").select("id,display_word").in("id",ids),
     db.from("teaching_dictionary_families_with_current_meaning").select("family_key,base_lemma,base_meaning").eq("canonical_base_word_id",family.data.canonical_base_word_id).eq("is_current_family",true).eq("review_status","approved"),
@@ -53,7 +53,7 @@ export async function loadFamilyDispositionReview(db: SupabaseClient, familyKey:
     if(target&&meaning&&word&&!choices.some(c=>dispositionMappingKey(c)===dispositionMappingKey(m)))choices.push({...m,word,meaning,targetBase:target.base_lemma,targetMeaning:target.base_meaning,kind:target.base_kind==='bound_root'?'root_component':kind});
   };
   for(const l of links.data!)add({wordId:l.canonical_word_id,senseId:l.sense_id,componentPartId:l.component_part_id,targetFamilyKey:l.family_key},l.relationship_kind);
-  for(const v of verbs.data!)if(!choices.some(c=>c.wordId===v.canonical_word_id&&c.senseId===v.sense_id&&c.kind==='verb_form'))add({wordId:v.canonical_word_id,senseId:v.sense_id,componentPartId:'',targetFamilyKey:v.family_key,verbFormId:v.id},'verb_form');
+  for(const v of verbs.data!)if(!choices.some(c=>c.wordId===v.canonical_word_id&&c.senseId===v.sense_id&&['verb_form','present_form'].includes(c.kind)))add({wordId:v.canonical_word_id,senseId:v.sense_id,componentPartId:'',targetFamilyKey:v.family_key,verbFormId:v.id},v.grammatical_form.startsWith('present_')?'present_form':'verb_form');
   const history:FamilyDispositionReview["history"]=versions.data!.map(v=>({version:v.version,reviewedAt:v.reviewed_at,reason:v.reason,contexts:[],mappings:(v.mappings as FamilyDispositionMapping[]).map(m=>({wordId:m.wordId,senseId:m.senseId,componentPartId:m.componentPartId,targetFamilyKey:m.targetFamilyKey,...(m.verbFormId?{verbFormId:m.verbFormId}:{})}))}));
   for(let i=0;i<history.length;i++) Object.assign(history[i], {contexts:(versions.data![i].mappings as (FamilyDispositionMapping & {facts?:{sourceSense?:{definition?:string};targetSense?:{definition?:string}}})[]).map(m=>({wordId:m.wordId,senseId:m.senseId,word:words.data!.find(w=>w.id===m.wordId)?.display_word??"Earlier word",meaning:m.facts?.sourceSense?.definition??"Earlier reviewed meaning",targetMeaning:m.facts?.targetSense?.definition??"Earlier reviewed family",targetKey:m.targetFamilyKey}))});
   const original=retirement.data?.source_family?.reviewedRetainedRelationship;
