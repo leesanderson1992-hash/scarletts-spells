@@ -1,12 +1,11 @@
 # All 19 held meaning records — one review batch
 
 **Current status:** the owner approved all nineteen proposals below. All nineteen
-are saved in staging and have passed the complete data and workbook checks.
-Native browser verification reached ten words before staging database access
-failed. None of these nineteen is released in Production. See the
-[staging proof and recovery checkpoint](family-nineteen-meaning-staging-2027-01-01.md)
-for the completed checks, the separate released Scissors repair, and the exact
-remaining release steps. The proposals below record the original review.
+passed staging and are released in Production. Independent data, workbook,
+native browser, lesson-readiness and levelling checks passed for the full batch.
+See the [completed release proof](family-nineteen-meaning-staging-2027-01-01.md)
+for preservation evidence, the separate verified Scissors repair, and the 26
+remaining review records. The proposals below record the original review.
 
 The owner requested the next meaning batch, then asked to cover more than six at a time. This review covers all 19 remaining meaning records together. It applies the existing [reviewed core-family policy](../contracts/canonical-spelling-word-map-contract.md); it does not introduce a new family model.
 

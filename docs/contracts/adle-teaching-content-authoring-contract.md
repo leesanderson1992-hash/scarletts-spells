@@ -23,6 +23,11 @@ registry may require existing approved facts; it must not infer or author a
 missing meaning, decomposition, morphology, pronunciation, band, dictation,
 join, transformation or provenance fact.
 
+Pronunciation authoring follows the owner-approved
+[careful British English standard](canonical-spelling-word-map-contract.md#pronunciation-authoring-standard).
+Dictionary, workbook and lesson reviews use that shared standard and retain
+the existing content-version and saved-assignment preservation boundaries.
+
 Readiness assessment consumes those requirements without becoming a selector.
 In particular, dictionary support, authentic-target eligibility, transfer
 eligibility and assignment selection are distinct states.

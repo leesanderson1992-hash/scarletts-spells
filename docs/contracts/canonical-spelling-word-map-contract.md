@@ -203,6 +203,21 @@ Its first render, selected route drafts, activity variants and readiness fields
 use that same snapshot in the browser. Private environment gates remain on the
 server; serialized authoring metadata grants no assignment or release authority.
 
+## Pronunciation authoring standard
+
+The owner clarified on 2027-01-01 that **all words use full, careful British
+English as the preferred teaching pronunciation**. This is the approved
+authoring and review standard across the Dictionary, workbooks and lessons;
+corpus-wide alignment remains a review task.
+
+For a selected pronunciation, its audio, IPA, spoken syllable count and stress
+must describe the same spoken form. The owner's selected teaching form of
+Chocolate is **choc-o-late, three syllables**. Other attested variants may remain
+recorded with their own facts and an explicit preferred teaching choice.
+Written syllable boundaries and morphological cuts remain separately reviewed
+spelling facts. Existing reviewed facts, historical pronunciation snapshots and
+released lesson dependencies retain their normal preservation and refresh paths.
+
 ## Current Phase 5 Teaching Dictionary boundary
 
 ### Reviewed adjective-degree family v1 (2026-09-29)

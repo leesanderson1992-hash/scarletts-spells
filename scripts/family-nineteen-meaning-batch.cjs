@@ -4,7 +4,7 @@ const environment=process.argv[2],mode=process.argv[3];a(['staging','production'
 const plan=JSON.parse(fs.readFileSync(D+'reviewed-plan.private.json')),P=JSON.parse(fs.readFileSync(D+'production-source.private.json')),initial=JSON.parse(fs.readFileSync(D+environment+'-source.private.json'));
 const env=environment==='production'?common.env:require('util').parseEnv(fs.readFileSync('.env.staging.local','utf8')),actor=environment==='production'?common.actor:env.STAGING_ADMIN_USER_ID;
 const project=environment==='production'?'wwohrqtunajrbwxyssjf':'qkpjbajicacbrphthibk';a.equal(env.NEXT_PUBLIC_SUPABASE_URL,'https://'+project+'.supabase.co');
-const pg=new Client({connectionString:environment==='production'?env.SUPABASE_PRODUCTION_DB_URL_POOLER_SHARED:env.SUPABASE_STAGING_DB_URL,statement_timeout:60000,connectionTimeoutMillis:20000});
+const pg=new Client({connectionString:environment==='production'?env.SUPABASE_PRODUCTION_DB_URL_POOLER_SHARED:env.SUPABASE_STAGING_DB_URL,statement_timeout:60000,connectionTimeoutMillis:20000,query_timeout:90000,keepAlive:true,keepAliveInitialDelayMillis:10000});
 pg.on('error',error=>{console.error('Database connection closed:',error.code||error.message);});
 const q=async(s,p)=>(await pg.query(s,p)).rows,plain=common.plain,state=require(environment==='production'?'./helpers/family-batch-release/state.cjs':'./helpers/admin-family-review/state.cjs');
 const norm=s=>String(s).toLowerCase().replace(/[.!]/g,'').trim(),byId=(x,y)=>String(x.id).localeCompare(String(y.id));
