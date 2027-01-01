@@ -1,4 +1,5 @@
 import "server-only";
+import { familyCloseoutTask } from "./family-closeout-tasks";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ManagedFamily } from "./family-management-contract";
 import {
@@ -235,10 +236,12 @@ export async function loadFamilyReviewQueue(
           ),
           siblingCount: siblings,
         });
+      const task = familyCloseoutTask(f.family_key);
       return {
         familyKey: f.family_key,
         base: f.base_lemma,
         ...classification,
+        ...(task ? { reason: task.detail, category: task.category ?? classification.category } : {}),
         meaningCount: reviewedMeanings.length,
         relatedFamilyRecords: siblings,
         reviewerRecorded: Boolean(
@@ -253,7 +256,7 @@ export async function loadFamilyReviewQueue(
           ),
         ].sort(),
         familyHref: familyManagementHref({ family: f.family_key }),
-        dictionaryHref: familyReviewWordHref(f),
+        dictionaryHref: familyReviewWordHref(f, task?.view ?? "family"),
       };
     })
     .sort(

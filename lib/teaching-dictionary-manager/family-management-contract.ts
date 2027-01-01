@@ -64,13 +64,13 @@ export function familyManagementHref(input: { q?: string; filter?: string; page?
   return `${FAMILY_MANAGEMENT_PATH}${params.size ? `?${params}` : ""}`;
 }
 
-export function familyReviewWordHref(family: ManagedFamily, view: "family" | "meaning" = "family") {
+export function familyReviewWordHref(family: ManagedFamily, view: "family" | "meaning" | "pronunciation" = "family") {
   if (!family.canonical_base_word_id) return family.base_kind === "bound_root"
     ? `/admin/teaching-dictionary/root-review?completed=1#root-${encodeURIComponent(family.base_lemma)}`
     : `/admin/teaching-dictionary?q=${encodeURIComponent(family.base_lemma)}`;
   const params = new URLSearchParams({ family_review: family.family_key });
   if (family.canonical_base_sense_id) params.set("sense", family.canonical_base_sense_id);
-  return `/admin/teaching-dictionary/${family.canonical_base_word_id}?${params}#${view === "meaning" ? "td-meaning-view" : "td-family-review"}`;
+  return `/admin/teaching-dictionary/${family.canonical_base_word_id}?${params}#${view === "meaning" ? "td-meaning-view" : view === "pronunciation" ? "td-pronunciation-view" : "td-family-review"}`;
 }
 
 /** Review labels describe the actual destination; comparison never implies approval to merge. */

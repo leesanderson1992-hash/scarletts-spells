@@ -2,7 +2,8 @@
 
 import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { familyRelationshipFeedback } from "@/lib/teaching-dictionary-manager/family-relationship";
+import { familyRelationshipFeedback, familyRoleLabel } from "@/lib/teaching-dictionary-manager/family-relationship";
+import { familyCloseoutTask } from "@/lib/teaching-dictionary-manager/family-closeout-tasks";
 import { familyManagementHref, familyResolutionLinks, familyReviewWordHref, groupManagedMembers, type ManagedFamily, type ManagedFamilyDetail, type ManagedMember } from "@/lib/teaching-dictionary-manager/family-management-contract";
 import { savedReviewTaskHref, savedReviewWordHref } from "@/lib/teaching-dictionary-manager/saved-review-task-links";
 import type { FamilyReviewQueueRow } from "@/lib/teaching-dictionary-manager/family-review-queue";
@@ -72,6 +73,7 @@ export function FamilyManagementList({ families, members, initialFamily, initial
     {!families.length && <p className="p-4 text-sm">No families match this search and filter.</p>}
     {families.map(family => {
       const key = family.family_key;
+      const closeoutTask = family.is_current_family && family.reviewReasons.length ? familyCloseoutTask(key) : null;
       const detail = details[key];
       const expanded = open === key;
       const currentMembers = (detail?.members ?? members[key] ?? []).filter(member => !removed.has(member.link.id));
@@ -83,13 +85,13 @@ export function FamilyManagementList({ families, members, initialFamily, initial
           <div className="family-list-name">
             <button className="text-left font-semibold" type="button" aria-expanded={expanded} aria-controls={`family-detail-${key}`}
               onClick={() => toggle(family)}><span aria-hidden="true">{expanded ? "▾" : "▸"} </span>{family.base_lemma}</button>
-            <p className="text-xs text-[color:var(--mid)]">{family.base_part_of_speech}{family.base_kind === "bound_root" ? " · bound root" : ""}{!family.is_current_family ? " · History" : ""}</p>
+            <p className="text-xs text-[color:var(--mid)]" data-family-role>{familyRoleLabel(family.base_kind)} · {family.base_part_of_speech}{!family.is_current_family ? " · History" : ""}</p>
             <ApprovalStatus scope="Family" status={familyApprovalStatus(family.review_status, family.is_current_family)} />
             <p className="mt-1 text-xs">{family.core_meaning ?? family.base_meaning}</p>
-            {queueRows[key] && <p className="mt-1 text-xs text-amber-900">{queueRows[key].reason}</p>}
-            {reviewControls && family.is_current_family && <button type="button" className="mt-1 text-xs font-semibold underline" onClick={()=>{setOpen(key);setReviewFocus(previous=>({key,sequence:previous.sequence+1}));if(!detail)void load(key);}}>Review this core →</button>}
-            {family.is_current_family && family.reviewReasons.length > 0 && !queueRows[key] && <p className="mt-1 text-xs text-amber-900">{family.reviewReasons.join(" · ")}</p>}
-            {family.is_current_family && family.reviewReasons.length > 0 && <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs" data-family-resolution-links>
+            {closeoutTask ? <div className="mt-1 text-xs" data-family-closeout-task><p>{closeoutTask.detail}</p><a className="font-semibold underline" href={familyReviewWordHref(family, closeoutTask.view)}>{closeoutTask.label} →</a></div> : queueRows[key] && <p className="mt-1 text-xs text-amber-900">{queueRows[key].reason}</p>}
+            {reviewControls && family.is_current_family && !closeoutTask && <button type="button" className="mt-1 text-xs font-semibold underline" onClick={()=>{setOpen(key);setReviewFocus(previous=>({key,sequence:previous.sequence+1}));if(!detail)void load(key);}}>Review this core →</button>}
+            {family.is_current_family && family.reviewReasons.length > 0 && !queueRows[key] && !closeoutTask && <p className="mt-1 text-xs text-amber-900">{family.reviewReasons.join(" · ")}</p>}
+            {family.is_current_family && family.reviewReasons.length > 0 && (!closeoutTask || comparison || family.reviewReasons.includes("Compare records sharing this meaning")) && <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs" data-family-resolution-links>
               {(comparison ? [{ label: "Review this family", href: familyReviewWordHref(family) }] : familyResolutionLinks(family)).map(link => <a key={link.href} className="font-semibold underline" href={link.href}>{link.label} →</a>)}
             </div>}
             {comparison && <details className="mt-1 text-xs"><summary className="cursor-pointer">Record · revision {family.revision}</summary><code className="break-all">{family.family_key}</code></details>}

@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { familyCloseoutTask } from "../lib/teaching-dictionary-manager/family-closeout-tasks";
+import { familyReviewWordHref, type ManagedFamily } from "../lib/teaching-dictionary-manager/family-management-contract";
+import { familyRoleLabel } from "../lib/teaching-dictionary-manager/family-relationship";
+const family = { family_key: "chocolate_noun_base_family", canonical_base_word_id: "word", canonical_base_sense_id: null } as ManagedFamily;
+const task = familyCloseoutTask(family.family_key)!;
+assert.equal(task.view, "pronunciation");
+assert.equal(familyReviewWordHref(family, task.view), "/admin/teaching-dictionary/word?family_review=chocolate_noun_base_family#td-pronunciation-view");
+assert.match(task.detail, /sentence recording does not approve/);
+assert.match(familyCloseoutTask("am_verb_base_family")!.detail, /relationship is agreed/);
+assert.match(familyCloseoutTask("meter_bound_root_base_family")!.detail, /Teaching decision/);
+assert.match(familyCloseoutTask("poten_bound_root_base_family")!.detail, /retained approved revision/);
+assert.equal(familyCloseoutTask("future_unknown_family"), null, "Packet navigation must not become a general classification rule");
+assert.equal(familyRoleLabel("free_base"), "Word family");
+assert.equal(familyRoleLabel("bound_root"), "Root/component family");
+console.log("PASS: reviewed close-out navigation distinguishes evidence tasks, teaching holds and family roles without granting approval.");

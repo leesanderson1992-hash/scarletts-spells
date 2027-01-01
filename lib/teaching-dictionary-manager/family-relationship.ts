@@ -1,6 +1,8 @@
 import { hasUsefulSpellingConnection } from '@/lib/adle/spelling-family-connection';
 import { suggestTransformation } from './transformations';
 
+export const familyRoleLabel = (kind: string) => kind === 'bound_root' ? 'Root/component family' : 'Word family';
+
 /** A saved relationship is a fact, not a word/skill approval or a proficiency group. */
 export type ReviewedFamilyRelationship = {
   id: string;
@@ -60,5 +62,7 @@ export function familyRelationshipFeedback(link: ReviewedFamilyRelationship, wor
     reviewed_change: 'Reviewed spelling change', whole_form: 'Learn the changed spelling',
     needs_review: 'Spelling explanation needs review',
   } as const)[relationshipSpellingExplanation(link)];
-  return `${link.base} → ${word} · Saved ${kind.toLocaleLowerCase('en-GB')} · ${explanation} · Lesson requirements checked separately`;
+  const role = link.grammatical_classification || (!link.spelling_projection_member && ['irregular_inflection', 'contraction'].includes(link.relationship_kind))
+    ? 'Grammatical relationship' : familyRoleLabel(link.base_kind);
+  return `${link.base} → ${word} · ${role} · Saved ${kind.toLocaleLowerCase('en-GB')} · ${explanation} · Lesson requirements checked separately`;
 }
