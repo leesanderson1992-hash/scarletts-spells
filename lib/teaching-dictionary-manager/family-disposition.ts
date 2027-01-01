@@ -43,14 +43,14 @@ export async function loadFamilyDispositionReview(db: SupabaseClient, familyKey:
   ]);
   if ([links,verbs,sets,words,families].some(r=>r.error)) throw Error("The current approved relationships could not load.");
   const targetKeys=[...new Set([...links.data!.map(l=>l.family_key),...verbs.data!.map(v=>v.family_key)])];
-  const targets=targetKeys.length?await db.from("teaching_dictionary_families_with_current_meaning").select("family_key,base_lemma,base_meaning,is_current_family,review_status").in("family_key",targetKeys):{data:[],error:null};
+  const targets=targetKeys.length?await db.from("teaching_dictionary_families_with_current_meaning").select("family_key,base_lemma,base_meaning,base_kind,is_current_family,review_status").in("family_key",targetKeys):{data:[],error:null};
   if(targets.error)throw Error("The retained families could not load.");
   const choices: FamilyDispositionChoice[]=[];
   const add=(m:FamilyDispositionMapping,kind:string)=>{
     const target=targets.data!.find(f=>f.family_key===m.targetFamilyKey&&f.is_current_family&&f.review_status==='approved');
     const set=sets.data!.find(r=>r.canonical_word_id===m.wordId)?.sense_set as {senses?:{id:string;definition:string}[]}|undefined;
     const meaning=set?.senses?.find(s=>s.id===m.senseId)?.definition,word=words.data!.find(w=>w.id===m.wordId)?.display_word;
-    if(target&&meaning&&word&&!choices.some(c=>dispositionMappingKey(c)===dispositionMappingKey(m)))choices.push({...m,word,meaning,targetBase:target.base_lemma,targetMeaning:target.base_meaning,kind});
+    if(target&&meaning&&word&&!choices.some(c=>dispositionMappingKey(c)===dispositionMappingKey(m)))choices.push({...m,word,meaning,targetBase:target.base_lemma,targetMeaning:target.base_meaning,kind:target.base_kind==='bound_root'?'root_component':kind});
   };
   for(const l of links.data!)add({wordId:l.canonical_word_id,senseId:l.sense_id,componentPartId:l.component_part_id,targetFamilyKey:l.family_key},l.relationship_kind);
   for(const v of verbs.data!)if(!choices.some(c=>c.wordId===v.canonical_word_id&&c.senseId===v.sense_id&&c.kind==='verb_form'))add({wordId:v.canonical_word_id,senseId:v.sense_id,componentPartId:'',targetFamilyKey:v.family_key,verbFormId:v.id},'verb_form');
