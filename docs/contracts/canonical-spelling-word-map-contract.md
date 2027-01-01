@@ -1331,13 +1331,14 @@ A dictation variant binds its sentence, exact target occurrence, audio text and 
 
 Launch publishes the complete reviewed profile/group and records the reviewer, release and member compiler witnesses. It creates no assignment and does not enable an inactive route. Enabled global releases use the existing `all_eligible` scope, with the normal word queue and scheduler deciding selection. The admin word workflow has no child eligibility controls. Atomic replacement and audited rollback preserve prior authorities. Operational details and rollout status are owned by [the manager implementation](../implementation/teaching-dictionary-manager.md) and [the release receipt](../implementation/teaching-dictionary-adle-launch-2026-10-15.md).
 
-## Compact family review controls — staging candidate (2026-12-31)
+## Compact family review controls — released (2027-01-01)
 
-`ADMIN_FAMILY_REVIEW_CONTROLS_V1_STAGING` implements the existing
-`REVIEWED_CORE_FAMILIES_V1` policy in the compact family list. It requires both
+The compact review controls implement the existing
+`REVIEWED_CORE_FAMILIES_V1` policy in the compact family list. They require both
 `ADLE_FAMILY_MANAGEMENT=enabled` and `ADLE_FAMILY_REVIEW_CONTROLS=enabled`.
-The additional flag is enabled only on the reviewed staging Preview; it is not
-a Production rollout decision.
+Both controls are released in Production. Activation and the 287-case
+preservation proof are recorded in
+[the Production batch receipt](../implementation/family-batch-production-release-2026-12-31.md).
 
 An authenticated admin can preview and explicitly confirm a shared core,
 merge same-written-base free-base records after reviewing their related
