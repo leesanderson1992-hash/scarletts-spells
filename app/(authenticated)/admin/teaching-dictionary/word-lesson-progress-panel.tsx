@@ -47,7 +47,7 @@ export function WordLessonProgressPanel({ wordId, senseId, rows, state, dirty, n
           <h4 className="font-semibold">{name(row.skillKey)}</h4>
           <span className="flex items-center gap-3">
             <span className={`rounded-full px-3 py-1 text-sm font-semibold ${row.supportOnly ? "bg-slate-100 text-slate-700" : statusColours[row.status]}`}>
-              {row.supportOnly ? "Teaching support — not a spelling target" : labels[row.status]}
+              {row.supportOnly ? "Lesson use: Teaching support — not a spelling target" : `Lesson: ${labels[row.status]}`}
             </span>
             <span aria-hidden="true" className="text-[color:var(--mid)] transition-transform group-open:rotate-180">⌄</span>
           </span>

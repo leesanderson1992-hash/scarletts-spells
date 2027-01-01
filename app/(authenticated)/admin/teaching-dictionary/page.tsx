@@ -8,6 +8,9 @@ import { routeForSkill } from "@/lib/teaching-dictionary-manager/contracts";
 import { CATALOGUE_FILTERS, CATALOGUE_PAGE_SIZE, CATALOGUE_PATH, catalogueHref, catalogueWordHref,
   readCatalogueQuery, type CatalogueQuery } from "@/lib/teaching-dictionary-manager/catalogue-navigation";
 import { CatalogueRowFocus } from "./catalogue-row-focus";
+import { ApprovalStatus } from "./approval-status";
+import { adminLessonLinkStatuses, dictionaryApprovalStatus, lessonLinkSummary } from "@/lib/teaching-dictionary-manager/admin-approval-status";
+import { loadAdminLessonLinkReviews } from "@/lib/teaching-dictionary-manager/admin-lesson-link-reviews";
 
 export const dynamic = "force-dynamic";
 const MEMBER_CHECK_ROUTES = new Set(["dynamic_prefix_word_lab", "dynamic_affix_word_lab", "base_word_lab"]);
@@ -76,16 +79,20 @@ export default async function TeachingDictionaryPage({ searchParams }: { searchP
   const authorityPromise = needsGlobalAuthority ? globalAuthorityPromise
     : environment && wordIds.length ? loadCachedTeachingDictionaryEvidenceAuthorityForWords(environment, wordIds)
       : Promise.resolve(null);
-  const [authority, pageFactsResult, reviewedWords] = await Promise.all([
+  const [authority, pageFactsResult, reviewedWords, wordApprovals, lessonReviews] = await Promise.all([
     authorityPromise,
     wordIds.length ? db.rpc("teaching_dictionary_admin_page_facts", { p_word_ids: wordIds })
       : Promise.resolve({ data: { core_facts: [], metadata: [], dictation: [], route_members: [], route_content: [] }, error: null }),
     wordIds.length ? db.from("teaching_dictionary_reviewed_sense_sets")
       .select("canonical_word_id").in("canonical_word_id", wordIds)
       : Promise.resolve({ data: [], error: null }),
+    wordIds.length ? db.from("canonical_teaching_dictionary_words").select("id,review_status").in("id", wordIds)
+      : Promise.resolve({ data: [], error: null }),
+    loadAdminLessonLinkReviews(db, wordIds),
   ]);
   if (reviewedWords.error) throw new Error("TEACHING_REVIEWED_WORDS_READ_FAILED");
   const csvWordIds = new Set(reviewedWords.data?.map(row => row.canonical_word_id));
+  const approvalByWord = new Map((wordApprovals.data ?? []).map(row => [row.id, row.review_status]));
   if (pageFactsResult.error || !pageFactsResult.data) throw new Error("TEACHING_DICTIONARY_PAGE_FACTS_READ_FAILED");
   const facts = pageFactsResult.data as PageFacts;
   const { metadata } = facts;
@@ -93,6 +100,8 @@ export default async function TeachingDictionaryPage({ searchParams }: { searchP
   for (const relationship of authority?.relationships ?? []) {
     skillsByWord.set(relationship.canonicalWordId, [...(skillsByWord.get(relationship.canonicalWordId) ?? []), relationship.microSkillKey]);
   }
+  const excludedPairs = authority && "excludedPairs" in authority ? authority.excludedPairs
+    : authority?.decisions.filter(row => row.reason === "MANAGER_PAIR_DEASSIGNED" && row.canonicalWordId && row.microSkillKey) ?? [];
   const { routeKeysByWord, routeMembers } = displayRouteFacts(facts);
   const coreByWord = new Map(facts.core_facts.map(row => [row.canonical_word_id, row]));
   const metadataByWord = new Map(metadata.filter((row) => row.row_status === "active")
@@ -149,7 +158,7 @@ export default async function TeachingDictionaryPage({ searchParams }: { searchP
             <tr>
               <th scope="col" className="p-2">Word</th>
               <th scope="col" className="p-2">Dictionary facts</th>
-              <th scope="col" className="p-2">ADLE route</th>
+              <th scope="col" className="p-2">Lesson links</th>
               <th scope="col" className="p-2">Meaning review</th>
             </tr>
           </thead>
@@ -170,14 +179,18 @@ export default async function TeachingDictionaryPage({ searchParams }: { searchP
                   <p className="text-xs">Phoneme: {core?.ipa || fact?.phoneme_hint || "Unknown"}</p>
                 </td>
                 <td className="p-2">
-                  <span className={missing ? "font-semibold text-[color:var(--warning)]" : undefined}>{missing ? "Needs facts" : "Present"}</span>
+                  <ApprovalStatus scope="Dictionary" status={dictionaryApprovalStatus(approvalByWord.get(word.id))} />
+                  <p className={`text-xs ${missing ? "font-semibold text-[color:var(--warning)]" : ""}`}>{missing ? "Core facts need attention" : "Core facts present"}</p>
                   {missing && core?.missing.length ? <p className="text-xs">{core.missing.join(" · ")}</p> : null}
                   <p className="text-xs">{core?.syllables || fact?.syllables || "Unknown"} spoken syllables</p>
                 </td>
                 <td className="p-2">
+                  <p className="mb-1 text-xs">Lesson links: {lessonLinkSummary(adminLessonLinkStatuses({
+                    reviews: lessonReviews.byWord[word.id] ?? [], approvedSkillKeys: keys,
+                    excludedSkillKeys: excludedPairs.filter(row => row.canonicalWordId === word.id).map(row => row.microSkillKey!) }), lessonReviews.unavailable)}</p>
                   {missingRoute && <span className="mr-1 font-semibold text-[color:var(--warning)]">Member missing ·</span>}
-                  {keys.length || routeKeys.length ? <Link className="underline" prefetch={false}
-                    href={catalogueWordHref(word.id, location, "#td-skills")}>View route status</Link> : "No specialist skill"}
+                  {keys.length || routeKeys.length || lessonReviews.byWord[word.id]?.length ? <Link className="underline" prefetch={false}
+                    href={catalogueWordHref(word.id, location, "#td-skills")}>View lesson-link status</Link> : "No specialist skill"}
                 </td>
                 <td className="p-2">
                   {csvWordIds.has(word.id) ? <a className="underline" aria-label={`Download word CSV for ${word.display_word}`}

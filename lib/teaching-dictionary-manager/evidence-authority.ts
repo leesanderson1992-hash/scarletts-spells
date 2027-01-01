@@ -63,9 +63,11 @@ export const loadCachedTeachingDictionaryEvidenceAuthorityForWords = unstable_ca
       const authority = await loadTeachingDictionaryEvidenceAuthorityForWords(
         createServiceRoleClient(), environment, canonicalWordIds);
       return { relationships: authority.relationships.map(({ canonicalWordId, microSkillKey }) =>
-        ({ canonicalWordId, microSkillKey })) };
+        ({ canonicalWordId, microSkillKey })),
+        excludedPairs: authority.decisions.filter(row => row.reason === "MANAGER_PAIR_DEASSIGNED" && row.canonicalWordId && row.microSkillKey)
+          .map(row => ({ canonicalWordId: row.canonicalWordId!, microSkillKey: row.microSkillKey! })) };
     }),
-  ["teaching-dictionary-page-evidence-v3"],
+  ["teaching-dictionary-page-evidence-v4"],
   { revalidate: 60, tags: [TEACHING_DICTIONARY_EVIDENCE_TAG] },
 );
 

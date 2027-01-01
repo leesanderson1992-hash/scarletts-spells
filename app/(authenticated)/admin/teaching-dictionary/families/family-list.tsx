@@ -8,6 +8,8 @@ import { savedReviewTaskHref, savedReviewWordHref } from "@/lib/teaching-diction
 import type { FamilyReviewQueueRow } from "@/lib/teaching-dictionary-manager/family-review-queue";
 import { CoreFamilyReview } from "./core-review";
 import { removeManagedFamilyMember } from "./actions";
+import { ApprovalStatus } from "../approval-status";
+import { familyApprovalStatus } from "@/lib/teaching-dictionary-manager/admin-approval-status";
 
 type Removal = { family: ManagedFamily; word: string; choices: ManagedMember[]; member: ManagedMember | null; requestId: string };
 const wordHref = (member: ManagedMember) => savedReviewWordHref(member.link.canonical_word_id, member.link.sense_id, false);
@@ -82,6 +84,7 @@ export function FamilyManagementList({ families, members, initialFamily, initial
             <button className="text-left font-semibold" type="button" aria-expanded={expanded} aria-controls={`family-detail-${key}`}
               onClick={() => toggle(family)}><span aria-hidden="true">{expanded ? "▾" : "▸"} </span>{family.base_lemma}</button>
             <p className="text-xs text-[color:var(--mid)]">{family.base_part_of_speech}{family.base_kind === "bound_root" ? " · bound root" : ""}{!family.is_current_family ? " · History" : ""}</p>
+            <ApprovalStatus scope="Family" status={familyApprovalStatus(family.review_status, family.is_current_family)} />
             <p className="mt-1 text-xs">{family.core_meaning ?? family.base_meaning}</p>
             {queueRows[key] && <p className="mt-1 text-xs text-amber-900">{queueRows[key].reason}</p>}
             {reviewControls && family.is_current_family && <button type="button" className="mt-1 text-xs font-semibold underline" onClick={()=>{setOpen(key);setReviewFocus(previous=>({key,sequence:previous.sequence+1}));if(!detail)void load(key);}}>Review this core →</button>}
@@ -105,7 +108,7 @@ export function FamilyManagementList({ families, members, initialFamily, initial
             {family.is_current_family && !currentMembers.length && <span className="text-xs text-[color:var(--mid)]">No current exact-meaning members. Older references are in details.</span>}
           </div>
           <div className="text-xs">
-            {detail && <p>{outstanding?.length ?? 0} outstanding saved {outstanding?.length === 1 ? "review" : "reviews"}</p>}
+            {detail && <p>{outstanding?.length ?? 0} outstanding lesson {outstanding?.length === 1 ? "task" : "tasks"}</p>}
             <button type="button" className="mt-1 underline" onClick={() => toggle(family)}>{expanded ? "Hide details" : "View tasks"} →</button>
           </div>
         </div>

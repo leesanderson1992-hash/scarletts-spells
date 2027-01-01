@@ -1,4 +1,6 @@
 "use client";
+import { ApprovalStatus } from "./approval-status";
+import { adminLessonLinkStatuses, dictionaryApprovalStatus, lessonLinkSummary, type AdminLessonLinkReview } from "@/lib/teaching-dictionary-manager/admin-approval-status";
 import type { ReviewedFamilyRelationship } from '@/lib/teaching-dictionary-manager/family-relationship';
 import { familyManagementHref, type ManagedFamily } from "@/lib/teaching-dictionary-manager/family-management-contract";
 import {isRootReviewSkill} from "@/lib/teaching-dictionary-manager/root-workflow";
@@ -306,6 +308,11 @@ export function WordWorkspace(props: {
   draftId: string | null;
   normalisedWord: string;
   initial: WordDraftPayload;
+  dictionaryReviewStatus: string | null;
+  dictionaryRowStatus: string;
+  lessonLinkReviews: AdminLessonLinkReview[];
+  lessonLinkReviewsUnavailable: boolean;
+  excludedLessonSkillKeys: string[];
   approvedSenseSet: DictionarySenseSet | null;
   approvedWrittenDivisions: string;
   senseReviewedAt: string | null;
@@ -1089,6 +1096,12 @@ export function WordWorkspace(props: {
   const liveApprovalIssues = actionError === "TEACHING_SENSE_SET_INVALID" && payload.senseSet
     ? senseSetErrors(payload.senseSet) : approvalIssues;
   const showApprovalError = actionError && (actionError !== "TEACHING_SENSE_SET_INVALID" || liveApprovalIssues.length > 0);
+  const displayedLessonLinks = adminLessonLinkStatuses({ reviews: props.lessonLinkReviews,
+    approvedSkillKeys: assignedSkillKeys ?? [], excludedSkillKeys: props.excludedLessonSkillKeys });
+  const unapprovedLessonLinks = displayedLessonLinks.filter(link => link.tone !== "approved");
+  const activeFamilyApproved = Boolean(props.reviewedFamilyRelationships?.some(link => link.sense_id === activeSenseId && link.is_current_family)) ||
+    Boolean(activeSense?.partOfSpeech === "root" && props.senseFamilyOptions.some(family => family.base_kind === "bound_root"
+      && family.canonical_base_word_id === props.wordId && family.canonical_base_sense_id === activeSenseId));
   return (
     <div className="td-word-workspace grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3" ref={workspace} data-checks-ready-ms={checksLoadedMs} data-last-save-ms={lastSaveMs}>
       <form id={formId} action={saveAction}>
@@ -1125,10 +1138,13 @@ export function WordWorkspace(props: {
       <section id="td-overview" className={section} aria-labelledby="td-overview-title">
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3 sm:px-5">
           <h2 id="td-overview-title" className="text-lg font-semibold">Overview</h2>
-          <span className="text-sm text-[color:var(--mid)]">
-            {dirty ? "Unsaved changes" : overviewReviewed ? "Dictionary approved" : activeSense ? "Word details need review" : "Review required"}
-          </span>
+          <span className="text-sm text-[color:var(--mid)]">{dirty ? "Unsaved changes" : "Saved approval statuses"}</span>
         </header>
+        <div role="group" className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-[var(--border)] px-4 py-2 sm:px-5" aria-label="Saved approval statuses">
+          <ApprovalStatus scope="Dictionary" status={dictionaryApprovalStatus(props.dictionaryReviewStatus, props.dictionaryRowStatus)} />
+          <ApprovalStatus scope="Family" status={{ label: activeFamilyApproved ? "Approved" : "No current link", tone: activeFamilyApproved ? "approved" : "neutral" }} />
+          <button type="button" className="text-xs underline" onClick={() => openOverviewView("lessons")}>Lesson links: {lessonLinkSummary(displayedLessonLinks, props.lessonLinkReviewsUnavailable)}</button>
+        </div>
         <div className="grid items-start gap-5 p-4 md:grid-cols-[minmax(12rem,1fr)_minmax(0,3fr)] sm:p-5">
           {payload.senseSet && <aside aria-label="Word meanings" className="grid gap-2 rounded-xl border border-[var(--border)] border-t-2 border-t-[var(--scarlett)] p-3 md:sticky md:top-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1145,7 +1161,7 @@ export function WordWorkspace(props: {
                 className="break-words rounded-lg border border-[var(--border)] p-2 text-left text-sm aria-pressed:border-[var(--scarlett)] aria-pressed:bg-[var(--mist)]">
                 <span className="block font-medium">{sense.definition || "New meaning"}</span>
                 <span className="block text-xs text-[color:var(--mid)]">
-                  {[sense.partOfSpeech, approved ? (props.savedIrregularPluralLinks?.some(link => link.sense_id === sense.id) ? "Approved · Irregular plural link saved" : familyLinked ? "Approved · Family linked" : props.reviewedFamilyRelationships?.some(link => link.sense_id === sense.id) ? "Approved · Relationship saved" : "Approved · Family needed") : "Needs approval"].filter(Boolean).join(" · ")}
+                  {[sense.partOfSpeech, approved ? (props.savedIrregularPluralLinks?.some(link => link.sense_id === sense.id) ? "Meaning: Approved · Irregular plural link saved" : familyLinked ? "Meaning: Approved · Family linked" : props.reviewedFamilyRelationships?.some(link => link.sense_id === sense.id) ? "Meaning: Approved · Relationship saved" : "Meaning: Approved · No family linked") : "Meaning: Needs approval"].filter(Boolean).join(" · ")}
                 </span>
               </button>;
             })}
@@ -1603,6 +1619,18 @@ export function WordWorkspace(props: {
           Readiness for this meaning
         </h2>
         <div className="px-4 pb-4">
+          <section aria-label="Lesson link reviews" className="mb-4 border-y border-[var(--border)] py-3 text-sm">
+            <h3 className="font-semibold">Lesson link approvals</h3>
+            <p className="mt-1 text-xs text-[color:var(--mid)]">These decisions apply to individual micro-skills. Dictionary and family approvals stay separate. An approved link still needs lesson checks and publication.</p>
+            {props.lessonLinkReviewsUnavailable ? <p className="mt-2 text-xs">Lesson-link statuses could not load. Reload to check them; saved Dictionary and family approvals are shown above.</p>
+              : !displayedLessonLinks.length ? <p className="mt-2 text-xs">No lesson links assigned.</p>
+                : !unapprovedLessonLinks.length ? <p className="mt-2 text-xs">Current lesson links approved. Lesson readiness and publication are checked below.</p>
+                : <ul className="mt-2 divide-y divide-[var(--border)]">{unapprovedLessonLinks.map(link => <li key={link.microSkillKey} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+                  <span>{props.skills.some(skill => skill.micro_skill_key === link.microSkillKey) ? name(link.microSkillKey) : "Older micro-skill link"}</span>
+                  <span className="flex flex-wrap gap-3"><ApprovalStatus scope="Lesson link" status={link} />
+                    <a className="underline" href={`/admin/teaching-dictionary/bulk-assign?skill=${encodeURIComponent(link.microSkillKey)}`}>Review lesson link →</a></span>
+                </li>)}</ul>}
+          </section>
           {props.wordId && <WordLessonProgressPanel wordId={props.wordId} senseId={activeSenseId}
             rows={lessonProgress.map(row => withNativeWordLessonProgress(row, checksState === "ready" ? wordRouteStatuses : []))} state={progressState} dirty={dirty} name={name}
             recheck={() => { checksGeneration.current += 1; setChecksRequested(true); setProgressState("loading"); setChecksState("loading"); setCheckVersion(v => v + 1); }}

@@ -39,6 +39,7 @@ import { resolveAdleRouteActivationEnvironment } from "@/lib/adle/route-activati
 import { OUS_SKILL } from "@/lib/teaching-dictionary-manager/ous-meaning-activity";
 import { OusWordMeaningPanel } from "./ous-word-meaning-panel";
 import { WordWorkspace } from "./word-workspace";
+import { loadAdminLessonLinkReviews } from "@/lib/teaching-dictionary-manager/admin-lesson-link-reviews";
 import { loadFamilyReviewContext } from "@/lib/teaching-dictionary-manager/family-management";
 import { DraftHistory } from "./draft-history";
 import { BritishRecordingPanel } from "./british-recording-panel";
@@ -100,6 +101,7 @@ export async function TeachingDictionaryDetail({
     weakFamilyPrefill,
     morphologyFamilyLinks,
     rootLanguageAssignments,
+    lessonLinkReviews,
   ] = await Promise.all([
     wordId
       ? db
@@ -224,6 +226,7 @@ export async function TeachingDictionaryDetail({
     wordId ? db.rpc("teaching_dictionary_lexical_members_read_v1", { p_word: wordId })
       : Promise.resolve({ data: [], error: null }),
     wordId ? loadWordRootLanguageAssignments(db, wordId) : Promise.resolve([]),
+    loadAdminLessonLinkReviews(db, wordId ? [wordId] : []),
   ]);
   for (const result of [
     wordResult,
@@ -623,6 +626,13 @@ export async function TeachingDictionaryDetail({
         draftId={activeDraft?.id ?? null}
         normalisedWord={draft?.normalised_word ?? word?.normalised_word ?? ""}
         initial={initial}
+        dictionaryReviewStatus={word?.review_status ?? null}
+        dictionaryRowStatus={word?.row_status ?? "draft"}
+        lessonLinkReviews={lessonLinkReviews.byWord[wordId ?? ""] ?? []}
+        lessonLinkReviewsUnavailable={lessonLinkReviews.unavailable}
+        excludedLessonSkillKeys={[...new Set((assignmentAuthority?.decisions ?? [])
+          .filter(row => row.reason === "MANAGER_PAIR_DEASSIGNED" && row.microSkillKey)
+          .map(row => row.microSkillKey!))]}
         approvedSenseSet={approvedSenseSet ?? null}
         approvedWrittenDivisions={metadata?.review_status === "approved_for_first_exposure" ? metadata.written_syllable_breakdown ?? "" : ""}
         senseReviewedAt={reviewedSenses?.data?.reviewed_at ?? null}
