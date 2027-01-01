@@ -1,0 +1,13 @@
+const common=require('./family-batch-release/common.cjs'),{Client}=require('pg'),{randomUUID}=require('crypto'),M=require('module');
+const {fs,a,env,actor,plain,hash}=common,D='outputs/adle-family-alignment/log-production-release-20270101/';fs.mkdirSync(D,{recursive:true});
+a.equal(env.NEXT_PUBLIC_SUPABASE_URL,'https://wwohrqtunajrbwxyssjf.supabase.co');
+const pg=new Client({connectionString:env.SUPABASE_PRODUCTION_DB_URL_POOLER_SHARED,connectionTimeoutMillis:20000,query_timeout:90000,statement_timeout:60000,keepAlive:true}),q=async(s,p)=>{try{return(await pg.query(s,p)).rows}catch(e){if(/read timeout|connection terminated/i.test(e.message))pg.connection?.stream?.destroy();throw e}};
+pg.on('error',e=>console.error('Log release connection:',e.code||e.message));
+async function begin(readOnly=false){await pg.connect();await q('begin isolation level repeatable read'+(readOnly?' read only':''));await q('set local jit=off');await q("set local lock_timeout='5s'");await q("set local idle_in_transaction_session_timeout='90s'");await q("set local application_name='log-production-release'");}
+const db=require('./completed-dictionary-staging/adapter.cjs').adapter(pg),prior=M._load;M._load=function(n,...args){if(n==='server-only')return{};if(n==='@/lib/supabase/service-role')return{createServiceRoleClient:()=>db};if(n==='next/cache')return{unstable_cache:f=>f,cacheTag(){},cacheLife(){},revalidateTag(){},revalidatePath(){},updateTag(){}};return prior.call(this,n,...args)};require('tsx/cjs');
+const deployed=require('../../outputs/adle-family-alignment/family-reviewed-release-20261231/guard-release/build-attempt.json');
+Object.assign(process.env,env,deployed.overrides,{ADLE_ROUTE_ACTIVATION_ENVIRONMENT:'production'});
+const old='log_noun_base_family',root='log_root_log_reasoning_study_root_base_family',wordId='fb5d67d6-6607-5467-aae2-56475004f349',ref='Owner-approved Production Log release: separate wood and written-record meanings; preserve the Greek root as component support, old workbook keys, lessons, levelling and Biology’s separate Bio link.';
+const requestsFile=D+'requests.private.json';if(!fs.existsSync(requestsFile)){const temp=requestsFile+'.'+randomUUID();fs.writeFileSync(temp,JSON.stringify({requests:Array.from({length:24},()=>randomUUID())}),{mode:0o600,flag:'wx'});try{fs.linkSync(temp,requestsFile)}catch(e){if(e.code!=='EEXIST')throw e}finally{fs.unlinkSync(temp)}}const requests=JSON.parse(fs.readFileSync(requestsFile)).requests;
+const split=require('./log-meaning-split.cjs').createLogMeaningSplit({q,a,requests,actor,ref,wordId,old,root,environment:'production'});
+module.exports={fs,a,env,actor,plain,hash,D,pg,q,begin,db,old,root,wordId,ref,requests,split};
