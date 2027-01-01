@@ -41,3 +41,44 @@ policy/scheduler cutover and natural scheduler delivery.
 
 Machine receipts and the remaining-decision list are stored under
 `outputs/adle-family-alignment/batch-cleanup-release-20261231/`.
+
+## Verified Production outcome
+
+Application `a168c8f6f3ce3eb293368d55da7e1556cd8f0a2e` was promoted as
+`dpl_6wnLw9rRpSBEVtpvpuwJ6Ct2QyDL`. All 287 cases committed, including 19
+merges. The public queue contains exactly the 57 held source records. All 287
+older keys, independent meaning families, original approvals and component
+links passed independent post-release verification. The 280 saved lesson and
+review snapshots, learner evidence and all 116 release heads remain intact.
+
+All 133 lesson readiness results match the baseline, including 128 released
+lessons across 13 routes. All 410,172 original word-and-skill proficiency groups
+match, with identical results from the same 1,536 synthetic evidence events
+across 133 skills. No authentic learner evidence was generated or changed.
+
+Native checks covered family and Dictionary views, the public core-review
+controls, both component links for Ice Cream and Bookshelf, Like's independent
+similarity meaning, six candidate workbook exports, two public workbook exports
+and an older completed lesson reopened and reloaded. Seven rollback-only current
+and older workbook imports passed, including all 15 irregular-plural words and
+older Book/Car/Cat/Dog keys. One compound export initially failed to read saved
+lesson requests. Its direct query and strict full export retry succeeded without
+a data or application repair; the first failure and successful retest are retained.
+
+A concurrent Pretty comparative approval refreshed its snapshot to include the
+newly reviewed self link. Its meaning, pronunciation, analysis, rule and all
+other teaching facts are identical. The verifier reconstructs the original
+1,814 current decisions from immutable event history and checks their exact
+baseline hash. It accepts the newer approval only after checking that every old
+link remains, every added link belongs to this release's exact request manifest,
+and no other teaching fact, reviewer, rule, action or candidate scope changes.
+Negative checks reject changed facts, a removed link, a link outside the plan,
+withdrawal and another reviewer. Historical family revisions are compared by
+revision, rather than relying on SQL row order. These are verification-only
+follow-up changes; the deployed application SHA remains the one above.
+
+The public SHA/runtime readback, exact-SHA provider approval, policy and scheduler
+cutover passed. Natural scheduler delivery returned 200, the safety monitor passed
+and unrecorded sends remained zero. The existing disabled AI control, shadow mode,
+limits and project-level release hold were preserved. Supabase security,
+performance and health checks completed with no critical issues.
