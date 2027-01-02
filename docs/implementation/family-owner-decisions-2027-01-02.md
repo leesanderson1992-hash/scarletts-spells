@@ -46,8 +46,42 @@ lesson task. The old mixed meaning, old drafts and active published binding are
 retained. Selecting a meaning is separate from approving or publishing a new
 lesson pool.
 
-## Verification status
+## Verified release
 
-In progress. Complete native staging, workbook, Production rehearsal/readback,
-all-lesson and same-evidence checks are required before marking this release done.
-The other-thread dirty documents remain outside this change.
+Production application: `c53dd8676998bc0988c8f38cc5fd4975c6343b79`.
+Deployment: `dpl_5yX184K7dsGBDyq4rstcQNZGGrpn`.
+Staging tested the same application SHA. The app was promoted at
+2027-01-02 08:50 UTC, followed by the three bounded data commits. All seven
+approved corrections are saved and independently read back from the public app.
+
+| Check | Result |
+| --- | --- |
+| Native browser, staging and public Production | Both environments show the four pronunciation counts/IPAs and approval statuses, with counts rechecked after reload; Meter and Poten root approvals survive reload; Production Meter compare shows one word role and one root role; Cries replacement draft selects the tears meaning. No browser writes or client errors. |
+| Real XLSX round-trip in both environments | All four corrected pronunciation rows preserve the expected counts/IPAs and resolve approved family keys; zero pending families. No import, assignment or lesson publication performed. |
+| Existing lesson readiness | All 142 scopes / 138 lesson readbacks, including 134 released lessons across 18 route types, compare identically before/after. No fact-specific exceptions or hidden field masking; existing duplicate preview normalisation is the shared comparator's only normalisation. |
+| Same learner evidence and date | 634 attempts, fixed 2027-01-02; all 297 Parent V2 scored outcomes, 308 older reports, word states and proficiency relationships unchanged with exact deployed runtime flags. Only audit input fingerprints are excluded from scored-outcome comparison. |
+| Preservation | All 280 saved snapshots and 116 release heads/currentness unchanged. Existing workbook/registry keys, levelling groups, original drafts, published sense bindings, component links, recordings and global word-parts rows preserved. Exactly one replacement Cries authoring draft appended. |
+| Root writer regression | Existing exact reviewed root is reused rather than duplicated; idempotent retry creates no extra revision; stale/changed root facts and absent root meaning are rejected. Ordinary free-base key constraints still enforce. |
+| Backend privileges and schema | Exact reviewed migration body read back in both databases; attachment writer stays backend-only, with no anon/authenticated execution grant. Existing grouped security findings unchanged. |
+| Release controls | Exact-SHA provider approval, public authenticated HEAD, atomic policy/scheduler cutover, natural scheduler delivery 200, safety monitor true and no unrecorded sends. Runtime error/fatal log query returned no matches in the observed post-promotion window. Project-level hold and disabled Git auto-deployment preserved. |
+
+Fresh structural inventory: 3,084 active Dictionary words; 1,516 current family
+identities; 171 History records; 2,729 reviewed word/meaning/component links;
+33 retained grammatical links. No broken current component links or root/word
+meaning-anchor mismatches remain. All 72 root-only support-entry exclusions are
+unchanged, including the previously verified Log exclusion from ordinary fillers.
+
+The only remaining flagged family record is the older Is contraction compatibility
+task described in [the owner review record](family-closeout-owner-review-2027-01-02.md).
+Be's approval and Be → Is link already passed. This audit is structural; it does
+not claim semantic approval of every Dictionary word or pronunciation variant.
+
+Machine-readable result: `outputs/adle-family-alignment/owner-decisions-20270102/completion-summary.json`.
+Detailed receipts include `production-public-native.json`,
+`production-workbook-proof.json`, `production-readiness-comparison.json`,
+`learner-after.json`, `post-browser-integrity.json`, `production-audit-after.json`
+and `guard-release/live-safety.json`. Private learner snapshots remain local with
+restricted file permissions. This task's temporary browser-auth artifacts were
+removed without signing out the owner. The three other-thread dirty documents
+are unchanged and outside the commit. Subsequent proof/documentation commits do
+not change or redeploy the verified application SHA.

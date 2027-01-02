@@ -1,21 +1,38 @@
-# Family close-out: remaining owner review (2027-01-02)
+# Family close-out: owner decisions and remaining compatibility task (2027-01-02)
 
-The family roles and core-meaning policy are already agreed. These items need
-specific teaching/evidence decisions; they do not ask for the same word approval
-again. No new pronunciation or root decision below has been applied.
+The owner approved the seven held corrections on 2027-01-02. They are now applied
+in Production after staging and rollback rehearsals. Detailed release evidence
+is in [the implementation record](family-owner-decisions-2027-01-02.md).
 
-| Item | Actual issue | Recommendation / next decision |
-| --- | --- | --- |
-| [Meter](https://scarletts-spells.vercel.app/admin/teaching-dictionary/families?compare=meter_bound_root_base_family) | The word and root records both point to the noun meaning “A measuring device”. The root metadata separately says “Measure”, and Thermometer uses that component. | Keep the ordinary measuring-device word and the measure root separate. Correct the root's defining-meaning reference; retain Thermometer's component and both older keys. Do not merge the two roles. [Dictionary reference](https://dictionary.cambridge.org/dictionary/english/meter). |
-| [Poten](https://scarletts-spells.vercel.app/admin/teaching-dictionary/families?family=poten_bound_root_base_family&filter=review) | One family has approved revision 3 and unfinished draft revision 4. Potential links to the approved root; the draft has no root metadata or word members. | Retain approved revision 3 and withdraw the unfinished draft through a reviewed action, preserving its history. This is a revision decision, not another duplicate family. |
-| [Desire](https://scarletts-spells.vercel.app/admin/teaching-dictionary/db04e376-4f99-5ddc-9a1d-53584a1b5900#td-pronunciation-view) | Stored count is two syllables, but the stress pattern has three positions. No approved isolated-word recording is present. | Select/review the careful British word recording, then align IPA, count and stress together. The wanting family and meaning stay intact. |
-| [Chocolate](https://scarletts-spells.vercel.app/admin/teaching-dictionary/28b952d8-f7fd-55e1-b7c9-810f4d0bb9c8#td-pronunciation-view) | The owner-selected three-syllable form is not matched by the stored two-position stress/IPA or an approved word recording. | Keep the agreed careful three-syllable form. Review a matching word recording before confirming its current pronunciation facts. |
-| [Scissor](https://scarletts-spells.vercel.app/admin/teaching-dictionary/dd0dabf8-911d-50b1-9f17-b17e5cb3a64d#td-pronunciation-view) | The stored transcription does not match the agreed British /ˈsɪzə/; only sentence audio is approved. | Review the two-syllable British word recording and matching facts. Retain the separate Scissors tool noun. |
-| [The](https://scarletts-spells.vercel.app/admin/teaching-dictionary/6de294ef-2add-53dd-9948-eb6b89b2af8e#td-pronunciation-view) | The old field mixes strong/weak forms and has two stress positions for one syllable; no approved isolated-word recording is present. | Review the agreed isolated strong /ðiː/ recording, one syllable. Preserve the contextual weak form and existing lessons. |
-| [Isn’t / Is dependency](https://scarletts-spells.vercel.app/admin/teaching-dictionary/3ab638ff-4189-51ee-b223-8a7735d2643d#td-pronunciation-view) | Isn't has approved legacy “is not” facts and a contraction link, but no current reviewed meaning/parts set or approved word recording. Its phoneme-list field needs a full careful British transcription. The old Is key still serves that context. | Retain the contraction and review its current facts and word recording. Keep the older Is family key until its exact contraction History mapping passes. The Be → Is present-form relationship itself is reviewed. |
-| [Cries older draft](https://scarletts-spells.vercel.app/admin/teaching-dictionary/lesson-updates?skill=D4_MOR_BASE_WORDS_IDENTIFY_BASE&view=families&task=6935ced8-96ad-43c0-b4b2-d31e26301d56#saved-review-task-6935ced8-96ad-43c0-b4b2-d31e26301d56) | One older workbook draft selected the mixed “tears or call out” meaning. It is held for a precise meaning choice; the old meaning and issued lessons remain intact. | Use the approved tears meaning for its sentence “The baby cries when she is tired.” Review that context before rebuilding the draft. This is a lesson meaning choice, not a new family or a request to reapprove the word. |
+| Item | Applied outcome |
+| --- | --- |
+| [Meter](https://scarletts-spells.vercel.app/admin/teaching-dictionary/families?compare=meter_bound_root_base_family) | Keep the measuring-device noun and the “Measure” root separate. Root revision 4 explicitly references the reviewed root meaning. Thermometer's component, both family keys and the immutable earlier anchor remain. |
+| [Poten](https://scarletts-spells.vercel.app/admin/teaching-dictionary/families?family=poten_bound_root_base_family) | Approved revision 5 reconfirms revision 3's facts, members and root metadata. Unfinished revision 4 remains unchanged in revision history. No duplicate family key was created. |
+| [Desire](https://scarletts-spells.vercel.app/admin/teaching-dictionary/db04e376-4f99-5ddc-9a1d-53584a1b5900#td-pronunciation-view) | Three spoken syllables; /dɪˈzaɪ.ə/; stress unstressed–primary–unstressed. |
+| [Chocolate](https://scarletts-spells.vercel.app/admin/teaching-dictionary/28b952d8-f7fd-55e1-b7c9-810f4d0bb9c8#td-pronunciation-view) | Three spoken syllables; /ˈtʃɒk.ə.lət/; stress primary–unstressed–unstressed. |
+| [Scissor](https://scarletts-spells.vercel.app/admin/teaching-dictionary/dd0dabf8-911d-50b1-9f17-b17e5cb3a64d#td-pronunciation-view) | Two spoken syllables; /ˈsɪzə/; facts aligned to the recording the owner confirmed. Existing recording and the separate Scissors tool noun remain unchanged. |
+| [The](https://scarletts-spells.vercel.app/admin/teaching-dictionary/6de294ef-2add-53dd-9948-eb6b89b2af8e#td-pronunciation-view) | One spoken syllable; isolated strong /ðiː/. Contextual weak /ðə/ and /ði/ variants remain retained as context facts. |
+| [Cries replacement draft](https://scarletts-spells.vercel.app/admin/teaching-dictionary/e0bf7eb5-33ae-5d40-9614-e5abf6817f8d?draft=05ec8de8-e238-4276-b9a7-b3354853c5c6&sense=cries-verb-tears#td-definition) | Selected the precise tears meaning for the replacement Base Word authoring draft and saved review task. Old mixed meaning, earlier drafts and the published lesson binding remain unchanged. This does not publish another lesson pool. |
 
-Sentence approval is retained throughout. It does not silently approve an isolated
-word recording. These are the complete review items from the bounded family/link
-audit, rather than a claim that every possible Dictionary meaning or pronunciation
-variant has been reviewed.
+The owner's fact approvals are sufficient to save these corrections. Existing
+recordings remain unchanged; no isolated-word audio approval has been invented
+and no further recording approval is demanded to save the approved facts.
+
+## Be and Is
+
+**Be and Be → Is already passed.** Be supplies the grammatical parent. Is remains
+a useful direct teaching base for the contraction Is → Isn't. These roles do not
+create a spelling clue from an irregular grammatical relationship or change the
+existing levelling group.
+
+The only remaining family review row is the older
+[Is → Isn't compatibility task](https://scarletts-spells.vercel.app/admin/teaching-dictionary/families?family=is_verb_base_family).
+Isn't has approved legacy “is not” facts and a contraction link, but lacks the
+current reviewed meaning/parts and careful British pronunciation/word-recording
+evidence needed to prove its exact contraction History context. The old Is key
+is retained until that check passes. This is not a failed Be approval and the
+owner's question does not authorise inventing Isn't pronunciation facts.
+
+The audit covers all current family identities and reviewed word/meaning/component
+links. It is not a semantic approval of every Dictionary entry or every possible
+pronunciation variant.
