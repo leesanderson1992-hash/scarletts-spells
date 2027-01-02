@@ -152,6 +152,13 @@ do not grant word–skill assignments or learner progress. Identity-only cleanup
 preserves saved snapshots and reviewed proficiency groups; any deliberate change
 to evidence grouping requires a separate comparison with the same evidence/date.
 
+The owner-approved [family close-out](../implementation/family-closeout-2027-01-01.md)
+keeps typed present forms separate from simple-past lesson choices. A reviewed
+grammatical relationship can be visible while its older standalone family is
+held for compatibility review. Exact-context History versions retain and pin
+any prior succession; workbook resolution checks the newer reviewed context
+before an older broad alias. Ambiguity and stale witnesses require review.
+
 A reviewed-equivalence decision supports explicitly approved
 same-meaning pairs with different definition wording or stress-marker placement.
 The immutable succession stores both exact meaning/pronunciation snapshots and
