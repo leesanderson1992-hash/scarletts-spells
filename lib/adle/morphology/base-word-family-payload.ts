@@ -11,8 +11,8 @@ export const BASE_WORD_FAMILY_GUIDED_LIMIT = 8;
 export const BASE_WORD_FAMILY_INDEPENDENT_LIMIT = 6;
 
 export interface BaseWordFamilySnapshotTransformation {
-  transformationKey: "change_final_y_to_i" | "drop_final_e" | "double_final_consonant" | "change_final_f_to_v" | "change_final_fe_to_v" | "reviewed_base_extension" | "reviewed_family_variation";
-  type: "change_final_y_to_i" | "drop_final_e" | "double_final_consonant" | "change_final_f_to_v" | "change_final_fe_to_v" | "reviewed_base_extension" | "reviewed_family_variation";
+  transformationKey: "change_final_y_to_i" | "change_final_ie_to_y" | "drop_final_e" | "double_final_consonant" | "change_final_f_to_v" | "change_final_fe_to_v" | "reviewed_base_extension" | "reviewed_family_variation";
+  type: "change_final_y_to_i" | "change_final_ie_to_y" | "drop_final_e" | "double_final_consonant" | "change_final_f_to_v" | "change_final_fe_to_v" | "reviewed_base_extension" | "reviewed_family_variation";
   sourcePartId: string;
   sourceText: string;
   surfaceText: string;
@@ -182,11 +182,13 @@ function isFinalYToITransformation(value: unknown, parts: unknown[]): value is B
 function isBaseSpellingTransformation(value: unknown, parts: unknown[]): value is BaseWordFamilySnapshotTransformation {
   if (isFinalYToITransformation(value, parts)) return true;
   if (!isRecord(value) || value.transformationKey !== value.type ||
-      !["drop_final_e", "double_final_consonant", "change_final_f_to_v", "change_final_fe_to_v", "reviewed_base_extension", "reviewed_family_variation"].includes(String(value.type)) ||
+      !["change_final_ie_to_y", "drop_final_e", "double_final_consonant", "change_final_f_to_v", "change_final_fe_to_v", "reviewed_base_extension", "reviewed_family_variation"].includes(String(value.type)) ||
       typeof value.sourceText !== "string" || typeof value.surfaceText !== "string" ||
       typeof value.explanation !== "string" || !value.explanation.trim()) return false;
   const part = parts.find((part): part is Record<string, unknown> => isRecord(part) && part.id === value.sourcePartId);
   if (!part || part.sourceText !== value.sourceText || part.surfaceText !== value.surfaceText) return false;
+  if (value.type === "change_final_ie_to_y") return part.kind === "base" && value.sourceText.endsWith("ie")
+    && value.surfaceText === value.sourceText.slice(0, -2) + "y";
   if (value.type === "reviewed_family_variation") return isCloseFamilySpellingVariant(value.sourceText, value.surfaceText)
     && (!(value.sourceText.endsWith("le") && value.surfaceText === value.sourceText.slice(0, -2) + "il")
       || parts.some(candidate => isRecord(candidate) && candidate.kind === "suffix" && candidate.sourceText === "ity"));
