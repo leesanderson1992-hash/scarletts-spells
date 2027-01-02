@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {projectReleasedBaseWordMorphology} from '../lib/adle/loaders/base-word-family-lesson-read-model';
+const parts=[{kind:'base',sourceText:'agree',surfaceText:'agree'},{kind:'suffix',sourceText:'ment',surfaceText:'ment'}];
+const before=structuredClone(parts),projected=projectReleasedBaseWordMorphology('agreement',parts,[],[],'regular');
+assert(projected,'approved contiguous historical parts must project without stored join objects');
+assert.deepEqual(projected.joins,[{afterPartId:'part_1',beforePartId:'part_2',joinType:'none'}]);
+assert.deepEqual(parts,before,'immutable released parts remain unchanged');
+assert.equal(projectReleasedBaseWordMorphology('agree ment',parts,[],[],'regular'),null,'do not invent a space');
+assert.equal(projectReleasedBaseWordMorphology('agree-ment',parts,[],[],'regular'),null,'do not invent a hyphen');
+assert.equal(projectReleasedBaseWordMorphology('agreement',parts,['unknown'],[],'regular'),null,'malformed explicit joins stay blocked');
+assert.equal(projectReleasedBaseWordMorphology('agreement',parts,[],[],'needs_review'),null,'incomplete approvals stay blocked');
+assert.equal(projectReleasedBaseWordMorphology('agreement',[{kind:'base',sourceText:'agree',surfaceText:'agre'},{kind:'suffix',sourceText:'ment',surfaceText:'ement'}],[],[],'regular'),null,'missing spelling-change decisions stay blocked');
+console.log('Base Word exact contiguous legacy joins and strict negative cases passed.');

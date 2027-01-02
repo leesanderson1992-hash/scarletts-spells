@@ -69,11 +69,13 @@ export function projectReleasedBaseWordMorphology(
   });
   if (new Set(parts.map((part) => part.id)).size !== parts.length ||
       parts.some((part) => typeof part.kind !== "string" || typeof part.sourceText !== "string" || typeof part.surfaceText !== "string")) return null;
-  const explicitJoins = rawJoins.every((join) => join && typeof join === "object" && !Array.isArray(join) &&
+  const implicitContiguousJoins = rawJoins.length === 0 && parts.length > 1 &&
+    parts.map(part => part.surfaceText).join("").toLocaleLowerCase("en-GB") === displayWord.toLocaleLowerCase("en-GB");
+  const explicitJoins = rawJoins.length === parts.length - 1 && rawJoins.every((join) => join && typeof join === "object" && !Array.isArray(join) &&
     typeof (join as Record<string, unknown>).afterPartId === "string" &&
     typeof (join as Record<string, unknown>).beforePartId === "string" &&
     ["none", "space", "hyphen"].includes(String((join as Record<string, unknown>).joinType)));
-  if (!explicitJoins && (rawJoins.length !== parts.length - 1 || rawJoins.some((join) => join !== "plus"))) return null;
+  if (!explicitJoins && !implicitContiguousJoins && (rawJoins.length !== parts.length - 1 || rawJoins.some((join) => join !== "plus"))) return null;
   const joins = explicitJoins ? rawJoins : parts.slice(1).map((part, index) => ({
     afterPartId: parts[index].id, beforePartId: part.id, joinType: "none",
   }));
@@ -112,6 +114,9 @@ export function projectReleasedBaseWordMorphology(
     } else if (!(["drop_final_e", "double_final_consonant", "editorial_alignment_candidate"].includes(String(transformation.kind)) &&
         typeof transformation.kind === "string")) return null;
   }
+  if (implicitContiguousJoins && parts.some(part => part.sourceText !== part.surfaceText &&
+      !transformations.some(change => change.sourcePartId === part.id &&
+        change.sourceText === part.sourceText && change.surfaceText === part.surfaceText))) return null;
   // Other reviewed spelling changes are already represented by each part's
   // sourceText/surfaceText. Their full decision remains in the frozen release.
   return { parts, joins, transformations };
