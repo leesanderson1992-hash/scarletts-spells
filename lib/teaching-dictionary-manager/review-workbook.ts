@@ -32,6 +32,7 @@ import { UN_PREFIX_SKILL } from "./prefix-content";
 import { isPrefixWorkbookSkill, NEGATIVE_PREFIX_SKILL, negativePrefixForBase, prefixWorkbookFieldLabel,
   prefixWorkbooks, prefixWorkbookForms, inPrefixMeaning, SUB_INTER_SUPER_PREFIX_SKILL } from "./prefix-workbook";
 import ExcelJS from "exceljs";
+import { baseWordSkillForNewWork, isHistoricalBaseWordSkill } from "@/lib/adle/base-word-skill-merge";
 import { DIA_PREFIX_SKILL, diaSuffixOnlyRemainder, prefixOriginExplanation } from "./dia-prefix";
 import { AUTO_TRANSFORMATION, TRANSFORMATION_OPTIONS, resolveTransformationType, transformationExplanation } from "./transformations";
 import { unzipSync } from "fflate";
@@ -39,9 +40,9 @@ import { csvRecords, FLAT_IMPORT_PART_LIMIT } from "./csv";
 import type { WorkbookFamily } from "./workbook-family-resolution";
 import { COMPONENT_FAMILY_CSV_COLUMNS, MULTI_SENSE_CSV_COLUMNS, renderMultiSenseCsvBundles, type MultiSenseCsvBundle } from "./multi-sense-csv";
 
-/** A shared -ed workbook routes each selected meaning by its approved IPA. */
+/** Historical Base Word files use the current lesson; shared -ed files use the approved IPA. */
 export function workbookRequestedSkill(skill:string,row:Record<string,string>):string {
- if(!isEdSoundSkill(skill))return skill;
+ if(!isEdSoundSkill(skill))return baseWordSkillForNewWork(skill);
  const baseSource=Array.from({length:FLAT_IMPORT_PART_LIMIT},(_,i)=>i+1).filter(i=>row[`part_${i}_kind`]==='base').map(i=>row[`part_${i}_underlying_form`]).at(-1);
  const sound=edSoundFromIpa(row.ipa??'',baseSource);
  if(!sound)throw Error(`Row ${row.workbook_row??''}: the selected British pronunciation must end in /t/, /d/ or /ɪd/.`);
@@ -567,7 +568,12 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
       prefix_review_note: "Needed by / review decision" } as Record<string, string>)[key] === value
     || key === "written_syllable_breakdown" && value === "Dictionary written syllable divisions"
     || key === "activity_syllables" && value === "Activity syllables";
-  if (!sheet || sheet.getCell("A2").value !== skill || keys.some((key, i) => !matchesHeader(key, sheet.getCell(headerRow, i + 1).value) && !(legacyPrefixForm && key === prefixMeaningKey && sheet.getCell(headerRow, i + 1).value === "Prefix form")))
+  const sourceSkill = sheet?.getCell("A2").value;
+  // The three retired Base Word keys share this layout and one current lesson.
+  // Keep the uploaded file's identity; only new assignment requests are mapped.
+  const compatibleBaseWordKey = typeof sourceSkill === "string" && isHistoricalBaseWordSkill(sourceSkill)
+    && isHistoricalBaseWordSkill(skill);
+  if (!sheet || (sourceSkill !== skill && !compatibleBaseWordKey) || keys.some((key, i) => !matchesHeader(key, sheet.getCell(headerRow, i + 1).value) && !(legacyPrefixForm && key === prefixMeaningKey && sheet.getCell(headerRow, i + 1).value === "Prefix form")))
     throw new Error("Use the review workbook for this micro-skill and keep its column headings.");
   const support = workbook.getWorksheet(SUPPORTING_SHEET);
   const groups = new Map<string, Record<string, string>[]>();
@@ -582,7 +588,8 @@ async function readWorkbookSource(file:ArrayBuffer,skill:string){
     const sourceLayouts = [keys, workbookKeys(skill)].map(layout => skill === DIA_PREFIX_SKILL ? layout.filter(key => !diaReviewKeys.includes(key) || (source.getRow(headerRow).values as unknown[]).some(value => matchesHeader(key, value))) : layout);
     const sourceKeys = dictionaryOnly ? sourceLayouts.find(layout => layout.every((key, i) =>
       matchesHeader(key, source.getCell(headerRow, i + 1).value))) : keys;
-    if (!sourceKeys || dictionaryOnly && source.getCell("A2").value !== null && source.getCell("A2").value !== skill)
+    if (!sourceKeys || dictionaryOnly && source.getCell("A2").value !== null && source.getCell("A2").value !== skill &&
+      !(compatibleBaseWordKey && source.getCell("A2").value === sourceSkill))
       throw new Error("Keep the Supporting bases column headings and micro-skill identity.");
     for (let index = headerRow + 1; index <= source.rowCount; index++) {
       const row = source.getRow(index);

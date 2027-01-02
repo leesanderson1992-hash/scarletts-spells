@@ -5,6 +5,7 @@ import { loadCurrentPairDeassignments } from "@/lib/adle/word-skill-relationship
 import { canonicalPairKey } from "@/lib/adle/word-skill-relationships/pair-key";
 import { suffixSkillForNewWork, suffixSkillReadKeys } from "@/lib/adle/morphology/suffix-curriculum";
 import "server-only";
+import { baseWordSkillForNewWork } from "@/lib/adle/base-word-skill-merge";
 import {loadGreekRootLessonBulkReview} from "./greek-root-lesson-bulk-review";
 import {GREEK_ROOT_REVIEW_SKILL} from "./greek-root-lesson-review";
 import {isRootReviewSkill,latinRootReviewIssues} from "./latin-root-review";
@@ -78,7 +79,7 @@ export async function saveBulkSkillApprovalsAsActor(input: {
     || !Array.isArray(input.clearWordIds) || !Array.isArray(input.deassignWordIds)) {
     return failed("Select between 1 and 100 distinct words.");
   }
-  input = { ...input, microSkillKey: suffixSkillForNewWork(input.microSkillKey) };
+  input = { ...input, microSkillKey: baseWordSkillForNewWork(suffixSkillForNewWork(input.microSkillKey)) };
   let { applyWordIds, senseIds } = input;
   const { excludeWordIds, clearWordIds, deassignWordIds } = input;
   const queued: BulkApprovalResult["blocked"] = [];

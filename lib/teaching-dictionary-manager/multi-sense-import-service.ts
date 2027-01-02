@@ -21,6 +21,7 @@ import { DIA_PREFIX_SKILL } from "./dia-prefix";
 import { saveDiaPrefixChoice } from "./prefix-lesson-choices";
 import { SUPPORTING_ROW_OFFSET, workbookRowLabel } from "./workbook-row-reference";
 import "server-only";
+import { baseWordSkillForNewWork } from "@/lib/adle/base-word-skill-merge";
 
 import { suffixSkillForNewWork } from "@/lib/adle/morphology/suffix-curriculum";
 import {
@@ -215,7 +216,7 @@ export async function importReviewedMultiSenseAsActor(
   const originalSkill = form.get("workbook_skill");
   const skill =
     typeof originalSkill === "string"
-      ? suffixSkillForNewWork(originalSkill)
+      ? baseWordSkillForNewWork(suffixSkillForNewWork(originalSkill))
       : originalSkill;
   if (workbook && !supportsReviewWorkbook(skill))
     return { error: "Workbook review is unavailable for this lesson." };
