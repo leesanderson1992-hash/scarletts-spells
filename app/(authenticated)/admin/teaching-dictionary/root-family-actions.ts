@@ -13,11 +13,39 @@ export async function approveRootFamily(input: { wordId: string; senseId: string
   if (!isUuid(input.wordId) || !input.senseId || !input.origin.trim() || input.origin.length > 120
     || !["reviewed", "not_applicable"].includes(input.pronunciationApplicability) || input.ipa.length > 200)
     return { ok: false, error: "Choose the reviewed root entry, origin and pronunciation applicability." };
-  const result = await createServiceRoleClient().rpc("create_reviewed_root_family_from_entry", {
+  const db = createServiceRoleClient();
+  const [entry, existing] = await Promise.all([
+    db.from("teaching_dictionary_reviewed_sense_sets").select("sense_set").eq("canonical_word_id", input.wordId).single(),
+    db.from("teaching_dictionary_families_with_current_meaning")
+      .select("family_key,revision,canonical_base_sense_id").eq("canonical_base_word_id", input.wordId)
+      .eq("base_kind", "bound_root").eq("is_current_family", true).eq("review_status", "approved")
+      .order("revision", { ascending: false }),
+  ]);
+  if (entry.error || existing.error) return { ok: false, error: "Could not check the existing reviewed root family. Reload before retrying." };
+  const meaning = (entry.data.sense_set as { senses: { id: string; definition: string; partOfSpeech: string }[] }).senses
+    .find(sense => sense.id === input.senseId && sense.partOfSpeech === "root");
+  if (!meaning) return { ok: false, error: "Approve this root meaning and its root part first." };
+  const families = [...new Map([...existing.data].reverse().map(family => [family.family_key, family])).values()];
+  const matches = [];
+  for (const family of families) {
+    const metadata = await db.from("canonical_teaching_dictionary_lexical_root_metadata")
+      .select("root_meaning,origin_language").eq("family_key", family.family_key).eq("revision", family.revision).maybeSingle();
+    if (metadata.error) return { ok: false, error: "Could not check the existing root meaning. Reload before retrying." };
+    if (metadata.data?.root_meaning === meaning.definition && metadata.data.origin_language === input.origin.trim()) matches.push(family);
+  }
+  if (matches.length > 1) return { ok: false, error: "Compare the existing root families before choosing this meaning." };
+  const existingFamily = matches[0];
+  const result = existingFamily && input.pronunciationApplicability === "not_applicable"
+    ? await db.rpc("attach_reviewed_root_family_entry", {
+      p_family: existingFamily.family_key, p_expected_revision: existingFamily.revision,
+      p_word: input.wordId, p_sense: input.senseId, p_origin: input.origin.trim(), p_actor: actor.id,
+      p_source: "Admin reviewed root meaning reference; retain family key, prior revisions and component members",
+    })
+    : await db.rpc("create_reviewed_root_family_from_entry", {
     p_word: input.wordId, p_sense: input.senseId, p_origin: input.origin.trim(),
     p_pronunciation_applicability: input.pronunciationApplicability,
     p_ipa: input.pronunciationApplicability === "not_applicable" ? null : input.ipa.trim(), p_actor: actor.id,
-  });
+    });
   if (result.error) return { ok: false, error: familyIdentityFeedback(result.error.message) ?? "Approve this bound-root meaning and its single root part first. Supply reviewed origin and pronunciation details." };
   updateTag(TEACHING_DICTIONARY_EVIDENCE_TAG);
   revalidatePath(`/admin/teaching-dictionary/${input.wordId}`);

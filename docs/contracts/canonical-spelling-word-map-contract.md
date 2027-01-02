@@ -1393,3 +1393,15 @@ The Teaching Dictionary list filters dictionary facts in Postgres and pages befo
 Dictionary approval, exact word–skill approval, route content validation, editorial review, route release/activation and child selection remain separate decisions. A spelling occurrence may motivate a lesson without the corrected whole word becoming a contrast or content word. In particular, `everywere → everywhere` has been returned to No Matching Skill; the `were/where/wear` contrast lesson retains its reviewed content words until an explicit trigger-role policy and child selector are implemented and approved.
 
 The word workspace's `WordRouteStatus` is a read-only administrative projection of those gates, with exact blocker reasons from the current route preflight. Its `administrativeCandidate` value invites child-scoped selection checks; it never admits a word to the native lesson selector by itself. A route's required activities, coverage and word counts continue to come from the curriculum route registry and native validators.
+
+### Reviewed legacy root references
+
+A newer reviewed root-family revision may retain its legacy bound-root key while
+naming an exact current root sense. Root attachment validates the reviewed root
+word, meaning, single root part and expected revision. Earlier family revisions
+and the immutable legacy anchor remain unchanged; members, variants and root
+metadata, including examples, are copied. The admin reviewer reuses one exact
+matching root family rather than creating a parallel identity. Ordinary meanings
+on the same word retain their own spelling and lesson approvals. See the
+[owner-approved close-out decisions](../implementation/family-owner-decisions-2027-01-02.md)
+for implementation and environment status.

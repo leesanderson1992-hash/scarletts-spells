@@ -14,7 +14,8 @@ export function RootFamilyReview({ wordId, senseId, definition, approved }: {
   return <section className="grid gap-3 rounded-lg border p-3">
     <h4 className="font-semibold">Dedicated bound-root family review</h4>
     <p>{definition}</p>
-    <p className="text-sm">This entry supports root teaching and family meanings. It will not be approved as an ordinary spelling or dictation target.</p>
+    <p className="text-sm">This approves the root meaning for teaching support. Ordinary word meanings keep their own spelling and lesson approvals.</p>
+    <p className="text-sm">A matching reviewed root family is reused. Its earlier revisions and word links are kept.</p>
     <label className="grid gap-1 text-sm">Origin language
       <select value={origin} onChange={event => setOrigin(event.target.value)} className="rounded border p-2">
         <option value="">Choose reviewed origin</option><option>Latin</option><option>Greek</option><option>Other</option>
