@@ -71,10 +71,13 @@ identities; 171 History records; 2,729 reviewed word/meaning/component links;
 meaning-anchor mismatches remain. All 72 root-only support-entry exclusions are
 unchanged, including the previously verified Log exclusion from ordinary fillers.
 
-The only remaining flagged family record is the older Is contraction compatibility
-task described in [the owner review record](family-closeout-owner-review-2027-01-02.md).
-Be's approval and Be → Is link already passed. This audit is structural; it does
-not claim semantic approval of every Dictionary word or pronunciation variant.
+At this release, the only remaining flagged family record was the older Is
+contraction compatibility task. The owner subsequently approved retaining Is as
+the contraction base and completing its facts; see the
+[final Isn’t release record](isnt-family-closeout-2027-01-02.md). That follow-up
+clears the final family flag while preserving Be → Is and existing lessons.
+These audits are structural; they do not claim semantic approval of every
+Dictionary word or pronunciation variant.
 
 Machine-readable result: `outputs/adle-family-alignment/owner-decisions-20270102/completion-summary.json`.
 Detailed receipts include `production-public-native.json`,

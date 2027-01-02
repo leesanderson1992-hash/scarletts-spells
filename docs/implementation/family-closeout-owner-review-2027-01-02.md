@@ -1,4 +1,4 @@
-# Family close-out: owner decisions and remaining compatibility task (2027-01-02)
+# Family close-out: approved decisions and completion (2027-01-02)
 
 The owner approved the seven held corrections on 2027-01-02. They are now applied
 in Production after staging and rollback rehearsals. Detailed release evidence
@@ -25,13 +25,17 @@ a useful direct teaching base for the contraction Is → Isn't. These roles do n
 create a spelling clue from an irregular grammatical relationship or change the
 existing levelling group.
 
-The only remaining family review row is the older
-[Is → Isn't compatibility task](https://scarletts-spells.vercel.app/admin/teaching-dictionary/families?family=is_verb_base_family).
-Isn't has approved legacy “is not” facts and a contraction link, but lacks the
-current reviewed meaning/parts and careful British pronunciation/word-recording
-evidence needed to prove its exact contraction History context. The old Is key
-is retained until that check passes. This is not a failed Be approval and the
-owner's question does not authorise inventing Isn't pronunciation facts.
+The final Is → Isn't case is now completed under the owner's follow-up approval.
+Is retains its current family key and contraction-base role. Its existing reviewed
+meaning is confirmed as the family meaning; Isn't has the reviewed “is not”
+contraction, exact Is membership and careful British /ˈɪz.ənt/, two syllables.
+Both older workbook drafts remain intact and readable under History. The approved
+sentence recording remains unchanged; no separate word-recording approval is
+invented or required to close the family review.
+
+See [the final Isn’t release record](isnt-family-closeout-2027-01-02.md) for the
+staging, workbook, lesson, levelling and Production checks. The final family
+review queue has zero flagged records; no Is/Be merge or retirement was needed.
 
 The audit covers all current family identities and reviewed word/meaning/component
 links. It is not a semantic approval of every Dictionary entry or every possible
