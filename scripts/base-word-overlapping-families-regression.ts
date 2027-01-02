@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { selectBaseWordFamilyLesson, type BaseWordFamilyMemberFact } from '../lib/adle/base-word-family-selection';
+import { BASE_WORD_FAMILY_PREVIEW_READ_MODEL as model } from '../lib/adle/morphology/base-word-family-preview-fixture';
+import type { LearningItemFact } from '../lib/adle/learning-items';
+const child='overlap-proof',skill=model.microSkillKey;
+const families=model.familySections.map(s=>({baseFamilyKey:s.baseFamilyKey,microSkillKey:skill,rowStatus:'active' as const,reviewStatus:'approved_for_first_exposure' as const}));
+const members:BaseWordFamilyMemberFact[]=model.familySections.flatMap(s=>s.guidedWords.map(w=>({baseFamilyKey:s.baseFamilyKey,canonicalWordId:w.canonicalWordId,memberRole:w.canonicalWordId===s.baseWord.canonicalWordId?'base':'transfer',assignmentEligible:true,complexityLevel:1,rowStatus:'active',reviewStatus:'approved_for_first_exposure'})));
+const item=(id:string,word:string):LearningItemFact=>({learningItemId:id,childId:child,canonicalWordId:word,microSkillKey:skill,itemStatus:'pending',sourceKind:'verified_misspelling',sourceRef:'proof:'+id,sourceAttemptText:'misspelt',reteachPriority:false,ejectedOn:null,intakeOn:'2027-01-02',rowStatus:'active'});
+const first=model.familySections[0],second=model.familySections[1],alias=first.baseFamilyKey+'_older_key',firstWords=first.guidedWords.filter(w=>w.canonicalWordId!==first.baseWord.canonicalWordId);
+assert(firstWords.length>=2);
+const aliasMembers=members.filter(m=>m.baseFamilyKey===first.baseFamilyKey).map(m=>({...m,baseFamilyKey:alias}));
+const facts={familyAuthoritySchemaVersion:2 as const,learningItems:[item('oldest',firstWords[0].canonicalWordId),item('next',firstWords[1].canonicalWordId)],families:[families[0],{...families[0],baseFamilyKey:alias}],members:[...members.filter(m=>m.baseFamilyKey===first.baseFamilyKey),...aliasMembers]};
+assert(selectBaseWordFamilyLesson(child,skill,facts).skipReasons.length>0,'two saved keys with the same base cannot produce a ready lesson');
+const all={...facts,families:[...facts.families,families[1]],members:[...members,...aliasMembers],learningItems:[...facts.learningItems,item('third',second.guidedWords.find(w=>w.canonicalWordId!==second.baseWord.canonicalWordId)!.canonicalWordId)]};
+const selected=selectBaseWordFamilyLesson(child,skill,all);assert.deepEqual(selected.skipReasons,[]);assert(selected.baseFamilyKeys.includes(second.baseFamilyKey));
+const duplicateSpare={...members.find(m=>m.baseFamilyKey===first.baseFamilyKey&&m.memberRole!=='base')!,canonicalWordId:'000-shared-extra',assignmentEligible:false};
+const shared=selectBaseWordFamilyLesson(child,skill,{...all,learningItems:[item('base-a',first.baseWord.canonicalWordId),item('base-b',second.baseWord.canonicalWordId)],members:[...all.members,duplicateSpare,{...duplicateSpare,baseFamilyKey:second.baseFamilyKey}]});assert.deepEqual(shared.skipReasons,[]);const ids=shared.guidedFamilySections.flatMap(s=>s.guidedWordIds);assert.equal(ids.filter(id=>id==='000-shared-extra').length,1);assert.equal(new Set(ids).size,ids.length,'shared multi-family words appear once in a lesson');
+console.log('Base Word same-base aliases, next distinct family and shared-member guidance passed.');

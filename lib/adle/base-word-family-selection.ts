@@ -178,6 +178,14 @@ export function selectBaseWordFamilyLesson(
   const eligibleAuthenticItems = uniqueAuthenticItems.filter((item) => eligibleFamilies(item).length > 0);
   if (eligibleAuthenticItems.length < (allowPractice ? 1 : BASE_WORD_AUTHENTIC_FAMILY_LIMIT))
     return empty(["authentic_target_missing_reviewed_family_member"]);
+  // Different saved keys may refer to the same structural base. They remain
+  // separate reviewed records, but cannot supply this recipe's two bases.
+  const sharesBaseWord = (left: string, right: string) => {
+    const leftIds = new Set((membersByFamily.get(left) ?? [])
+      .filter(member => member.memberRole === "base").map(member => member.canonicalWordId));
+    return (membersByFamily.get(right) ?? [])
+      .some(member => member.memberRole === "base" && leftIds.has(member.canonicalWordId));
+  };
   const allowedPairs = facts.eligibleFamilyPairs && new Set(facts.eligibleFamilyPairs.map(([left, right]) =>
     [left, right].sort().join("\u0000")));
 
@@ -189,7 +197,7 @@ export function selectBaseWordFamilyLesson(
     for (let right = left + 1; right < eligibleAuthenticItems.length && !selectedPair; right += 1) {
       for (const leftFamily of eligibleFamilies(eligibleAuthenticItems[left])) {
         for (const rightFamily of eligibleFamilies(eligibleAuthenticItems[right])) {
-          if (rightFamily === leftFamily ||
+          if (rightFamily === leftFamily || sharesBaseWord(leftFamily, rightFamily) ||
             (allowedPairs && !allowedPairs.has([leftFamily, rightFamily].sort().join("\u0000")))) continue;
           const leftMember = (membersByFamily.get(leftFamily) ?? []).find((member) => member.canonicalWordId === eligibleAuthenticItems[left].canonicalWordId)!;
           const rightMember = (membersByFamily.get(rightFamily) ?? []).find((member) => member.canonicalWordId === eligibleAuthenticItems[right].canonicalWordId)!;
@@ -279,13 +287,20 @@ export function selectBaseWordFamilyLesson(
       .map((slot) => slot.canonicalWordId);
     mandatoryIdsByFamily.set(familyKey, new Set([...baseWordIds, ...independentWordIds]));
   }
-  let remainingGuidedSlots = BASE_WORD_GUIDED_DISPLAY_LIMIT - [...mandatoryIdsByFamily.values()].reduce((total, ids) => total + ids.size, 0);
+  const mandatoryIds = [...mandatoryIdsByFamily.values()].flatMap(ids => [...ids]);
+  if (new Set(mandatoryIds).size !== mandatoryIds.length)
+    return empty(["two_distinct_authentic_families_required"]);
+  // A genuine multi-family word keeps all memberships. Show it only in the
+  // selected section that owns its independent slot, or once as extra guidance.
+  const shownGuidedIds = new Set(mandatoryIds);
+  let remainingGuidedSlots = BASE_WORD_GUIDED_DISPLAY_LIMIT - mandatoryIds.length;
   const cappedSections = guidedFamilySections.map((section) => {
     const mandatoryIds = mandatoryIdsByFamily.get(section.baseFamilyKey)!;
     const guidedWordIds = section.guidedWordIds.filter((id) => mandatoryIds.has(id));
     for (const id of section.guidedWordIds) {
-      if (mandatoryIds.has(id) || remainingGuidedSlots === 0) continue;
+      if (mandatoryIds.has(id) || shownGuidedIds.has(id) || remainingGuidedSlots === 0) continue;
       guidedWordIds.push(id);
+      shownGuidedIds.add(id);
       remainingGuidedSlots -= 1;
     }
     return { ...section, guidedWordIds };
